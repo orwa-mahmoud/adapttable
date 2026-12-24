@@ -3,6 +3,7 @@ import {
   FULLSCREEN_MODEL,
   rtlScrollbarGutter,
   scheduleTick,
+  useAnchorKeydown,
   useFeatureState,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -13,14 +14,7 @@ import {
   ElDrawer,
   ElPopover,
 } from "element-plus";
-import {
-  defineComponent,
-  h,
-  onMounted,
-  shallowRef,
-  watch,
-  withDirectives,
-} from "vue";
+import { defineComponent, h, onMounted, shallowRef, withDirectives } from "vue";
 
 /** Kit overlays retain their own positioning, focus trap and modal backdrop. */
 export const ElementFilterSurface = defineComponent(
@@ -75,15 +69,10 @@ export const ElementFilterSurface = defineComponent(
     };
     // Escape also dismisses while focus is still on the external trigger,
     // before the native enter transition has moved it into the card.
-    watch(
+    useAnchorKeydown(
       () => active.value && props.open,
-      (open, _previous, cleanup) => {
-        const document = props.anchor?.ownerDocument;
-        if (!open || !document) return;
-        document.addEventListener("keydown", keydown);
-        cleanup(() => document.removeEventListener("keydown", keydown));
-      },
-      { immediate: true }
+      () => props.anchor,
+      keydown
     );
     // A closed native combobox must not swallow the containing overlay's Escape.
     // Open comboboxes keep the event so their own menu closes first.

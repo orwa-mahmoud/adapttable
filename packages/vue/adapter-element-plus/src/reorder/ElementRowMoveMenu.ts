@@ -1,7 +1,7 @@
 import {
   type RowMoveMenuSlotProps,
   scheduleTick,
-  useScopeActivity,
+  useRowMoveSession,
 } from "@adapttable/vue/adapter";
 import {
   ElDialog,
@@ -9,31 +9,17 @@ import {
   ElSelect,
   type SelectInstance,
 } from "element-plus";
-import { defineComponent, h, shallowRef, useId, watch } from "vue";
+import { defineComponent, h, shallowRef, useId } from "vue";
 
 import { elementButton } from "../controls/button";
 /** The shared controller owns target selection and pending confirmation. */
 export const ElementRowMoveMenu = defineComponent(
   (props: RowMoveMenuSlotProps) => {
-    const active = useScopeActivity();
-    let lifetime = 0;
-    watch(active, () => lifetime++, { flush: "sync" });
+    const begin = useRowMoveSession(props);
     const trigger = shallowRef<SelectInstance>();
     const description = `adapttable-row-move-${useId()}`;
     return () => {
-      const live = active.value;
-      const ticket = lifetime;
-      const items = props.items;
-      const owner = props.confirmation;
-      const isCurrent = () => live && active.value && ticket === lifetime;
-      const finish = (kind: "onConfirm" | "onCancel") => {
-        if (!isCurrent() || !owner) return;
-        if (
-          props.confirmation?.onConfirm === owner.onConfirm &&
-          props.confirmation.onCancel === owner.onCancel
-        )
-          owner[kind]();
-      };
+      const { live, items, confirmation: owner, isCurrent, finish } = begin();
       return h("span", { "data-adapttable-part": "row-move-menu" }, [
         h(
           ElSelect,
@@ -73,7 +59,7 @@ export const ElementRowMoveMenu = defineComponent(
           ? h(
               ElDialog,
               {
-                modelValue: active.value,
+                modelValue: live,
                 title: owner.title,
                 showClose: false,
                 destroyOnClose: true,

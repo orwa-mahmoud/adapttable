@@ -1,15 +1,10 @@
 import type { Attrs } from "@adapttable/vue";
-import {
-  isDangerColor,
-  isElementRef,
-  useElementRef,
-} from "@adapttable/vue/adapter";
-import { type ButtonInstance, ElButton } from "element-plus";
+import { isDangerColor, useControlRoot } from "@adapttable/vue/adapter";
+import { ElButton } from "element-plus";
 import {
   defineComponent,
   h,
   mergeProps,
-  shallowRef,
   type VNode,
   type VNodeChild,
 } from "vue";
@@ -31,14 +26,9 @@ const ElementButton = defineComponent(
     },
     { attrs }
   ) => {
-    const control = shallowRef<ButtonInstance>();
-    useElementRef(
-      () => {
-        const target: unknown = control.value?.$el;
-        if (target == null) return null;
-        return target instanceof HTMLButtonElement ? target : null;
-      },
-      () => (isElementRef(props.attrs.ref) ? props.attrs.ref : undefined)
+    const control = useControlRoot(
+      () => props.attrs,
+      (target) => target instanceof HTMLButtonElement
     );
     return () => {
       const incoming = mergeProps(props.attrs, attrs);

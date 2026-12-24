@@ -1,5 +1,6 @@
 import {
   managedOverlayPanel,
+  savedViewNameKeys,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
 } from "@adapttable/vue/adapter";
@@ -144,19 +145,7 @@ export function elementSavedViewsPanelSlots(
         "aria-label": props.label,
         value: props.value,
         onChange: props.onChange,
-        onKeydown: (event: KeyboardEvent) => {
-          // What stands around the field closes on the Escape after this one.
-          if (event.key === "Escape") event.stopPropagation();
-          if (event.isComposing) return;
-          if (event.key === "Enter") {
-            event.preventDefault();
-            props.onCommit();
-          }
-          if (event.key === "Escape") {
-            event.preventDefault();
-            props.onCancel();
-          }
-        },
+        onKeydown: savedViewNameKeys(props),
       }),
     Empty: ({ message }) => h("p", message),
   };
