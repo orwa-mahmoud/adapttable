@@ -4,13 +4,13 @@ import type {
   Direction,
   PaginationMode,
   RowActionsLayout,
+  SortByOption,
   TableErrorState,
   TableLabels,
   TableQueryListener,
   TableSource,
   TableViewStateConfig,
   UrlStateAdapter,
-  SortByOption,
 } from "@adapttable/core";
 import {
   type FeatureListEntry,

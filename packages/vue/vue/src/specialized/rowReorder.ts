@@ -20,9 +20,9 @@ import {
   isRtlElement,
   ROW_LABELS,
   type RowMoveMenuSlotProps,
+  rowReorderDropStyle,
   type RowReorderHandleSlotProps,
   type RowReorderMoveButtonProps,
-  rowReorderDropStyle,
   rowReorderRowAttributes,
   rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";

@@ -9,13 +9,13 @@ import { createApp, effectScope, h, nextTick, shallowRef, toValue } from "vue";
 import type { ColumnDef } from "../src/columnDef";
 import { useColumnLayout } from "../src/columns/columnLayout";
 import { columnLayout } from "../src/features/headlessFactories";
+import { useDataTable } from "../src/headlessDataTable";
 import {
   DesktopTableChrome,
   MobileCardsChrome,
 } from "../src/layout/tableChrome";
 import { useDesktopTableModel } from "../src/layout/tableModels";
 import { useFrontendData } from "../src/source/useFrontendData";
-import { useDataTable } from "../src/headlessDataTable";
 import { useDataTableShell } from "../src/useDataTableShell";
 
 interface Row {

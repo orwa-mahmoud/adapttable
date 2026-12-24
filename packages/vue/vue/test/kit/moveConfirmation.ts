@@ -97,7 +97,8 @@ function dialogOf(confirmation: Element): Element {
 const textOf = (ids: string | null) =>
   (ids ?? "")
     .split(/\s+/)
-    .map((id) => (id && document.getElementById(id)?.textContent) || "")
+    .filter((id) => id !== "")
+    .map((id) => document.getElementById(id)?.textContent ?? "")
     .join(" ")
     .trim();
 

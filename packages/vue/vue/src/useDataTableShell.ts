@@ -17,6 +17,7 @@ import {
   createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
+  devWarn,
   editFieldName,
   type FeatureHostState,
   featureLabelsOf,
@@ -33,6 +34,7 @@ import {
   rowPositions,
   type RuntimeChromeInput,
   sameFilterTree,
+  scrollResetKeys,
   showsCards,
   STATUS_BAR,
   TABLE_ASSISTANT,
@@ -40,8 +42,6 @@ import {
   TableRuntimePublisher,
   type TableRuntimeView,
   withRowPinActions,
-  scrollResetKeys,
-  devWarn,
 } from "@adapttable/core/binding";
 import { type EditingBundle, isCellEditable } from "@adapttable/core/editing";
 import {
@@ -110,6 +110,7 @@ import {
   rowPinningModelKey,
   type TableBodyProjection,
 } from "./layout/modelChannels";
+import { useScrollReset } from "./layout/scrollReset";
 import {
   lazily,
   type TableBodySlot,
@@ -140,7 +141,6 @@ import type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./shell/shellContract";
-import { useScrollReset } from "./layout/scrollReset";
 import { useShellDataTier } from "./shell/shellDataTier";
 import { useViewportMobile } from "./source/sourceLifecycle";
 import { sourceRows } from "./source/sourceRows";
