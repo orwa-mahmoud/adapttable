@@ -27,7 +27,7 @@
     "lint:fix": "turbo run lint -- --fix",
     "typecheck": "turbo run typecheck",
     "format": "prettier --write \"**/*.{ts,tsx,vue,js,jsx,json,md,css,mjs,cjs}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,vue,js,jsx,json,md,css,mjs,cjs}\"",
+    "format:check": "prettier --check --cache --cache-strategy content \"**/*.{ts,tsx,vue,js,jsx,json,md,css,mjs,cjs}\"",
     "clean": "turbo run clean && rimraf node_modules .turbo coverage",
     "sonar:coverage": "turbo run test:coverage --force && node scripts/fix-lcov-paths.mjs",
     "llms": "node scripts/build-llms-full.mjs",
