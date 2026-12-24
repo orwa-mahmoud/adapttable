@@ -115,15 +115,17 @@ describe("Naive fullscreen", () => {
     await tick();
     const button = find<HTMLButtonElement>(host, part("fullscreen-toggle"));
     expect(button.classList).toContain("n-button");
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.hasAttribute("data-active")).toBe(false);
     button.click();
     await tick();
     expect(request).toHaveBeenCalledTimes(1);
     expect(state.current).toBe(find(host, part("root")));
-    expect(button.getAttribute("aria-pressed")).toBe("true");
+    // Its words say what a press does, so it is no toggle as well.
+    expect(button.hasAttribute("data-active")).toBe(true);
+    expect(button.hasAttribute("aria-pressed")).toBe(false);
     button.click();
     await tick();
     expect(exit).toHaveBeenCalledTimes(1);
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.hasAttribute("data-active")).toBe(false);
   });
 });

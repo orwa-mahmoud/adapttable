@@ -21,12 +21,17 @@ const stops: (() => void)[] = [];
 afterEach(() => {
   for (const stop of stops.splice(0).reverse()) stop();
 });
+/** The columns of a table whose scores take a fill. */
+const FILLED: DataTableProps<Row>["columns"] = [
+  { key: "name", header: "Name", sortable: true },
+  { key: "score", header: "Score", editable: true, editor: "number" },
+];
 function mount(overrides: Partial<DataTableProps<Row>> = {}) {
   const props = shallowRef<DataTableProps<Row>>({
     data: rows,
     columns: [
       { key: "name", header: "Name", sortable: true },
-      { key: "score", header: "Score", editable: true, editor: "number" },
+      { key: "score", header: "Score" },
     ],
     rowKey: (row) => row.id,
     urlSync: false,
@@ -183,6 +188,7 @@ describe("genuine Nuxt grid controls", () => {
     const fill = vi.fn();
     const { root } = mount({
       dir: "rtl",
+      columns: FILLED,
       features: [cellNavigation({ onFill: fill })],
     });
     await nextTick();
@@ -229,6 +235,7 @@ it("keeps typing in the find input and restores focus when its bar closes", asyn
 it("keeps host fill writes as requests and exposes all status markers and classes", async () => {
   const fill = vi.fn();
   const { root } = mount({
+    columns: FILLED,
     features: [
       cellNavigation({ onFill: fill }),
       columnSelectionCheckbox(),
