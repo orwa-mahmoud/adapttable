@@ -1,8 +1,5 @@
-import {
-  defaultLabels,
-  type SavedView,
-  type TableLabels,
-} from "@adapttable/angular";
+import { type SavedView, type TableLabels } from "@adapttable/angular";
+import { defaultLabels } from "@adapttable/angular/adapter";
 import {
   collectConformanceTests,
   type ConformanceTest,
