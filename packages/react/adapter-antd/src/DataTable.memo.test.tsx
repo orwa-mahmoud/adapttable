@@ -19,6 +19,7 @@ describe("rows antd draws", () => {
     name: string;
   }
   const { DataTable } = kit;
+  const { rowPinning } = kit.features;
   const ROWS: Row[] = ["Alice", "Bob", "Carla"].map((name) => ({
     id: name,
     name,
@@ -30,7 +31,11 @@ describe("rows antd draws", () => {
   const bulkActions = [{ key: "x", label: "X", onClick: () => undefined }];
   const drawn = vi.fn((_row: Row): undefined => undefined);
 
-  function mount() {
+  function mount(
+    extra: Partial<Omit<Parameters<typeof DataTable<Row>>[0], "mode">> = {
+      bulkActions,
+    }
+  ) {
     const adapter = createMemoryAdapter("");
     function Harness() {
       const source = useFrontendData<Row>({
@@ -45,12 +50,13 @@ describe("rows antd draws", () => {
           columns={columns}
           rowKey={rowKey}
           rowClassName={drawn}
-          bulkActions={bulkActions}
           forceMobile={false}
+          {...extra}
         />
       );
     }
     render(<Harness />);
+    expect(drawn).toHaveBeenCalled();
     drawn.mockClear();
   }
 
@@ -65,6 +71,23 @@ describe("rows antd draws", () => {
     const search = screen.getByLabelText("Search");
     fireEvent.change(search, { target: { value: "a" } });
     expect(search).toHaveValue("a");
+    expect(drawn).not.toHaveBeenCalled();
+  });
+
+  const typeInSearch = () => {
+    const search = screen.getByLabelText("Search");
+    fireEvent.change(search, { target: { value: "a" } });
+    expect(search).toHaveValue("a");
+  };
+
+  const write = () => undefined;
+  const composed: [
+    over: string,
+    features: Parameters<typeof DataTable<Row>>[0]["features"],
+  ][] = [["pinned rows", [rowPinning()]]];
+  it.each(composed)("draws none for a letter typed over %s", (_, features) => {
+    mount({ features });
+    typeInSearch();
     expect(drawn).not.toHaveBeenCalled();
   });
 
