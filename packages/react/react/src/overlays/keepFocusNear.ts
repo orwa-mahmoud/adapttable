@@ -149,18 +149,18 @@ export function keepFocusOnMoved(
     ...(of?.querySelectorAll<HTMLButtonElement>("button") ?? []),
   ];
   const place = [...around.querySelectorAll(own)].indexOf(field) + step;
-  const count = buttonsOf(field).length;
-  const at = buttonsOf(field).findIndex((button) => button === pressed);
+  const buttonsNow = buttonsOf(field);
+  const at = buttonsNow.findIndex((button) => button === pressed);
+  // The button for the other way may come or go with the place, on its side:
+  // the pressed one keeps its distance from the far side.
+  const fromEnd = buttonsNow.length - at;
   requestAnimationFrame(() => {
     const now = document.activeElement;
     if (now !== null && now !== document.body && now !== pressed) return;
     // The field may be drawn anew in its new place.
     const buttons = buttonsOf(around.querySelectorAll(own)[place]);
-    // A button that is left out, rather than disabled, moves the others up.
-    const same = buttons.length < count ? undefined : buttons[at];
-    const other =
-      buttons[buttons.length < count && step === -1 ? at : at - step];
-    const next = [same, other, ...buttons].find(
+    const same = step === -1 ? at : buttons.length - fromEnd;
+    const next = [buttons[same], buttons[same - step], ...buttons].find(
       (button) => button?.disabled === false
     );
     if (next !== now) next?.focus();

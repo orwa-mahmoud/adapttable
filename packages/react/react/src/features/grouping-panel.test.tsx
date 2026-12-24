@@ -315,6 +315,14 @@ function mountProvider(
   );
 }
 
+/** A drag that starts on a control in a header cell. */
+function draggedFrom(control: string) {
+  const currentTarget = document.createElement("th");
+  const target = document.createElement(control);
+  currentTarget.append(target);
+  return { target, currentTarget };
+}
+
 describe("groupingPanel provider", () => {
   it("publishes nothing when the feature is not composed", () => {
     mountProvider(undefined);
@@ -436,8 +444,7 @@ describe("groupingPanel provider", () => {
       panel!.headerDragProps("team").onDragStart?.({
         // Every kit's sortable header IS a button, and it covers most of the
         // header — refusing the drag there leaves almost nowhere to grab.
-        target: document.createElement("button"),
-        currentTarget: document.createElement("th"),
+        ...draggedFrom("button"),
         dataTransfer: dragTransfer("team"),
         preventDefault: prevent,
       } as never);
@@ -460,8 +467,7 @@ describe("groupingPanel provider", () => {
     const prevent = vi.fn();
     act(() => {
       panel!.headerDragProps("team").onDragStart?.({
-        target: document.createElement("input"),
-        currentTarget: document.createElement("th"),
+        ...draggedFrom("input"),
         dataTransfer: dragTransfer("team"),
         preventDefault: prevent,
       } as never);

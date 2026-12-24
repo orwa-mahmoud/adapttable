@@ -178,7 +178,8 @@ describe("row move menu from the keyboard (unstyled)", () => {
     });
     render(handle(state()));
     fireEvent.click(trigger());
-    const list = await screen.findByRole("menu");
+    // To jsdom a popover never shown is hidden.
+    const list = await screen.findByRole("menu", { hidden: true });
     await waitFor(() => expect(shown).toHaveBeenCalledOnce());
     expect(list).toHaveAttribute("popover", "manual");
     expect(list).toHaveStyle({ position: "fixed" });

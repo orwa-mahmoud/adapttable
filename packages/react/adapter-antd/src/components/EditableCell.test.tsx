@@ -8,7 +8,7 @@
  */
 import type { EditableCellEditorCtrl } from "@adapttable/react";
 import { formatMultiDraft } from "@adapttable/react/adapter";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { renderAntd } from "../test-utils";
@@ -154,7 +154,7 @@ describe("AntdCellEditor — multi-select", () => {
     expect(ctrl.onEditorKeyDown).toHaveBeenCalledOnce();
   });
 
-  it("closes an open list on Escape before the editor hears it", () => {
+  it("closes an open list on Escape before the editor hears it", async () => {
     const ctrl = multiCtrl();
     renderAntd(<AntdCellEditor ctrl={ctrl} label="Tags" />);
     const field = screen.getByRole("combobox", { name: "Tags" });
@@ -162,6 +162,9 @@ describe("AntdCellEditor — multi-select", () => {
     expect(field).toHaveAttribute("aria-expanded", "true");
     fireEvent.keyDown(field, { key: "Escape", keyCode: 27 });
     expect(ctrl.onEditorKeyDown).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(field).toHaveAttribute("aria-expanded", "false")
+    );
     fireEvent.keyDown(field, { key: "Escape", keyCode: 27 });
     expect(ctrl.onEditorKeyDown).toHaveBeenCalledTimes(1);
   });
