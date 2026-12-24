@@ -22,16 +22,20 @@
  */
 
 import type { FullscreenState } from "@adapttable/core/binding";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { useChangedState } from "../hooks/useChangedState";
 import { useKept } from "../hooks/useKept";
 export type { FullscreenState } from "@adapttable/core/binding";
 
 /** Whether this document can do fullscreen at all. */
-function canFullscreen(): boolean {
-  return typeof document !== "undefined" && document.fullscreenEnabled;
-}
+const canFullscreen = (): boolean => document.fullscreenEnabled;
+
+/** A server never can, and a table it drew hydrates as it was drawn. */
+const never = (): boolean => false;
+
+/** The answer stays the same for as long as the page does. */
+const unchanging = (): (() => void) => () => undefined;
 
 /**
  * Promote a table to fullscreen, and say where overlays should go.
@@ -43,7 +47,7 @@ function canFullscreen(): boolean {
  */
 export function useFullscreen(element: HTMLElement | null): FullscreenState {
   const [active, setActive] = useChangedState(false);
-  const supported = canFullscreen();
+  const supported = useSyncExternalStore(unchanging, canFullscreen, never);
 
   useEffect(() => {
     if (!supported) return;
