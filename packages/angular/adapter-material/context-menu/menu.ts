@@ -25,8 +25,6 @@ import {
 import { MatButtonModule } from "@angular/material/button";
 import { MatDividerModule } from "@angular/material/divider";
 
-const SEPARATOR_PROPS = {};
-
 /** One entry. */
 @Component({
   imports: [MatButtonModule],
@@ -98,7 +96,7 @@ export class AdaptContextMenuSeparator {
           @if (row.item.separatorBefore === true) {
             <ng-container
               [adaptControl]="props().Separator"
-              [adaptControlProps]="separatorProps"
+              [adaptControlProps]="row"
             />
           }
           <ng-container
@@ -114,8 +112,6 @@ export class AdaptContextMenuSurface {
   /** The chrome's surface props. */
   readonly props = input.required<ContextMenuSurfaceSlotProps>();
   private readonly menu = viewChild<ElementRef<HTMLElement>>("menu");
-  /** The divider takes no fields. */
-  protected readonly separatorProps = SEPARATOR_PROPS;
 
   constructor() {
     injectOutsidePress(

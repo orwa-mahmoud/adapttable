@@ -27,8 +27,6 @@ import {
   BsDropdownToggleDirective,
 } from "ngx-bootstrap/dropdown";
 
-const SEPARATOR_PROPS = {};
-
 /** One entry. */
 @Component({
   selector: "adapt-context-menu-item",
@@ -120,7 +118,7 @@ export class AdaptContextMenuSeparator {
           @if (row.item.separatorBefore === true) {
             <ng-container
               [adaptControl]="props().Separator"
-              [adaptControlProps]="separatorProps"
+              [adaptControlProps]="row"
             />
           }
           <ng-container
@@ -137,8 +135,6 @@ export class AdaptContextMenuSurface {
   protected readonly ready = signal(false);
   /** The chrome's surface props. */
   readonly props = input.required<ContextMenuSurfaceSlotProps>();
-  /** The divider takes no fields. */
-  protected readonly separatorProps = SEPARATOR_PROPS;
 
   constructor() {
     // The portal boundary is selected after rendering. Opening before then

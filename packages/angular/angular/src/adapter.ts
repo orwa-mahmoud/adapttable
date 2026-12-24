@@ -26,6 +26,7 @@ export {
 } from "./actions/contextMenuChrome";
 export {
   AdaptCommandEmpty,
+  AdaptCommandField,
   type CommandInputSlotProps,
   type CommandItemSlotProps,
   commandPaletteInputValue,
@@ -95,7 +96,10 @@ export {
   closeDialogOnEscape,
   tableAssistantButtonInlineStyle,
 } from "./assistant/kitAssistantShared";
-export { syncNativeDialog } from "./assistant/syncNativeDialog";
+export {
+  AdaptNativeExamples,
+  AdaptNativeSheet,
+} from "./assistant/nativeAssistant";
 export {
   AdaptTableAssistantChrome,
   type TableAssistantChromeProps,
@@ -178,7 +182,7 @@ export {
 } from "./editing/rowEditGate";
 export {
   type RowEditButtonFace,
-  rowEditButtonFace,
+  type RowEditButtonSlotProps,
 } from "./editing/rowEditGlyphs";
 export { rowEditingSignature, rowIsDirty } from "./editing/rowEditingHelpers";
 export { AdaptExportAnnouncer } from "./export/exportAnnouncer";
@@ -228,7 +232,7 @@ export {
   type HeaderFilterTrigger,
   injectHeaderFilterTrigger,
 } from "./filters/headerFilterTrigger";
-export { injectPanelUnderTrigger } from "./filters/placeUnderTrigger";
+export { AdaptUnderTrigger } from "./filters/placeUnderTrigger";
 export {
   type FiltersMode,
   type FiltersView,
@@ -237,8 +241,9 @@ export {
 } from "./filters/tableFilters";
 export {
   AdaptFindBarChrome,
-  FIND_GLYPH,
+  AdaptFindField,
   type FindBarSlots,
+  type FindButtonSlotProps,
 } from "./find/findBar";
 export { AdaptComposingKeys } from "./focus/composingKeys";
 export { AdaptFieldEscape } from "./focus/fieldEscape";
@@ -352,6 +357,7 @@ export {
   type TableSurfaceView,
 } from "./layout/tableSurfaceHost";
 export { AdaptExtraRowContent } from "./rows/extraRowContent";
+export { AdaptNativeMoveMenu } from "./rows/nativeMoveMenu";
 export {
   type ActionItem,
   AdaptActionIcon,

@@ -901,7 +901,7 @@ explains which import a program changes. This list is the reference.
   `groupingShowMoreAction` advances a `GroupingShowMoreTarget`.
   `groupingCollapseCommands` closes over the open groups and the binding's
   collapse owner. `groupingProjectionBundle` is the grouped view a binding
-  publishes, or `undefined` when the projection has no model.
+  publishes (`GroupedTableView`), or `undefined` when the projection has no model.
 - `SHELL_OPERATION_OWNERS` names the module that owns each shell operation.
   `ShellOperation` is one of those keys. `ShellOperationInput` holds the
   optional contributions: `FindContribution`, `DensityContribution`,
@@ -1484,6 +1484,7 @@ ChangedCellFlashStore` (`changedRowFields`, `patchTouchedKeys`,
 - On `@adapttable/core` and `@adapttable/core/pivot`:
   `pivotTableLayout` (`PivotTableLayout`, `PivotLeafColumnLayout`),
   `pivotLeafColumnKey`, `pivotLeafGroup`, `pivotRowCaption`,
+  `pivotLeafColumns` (`PivotLeafColumn`),
   `pivotRowIndentStyle` and `PIVOT_ROW_INDENT` lay out a pivot table;
   `pivotPanelZones` (`PivotZoneModel`, `PivotZoneEntry`), `pivotZoneLabel`,
   `pivotMeasureAggName` and `PIVOT_AGGREGATIONS` model its panel.
@@ -4150,15 +4151,18 @@ End. `injectOutsidePress(root, close)` closes on a press outside `root`, and
 `closeOnEscape(event, close)` on an Escape that then goes no further.
 `injectLiveContextMenu(props)` is a kit's live context menu, and
 `injectMenuAtPoint(menu, props)` keeps a menu element the kit draws itself at
-the point it was opened. `injectPanelUnderTrigger(open, trigger, panel)` keeps a
-native panel under its button, `injectHeaderFilterTrigger(props)` returns what a
-header filter funnel draws (`HeaderFilterTrigger`), and
-`syncNativeDialog` opens and closes a native `<dialog>`.
+the point it was opened. `AdaptUnderTrigger` keeps a native panel under its
+button, `AdaptNativeMoveMenu` makes a `<details>` a row's move menu, `injectHeaderFilterTrigger(props)` returns what a
+header filter funnel draws (`HeaderFilterTrigger`), and `AdaptNativeSheet` and
+`AdaptNativeExamples` make a native `<dialog>` and `<details>` the assistant's
+sheet and examples menu.
 `rowActionItems(actions, row)` and `bulkActionItems(actions, ids)` list what a
 kit draws as `ActionItem`s — icon, danger colour, reason and whether it is
-disabled — and `AdaptActionIcon` draws the icon. `rowEditButtonFace`
-(`RowEditButtonFace`) is the glyph and label of a row edit button, and
-`FIND_GLYPH` the glyphs of the find bar. A kit's slots read
+disabled — and `AdaptActionIcon` draws the icon. `RowEditButtonSlotProps`
+gives a row edit button its glyph or label (`RowEditButtonFace`), and
+`FindButtonSlotProps` a find bar button its glyph. `AdaptFindField` and
+`AdaptCommandField` sit on the input of a kit's find bar and command palette:
+they take the focus, and hand on what is typed and pressed. A kit's slots read
 `ContextMenuSurfaceSlotProps`, `ContextMenuItemSlotProps`,
 `CommandInputSlotProps`, `CommandItemSlotProps`, `SidePanelFrameSlotProps`,
 `SidePanelTabSlotProps` and `SidePanelCloseSlotProps`.

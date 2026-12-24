@@ -29,8 +29,6 @@ import { NzCardModule } from "ng-zorro-antd/card";
 import { NzDividerModule } from "ng-zorro-antd/divider";
 import { NzPopoverModule } from "ng-zorro-antd/popover";
 
-const SEPARATOR_PROPS = {};
-
 /** One entry. */
 @Component({
   selector: "adapt-context-menu-item",
@@ -118,7 +116,7 @@ export class AdaptContextMenuSeparator {
           @if (row.item.separatorBefore === true) {
             <ng-container
               [adaptControl]="props().Separator"
-              [adaptControlProps]="separatorProps"
+              [adaptControlProps]="row"
             />
           }
           <ng-container
@@ -137,8 +135,6 @@ export class AdaptContextMenuSurface {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly direction = signal<"ltr" | "rtl">("ltr");
   protected readonly overlayStyle = { zIndex: "10050" };
-  /** The divider takes no fields. */
-  protected readonly separatorProps = SEPARATOR_PROPS;
 
   constructor() {
     afterRenderEffect(() => {

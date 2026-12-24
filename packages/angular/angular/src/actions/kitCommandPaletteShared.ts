@@ -1,5 +1,13 @@
 /** Shared class logic for kit-specific command-palette templates. */
-import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  ElementRef,
+  inject,
+  input,
+} from "@angular/core";
 
 /** Read a controlled combobox value from a native input event. @public */
 export function commandPaletteInputValue(event: Event): string {
@@ -23,6 +31,33 @@ export interface CommandInputSlotProps {
     readonly "aria-label": string;
     readonly placeholder: string;
   };
+}
+
+/**
+ * The input of a kit's command search box. It hands itself to the palette,
+ * which gives it the focus, and hands on what is typed and pressed.
+ *
+ * @public
+ */
+@Directive({
+  selector: "input[adaptCommandField]",
+  host: {
+    "(input)": "adaptCommandField().inputProps.onChange(field.value)",
+    "(keydown)": "adaptCommandField().inputProps.onKeyDown($event)",
+  },
+})
+export class AdaptCommandField {
+  /** The search box's props. */
+  readonly adaptCommandField = input.required<CommandInputSlotProps>();
+
+  protected readonly field =
+    inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+
+  constructor() {
+    afterNextRender(() => {
+      this.adaptCommandField().inputProps.ref(this.field);
+    });
+  }
 }
 
 /**

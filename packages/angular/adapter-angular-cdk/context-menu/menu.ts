@@ -29,8 +29,6 @@ import {
   viewChild,
 } from "@angular/core";
 
-const SEPARATOR_PROPS = {};
-
 /** One entry. */
 @Component({
   imports: [A11yModule],
@@ -117,7 +115,7 @@ export class AdaptContextMenuSeparator {
           @if (row.item.separatorBefore === true) {
             <ng-container
               [adaptControl]="props().Separator"
-              [adaptControlProps]="separatorProps"
+              [adaptControlProps]="row"
             />
           }
           <ng-container
@@ -138,8 +136,6 @@ export class AdaptContextMenuSurface {
   readonly props = input.required<ContextMenuSurfaceSlotProps>();
   private readonly direction = inject(Directionality);
   private readonly connectedOverlay = viewChild(CdkConnectedOverlay);
-  /** The divider takes no fields. */
-  protected readonly separatorProps = SEPARATOR_PROPS;
 
   constructor() {
     afterRenderEffect(() => {

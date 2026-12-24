@@ -15,6 +15,7 @@ import {
 import {
   PIVOT_ROW_COLUMN_KEY,
   pivotLeafColumnKey,
+  pivotLeafColumns,
   pivotLeafGroup,
   pivotRowCaption,
   pivotRowIndentStyle,
@@ -101,6 +102,25 @@ describe("pivotTableLayout", () => {
       labels.pivotGrandTotal
     );
     expect(layout.summaryCells?.["pivot-0"]).toBe(layout.grandTotal?.cells[0]);
+  });
+
+  it("hands each leaf over as a column that reads its own cell", () => {
+    const result = pivot(ROWS, CONFIG);
+    const [first, ...rest] = pivotLeafColumns(
+      pivotTableLayout(result, { fields: FIELDS })
+    );
+    expect(first).toMatchObject({
+      key: "pivot-0",
+      header: "sum Amount",
+      group: ["Q1"],
+      mobileLabel: "Q1 / sum Amount",
+      align: "end",
+      meta: { pivotLeaf: result.columnLeaves[0] },
+    });
+    const eu = result.rows.find((row) => row.label === "EU")!;
+    expect([first!, ...rest].map((column) => column.accessor(eu))).toEqual(
+      eu.cells
+    );
   });
 
   it("keeps every line and no footer without grand totals", () => {

@@ -1,4 +1,10 @@
-import { afterRenderEffect, type ElementRef, type Signal } from "@angular/core";
+import {
+  afterRenderEffect,
+  Directive,
+  ElementRef,
+  inject,
+  input,
+} from "@angular/core";
 
 /**
  * Keep a fixed panel under the control that opened it: at the control's start
@@ -31,23 +37,20 @@ function placeUnderTrigger(
 }
 
 /**
- * Keep a kit's native panel under its button while it is open.
- *
- * @param open - Whether the panel is open.
- * @param trigger - The button.
- * @param panel - The panel, positioned `fixed`.
+ * Keeps a kit's native panel, positioned `fixed`, under the button that opened
+ * it while the panel is drawn.
  *
  * @public
  */
-export function injectPanelUnderTrigger(
-  open: Signal<boolean>,
-  trigger: Signal<ElementRef<HTMLElement> | undefined>,
-  panel: Signal<ElementRef<HTMLElement> | undefined>
-): void {
-  afterRenderEffect((onCleanup) => {
-    if (!open()) return;
-    const button = trigger()?.nativeElement;
-    const drawn = panel()?.nativeElement;
-    if (button && drawn) onCleanup(placeUnderTrigger(button, drawn));
-  });
+@Directive({ selector: "[adaptUnderTrigger]" })
+export class AdaptUnderTrigger {
+  /** The button that opened the panel. */
+  readonly adaptUnderTrigger = input.required<HTMLElement>();
+
+  constructor() {
+    const panel = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterRenderEffect((onCleanup) => {
+      onCleanup(placeUnderTrigger(this.adaptUnderTrigger(), panel));
+    });
+  }
 }

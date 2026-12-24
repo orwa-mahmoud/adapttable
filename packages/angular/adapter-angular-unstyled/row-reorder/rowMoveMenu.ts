@@ -4,18 +4,11 @@
  */
 import {
   AdaptMenuKeys,
+  AdaptNativeMoveMenu,
   AdaptPanelFocus,
-  restoreFocusSoon,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  effect,
-  type ElementRef,
-  input,
-  viewChild,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 const REORDER_BUTTON = {
   display: "inline-flex",
@@ -37,20 +30,20 @@ const REORDER_BUTTON = {
  * @public
  */
 @Component({
-  imports: [AdaptMenuKeys, AdaptPanelFocus],
+  imports: [AdaptMenuKeys, AdaptNativeMoveMenu, AdaptPanelFocus],
   selector: "adapt-row-move-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
     @let p = props();
     <details
-      #details
+      #menu="adaptNativeMoveMenu"
+      [adaptNativeMoveMenu]="p"
       data-adapttable-part="row-move-menu"
-      (toggle)="details.open && keys.focusFirst()"
+      (toggle)="$any($event.target).open && keys.focusFirst()"
       style="display: inline-block; position: relative"
     >
       <summary
-        #trigger
         [attr.aria-label]="p.label"
         data-adapttable-part="row-move-menu-trigger"
         [style]="triggerStyle"
@@ -73,13 +66,13 @@ const REORDER_BUTTON = {
           >
             <strong>{{ confirmation.title }}</strong>
             <p>{{ confirmation.description }}</p>
-            <button type="button" (click)="finish(confirmation.onConfirm)">
+            <button type="button" (click)="menu.finish(confirmation.onConfirm)">
               {{ confirmation.confirmLabel }}
             </button>
             <button
               adaptPanelFocus
               type="button"
-              (click)="finish(confirmation.onCancel)"
+              (click)="menu.finish(confirmation.onCancel)"
             >
               {{ confirmation.cancelLabel }}
             </button>
@@ -112,39 +105,4 @@ export class AdaptRowMoveMenu {
     cursor: "pointer",
     listStyle: "none",
   };
-
-  private readonly details =
-    viewChild<ElementRef<HTMLDetailsElement>>("details");
-  private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
-
-  constructor() {
-    effect(() => {
-      const confirmation = this.props().confirmation;
-      const el = this.details()?.nativeElement;
-      if (confirmation && el) el.open = true;
-    });
-    effect((onCleanup) => {
-      const confirmation = this.props().confirmation;
-      if (!confirmation) return;
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        this.finish(confirmation.onCancel);
-      };
-      document.addEventListener("keydown", onKeyDown);
-      onCleanup(() => {
-        document.removeEventListener("keydown", onKeyDown);
-      });
-    });
-  }
-
-  protected finish(action: () => void): void {
-    action();
-    const details = this.details()?.nativeElement;
-    if (details) details.open = false;
-    const trigger = this.trigger()?.nativeElement ?? null;
-    queueMicrotask(() => {
-      restoreFocusSoon(trigger);
-    });
-  }
 }
