@@ -437,6 +437,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  box-sizing: border-box;
   max-inline-size: 100%;
   border: 1px solid var(--adapt-aria-line);
   border-radius: 9999px;
@@ -444,21 +445,21 @@
   background: var(--adapt-aria-muted);
   overflow-wrap: anywhere;
 }
-.adapt-aria
-  [data-adapttable-part="chip"]:not(:last-child)
-  > [data-adapttable-part="chip-remove"] {
+.adapt-aria [data-adapttable-part="chip-remove"] {
   flex: none;
   min-inline-size: 1.75rem;
   min-block-size: 1.75rem;
+}
+.adapt-aria
+  [data-adapttable-part="chip"]:not(:last-child)
+  > [data-adapttable-part="chip-remove"] {
   border-color: transparent;
   border-radius: 9999px;
   padding: 0;
   background: transparent;
 }
 @media (max-width: 767px) {
-  .adapt-aria
-    [data-adapttable-part="chip"]
-    > [data-adapttable-part="chip-remove"] {
+  .adapt-aria [data-adapttable-part="chip-remove"] {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
