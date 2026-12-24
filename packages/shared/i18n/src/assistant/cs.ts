@@ -92,6 +92,8 @@ export const csAssistant: AssistantLocaleLabels = {
           "Asistent požádal o něco, co tato tabulka neumí.",
         "output-denied": "Část toho nebyla provedena.",
         "not-run": "Toto nebylo spuštěno.",
+        "request-failed":
+          "Asistent nemohl odpovědět. Zkuste to znovu, nebo se zeptejte jinak.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

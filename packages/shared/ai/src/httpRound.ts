@@ -21,6 +21,7 @@ import {
   type AgentHttpResponse,
   type AgentHttpUnresolved,
 } from "./httpWire";
+import { technical } from "./technicalError";
 import type { AgentSession } from "./types";
 
 /**
@@ -47,7 +48,9 @@ export async function connectAgentHttp(
     signal
   );
   if (response.ok === false) {
-    throw new Error(response.text ?? "agent HTTP hello was rejected");
+    throw response.text
+      ? new Error(response.text)
+      : technical(new Error("agent HTTP hello was rejected"));
   }
   rememberPin(session, connectionId, { version, seq }, response);
   return response;

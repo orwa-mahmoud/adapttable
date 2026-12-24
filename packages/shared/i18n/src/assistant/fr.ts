@@ -97,6 +97,8 @@ export const frAssistant: AssistantLocaleLabels = {
           "L’assistant a demandé quelque chose que ce tableau ne sait pas faire.",
         "output-denied": "Une partie n’a pas été autorisée à s’exécuter.",
         "not-run": "Cela ne s’est pas exécuté.",
+        "request-failed":
+          "L’assistant n’a pas pu répondre. Réessayez ou formulez votre demande autrement.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

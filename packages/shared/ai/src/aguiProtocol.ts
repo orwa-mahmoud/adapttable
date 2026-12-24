@@ -19,6 +19,7 @@ import type {
 } from "./assistantContracts";
 import type { AssistantReceiptSubject } from "./assistantReceipts";
 import { errorMessage } from "./errorMessage";
+import { backendWorded, technical } from "./technicalError";
 import { type TurnRevision } from "./turnRevision";
 import type {
   AgentSession,
@@ -36,6 +37,7 @@ export class AgUiProtocolError extends Error {
     super(message);
     this.name = "AgUiProtocolError";
     this.code = code;
+    technical(this);
   }
 }
 
@@ -151,12 +153,10 @@ export function callKey(
  * way rather than an empty message.
  */
 export function runFailure(event: AgUiEvent): AgUiProtocolError {
-  return new AgUiProtocolError(
-    typeof event.code === "string" ? event.code : "run-error",
-    typeof event.message === "string"
-      ? event.message
-      : "the run failed without saying why"
-  );
+  const code = typeof event.code === "string" ? event.code : "run-error";
+  return typeof event.message === "string" && event.message !== ""
+    ? backendWorded(new AgUiProtocolError(code, event.message))
+    : new AgUiProtocolError(code, "the run failed without saying why");
 }
 
 /** The name a call was started with, or a refusal naming the call. */

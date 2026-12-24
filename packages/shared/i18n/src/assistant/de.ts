@@ -96,6 +96,8 @@ export const deAssistant: AssistantLocaleLabels = {
           "Der Assistent hat etwas angefragt, das diese Tabelle nicht kann.",
         "output-denied": "Ein Teil davon durfte nicht ausgeführt werden.",
         "not-run": "Das wurde nicht ausgeführt.",
+        "request-failed":
+          "Der Assistent konnte nicht antworten. Versuchen Sie es erneut oder fragen Sie anders.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

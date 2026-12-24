@@ -43,3 +43,4 @@ With header filters on, text that matches no row leaves the table's header in pl
 - In Arabic, Farsi, Hebrew and Urdu the arrow in an approval, and in the receipt of what the assistant did in React, points from the old value to the new one.
 - While the assistant waits for an answer, its box is named "Your answer" and its button "Answer" in React.
 - In every React kit, Retry is disabled while the retry it started is under way.
+- When a request fails, the assistant panel says it could not answer and what to try, in the reader's language.

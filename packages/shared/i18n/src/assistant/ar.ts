@@ -90,6 +90,8 @@ export const arAssistant: AssistantLocaleLabels = {
         "interrupt-unsupported": "طلب المساعد شيئًا لا يستطيع هذا الجدول فعله.",
         "output-denied": "لم يُسمح بتنفيذ جزء من ذلك.",
         "not-run": "لم يُنفَّذ هذا.",
+        "request-failed":
+          "لم يتمكن المساعد من الرد. حاول مرة أخرى أو اطلب ذلك بطريقة مختلفة.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

@@ -91,6 +91,8 @@ export const faAssistant: AssistantLocaleLabels = {
           "دستیار چیزی خواست که این جدول نمی‌تواند انجام دهد.",
         "output-denied": "بخشی از آن اجازه اجرا نداشت.",
         "not-run": "این اجرا نشد.",
+        "request-failed":
+          "دستیار نتوانست پاسخ دهد. دوباره تلاش کنید یا آن را به شکل دیگری بخواهید.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>
