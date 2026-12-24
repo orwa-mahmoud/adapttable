@@ -141,6 +141,7 @@ const slots: SavedViewsPanelSlots = {
               <IconButton
                 size="small"
                 color={control.danger ? "error" : "default"}
+                style={layout.control}
                 aria-label={control.label}
                 aria-pressed={control.pressed}
                 disabled={!control.onPress}

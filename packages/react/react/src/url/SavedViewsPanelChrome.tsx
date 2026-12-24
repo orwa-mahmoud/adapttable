@@ -49,6 +49,8 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { useIsMobile } from "../hooks/useIsMobile";
+import { POINTER_PX, TOUCH_PX } from "../kit/mobileTarget";
 import { keepFocusInPlace, keepFocusNear } from "../overlays/keepFocusNear";
 import { useFieldEscape } from "../overlays/useFieldEscape";
 import type { SavedView } from "./useSavedViews";
@@ -104,7 +106,18 @@ const CONTROLS: CSSProperties = {
 };
 
 /** One control — an icon square, never stretched. */
-const CONTROL: CSSProperties = { flex: "0 0 auto" };
+const CONTROL: CSSProperties = {
+  flex: "0 0 auto",
+  minWidth: POINTER_PX,
+  minHeight: POINTER_PX,
+};
+
+/** The same control on a phone. */
+const TOUCH_CONTROL: CSSProperties = {
+  flex: "0 0 auto",
+  minWidth: TOUCH_PX,
+  minHeight: TOUCH_PX,
+};
 
 /** The part names of the panel and of one view's row. */
 const PANEL = "saved-views-panel";
@@ -116,6 +129,13 @@ const ROW_LAYOUT = {
   caption: CAPTION,
   controls: CONTROLS,
   control: CONTROL,
+} as const;
+
+const TOUCH_ROW_LAYOUT = {
+  row: ROW,
+  caption: CAPTION,
+  controls: CONTROLS,
+  control: TOUCH_CONTROL,
 } as const;
 
 /**
@@ -242,6 +262,9 @@ export function SavedViewsPanelChrome({
 }: Readonly<SavedViewsPanelChromeProps>) {
   const labels = resolveFeatureLabels(labelsProp, SAVED_VIEW_GROUPS);
   const { Surface, Row, Empty } = slots;
+  // The panel is mounted beside a table as often as in one, so it reads the
+  // screen's width itself.
+  const layout = useIsMobile() ? TOUCH_ROW_LAYOUT : ROW_LAYOUT;
   // Which view is being renamed, and the draft. Held here rather than by the
   // host: a half-typed name is the panel's business, not the table's.
   const [rename] = useState(createSavedViewRenameController);
@@ -312,7 +335,7 @@ export function SavedViewsPanelChrome({
         <Row
           key={view.name}
           data-adapttable-part={ROW_PART}
-          layout={ROW_LAYOUT}
+          layout={layout}
           viewName={view.name}
           isEditing={editing === view.name}
           isDefault={view.isDefault === true}

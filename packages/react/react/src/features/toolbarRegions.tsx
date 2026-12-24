@@ -6,6 +6,7 @@
 
 import type { ReactNode } from "react";
 
+import { MobileTarget } from "../kit/mobileTarget";
 import type { KitRegionProps } from "../kit/rootRegion";
 import { useFeatureState } from "./featureState";
 import { FeatureSlot, slotRender } from "./providers";
@@ -22,17 +23,19 @@ function SavedViewsRegion<TRow>({
   // Saved views capture the table's own URL params, so the menu defaults to
   // the table's URL backend and namespace; an explicit option wins.
   return (
-    <FeatureSlot
-      slot={SAVED_VIEWS}
-      props={{
-        options: {
-          urlAdapter: view.urlAdapter,
-          urlKey: props.urlKey,
-          ...savedViews,
-        },
-        labels: view.labels,
-      }}
-    />
+    <MobileTarget.Provider value={view.chrome.isMobile}>
+      <FeatureSlot
+        slot={SAVED_VIEWS}
+        props={{
+          options: {
+            urlAdapter: view.urlAdapter,
+            urlKey: props.urlKey,
+            ...savedViews,
+          },
+          labels: view.labels,
+        }}
+      />
+    </MobileTarget.Provider>
   );
 }
 

@@ -6,6 +6,7 @@
 import { type ReactNode, useMemo } from "react";
 
 import { AGENT_APPROVAL_STATE } from "../editing/AgentApprovalChrome";
+import { MobileTarget } from "../kit/mobileTarget";
 import {
   BARS_AREA,
   type KitRegionDraw,
@@ -42,17 +43,19 @@ function FilterChipsBar<TRow>({ view }: KitRegionProps<TRow>): ReactNode {
     [filterChips?.chips]
   );
   return (
-    <FeatureSlot
-      slot={ACTIVE_FILTER_CHIPS}
-      props={{
-        chips,
-        onClearAll: () => {
-          keepFocusNear(CHIPS);
-          chrome.clearFilters();
-        },
-        labels: view.labels,
-      }}
-    />
+    <MobileTarget.Provider value={chrome.isMobile}>
+      <FeatureSlot
+        slot={ACTIVE_FILTER_CHIPS}
+        props={{
+          chips,
+          onClearAll: () => {
+            keepFocusNear(CHIPS);
+            chrome.clearFilters();
+          },
+          labels: view.labels,
+        }}
+      />
+    </MobileTarget.Provider>
   );
 }
 

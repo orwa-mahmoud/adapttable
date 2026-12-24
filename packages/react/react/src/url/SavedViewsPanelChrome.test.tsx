@@ -8,13 +8,16 @@
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type CSSProperties, forwardRef, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { MOBILE_MEDIA_QUERY } from "../hooks/useIsMobile";
 import {
   SavedViewsPanelChrome,
   type SavedViewsPanelSlots,
 } from "./SavedViewsPanelChrome";
 import type { SavedView } from "./useSavedViews";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const VIEWS: SavedView[] = [
   { name: "Mine", search: "t.q=a" },
@@ -374,6 +377,25 @@ describe("SavedViewsPanelChrome", () => {
     expect(layout.caption?.gap).toBeGreaterThan(0);
     expect(layout.controls).toMatchObject({ flex: "0 0 auto" });
     expect(layout.control).toMatchObject({ flex: "0 0 auto" });
+  });
+
+  it("sizes every control for a pointer, and for a finger on a phone", () => {
+    const seen: CSSProperties[] = [];
+    const Row: SavedViewsPanelSlots["Row"] = ({ name, layout }) => {
+      seen.push(layout.control);
+      return <div>{name}</div>;
+    };
+    renderPanel({ slots: { ...slots, Row } });
+    expect(seen.at(-1)).toMatchObject({ minWidth: 24, minHeight: 24 });
+
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === MOBILE_MEDIA_QUERY,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    renderPanel({ slots: { ...slots, Row } });
+    expect(seen.at(-1)).toMatchObject({ minWidth: 44, minHeight: 44 });
   });
 
   it("says so when nothing has been saved", () => {
