@@ -145,7 +145,7 @@ function controls(): TableChromeSlots<TRow> {
           label: shell.table.labels.value.rowActionsMenu,
           classNames: names.value,
         },
-        "AdaptTable: Nuxt UI row actions require rowActions() or rowPinning() from @adapttable/nuxt-ui."
+        "AdaptTable: Nuxt UI row actions require rowActions() from @adapttable/nuxt-ui/row-actions or rowPinning() from @adapttable/nuxt-ui/row-pinning."
       ),
     GroupRow: (control) =>
       renderRequiredSlot(

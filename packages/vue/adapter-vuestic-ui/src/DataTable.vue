@@ -95,7 +95,7 @@ function controls(): TableChromeSlots<TRow> {
           label: table.labels.value.rowActionsMenu,
           classNames: names.value,
         },
-        "AdaptTable: Vuestic UI row actions require rowActions() or rowPinning() from @adapttable/vuestic-ui."
+        "AdaptTable: Vuestic UI row actions require rowActions() from @adapttable/vuestic-ui/row-actions or rowPinning() from @adapttable/vuestic-ui/row-pinning."
       ),
     ...vuesticHierarchyControls<TRow>(),
     GroupRow: (props) =>

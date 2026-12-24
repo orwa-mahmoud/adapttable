@@ -84,7 +84,7 @@ function controls(): TableChromeSlots<TRow> {
           dir: shell.table.dir.value,
           classNames: names.value,
         },
-        "AdaptTable: Naive UI row actions require rowActions() or rowPinning() from @adapttable/naive-ui."
+        "AdaptTable: Naive UI row actions require rowActions() from @adapttable/naive-ui/row-actions or rowPinning() from @adapttable/naive-ui/row-pinning."
       ),
     GroupRow: (group) =>
       renderRequiredSlot(

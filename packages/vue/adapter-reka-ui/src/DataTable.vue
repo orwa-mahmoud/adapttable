@@ -111,7 +111,7 @@ function controls(): TableChromeSlots<TRow> {
           label: shell.table.labels.value.rowActionsMenu,
           classNames: names.value,
         },
-        "AdaptTable: Reka UI row actions require rowActions() or rowPinning() from @adapttable/reka-ui."
+        "AdaptTable: Reka UI row actions require rowActions() from @adapttable/reka-ui/row-actions or rowPinning() from @adapttable/reka-ui/row-pinning."
       ),
     ...rekaHierarchyControls<TRow>(),
     GroupRow: (control) =>

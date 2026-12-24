@@ -97,7 +97,7 @@ function controls(): TableChromeSlots<TRow> {
           label: table.labels.value.rowActionsMenu,
           classNames: names.value,
         },
-        "AdaptTable: Ant Design Vue row actions require rowActions() or rowPinning() from @adapttable/ant-design-vue."
+        "AdaptTable: Ant Design Vue row actions require rowActions() from @adapttable/ant-design-vue/row-actions or rowPinning() from @adapttable/ant-design-vue/row-pinning."
       ),
     ...antdHierarchyControls<TRow>(),
     GroupRow: (props) =>
