@@ -12,6 +12,7 @@ import {
   DataTableSurfaceChrome,
   type DataTableSurfaceSlots,
   defaultConfirm,
+  FULLSCREEN_MODEL,
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
@@ -22,7 +23,8 @@ import {
   useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
-import { h } from "vue";
+import { computed, h } from "vue";
+import { VDefaultsProvider } from "vuetify/components/VDefaultsProvider";
 import { VIcon } from "vuetify/components/VIcon";
 import { VLocaleProvider } from "vuetify/components/VLocaleProvider";
 
@@ -69,6 +71,17 @@ const shell = useDataTableShell<TRow>(() =>
 const { table } = shell;
 const names = keptAttrs(() => props.classNames ?? {});
 provideClassNames(() => names.value);
+const fullscreen = shell.state.get(FULLSCREEN_MODEL);
+/**
+ * Where Vuetify mounts the overlays of the table's controls: in the table
+ * while it is in fullscreen, where nothing else on the page is drawn.
+ */
+const overlayDefaults = computed(() => {
+  const attach = fullscreen.value?.container;
+  return attach
+    ? { VDialog: { attach }, VMenu: { attach }, VTooltip: { attach } }
+    : undefined;
+});
 const { attach, rootRef, scrollRef } = useTableSurface();
 attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
@@ -153,19 +166,21 @@ function surfaceControls(): DataTableSurfaceSlots<TRow> {
 
 <template>
   <VLocaleProvider :rtl="table.dir.value === 'rtl'" :locale="locale">
-    <DataTableSurfaceChrome
-      v-bind="$attrs"
-      class="adapttable-vuetify"
-      :model="shell"
-      :options="{
-        ...props,
-        searchable: props.searchable,
-        classNames: names,
-      }"
-      :slots="surfaceControls()"
-      :content="slots"
-      :root-ref="rootRef"
-      :scroll-ref="scrollRef"
-    />
+    <VDefaultsProvider :defaults="overlayDefaults">
+      <DataTableSurfaceChrome
+        v-bind="$attrs"
+        class="adapttable-vuetify"
+        :model="shell"
+        :options="{
+          ...props,
+          searchable: props.searchable,
+          classNames: names,
+        }"
+        :slots="surfaceControls()"
+        :content="slots"
+        :root-ref="rootRef"
+        :scroll-ref="scrollRef"
+      />
+    </VDefaultsProvider>
   </VLocaleProvider>
 </template>

@@ -106,52 +106,53 @@ const Button = /* @__PURE__ */ buttonOfSize("sm", useAccentColor);
 
 const INLINE_FLEX = { display: "inline-flex" } as const;
 
-const FiltersButton = forwardRef<HTMLButtonElement, KitFiltersButtonProps>(
-  function FiltersButton(
-    {
-      elementRef: _elementRef,
-      label,
-      count,
-      expanded,
-      open,
-      onPointerDown,
-      onClick,
-      ...target
-    },
-    ref
-  ) {
-    const accent = useAccentColor();
-    return (
-      <ChakraButton
-        ref={ref}
-        size="sm"
-        variant="outline"
-        colorPalette={accent}
-        aria-expanded={expanded}
-        data-adapttable-part="filters-button"
-        data-active={open || undefined}
-        onPointerDown={onPointerDown}
-        onClick={onClick}
-        {...target}
-      >
-        <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
-          <FiltersIcon />
-        </span>
-        {label}
-        {count > 0 && (
-          <Badge
-            ms={2}
-            colorPalette={accent}
-            borderRadius="full"
-            data-adapttable-part="filters-count"
-          >
-            {count}
-          </Badge>
-        )}
-      </ChakraButton>
-    );
-  }
-);
+const FiltersButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitFiltersButtonProps
+>(function FiltersButton(
+  {
+    elementRef: _elementRef,
+    label,
+    count,
+    expanded,
+    open,
+    onPointerDown,
+    onClick,
+    ...target
+  },
+  ref
+) {
+  const accent = useAccentColor();
+  return (
+    <ChakraButton
+      ref={ref}
+      size="sm"
+      variant="outline"
+      colorPalette={accent}
+      aria-expanded={expanded}
+      data-adapttable-part="filters-button"
+      data-active={open || undefined}
+      onPointerDown={onPointerDown}
+      onClick={onClick}
+      {...target}
+    >
+      <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
+        <FiltersIcon />
+      </span>
+      {label}
+      {count > 0 && (
+        <Badge
+          ms={2}
+          colorPalette={accent}
+          borderRadius="full"
+          data-adapttable-part="filters-count"
+        >
+          {count}
+        </Badge>
+      )}
+    </ChakraButton>
+  );
+});
 
 function RowsPerPage({
   label,

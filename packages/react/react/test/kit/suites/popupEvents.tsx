@@ -32,7 +32,7 @@ export function popupEventsTests(
       document.querySelector<HTMLElement>(`[data-adapttable-part="${name}"]`);
 
     describe(`events of a popup (${kit.name})`, () => {
-      it.each([
+      it.each<[string, boolean]>([
         ["row", false],
         ["card", true],
       ])("does not open the %s it was drawn in", (_name, forceMobile) => {

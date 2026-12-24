@@ -1,11 +1,9 @@
-import { loadingLineWidth, LoadingStatus } from "@adapttable/react/adapter";
-import { Card, ConfigProvider, Flex, Skeleton, Table } from "antd";
-import { useContext, useLayoutEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { featureSlotKey, loadingLineWidth } from "@adapttable/react/adapter";
+import { Card, Flex, Skeleton, Table } from "antd";
 
 import { SR_ONLY } from "./srOnly";
 
-function skeletonLineWidth(isActions: boolean, index: number): string {
+export function skeletonLineWidth(isActions: boolean, index: number): string {
   return isActions ? "72px" : loadingLineWidth(index);
 }
 
@@ -15,77 +13,24 @@ function skeletonWidth(index: number, total: number): string {
   return `${Math.max(12, Math.floor(72 / Math.max(total - 2, 1)))}%`;
 }
 
-const line = (width: string) => (
-  <Skeleton.Input active size="small" style={{ width }} />
+/** What the placeholder rows of a table that keeps its header are drawn from. */
+export interface LoadingRowsProps {
+  readonly columnCount: number;
+  readonly rowCount: number;
+  readonly loadingLabel: string;
+  readonly hasActions: boolean;
+}
+
+/** Placeholder rows under a header that stays, which header filters bring. */
+export const LOADING_ROWS = /* @__PURE__ */ featureSlotKey<LoadingRowsProps>(
+  "antd-loading-rows",
+  { single: true }
 );
 
-/**
- * Placeholder rows in the table that holds this element, in its own columns.
- * antd gives a table without rows one cell across all of them, with its
- * padding; the rows stand in that table's body in its place.
- */
-function RowsInTable({
-  columnCount,
-  rowCount,
-  loadingLabel,
-  hasActions,
-}: Readonly<{
-  columnCount: number;
-  rowCount: number;
-  loadingLabel: string;
-  hasActions: boolean;
-}>) {
-  const { getPrefixCls } = useContext(ConfigProvider.ConfigContext);
-  const prefix = getPrefixCls("table");
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const cell = anchor?.closest("td");
-  const row = cell?.closest("tr");
-  const body = row?.parentElement;
-  useLayoutEffect(() => {
-    row?.toggleAttribute("hidden", true);
-    return () => {
-      row?.toggleAttribute("hidden", false);
-    };
-  }, [row]);
-  const actions = hasActions ? 1 : 0;
-  const cells = cell?.colSpan ?? 0;
-  // The rails before the data, such as the checkboxes, stay blank.
-  const rails = Math.max(0, cells - columnCount - actions);
-  const contentOf = (at: number) =>
-    at < rails
-      ? null
-      : line(skeletonLineWidth(hasActions && at === cells - 1, at - rails));
-  return (
-    <>
-      <span ref={setAnchor} />
-      {body
-        ? createPortal(
-            Array.from({ length: Math.max(rowCount, 1) }, (_, index) => (
-              <tr
-                key={index}
-                className={`${prefix}-row`}
-                data-adapttable-part="loading-row"
-              >
-                {Array.from({ length: cells }, (_cell, at) => (
-                  <td
-                    key={at}
-                    className={`${prefix}-cell`}
-                    data-adapttable-part="loading-cell"
-                  >
-                    {index === 0 && at === 0 ? (
-                      <LoadingStatus label={loadingLabel} />
-                    ) : null}
-                    {contentOf(at)}
-                  </td>
-                ))}
-              </tr>
-            )),
-            body
-          )
-        : null}
-    </>
-  );
-}
+/** One placeholder line. */
+export const line = (width: string) => (
+  <Skeleton.Input active size="small" style={{ width }} />
+);
 
 export function SkeletonTable({
   columnCount,
@@ -95,7 +40,6 @@ export function SkeletonTable({
   bordered,
   hasActions,
   mobile = false,
-  inTable = false,
 }: Readonly<{
   columnCount: number;
   rowCount: number;
@@ -104,19 +48,7 @@ export function SkeletonTable({
   bordered: boolean;
   hasActions?: boolean;
   mobile?: boolean;
-  /** Draw rows alone, in the antd table whose empty view this is. */
-  inTable?: boolean;
 }>) {
-  if (inTable) {
-    return (
-      <RowsInTable
-        columnCount={Math.max(columnCount, 1)}
-        rowCount={rowCount}
-        loadingLabel={loadingLabel}
-        hasActions={hasActions === true}
-      />
-    );
-  }
   const dataColumns = Math.max(columnCount, 1);
   const totalColumns = dataColumns + (hasActions ? 1 : 0);
   const skeletonColumns = Array.from({ length: totalColumns }, (_, i) => {

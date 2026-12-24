@@ -14,6 +14,7 @@ import {
   type FilterValue,
   type FilterWidget,
   FilterWidgetField,
+  OVERLAY_LAYER,
   relativeTokenEditor,
   type TableLabels,
   type TableSource,
@@ -31,16 +32,16 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 import { ChecklistFilter } from "./ChecklistFilter";
 
-/** Above the filter popover (`zIndex: 10050`) so a MenuItem is clickable. */
+/** Above the filter popover, so a MenuItem is clickable. */
 const FILTER_SELECT_SLOTS = {
   native: false,
   // No choice yet still says what the select is for.
   displayEmpty: true,
-  MenuProps: { sx: { zIndex: 10051 } },
+  MenuProps: { sx: { zIndex: OVERLAY_LAYER.list } },
 } as const;
 
 /** Above the filter popover too, so an Autocomplete option is clickable. */
-const FILTER_POPPER_SLOT = { sx: { zIndex: 10051 } } as const;
+const FILTER_POPPER_SLOT = { sx: { zIndex: OVERLAY_LAYER.list } } as const;
 
 /** Keep the select control hook inside the labelled field root. */
 const FILTER_SELECT_DISPLAY_PROPS: HTMLAttributes<HTMLDivElement> & {

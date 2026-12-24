@@ -7,7 +7,8 @@
 
 For a kit of your own: `createDesktopTable` takes an optional `HeaderCaption` that draws the caption and tooltip of a column that cannot be sorted. `@adapttable/react/adapter` exports `pinnedSurfacePaint(surface)`, the body rail and pinned-cell paint of a kit whose pinned surfaces are one colour, with `selectedRowStyle(tint)` and `tintedSurface(surface)`, which show a selected row's tint on its pinned cells. Base UI, Chakra and Radix draw their pinned columns through it.
 
-- `loadingLineWidth(column)`, on `@adapttable/react/adapter`, is the width of a placeholder line, and `LoadingStatus` tells a screen reader that rows are loading. `VERTICAL_DOTS` places the dots of a "more" glyph, and `POINTER_TARGET` is the 24 px style of a small button.
+- `OVERLAY_LAYER`, on `@adapttable/react/adapter`, holds the z-index of a kit's panels, their lists and the command palette. `PortalContainerProvider` and `usePortalContainer` tell your overlays where to open while the table is fullscreen.
+- `loadingLineWidth(column)`, on `@adapttable/react/adapter`, is the width of a placeholder line, and `LoadingStatus` tells a screen reader that rows are loading. `verticalDotsGlyph(Svg)` draws a "more" glyph, and `POINTER_TARGET` is the 24 px style of a small button.
 - `createRowActionIcons` and `createRowEditIcons`, on `@adapttable/react/adapter`, pick a row control's glyph: the host's own first, then your kit's. `pathGlyph` draws a glyph of paths in your kit's own SVG frame, and `dotsGlyph` one of dots.
 - `createPivotField(Row, Button)`, on `@adapttable/react/adapter`, builds the pivot panel's field from your kit's row and compact button.
 - `filtersFormOf(Tree, Fields, widgets)`, on `@adapttable/react/adapter`, builds the body of a filters panel from your kit's condition builder and fields.

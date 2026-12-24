@@ -11,13 +11,13 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
   withKitEnvironment,
-  sortGlyph,
 } from "@adapttable/vue/adapter";
 import { getCurrentInstance } from "vue";
 
@@ -141,9 +141,9 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 <style>
 /*
  * Vuestic UI stacks an open dropdown or modal at its place among the open ones
- * (1, 2, …). The table's popups, drawers and dialogs sit on the kit's teleport
- * layer instead, above the table's sticky header and pinned cells; nested kit
- * controls open inside them.
+ * (1, 2, …). The table's popups, hints, drawers and dialogs sit on the kit's
+ * teleport layer instead, above the table's sticky header and pinned cells; one
+ * that opens from another comes after it on the page.
  */
 .va-dropdown__content-wrapper.adapttable-vuestic-ui-layer,
 .va-modal.adapttable-vuestic-ui-dialog {

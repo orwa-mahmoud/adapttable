@@ -648,6 +648,7 @@ export {
   type KitGroupTextProps,
   type KitGroupToggleProps,
 } from "./kit/groupHeader";
+export { loadingLineWidth, LoadingStatus } from "./kit/loadingStatus";
 export {
   createMobileCards,
   type KitCardRegions,
@@ -659,13 +660,12 @@ export {
   type KitSummaryCardProps,
   type KitSummaryField,
 } from "./kit/mobileCards";
-export { loadingLineWidth, LoadingStatus } from "./kit/loadingStatus";
 export {
   MobileTarget,
   POINTER_TARGET,
   useMobileTarget,
 } from "./kit/mobileTarget";
-export { PressArea } from "./kit/pressArea";
+export { OVERLAY_LAYER } from "./kit/overlayLayer";
 export {
   createPageButtons,
   createPager,
@@ -688,6 +688,11 @@ export {
   type KitPivotFieldButtonProps,
   type KitPivotFieldRowProps,
 } from "./kit/pivotField";
+export {
+  PortalContainerProvider,
+  usePortalContainer,
+} from "./kit/portalContainer";
+export { PressArea } from "./kit/pressArea";
 export type {
   KitButtonProps,
   KitButtonVariant,
@@ -811,7 +816,6 @@ export {
   useStickyToolbarLayout,
 } from "./layout/useStickyToolbarLayout";
 export { restoreFocusSoon } from "./overlays/restoreFocus";
-export { isFromPopup } from "@adapttable/core/binding";
 export {
   type EscapeCloseOptions,
   useEscapeClose,
@@ -849,7 +853,7 @@ export {
   createRowEditIcons,
   dotsGlyph,
   pathGlyph,
-  VERTICAL_DOTS,
+  verticalDotsGlyph,
 } from "./rows/rowGlyphs";
 export type { RowPinningState, RowPinSide } from "./rows/rowPinning";
 export { rowPinSignature } from "./rows/rowPinning";
@@ -1061,6 +1065,7 @@ export {
   type VirtualTableRow,
   windowGroupedEntries,
 } from "@adapttable/core";
+export { isFromPopup } from "@adapttable/core/binding";
 export {
   FLOATING_MENU_STYLE,
   floatMenu,

@@ -1,4 +1,4 @@
-import { resolveFilterMode, resolvePinnedRows } from "@adapttable/core";
+import { resolvePinnedRows } from "@adapttable/core";
 import {
   applyFeatureNoticesAttribute,
   chromeBodyRegion,
@@ -18,7 +18,6 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { baseActiveFilterCount } from "./chrome/baseFilterCount";
 import type { TableChrome } from "./chrome/tableChromeContract";
-import { useHeaderStays } from "./chrome/useHeaderStays";
 import type { ColumnDef } from "./columnDef";
 import { flattenColumns } from "./columns/flattenColumnTree";
 import {
@@ -181,14 +180,6 @@ export function useTableChrome<TRow>(
     extra: source.extra,
     search: source.search,
   });
-  const emptyUnderHeader = useHeaderStays({
-    body,
-    emptyVariant,
-    headerFilters:
-      resolveFilterMode(props.filtersMode, props.headerFilters) === "header",
-    isMobile,
-    failed: errorState !== undefined,
-  });
   const isRefreshing = chromeIsRefreshing(source);
 
   // `onClearFilters` is a notification: the chrome performs the clear
@@ -223,14 +214,12 @@ export function useTableChrome<TRow>(
   const requestedReorder = useFeatureState(ROW_REORDER) !== undefined;
 
   // A kit builds its body from these: the same totals stay the same object.
-  // They frame rows, so a header without rows draws none.
   const pinnedRows = useMemo(() => {
-    if (emptyUnderHeader) return undefined;
     const resolved = resolvePinnedRows(props.pinnedRows);
     return resolved.top.length > 0 || resolved.bottom.length > 0
       ? resolved
       : undefined;
-  }, [props.pinnedRows, emptyUnderHeader]);
+  }, [props.pinnedRows]);
 
   const showFooter = chromeShowFooter(viewSource, props.pager);
 
@@ -311,7 +300,6 @@ export function useTableChrome<TRow>(
     body,
     errorState,
     emptyVariant,
-    emptyUnderHeader,
     isRefreshing,
     clearFilters,
     clearSearchAndFilters,

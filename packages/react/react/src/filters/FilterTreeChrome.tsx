@@ -72,7 +72,6 @@ const TREE_STACK: CSSProperties = {
 };
 
 const TREE_GROUP_ROOT: CSSProperties = {
-  ...TREE_STACK,
   position: "relative",
   margin: 0,
   padding: 0,
@@ -82,7 +81,6 @@ const TREE_GROUP_ROOT: CSSProperties = {
 
 /** Nested groups sit on a rail so AND/OR depth is visible. */
 const TREE_GROUP_NESTED: CSSProperties = {
-  ...TREE_STACK,
   position: "relative",
   marginBlockStart: 4,
   marginInlineStart: 16,
@@ -352,7 +350,10 @@ function GroupView<TRow>({
       data-adapttable-part="filter-tree-group"
       data-depth={path.length}
       className={classNames.filterTreeGroup}
-      style={path.length > 0 ? TREE_GROUP_NESTED : TREE_GROUP_ROOT}
+      style={{
+        ...TREE_STACK,
+        ...(path.length > 0 ? TREE_GROUP_NESTED : TREE_GROUP_ROOT),
+      }}
     >
       <legend style={VISUALLY_HIDDEN}>
         {group.combinator === "or"

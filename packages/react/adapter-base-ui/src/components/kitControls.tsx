@@ -25,8 +25,8 @@ import {
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
   useLatest,
-  useOpenForQuestion,
   useMobileTarget,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import { Menu } from "@base-ui/react/menu";
 import { Popover as BasePopover } from "@base-ui/react/popover";
@@ -168,7 +168,12 @@ export function FilterHeaderTrigger<TRow>(
         }
       />
       <BasePopover.Portal container={portalContainer}>
-        <BasePopover.Positioner side="bottom" align="start" sideOffset={4}>
+        <BasePopover.Positioner
+          className="adapttable-popup-positioner"
+          side="bottom"
+          align="start"
+          sideOffset={4}
+        >
           <BasePopover.Popup
             {...sessionProps}
             aria-label={headerFilterLabel(props.def, props.labels)}

@@ -25,6 +25,7 @@ import type { UseSavedViewsOptions } from "../url/useSavedViews";
 import { BULK_ACTIONS_BAR_RENDER } from "./barRegions";
 import { COLUMN_LAYOUT_LIVE_RENDER } from "./column-layout-live";
 import { CONTEXT_MENU_REGION_RENDER } from "./contextMenuRegion";
+import { KEPT_HEADER_RENDER } from "./keptHeader";
 import { SELECTION_LIVE_RENDER } from "./selection-live";
 import type {
   FeaturePatch,
@@ -384,7 +385,10 @@ export function filterTypes(
 export function headerFilters(
   options?: HeaderFilterOptions
 ): StaticTableFeature {
-  return rowFree(coreHeaderFilters(options));
+  return {
+    ...rowFree(coreHeaderFilters(options)),
+    renders: [KEPT_HEADER_RENDER],
+  };
 }
 
 /**

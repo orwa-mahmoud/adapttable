@@ -10,7 +10,7 @@ import { useMediaQuery } from "./useMediaQuery";
 /** The media query that matches when the user prefers reduced motion. */
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-const KitMotionOff = createContext(false);
+const KitMotionOff = /* @__PURE__ */ createContext(false);
 
 /**
  * Marks a table whose UI library has turned motion off. Descendants that

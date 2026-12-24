@@ -1,7 +1,7 @@
 import {
   ColumnGroupToggleChrome,
-  type TableChromeSlots,
   sortGlyph,
+  type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { QSpinner } from "quasar";
 import { h } from "vue";

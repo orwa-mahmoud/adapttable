@@ -58,6 +58,8 @@ instead of following future updates.
 This complete component assumes your application implements `POST /api/people`:
 it accepts a `TableQuery` and returns `{ rows, total }`. The server must apply
 the query to the complete matching dataset, not merely the returned page.
+To send the query as a query string instead, `serializeTableQuery(query, { urlKey })`
+writes one that `parseTableQuery` of `@adapttable/server` reads back.
 
 ```ts
 import { Component, signal } from "@angular/core";

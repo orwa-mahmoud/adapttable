@@ -3,10 +3,9 @@ import {
   FilterHeaderControlChrome,
   type FilterHeaderControlOptions,
   type FilterHeaderSlots,
-  FULLSCREEN_MODEL,
-  useFeatureState,
   useFilterHeaderControl,
   useHeaderFilterPopup,
+  usePopupLayer,
 } from "@adapttable/vue/adapter";
 import { Popover, Space } from "ant-design-vue";
 import { h } from "vue";
@@ -23,7 +22,6 @@ defineOptions({ name: "AntdFilterHeaderControl" });
 const { closeOnSelect = undefined, ...props } =
   defineProps<FilterHeaderControlOptions<TRow>>();
 const model = useFilterHeaderControl(() => ({ ...props, closeOnSelect }));
-const fullscreen = useFeatureState(FULLSCREEN_MODEL);
 const { open, setTrigger, direction, readDirection, dismiss } =
   useHeaderFilterPopup<TRow>(props);
 const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
@@ -38,10 +36,7 @@ const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
   );
 // A list or a calendar under a header cell mounts outside the scroll box, as the
 // checklist does, so a short table does not clip it.
-const layer = () => ({
-  teleported: true,
-  appendTo: fullscreen.value?.container ?? undefined,
-});
+const layer = usePopupLayer();
 const controls: FilterHeaderSlots = {
   Search: (control) =>
     h(AntdInput, {
@@ -85,10 +80,7 @@ const controls: FilterHeaderSlots = {
         trigger: ["click"],
         arrow: false,
         destroyTooltipOnHide: true,
-        getPopupContainer: popupContainer(
-          true,
-          fullscreen.value?.container ?? undefined
-        ),
+        getPopupContainer: popupContainer(true, layer().appendTo),
         placement: direction.value === "rtl" ? "bottomRight" : "bottomLeft",
         overlayStyle: { direction: direction.value },
         onOpenChange: (value: boolean) => {

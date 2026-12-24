@@ -777,12 +777,13 @@ describe("useGridFocus — drag, columns and the range announcement", () => {
       );
     }
     render(<Body />);
-    const before = screen.getByRole("grid").dataset.active;
+    const table = screen.getByRole("table");
+    const before = table.dataset.active;
     fireEvent.mouseDown(screen.getByRole("button", { name: "Panel" }));
     act(() => screen.getByRole("button", { name: "Panel" }).focus());
-    expect(screen.getByRole("grid").dataset.active).toBe(before);
-    fireEvent.mouseDown(screen.getByText("Details"));
-    expect(screen.getByRole("grid").dataset.active).toBe('{"row":1,"col":1}');
+    expect(table.dataset.active).toBe(before);
+    act(() => screen.getByRole("gridcell").focus());
+    expect(table.dataset.active).toBe('{"row":1,"col":1}');
   });
 
   it("announces the rectangle's edges and size, not just the cell", () => {

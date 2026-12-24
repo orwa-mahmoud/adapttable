@@ -3,10 +3,9 @@ import {
   FilterHeaderControlChrome,
   type FilterHeaderControlOptions,
   type FilterHeaderSlots,
-  FULLSCREEN_MODEL,
-  useFeatureState,
   useFilterHeaderControl,
   useHeaderFilterPopup,
+  usePopupLayer,
 } from "@adapttable/vue/adapter";
 import { Fragment, h, watch } from "vue";
 import { VaDropdownContent } from "vuestic-ui";
@@ -23,7 +22,6 @@ defineOptions({ name: "VuesticFilterHeaderControl" });
 const { closeOnSelect = undefined, ...props } =
   defineProps<FilterHeaderControlOptions<TRow>>();
 const model = useFilterHeaderControl(() => ({ ...props, closeOnSelect }));
-const fullscreen = useFeatureState(FULLSCREEN_MODEL);
 const { active, open, trigger, setTrigger, direction, readDirection, dismiss } =
   useHeaderFilterPopup<TRow>(props, { handled: handledInside });
 // A cached control that leaves closes its popup, so it comes back closed.
@@ -42,10 +40,7 @@ const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
   );
 // A list or a calendar under a header cell mounts outside the scroll box, as the
 // checklist does, so a short table does not clip it.
-const layer = () => ({
-  teleported: true,
-  appendTo: fullscreen.value?.container ?? undefined,
-});
+const layer = usePopupLayer();
 const controls: FilterHeaderSlots = {
   Search: (control) =>
     h(VuesticInput, {
@@ -106,7 +101,7 @@ const controls: FilterHeaderSlots = {
         {
           open: open.value,
           anchor: trigger.value,
-          container: fullscreen.value?.container ?? undefined,
+          container: layer().appendTo,
           placement: "bottom-start",
           onOutside: () => {
             open.value = false;

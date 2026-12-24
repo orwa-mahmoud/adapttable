@@ -1,6 +1,7 @@
 import {
   scheduleTick,
   type TableAssistantMenuProps,
+  useFullscreenContainer,
   useShortcutsMenu,
 } from "@adapttable/vue/adapter";
 import { defineComponent, h } from "vue";
@@ -36,6 +37,7 @@ function menuItem(
 export const VuesticExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
     const { open, trigger, keydown, draw } = useShortcutsMenu(props);
+    const container = useFullscreenContainer();
     // One callback for every render, so the trigger's ref never toggles.
     const setTrigger = (element: HTMLElement | null) => {
       trigger.value = element;
@@ -77,6 +79,7 @@ export const VuesticExamplesMenu = defineComponent(
           {
             open: open.value && !props.disabled,
             anchor: trigger.value,
+            container: container(),
             placement: "bottom-start",
             onOutside: () => {
               open.value = false;

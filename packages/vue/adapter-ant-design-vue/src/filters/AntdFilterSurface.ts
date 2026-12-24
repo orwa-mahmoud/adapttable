@@ -1,6 +1,7 @@
 import {
   anchoredPanelStyle,
   type FilterPanelSurfaceProps,
+  inOwnPopup,
   scheduleTick,
   trapTab,
   useFilterSurface,
@@ -20,6 +21,8 @@ import {
   presentPopoverContent,
 } from "../overlays/AnchoredPopover";
 
+/** Where Ant Design Vue draws a select's list and a date field's calendar. */
+const FIELD_POPUP = ".ant-select-dropdown, .ant-picker-dropdown";
 /** Kit overlays retain their own positioning, motion and modal backdrop. */
 const BACKDROP_ATTRS = { "data-adapttable-part": "filters-backdrop" };
 
@@ -68,11 +71,15 @@ export const AntdFilterSurface = defineComponent(
       if (instance) scheduleTick(focusPanel);
     };
     // The popover has no backdrop, so a press elsewhere on the page closes it.
+    // A list or a calendar that a field of the panel opened is the panel's own.
     useOutsideDismiss(
       () => surface.opened() && !props.modal,
       () => props.anchor?.ownerDocument,
       () => [panelElement(), props.anchor],
-      () => close("outside")
+      (event) => {
+        if (!inOwnPopup(panelElement(), event.target, FIELD_POPUP))
+          close("outside");
+      }
     );
     // The panel mounts outside the table, so it carries the theme's tokens itself.
     const tokenStyle = useAntdTokenStyle();

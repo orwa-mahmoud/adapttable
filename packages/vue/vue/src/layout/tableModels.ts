@@ -7,8 +7,8 @@ import {
   columnHeaderControllerFor,
   type CssProperties,
   desktopTableStyle,
-  headerSortDir,
   type HeaderGroupCell,
+  headerSortDir,
   type HtmlGroupedHeaderCell,
   sortIndexOf,
 } from "@adapttable/core/binding";

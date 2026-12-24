@@ -29,11 +29,11 @@ import {
   useScopeActivity,
 } from "../store";
 import {
-  type TableUrlActions,
   type TableUrlState,
   useTableUrlStateFor,
   type UseTableUrlStateOptions,
 } from "../url/useTableUrlState";
+import { viewActions } from "../url/viewStateProjection";
 import {
   type SourceViewportOptions,
   useSourceMode,
@@ -112,8 +112,15 @@ export function useFrontendDataWith<TRow>(
   const commit = (): void => {
     if (active.value && source.engineFactory === factoryOf()) source.commit();
   };
-  const { state, ...viewActions } = useViewState(options, mode);
-  const actions = committedActions(viewActions, commit);
+  const { state, ...storeActions } = useViewState(options, mode);
+  // Each action publishes the engine it changed before it returns: the
+  // engine's rows and revisions are read right after an action, while the
+  // scope's own commit waits for the next flush. That one then finds nothing
+  // left to publish, so a change is told once.
+  const actions = viewActions((name, args) => {
+    Reflect.apply(storeActions[name], storeActions, args);
+    commit();
+  });
   const fetchNextPage = (): void => {
     if (!active.value) return;
     const current = snapshot.value;
@@ -222,37 +229,4 @@ export function useFrontendDataWith<TRow>(
     return published;
   }, commit);
   return snapshot;
-}
-
-/**
- * The view's actions, each publishing the engine it changed before it returns:
- * the engine's rows and revisions are read right after an action, while the
- * scope's own commit waits for the next flush. That one then finds nothing
- * left to publish, so a change is told once.
- */
-function committedActions(
-  view: TableUrlActions,
-  commit: () => void
-): TableUrlActions {
-  const committed =
-    <TArgs extends unknown[]>(action: (...args: TArgs) => void) =>
-    (...args: TArgs): void => {
-      action(...args);
-      commit();
-    };
-  return {
-    setPage: committed(view.setPage),
-    setLimit: committed(view.setLimit),
-    setSort: committed(view.setSort),
-    setGroupBy: committed(view.setGroupBy),
-    initializeGroupBy: committed(view.initializeGroupBy),
-    setGroupAggregateOverrides: committed(view.setGroupAggregateOverrides),
-    toggleSortLevel: committed(view.toggleSortLevel),
-    setSearch: committed(view.setSearch),
-    setExtra: committed(view.setExtra),
-    setExtras: committed(view.setExtras),
-    setFilterTree: committed(view.setFilterTree),
-    clearExtras: committed(view.clearExtras),
-    clearAll: committed(view.clearAll),
-  };
 }

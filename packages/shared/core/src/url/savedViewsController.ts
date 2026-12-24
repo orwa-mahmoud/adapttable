@@ -23,8 +23,8 @@ import type { LayoutStorage } from "../state/tableStores";
 import { safeLocalStorage } from "../utils/env";
 import { sameItems } from "../utils/sameItems";
 import { createMemoryAdapter, resolveUrlAdapter } from "./historyAdapter";
-import type { UrlStateAdapter } from "./urlStateAdapter";
 import { captureScreenState, showScreenState } from "./screenState";
+import type { UrlStateAdapter } from "./urlStateAdapter";
 
 /**
  * One captured view: a name plus the table's own URL params.

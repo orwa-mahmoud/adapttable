@@ -293,47 +293,38 @@ export function createMobileCards<TExtra>(
   const { CardFrame, FieldLabel, FieldValue, Select, RowActions } = kit;
   const usePartClass = kit.usePartClass ?? noPartClass;
 
-  /** One line of a card: the field's label, if it shows one, and its value. */
-  const drawField = ({
-    id,
-    label,
-    value,
-    flash,
-    look,
-    compact,
-    classOf,
-  }: Readonly<{
-    id: string;
-    label: ReactNode;
-    value: ReactNode;
-    flash?: "" | undefined;
-    look: KitCardsLook;
-    compact: boolean;
-    classOf: ReturnType<KitUsePartClass>;
-  }>): ReactElement => {
-    const labelled = Boolean(label);
-    return (
-      <div
-        key={id}
-        data-adapttable-part="card-row"
-        className={classOf("card-row")}
-        style={look.field(labelled, compact)}
-      >
-        {labelled && (
-          <FieldLabel labelled data-adapttable-part="card-label">
-            {label}
-          </FieldLabel>
-        )}
-        <FieldValue
-          labelled={labelled}
-          data-adapttable-part="card-value"
-          data-flash={flash}
+  /** Draws one line of a card: the field's label, if any, and its value. */
+  const lineOf =
+    (look: KitCardsLook, compact: boolean, className: string | undefined) =>
+    (
+      id: string,
+      label: ReactNode,
+      value: ReactNode,
+      flash?: ""
+    ): ReactElement => {
+      const labelled = Boolean(label);
+      return (
+        <div
+          key={id}
+          data-adapttable-part="card-row"
+          className={className}
+          style={look.field(labelled, compact)}
         >
-          {value}
-        </FieldValue>
-      </div>
-    );
-  };
+          {labelled && (
+            <FieldLabel labelled data-adapttable-part="card-label">
+              {label}
+            </FieldLabel>
+          )}
+          <FieldValue
+            labelled={labelled}
+            data-adapttable-part="card-value"
+            data-flash={flash}
+          >
+            {value}
+          </FieldValue>
+        </div>
+      );
+    };
 
   /** The totals of the summary card, laid out as a card's fields are. */
   function Totals({
@@ -341,18 +332,15 @@ export function createMobileCards<TExtra>(
     compact,
   }: Readonly<Pick<KitSummaryCardProps, "fields" | "compact">>): ReactElement {
     const look = kit.useLook();
-    const classOf = usePartClass();
+    const line = lineOf(look, compact, usePartClass()("card-row"));
     return (
       <div style={look.grid(compact)}>
         {fields.map(({ key, label, value }) =>
-          drawField({
-            id: key,
+          line(
+            key,
             label,
-            value: look.total ? <div style={look.total}>{value}</div> : value,
-            look,
-            compact,
-            classOf,
-          })
+            look.total ? <div style={look.total}>{value}</div> : value
+          )
         )}
       </div>
     );
@@ -429,16 +417,14 @@ export function createMobileCards<TExtra>(
       row,
       id
     );
+    const line = lineOf(look, compact, classOf("card-row"));
     const field = ({ column, label, value }: (typeof fields)[number]) =>
-      drawField({
-        id: column.key,
+      line(
+        column.key,
         label,
         value,
-        flash: cellFlashAttr(isCellFlashing, id, column.key),
-        look,
-        compact,
-        classOf,
-      });
+        cellFlashAttr(isCellFlashing, id, column.key)
+      );
     // The title is the first field without a label. A labelled column is
     // never promoted, and a host's own card has no title.
     const titleField =

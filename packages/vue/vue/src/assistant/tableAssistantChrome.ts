@@ -34,6 +34,7 @@ import {
 } from "vue";
 
 import { coreIcon } from "../layout/coreIcon";
+import { useFullscreenContainer } from "../layout/popupLayer";
 import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
 import { approvalIdentity } from "./approvalIdentity";
@@ -68,6 +69,8 @@ interface ChromeState {
   readonly conversation: ShallowRef<HTMLElement | null>;
   readonly unseen: Readonly<ShallowRef<boolean>>;
   readonly reviewExpanded: ShallowRef<boolean>;
+  /** The table while it is in fullscreen, where nothing else is drawn. */
+  readonly container: () => HTMLElement | undefined;
   readonly close: () => void;
   readonly jump: () => void;
   readonly onScroll: () => void;
@@ -720,7 +723,7 @@ function draw(
   ];
   const target =
     props.boundary === undefined || props.boundary === "viewport"
-      ? "body"
+      ? (state.container() ?? "body")
       : props.boundary.current;
   return mode === "floating" && state.active.value && target
     ? h(Teleport, { to: target }, [
@@ -760,6 +763,7 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
     const conversation = shallowRef<HTMLElement | null>(null);
     const unseen = shallowRef(false);
     const reviewExpanded = shallowRef(false);
+    const container = useFullscreenContainer();
     watch(
       [
         () => approvalIdentity(props.approval),
@@ -867,6 +871,7 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
       conversation,
       unseen,
       reviewExpanded,
+      container,
       close,
       jump,
       onScroll,

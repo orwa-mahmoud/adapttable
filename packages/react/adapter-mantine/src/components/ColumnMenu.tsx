@@ -11,6 +11,7 @@ import {
   type KitPopoverProps,
   type KitRenameFieldProps,
   type KitSelectProps,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
 import {
   ActionIcon,
@@ -164,7 +165,7 @@ export function Popover({
       trapFocus
       returnFocus={false}
       closeOnEscape={false}
-      zIndex={10050}
+      zIndex={OVERLAY_LAYER.panel}
       middlewares={{
         flip: false,
         shift: { padding: 8 },

@@ -11,8 +11,8 @@ import {
   type GroupingPanelSelectProps,
   type GroupingPanelSlots,
   type GroupingPanelSurfaceProps,
-  useMobileTarget,
   PressArea,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   Box,

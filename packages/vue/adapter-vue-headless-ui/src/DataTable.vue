@@ -16,13 +16,13 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
+  touchTarget,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
-  sortGlyph,
-  touchTarget,
 } from "@adapttable/vue/adapter";
 import { computed } from "vue";
 

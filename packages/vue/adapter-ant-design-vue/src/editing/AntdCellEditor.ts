@@ -2,9 +2,8 @@ import {
   CELL_EDITOR_PROPS,
   cellEditorFields,
   type EditableCellEditorProps,
-  FULLSCREEN_MODEL,
   useCellEditorHost,
-  useFeatureState,
+  usePopupLayer,
   withProps,
 } from "@adapttable/vue/adapter";
 import { createVNode, defineComponent, h } from "vue";
@@ -18,7 +17,7 @@ import { antdValueField } from "../controls/valueField";
 /** The kit owns its nested popup; draft and commit transitions stay in Chrome. */
 const AntdCellEditorPresentation = defineComponent(
   (props: EditableCellEditorProps<unknown> & { className?: string }) => {
-    const fullscreen = useFeatureState(FULLSCREEN_MODEL);
+    const popupLayer = usePopupLayer();
     const { present, popup, fieldRef, hostAttrs } = useCellEditorHost(props);
     function control() {
       const editor = props.controller.editor;
@@ -32,10 +31,7 @@ const AntdCellEditorPresentation = defineComponent(
       // A list or a calendar mounts outside the scroll box, so a short table or
       // a pinned cell does not clip or cover it, and it counts as the editor's
       // own popup.
-      const layer = {
-        teleported: true,
-        appendTo: fullscreen.value?.container ?? undefined,
-      };
+      const layer = popupLayer();
       if (editor && typeof editor === "object")
         return editor.type === "multi-select"
           ? h(AntdMultiSelect, { ...fields.multiSelect(), ...layer })

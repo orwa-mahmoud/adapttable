@@ -2,13 +2,12 @@ import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
   eventHandlers,
-  FULLSCREEN_MODEL,
   isDangerColor,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
-  useFeatureState,
+  useFullscreenContainer,
   withProps,
 } from "@adapttable/vue/adapter";
 import {
@@ -44,7 +43,7 @@ const actionProps = {
 const VuesticRowActionsPresentation = defineComponent(
   (props: VuesticRowActionsProps<unknown>) => {
     const trigger = shallowRef<HTMLElement | null>(null);
-    const fullscreen = useFeatureState(FULLSCREEN_MODEL);
+    const container = useFullscreenContainer();
     // The trigger is the table's own button, so its expanded state is
     // tracked here and written to it.
     const open = shallowRef(false);
@@ -144,7 +143,7 @@ const VuesticRowActionsPresentation = defineComponent(
                 {
                   open: open.value,
                   anchor: trigger.value,
-                  container: fullscreen.value?.container ?? undefined,
+                  container: container(),
                   placement: "bottom-end",
                   onOutside: () => {
                     open.value = false;

@@ -23,7 +23,7 @@ export function missingCode(
   );
   return option
     ? [
-        `a feature sets "${option}" and brings no code to select rows with, so the table loads it after its first draw. Compose \`selection()\` from the kit, or set it with \`feature(id, { ${option} })\`, to select from the start.`,
+        `a feature sets "${option}" and brings no code to select rows with. Compose \`selection()\` from the kit, or set it with \`feature(id, { ${option} })\`.`,
       ]
     : [];
 }

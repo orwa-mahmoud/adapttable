@@ -1,5 +1,9 @@
 import { usePointerDismiss } from "@adapttable/react";
-import type { Direction, TableLabels } from "@adapttable/react/adapter";
+import {
+  type Direction,
+  OVERLAY_LAYER,
+  type TableLabels,
+} from "@adapttable/react/adapter";
 import { Button, Group, Popover, Stack, Text } from "@mantine/core";
 import { type ReactNode, useRef } from "react";
 
@@ -80,7 +84,7 @@ export function FilterPopover({
           },
         }}
         withinPortal
-        zIndex={10050}
+        zIndex={OVERLAY_LAYER.panel}
         shadow="md"
         radius="md"
         width={380}

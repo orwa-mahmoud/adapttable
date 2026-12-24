@@ -367,6 +367,12 @@ export {
   useOutsideDismiss,
 } from "./layout/overlayFocus";
 export {
+  type PopupLayer,
+  useFullscreenContainer,
+  usePopupDirection,
+  usePopupLayer,
+} from "./layout/popupLayer";
+export {
   desktopRowContext,
   keepTableControls,
   tableRowView,
@@ -497,6 +503,7 @@ export type {
   DataTableProps,
   DataTableSlots,
 } from "./tableAdapterContracts";
+export { touchTarget } from "./touchTarget";
 export type {
   SavedViewsMenuChromeProps,
   SavedViewsMenuSlots,
@@ -509,7 +516,6 @@ export type {
 export { SavedViewsPanelChrome } from "./url/SavedViewsPanelChrome";
 export type { UseDataTableShellResult } from "./useDataTableShell";
 export { useDataTableShell } from "./useDataTableShell";
-export { touchTarget } from "./touchTarget";
 export { useElementClass } from "./useElementClass";
 export { useElementRef } from "./useElementRef";
 export type {

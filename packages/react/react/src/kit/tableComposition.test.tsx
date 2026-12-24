@@ -9,7 +9,7 @@ import { type ReactNode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
-import { columnMenu, contextMenu } from "../features/factories";
+import { columnMenu, contextMenu, headerFilters } from "../features/factories";
 import { useTableFeatures } from "../features/featureHost";
 import {
   FeatureProviders,
@@ -267,7 +267,7 @@ describe("TableComposition", () => {
 
   it("draws the skeleton below a header that stays while rows load", () => {
     const override: Override = {
-      headerFilters: true,
+      features: [headerFilters()],
       slots: { skeleton: <i data-testid="own-skeleton" /> },
     };
     const { rerender } = render(<Table url="q=a" override={override} />);
@@ -281,7 +281,7 @@ describe("TableComposition", () => {
         url="q=a"
         rows={[]}
         isLoading
-        override={{ headerFilters: true, skeletonRows: 4 }}
+        override={{ features: [headerFilters()], skeletonRows: 4 }}
       />
     );
     expect(screen.getByTestId("kit-body")).toBe(body);

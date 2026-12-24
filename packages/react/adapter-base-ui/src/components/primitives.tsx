@@ -36,7 +36,10 @@ export function Tooltip({
       <BaseTooltip.Root>
         <BaseTooltip.Trigger render={children as ReactElement} />
         <BaseTooltip.Portal container={portalContainer}>
-          <BaseTooltip.Positioner sideOffset={6}>
+          <BaseTooltip.Positioner
+            className="adapttable-popup-positioner"
+            sideOffset={6}
+          >
             <BaseTooltip.Popup className="adapttable-tooltip">
               {label}
             </BaseTooltip.Popup>

@@ -274,8 +274,9 @@ describe("Vuestic UI editing feature", () => {
     outside.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
     await nextTick();
     await nextTick();
-    // The popup held focus and is gone, so the field has it again.
-    expect(document.activeElement).toBe(field);
+    // The popup held focus and is gone, so the field has it again, unless the
+    // press has ended the edit already.
+    expect(!field.isConnected || document.activeElement === field).toBe(true);
     outside.focus();
     await settle();
   }

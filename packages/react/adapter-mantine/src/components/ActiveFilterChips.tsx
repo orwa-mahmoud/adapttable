@@ -22,7 +22,6 @@ const CHIP: CSSProperties = {
 
 /** A 24 px target that leaves the 22 px pill its height. */
 const REMOVE: CSSProperties = {
-  ...POINTER_TARGET,
   marginBlock: -1,
 };
 
@@ -83,7 +82,7 @@ export function ActiveFilterChips({
             "aria-label": removeLabel(chip.label),
             "aria-hidden": false,
             tabIndex: 0,
-            style: { ...REMOVE, ...touchTarget },
+            style: { ...POINTER_TARGET, ...REMOVE, ...touchTarget },
             // The glyph keeps its size when the target grows.
             iconSize: "1.1em",
           }}

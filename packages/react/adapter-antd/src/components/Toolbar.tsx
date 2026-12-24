@@ -105,70 +105,73 @@ function SortSelect({
 }
 
 /** The toolbar's buttons: add-row primary at antd's size, the rest small. */
-const Button = forwardRef<HTMLButtonElement, KitButtonProps>(function Button(
-  {
-    elementRef,
-    variant,
-    tone: _tone,
-    fullWidth: _fullWidth,
-    justify: _justify,
-    busy,
-    type: htmlType = "button",
-    ...rest
-  },
-  ref
-) {
-  const primary = variant === "filled";
-  return (
-    <AntButton
-      ref={mergeRefs(ref, elementRef)}
-      htmlType={htmlType}
-      size={primary ? undefined : "small"}
-      type={primary ? "primary" : "default"}
-      loading={busy}
-      {...rest}
-    />
-  );
-});
-
-const INLINE_FLEX = { display: "inline-flex" } as const;
-
-const FiltersButton = forwardRef<HTMLButtonElement, KitFiltersButtonProps>(
-  function FiltersButton(
+const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, KitButtonProps>(
+  function Button(
     {
       elementRef,
-      label,
-      count,
-      expanded,
-      open,
-      onPointerDown,
-      onClick,
-      ...target
+      variant,
+      tone: _tone,
+      fullWidth: _fullWidth,
+      justify: _justify,
+      busy,
+      type: htmlType = "button",
+      ...rest
     },
     ref
   ) {
+    const primary = variant === "filled";
     return (
-      <Badge count={count} size="small">
-        <AntButton
-          ref={mergeRefs(ref, elementRef)}
-          icon={
-            <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
-              <FiltersIcon size={16} />
-            </span>
-          }
-          aria-expanded={expanded}
-          data-adapttable-part="filters-button"
-          data-active={open || undefined}
-          onPointerDown={onPointerDown}
-          onClick={onClick}
-          {...target}
-        >
-          {label}
-        </AntButton>
-      </Badge>
+      <AntButton
+        ref={mergeRefs(ref, elementRef)}
+        htmlType={htmlType}
+        size={primary ? undefined : "small"}
+        type={primary ? "primary" : "default"}
+        loading={busy}
+        {...rest}
+      />
     );
   }
 );
+
+const INLINE_FLEX = { display: "inline-flex" } as const;
+
+const FiltersButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitFiltersButtonProps
+>(function FiltersButton(
+  {
+    elementRef,
+    label,
+    count,
+    expanded,
+    open,
+    onPointerDown,
+    onClick,
+    ...target
+  },
+  ref
+) {
+  return (
+    <Badge count={count} size="small">
+      <AntButton
+        ref={mergeRefs(ref, elementRef)}
+        icon={
+          <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
+            <FiltersIcon size={16} />
+          </span>
+        }
+        aria-expanded={expanded}
+        data-adapttable-part="filters-button"
+        data-active={open || undefined}
+        onPointerDown={onPointerDown}
+        onClick={onClick}
+        {...target}
+      >
+        {label}
+      </AntButton>
+    </Badge>
+  );
+});
 
 const ROWS_PER_PAGE = { minWidth: 110 } as const;
 

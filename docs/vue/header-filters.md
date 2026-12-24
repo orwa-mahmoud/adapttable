@@ -9,8 +9,8 @@ from your selected adapter so its own kit renders the controls. See
 `FilterHeaderControl` renders one compact search, select, boolean, range or
 multi-choice control. `FilterHeaderRow` places those controls in a second
 header row under the columns you supply. Import either from the native root
-or `/header-filters`. The existing `headerFilters()` feature keeps its funnel
-buttons and popovers.
+or `/header-filters`. The existing `headerFilters()` feature, whose
+options are `HeaderFiltersOptions`, keeps its funnel buttons and popovers.
 
 `FilterHeaderControlOptions<TRow>` extends `FilterHeaderControlProps<TRow>`
 with an optional `menuClassName` for multi-choice menus. The row accepts

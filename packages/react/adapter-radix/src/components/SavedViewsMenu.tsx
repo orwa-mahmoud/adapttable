@@ -61,43 +61,45 @@ export interface SavedViewsMenuProps {
  * quiet compact button filling its row, the save button solid in the accent
  * given to the menu.
  */
-const Button = forwardRef<HTMLButtonElement, KitButtonProps>(function Button(
-  {
-    elementRef,
-    variant,
-    tone: _tone,
-    fullWidth,
-    justify,
-    busy,
-    style,
-    ...rest
-  },
-  ref
-) {
-  const accent = useAccentColor();
-  const trigger = variant === "outlined";
-  const quiet = variant === "text";
-  let look: "outline" | "ghost" | "solid" = "solid";
-  if (trigger) look = "outline";
-  else if (quiet) look = "ghost";
-  return (
-    <UiButton
-      ref={mergeRefs(ref, elementRef)}
-      type="button"
-      size={trigger ? "2" : "1"}
-      variant={look}
-      color={look === "solid" ? accent : undefined}
-      loading={busy}
-      style={{
-        ...(fullWidth ? { flex: 1 } : undefined),
-        ...(justify ? { justifyContent: "flex-start" } : undefined),
-        ...(look === "solid" ? { flexShrink: 0 } : undefined),
-        ...style,
-      }}
-      {...rest}
-    />
-  );
-});
+const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, KitButtonProps>(
+  function Button(
+    {
+      elementRef,
+      variant,
+      tone: _tone,
+      fullWidth,
+      justify,
+      busy,
+      style,
+      ...rest
+    },
+    ref
+  ) {
+    const accent = useAccentColor();
+    const trigger = variant === "outlined";
+    const quiet = variant === "text";
+    let look: "outline" | "ghost" | "solid" = "solid";
+    if (trigger) look = "outline";
+    else if (quiet) look = "ghost";
+    return (
+      <UiButton
+        ref={mergeRefs(ref, elementRef)}
+        type="button"
+        size={trigger ? "2" : "1"}
+        variant={look}
+        color={look === "solid" ? accent : undefined}
+        loading={busy}
+        style={{
+          ...(fullWidth ? { flex: 1 } : undefined),
+          ...(justify ? { justifyContent: "flex-start" } : undefined),
+          ...(look === "solid" ? { flexShrink: 0 } : undefined),
+          ...style,
+        }}
+        {...rest}
+      />
+    );
+  }
+);
 
 const ROW = {
   display: "flex",

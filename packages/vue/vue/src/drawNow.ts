@@ -5,18 +5,16 @@
  */
 import { type ComponentInternalInstance, isVNode } from "vue";
 
-function drawComponent(component: ComponentInternalInstance): void {
-  if (!component.isMounted || component.isUnmounted) return;
-  if (component.effect.dirty) component.update();
-  drawInside(component.subTree);
-}
-
-/** Draws every component below a node, whether its parent drew or not. */
-function drawInside(node: unknown): void {
-  if (Array.isArray(node)) node.forEach(drawInside);
+/** Draws what waits below a node, whether its parent drew or not. */
+function draw(node: unknown): void {
+  if (Array.isArray(node)) node.forEach(draw);
   else if (isVNode(node)) {
-    if (node.component) drawComponent(node.component);
-    else drawInside(node.children);
+    const { component } = node;
+    if (!component) draw(node.children);
+    else if (component.isMounted && !component.isUnmounted) {
+      if (component.effect.dirty) component.update();
+      draw(component.subTree);
+    }
   }
 }
 
@@ -29,8 +27,9 @@ function drawInside(node: unknown): void {
 export function componentDrawer(
   component: ComponentInternalInstance | null
 ): (() => void) | undefined {
-  if (!component) return undefined;
-  return () => {
-    drawComponent(component);
-  };
+  return component
+    ? () => {
+        draw(component.vnode);
+      }
+    : undefined;
 }

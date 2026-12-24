@@ -1,6 +1,7 @@
 import {
   type Direction,
   isComposingKey,
+  OVERLAY_LAYER,
   type TableLabels,
   useLatest,
 } from "@adapttable/react/adapter";
@@ -9,11 +10,7 @@ import { createPortal } from "react-dom";
 
 import { cx } from "../cx";
 import type { DataTableClassNames } from "../types";
-import {
-  OVERLAY_Z,
-  placeOverlayBelowTrigger,
-  VIEWPORT_GUTTER,
-} from "./overlayPlacement";
+import { placeOverlayBelowTrigger, VIEWPORT_GUTTER } from "./overlayPlacement";
 import { usePortalContainer } from "./portalContainer";
 
 /**
@@ -138,7 +135,7 @@ export function FilterPopover({
       className={cx("adapttable-filters-popover", classNames.filtersPopover)}
       style={{
         position: "fixed",
-        zIndex: OVERLAY_Z,
+        zIndex: OVERLAY_LAYER.panel,
         width: 380,
         maxWidth: `calc(100vw - ${VIEWPORT_GUTTER * 2}px)`,
         overflowY: "auto",

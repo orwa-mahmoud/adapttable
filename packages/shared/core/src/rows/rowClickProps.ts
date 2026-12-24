@@ -1,5 +1,3 @@
-import { isFromPopup } from "../overlays/popupEvent";
-
 /**
  * Handlers + affordance for an activatable (clickable) row.
  *
@@ -22,12 +20,16 @@ export interface RowClickProps {
   style: { cursor: "pointer" };
 }
 
-/** What a click or a key belongs to before it belongs to the row around it. */
+/**
+ * What a click or a key belongs to before it belongs to the row around it: a
+ * control, or a popup a cell opened.
+ */
 const CONTROLS =
   "button,a,input,select,textarea,label,summary," +
   "[contenteditable]:not([contenteditable='false'])," +
   "[role='button'],[role='checkbox'],[role='switch'],[role='combobox']," +
-  "[role='option'],[role='menuitem']";
+  "[role='option'],[role='menuitem']," +
+  "dialog,[role='dialog'],[role='alertdialog'],[role='menu'],[role='listbox']";
 
 /**
  * True when the event started on an interactive child (button, link, input,
@@ -42,12 +44,11 @@ export function fromInteractiveChild(
   if (!(target instanceof Element)) return false;
   const control = target.closest(CONTROLS);
   if (!row) return control !== null;
-  // A target the click itself took out of the row and off the page has no
-  // place to tell by.
-  if (!target.isConnected && !row.contains(target)) return control !== null;
-  if (isFromPopup(row, target)) return true;
-  // The row may be an option of a list itself, or sit in a document that is
-  // being edited.
+  // An event from elsewhere on the page came out of a popup a cell opened. A
+  // target the click itself took off the page has no place to tell by.
+  if (!row.contains(target)) return target.isConnected || control !== null;
+  // The row may be an option of a list itself, or sit in a dialog or in a
+  // document that is being edited.
   return control !== null && control !== row && row.contains(control);
 }
 

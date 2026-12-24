@@ -8,6 +8,7 @@ import {
   type TableRevisions,
   type TableRowScope,
 } from "@adapttable/core";
+import { showsNothing } from "@adapttable/core/binding";
 
 import { type SharedApproval, sharedApproval } from "./approvalConfig";
 import type { CommitPolicy, RowAddressScope, WritePolicy } from "./keys";
@@ -160,16 +161,18 @@ function projectedColumns(
   return ids.filter((id) => asked.has(id));
 }
 
-function cellsForRow<TRow>(
+/**
+ * How one read takes a column's cell: `null` where the column leaves it empty,
+ * unless `formatValue` or `exportValue` states what it holds.
+ */
+function cellReader<TRow>(
   table: NeutralTable<TRow>,
-  row: TRow,
-  projected: readonly string[]
-): Record<string, unknown> {
-  const cells: Record<string, unknown> = {};
-  for (const id of projected) {
-    cells[id] = transportCellValue(table.cellValue(row, id));
-  }
-  return cells;
+  id: string
+): (row: TRow) => unknown {
+  const read = (row: TRow) => transportCellValue(table.cellValue(row, id));
+  const column = table.columns.find((candidate) => candidate.key === id);
+  if (!column || column.formatValue || column.exportValue) return read;
+  return (row) => (showsNothing(column, row) ? null : read(row));
 }
 
 function assertScopeAvailable<TRow>(
@@ -197,11 +200,13 @@ export function readRowsFromNeutral<TRow>(
   const hidden = columns.filter((column) => !column.readable).map((c) => c.id);
   const limit = boundLimit(query.limit, readMax);
   const sliced = rows.slice(query.offset, query.offset + limit);
-  const projected = projectedColumns(readable, query.columns);
+  const readers = projectedColumns(readable, query.columns).map(
+    (id) => [id, cellReader(table, id)] as const
+  );
   return {
     rows: sliced.map((row) => ({
       rowKey: table.rowKey(row),
-      cells: cellsForRow(table, row, projected),
+      cells: Object.fromEntries(readers.map(([id, read]) => [id, read(row)])),
     })),
     offset: query.offset,
     limit,

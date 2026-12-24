@@ -1997,13 +1997,13 @@ export {
 export type { ClickedOpener } from "./overlays/clickedOpener";
 export { watchClickedOpener } from "./overlays/clickedOpener";
 export { isElementShowing, shouldEscapeClose } from "./overlays/escapeClose";
-export { isFromPopup } from "./overlays/popupEvent";
 export type { PlaceFloatingMenu } from "./overlays/floatingMenu";
 export {
   FLOATING_MENU_STYLE,
   floatMenu,
   placeMenuAtPoint,
 } from "./overlays/floatingMenu";
+export { isFromPopup } from "./overlays/popupEvent";
 export { focusWasDropped, restoreFocusSoon } from "./overlays/restoreFocus";
 export {
   computePagination,
@@ -2244,7 +2244,6 @@ export type {
 } from "./url/savedViewsController";
 export { createSavedViewsController } from "./url/savedViewsController";
 export { savedViewsErrorText } from "./url/savedViewsErrorText";
-export { forwardUrlAdapter, givenUrlAdapter } from "./url/screenState";
 export type {
   SavedViewGlyph,
   SavedViewRenameController,
@@ -2257,6 +2256,7 @@ export {
   SAVED_VIEW_GLYPH_PATHS,
   savedViewRowControls,
 } from "./url/savedViewsPanelModel";
+export { forwardUrlAdapter, givenUrlAdapter } from "./url/screenState";
 export { PARAM_SORT } from "./url/urlParams";
 export {
   activeRowSlice,

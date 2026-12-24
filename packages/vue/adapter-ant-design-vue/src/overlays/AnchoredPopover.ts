@@ -1,6 +1,8 @@
 import { Popover } from "ant-design-vue";
 import { type CSSProperties, defineComponent, h, type VNodeChild } from "vue";
 
+import { VIEWPORT_OVERFLOW } from "../controls/popupContainer";
+
 const containerKeys = new WeakMap<Element, number>();
 let nextContainerKey = 0;
 /** A stable key per container, so a moved container remounts the popup there. */
@@ -13,18 +15,6 @@ function containerKey(container: Element | undefined): number {
   }
   return key;
 }
-
-/**
- * Ant Design Vue hands these overflow options to its aligner as they are, and
- * the aligner bounds the flip by the viewport only when `alwaysByViewport` is
- * set; otherwise it measures the whole document, so a popover near the bottom
- * of a long page never opens upward.
- */
-const VIEWPORT_OVERFLOW = {
-  adjustX: 1,
-  adjustY: 1,
-  alwaysByViewport: true,
-} as const;
 
 /**
  * An Ant Design Vue popover that opens against an element the table already

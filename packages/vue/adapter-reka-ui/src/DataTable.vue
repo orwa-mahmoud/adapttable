@@ -16,14 +16,14 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
+  touchTarget,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
   withKitEnvironment,
-  sortGlyph,
-  touchTarget,
 } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
 import { computed } from "vue";

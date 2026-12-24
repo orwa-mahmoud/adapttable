@@ -50,6 +50,9 @@ export function FilterPopover({
 }: Readonly<FilterPopoverProps>) {
   const anchorRef = useRef<HTMLSpanElement>(null);
   const reclaimRef = useRef<(() => void) | undefined>(undefined);
+  // The Escape that reached the card's own layer unanswered. Ark marks it as
+  // handled there, although `closeOnEscape` leaves the closing to this kit.
+  const ownEscapeRef = useRef<Event | undefined>(undefined);
 
   // Ark's `closeOnEscape` restores focus only through `Popover.Trigger`, which
   // this layout doesn't use (the Filters button is an external anchor). Handle
@@ -61,7 +64,7 @@ export function FilterPopover({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || isComposingKey(event)) return;
       // A layer over the card has answered already.
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented && event !== ownEscapeRef.current) return;
       event.preventDefault();
       onClose();
       const trigger =
@@ -100,6 +103,9 @@ export function FilterPopover({
       }}
       closeOnInteractOutside
       closeOnEscape={false}
+      onEscapeKeyDown={(event) => {
+        ownEscapeRef.current = event.defaultPrevented ? undefined : event;
+      }}
       lazyMount
       unmountOnExit
     >

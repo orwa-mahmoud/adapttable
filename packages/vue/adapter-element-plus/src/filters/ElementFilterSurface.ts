@@ -1,12 +1,11 @@
 import {
   type FilterPanelSurfaceProps,
-  FULLSCREEN_MODEL,
   inOwnPopup,
   isComposingKey,
   rtlScrollbarGutter,
   scheduleTick,
   useAnchorKeydown,
-  useFeatureState,
+  useFullscreenContainer,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import {
@@ -30,7 +29,7 @@ export const ElementFilterSurface = defineComponent(
   ) => {
     const mounted = shallowRef(false);
     const active = useScopeActivity();
-    const fullscreen = useFeatureState(FULLSCREEN_MODEL);
+    const container = useFullscreenContainer();
     const panel = shallowRef<CardInstance>();
     onMounted(() => {
       mounted.value = true;
@@ -113,7 +112,7 @@ export const ElementFilterSurface = defineComponent(
             modelValue: props.open,
             title: props.label,
             direction: props.dir === "rtl" ? "ltr" : "rtl",
-            appendTo: props.container ?? fullscreen.value?.container ?? "body",
+            appendTo: props.container ?? container() ?? "body",
             appendToBody: true,
             modal: true,
             modalClass: props.backdropClassName,
@@ -143,7 +142,7 @@ export const ElementFilterSurface = defineComponent(
           role: "dialog",
           "aria-label": props.label,
           placement: props.dir === "rtl" ? "bottom-end" : "bottom-start",
-          appendTo: props.container ?? fullscreen.value?.container ?? "body",
+          appendTo: props.container ?? container() ?? "body",
           teleported: true,
           persistent: false,
           showArrow: false,

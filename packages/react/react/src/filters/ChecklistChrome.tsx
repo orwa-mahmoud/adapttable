@@ -69,7 +69,6 @@ const LIST: CSSProperties = {
  * its content or the scrollbar would describe the window instead of the list.
  */
 const WINDOWED_LIST: CSSProperties = {
-  ...LIST,
   maxHeight: undefined,
   height: CHECKLIST_LIST_HEIGHT,
   alignItems: "flex-start",
@@ -77,7 +76,9 @@ const WINDOWED_LIST: CSSProperties = {
 };
 
 const OPTION: CSSProperties = {
-  flex: "0 0 auto",
+  flexGrow: 0,
+  flexShrink: 0,
+  flexBasis: "auto",
   display: "inline-flex",
   alignItems: "center",
   maxWidth: "100%",
@@ -89,8 +90,7 @@ const OPTION: CSSProperties = {
  * such number.
  */
 const WINDOWED_OPTION: CSSProperties = {
-  ...OPTION,
-  flex: `0 0 ${CHECKLIST_ITEM_WIDTH}px`,
+  flexBasis: CHECKLIST_ITEM_WIDTH,
   minWidth: 0,
 };
 
@@ -154,7 +154,7 @@ export function ChecklistChrome<TRow>({
         className={
           classNames.filterChecklistList ?? classNames.filterCheckboxGroup
         }
-        style={state.virtualize ? WINDOWED_LIST : LIST}
+        style={{ ...LIST, ...(state.virtualize ? WINDOWED_LIST : undefined) }}
         onScroll={state.virtualize ? window.onScroll : undefined}
       >
         {window.padTop > 0 ? (
@@ -163,7 +163,10 @@ export function ChecklistChrome<TRow>({
         {mounted.map((item) => (
           <div
             key={item.value}
-            style={state.virtualize ? WINDOWED_OPTION : OPTION}
+            style={{
+              ...OPTION,
+              ...(state.virtualize ? WINDOWED_OPTION : undefined),
+            }}
           >
             <Checkbox
               label={item.label}
