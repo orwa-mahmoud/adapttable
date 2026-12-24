@@ -6,7 +6,7 @@ import type { ToolbarEntrySlotProps } from "@adapttable/angular/adapter";
 import { commandPalette } from "@adapttable/angular-unstyled/command-palette";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { commandPaletteTests } from "../../angular/test/kit/suites/commandPalette";
 import { AdaptCommandPaletteButton } from "../command-palette/palette";
@@ -128,6 +128,24 @@ describe("command palette (unstyled Angular)", () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.greeted).toHaveBeenCalledOnce();
     expect(part("command-palette")).toBeNull();
+  });
+
+  it("opens above menus and panels in the browser's top layer", async () => {
+    const raised: Element[] = [];
+    HTMLElement.prototype.showPopover = function show(this: HTMLElement) {
+      raised.push(this);
+    };
+    onTestFinished(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
+    });
+    const fixture = TestBed.createComponent(Host);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    part("command-palette-button")!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(raised).toEqual([part("command-palette")!.parentElement]);
   });
 
   it("follows external open state and updates the mounted palette's labels", async () => {

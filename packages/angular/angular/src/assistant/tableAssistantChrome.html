@@ -29,9 +29,6 @@
     }
   }
 </ng-template>
-@if (modalSheet(); as modal) {
-  <ng-container [adaptControl]="slots().Sheet" [adaptControlProps]="modal" />
-}
 <span
   #launcherAnchor
   data-adapttable-part="assistant-launcher-anchor"
@@ -286,4 +283,8 @@
       [adaptControlProps]="surface"
     />
   }
+}
+<!-- Last, so the review stands above a surface that is modal too. -->
+@if (modalSheet(); as modal) {
+  <ng-container [adaptControl]="slots().Sheet" [adaptControlProps]="modal" />
 }

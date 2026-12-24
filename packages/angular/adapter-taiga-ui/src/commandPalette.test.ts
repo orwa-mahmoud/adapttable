@@ -108,6 +108,8 @@ describe("command palette (Taiga UI Angular)", () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(part("command-palette")).not.toBeNull();
+    // Beside Taiga's own popups, so it covers an open menu or filter card.
+    expect(part("command-palette")!.closest("tui-popups")).not.toBeNull();
     expect(part("command-input")).not.toBeNull();
     expect(part("command-list")).not.toBeNull();
     const input = part("command-input") as HTMLInputElement;

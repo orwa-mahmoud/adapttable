@@ -16,11 +16,14 @@ import {
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  type ElementRef,
   inject,
   input,
+  viewChild,
 } from "@angular/core";
 
 /** The native dialog surface; the binding keeps its keyboard and focus model. */
@@ -31,7 +34,8 @@ import {
   host: { style: "display: contents" },
   template: `
     <div
-      style="position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: flex-start; justify-content: center; padding-block-start: 12vh; z-index: 1000"
+      #backdrop
+      style="position: fixed; inset: 0; box-sizing: border-box; inline-size: auto; block-size: auto; margin: 0; border: 0; padding: 12vh 0 0; background: rgba(0,0,0,0.35); color: inherit; display: flex; align-items: flex-start; justify-content: center; z-index: 10060"
     >
       <div
         role="dialog"
@@ -49,6 +53,19 @@ import {
 })
 class AdaptCommandSurface {
   readonly props = input.required<CommandPaletteSurfaceProps>();
+  private readonly backdrop =
+    viewChild.required<ElementRef<HTMLElement>>("backdrop");
+
+  constructor() {
+    // Its shortcut works from an open menu or filter panel, some of which are
+    // in the browser's top layer. The surface opened last stands above them.
+    afterNextRender(() => {
+      const element = this.backdrop().nativeElement;
+      if (typeof element.showPopover !== "function") return;
+      element.setAttribute("popover", "manual");
+      element.showPopover();
+    });
+  }
 }
 
 /** The search box. @internal */
