@@ -26,7 +26,7 @@ export interface PairedStateKey<T, TWith> extends FeatureStateKey<T> {
 export function pairedStateKey<T, TWith>(
   read: FeatureStateKey<T>,
   key: FeatureStateKey<TWith>,
-  value: TWith
+  value: NoInfer<TWith>
 ): PairedStateKey<T, TWith> {
   return { id: read.id, paired: [key, value] };
 }

@@ -276,6 +276,29 @@ it("projects row focus, column selection, statistics and range callbacks", async
   focus.selectColumn(1);
   expect(view.shell.gridFocus.value).toBeUndefined();
 });
+it("keeps marking the matches when cell navigation is taken out", async () => {
+  const find = extendFeature(findInTable(), draws);
+  const view = mounted({
+    features: [extendFeature(cellNavigation(), draws), find],
+  });
+  await nextTick();
+  view.shell.find.value?.openBar?.();
+  view.shell.find.value?.setQuery("Grace");
+  await nextTick();
+  const marked = () =>
+    [...view.root.querySelectorAll("[data-cell-match]")].map(
+      (cell) => cell.textContent
+    );
+  expect(marked()).toEqual(["Grace"]);
+  expect(view.root.querySelector("[data-grid-cell]")).not.toBeNull();
+  view.options.value = { ...view.options.value, features: [find] };
+  await nextTick();
+  expect(view.root.querySelector("[data-grid-cell]")).toBeNull();
+  expect(marked()).toEqual(["Grace"]);
+  view.options.value = { ...view.options.value, features: [] };
+  await nextTick();
+  expect(marked()).toEqual([]);
+});
 it("counts the rows a reader can reach when a branch is closed", async () => {
   const view = mounted({
     data: [...rows, { id: "h", name: "Hedy", score: 20 }],
