@@ -1,5 +1,6 @@
 /** ngx-bootstrap's anchored, backdrop-free filter overlay. */
 import {
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
@@ -29,7 +30,7 @@ import { keepRemovedContentInside } from "./removedContent";
  */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [NgTemplateOutlet, PopoverDirective],
+  imports: [AdaptPanelFocus, NgTemplateOutlet, PopoverDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -55,12 +56,15 @@ import { keepRemovedContentInside } from "./removedContent";
     <ng-template #content>
       <div
         #card
+        adaptPanelFocus
         data-ngx-bootstrap-part="filters-popover"
         [style.max-height.px]="availableHeight()"
         style="display: flex; flex-direction: column; overflow: hidden; width: 340px; max-width: 100%"
         (click)="keepRemovedContentInside($event)"
         [attr.dir]="p.dir ?? 'ltr'"
         [attr.data-dir]="p.dir ?? 'ltr'"
+        role="dialog"
+        [attr.aria-label]="p.labels.filters"
       >
         <header data-ngx-bootstrap-part="filters-header">
           <h3 data-ngx-bootstrap-part="filters-title">

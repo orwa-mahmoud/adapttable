@@ -65,6 +65,7 @@ interface AggProps {
   readonly label: string;
   readonly value: AggregateName;
   readonly options: readonly AggregateName[];
+  readonly optionLabels: Readonly<Partial<Record<AggregateName, string>>>;
   readonly onChange: (next: AggregateName) => void;
 }
 
@@ -224,7 +225,10 @@ class AdaptPivotAdd {
     (ngModelChange)="props().onChange($event)"
   >
     @for (option of props().options; track option) {
-      <nz-option [nzValue]="option" [nzLabel]="option" />
+      <nz-option
+        [nzValue]="option"
+        [nzLabel]="props().optionLabels[option] ?? option"
+      />
     }
   </nz-select>`,
 })

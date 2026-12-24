@@ -57,7 +57,7 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
         #trigger
         ngbDropdownToggle
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         data-ng-bootstrap-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
@@ -70,6 +70,8 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
         @if (popover.open()) {
           <div
             #panel
+            role="dialog"
+            [attr.aria-label]="l.savedViews"
             data-adapttable-part="views-panel"
             data-ng-bootstrap-part="views-panel"
             [style]="panelStyle"

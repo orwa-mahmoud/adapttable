@@ -7,6 +7,7 @@ import type {
   TableLabels,
 } from "@adapttable/angular";
 import {
+  AdaptPanelFocus,
   resolveDisabledReason,
   resolveRenderer,
   rowActionIcon,
@@ -40,6 +41,7 @@ import { type DataTableClassNames } from "../types";
 @Component({
   selector: "adapt-row-actions",
   imports: [
+    AdaptPanelFocus,
     ...TAIGA_CONTROLS,
     NgComponentOutlet,
     NgTemplateOutlet,

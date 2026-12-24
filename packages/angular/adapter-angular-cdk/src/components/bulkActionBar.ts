@@ -37,7 +37,7 @@ import {
         <output>{{ p.labels.selectedCount(s.selectedCount) }}</output>
         @if (banner()) {
           <div data-adapttable-part="select-all-banner">
-            <span data-adapttable-part="select-all-text">{{
+            <span role="status" data-adapttable-part="select-all-text">{{
               s.allMatching
                 ? p.labels.allMatchingSelected(p.total)
                 : p.labels.pageSelected(s.visibleIds.length)

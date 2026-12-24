@@ -65,7 +65,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         #trigger
         brnPopoverTrigger
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         data-spartan-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"

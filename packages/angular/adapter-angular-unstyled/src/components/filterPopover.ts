@@ -48,6 +48,8 @@ import { OVERLAY_Z, placeOverlayBelowTrigger } from "./overlayPlacement";
           data-adapttable-part="filters-popover"
           [attr.dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
           [style.position]="'fixed'"
           [style.z-index]="zIndex"
           [style.width.px]="340"

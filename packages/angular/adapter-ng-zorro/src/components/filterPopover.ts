@@ -1,5 +1,6 @@
 /** The lightweight, anchored NG-ZORRO filter popover, without a backdrop. */
 import {
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
@@ -31,7 +32,13 @@ import {
 /** @internal */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [NgTemplateOutlet, NzButtonModule, NzCardModule, NzPopoverModule],
+  imports: [
+    AdaptPanelFocus,
+    NgTemplateOutlet,
+    NzButtonModule,
+    NzCardModule,
+    NzPopoverModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -60,8 +67,11 @@ import {
       @if (p.open) {
         <section
           #card
+          adaptPanelFocus
           [dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
           [style.max-height.px]="availableHeight()"
           style="display: flex; flex-direction: column; width: 340px; max-width: calc(100vw - 64px); max-height: min(560px, 70dvh)"
         >
