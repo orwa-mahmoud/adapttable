@@ -851,6 +851,14 @@
       "behavior": ""
     },
     {
+      "export": "AgentContextView",
+      "currentImport": "@adapttable/ai/agent",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/ai/agent",
+      "behavior": ""
+    },
+    {
       "export": "AgentFilter",
       "currentImport": "@adapttable/ai/agent",
       "kind": "type",
@@ -24603,6 +24611,14 @@
       "behavior": ""
     },
     {
+      "export": "RELATIVE_PRESET_LABEL_KEYS",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "RelativePreset",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
@@ -28923,6 +28939,14 @@
       "behavior": ""
     },
     {
+      "export": "VirtualizeFeature",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "virtualizeIgnoredOnPage",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -29038,6 +29062,14 @@
       "export": "WINDOW_ROW_THRESHOLDS",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "WindowableBody",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
       "class": "neutral-model",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
@@ -29428,6 +29460,14 @@
     },
     {
       "export": "FeatureLifecycleDriver",
+      "currentImport": "@adapttable/core/conformance",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/conformance",
+      "behavior": ""
+    },
+    {
+      "export": "LayoutStorage",
       "currentImport": "@adapttable/core/conformance",
       "kind": "type",
       "class": "neutral-model",
@@ -38635,6 +38675,14 @@
       "behavior": ""
     },
     {
+      "export": "BodyWindowKind",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
       "export": "CardGrid",
       "currentImport": "@adapttable/core/window",
       "kind": "type",
@@ -38671,6 +38719,14 @@
       "currentImport": "@adapttable/core/window",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
+      "export": "CardLineMark",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/window",
       "behavior": ""
     },
@@ -38723,10 +38779,26 @@
       "behavior": ""
     },
     {
+      "export": "ColumnViewport",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
       "export": "columnWindowPlan",
       "currentImport": "@adapttable/core/window",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
+      "export": "ColumnWindowPlan",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/window",
       "behavior": ""
     },
@@ -38740,6 +38812,14 @@
     },
     {
       "export": "EndReachedLatch",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
+      "export": "KeyedVirtualization",
       "currentImport": "@adapttable/core/window",
       "kind": "type",
       "class": "neutral-model",
@@ -38835,6 +38915,14 @@
       "behavior": ""
     },
     {
+      "export": "RowPairMeasurer",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
       "export": "rowWindow",
       "currentImport": "@adapttable/core/window",
       "kind": "value",
@@ -38859,6 +38947,14 @@
       "behavior": ""
     },
     {
+      "export": "TableVirtualization",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
       "export": "trimItemSizes",
       "currentImport": "@adapttable/core/window",
       "kind": "value",
@@ -38875,6 +38971,22 @@
       "behavior": ""
     },
     {
+      "export": "VirtualItemMeta",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
+      "export": "VirtualizeFeature",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
       "export": "virtualizeIgnoredOnPage",
       "currentImport": "@adapttable/core/window",
       "kind": "value",
@@ -38883,10 +38995,42 @@
       "behavior": ""
     },
     {
+      "export": "VirtualizeInput",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
+      "export": "VirtualTableRow",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
+      "export": "WindowableBody",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
       "export": "windowGroupedEntries",
       "currentImport": "@adapttable/core/window",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/window",
+      "behavior": ""
+    },
+    {
+      "export": "WindowVirtualizer",
+      "currentImport": "@adapttable/core/window",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/window",
       "behavior": ""
     },
@@ -40132,6 +40276,14 @@
     },
     {
       "export": "ColumnInput",
+      "currentImport": "@adapttable/core",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core",
+      "behavior": ""
+    },
+    {
+      "export": "ColumnKeyAnnouncer",
       "currentImport": "@adapttable/core",
       "kind": "type",
       "class": "neutral-model",
@@ -58523,6 +58675,14 @@
       "behavior": ""
     },
     {
+      "export": "RowDetailFeatureOptions",
+      "currentImport": "@adapttable/react/features",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/react/features",
+      "behavior": ""
+    },
+    {
       "export": "RowEditIcons",
       "currentImport": "@adapttable/react/features",
       "kind": "type",
@@ -65056,6 +65216,14 @@
       "kind": "value",
       "class": "kit-rendering",
       "proposedImport": "@adapttable/unstyled/pinned-summary-rows",
+      "behavior": ""
+    },
+    {
+      "export": "DataTableClassNames",
+      "currentImport": "@adapttable/unstyled/pivot",
+      "kind": "type",
+      "class": "kit-rendering",
+      "proposedImport": "@adapttable/unstyled/pivot",
       "behavior": ""
     },
     {

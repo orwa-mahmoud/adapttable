@@ -151,6 +151,36 @@ export interface AgentContextInputs {
 }
 
 // @public
+export interface AgentContextView {
+    readonly activeRowId?: string;
+    // (undocumented)
+    readonly columnOrder?: readonly string[];
+    readonly filters?: Readonly<Record<string, unknown>>;
+    readonly groupBy?: readonly string[];
+    // (undocumented)
+    readonly hiddenColumns?: readonly string[];
+    // (undocumented)
+    readonly limit: number;
+    // (undocumented)
+    readonly page: number;
+    readonly pagination?: AgentPagination;
+    // (undocumented)
+    readonly pinnedColumns?: Readonly<Record<string, unknown>>;
+    // (undocumented)
+    readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
+    // (undocumented)
+    readonly revision: number;
+    // (undocumented)
+    readonly search: string;
+    // (undocumented)
+    readonly sortBy?: string;
+    // (undocumented)
+    readonly sortDir?: "asc" | "desc";
+    readonly unknown?: readonly string[];
+    readonly viewMode?: string;
+}
+
+// @public
 export interface AgentFilter {
     readonly defaultOperator: string;
     readonly key: string;

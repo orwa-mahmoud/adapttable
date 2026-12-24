@@ -728,10 +728,18 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly rowActionControls?: RowActionControlsProjector<TRow>;
     // (undocumented)
     readonly rowActions?: readonly RowAction<TRow>[];
-    readonly rowSelectionModel?: typeof useRowSelection;
+    readonly rowSelectionModel?: <TSelected>(input: () => Pick<ResolvedTableOptions<TSelected>, "rowKey" | "labels" | "selectedIds" | "defaultSelectedIds" | "onSelectionChange"> & {
+        readonly enabled: ComputedRef<boolean>;
+        readonly rows: readonly TSelected[];
+        readonly acrossPages: boolean;
+    }, active?: Readonly<ShallowRef<boolean>>) => RowSelection;
     readonly selectable?: MaybeRefOrGetter<boolean>;
     readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
-    readonly selectionByRowKey?: typeof selectionByRowKey<TRow>;
+    readonly selectionByRowKey?: (selection: RowSelection, input: () => {
+        readonly rows: readonly TRow[];
+        readonly rowKey: (row: TRow) => string;
+        readonly getId: (row: TRow) => string;
+    }) => RowSelection;
     readonly selectionGetId?: (row: TRow) => string;
     // (undocumented)
     readonly statusBar?: boolean;
@@ -893,35 +901,6 @@ export interface RowSelection {
 }
 
 // @public
-interface RowSelectionIds<TRow> {
-    // (undocumented)
-    readonly getId: (row: TRow) => string;
-    // (undocumented)
-    readonly rowKey: (row: TRow) => string;
-    // (undocumented)
-    readonly rows: readonly TRow[];
-}
-
-// @public (undocumented)
-interface RowSelectionOptions<TRow> {
-    // (undocumented)
-    readonly acrossPages?: MaybeRefOrGetter<boolean>;
-    // (undocumented)
-    readonly defaultSelectedIds?: readonly string[];
-    readonly enabled?: MaybeRefOrGetterOptional<boolean>;
-    // (undocumented)
-    readonly labels?: MaybeRefOrGetterOptional<TableLabels>;
-    // (undocumented)
-    readonly onSelectionChange?: (ids: string[]) => void;
-    // (undocumented)
-    readonly rowKey: (row: TRow) => string;
-    // (undocumented)
-    readonly rows: MaybeRefOrGetter<readonly TRow[]>;
-    // (undocumented)
-    readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
-}
-
-// @public
 export type RowTypedFactory<TFactory> =
 /** The row is the table's own when the feature is written inside it. */
 (<TRow>(...form: NoCall) => RowTypedFeature<TRow>) & TFactory;
@@ -951,9 +930,6 @@ export function selection<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function selection<TRow>(options: SelectionFeatureOptions<TRow> & {
     readonly getId: (row: TRow) => string;
 }): TableFeature<TRow>;
-
-// @public
-function selectionByRowKey<TRow>(selection: RowSelection, input: () => RowSelectionIds<TRow>): RowSelection;
 
 // @public
 export interface SelectionCheckboxAttrs extends Attrs {
@@ -1551,9 +1527,6 @@ export function usePagination<TRow>(link: TableLink<TRow>): {
     onPageChange: (page: number) => void;
     onLimitChange: (limit: number) => void;
 };
-
-// @public
-function useRowSelection<TRow>(input: MaybeRefOrGetter<RowSelectionOptions<TRow>>, active?: Readonly<ShallowRef<boolean>>): RowSelection;
 
 // @public
 export interface UseSavedViewsOptions extends SavedViewsControllerOptions {

@@ -1173,10 +1173,18 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly rowActionControls?: RowActionControlsProjector<TRow>;
     // (undocumented)
     readonly rowActions?: readonly RowAction<TRow>[];
-    readonly rowSelectionModel?: typeof useSelection;
+    readonly rowSelectionModel?: <TSelected>(input: () => Pick<ResolvedTableOptions<TSelected>, "rowKey" | "labels" | "selectedIds" | "defaultSelectedIds" | "onSelectionChange"> & {
+        readonly enabled: ComputedRef<boolean>;
+        readonly rows: readonly TSelected[];
+        readonly acrossPages: boolean;
+    }, active?: Readonly<ShallowRef<boolean>>) => RowSelection;
     readonly selectable?: MaybeRefOrGetter<boolean>;
     readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
-    readonly selectionByRowKey?: typeof selectionByRowKey<TRow>;
+    readonly selectionByRowKey?: (selection: RowSelection, input: () => {
+        readonly rows: readonly TRow[];
+        readonly rowKey: (row: TRow) => string;
+        readonly getId: (row: TRow) => string;
+    }) => RowSelection;
     readonly selectionGetId?: (row: TRow) => string;
     // (undocumented)
     readonly statusBar?: boolean;
@@ -1357,16 +1365,6 @@ export interface RowSelection {
     toggleGroupLeaves(ids: readonly string[]): void;
 }
 
-// @public
-interface RowSelectionIds<TRow> {
-    // (undocumented)
-    readonly getId: (row: TRow) => string;
-    // (undocumented)
-    readonly rowKey: (row: TRow) => string;
-    // (undocumented)
-    readonly rows: readonly TRow[];
-}
-
 export { RowStyle }
 
 // @public
@@ -1399,9 +1397,6 @@ export { SavedViewsControllerOptions }
 export { SavedViewsStore }
 
 export { SavedViewVisibility }
-
-// @public
-function selectionByRowKey<TRow>(selection: RowSelection, input: () => RowSelectionIds<TRow>): RowSelection;
 
 // @public
 export interface SelectionCheckboxAttrs extends Attrs {

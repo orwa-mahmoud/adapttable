@@ -5613,7 +5613,9 @@ The pieces behind the auto-built forms are exported for custom filter UIs:
 - `Equal` writes the same value to both range keys; clearing a field clears
   its key, so half-filled widgets never leak stale bounds.
 - Async loaders run once (the promise is cached); until they resolve, chips
-  label with the raw value. A failed load dev-warns and yields no options.
+  label with the raw value. A failed load yields no options, and the filter
+  says so in the words of `labels.errorMessage`, in the panel and in the header
+  (part `filter-options-error`). The reason goes to the development log.
 - Passing JSX to `filters(…)` switches off every derivation — your controls
   update table state themselves (live by default), and you supply
   `filterLabels` / `extraChips` in its options for the chips.
@@ -20035,6 +20037,8 @@ Factories: `feature` (ad-hoc) · `rowReorder` · `rowPinning` · `cellSpan` (`Ce
 `groupingPanel`.
 
 Kit `/pivot` re-exports `PivotPanel` plus the `@adapttable/react/pivot` engine.
+Unstyled and shadcn also export `DataTableClassNames` there, the type of the
+panel's `classNames`.
 
 ## ColumnDef
 
@@ -20405,8 +20409,9 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
 - `useActiveFilterChips(options)` / `useExtraChips(options)`
   (`@adapttable/react/adapter`) — removable
   chips from URL filter state / from non-URL state.
-- `useFilterOptions(def): { options, loading }` — resolves static, `"auto"`,
-  and async filter-option sources for custom forms.
+- `useFilterOptions(def): { options, loading, error }` — resolves static, `"auto"`,
+  and async filter-option sources for custom forms. `error` is why a loader
+  brought no choices, and is absent while none failed.
 - `useBulkActionRunner(options): BulkActionRunner` — runs bulk actions
   through the confirm handler.
 - `useColumnDragState()` (`@adapttable/react/adapter`) — drag-reorder state
@@ -20972,6 +20977,7 @@ ColumnDragRowAttrs` — the column-menu reorder: which drags start, which arrow
   `ColumnDataTransfer`, `ColumnReorderKeyEvent`), a browser's or a
   framework's wrapper. `ColumnKeyAnnouncer` — the column's name, the labels and
   the live region, so an arrow key says where a column went or how wide it is.
+  The main entry names it too, for `ColumnResizeHandleOptions`.
 - `createColumnRenameEditor(options: ColumnRenameEditorOptions):
 ColumnRenameEditor` — the inline rename form. `ColumnRenameEditorSnapshot`;
   `submit()` returns a `ColumnRenameSubmit`.
@@ -21151,7 +21157,9 @@ table, guide or example reaches for, are on this entry.
 `@adapttable/core/window` holds what only a windowed body runs: the row, line
 and column arithmetic, row measuring and print observation. It is internal too,
 and ships as one file with its dependencies inside, so a binding that loads its
-window on demand keeps that code out of a plain table's first load.
+window on demand keeps that code out of a plain table's first load. It also
+names the types its functions take and return. `VirtualizeFeature` is what
+`coreVirtualize` returns.
 
 A binding also finds here what its hooks share with every other binding: the
 state shapes they return (`SelectionState`, `GridFocusState`,
@@ -21341,7 +21349,8 @@ shares, so a new binding calls them rather than re-deriving them.
   renders. `isBodyEligible`, `virtualizeIgnoredOnPage`,
   `estimateBodyItemSize`, `bodySentinelCount`, `bodyCanLoadMore`,
   `fetchNextBodyPage`, `watchBoxEnd`, `pinnedScrollRows`, `hasLoadedChildren`,
-  `bodyWindowKind` (`BodyWindowKind`, `BodyChrome`),
+  `bodyWindowKind` (`BodyWindowKind`, `BodyChrome`; `WindowableBody` is the
+  part of it that decides the window),
   `resolveBodyVirtualization`, `withSourceIndices` and `rowScrollTarget` plan
   which window is armed. `windowByDefault` (`WindowDefaultInput`,
   `WindowBinding`, `WindowLayout`, `WindowThresholds`,
@@ -22704,7 +22713,7 @@ options those factories set.
 | `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
 | `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins and widths of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                                  |
 | `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
-| `RowDetailFeatureOptions`      | What `rowDetail` and `nestedTable` take in React and Vue: which panels start open, and `expandedRowIds` with `onExpandedRowIdsChange` for an app that holds the open rows.                                                           |
+| `RowDetailFeatureOptions`      | What `rowDetail` and `nestedTable` take in React and Vue, from the same `/features` entry: which panels start open, and `expandedRowIds` with `onExpandedRowIdsChange` for an app that holds the open rows.                          |
 | `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
 | `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                                                                  |
 | `StaticExportCsvOptions`       | The export options that say nothing about the row: everything but `onBeforeExport`, `onAfterExport`, `request` and `fetchAll`. `exportCsv` with only these returns a `StaticTableFeature`.                                           |
@@ -23833,6 +23842,13 @@ the accessible name of a column's filter button.
 a kit's filter header row and of one compact header filter; the kit gives them its
 `FilterHeaderSlots` and a template over `AdaptFilterHeaderChrome` or
 `AdaptFilterHeaderControlChrome`.
+`AdaptFilterOptionsError`, an element that takes a field's `error` and `labels`,
+says under a filter that its choices did not load.
+`AdaptFloatingDetails` opens the content of a native `<details>` in a table cell
+above the table, and a press outside closes it.
+`injectRowMoveMenuSession(options)` takes `RowMoveMenuSessionOptions` and returns
+a `RowMoveMenuSession`, which closes a kit's row move menu after a choice and
+answers its question once.
 `injectBulkBarRunner(props)` returns a `BulkBarRunner`: it reads live bulk-action
 labels and confirmation options when invoked and clears selection only on
 success. `keepFocusNear(part, injector)`, called before a pressed control goes
@@ -25195,8 +25211,13 @@ behaviour and structure; a kit draws every control. See
 | Shared part                                                                                           | Role                                                                                                               |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `useManagedPanel`, `ManagedPanelOptions`, `ManagedPanel`                                              | A popover panel's element, direction, dismissal and focus.                                                         |
-| `useCellEditorHost`, `CellEditorHost`                                                                 | The element around a cell editor: validation state, the keys that reach the edit and the commit when focus leaves. |
+| `useCellEditorHost`, `CellEditorHost`, `FieldRef`                                                     | The element around a cell editor: validation state, the keys that reach the edit and the commit when focus leaves. |
+| `ContextMenuOptions`, `EditingOptions`, `GroupCollapseOptions`, `UseSavedViewsOptions`                | The options of the features a kit draws, for its own factories.                                                    |
+| `GroupingExtras`, `StaticGroupingExtras`, `groupingPanel` (type)                                      | The options of `grouping()` and the signature of `groupingPanel()`, for the same factories.                        |
 | `useInheritedDirection`                                                                               | A popup's direction, given or read from its trigger.                                                               |
+| `useFullscreenContainer`                                                                              | The table's element while it is in fullscreen, where a popup mounts to be seen.                                    |
+| `usePopupLayer`, `PopupLayer`                                                                         | Where a list or a calendar mounts when it leaves its field.                                                        |
+| `usePopupDirection`                                                                                   | The direction of its field, for a popup away from it.                                                              |
 | `skeletonLoading`, `SkeletonLoadingProps`                                                             | The loading table or cards, with the kit's skeleton class.                                                         |
 | `pivotSlots`, `PivotSelect`                                                                           | The pivot panel's slots around a kit's button and select, and what that select receives.                           |
 | `groupingRemoveZone`, `groupingAggregationItem`                                                       | The grouping panel's drop area and aggregation caption.                                                            |
@@ -43490,9 +43511,14 @@ your kit draws every control.
   `ManagedPanel`.
 - `useCellEditorHost(props, isField?)` runs the element around a cell editor and
   returns a `CellEditorHost`: the field's validation state, the keys that reach
-  the edit and the commit when focus leaves.
+  the edit and the commit when focus leaves. Its `fieldRef` makes a `FieldRef`,
+  which takes the native field.
 - `useInheritedDirection(trigger, dir)` returns a popup's direction, given or
   read from its trigger.
+- The factories below take the options of the features they draw:
+  `ContextMenuOptions`, `EditingOptions`, `GroupingExtras`,
+  `StaticGroupingExtras`, `GroupCollapseOptions` and `UseSavedViewsOptions`, and
+  the type of `groupingPanel`. `/adapter` exports these types too.
 - `useFullscreenContainer()` reads the table's element while the table is in
   fullscreen, where a popup has to mount to be seen. `usePopupLayer()` reads the
   same as a `PopupLayer`, for a list or a calendar that leaves its field, and

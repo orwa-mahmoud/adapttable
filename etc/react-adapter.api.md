@@ -2784,7 +2784,7 @@ export { FilterRuntime }
 export { FILTERS_FORM }
 
 // @public
-export type FiltersFormFieldsProps = SharedFormProps & {
+export type FiltersFormFieldsProps = Pick<FiltersFormSlotProps<unknown>, "defs" | "source" | "labels" | "registry"> & {
     readonly widgets: readonly FilterWidget[];
 };
 
@@ -2794,7 +2794,7 @@ export function filtersFormOf(Tree: ComponentType<FiltersFormTreeProps>, Fields:
 export { FiltersFormSlotProps }
 
 // @public
-export type FiltersFormTreeProps = SharedFormProps & Pick<FiltersFormSlotProps<unknown>, "defaultExpanded">;
+export type FiltersFormTreeProps = Pick<FiltersFormSlotProps<unknown>, "defs" | "source" | "labels" | "registry" | "defaultExpanded">;
 
 // @public
 export function FiltersIcon(): ReactElement;
@@ -5024,9 +5024,6 @@ export type SelectionStatsSlots = SelectionStatsSlots_2<ReactNode>;
 export { shallowEqualByKeys }
 
 export { SHARED_DESKTOP_ROW_KEYS }
-
-// @public
-type SharedFormProps = Pick<FiltersFormSlotProps<unknown>, "defs" | "source" | "labels" | "registry">;
 
 // @public
 export interface SharedTableRenderProps<TRow> {

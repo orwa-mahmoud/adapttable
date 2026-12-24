@@ -655,7 +655,7 @@ export interface CardRegions<TRow> {
 }
 
 // @public
-export const CELL_EDITOR_PROPS: (keyof EditorProps)[];
+export const CELL_EDITOR_PROPS: (keyof EditableCellEditorProps<unknown> | "className")[];
 
 // @public
 export interface CellContext<TRow, TValue = unknown> {
@@ -670,7 +670,9 @@ export interface CellContext<TRow, TValue = unknown> {
 }
 
 // @public
-export function cellEditorFields<TSelectRef>(props: EditorProps, inputRef: FieldRef, selectRef: TSelectRef, popup: Ref<boolean>): {
+export function cellEditorFields<TSelectRef>(props: EditableCellEditorProps<unknown> & {
+    className?: string;
+}, inputRef: FieldRef, selectRef: TSelectRef, popup: Ref<boolean>): {
     checkbox: () => {
         label: string;
         checked: boolean;
@@ -1208,7 +1210,7 @@ export type ContextMenuChromeProps = Omit<ContextMenuChromeProps_2<VNodeChild>, 
 });
 
 // @public
-export type ContextMenuFactory = RowTypedFactory<DrawnContextMenu>;
+export type ContextMenuFactory = RowTypedFactory<(<TRow>(options?: boolean | ContextMenuOptions<TRow>) => TableFeature<TRow>)>;
 
 // @public (undocumented)
 export interface ContextMenuModel {
@@ -1221,7 +1223,7 @@ export interface ContextMenuModel {
 }
 
 // @public (undocumented)
-interface ContextMenuOptions<TRow> {
+export interface ContextMenuOptions<TRow> {
     // (undocumented)
     readonly items?: (target: ContextMenuTarget<TRow>) => readonly ContextMenuItem[];
     readonly onFilter?: (key: string) => void;
@@ -1291,13 +1293,13 @@ export function createKitAssistantEntry(input: KitAssistantEntryOptions): {
 };
 
 // @public
-export function createKitBatchEditing(...draws: Draws): RowTypedFactory<BatchEditingFactory>;
+export function createKitBatchEditing(...draws: readonly FeatureRender<never, VNodeChild>[]): RowTypedFactory<BatchEditingFactory>;
 
 // @public
 export function createKitContextMenu(slotsOf: KitContextMenuSlots): ContextMenuFactory;
 
 // @public
-export function createKitEditing(...draws: Draws): RowTypedFactory<EditingFactory>;
+export function createKitEditing(...draws: readonly FeatureRender<never, VNodeChild>[]): RowTypedFactory<EditingFactory>;
 
 // @public
 export function createKitEditingFamily(editing: EditingFactory, undoRedoButtons: () => StaticTableFeature): RowTypedListFactory<EditingFamilyFactory>;
@@ -1306,7 +1308,7 @@ export function createKitEditingFamily(editing: EditingFactory, undoRedoButtons:
 export function createKitGroupingPanel(grouping: <TRow>(extras?: GroupingExtras<TRow>) => TableFeature<TRow>, panel: Component): typeof groupingPanel;
 
 // @public
-export function createKitRowEditing(...draws: Draws): RowTypedFactory<RowEditingFactory>;
+export function createKitRowEditing(...draws: readonly FeatureRender<never, VNodeChild>[]): RowTypedFactory<RowEditingFactory>;
 
 export { createMenuNavigation }
 
@@ -2098,12 +2100,6 @@ export interface DialogParts {
 // @public (undocumented)
 export type DirtyEdits = Readonly<Pick<DirtyCellState, "count" | "confirm" | "confirmRow" | "confirmAll">>;
 
-// @public (undocumented)
-type DrawnContextMenu = <TRow>(options?: boolean | ContextMenuOptions<TRow>) => TableFeature<TRow>;
-
-// @public
-type Draws = readonly FeatureRender<never, VNodeChild>[];
-
 export { DUPLICATE_ROW_ACTION_KEY }
 
 // @public (undocumented)
@@ -2258,16 +2254,11 @@ export { editingFamilyList }
 export function editingModelKey<TRow>(): FeatureStateKey<EditingBundle_2<TRow>>;
 
 // @public (undocumented)
-type EditingOptions<TRow> = Omit<TableEditingOptions<TRow>, "rows" | "columns" | "rowKey" | "onCellEdit" | "onRowEdit" | "onBatchEdit" | "rowEditing" | "batchEditing"> & {
+export type EditingOptions<TRow> = Omit<TableEditingOptions<TRow>, "rows" | "columns" | "rowKey" | "onCellEdit" | "onRowEdit" | "onBatchEdit" | "rowEditing" | "batchEditing"> & {
     readonly rowEditIcons?: RowEditIcons;
 };
 
 export { editorInputType }
-
-// @public (undocumented)
-type EditorProps = EditableCellEditorProps<unknown> & {
-    className?: string;
-};
 
 // @public (undocumented)
 export type ElementRef<TElement extends Element = HTMLElement> = (element: TElement | null) => void;
@@ -2465,7 +2456,7 @@ export { featureStateKey }
 export function fieldPartWidget(field: Component, part: FilterFieldPart): FilterWidget;
 
 // @public
-type FieldRef = (target: HTMLInputElement | HTMLTextAreaElement | null) => void;
+export type FieldRef = (target: HTMLInputElement | HTMLTextAreaElement | null) => void;
 
 // @public (undocumented)
 export const FILL_HANDLE_CONTROL: FeatureSlotKey<FillHandleCellSlotProps<GridFocusState> & {
@@ -2961,11 +2952,17 @@ export { FilterTreeInputProps }
 // @public
 export interface FilterTreeKit extends Pick<FilterTreeSlots<VNodeChild>, "Disclosure"> {
     readonly button: (attrs: Attrs_2, label: string) => VNodeChild;
-    readonly input: (control: KitField & {
+    readonly input: (control: {
+        readonly attrs: Attrs_2;
+        readonly value: string;
+        readonly onChange: (value: string) => void;
         readonly type: "text" | "number" | "date";
     }) => VNodeChild;
     readonly label: Component;
-    readonly select: (control: KitField & {
+    readonly select: (control: {
+        readonly attrs: Attrs_2;
+        readonly value: string;
+        readonly onChange: (value: string) => void;
         readonly options: Parameters<FilterTreeSlots["Select"]>[0]["options"];
     }) => VNodeChild;
 }
@@ -3124,7 +3121,7 @@ export function GridFocusAnnouncer(props: {
 export const GROUP_ROW: RowSlotKey<GroupRowDraw>;
 
 // @public (undocumented)
-interface GroupCollapseOptions {
+export interface GroupCollapseOptions {
     // (undocumented)
     readonly collapsedGroupIds?: MaybeRefOrGetterOptional<readonly string[]>;
     // (undocumented)
@@ -3147,7 +3144,7 @@ export { groupedHeaderLabelStyle }
 export function groupingAggregationItem(names: () => DataTableClassNames): GroupingPanelSlots["AggregationItem"];
 
 // @public (undocumented)
-interface GroupingExtras<TRow = unknown> extends Omit<GroupCollapseOptions, "enabled"> {
+export interface GroupingExtras<TRow = unknown> extends Omit<GroupCollapseOptions, "enabled"> {
     // (undocumented)
     readonly groupAggregates?: (rows: readonly TRow[]) => unknown;
     // (undocumented)
@@ -3170,13 +3167,13 @@ interface GroupingExtras<TRow = unknown> extends Omit<GroupCollapseOptions, "ena
 export function groupingModelKey<TRow>(): FeatureStateKey<TableGrouping<TRow>>;
 
 // @public (undocumented)
-function groupingPanel(initialGroupBy?: string | readonly string[], extras?: StaticGroupingExtras): StaticTableFeature;
+export function groupingPanel(initialGroupBy?: string | readonly string[], extras?: StaticGroupingExtras): StaticTableFeature;
 
 // @public
-function groupingPanel<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+export function groupingPanel<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 
 // @public (undocumented)
-function groupingPanel<TRow>(initialGroupBy?: string | readonly string[], extras?: GroupingExtras<TRow>): TableFeature<TRow>;
+export function groupingPanel<TRow>(initialGroupBy?: string | readonly string[], extras?: GroupingExtras<TRow>): TableFeature<TRow>;
 
 // @public (undocumented)
 export function GroupingPanelChrome<TRow>(props: GroupingPanelChromeProps<TRow>): VNodeChild;
@@ -3461,16 +3458,6 @@ export interface KitCheckboxProps {
 export type KitContextMenuSlots = (names: () => Readonly<Record<string, string | undefined>>, dir: () => Direction) => ContextMenuSlots;
 
 export { KitEnvironment }
-
-// @public (undocumented)
-interface KitField {
-    // (undocumented)
-    readonly attrs: Attrs_2;
-    // (undocumented)
-    readonly onChange: (value: string) => void;
-    // (undocumented)
-    readonly value: string;
-}
 
 // @public
 export const kitFilteringFamily: <TRow>(factories: CoreFilteringFamilyFactories<TableFeature<TRow>, FilterDef<TRow>>, defs: readonly FilterDef<TRow>[]) => readonly TableFeature<TRow>[];
@@ -3865,10 +3852,18 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly rowActionControls?: RowActionControlsProjector<TRow>;
     // (undocumented)
     readonly rowActions?: readonly RowAction<TRow>[];
-    readonly rowSelectionModel?: typeof useRowSelection;
+    readonly rowSelectionModel?: <TSelected>(input: () => Pick<ResolvedTableOptions<TSelected>, "rowKey" | "labels" | "selectedIds" | "defaultSelectedIds" | "onSelectionChange"> & {
+        readonly enabled: ComputedRef<boolean>;
+        readonly rows: readonly TSelected[];
+        readonly acrossPages: boolean;
+    }, active?: Readonly<ShallowRef<boolean>>) => RowSelection;
     readonly selectable?: MaybeRefOrGetter<boolean>;
     readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
-    readonly selectionByRowKey?: typeof selectionByRowKey<TRow>;
+    readonly selectionByRowKey?: (selection: RowSelection, input: () => {
+        readonly rows: readonly TRow[];
+        readonly rowKey: (row: TRow) => string;
+        readonly getId: (row: TRow) => string;
+    }) => RowSelection;
     readonly selectionGetId?: (row: TRow) => string;
     // (undocumented)
     readonly statusBar?: boolean;
@@ -4109,35 +4104,6 @@ export interface RowSelection {
     toggleGroupLeaves(ids: readonly string[]): void;
 }
 
-// @public
-interface RowSelectionIds<TRow> {
-    // (undocumented)
-    readonly getId: (row: TRow) => string;
-    // (undocumented)
-    readonly rowKey: (row: TRow) => string;
-    // (undocumented)
-    readonly rows: readonly TRow[];
-}
-
-// @public (undocumented)
-interface RowSelectionOptions<TRow> {
-    // (undocumented)
-    readonly acrossPages?: MaybeRefOrGetter<boolean>;
-    // (undocumented)
-    readonly defaultSelectedIds?: readonly string[];
-    readonly enabled?: MaybeRefOrGetterOptional<boolean>;
-    // (undocumented)
-    readonly labels?: MaybeRefOrGetterOptional<TableLabels_2>;
-    // (undocumented)
-    readonly onSelectionChange?: (ids: string[]) => void;
-    // (undocumented)
-    readonly rowKey: (row: TRow) => string;
-    // (undocumented)
-    readonly rows: MaybeRefOrGetter<readonly TRow[]>;
-    // (undocumented)
-    readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
-}
-
 export { RowSlotKey }
 
 export { rowSlotKey }
@@ -4248,9 +4214,6 @@ export const selectFieldPart: FilterFieldPart;
 
 // @public (undocumented)
 export const SELECTION_STATS_MODEL: FeatureStateKey<SelectionStats | null>;
-
-// @public
-function selectionByRowKey<TRow>(selection: RowSelection, input: () => RowSelectionIds<TRow>): RowSelection;
 
 // @public
 export interface SelectionCheckboxAttrs extends Attrs {
@@ -4476,7 +4439,7 @@ export interface StandardFeaturesFactory {
 export type StaticFeatureHost = Omit<TableFeatureHost<unknown>, "registerColumnMenuAction" | "registerContextMenuItems" | "columnMenuActions" | "contextMenuItems">;
 
 // @public
-type StaticGroupingExtras = Omit<GroupingExtras<unknown>, "groupSort" | "groupAggregates" | "groupFilter">;
+export type StaticGroupingExtras = Omit<GroupingExtras<unknown>, "groupSort" | "groupAggregates" | "groupFilter">;
 
 // @public (undocumented)
 export interface StaticTableFeature {
@@ -5809,10 +5772,7 @@ export function useRowMoveFrame(parts: RowMoveParts, props: RowMoveMenuSlotProps
 export function useRowMoveSession(props: RowMoveMenuSlotProps): () => RowMoveTicket;
 
 // @public
-function useRowSelection<TRow>(input: MaybeRefOrGetter<RowSelectionOptions<TRow>>, active?: Readonly<ShallowRef<boolean>>): RowSelection;
-
-// @public
-interface UseSavedViewsOptions extends SavedViewsControllerOptions {
+export interface UseSavedViewsOptions extends SavedViewsControllerOptions {
     readonly flushViewState?: () => void;
 }
 

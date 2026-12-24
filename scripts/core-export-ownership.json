@@ -1159,7 +1159,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "filters/relativeDates.ts#RELATIVE_PRESET_LABEL_KEYS",
-      "subpaths": ["."]
+      "subpaths": [".", "./binding"]
     },
     {
       "name": "RELATIVE_PRESETS",
@@ -2017,6 +2017,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnTree.ts#ColumnInput",
+      "subpaths": [".", "./binding"]
+    },
+    {
+      "name": "ColumnKeyAnnouncer",
+      "kind": "type",
+      "module": "columns/columnAnnouncement.ts",
+      "audience": "app",
+      "path": ".",
+      "forward": true,
+      "deprecated": false,
+      "identity": "columns/columnAnnouncement.ts#ColumnKeyAnnouncer",
       "subpaths": [".", "./binding"]
     },
     {
@@ -2930,17 +2941,6 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/virtualTableModel.ts#KeyedVirtualization",
-      "subpaths": [".", "./binding"]
-    },
-    {
-      "name": "LayoutStorage",
-      "kind": "type",
-      "module": "state/tableStores.ts",
-      "audience": "app",
-      "path": ".",
-      "forward": true,
-      "deprecated": false,
-      "identity": "state/tableStores.ts#LayoutStorage",
       "subpaths": [".", "./binding"]
     },
     {
@@ -16199,17 +16199,6 @@
       "subpaths": ["./binding"]
     },
     {
-      "name": "ColumnKeyAnnouncer",
-      "kind": "type",
-      "module": "columns/columnAnnouncement.ts",
-      "audience": "binding-spi",
-      "path": "./binding",
-      "forward": true,
-      "deprecated": false,
-      "identity": "columns/columnAnnouncement.ts#ColumnKeyAnnouncer",
-      "subpaths": ["./binding"]
-    },
-    {
       "name": "ColumnLayoutController",
       "kind": "type",
       "module": "columns/columnLayoutController.ts",
@@ -21116,6 +21105,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "VirtualizeFeature",
+      "kind": "type",
+      "module": "virtual/windowMath.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/windowMath.ts#VirtualizeFeature",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "VirtualizeInput",
       "kind": "type",
       "module": "features/coreFeatures.ts",
@@ -21135,6 +21135,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnWidths.ts#WidthColumn",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "WindowableBody",
+      "kind": "type",
+      "module": "virtual/windowMath.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/windowMath.ts#WindowableBody",
       "subpaths": ["./binding"]
     },
     {
@@ -21444,6 +21455,17 @@
       "deprecated": false,
       "identity": "conformance/featureLifecycleConformance.ts#FeatureLifecycleDriver",
       "subpaths": ["./conformance"]
+    },
+    {
+      "name": "LayoutStorage",
+      "kind": "type",
+      "module": "state/tableStores.ts",
+      "audience": "app",
+      "path": "./conformance",
+      "forward": true,
+      "deprecated": false,
+      "identity": "state/tableStores.ts#LayoutStorage",
+      "subpaths": [".", "./binding", "./conformance"]
     },
     {
       "name": "LifecycleDeclaration",

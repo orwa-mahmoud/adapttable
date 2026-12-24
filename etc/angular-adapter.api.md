@@ -264,7 +264,6 @@ import { hasActiveHeaderFilter } from '@adapttable/core/binding';
 import { HeaderFilterCellKind } from '@adapttable/core/binding';
 import { headerFilterInsideSelector } from '@adapttable/core/binding';
 import { headerFilterLabel } from '@adapttable/core/binding';
-import { HeaderFilterOpenHost } from '@adapttable/core';
 import { HeaderFilterOptions } from '@adapttable/core/binding';
 import { HeaderGroupCell } from '@adapttable/core/binding';
 import { HeaderSelectionState } from '@adapttable/core/binding';
@@ -3384,7 +3383,7 @@ export class AdaptGridFocusAnnouncer {
 // @public
 export abstract class AdaptGroupHeaderCardModel {
     // (undocumented)
-    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, AggregateOperationId | "none">>> | undefined>;
+    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, "none" | AggregateOperationId>>> | undefined>;
     // (undocumented)
     protected readonly aggregates: Signal<GroupRowCell<unknown, ColumnDef<unknown>>[]>;
     // (undocumented)
@@ -3468,7 +3467,7 @@ export abstract class AdaptGroupHeaderCardModel {
 // @public
 export abstract class AdaptGroupHeaderRowModel {
     // (undocumented)
-    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, AggregateOperationId | "none">>> | undefined>;
+    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, "none" | AggregateOperationId>>> | undefined>;
     // (undocumented)
     protected readonly chevron: Signal<IconDescriptor>;
     // (undocumented)
@@ -3769,8 +3768,13 @@ export abstract class AdaptMobileCardsHost<TRow> extends AdaptTableSurface<TRow>
 export abstract class AdaptMobileCardsModel<TRow> extends AdaptTableSurface<TRow> {
     // (undocumented)
     protected caption(column: ColumnDef<TRow>): string | undefined;
-    // (undocumented)
-    protected readonly cardBodies: Signal<Map<string, CardBody<TRow>>>;
+    protected readonly cardBodies: Signal<ReadonlyMap<string, {
+        readonly attrs: Attrs;
+        readonly context: MobileCardContext<TRow>;
+        readonly content: ReturnType<typeof resolveRenderer<MobileCardContext<TRow>>>;
+        readonly title: MobileCardField<TRow> | undefined;
+        readonly fields: readonly MobileCardField<TRow>[];
+    }>>;
     // (undocumented)
     protected readonly editableCellSlot: FeatureSlotKey<EditableCellSlotProps<unknown, unknown, ColumnModel<unknown>, unknown>>;
     // (undocumented)
@@ -3793,9 +3797,9 @@ export abstract class AdaptMobileCardsModel<TRow> extends AdaptTableSurface<TRow
     // (undocumented)
     protected readonly listAttrs: Signal<Readonly<Record<string, unknown>>>;
     // (undocumented)
-    protected readonly listStyle: Signal<    {
-    maxHeight: string;
-    overflowY: string;
+    protected readonly listStyle: Signal<{
+        maxHeight: string;
+        overflowY: string;
     } | null>;
     // (undocumented)
     protected reorderButtonsProps(reorder: RowReorderState<TRow>, row: TRow, localIndex: number): RowReorderButtonsProps<unknown>;
@@ -3807,8 +3811,8 @@ export abstract class AdaptMobileCardsModel<TRow> extends AdaptTableSurface<TRow
     protected rowId(row: TRow): string;
     // (undocumented)
     protected readonly treeCards: Signal<Map<string, {
-    readonly toggle: TreeToggleProps<unknown>;
-    readonly indent: string | null;
+        readonly toggle: TreeToggleProps<unknown>;
+        readonly indent: string | null;
     }>>;
     // (undocumented)
     protected readonly treeToggleSlot: FeatureSlotKey<TreeToggleProps<unknown>>;
@@ -5115,7 +5119,7 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
 export class AdaptTableRegion {
     readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
     readonly reserved: InputSignal<boolean>;
-    readonly side: InputSignal<"end" | "start">;
+    readonly side: InputSignal<"start" | "end">;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
         "panel": {
@@ -5554,18 +5558,6 @@ export { CARD_GRID_STYLE }
 export { CARD_LINE_ATTRIBUTE }
 
 export { CARD_MIN_WIDTH_REM }
-
-// @public
-interface CardBody<TRow> {
-    // (undocumented)
-    readonly attrs: Attrs;
-    // (undocumented)
-    readonly content: ReturnType<typeof resolveRenderer<MobileCardContext<TRow>>>;
-    // (undocumented)
-    readonly context: MobileCardContext<TRow>;
-    readonly fields: readonly MobileCardField<TRow>[];
-    readonly title: MobileCardField<TRow> | undefined;
-}
 
 export { cardListStyle }
 
@@ -6470,7 +6462,13 @@ export interface HeaderFilterTrigger {
     readonly active: Signal<boolean>;
     readonly caption: Signal<string>;
     readonly icon: IconDescriptor;
-    readonly overlay: ReturnType<typeof injectHeaderFilterOverlay<unknown>>;
+    readonly overlay: {
+        readonly open: Signal<boolean>;
+        readonly setOpen: (open: boolean) => void;
+        readonly source: Signal<FilterFormSource<unknown>>;
+        readonly sessionId: string;
+        readonly resetKey: Signal<number>;
+    };
     readonly registry: Signal<FilterTypeRegistry>;
     readonly source: Signal<TableSource<never>>;
 }
@@ -6511,25 +6509,6 @@ export function injectGrouping<TRow>(options: GroupingOptions<TRow>): Signal<Tab
 
 // @public
 export function injectGroupingPanelState<TRow>(options: GroupingPanelStateOptions<TRow>): Signal<GroupingPanelSlotProps<ColumnDef<TRow>>> | undefined;
-
-// @public
-function injectHeaderFilterOverlay<TRow>(props: {
-    readonly def: MaybeSignal<FilterDef<TRow>>;
-    readonly source: MaybeSignal<FilterFormSource<TRow>>;
-    readonly closeOnSelect?: MaybeSignal<boolean>;
-    readonly registry?: MaybeSignal<FilterTypeRegistry>;
-}, options?: {
-    readonly nestedSelector?: MaybeSignal<string>;
-    readonly pointerDismiss?: MaybeSignal<boolean>;
-    readonly host?: MaybeSignal<HeaderFilterOpenHost | null>;
-    readonly injector?: Injector;
-}): {
-    readonly open: Signal<boolean>;
-    readonly setOpen: (open: boolean) => void;
-    readonly source: Signal<FilterFormSource<TRow>>;
-    readonly sessionId: string;
-    readonly resetKey: Signal<number>;
-};
 
 // @public
 export function injectHeaderFilterTrigger(props: Signal<FilterHeaderControlProps<unknown>>, options?: {

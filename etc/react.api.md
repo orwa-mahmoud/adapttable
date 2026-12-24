@@ -1050,6 +1050,7 @@ export function resolveColumns<TRow>(columns: readonly ColumnDef<TRow>[], locale
 
 // @public
 export interface ResolvedFilterOptions {
+    error?: unknown;
     loading: boolean;
     options: readonly FilterOption[];
 }

@@ -5,7 +5,7 @@
 ```ts
 
 import { GroupingExtras } from '@adapttable/vue/features';
-import { groupingPanel as groupingPanel_2 } from '@adapttable/vue/features';
+import { groupingPanel as groupingPanel_2 } from '@adapttable/vue/adapter';
 import { GroupingPanelProps } from '@adapttable/vue';
 
 export { GroupingExtras }

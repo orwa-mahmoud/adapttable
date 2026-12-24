@@ -24,7 +24,7 @@ export class AdaptSparkline {
     protected readonly boxHeight: Signal<number>;
     protected readonly boxWidth: Signal<number>;
     readonly color: InputSignal<string>;
-    readonly column: InputSignal<SparklineColumn<unknown> | undefined>;
+    readonly column: InputSignal<ColumnDef<unknown> | undefined>;
     readonly height: InputSignal<number>;
     protected readonly ink: Signal<string>;
     readonly kind: InputSignal<SparklineKind>;
@@ -124,15 +124,6 @@ export interface HeaderContext<TRow> {
 export type Renderer<TContext> = TemplateRef<TContext> | Type<unknown>;
 
 // @public
-const SPARKLINE_DRAW: unique symbol;
-
-// @public
-interface SparklineColumn<TRow> extends ColumnDef<TRow> {
-    // (undocumented)
-    readonly [SPARKLINE_DRAW]?: SparklineDraw<TRow>;
-}
-
-// @public
 export function sparklineColumn<TRow>(spec: SparklineColumnSpec<TRow>): ColumnDef<TRow>;
 
 // @public
@@ -146,20 +137,6 @@ export interface SparklineColumnSpec<TRow> {
     label?: (values: readonly number[], row: TRow) => string;
     values: (row: TRow) => readonly number[];
     width?: number;
-}
-
-// @public
-interface SparklineDraw<TRow> {
-    // (undocumented)
-    readonly color?: string;
-    // (undocumented)
-    readonly height?: number;
-    // (undocumented)
-    readonly kind?: SparklineKind;
-    // (undocumented)
-    readonly label?: (values: readonly number[], row: TRow) => string;
-    // (undocumented)
-    readonly width?: number;
 }
 
 export { sparklineExportValue }

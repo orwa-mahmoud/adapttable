@@ -812,7 +812,7 @@ export function bodySentinelCount<TRow>(chrome: Pick<BodyChrome<TRow>, "grouping
 export type BodyWindowKind = "grouped" | "tree" | "flat" | "none";
 
 // @public
-export function bodyWindowKind<TRow>(virtualize: boolean, chrome: Pick<BodyChrome<TRow>, "grouping" | "tree" | "isPaged" | "source" | "body">): BodyWindowKind;
+export function bodyWindowKind<TRow>(virtualize: boolean, chrome: Pick<WindowableBody<TRow>, "grouping" | "tree" | "isPaged" | "source" | "body">): BodyWindowKind;
 
 // @public
 export type BooleanChoice = "" | "true" | "false";
@@ -1046,14 +1046,14 @@ export function cardLineItems(lines: readonly CardLine[], indices: readonly numb
 // @public
 export interface CardLineMark {
     readonly line: number | undefined;
-    readonly measure: Measure | undefined;
+    readonly measure: ((node: Element | null) => void) | undefined;
 }
 
 // @public
-export function cardLineMark(measure: Measure | undefined, key: string): CardLineMark;
+export function cardLineMark(measure: ((node: Element | null) => void) | undefined, key: string): CardLineMark;
 
 // @public
-export function cardLineMeasure(measure: Measure, lines: readonly CardLine[], items: readonly CardLineItem[]): Measure;
+export function cardLineMeasure(measure: (node: Element | null) => void, lines: readonly CardLine[], items: readonly CardLineItem[]): (node: Element | null) => void;
 
 // @public
 export function cardLineOf(lines: readonly CardLine[], index: number): number;
@@ -1422,20 +1422,6 @@ export interface CellSpanRequest {
 
 // @public
 export type CellValidator<TRow> = (value: unknown, row: TRow) => string | undefined | Promise<string | undefined>;
-
-// @public
-interface CellWriters {
-    // (undocumented)
-    readonly onBatchEdit?: unknown;
-    // (undocumented)
-    readonly onCellEdit?: unknown;
-    // (undocumented)
-    readonly onCellFill?: unknown;
-    // (undocumented)
-    readonly onCellPaste?: unknown;
-    // (undocumented)
-    readonly onRowEdit?: unknown;
-}
 
 // @public
 export const CHANGED_CELL_FLASH_MS = 1200;
@@ -3265,7 +3251,7 @@ export function coreTree<TRow>(options?: FeaturePatch<TRow>): CoreFeature<TRow>;
 export function coreUndoRedoButtons(): CoreFeature;
 
 // @public
-export function coreVirtualize(options?: VirtualizeInput): CoreFeature;
+export function coreVirtualize(options?: VirtualizeInput): VirtualizeFeature;
 
 // @public
 export function coveredAddressSet<TRow>(options: {
@@ -4904,12 +4890,6 @@ export const EMPTY_ROW_PIN_STATE: RowPinState;
 
 // @public
 export function emptyFilterTree(): QueryFilterGroup;
-
-// @public
-interface EmptyingColumn<TRow> {
-    // (undocumented)
-    readonly accessor?: (row: TRow) => unknown;
-}
 
 // @public
 export class EndReachedLatch {
@@ -8067,7 +8047,7 @@ export type IntersectionOf<TUnion> = (TUnion extends unknown ? (part: TUnion) =>
 export function invokeCleanups(cleanups: readonly (() => void)[]): readonly unknown[];
 
 // @public
-export function isBodyEligible<TRow>(chrome: Pick<BodyChrome<TRow>, "grouping" | "tree" | "isPaged" | "source" | "body">): boolean;
+export function isBodyEligible<TRow>(chrome: Pick<WindowableBody<TRow>, "grouping" | "tree" | "isPaged" | "source" | "body">): boolean;
 
 // @public
 export function isBooleanEditor(editor: CellEditor | null): boolean;
@@ -8450,9 +8430,6 @@ export const MAX_COLUMN_WIDTH = 4000;
 
 // @public
 export const MAX_LIMIT = 500;
-
-// @public (undocumented)
-type Measure = (node: Element | null) => void;
 
 // @public
 export function measuredItemsPerLine(container: Element | null, windowed: boolean): number | undefined;
@@ -9880,7 +9857,7 @@ export function rekeyTableRows(store: TableStore, log: RowPatchLog<unknown>): vo
 export const RELATIVE_NAMED: readonly ["today", "yesterday", "tomorrow", "thisWeek", "thisMonth", "previousMonth"];
 
 // @public
-const RELATIVE_PRESET_LABEL_KEYS: {
+export const RELATIVE_PRESET_LABEL_KEYS: {
     readonly today: "relToday";
     readonly yesterday: "relYesterday";
     readonly tomorrow: "relTomorrow";
@@ -11818,7 +11795,9 @@ export function showsCards(state: ViewsFeatureState | undefined): boolean;
 export function showSimpleFilterFields(headerFiltersOn: boolean, filterFields?: boolean): boolean;
 
 // @public
-export function showsNothing<TRow>(column: EmptyingColumn<TRow>, row: TRow): boolean;
+export function showsNothing<TRow>(column: {
+    readonly accessor?: (row: TRow) => unknown;
+}, row: TRow): boolean;
 
 // @public
 export const SIDE_PANEL: FeatureSlotKey<Omit<SidePanelChromeProps<unknown, SidePanelEntry, KeyboardEvent>, "slots">>;
@@ -14067,7 +14046,18 @@ export function virtualItemMeta(item: VirtualItemMeta): VirtualItemMeta;
 export const VIRTUALIZE_LABELS: Pick<Required<TableLabels>, "noticeVirtualizePaged">;
 
 // @public
-export function virtualizeIgnoredOnPage<TRow>(virtualize: boolean, chrome: Pick<BodyChrome<TRow>, "grouping" | "tree" | "source">): boolean;
+export interface VirtualizeFeature {
+    apply?(input: unknown): {
+        readonly virtualize: boolean;
+    } & Exclude<VirtualizeInput, boolean>;
+    readonly id: string;
+    readonly labels?: {
+        readonly noticeVirtualizePaged?: string;
+    };
+}
+
+// @public
+export function virtualizeIgnoredOnPage<TRow>(virtualize: boolean, chrome: Pick<WindowableBody<TRow>, "grouping" | "tree" | "source">): boolean;
 
 // @public
 export type VirtualizeInput = boolean | {
@@ -14108,7 +14098,13 @@ export function warnDuplicateColumnKeys(columns: readonly {
 }[]): void;
 
 // @public
-export function warnEditableWithoutWriter(editable: boolean, host: Readonly<CellWriters>): void;
+export function warnEditableWithoutWriter(editable: boolean, host: {
+    readonly onCellEdit?: unknown;
+    readonly onRowEdit?: unknown;
+    readonly onBatchEdit?: unknown;
+    readonly onCellPaste?: unknown;
+    readonly onCellFill?: unknown;
+}): void;
 
 // @public
 export function warnUnappliedColumnLayout(layout: Partial<ColumnLayoutState> | undefined): void;
@@ -14127,6 +14123,25 @@ export type WidthColumn = Pick<ColumnModel<unknown>, "key" | "width">;
 
 // @public
 export const WINDOW_ROW_THRESHOLDS: WindowThresholds;
+
+// @public
+export interface WindowableBody<TRow> {
+    readonly body: string;
+    readonly grouping: {
+        readonly entries: readonly unknown[];
+    } | undefined;
+    readonly isPaged: boolean;
+    readonly source: {
+        readonly error: unknown;
+        readonly paginationMode: string;
+    };
+    readonly tree: {
+        readonly entries: readonly {
+            readonly row: TRow;
+            readonly key: string;
+        }[];
+    } | undefined;
+}
 
 // @public
 export type WindowBinding = "react" | "vue" | "angular";

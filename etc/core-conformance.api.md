@@ -160,6 +160,9 @@ export interface FeatureLifecycleDriver {
 }
 
 // @public
+export type LayoutStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+// @public
 export interface LifecycleDeclaration {
     readonly command?: string;
     readonly dependencies?: readonly unknown[];

@@ -8,7 +8,10 @@
 export function asSizeEstimator(estimateSize: number | ((index: number) => number)): (index: number) => number;
 
 // @public
-export function bodyWindowKind<TRow>(virtualize: boolean, chrome: Pick<BodyChrome<TRow>, "grouping" | "tree" | "isPaged" | "source" | "body">): BodyWindowKind;
+export type BodyWindowKind = "grouped" | "tree" | "flat" | "none";
+
+// @public
+export function bodyWindowKind<TRow>(virtualize: boolean, chrome: Pick<WindowableBody<TRow>, "grouping" | "tree" | "isPaged" | "source" | "body">): BodyWindowKind;
 
 // @public
 export interface CardGrid {
@@ -34,10 +37,16 @@ export interface CardLineItem {
 }
 
 // @public
-export function cardLineMark(measure: Measure | undefined, key: string): CardLineMark;
+export interface CardLineMark {
+    readonly line: number | undefined;
+    readonly measure: ((node: Element | null) => void) | undefined;
+}
 
 // @public
-export function cardLineMeasure(measure: Measure, lines: readonly CardLine[], items: readonly CardLineItem[]): Measure;
+export function cardLineMark(measure: ((node: Element | null) => void) | undefined, key: string): CardLineMark;
+
+// @public
+export function cardLineMeasure(measure: (node: Element | null) => void, lines: readonly CardLine[], items: readonly CardLineItem[]): (node: Element | null) => void;
 
 // @public
 export function cardLineOf(lines: readonly CardLine[], index: number): number;
@@ -65,6 +74,20 @@ export function columnScrollTarget(input: {
 }): number | undefined;
 
 // @public
+export interface ColumnViewport {
+    readonly start: number;
+    readonly width: number;
+}
+
+// @public
+export interface ColumnWindowPlan<TColumn> {
+    columns: readonly TColumn[];
+    enabled: boolean;
+    paddingEnd: number;
+    paddingStart: number;
+}
+
+// @public
 export function columnWindowPlan<TColumn extends {
     readonly key: string;
 }>(input: {
@@ -80,11 +103,20 @@ export function columnWindowPlan<TColumn extends {
 }): ColumnWindowPlan<TColumn>;
 
 // @public
-export function coreVirtualize(options?: VirtualizeInput): CoreFeature;
+export function coreVirtualize(options?: VirtualizeInput): VirtualizeFeature;
 
 // @public
 export class EndReachedLatch {
     check(active: boolean, count: number, lastIndex: number | undefined): boolean;
+}
+
+// @public
+export interface KeyedVirtualization {
+    enabled: boolean;
+    indices: readonly number[];
+    measureElement?: (node: Element | null) => void;
+    paddingBottom: number;
+    paddingTop: number;
 }
 
 // @public
@@ -145,6 +177,12 @@ export class RowPairMeasureController {
 }
 
 // @public
+export interface RowPairMeasurer {
+    detail: (index: number) => (node: Element | null) => void;
+    row: (index: number) => (node: Element | null) => void;
+}
+
+// @public
 export function rowWindow<TRow>(input: {
     readonly enabled: boolean;
     readonly rows: readonly VirtualTableRow<TRow>[];
@@ -163,16 +201,95 @@ export function sameCardGrid(a: CardGrid, b: CardGrid): boolean;
 export function shownItemSize<TElement extends Element, TKey>(size: number, element: TElement, virtualizer: MeasuringVirtualizer<TElement, TKey>): number;
 
 // @public
+export interface TableVirtualization<TRow> {
+    enabled: boolean;
+    firstEntry?: number;
+    measureElement?: (node: Element | null) => void;
+    measureRowPair?: RowPairMeasurer;
+    paddingBottom: number;
+    paddingTop: number;
+    rows: readonly VirtualTableRow<TRow>[];
+}
+
+// @public
 export function trimItemSizes<TKey>(sizes: Map<TKey, number>, count: number, keyAt: (index: number) => TKey): void;
+
+// @public
+export interface VirtualItemMeta {
+    end: number;
+    index: number;
+    key: string | number | bigint;
+    lane: number;
+    size: number;
+    start: number;
+}
 
 // @public
 export function virtualItemMeta(item: VirtualItemMeta): VirtualItemMeta;
 
 // @public
-export function virtualizeIgnoredOnPage<TRow>(virtualize: boolean, chrome: Pick<BodyChrome<TRow>, "grouping" | "tree" | "source">): boolean;
+export interface VirtualizeFeature {
+    apply?(input: unknown): {
+        readonly virtualize: boolean;
+    } & Exclude<VirtualizeInput, boolean>;
+    readonly id: string;
+    readonly labels?: {
+        readonly noticeVirtualizePaged?: string;
+    };
+}
+
+// @public
+export function virtualizeIgnoredOnPage<TRow>(virtualize: boolean, chrome: Pick<WindowableBody<TRow>, "grouping" | "tree" | "source">): boolean;
+
+// @public
+export type VirtualizeInput = boolean | {
+    virtualizeColumns?: boolean;
+    estimateRowSize?: number;
+    estimateCardSize?: number;
+    virtualOverscan?: number;
+    virtualScrollMargin?: number;
+};
+
+// @public
+export interface VirtualTableRow<TRow> {
+    index: number;
+    key: string;
+    row: TRow;
+    sourceIndex?: number;
+    virtualItem?: VirtualItemMeta;
+}
+
+// @public
+export interface WindowableBody<TRow> {
+    readonly body: string;
+    readonly grouping: {
+        readonly entries: readonly unknown[];
+    } | undefined;
+    readonly isPaged: boolean;
+    readonly source: {
+        readonly error: unknown;
+        readonly paginationMode: string;
+    };
+    readonly tree: {
+        readonly entries: readonly {
+            readonly row: TRow;
+            readonly key: string;
+        }[];
+    } | undefined;
+}
 
 // @public
 export function windowGroupedEntries<TEntry>(entries: readonly TEntry[], indices: readonly number[]): readonly TEntry[];
+
+// @public
+export interface WindowVirtualizer {
+    getTotalSize(): number;
+    readonly measureElement: (node: Element | null) => void;
+    readonly options: {
+        readonly scrollMargin?: number;
+        readonly gap?: number;
+    };
+}
 
 // (No @packageDocumentation comment for this package)
 

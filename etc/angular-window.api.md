@@ -51,9 +51,6 @@ export interface KeyedVirtualizationOptions {
 }
 
 // @public
-type MaybeSignal<T> = T | Signal<T>;
-
-// @public
 export interface ResizableVirtualizer {
     readonly resizeItem: (index: number, size: number) => void;
 }
@@ -62,7 +59,7 @@ export { RowPairMeasurer }
 
 // @public
 export interface RowPairMeasurerOptions {
-    readonly enabled: MaybeSignal<boolean>;
+    readonly enabled: boolean | Signal<boolean>;
     readonly injector?: Injector;
     readonly virtualizer: () => ResizableVirtualizer | undefined;
 }

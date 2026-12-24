@@ -806,7 +806,7 @@ export function rowDetail<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 export function rowDetail<TRow>(renderRowDetail: (row: TRow) => unknown, options?: RowDetailFeatureOptions): TableFeature<TRow>;
 
 // @public
-interface RowDetailFeatureOptions extends RowDetailOptions {
+export interface RowDetailFeatureOptions extends RowDetailOptions {
     readonly expandedRowIds?: readonly string[];
     readonly onExpandedRowIdsChange?: (ids: string[]) => void;
 }

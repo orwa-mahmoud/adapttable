@@ -161,7 +161,6 @@ import { FilterType } from '@adapttable/core';
 import { FilterTypeRegistry } from '@adapttable/core';
 import { FilterTypeSpec } from '@adapttable/core';
 import { FilterValue } from '@adapttable/core';
-import { FindBarProps } from '@adapttable/core/binding';
 import { FindInTableState } from '@adapttable/core/binding';
 import { FrontendEngineFactory } from '@adapttable/core';
 import { FullscreenState } from '@adapttable/core/binding';
@@ -453,9 +452,6 @@ export { ApprovalReviewItem }
 
 // @public
 export type Attrs = Readonly<Record<string, unknown>>;
-
-// @public
-function barFor(find: Find, labels: Signal<Required<TableLabels>>): Signal<FindBarProps>;
 
 export { BatchEditHandler }
 
@@ -898,13 +894,6 @@ export { DisplayValue }
 // @public
 export const EDIT_HISTORY_IMPLEMENTATION: EditHistoryImplementation;
 
-// @public
-const EDIT_HISTORY_WIRING: {
-    readonly historyFor: typeof historyFor;
-    readonly recordedOptions: typeof recordedOptions;
-    readonly toolbarFor: typeof toolbarFor;
-};
-
 export { EditableCellController }
 
 // @public
@@ -964,7 +953,7 @@ export interface EditHistoryHandle {
 export interface EditHistoryImplementation {
     readonly batchGesture: typeof asBatchGesture;
     readonly inject: typeof injectEditHistory;
-    readonly wiring?: typeof EDIT_HISTORY_WIRING;
+    readonly wiring?: object;
 }
 
 // @public
@@ -1191,20 +1180,8 @@ export { FilterTypeSpec }
 
 export { FilterValue }
 
-// @public (undocumented)
-type Find = Signal<FindInTableState>;
-
 // @public
 export const FIND_IN_TABLE_IMPLEMENTATION: FindInTableImplementation;
-
-// @public
-const FIND_WIRING: {
-    readonly stateFor: typeof stateFor;
-    readonly wireChrome: typeof wireChrome;
-    readonly wireWindow: typeof wireWindow;
-    readonly barFor: typeof barFor;
-    readonly markedAttrs: typeof markedAttrs;
-};
 
 // @public
 export interface FindInTableImplementation {
@@ -1214,7 +1191,7 @@ export interface FindInTableImplementation {
     readonly shortcut: typeof injectFindShortcut;
     readonly state: typeof injectFindInTable;
     readonly windowScroll: typeof injectFindWindowScroll;
-    readonly wiring?: typeof FIND_WIRING;
+    readonly wiring?: object;
 }
 
 // @public
@@ -1439,9 +1416,6 @@ interface Highlight_2 {
 export { Highlight_2 as Highlight }
 
 export { HighlightedCell }
-
-// @public
-function historyFor<TRow>(implementation: EditHistoryImplementation, options: Options, live: Signal<Options>, table: DataTable<TRow>, injector: Injector): TableHistory<TRow> | undefined;
 
 export { InfiniteQueryLike }
 
@@ -1784,13 +1758,7 @@ export type LocalFrontendDataOptions<TRow> = Omit<FrontendDataOptions<TRow>, "ur
 export type LocalTableViewStateOptions = Pick<TableUrlStateOptions, "defaults" | "numberExtraKeys" | "arrayExtraKeys" | "injector">;
 
 // @public
-function markedAttrs<TRow>(implementation: FindInTableImplementation, table: DataTable<TRow>, find: Find): (column: ColumnDef<TRow>, index: number, col: number) => Attrs;
-
-// @public
 export type MaybeSignal<T> = T | Signal<T>;
-
-// @public
-type MaybeSignal_2<T> = T | Signal<T>;
 
 // @public
 export type MaybeSignalOptional<T> = T | Signal<T | undefined>;
@@ -1841,9 +1809,6 @@ export type NestedTableFor<TRow> = (row: TRow) => NestedTable<TRow> | undefined;
 export { NestedTableParent }
 
 export { NumberOp }
-
-// @public (undocumented)
-type Options = Readonly<Record<string, unknown>>;
 
 export { OverlayDismissOptions }
 
@@ -1931,9 +1896,6 @@ export { ReconcileLiveBatchEdit }
 export { ReconcileLiveEdit }
 
 export { ReconcileLiveRowEdit }
-
-// @public
-function recordedOptions<TRow>(implementation: EditHistoryImplementation, options: Options, history: TableHistory<TRow>, rowKey: (row: TRow) => string): Options;
 
 export { rekeyRow }
 
@@ -2034,14 +1996,14 @@ export { RowPairMeasurer }
 
 // @public
 export interface RowPairMeasurerOptions {
-    readonly enabled: MaybeSignal<boolean>;
+    readonly enabled: boolean | Signal<boolean>;
     readonly injector?: Injector;
     readonly virtualizer: () => ResizableVirtualizer | undefined;
 }
 
 // @public
 interface RowPairMeasurerOptions_2 {
-    readonly enabled: MaybeSignal_2<boolean>;
+    readonly enabled: boolean | Signal<boolean>;
     readonly injector?: Injector;
     readonly virtualizer: () => ResizableVirtualizer_2 | undefined;
 }
@@ -2255,9 +2217,6 @@ export { SortDirection }
 
 export { SortLevel }
 
-// @public
-function stateFor<TRow>(implementation: FindInTableImplementation, table: DataTable<TRow>, options: Pick<FindInTableOptions<TRow>, "rows" | "urlAdapter" | "urlKey" | "injector">): Find;
-
 export { SummaryRowFn }
 
 // @public
@@ -2371,9 +2330,6 @@ export interface TableFilters<TRow> {
     readonly runtime: Signal<FilterRuntime<TRow>>;
 }
 
-// @public
-type TableHistory<TRow> = ReturnType<typeof injectEditHistory<TRow>>;
-
 export { TableLabels }
 
 export { TableQuery }
@@ -2456,9 +2412,6 @@ export { TextFieldWidget }
 export function textFilterFor<TRow>(def: MaybeSignal<FilterDef<TRow>>, source: Signal<TableSource<TRow>>): Signal<TextFieldWidget>;
 
 export { TextOp }
-
-// @public
-function toolbarFor<TRow>(history: TableHistory<TRow>, wanted: boolean, labels: Signal<Required<TableLabels>>): Signal<UndoRedoToolbar>;
 
 export { TreeEntry }
 
@@ -2626,23 +2579,6 @@ export interface VirtualizeImplementation {
 }
 
 export { VirtualTableRow }
-
-// @public
-function wireChrome<TRow>(implementation: FindInTableImplementation, options: {
-    readonly find: Find;
-    readonly grid: GridFocus<TRow> | undefined;
-    readonly root: () => HTMLElement | null;
-    readonly injector: Injector;
-}): void;
-
-// @public
-function wireWindow<TRow>(implementation: FindInTableImplementation, options: {
-    readonly find: Find;
-    readonly rows: Signal<readonly TRow[]>;
-    readonly table: DataTable<TRow>;
-    readonly scrollToRow: (rowIndex: number) => void;
-    readonly injector: Injector;
-}): void;
 
 // @public
 export function withFeatureImplementation<TFeature extends {

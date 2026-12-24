@@ -785,6 +785,13 @@ export interface ColumnHeaderController {
 export type ColumnInput<TRow> = ColumnModel<TRow> | ColumnGroupDef<TRow>;
 
 // @public
+export interface ColumnKeyAnnouncer {
+    readonly column: string;
+    readonly labels: Pick<TableLabels, "columnMoved" | "columnResized">;
+    readonly say: (message: string) => void;
+}
+
+// @public
 export interface ColumnLayoutContribution {
     readonly hidden: readonly string[];
     readonly keys: readonly string[];
