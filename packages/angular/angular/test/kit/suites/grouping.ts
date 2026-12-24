@@ -450,6 +450,34 @@ export function groupingTests(
         expect(all("card")).toHaveLength(3);
       });
 
+      it("steps a nested group's card in, and the cards of its rows", async () => {
+        await mount([grouping<Task>(["team", "status"])], { mobile: true });
+        const steps = [
+          ...document.querySelector(kitSelector("cards"))!.children,
+        ].map((item) => (item as HTMLElement).style.marginInlineStart);
+        // Core, Open, Ship, Fix, Done, Plan, then Web the same way.
+        const nested = "1.25rem";
+        expect(steps).toEqual([
+          "",
+          nested,
+          nested,
+          nested,
+          nested,
+          nested,
+          "",
+          nested,
+          nested,
+          nested,
+          nested,
+        ]);
+      });
+
+      it("keeps the cards of one level of groups flush", async () => {
+        await mount([grouping("team")], { mobile: true });
+        for (const card of all("card"))
+          expect(card.style.marginInlineStart).toBe("");
+      });
+
       it("gives a group card's toggle a whole fingertip", async () => {
         await mount([grouping("team")], { mobile: true });
         for (const toggle of all("group-toggle")) {
