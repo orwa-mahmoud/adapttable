@@ -8,6 +8,9 @@ import {
 import type { RowDetailOptions } from "@adapttable/core";
 import { coreNestedTable, coreRowDetail } from "@adapttable/core/binding";
 
+import { withFeatureModel } from "../featureModels";
+import { rowDetailOver } from "../tree/rowDetailModel";
+
 /**
  * What `rowDetail` and `nestedTable` take: the rows that start open, or the
  * open rows a host holds.
@@ -24,11 +27,12 @@ export interface RowDetailFeatureOptions extends RowDetailOptions {
   readonly onExpandedRowIdsChange?: (ids: string[]) => void;
 }
 
-/** Files the host's open rows beside what core reads. */
+/** Files the open rows' code, and the host's own ids beside what core reads. */
 function withOpenRows(
-  feature: AdaptTableFeature,
+  base: AdaptTableFeature,
   options: RowDetailFeatureOptions | undefined
 ): AdaptTableFeature {
+  const feature = withFeatureModel(base, "rowDetailModel", rowDetailOver);
   if (!options) return feature;
   const { expandedRowIds, onExpandedRowIdsChange } = options;
   return {

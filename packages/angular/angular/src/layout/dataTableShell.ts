@@ -232,7 +232,6 @@ export type {
 } from "./tableSurfaceHost";
 import type { TableGrouping } from "../grouping/tableGrouping";
 import { frontendRowModelOf } from "../source/rowModel";
-import { rowDetailOver } from "../tree/tableRowDetail";
 import { injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
@@ -1914,7 +1913,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         ),
       ],
       (injector) =>
-        rowDetailOver<TRow>({ features, injector }, () => liveOptions())
+        featureModel(features, "rowDetailModel")?.<TRow>(
+          { features, injector },
+          () => liveOptions()
+        )
     );
     // Pinning refuses a grouped table or a tree: a nested list is not a flat
     // pin stack.
