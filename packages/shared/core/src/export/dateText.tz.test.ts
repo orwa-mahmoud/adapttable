@@ -105,3 +105,17 @@ describe.each(ZONES)("a date as text in %s", (zone) => {
     expect(xlsxSerial(when)).toBeCloseTo(serial, 6);
   });
 });
+
+it.each(ZONES)("a clock editor opens on the local time in %s", (zone) => {
+  process.env.TZ = zone;
+  // The start of a UTC day is a moment like any other to a column with a clock.
+  const when = new Date(Date.UTC(2026, 2, 15));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const time = `${pad(when.getHours())}:${pad(when.getMinutes())}`;
+  const day = `2026-03-${pad(when.getDate())}`;
+  const seed = (editor: "datetime" | "time") =>
+    readEditableCellValue({ when }, { key: "when", editable: true, editor });
+
+  expect(seed("datetime")).toBe(`${day}T${time}`);
+  expect(seed("time")).toBe(time);
+});

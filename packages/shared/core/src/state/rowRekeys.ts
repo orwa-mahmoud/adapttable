@@ -285,6 +285,8 @@ export function rekeyIdSet(
   ids: ReadonlySet<string>,
   moved: ReadonlyMap<string, string>
 ): ReadonlySet<string> {
+  // A log that only removes rows moves no id, whatever number the set holds.
+  if (moved.size === 0) return ids;
   if (![...ids].some((id) => moved.has(id))) return ids;
   return new Set([...ids].map((id) => moved.get(id) ?? id));
 }
