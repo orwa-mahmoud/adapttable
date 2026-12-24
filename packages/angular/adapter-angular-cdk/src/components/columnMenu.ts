@@ -10,6 +10,7 @@ import {
   AdaptColumnMenuRowModel,
   AdaptIcon,
   AdaptLiveRegion,
+  AdaptPanelFocus,
 } from "@adapttable/angular/adapter";
 import { A11yModule } from "@angular/cdk/a11y";
 import { Dir, Directionality } from "@angular/cdk/bidi";
@@ -265,6 +266,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptPanelFocus,
     Dir,
     OverlayModule,
     A11yModule,
@@ -309,6 +311,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
       >
         <fieldset
           #panel
+          adaptPanelFocus
           class="adapt-cdk-surface"
           data-adapttable-part="column-menu-panel"
           [attr.aria-label]="p.labels.columns"

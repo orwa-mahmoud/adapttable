@@ -10,6 +10,7 @@ import {
   AdaptColumnMenuRowModel,
   AdaptIcon,
   AdaptLiveRegion,
+  AdaptPanelFocus,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
 import {
@@ -270,6 +271,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptPanelFocus,
     AdaptColumnMenuRow,
     AdaptColumnMenuEdgeRow,
     BsDropdownDirective,
@@ -323,6 +325,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         @if (popover.open()) {
           <fieldset
             #panel
+            adaptPanelFocus
             (click)="keepRemovedContentInside($event)"
             data-ngx-bootstrap-part="column-menu-panel"
             [attr.aria-label]="p.labels.columns"

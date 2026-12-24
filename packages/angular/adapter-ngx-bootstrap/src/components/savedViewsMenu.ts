@@ -9,6 +9,7 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptPanelFocus,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -43,6 +44,7 @@ import { keepRemovedContentInside } from "./removedContent";
 @Component({
   selector: "adapt-saved-views-menu",
   imports: [
+    AdaptPanelFocus,
     BsDropdownDirective,
     BsDropdownMenuDirective,
     BsDropdownToggleDirective,
@@ -89,6 +91,7 @@ import { keepRemovedContentInside } from "./removedContent";
         @if (popover.open()) {
           <div
             #panel
+            adaptPanelFocus
             (click)="keepRemovedContentInside($event)"
             data-adapttable-part="views-panel"
             data-ngx-bootstrap-part="views-panel"

@@ -9,6 +9,7 @@ import {
 } from "@adapttable/angular";
 import {
   AdaptIcon,
+  AdaptPanelFocus,
   defaultFilterRegistry,
   type FilterHeaderControlProps,
   FILTERS_ICON,
@@ -35,7 +36,13 @@ import {
  */
 @Component({
   selector: "adapt-header-filter-trigger",
-  imports: [AdaptCdkPopover, A11yModule, AdaptAutoFilterForm, AdaptIcon],
+  imports: [
+    AdaptPanelFocus,
+    AdaptCdkPopover,
+    A11yModule,
+    AdaptAutoFilterForm,
+    AdaptIcon,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -70,6 +77,7 @@ import {
           role="dialog"
           [attr.aria-label]="caption()"
           data-adapttable-part="filter-header-cell"
+          adaptPanelFocus
           [attr.data-adapttable-header-filter]="overlay.sessionId"
           style="min-inline-size: min(20rem, calc(100vw - 48px))"
         >

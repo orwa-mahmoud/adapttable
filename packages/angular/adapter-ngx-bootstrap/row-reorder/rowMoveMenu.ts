@@ -3,6 +3,8 @@
  * dialog when the move policy asks for one.
  */
 import {
+  AdaptMenuKeys,
+  AdaptPanelFocus,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
@@ -45,6 +47,8 @@ const REORDER_BUTTON = {
 @Component({
   selector: "adapt-row-move-menu",
   imports: [
+    AdaptMenuKeys,
+    AdaptPanelFocus,
     BsDropdownDirective,
     BsDropdownMenuDirective,
     BsDropdownToggleDirective,
@@ -84,9 +88,11 @@ const REORDER_BUTTON = {
           p.confirmation ? finish(p.confirmation.onCancel) : details.hide();
           trigger.focus()
         "
-        role="menu"
-        [attr.aria-label]="p.label"
+        [attr.role]="p.confirmation ? null : 'menu'"
+        [attr.aria-label]="p.confirmation ? null : p.label"
         data-adapttable-part="row-move-menu-content"
+        adaptMenuKeys
+        adaptPanelFocus
         style="min-width: 12rem; padding: 0.5rem"
       >
         @if (p.confirmation; as confirmation) {
@@ -105,6 +111,7 @@ const REORDER_BUTTON = {
               {{ confirmation.confirmLabel }}
             </button>
             <button
+              adaptPanelFocus
               class="btn btn-outline-secondary btn-sm"
               type="button"
               (click)="finish(confirmation.onCancel)"

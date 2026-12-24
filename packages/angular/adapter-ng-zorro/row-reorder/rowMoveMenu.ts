@@ -3,6 +3,8 @@
  * The binding owns destination policy; dismissal cancels only its pending move.
  */
 import {
+  AdaptMenuKeys,
+  AdaptPanelFocus,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
@@ -25,7 +27,14 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
 /** Nested-row destination menu and confirmation, drawn with NG-ZORRO. @public */
 @Component({
   selector: "adapt-row-move-menu",
-  imports: [NzButtonModule, NzCardModule, NzPopoverModule, NzTypographyModule],
+  imports: [
+    AdaptMenuKeys,
+    AdaptPanelFocus,
+    NzButtonModule,
+    NzCardModule,
+    NzPopoverModule,
+    NzTypographyModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
@@ -64,6 +73,8 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
         [attr.role]="p.confirmation ? null : 'menu'"
         [attr.aria-label]="p.confirmation ? null : p.label"
         data-adapttable-part="row-move-menu-content"
+        adaptMenuKeys
+        adaptPanelFocus
         style="display: flex; flex-direction: column; gap: 4px; min-width: 12rem"
         (click)="$event.stopPropagation()"
       >
@@ -78,6 +89,7 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
             <span nz-typography>{{ confirmation.description }}</span>
             <div style="display: flex; justify-content: flex-end; gap: 8px">
               <button
+                adaptPanelFocus
                 nz-button
                 nzSize="small"
                 type="button"

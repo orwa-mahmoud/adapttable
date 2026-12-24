@@ -4,6 +4,7 @@
  * the button on Escape.
  */
 import {
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
@@ -36,7 +37,13 @@ import {
 @Component({
   host: { class: "adapt-aria" },
   selector: "adapt-filter-popover",
-  imports: [NgTemplateOutlet, CdkConnectedOverlay, CdkOverlayOrigin, Dir],
+  imports: [
+    AdaptPanelFocus,
+    NgTemplateOutlet,
+    CdkConnectedOverlay,
+    CdkOverlayOrigin,
+    Dir,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -66,6 +73,7 @@ import {
       >
         <div
           #card
+          adaptPanelFocus
           [style.max-height.px]="availableHeight()"
           style="box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; width: 100%; max-width: calc(100vw - 16px)"
           class="adapt-aria adapt-aria-popup"

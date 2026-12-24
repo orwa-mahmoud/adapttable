@@ -10,6 +10,7 @@ import {
   AdaptColumnMenuRowModel,
   AdaptIcon,
   AdaptLiveRegion,
+  AdaptPanelFocus,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
 import {
@@ -264,6 +265,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptPanelFocus,
     AdaptColumnMenuRow,
     AdaptColumnMenuEdgeRow,
     NzButtonModule,
@@ -305,6 +307,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         @if (popover.open()) {
           <fieldset
             #panel
+            adaptPanelFocus
             [attr.aria-label]="p.labels.columns"
             [dir]="p.dir ?? 'ltr'"
             [style]="panelStyle()"

@@ -9,6 +9,7 @@ import {
 } from "@adapttable/angular";
 import {
   AdaptIcon,
+  AdaptPanelFocus,
   defaultFilterRegistry,
   type FilterHeaderControlProps,
   FILTERS_ICON,
@@ -38,6 +39,7 @@ import {
 @Component({
   selector: "adapt-header-filter-trigger",
   imports: [
+    AdaptPanelFocus,
     AdaptAutoFilterForm,
     AdaptIcon,
     BsDropdownDirective,
@@ -88,6 +90,7 @@ import {
             role="dialog"
             [attr.aria-label]="caption()"
             data-adapttable-part="filter-header-cell"
+            adaptPanelFocus
             style="inline-size: min(20rem, calc(100vw - 2rem)); padding: 0.5rem"
           >
             <adapt-auto-filter-form

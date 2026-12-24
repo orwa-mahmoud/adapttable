@@ -9,6 +9,7 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptPanelFocus,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -39,6 +40,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  */
 @Component({
   imports: [
+    AdaptPanelFocus,
     AdaptMaterialPopover,
     MatButtonModule,
     MatDivider,
@@ -71,6 +73,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         >
           <div
             #panel
+            adaptPanelFocus
             data-adapttable-part="views-panel"
             class="adapt-material-views-panel"
             [style]="panelStyle"

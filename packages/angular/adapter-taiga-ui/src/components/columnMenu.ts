@@ -5,6 +5,7 @@ import {
   AdaptColumnMenuRowModel,
   AdaptIcon,
   AdaptLiveRegion,
+  AdaptPanelFocus,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
 import {
@@ -279,7 +280,12 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   providers: [{ provide: TUI_ANCHOR_SUPPORT, useValue: false }],
-  imports: [...TAIGA_CONTROLS, AdaptColumnMenuRow, AdaptColumnMenuEdgeRow],
+  imports: [
+    AdaptPanelFocus,
+    ...TAIGA_CONTROLS,
+    AdaptColumnMenuRow,
+    AdaptColumnMenuEdgeRow,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./columnMenu.css",
   template: `
@@ -315,6 +321,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         @if (popover.open()) {
           <fieldset
             #panel
+            adaptPanelFocus
             data-taiga-part="column-menu-panel"
             [attr.aria-label]="p.labels.columns"
             [attr.dir]="p.dir ?? null"

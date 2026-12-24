@@ -1,5 +1,6 @@
 /** ng-bootstrap's anchored, backdrop-free filter overlay. */
 import {
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
@@ -20,7 +21,7 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
 /** The kit owns placement, outside-click dismissal and Escape handling. */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [NgTemplateOutlet, NgbPopover],
+  imports: [AdaptPanelFocus, NgTemplateOutlet, NgbPopover],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -47,6 +48,7 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
     </span>
     <ng-template #content>
       <div
+        adaptPanelFocus
         data-ng-bootstrap-part="filters-popover"
         [style.max-height.px]="availableHeight()"
         style="display: flex; flex-direction: column; overflow: hidden; width: 340px; max-width: calc(100vw - 32px)"

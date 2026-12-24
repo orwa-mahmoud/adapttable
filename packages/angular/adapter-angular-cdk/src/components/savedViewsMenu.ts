@@ -9,6 +9,7 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptPanelFocus,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -37,7 +38,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  * @internal
  */
 @Component({
-  imports: [OverlayModule, A11yModule],
+  imports: [AdaptPanelFocus, OverlayModule, A11yModule],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -71,6 +72,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       >
         <div
           #panel
+          adaptPanelFocus
           class="adapt-cdk-surface"
           data-adapttable-part="views-panel"
           [style]="panelStyle"

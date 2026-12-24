@@ -10,6 +10,7 @@ import {
   AdaptColumnMenuRowModel,
   AdaptIcon,
   AdaptLiveRegion,
+  AdaptPanelFocus,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
@@ -267,6 +268,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptPanelFocus,
     AdaptMaterialPopover,
     MatButtonModule,
     MatDivider,
@@ -299,6 +301,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         >
           <fieldset
             #panel
+            adaptPanelFocus
             class="adapt-material-column-menu-panel"
             [attr.aria-label]="p.labels.columns"
             [attr.dir]="p.dir ?? null"
