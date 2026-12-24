@@ -111,6 +111,17 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
   const logicalRows = computed(() =>
     slotRows(allSlots.value).filter((row) => !row.summary)
   );
+  // Read only for a drawn row: a body that is not cut asks for none.
+  const places = computed(
+    () => new Map(logicalRows.value.map((row, place) => [row.key, place]))
+  );
+  /** A row's place in the dataset, as the reader meets it. */
+  const placeOf = (row: TableRowModel<TRow>): number => {
+    const place = places.value.get(row.key);
+    return place === undefined
+      ? row.index
+      : context.table.windowStart.value + place;
+  };
   // The projection knows each row's spans from the body geometry, so this
   // check does not build the cells of rows that will never be drawn.
   const hasSpan = computed(() =>
@@ -459,7 +470,6 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       return lines[line]?.start === index ? line : undefined;
     };
     const rowCount = gridRowCount(context.source.value);
-    const firstRow = context.table.windowStart.value;
     // Only the surface on screen is cut to the window: the other one is not
     // drawn, and building it would build every card beside every row.
     const cards = mobile.value;
@@ -468,7 +478,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       : windowedDesktop(body.value.desktop, {
           window,
           rowCount,
-          firstRow,
+          placeOf,
           measure: (index, detail, key) =>
             refs.ref("desktop", key, index, detail ? "detail" : "row"),
           sections: desktopSections.value,
@@ -478,7 +488,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       ? windowedCards(body.value.mobile, {
           window,
           rowCount,
-          firstRow,
+          placeOf,
           measure: (index, _detail, key) => {
             const line = lineStart(index);
             return line === undefined
