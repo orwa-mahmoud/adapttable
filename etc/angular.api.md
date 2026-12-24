@@ -1121,6 +1121,7 @@ export const FEATURE_IMPLEMENTATIONS: {
     readonly groupHeaders: FeatureStateKey<typeof groupHeaders>;
     readonly groupingPanel: FeatureStateKey<GroupingPanelImplementation>;
     readonly groupingPanelModel: FeatureStateKey<typeof groupingPanelModel>;
+    readonly rowActionHint: FeatureStateKey<Type<unknown>>;
     readonly rowPinning: FeatureStateKey<RowPinningImplementation>;
     readonly rowPinningModel: FeatureStateKey<typeof rowPinningModel>;
     readonly tree: FeatureStateKey<TreeImplementation>;

@@ -1270,6 +1270,24 @@ export interface ContextMenuTicket {
 }
 
 // @public
+export interface ControlHint {
+    readonly disabled?: boolean;
+    readonly key?: PropertyKey;
+    readonly name?: string;
+    readonly text: string | undefined;
+}
+
+// @public
+export interface ControlHintTipProps {
+    readonly anchor: HTMLElement;
+    readonly onClose: () => void;
+    // (undocumented)
+    readonly open: boolean;
+    // (undocumented)
+    readonly text: string;
+}
+
+// @public
 export interface ControlledCheckbox {
     readonly reconcile: () => void;
     readonly requestChange: (value: unknown) => void;
@@ -2453,6 +2471,17 @@ export interface FeatureState {
 export { featureStateKey }
 
 // @public
+export function fieldOnDemand<TProps extends Record<string, unknown>>(field: FieldOnDemandOptions<TProps>): DefineSetupFnComponent<TProps, {}, {}, TProps & {}, PublicProps>;
+
+// @public
+export interface FieldOnDemandOptions<TProps> {
+    readonly load: () => Promise<Component>;
+    readonly name: string;
+    readonly native: (props: TProps, attrs: Readonly<Record<string, unknown>>) => VNode;
+    readonly props: (keyof TProps)[];
+}
+
+// @public
 export function fieldPartWidget(field: Component, part: FilterFieldPart): FilterWidget;
 
 // @public
@@ -3382,6 +3411,9 @@ export interface HeadlessRowsOptions<TRow> {
 
 export { hideAllColumns }
 
+// @public
+export function hintsOnDemand(load: () => Promise<Component>, delay?: number): (hint: ControlHint, draw: (attrs: Record<string, unknown>) => VNodeChild) => VNodeChild;
+
 // @public (undocumented)
 export function HistoryButtonsChrome(props: HistoryButtonsChromeProps): VNodeChild;
 
@@ -3464,6 +3496,16 @@ export const kitFilteringFamily: <TRow>(factories: CoreFilteringFamilyFactories<
 
 // @public
 export const kitStandardFeatures: <TRow>(factories: CoreStandardFeatureFactories<TableFeature<TRow>, BulkAction, FilterDef<TRow>, UseSavedViewsOptions>, options?: StandardFeatureOptions<TRow>) => TableFeature<TRow>[];
+
+// @public
+export interface KitSurfaceStates {
+    // (undocumented)
+    readonly Empty?: (props: Omit<SurfaceEmptyProps, "attrs">) => VNodeChild;
+    // (undocumented)
+    readonly Error?: (props: Omit<SurfaceErrorProps, "attrs">) => VNodeChild;
+    // (undocumented)
+    readonly Refreshing?: (props: Omit<SurfaceRefreshingProps, "attrs">) => VNodeChild;
+}
 
 export { LINE_START_STYLE }
 
@@ -3595,6 +3637,15 @@ export { NoCall }
 
 // @public (undocumented)
 export function normalizeFeatures<TRow>(entries: readonly FeatureListEntry<ComposedFeature<TRow>>[]): readonly ComposedFeature<TRow>[];
+
+// @public
+export interface OnDemand<TPart> {
+    readonly loaded: Readonly<ShallowRef<TPart | undefined>>;
+    readonly request: () => void;
+}
+
+// @public
+export function onDemand<TPart>(load: () => Promise<TPart>): OnDemand<TPart>;
 
 export { orderedCardEntries }
 
@@ -4434,6 +4485,15 @@ export interface StandardFeaturesFactory {
     // (undocumented)
     <TRow>(options?: StandardFeatureOptions<TRow>): TableFeature<TRow>[];
 }
+
+// @public
+export type StateButton = (props: {
+    readonly attrs: Attrs;
+    readonly content: VNodeChild;
+}) => VNodeChild;
+
+// @public
+export function statesOnDemand(load: () => Promise<KitSurfaceStates>, button: StateButton): Required<Pick<DataTableSurfaceSlots<unknown>, "Empty" | "Error" | "Refreshing">>;
 
 // @public
 export type StaticFeatureHost = Omit<TableFeatureHost<unknown>, "registerColumnMenuAction" | "registerContextMenuItems" | "columnMenuActions" | "contextMenuItems">;

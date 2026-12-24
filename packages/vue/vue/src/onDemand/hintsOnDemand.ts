@@ -38,14 +38,12 @@ export interface ControlHintTipProps {
   readonly onClose: () => void;
 }
 
-type HintAttrs = Record<string, unknown>;
-
 interface HintedControlProps {
   readonly tip: OnDemand<Component>;
   readonly delay: number;
   readonly hint: ControlHint;
   readonly text: string;
-  readonly draw: (attrs: HintAttrs) => VNodeChild;
+  readonly draw: (attrs: Record<string, unknown>) => VNodeChild;
 }
 
 /**
@@ -177,7 +175,10 @@ const HintedControl = /* @__PURE__ */ defineComponent(
 export function hintsOnDemand(
   load: () => Promise<Component>,
   delay = 0
-): (hint: ControlHint, draw: (attrs: HintAttrs) => VNodeChild) => VNodeChild {
+): (
+  hint: ControlHint,
+  draw: (attrs: Record<string, unknown>) => VNodeChild
+) => VNodeChild {
   const tip = onDemand(load);
   return (hint, draw) =>
     hint.text

@@ -1463,7 +1463,7 @@ export class AdaptChecklistChrome<TRow> {
     };
     protected read(): void;
     readonly slots: InputSignal<ChecklistSlots>;
-    readonly source: InputSignal<Pick<TableSource<TRow>, "extra" | "setExtra" | "setExtras" | "allFilteredRows" | "facets">>;
+    readonly source: InputSignal<Pick<TableSource<TRow>, "extra" | "allFilteredRows" | "setExtra" | "setExtras" | "facets">>;
     // (undocumented)
     protected readonly windowedListStyle: {
         "max-height": null;
@@ -2111,6 +2111,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly labels: InputSignal<TableLabels | undefined>;
     readonly loading: InputSignal<boolean | undefined>;
     readonly loadingView: Signal<TemplateRef<unknown> | undefined>;
+    protected loadRefreshBar(): Promise<Type<unknown>> | undefined;
     readonly locale: InputSignal<string | undefined>;
     readonly maxHeight: InputSignal<string | number | undefined>;
     readonly mobileBreakpoint: InputSignal<number | undefined>;
@@ -2133,6 +2134,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly pager: InputSignal<boolean>;
     readonly paginationMode: InputSignal<PaginationMode | undefined>;
     readonly prefetch: InputSignal<((row: TRow) => void) | undefined>;
+    protected readonly refreshBar: WritableSignal<Type<unknown> | undefined>;
     readonly renderCard: InputSignal<MobileCardRenderer<TRow> | undefined>;
     readonly renderRowActions: InputSignal<RowActionsRenderer<TRow> | undefined>;
     // @internal
@@ -3384,7 +3386,7 @@ export class AdaptGridFocusAnnouncer {
 // @public
 export abstract class AdaptGroupHeaderCardModel {
     // (undocumented)
-    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, AggregateOperationId | "none">>> | undefined>;
+    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, "none" | AggregateOperationId>>> | undefined>;
     // (undocumented)
     protected readonly aggregates: Signal<GroupRowCell<unknown, ColumnDef<unknown>>[]>;
     // (undocumented)
@@ -3468,7 +3470,7 @@ export abstract class AdaptGroupHeaderCardModel {
 // @public
 export abstract class AdaptGroupHeaderRowModel {
     // (undocumented)
-    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, AggregateOperationId | "none">>> | undefined>;
+    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, "none" | AggregateOperationId>>> | undefined>;
     // (undocumented)
     protected readonly chevron: Signal<IconDescriptor>;
     // (undocumented)
@@ -5121,7 +5123,7 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
 export class AdaptTableRegion {
     readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
     readonly reserved: InputSignal<boolean>;
-    readonly side: InputSignal<"end" | "start">;
+    readonly side: InputSignal<"start" | "end">;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
         "panel": {
@@ -7296,6 +7298,7 @@ export interface TableSurfaceView<TRow> {
     readonly renderCard: Signal<MobileCardRenderer<TRow> | undefined>;
     readonly reorder: Signal<RowReorderState<TRow>> | undefined;
     readonly reportHeaderHeight: (px: number) => void;
+    readonly rowActionHint?: Type<unknown>;
     readonly rowDetail: Signal<TableRowDetail<TRow>> | undefined;
     readonly selection: RowSelection | undefined;
     readonly showActions: Signal<boolean>;

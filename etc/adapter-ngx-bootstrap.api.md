@@ -1048,6 +1048,33 @@ export class ɵAdaptDialogToggle {
     static ɵfac: i0.ɵɵFactoryDeclaration<ɵAdaptDialogToggle, never>;
 }
 
+// @internal
+export class ɵAdaptRowActionHint {
+    readonly button: InputSignal<TemplateRef<unknown>>;
+    readonly item: InputSignal<unknown>;
+    readonly reason: InputSignal<string>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<ɵAdaptRowActionHint, "adapt-row-action-hint", never, {
+        "reason": {
+            "alias": "reason";
+            "required": true;
+            "isSignal": true;
+        };
+        "button": {
+            "alias": "button";
+            "required": true;
+            "isSignal": true;
+        };
+        "item": {
+            "alias": "item";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<ɵAdaptRowActionHint, never>;
+}
+
 // @public
 export function ɵbootstrapModal(options: {
     readonly open: () => boolean;

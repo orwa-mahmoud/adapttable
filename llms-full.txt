@@ -24831,7 +24831,8 @@ providers, and `AdaptTaigaRoot` supplies the required root/content environment.
 
 The following `ɵ` exports are internal cross-entry implementation bridges, not
 application extension points or a stable API: Taiga's `ɵTAIGA_CONTROLS` and
-`ɵAdaptTaigaLabels`, `ɵAdaptTaigaDropdownLabel` and `ɵAdaptTopLayer`; ng-bootstrap's `ɵbootstrapModal` and
+`ɵAdaptTaigaLabels`, `ɵAdaptTaigaDropdownLabel` and `ɵAdaptTopLayer`; the
+`ɵAdaptRowActionHint` of Material, Spartan, Taiga UI and both Bootstrap kits; ng-bootstrap's `ɵbootstrapModal` and
 `ɵbootstrapPopperOptions`; ngx-bootstrap's `ɵbootstrapModal` and
 `ɵinjectBootstrapOverlayContainer`, `ɵAdaptDialogToggle`; and Spartan's `ɵHlmButton`, `ɵHlmInput`,
 `ɵHlmCheckbox`, `ɵHlmNativeSelect`, `ɵHlmNativeOption`, `ɵHlmPopoverLabel` and
@@ -25220,6 +25221,10 @@ behaviour and structure; a kit draws every control. See
 | `GroupingExtras`, `StaticGroupingExtras`, `groupingPanel` (type)                                      | The options of `grouping()` and the signature of `groupingPanel()`, for the same factories.                        |
 | `useInheritedDirection`                                                                               | A popup's direction, given or read from its trigger.                                                               |
 | `useFullscreenContainer`                                                                              | The table's element while it is in fullscreen, where a popup mounts to be seen.                                    |
+| `fieldOnDemand`, `FieldOnDemandOptions`                                                               | A field that is the kit's plain input until its library control has loaded, with the first one drawn.              |
+| `hintsOnDemand`, `ControlHint`, `ControlHintTipProps`                                                 | A control's hint: the browser's own until the kit's tooltip has loaded, with the first hinted control in use.      |
+| `statesOnDemand`, `KitSurfaceStates`, `StateButton`                                                   | The load failure, refresh and empty states, plain until the kit's own have loaded with the first one shown.        |
+| `onDemand`, `OnDemand`                                                                                | The step under these three: loads a module of a kit's own once, when something asks for it.                        |
 | `usePopupLayer`, `PopupLayer`                                                                         | Where a list or a calendar mounts when it leaves its field.                                                        |
 | `usePopupDirection`                                                                                   | The direction of its field, for a popup away from it.                                                              |
 | `skeletonLoading`, `SkeletonLoadingProps`                                                             | The loading table or cards, with the kit's skeleton class.                                                         |

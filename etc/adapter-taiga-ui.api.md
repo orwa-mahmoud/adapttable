@@ -309,6 +309,8 @@ export class AdaptDataTable<TRow> extends AdaptDataTableShell<TRow> {
     protected fullscreenElement(root: HTMLElement): HTMLElement;
     protected kitEnvironment(): KitEnvironment;
     // (undocumented)
+    protected loadRefreshBar(): Promise<Type<unknown>>;
+    // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptDataTable<any>, "adapt-data-table", never, {}, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptDataTable<any>, never>;
@@ -1077,6 +1079,33 @@ export const textFilterWidget: FilterWidget;
 
 // @public
 export type TreeCellSlotProps = TreeCellProps<unknown, TemplateRef<unknown>>;
+
+// @internal
+export class ɵAdaptRowActionHint {
+    readonly button: InputSignal<TemplateRef<unknown>>;
+    readonly item: InputSignal<unknown>;
+    readonly reason: InputSignal<string>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<ɵAdaptRowActionHint, "adapt-row-action-hint", never, {
+        "reason": {
+            "alias": "reason";
+            "required": true;
+            "isSignal": true;
+        };
+        "button": {
+            "alias": "button";
+            "required": true;
+            "isSignal": true;
+        };
+        "item": {
+            "alias": "item";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<ɵAdaptRowActionHint, never>;
+}
 
 // @public
 export class ɵAdaptTaigaDropdownLabel {
