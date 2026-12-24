@@ -279,6 +279,55 @@ describe("required Chrome controls", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     fixture.stop();
   });
+  it("clears a typed view name on Escape before the menu closes, and leaves a composed one alone", async () => {
+    let state: ReturnType<typeof useSavedViews> | undefined;
+    const fixture = mount(
+      () =>
+        h(SavedViewsMenuChrome, {
+          savedViews: state!,
+          labels: resolveLabels({}),
+          dir: "ltr",
+          slots: nativeMenuSlots,
+        }),
+      () => {
+        state = useSavedViews({ storageKey: "views", storage: null });
+      }
+    );
+    const part = <T extends HTMLElement>(name: string) =>
+      fixture.root.querySelector<T>(`[data-adapttable-part="${name}"]`)!;
+    const expanded = () => part("views-button").getAttribute("aria-expanded");
+    const escape = async (isComposing = false) => {
+      const event = new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+        isComposing,
+      });
+      part("views-input").dispatchEvent(event);
+      await nextTick();
+      return event.defaultPrevented;
+    };
+    await nextTick();
+    part("views-button").click();
+    await nextTick();
+    const input = part<HTMLInputElement>("views-input");
+    // The first letters of a composed name have not reached the field yet.
+    expect(await escape(true)).toBe(false);
+    expect(expanded()).toBe("true");
+    input.value = "Draft";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await nextTick();
+    expect(await escape(true)).toBe(false);
+    expect(input.value).toBe("Draft");
+    expect(expanded()).toBe("true");
+    expect(await escape()).toBe(true);
+    expect(input.value).toBe("");
+    expect(expanded()).toBe("true");
+    await escape();
+    expect(expanded()).toBe("false");
+    expect(state?.views.value).toEqual([]);
+    fixture.stop();
+  });
   it("uses neutral panel controls for rename/escape/read-only/default/move/remove", async () => {
     let state: ReturnType<typeof useSavedViews> | undefined;
     const fixture = mount(
