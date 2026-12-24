@@ -82,7 +82,7 @@ describe("Element Plus cached widget lifetime", () => {
       const input = node<HTMLInputElement>(panel, '[role="combobox"]');
       input.click();
       await tick();
-      option(panel, "Ada").click();
+      option(document, "Ada").click();
       await tick();
       await vi.waitFor(() =>
         expect(view.root.querySelectorAll("tbody tr")).toHaveLength(1)
@@ -91,14 +91,16 @@ describe("Element Plus cached widget lifetime", () => {
       input.click();
       await tick();
       expect(input.getAttribute("aria-expanded")).toBe("true");
-      const stale = option(panel, "Grace");
+      const stale = option(document, "Grace");
+      // Outside the panel, whose scrolling body would cut it off.
+      expect(panel.contains(stale)).toBe(false);
       view.active.value = false;
       await tick();
       await vi.waitFor(() =>
         expect(document.querySelector(part(panelPart))).toBeNull()
       );
       expect(panel.isConnected).toBe(false);
-      expect(stale.isConnected).toBe(false);
+      await vi.waitFor(() => expect(stale.isConnected).toBe(false));
       stale.click();
       await tick();
       view.active.value = true;
@@ -118,10 +120,10 @@ describe("Element Plus cached widget lifetime", () => {
       );
       currentInput.click();
       await tick();
-      expect(option(reopened, "Ada").getAttribute("aria-selected")).toBe(
+      expect(option(document, "Ada").getAttribute("aria-selected")).toBe(
         "true"
       );
-      expect(option(reopened, "Grace").getAttribute("aria-selected")).toBe(
+      expect(option(document, "Grace").getAttribute("aria-selected")).toBe(
         "false"
       );
       currentInput.focus();

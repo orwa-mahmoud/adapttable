@@ -1,5 +1,6 @@
 import {
   type FilterPanelSurfaceProps,
+  inOwnPopup,
   isComposingKey,
   type OverlayCloseReason,
   scheduleTick,
@@ -282,8 +283,10 @@ export const NaiveFilterSurface = defineComponent(
           },
           onClickoutside: (event: MouseEvent) => {
             const target = event.target;
-            if (!(target instanceof Node) || !props.anchor?.contains(target))
-              close("outside");
+            if (target instanceof Node && props.anchor?.contains(target))
+              return;
+            if (inOwnPopup(content.value, target)) return;
+            close("outside");
           },
         },
         { default: children }

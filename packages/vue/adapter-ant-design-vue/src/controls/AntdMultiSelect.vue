@@ -4,7 +4,7 @@ import { Select as AntDesignSelect } from "ant-design-vue";
 import { shallowRef } from "vue";
 
 import { useComboboxNaming } from "./comboboxNaming";
-import { popupContainer } from "./popupContainer";
+import { popupContainer, usePopupDirection } from "./popupContainer";
 
 defineOptions({ inheritAttrs: false });
 const {
@@ -36,6 +36,17 @@ function change(value: unknown): void {
   scheduleTick(() => control.value?.$forceUpdate());
 }
 const naming = useComboboxNaming(control);
+const [popupStyle, readDirection] = usePopupDirection(
+  () => {
+    const host: unknown = control.value?.$el;
+    return host instanceof HTMLElement ? host : null;
+  },
+  () => teleported
+);
+function visibleChange(open: boolean): void {
+  if (open) readDirection();
+  emit("visibleChange", open);
+}
 // A parent ref resolves before this template ref does, so a focus requested
 // while the select mounts waits a tick for it.
 function focus(): void {
@@ -56,8 +67,9 @@ defineExpose({
     mode="multiple"
     :options="props.options.map((option) => ({ ...option }))"
     :get-popup-container="popupContainer(teleported, appendTo)"
+    :dropdown-style="popupStyle"
     @keydown="naming.onKeydown"
-    @dropdown-visible-change="(open: boolean) => emit('visibleChange', open)"
+    @dropdown-visible-change="visibleChange"
     @change="change"
   />
 </template>

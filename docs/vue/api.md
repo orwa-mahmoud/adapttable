@@ -855,6 +855,9 @@ See the [managed panel contract](./column-menu.md#building-a-vue-kit).
   guessing is performed.
 - `composeElementRefs(...refs)` returns one `ElementRef` and releases the previous
   target with `null` before publishing a replacement to all refs.
+- `inOwnPopup(panel, target, popup?)` tells whether a press landed in a list or
+  a calendar that a field inside `panel` opened, for a panel that closes on a
+  press outside it. The field names its popup with `aria-controls`.
 - `touchTarget(control)` draws a control smaller than a finger, such as a
   checkbox, in a 44 px label: a press anywhere in it reaches the control.
 - `useElementClass(target, className)` is a setup composable that keeps a

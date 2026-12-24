@@ -9,6 +9,8 @@ import {
   shallowRef,
 } from "vue";
 
+import { usePopupDirection } from "./teleported";
+
 /** The text a filter, a saved view and the URL keep for a calendar day. */
 const DAY_FORMAT = "YYYY-MM-DD";
 const DAY_TEXT = /^\d{4}-\d{2}-\d{2}$/;
@@ -44,6 +46,10 @@ export const ElementDateInput = defineComponent(
       () => input.value,
       () => props.inputRef
     );
+    const [popperStyle, readDirection] = usePopupDirection(
+      () => input.value,
+      () => props.teleported === true
+    );
     expose({ input, focus: () => input.value?.focus() });
     // The picker passes its own input a label and an id only, so the names
     // the table gives the field are kept on the native input directly.
@@ -66,7 +72,14 @@ export const ElementDateInput = defineComponent(
       const label = attrs["aria-label"];
       // The wrapper has no box of its own. It finds the native input, and it
       // holds the calendar beside the field unless the caller mounts it elsewhere.
-      return h("span", { ref: host, style: { display: "contents" } }, [
+      const attributes = {
+        ref: host,
+        style: { display: "contents" },
+        // Both come before the calendar opens.
+        onFocusinCapture: readDirection,
+        onPointerdownCapture: readDirection,
+      };
+      return h("span", attributes, [
         h(ElDatePicker, {
           ...Object.fromEntries(
             Object.entries(attrs).filter(([name]) => !isFieldAttr(name))
@@ -83,6 +96,7 @@ export const ElementDateInput = defineComponent(
             props.teleported === true
               ? props.appendTo
               : (host.value ?? undefined),
+          popperStyle: popperStyle.value,
           "onUpdate:modelValue": (value: unknown) =>
             props.onChange?.(typeof value === "string" ? value : ""),
           onVisibleChange: (open: boolean) => props.onOpenChange?.(open),

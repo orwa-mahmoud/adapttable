@@ -102,6 +102,11 @@ export function useSelectControl(options: {
       // The kit's own Escape listener sits on the same wrapper and was added
       // first, so the list has already closed when the event stops here.
       content.addEventListener("keydown", ownEscape);
+      // A list away from its field stands in the page's direction, not in the
+      // table's.
+      const field = combobox();
+      if (options.teleported() && field)
+        content.style.direction = getComputedStyle(field).direction;
       options.onListOpen?.(content);
     });
   };

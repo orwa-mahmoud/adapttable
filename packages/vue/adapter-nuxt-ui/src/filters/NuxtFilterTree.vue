@@ -55,6 +55,7 @@ const controls: FilterTreeSlots<VNodeChild> = {
             attrs: { "data-adapttable-part": control.part },
           },
           className: control.className,
+          portal: true,
         }),
       ]
     ),

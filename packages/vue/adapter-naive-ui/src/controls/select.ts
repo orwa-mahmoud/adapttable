@@ -1,5 +1,9 @@
 import type { Attrs, ElementRef } from "@adapttable/vue";
-import { mergeVueAttrs, useElementRef } from "@adapttable/vue/adapter";
+import {
+  mergeVueAttrs,
+  useElementRef,
+  useInheritedDirection,
+} from "@adapttable/vue/adapter";
 import { NSelect, type SelectInst } from "naive-ui";
 import {
   type ComponentPublicInstance,
@@ -54,6 +58,12 @@ const NaiveSelectControl = defineComponent(
     const select = shallowRef<(ComponentPublicInstance & SelectInst) | null>(
       null
     );
+    // A list away from its field stands in the page's direction, not in the
+    // table's.
+    const [direction, readDirection] = useInheritedDirection(
+      () => (select.value ? htmlRoot(select.value) : null),
+      () => undefined
+    );
     useElementRef(
       () => {
         // SelectInst has no native target ref; inputProps.ref is replaced by the kit.
@@ -89,7 +99,9 @@ const NaiveSelectControl = defineComponent(
         size: "small",
         filterable: true,
         virtualScroll: control.virtualScroll,
-        to: control.teleported ? container() : false,
+        // Named, as Naive UI would else mount it in the popover around the
+        // field, whose scroll box cuts it off.
+        to: control.teleported ? (container() ?? "body") : false,
         show: show.value,
         value: chosenValue(control),
         options: [...control.options],
@@ -107,6 +119,7 @@ const NaiveSelectControl = defineComponent(
         menuProps: {
           id: listId,
           role: "listbox",
+          dir: control.teleported ? direction.value : undefined,
           "aria-label": textAttribute(attrs, "aria-label"),
         },
         nodeProps: (option) => ({
@@ -118,6 +131,7 @@ const NaiveSelectControl = defineComponent(
         }),
         "onUpdate:value": (value: string) => control.onChange(value),
         "onUpdate:show": (value: boolean) => {
+          if (value) readDirection();
           show.value = value;
         },
         onKeydownCapture: (event: KeyboardEvent) => {
