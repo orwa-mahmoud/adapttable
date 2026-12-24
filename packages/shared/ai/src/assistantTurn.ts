@@ -420,6 +420,17 @@ export async function runTurn(
   }
 }
 
+/** What a turn runs over, or nothing once the panel says it is missing. */
+function connectionOf(s: AssistantStoreState) {
+  const { transport, session } = s.live;
+  if (transport && session) return { transport, session };
+  s.status = "disconnected";
+  s.error = "no transport is connected";
+  s.errorCode = undefined;
+  publish(s);
+  return undefined;
+}
+
 export async function send(
   s: AssistantStoreState,
   text?: string
@@ -427,23 +438,16 @@ export async function send(
   if (s.disposed) return;
   const outgoing = (text ?? s.draft).trim();
   if (!outgoing || s.sending) return;
-  const transport = s.live.transport;
-  const session = s.live.session;
-  if (!session || !transport) {
-    s.status = "disconnected";
-    s.error = "no transport is connected";
-    s.errorCode = undefined;
-    publish(s);
-    return;
-  }
+  const live = connectionOf(s);
+  if (!live) return;
   // A new question is not the old one: whatever was left running belongs to
   // a turn the reader has moved on from.
   s.resumable = undefined;
   await runTurn(
     s,
     { kind: "send", text: outgoing, keepDraft: text !== undefined },
-    transport,
-    session
+    live.transport,
+    live.session
   );
 }
 
@@ -452,20 +456,13 @@ export async function sendClip(
   clip: AssistantAudio
 ): Promise<void> {
   if (s.disposed || s.sending) return;
-  const transport = s.live.transport;
-  const session = s.live.session;
-  if (!session || !transport) {
-    s.status = "disconnected";
-    s.error = "no transport is connected";
-    s.errorCode = undefined;
-    publish(s);
-    return;
-  }
+  const live = connectionOf(s);
+  if (!live) return;
   s.resumable = undefined;
   await runTurn(
     s,
     { kind: "send", text: "", keepDraft: true, audio: clip },
-    transport,
-    session
+    live.transport,
+    live.session
   );
 }

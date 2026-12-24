@@ -1,4 +1,8 @@
-import { createMemoryAdapter, type TableSource } from "@adapttable/core";
+import {
+  columnText,
+  createMemoryAdapter,
+  type TableSource,
+} from "@adapttable/core";
 import { createTableViewStore } from "@adapttable/core/binding";
 import { ApplicationRef, Injector, type Signal, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -302,6 +306,22 @@ describe("injectDataTable", () => {
     const [name, id] = dataTable.columns();
     expect(name?.cell).toBe(own);
     expect(id?.cell).toBeUndefined();
+  });
+
+  it("reads the value behind a cell that a declared template draws", () => {
+    const template = {
+      key: () => "name",
+      template: {},
+    } as unknown as AdaptCellTemplate;
+    const name: ColumnDef<Row> = { key: "name", accessor: () => null };
+    const dataTable = table({
+      columns: [name],
+      cellTemplates: signal([template]),
+    });
+    const [drawn] = dataTable.columns();
+    expect(columnText(drawn!, ROWS[0]!)).toBe("Ada");
+    // The source keeps the column as declared.
+    expect(columnText(name, ROWS[0]!)).toBe("Ada");
   });
 
   it("warns about a duplicate column key", async () => {

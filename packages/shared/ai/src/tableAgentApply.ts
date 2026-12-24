@@ -14,6 +14,7 @@ import type { RowAddressScope } from "./keys";
 import { readRowsFromNeutral, resolveRowFromNeutral } from "./liveTable";
 import {
   aggregationInputs,
+  cellHides,
   cellRecord,
   columnsForRuntime,
   findRow,
@@ -46,10 +47,11 @@ function liveReadRows(
   const hidden = columns.filter((column) => !column.readable).map((c) => c.id);
   const limit = Math.max(0, Math.min(query.limit, readMax));
   const sliced = rows.slice(query.offset, query.offset + limit);
+  const hides = cellHides(runtime);
   return {
     rows: sliced.map((row) => ({
       rowKey: getRowId(row),
-      cells: cellRecord(row, columns, query.columns),
+      cells: cellRecord(row, columns, query.columns, hides),
     })),
     offset: query.offset,
     limit,

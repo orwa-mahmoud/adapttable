@@ -1,4 +1,4 @@
-import { storedValue } from "../columns/columnValue";
+import { hidesValue, storedValue } from "../columns/columnValue";
 import type { ColumnMetadata } from "../contracts/columns";
 import { isBrowser } from "../utils/env";
 import { getPath } from "../utils/path";
@@ -103,6 +103,7 @@ export function defaultCsvValue<TRow>(
   // something instead of returning data fails `isTypedCell` and falls through.
   const fromAccessor = column.accessor?.(row);
   if (isTypedCell(fromAccessor)) return fromAccessor;
+  if (hidesValue(column, fromAccessor)) return "";
   const fromSort = column.sortValue?.(row);
   if (isTypedCell(fromSort)) return fromSort;
   if (column.accessor || column.sortValue) return fromSort ?? "";

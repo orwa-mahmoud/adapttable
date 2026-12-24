@@ -9,37 +9,15 @@ import { PIVOT_LABELS } from "../labelGroups/pivotLabels";
 import { resolveFeatureLabels } from "../labelGroups/tableLabels";
 import type { TableLabels } from "../types";
 import type { PivotField } from "./pivotConfigModel";
-import type { PivotColumnLeaf, PivotResult, PivotRow } from "./pivotModel";
-import { pivotRowCaption, pivotTableLayout } from "./pivotTableLayout";
+import type { PivotResult, PivotRow } from "./pivotModel";
+import {
+  type PivotLeafColumn,
+  pivotLeafColumns,
+  pivotRowCaption,
+  pivotTableLayout,
+} from "./pivotTableLayout";
 
 const PIVOT_GROUPS = [PIVOT_LABELS] as const;
-
-/**
- * One leaf column, as a table's column definition reads it.
- *
- * @typeParam TCell - What the binding puts in a cell.
- *
- * @public
- */
-export interface PivotLeafColumn<TCell extends DisplayValue | undefined> {
-  /** The column key. */
-  readonly key: string;
-  /** The measure caption. */
-  readonly header: string;
-  /** The header group. */
-  readonly group: readonly string[] | undefined;
-  /** The caption on a card, where no header group stands over it. */
-  readonly mobileLabel: string;
-  /** Figures line up at the end. */
-  readonly align: "end";
-  /** The line's value in this column. */
-  readonly accessor: (row: PivotRow) => TCell;
-  /**
-   * The leaf the column renders, for a host that needs to know which measure
-   * and which column path it is looking at.
-   */
-  readonly meta: { readonly pivotLeaf: PivotColumnLeaf };
-}
 
 /**
  * The parts of a pivot every binding hands its table unchanged.
@@ -92,17 +70,7 @@ export function pivotTableParts<
   return {
     rowHeaderLabel: layout.rowHeaderLabel,
     caption: (row) => pivotRowCaption(row, labels),
-    leafColumns: layout.leafColumns.map(
-      ({ key, index, header, group, leaf }) => ({
-        key,
-        header,
-        group,
-        mobileLabel: [...(group ?? []), header].join(" / "),
-        align: "end" as const,
-        accessor: (row: PivotRow) => row.cells[index] as TCell,
-        meta: { pivotLeaf: leaf },
-      })
-    ),
+    leafColumns: pivotLeafColumns<TCell>(layout),
     table: {
       rows: layout.rows,
       rowKey: (row) => row.key,

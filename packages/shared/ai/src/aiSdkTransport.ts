@@ -30,7 +30,7 @@ import type {
 import { subjectFor } from "./assistantSubjects";
 import { buildAgentContext } from "./context";
 import type { AgentContextView } from "./contextSnapshot";
-import { withDoneWork } from "./doneWork";
+import { turnReply, withDoneWork } from "./doneWork";
 import { createTurnRevision } from "./turnRevision";
 import type { AgentSession } from "./types";
 
@@ -304,10 +304,7 @@ export function aiSdkTransport(options: AiSdkOptions): AssistantTransport {
           }
           if (!outcome.continues) {
             return {
-              text: turn.text,
-              results: turn.results,
-              keys: turn.keys,
-              subjects: turn.subjects,
+              ...turnReply(turn),
               ...(turn.denied.length > 0
                 ? { unresolved: deniedTurn(turn.denied) }
                 : {}),
@@ -316,15 +313,11 @@ export function aiSdkTransport(options: AiSdkOptions): AssistantTransport {
         }
       } catch (error) {
         // Calls run as they arrive, so some may have run before it broke.
-        const { text: said, results, keys, subjects } = turn;
-        throw withDoneWork(error, { text: said, results, keys, subjects });
+        throw withDoneWork(error, turnReply(turn));
       }
 
       return {
-        text: turn.text,
-        results: turn.results,
-        keys: turn.keys,
-        subjects: turn.subjects,
+        ...turnReply(turn),
         unresolved:
           unresolved ??
           unresolvedTurn(

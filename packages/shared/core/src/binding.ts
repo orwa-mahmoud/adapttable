@@ -1189,7 +1189,12 @@ export type { ColumnSpacerSide } from "./virtual/windowMath";
 
 // Building blocks every binding shares: column defaults and the data-change
 // test its table engine runs on each render.
-export { columnValue, storedValue } from "./columns/columnValue";
+export {
+  cellsDrawnOutside,
+  columnValue,
+  showsNothing,
+  storedValue,
+} from "./columns/columnValue";
 export {
   cellPaintText,
   columnPathText,
@@ -2014,6 +2019,7 @@ export {
   pivotZoneLabel,
 } from "./pivot/pivotPanelModel";
 export type {
+  PivotLeafColumn,
   PivotLeafColumnLayout,
   PivotTableLayout,
 } from "./pivot/pivotTableLayout";
@@ -2023,7 +2029,7 @@ export {
   pivotRowIndentStyle,
   pivotTableLayout,
 } from "./pivot/pivotTableLayout";
-export type { PivotLeafColumn, PivotTableParts } from "./pivot/pivotTableParts";
+export type { PivotTableParts } from "./pivot/pivotTableParts";
 export { pivotTableParts } from "./pivot/pivotTableParts";
 export { pivotSlice } from "./pivot/pivotUrlSlice";
 export { type BodyRowEntry, preparedBodyEntries } from "./rows/bodyRowEntries";
@@ -2238,7 +2244,7 @@ export type {
 } from "./url/savedViewsController";
 export { createSavedViewsController } from "./url/savedViewsController";
 export { savedViewsErrorText } from "./url/savedViewsErrorText";
-export { forwardUrlAdapter } from "./url/screenState";
+export { forwardUrlAdapter, givenUrlAdapter } from "./url/screenState";
 export type {
   SavedViewGlyph,
   SavedViewRenameController,

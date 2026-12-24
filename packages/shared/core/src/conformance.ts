@@ -23,6 +23,13 @@ export {
   type LifecycleObservation,
 } from "./conformance/featureLifecycleConformance";
 export {
+  savedViewConformanceTests,
+  type SavedViewDriver,
+  type SavedViewScenario,
+  type SavedViewState,
+  type SavedViewTable,
+} from "./conformance/savedViewConformance";
+export {
   CONFORMANCE_COLUMNS,
   CONFORMANCE_ROWS,
   type ConformanceColumn,

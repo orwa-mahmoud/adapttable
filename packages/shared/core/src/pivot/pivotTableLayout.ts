@@ -118,12 +118,15 @@ export interface PivotLeafColumnLayout {
 }
 
 /**
- * One leaf column as a table's column definition, for a binding whose cells
- * draw a display value as it is.
+ * One leaf column, as a table's column definition reads it.
+ *
+ * @typeParam TCell - What the binding puts in a cell.
  *
  * @public
  */
-export interface PivotLeafColumn {
+export interface PivotLeafColumn<
+  TCell extends DisplayValue | undefined = DisplayValue | undefined,
+> {
   /** The column key. */
   readonly key: string;
   /** The measure caption. */
@@ -132,9 +135,10 @@ export interface PivotLeafColumn {
   readonly group: readonly string[] | undefined;
   /** The caption on a phone card, which has no header groups. */
   readonly mobileLabel: string;
+  /** Figures line up at the end. */
   readonly align: "end";
   /** A line's value under this leaf. */
-  readonly accessor: (row: PivotRow) => DisplayValue | undefined;
+  readonly accessor: (row: PivotRow) => TCell;
   /** The leaf, for a host that asks which measure and path a column shows. */
   readonly meta: { readonly pivotLeaf: PivotColumnLeaf };
 }
@@ -142,21 +146,22 @@ export interface PivotLeafColumn {
 /**
  * The leaf columns of a laid-out pivot, as column definitions.
  *
+ * @typeParam TCell - What the binding puts in a cell.
  * @param layout - What `pivotTableLayout` returned.
  * @returns One column per leaf, in order.
  *
  * @public
  */
-export function pivotLeafColumns(
-  layout: Pick<PivotTableLayout, "leafColumns">
-): PivotLeafColumn[] {
+export function pivotLeafColumns<
+  TCell extends DisplayValue | undefined = DisplayValue | undefined,
+>(layout: Pick<PivotTableLayout, "leafColumns">): PivotLeafColumn<TCell>[] {
   return layout.leafColumns.map(({ key, index, header, group, leaf }) => ({
     key,
     header,
     group,
     mobileLabel: [...(group ?? []), header].join(" / "),
     align: "end",
-    accessor: (row) => row.cells[index],
+    accessor: (row) => row.cells[index] as TCell,
     meta: { pivotLeaf: leaf },
   }));
 }
