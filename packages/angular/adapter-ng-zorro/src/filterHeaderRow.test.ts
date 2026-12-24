@@ -233,7 +233,7 @@ describe("AdaptFilterHeaderRow", () => {
     expect(team.closest("nz-select")?.textContent).toContain("Web");
     expect(fixture.componentInstance.extra().team).toEqual(["Web"]);
 
-    const tags = labeled("Tags").find((node) => node.tagName === "BUTTON");
+    const tags = labeled("Tags: Any").find((node) => node.tagName === "BUTTON");
     if (!tags) throw new Error("Tags filter trigger was not rendered");
     tags.click();
     await fixture.whenStable();
