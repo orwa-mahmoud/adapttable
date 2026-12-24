@@ -1,3 +1,6 @@
+import { useInheritedDirection } from "@adapttable/vue/adapter";
+import { computed, type ComputedRef, type CSSProperties } from "vue";
+
 /**
  * Where an Ant Design Vue overlay mounts. By default it stays beside its
  * trigger, inside the surface that owns it, so an outside click on a filter
@@ -18,4 +21,23 @@ export function popupContainer(
   }
   return (trigger) =>
     trigger?.parentElement ?? trigger?.ownerDocument.body ?? document.body;
+}
+
+/**
+ * The direction of a popup away from its field, which stands in the page's
+ * direction and not in the table's.
+ *
+ * @param field - The popup's field.
+ * @param away - Whether the popup is away from it.
+ * @returns The popup's style, and what reads the field's direction.
+ */
+export function usePopupDirection(
+  field: () => HTMLElement | null,
+  away: () => boolean
+): readonly [ComputedRef<CSSProperties | undefined>, () => void] {
+  const [direction, read] = useInheritedDirection(field, () => undefined);
+  return [
+    computed(() => (away() ? { direction: direction.value } : undefined)),
+    read,
+  ];
 }
