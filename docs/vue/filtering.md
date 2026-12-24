@@ -36,7 +36,9 @@ table does the same and leaves the fields to its headers; phone cards have no
 headers and keep them in the panel. `fields: true` keeps them there in both. The
 popover is anchored with no backdrop; the drawer uses a native modal dialog. Escape closes an open surface and returns focus to its
 trigger. Header filters are desktop-only; the toolbar filters remain available
-on mobile cards.
+on mobile cards. When no row matches a header filter, the header, the open
+filter and the focus in it stay, with the empty state and its "Clear all" below
+the header.
 
 `filterTypes(specs: readonly FilterTypeSpec[])` extends the filter registry.
 Custom filter types still need a supported widget kind or an adapter field

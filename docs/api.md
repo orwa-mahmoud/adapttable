@@ -760,7 +760,7 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
   `getSearchInputProps`.
 - `useTableChrome<TRow>(props): TableChrome<TRow>` (`@adapttable/react/adapter`) — shared adapter
   orchestration: layout, confirm, chips, body region (`emptyVariant`,
-  `isRefreshing`), `clearFilters`, footer.
+  `emptyUnderHeader`, `isRefreshing`), `clearFilters`, footer.
 - `useVirtualChromeBodyData(chrome, props): ChromeBodyData<TRow>`
   (`@adapttable/react/adapter`) — body
   data-flow wiring: window virtualization + the infinite-scroll sentinel.
@@ -1684,7 +1684,9 @@ shares, so a new binding calls them rather than re-deriving them.
   `finishShellBody` (`PipelineShell`, `OverlayChrome`, `ShellBodyInput`)
   finish the shell.
 - **Table chrome state.** `chromeBodyRegion` (`ChromeBodyRegion`),
-  `chromeEmptyVariant`, `chromeIsRefreshing`, `chromeShowFooter`,
+  `chromeEmptyVariant`, `chromeEmptyUnderHeader` (whether the header stays
+  over the empty view, for the filters in it), `chromeIsRefreshing`,
+  `chromeShowFooter`,
   `clearChromeFilters`, `clearSearchAndFilters` (the no-results view's clear,
   which takes the search too), `selectionObserverIds`, `rowReorderEnablement`,
   `groupingPanelState`, `chromeFeatureNotices` (`ChromeFeatureNoticesInput`),

@@ -38,6 +38,8 @@ The assistant's button is a 56 px circle in every kit, and `assistantButtonStyle
 
 "No results" sits in the middle of the table with its clear button below in eight Angular kits, BootstrapVue Next, Vuestic UI, Element Plus and Quasar. Naive UI's row menu opens over the cards instead of being cut off by their list.
 
+With header filters on, text that matches no row leaves the table's header in place in every kit: the filter stays open with the cursor in it, and "No results" with its "Clear all" shows where the rows were.
+
 - In Arabic, Farsi, Hebrew and Urdu the arrow in an approval, and in the receipt of what the assistant did in React, points from the old value to the new one.
 - While the assistant waits for an answer, its box is named "Your answer" and its button "Answer" in React.
 - In every React kit, Retry is disabled while the retry it started is under way.
