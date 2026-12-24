@@ -97,6 +97,22 @@ const targetOf = (checkbox: Locator) =>
     return { x, y, width, height };
   });
 
+/** The target once it stands still: a tick brings the selection bar above it. */
+async function restingTargetOf(checkbox: Locator) {
+  let last = await targetOf(checkbox);
+  await expect
+    .poll(
+      async () => {
+        const before = last;
+        last = await targetOf(checkbox);
+        return last.x === before.x && last.y === before.y;
+      },
+      { intervals: [100] }
+    )
+    .toBe(true);
+  return last;
+}
+
 for (const kit of KITS) {
   test.describe(`${kit.name} at 390 px`, () => {
     test.use({ viewport: { width: 390, height: 844 } });
@@ -130,7 +146,7 @@ for (const kit of KITS) {
         [width / 2, height - 2],
       ] as const) {
         const checked = await checkbox.isChecked();
-        const at = await targetOf(checkbox);
+        const at = await restingTargetOf(checkbox);
         await page.mouse.click(at.x + across, at.y + down);
         await expect(checkbox).toBeChecked({ checked: !checked });
       }
