@@ -605,9 +605,13 @@ export function composeGridNavigation<TRow>(
   let heldActive: HeldRow | undefined;
   let heldAnchor: HeldRow | undefined;
   let heldHead: HeldRow | undefined;
-  /** The ids that were loaded when the grid last followed its rows. */
+  /** The rows that were loaded when the grid last followed them. */
   let before:
-    | { readonly ids: readonly (string | undefined)[]; readonly first: number }
+    | {
+        readonly rows: readonly TRow[];
+        readonly getRowId: ((row: TRow) => string) | undefined;
+        readonly first: number;
+      }
     | undefined;
   const rowIdAt = (row: number): string | undefined => {
     const item = session.options.rows[row - session.firstRow()];
@@ -649,7 +653,7 @@ export function composeGridNavigation<TRow>(
   /** Whether a row that stood outside `range` is now inside `next`. */
   const tookInOthers = (range: CellRange, next: CellRange): boolean => {
     if (!before) return false;
-    const { ids, first } = before;
+    const { rows, getRowId, first } = before;
     const was = cellRangeBounds(range);
     const now = cellRangeBounds(next);
     const inside = new Set<string | undefined>();
@@ -657,10 +661,10 @@ export function composeGridNavigation<TRow>(
       inside.add(rowIdAt(row));
     }
     inside.delete(undefined);
-    return ids.some(
-      (id, index) =>
-        inside.has(id) &&
-        (index + first < was.fromRow || index + first > was.toRow)
+    return rows.some(
+      (row, index) =>
+        (index + first < was.fromRow || index + first > was.toRow) &&
+        inside.has(getRowId?.(row))
     );
   };
   const rangeNow = (range: CellRange): CellRange | null => {
@@ -866,7 +870,11 @@ export function composeGridNavigation<TRow>(
           );
         });
       if (rowsChanged) {
-        before ??= { ids: session.clipboardRowIds, first: session.firstRow() };
+        before ??= {
+          rows: session.clipboardRows,
+          getRowId: session.options.getRowId,
+          first: session.firstRow(),
+        };
         session.clipboardVersion += 1;
         session.clipboardRows = [...next.rows];
         session.clipboardRowIds = next.rows.map((row) => next.getRowId?.(row));
