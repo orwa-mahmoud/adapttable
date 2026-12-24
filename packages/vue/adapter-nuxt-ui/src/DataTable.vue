@@ -17,14 +17,14 @@ import {
   mergeVueAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
+  sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
+  touchTarget,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
   withKitEnvironment,
-  sortGlyph,
-  touchTarget,
 } from "@adapttable/vue/adapter";
 import UApp from "@nuxt/ui/components/App.vue";
 import { h } from "vue";
