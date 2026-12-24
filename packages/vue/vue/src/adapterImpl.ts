@@ -738,6 +738,17 @@ export type {
   TableEditingOptions,
 } from "./editing/editingModels";
 export type {
+  ContextMenuFactory,
+  KitContextMenuSlots,
+} from "./features/kitContextMenu";
+export { createKitContextMenu } from "./features/kitContextMenu";
+export {
+  createKitBatchEditing,
+  createKitEditing,
+  createKitEditingFamily,
+  createKitRowEditing,
+} from "./features/kitEditing";
+export type {
   BatchEditingFactory,
   EditingFactory,
   EditingFamilyFactory,
@@ -749,7 +760,6 @@ export type {
   StandardFeaturesFactory,
 } from "./features/kitFactories";
 export {
-  kitEditingFamily,
   kitFilteringFamily,
   kitStandardFeatures,
 } from "./features/kitFactories";
