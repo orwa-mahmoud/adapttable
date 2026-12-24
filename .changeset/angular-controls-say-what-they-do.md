@@ -22,3 +22,4 @@ The controls of an Angular table say more to a screen reader. A group's toggle n
 - `classNames.rowActionsList` reaches the open row action menu in every kit.
 - A stylesheet that styles a shown or pinned column in the Columns menu reads `data-active` in place of `aria-pressed`.
 - A panel opened from its button takes the keyboard, wherever the kit draws it, and the row move menu walks with the arrow keys, Home and End. Its confirmation opens on Cancel.
+- The Columns, Saved views and Filters buttons announce a dialog, and the panel that opens carries the same name.

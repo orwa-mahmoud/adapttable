@@ -54,6 +54,8 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
         style="display: flex; flex-direction: column; overflow: hidden; width: 340px; max-width: calc(100vw - 32px)"
         [attr.dir]="p.dir ?? 'ltr'"
         [attr.data-dir]="p.dir ?? 'ltr'"
+        role="dialog"
+        [attr.aria-label]="p.labels.filters"
       >
         <header data-ng-bootstrap-part="filters-header">
           <h3 data-ng-bootstrap-part="filters-title">

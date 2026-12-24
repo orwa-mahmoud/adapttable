@@ -118,6 +118,7 @@
               data-taiga-part="filters-button"
               style="flex-shrink: 0; white-space: nowrap"
               [attr.aria-expanded]="f.mode === 'popover' ? f.open() : null"
+              aria-haspopup="dialog"
               [attr.data-active]="f.open() ? '' : null"
               (pointerdown)="f.pointerDown()"
               data-adapttable-part="filters-button"

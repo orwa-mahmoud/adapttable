@@ -29,10 +29,12 @@ import {
 import {
   BsDropdownDirective,
   BsDropdownMenuDirective,
-  BsDropdownToggleDirective,
 } from "ngx-bootstrap/dropdown";
 
-import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
+import {
+  AdaptDialogToggle,
+  injectBootstrapOverlayContainer,
+} from "./bootstrapOverlay";
 import { directionOf, followBootstrapPane } from "./bootstrapPopoverGeometry";
 import { keepRemovedContentInside } from "./removedContent";
 
@@ -44,10 +46,10 @@ import { keepRemovedContentInside } from "./removedContent";
 @Component({
   selector: "adapt-saved-views-menu",
   imports: [
+    AdaptDialogToggle,
     AdaptPanelFocus,
     BsDropdownDirective,
     BsDropdownMenuDirective,
-    BsDropdownToggleDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -67,9 +69,8 @@ import { keepRemovedContentInside } from "./removedContent";
       <button
         class="btn btn-outline-secondary btn-sm"
         #trigger
-        dropdownToggle
+        adaptDialogToggle
         type="button"
-        aria-haspopup="true"
         data-adapttable-part="views-button"
         data-ngx-bootstrap-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
@@ -91,6 +92,8 @@ import { keepRemovedContentInside } from "./removedContent";
         @if (popover.open()) {
           <div
             #panel
+            role="dialog"
+            [attr.aria-label]="l.savedViews"
             adaptPanelFocus
             (click)="keepRemovedContentInside($event)"
             data-adapttable-part="views-panel"

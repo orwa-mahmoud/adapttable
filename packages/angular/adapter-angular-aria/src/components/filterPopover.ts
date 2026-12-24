@@ -80,6 +80,8 @@ import {
           data-adapttable-part="filters-popover"
           [attr.dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
           [style.max-width]="'calc(100vw - 16px)'"
           [style.overflow-y]="'hidden'"
         >

@@ -63,6 +63,8 @@ import { keepRemovedContentInside } from "./removedContent";
         (click)="keepRemovedContentInside($event)"
         [attr.dir]="p.dir ?? 'ltr'"
         [attr.data-dir]="p.dir ?? 'ltr'"
+        role="dialog"
+        [attr.aria-label]="p.labels.filters"
       >
         <header data-ngx-bootstrap-part="filters-header">
           <h3 data-ngx-bootstrap-part="filters-title">

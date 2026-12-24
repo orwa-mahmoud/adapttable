@@ -41,7 +41,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       <button
         #trigger
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -51,7 +51,13 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         {{ l.savedViews }}
       </button>
       @if (popover.open()) {
-        <div #panel data-adapttable-part="views-panel" [style]="panelStyle">
+        <div
+          #panel
+          role="dialog"
+          [attr.aria-label]="l.savedViews"
+          data-adapttable-part="views-panel"
+          [style]="panelStyle"
+        >
           @for (view of views()?.views() ?? []; track view.name) {
             <div data-adapttable-part="views-row" [style]="rowStyle">
               <button

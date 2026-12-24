@@ -295,7 +295,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         [nzPopoverOverlayStyle]="overlayStyle"
         type="button"
         data-adapttable-part="column-menu-button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -305,7 +305,8 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
       </button>
       <ng-template #content>
         @if (popover.open()) {
-          <fieldset
+          <div
+            role="dialog"
             #panel
             adaptPanelFocus
             [attr.aria-label]="p.labels.columns"
@@ -386,7 +387,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             <button nz-button type="button" (click)="p.layout.reset()">
               <span>{{ p.labels.resetColumns }} </span>
             </button>
-          </fieldset>
+          </div>
         }
       </ng-template>
     </div>

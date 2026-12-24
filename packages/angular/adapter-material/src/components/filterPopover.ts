@@ -48,6 +48,8 @@ import { AdaptMaterialPopover } from "./materialPopover";
           class="adapt-material-filters-popover"
           [attr.dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
           [style.width]="'100%'"
           [style.max-width]="'calc(100vw - 48px)'"
           style="display: flex; flex-direction: column; min-height: 0; max-height: calc(var(--adapt-material-popover-height, 560px) - 32px)"

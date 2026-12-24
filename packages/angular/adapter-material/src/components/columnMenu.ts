@@ -286,7 +286,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         #trigger
         type="button"
         data-adapttable-part="column-menu-button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -299,7 +299,8 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
           [origin]="triggerElement()!.nativeElement"
           (dismiss)="popover.close()"
         >
-          <fieldset
+          <div
+            role="dialog"
             #panel
             adaptPanelFocus
             class="adapt-material-column-menu-panel"
@@ -397,7 +398,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             >
               {{ p.labels.resetColumns }}
             </button>
-          </fieldset>
+          </div>
         </adapt-material-popover>
       }
     </div>

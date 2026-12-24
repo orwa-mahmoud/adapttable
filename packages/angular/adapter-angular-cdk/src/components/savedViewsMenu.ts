@@ -51,7 +51,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         cdkOverlayOrigin
         #origin="cdkOverlayOrigin"
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -72,6 +72,8 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       >
         <div
           #panel
+          role="dialog"
+          [attr.aria-label]="l.savedViews"
           adaptPanelFocus
           class="adapt-cdk-surface"
           data-adapttable-part="views-panel"

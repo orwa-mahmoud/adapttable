@@ -291,7 +291,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         #origin="cdkOverlayOrigin"
         type="button"
         data-adapttable-part="column-menu-button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -309,7 +309,8 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         [cdkConnectedOverlayPush]="true"
         cdkConnectedOverlayPanelClass="adapt-cdk-overlay"
       >
-        <fieldset
+        <div
+          role="dialog"
           #panel
           adaptPanelFocus
           class="adapt-cdk-surface"
@@ -410,7 +411,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
           >
             {{ p.labels.resetColumns }}
           </button>
-        </fieldset>
+        </div>
       </ng-template>
     </div>
   `,

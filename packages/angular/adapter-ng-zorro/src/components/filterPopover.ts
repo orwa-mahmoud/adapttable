@@ -70,6 +70,8 @@ import {
           adaptPanelFocus
           [dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
           [style.max-height.px]="availableHeight()"
           style="display: flex; flex-direction: column; width: 340px; max-width: calc(100vw - 64px); max-height: min(560px, 70dvh)"
         >

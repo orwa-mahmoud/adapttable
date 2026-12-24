@@ -66,6 +66,8 @@ import {
           class="adapt-cdk-surface adapt-cdk-filter-card"
           [dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
         >
           <header
             data-adapttable-part="filters-header"

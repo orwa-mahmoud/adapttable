@@ -117,6 +117,12 @@ export function panelFocusTests(
           const trigger = all(button)[0]!;
           await press(trigger);
           await reached(trigger, panel);
+          // What opens is what the button promises, under the same name.
+          expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+          const dialog = all(panel)[0]!.closest('[role="dialog"]');
+          expect(dialog?.getAttribute("aria-label")).toBe(
+            trigger.textContent.trim()
+          );
           await press(trigger);
         }
       });
@@ -128,6 +134,9 @@ export function panelFocusTests(
         )[0]!.querySelector<HTMLElement>("button,summary")!;
         await press(trigger);
         await reached(trigger, "filter-header-cell");
+        if (trigger.hasAttribute("aria-haspopup")) {
+          expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+        }
       });
 
       it("walks the row move menu with its keys, then asks before it moves", async () => {

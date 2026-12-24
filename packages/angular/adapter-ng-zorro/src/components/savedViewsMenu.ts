@@ -70,7 +70,7 @@ import { OVERLAY_Z } from "./overlayPlacement";
         "
         [nzPopoverOverlayStyle]="overlayStyle"
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -83,6 +83,8 @@ import { OVERLAY_Z } from "./overlayPlacement";
         @if (popover.open()) {
           <div
             #panel
+            role="dialog"
+            [attr.aria-label]="l.savedViews"
             adaptPanelFocus
             data-adapttable-part="views-panel"
             [dir]="direction()"

@@ -59,7 +59,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         #trigger
         #tuiDropdownHost
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         data-taiga-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"

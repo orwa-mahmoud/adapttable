@@ -56,7 +56,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         mat-button
         #trigger
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         class="adapt-material-views-button"
         style="flex-shrink: 0; white-space: nowrap"
@@ -73,6 +73,8 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         >
           <div
             #panel
+            role="dialog"
+            [attr.aria-label]="l.savedViews"
             adaptPanelFocus
             data-adapttable-part="views-panel"
             class="adapt-material-views-panel"
