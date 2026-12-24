@@ -1,6 +1,7 @@
 import {
   createRowActionIcons,
   createRowEditIcons,
+  dotsGlyph,
   pathGlyph,
 } from "@adapttable/react/adapter";
 import type { ReactNode } from "react";
@@ -81,15 +82,12 @@ export const UnpinRowIcon = /* @__PURE__ */ pathGlyph<IconProps>(
 );
 
 /** Three vertical dots — the row-actions menu trigger. */
-export function MoreVerticalIcon({ size = 15 }: Readonly<IconProps>) {
-  return (
-    <Svg size={size}>
-      <circle cx="7.5" cy="3.5" r="1" />
-      <circle cx="7.5" cy="7.5" r="1" />
-      <circle cx="7.5" cy="11.5" r="1" />
-    </Svg>
-  );
-}
+export const MoreVerticalIcon = /* @__PURE__ */ dotsGlyph<IconProps>(
+  Svg,
+  [7.5, 3.5],
+  [7.5, 7.5],
+  [7.5, 11.5]
+);
 
 /** Pencil — the control that opens a row for editing. */
 export const EditRowIcon = /* @__PURE__ */ pathGlyph<IconProps>(

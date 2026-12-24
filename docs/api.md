@@ -3367,7 +3367,8 @@ field, left to an input method while it composes),
 `createRowActionIcons(glyphs)` with `RowActionGlyphs` and
 `createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
 control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`
-(a glyph of paths in the kit's own SVG frame),
+and `dotsGlyph(Frame, ...centers)` (a glyph of paths, or of dots, in the kit's
+own SVG frame),
 `filtersFormOf(Tree, Fields, widgets)` with `FiltersFormTreeProps` and
 `FiltersFormFieldsProps` (the filters panel's body, from the kit's condition
 builder and its simple fields),
