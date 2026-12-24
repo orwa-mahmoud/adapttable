@@ -25,9 +25,6 @@ import {
   type StaticTableFeature,
 } from "./tableFeature";
 
-/** What draws a control, made once so an unchanged row is not drawn again. */
-type Draws = readonly FeatureRender<never, VNodeChild>[];
-
 /**
  * Build a kit's `editing()`.
  *
@@ -38,7 +35,7 @@ type Draws = readonly FeatureRender<never, VNodeChild>[];
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function createKitEditing(
-  ...draws: Draws
+  ...draws: readonly FeatureRender<never, VNodeChild>[]
 ): RowTypedFactory<EditingFactory> {
   return ((onCellEdit, extras) =>
     extendFeature(
@@ -57,7 +54,7 @@ export function createKitEditing(
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function createKitRowEditing(
-  ...draws: Draws
+  ...draws: readonly FeatureRender<never, VNodeChild>[]
 ): RowTypedFactory<RowEditingFactory> {
   return ((onRowEdit, extras) =>
     extendFeature(
@@ -76,7 +73,7 @@ export function createKitRowEditing(
  */
 /* @__NO_SIDE_EFFECTS__ */
 export function createKitBatchEditing(
-  ...draws: Draws
+  ...draws: readonly FeatureRender<never, VNodeChild>[]
 ): RowTypedFactory<BatchEditingFactory> {
   return ((onBatchEdit, extras) =>
     extendFeature(

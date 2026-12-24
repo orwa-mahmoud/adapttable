@@ -28,7 +28,12 @@ export type {
   ColumnLayout,
   ColumnLayoutOptions,
 } from "../columns/columnLayout";
-export type { DirtyEdits, TableEditingOptions } from "../editing/editingModels";
+export type {
+  DirtyEdits,
+  EditHistoryHandle,
+  EditHistoryOptions,
+  TableEditingOptions,
+} from "../editing/editingModels";
 export type {
   ComposedFeature,
   FeatureMountContext,

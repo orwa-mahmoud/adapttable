@@ -4,12 +4,6 @@ import { type Component, h, type VNodeChild } from "vue";
 
 type Attrs = Readonly<Record<string, unknown>>;
 
-interface KitField {
-  readonly attrs: Attrs;
-  readonly value: string;
-  readonly onChange: (value: string) => void;
-}
-
 /** The parts a kit's filter tree is made of. @public */
 export interface FilterTreeKit extends Pick<
   FilterTreeSlots<VNodeChild>,
@@ -20,15 +14,19 @@ export interface FilterTreeKit extends Pick<
   /** Draws the kit's button. */
   readonly button: (attrs: Attrs, label: string) => VNodeChild;
   /** Draws the kit's input. */
-  readonly input: (
-    control: KitField & { readonly type: "text" | "number" | "date" }
-  ) => VNodeChild;
+  readonly input: (control: {
+    readonly attrs: Attrs;
+    readonly value: string;
+    readonly onChange: (value: string) => void;
+    readonly type: "text" | "number" | "date";
+  }) => VNodeChild;
   /** Draws the kit's select. */
-  readonly select: (
-    control: KitField & {
-      readonly options: Parameters<FilterTreeSlots["Select"]>[0]["options"];
-    }
-  ) => VNodeChild;
+  readonly select: (control: {
+    readonly attrs: Attrs;
+    readonly value: string;
+    readonly onChange: (value: string) => void;
+    readonly options: Parameters<FilterTreeSlots["Select"]>[0]["options"];
+  }) => VNodeChild;
 }
 
 /**

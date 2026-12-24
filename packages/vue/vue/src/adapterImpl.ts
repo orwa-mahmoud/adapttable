@@ -152,6 +152,7 @@ export type { ColumnRenameEditorState } from "./columns/useColumnRenameEditor";
 export { useColumnRenameEditor } from "./columns/useColumnRenameEditor";
 export {
   type CellEditorHost,
+  type FieldRef,
   useCellEditorHost,
 } from "./editing/cellEditorHost";
 export type {
@@ -774,6 +775,7 @@ export type {
   RenderFunction,
 } from "./columnDef";
 export type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
+export type { ContextMenuOptions } from "./context-menu";
 export type {
   ControlledCheckbox,
   KitCheckboxProps,
@@ -786,6 +788,7 @@ export {
   menuHost,
   menuListKey,
 } from "./controls/menuKeys";
+export type { EditingOptions } from "./editing";
 export {
   CELL_EDITOR_PROPS,
   cellEditorFields,
@@ -798,6 +801,7 @@ export type {
   EditHistoryOptions,
   TableEditingOptions,
 } from "./editing/editingModels";
+export type { GroupingExtras, StaticGroupingExtras } from "./features/grouping";
 export type {
   ContextMenuFactory,
   KitContextMenuSlots,
@@ -859,6 +863,7 @@ export type {
 export { useHeaderFilterPopup } from "./filters/headerFilterPopup";
 export { headerFilterTrigger } from "./filters/headerFilterTrigger";
 export { withProps } from "./functionalProps";
+export type { GroupCollapseOptions } from "./grouping/groupCollapse";
 export type {
   GroupRowModel,
   RowDetailModel,
@@ -907,7 +912,10 @@ export type { SelectionCheckboxAttrs } from "./selection/checkboxControl";
 export type { RowSelection } from "./selection/selection";
 export type { SourceViewportOptions } from "./source/sourceLifecycle";
 export type { UseFrontendDataOptions } from "./source/useFrontendData";
-export type { GroupingPanelProps } from "./specialized/groupingPanel";
+export type {
+  groupingPanel,
+  GroupingPanelProps,
+} from "./specialized/groupingPanel";
 export type { VuePivotAggProps } from "./specialized/pivot";
 export type {
   RowMoveFrame,
@@ -928,7 +936,10 @@ export {
   type NestedTableFor,
 } from "./tree/nestedTable";
 export { savedViewNameKeys } from "./url/savedViewNameKeys";
-export type { UseSavedViewsResult } from "./url/useSavedViews";
+export type {
+  UseSavedViewsOptions,
+  UseSavedViewsResult,
+} from "./url/useSavedViews";
 export type { UseTableUrlStateOptions } from "./url/useTableUrlState";
 export type {
   TableRail,

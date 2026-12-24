@@ -20,7 +20,12 @@ import {
   type TableRuntime,
   type TableRuntimeView,
 } from "@adapttable/core/binding";
-import { type MaybeRefOrGetter, type VNodeChild } from "vue";
+import {
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  type ShallowRef,
+  type VNodeChild,
+} from "vue";
 
 import type { SummaryRowFn } from "../aggregate/aggregate";
 import { type FooterContext } from "../columnDef";
@@ -33,8 +38,7 @@ import {
   type RowActionControlsProjector,
   type TableBodyProjector,
 } from "../layout/modelChannels";
-import type { useRowSelection } from "../selection/selection";
-import type { selectionByRowKey } from "../selection/selectionByRowKey";
+import type { RowSelection } from "../selection/selection";
 import { type UseFrontendDataOptions } from "../source/useFrontendData";
 import { type MaybeRefOrGetterOptional } from "../store";
 import { type UseDataTableOptions } from "../useDataTable";
@@ -120,7 +124,21 @@ export interface ResolvedTableOptions<TRow>
   ) => void | (() => void);
   readonly bodyModel?: TableBodyProjector<TRow>;
   /** Set by a feature that selects rows: what keeps the selection. */
-  readonly rowSelectionModel?: typeof useRowSelection;
+  readonly rowSelectionModel?: <TSelected>(
+    input: () => Pick<
+      ResolvedTableOptions<TSelected>,
+      | "rowKey"
+      | "labels"
+      | "selectedIds"
+      | "defaultSelectedIds"
+      | "onSelectionChange"
+    > & {
+      readonly enabled: ComputedRef<boolean>;
+      readonly rows: readonly TSelected[];
+      readonly acrossPages: boolean;
+    },
+    active?: Readonly<ShallowRef<boolean>>
+  ) => RowSelection;
   /** Set by `selection()`: rows can be selected. */
   readonly selectable?: MaybeRefOrGetter<boolean>;
   /** Set by `selection()`: the host's selection. */
@@ -132,7 +150,14 @@ export interface ResolvedTableOptions<TRow>
   /** Set by `selection()`: the id a row is selected by. */
   readonly selectionGetId?: (row: TRow) => string;
   /** Set by `selection({ getId })`: the selection, told by row key. */
-  readonly selectionByRowKey?: typeof selectionByRowKey<TRow>;
+  readonly selectionByRowKey?: (
+    selection: RowSelection,
+    input: () => {
+      readonly rows: readonly TRow[];
+      readonly rowKey: (row: TRow) => string;
+      readonly getId: (row: TRow) => string;
+    }
+  ) => RowSelection;
   readonly filterEngine?: FilterEngine;
   readonly filters?: readonly FilterDef<TRow>[];
   /** Set by `filters()`: whether the panel draws the per-field form. */
