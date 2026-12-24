@@ -33,6 +33,7 @@ import {
   EditableCellGate,
   type EditableCellSlots,
 } from "../editing/EditableCellGate";
+import { inOpenList } from "../overlays/openList";
 
 /**
  * What every kit editor receives.
@@ -137,7 +138,9 @@ export function createCellEditor(
       label,
       className,
       onKeyDown: (event) => {
-        ctrl.onEditorKeyDown(event);
+        // The first Escape closes an open list, the next one the editor.
+        const closesList = event.key === "Escape" && inOpenList(event.target);
+        if (!closesList) ctrl.onEditorKeyDown(event);
         stopEditKeys(event);
       },
       // A conflict shows its own notice; the input does not also turn red.
