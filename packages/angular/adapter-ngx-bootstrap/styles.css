@@ -3247,7 +3247,6 @@
 }
 
 .adapttable-ngx-bootstrap .modal {
-  --bs-modal-zindex: 1055;
   --bs-modal-width: 500px;
   --bs-modal-padding: 1rem;
   --bs-modal-margin: 0.5rem;
@@ -3280,6 +3279,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   outline: 0;
+  --bs-modal-zindex: 1095;
 }
 
 .adapttable-ngx-bootstrap .modal-dialog {
@@ -3336,7 +3336,6 @@
 }
 
 .adapttable-ngx-bootstrap .modal-backdrop {
-  --bs-backdrop-zindex: 1050;
   --bs-backdrop-bg: #000;
   --bs-backdrop-opacity: 0.5;
   position: fixed;
@@ -3346,6 +3345,7 @@
   width: 100vw;
   height: 100vh;
   background-color: var(--bs-backdrop-bg);
+  --bs-backdrop-zindex: 1090;
 }
 .adapttable-ngx-bootstrap .modal-backdrop.fade {
   opacity: 0;
@@ -5220,6 +5220,8 @@
   max-block-size: min(70vh, 40rem);
   overflow-y: auto;
 }
+
+/* A dialog opens from a menu or a filter panel, so it stands above both. */
 
 .adapttable-ngx-bootstrap .adapttable-filter-panel-content {
   display: flex;

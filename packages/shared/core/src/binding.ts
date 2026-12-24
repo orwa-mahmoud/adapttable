@@ -2256,7 +2256,7 @@ export {
   SAVED_VIEW_GLYPH_PATHS,
   savedViewRowControls,
 } from "./url/savedViewsPanelModel";
-export { forwardUrlAdapter, givenUrlAdapter } from "./url/screenState";
+export { forwardUrlAdapter, givenUrlAdapter } from "./url/screenHolders";
 export { PARAM_SORT } from "./url/urlParams";
 export {
   activeRowSlice,

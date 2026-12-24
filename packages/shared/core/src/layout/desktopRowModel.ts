@@ -386,28 +386,6 @@ function summaryOrPinPart(
 }
 
 /**
- * The index focus and ARIA address a row by: a summary row counts from the
- * window, a data row from the source, after the summary rows above it.
- */
-function desktopFocusIndex(
-  summary: boolean,
-  sourceIndex: number,
-  windowStart: number,
-  summaryTopCount: number,
-  drawnIndex: number | undefined
-): number {
-  if (summary) return drawnIndex ?? sourceIndex - windowStart;
-  return sourceIndex + summaryTopCount;
-}
-
-function omitWhenSummary(
-  summary: boolean,
-  value: boolean | undefined
-): boolean | undefined {
-  return summary ? undefined : value;
-}
-
-/**
  * The DOM props for one desktop row: the table's row props, selection and
  * grid ARIA, click and keyboard activation, reorder drop target, the pin and
  * part marks, and the merged style. A summary row takes none of the row's
@@ -449,15 +427,11 @@ export function desktopRowDomProps<TRow>(args: {
   const dropProps = args.summary
     ? undefined
     : args.rowReorder?.dropProps?.(args.index, args.row, args.windowStart);
-  const selected =
-    !args.summary && args.selection?.isSelected(args.id) === true;
   // The live selection is the one the row's checkbox toggles, so it is what
   // the row announces; a table without selection announces nothing.
-  const ariaSelected =
-    args.summary || !args.selection
-      ? undefined
-      : args.selection.isSelected(args.id);
-  const clickable = !args.summary && args.onRowClick !== undefined;
+  const selected = args.summary
+    ? undefined
+    : args.selection?.isSelected(args.id);
   const editing = args.editing as EditableCellEditing<TRow> | undefined;
   return {
     ...args.table.getRowProps(args.row, args.focusIndex),
@@ -465,7 +439,7 @@ export function desktopRowDomProps<TRow>(args: {
     ...(args.measuredIndex === undefined
       ? {}
       : { "data-index": args.measuredIndex }),
-    "aria-selected": ariaSelected,
+    "aria-selected": selected,
     ...treeRowAria(args.treeEntry),
     ...args.gridFocus?.getRowPropsAt(args.focusIndex),
     ...rowClickProps(args.row, click, args.focusIndex),
@@ -476,7 +450,7 @@ export function desktopRowDomProps<TRow>(args: {
     "data-stagger": "",
     "data-selected": selected ? "" : undefined,
     "data-dirty": rowIsDirty(editing, args.id) ? "" : undefined,
-    "data-clickable": clickable ? "" : undefined,
+    "data-clickable": click ? "" : undefined,
     "aria-label": args.summary ? args.labels.pinnedSummaryRow : undefined,
     style: {
       ...args.visualStyle,
@@ -512,13 +486,11 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
     row,
     sourceIndex
   );
-  const focusIndex = desktopFocusIndex(
-    summary,
-    sourceIndex,
-    ctx.windowStart,
-    ctx.summaryTopCount,
-    args.drawnIndex
-  );
+  // The index focus and ARIA address a row by: a summary row counts from the
+  // window, a data row from the source, after the summary rows above it.
+  const focusIndex = summary
+    ? (args.drawnIndex ?? sourceIndex - ctx.windowStart)
+    : sourceIndex + ctx.summaryTopCount;
   const measuredIndex =
     measure && !rowPinSide && ctx.measureElement
       ? (args.windowIndex ?? index)
@@ -548,10 +520,10 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
     bodyCells,
     spanSignature: rowSpanSignature(bodyCells),
     labels: ctx.labels,
-    selected: omitWhenSummary(summary, ctx.selection?.isSelected(id)),
-    expanded: omitWhenSummary(summary, ctx.expansionState?.isExpanded(id)),
-    showActions: summary ? false : ctx.showActions,
-    showReorder: summary ? false : ctx.showReorder,
+    selected: summary ? undefined : ctx.selection?.isSelected(id),
+    expanded: summary ? undefined : ctx.expansionState?.isExpanded(id),
+    showActions: !summary && ctx.showActions,
+    showReorder: !summary && ctx.showReorder,
     rowReorder: ctx.rowReorder,
     windowStart: ctx.windowStart,
     rowCount: ctx.rows.length,

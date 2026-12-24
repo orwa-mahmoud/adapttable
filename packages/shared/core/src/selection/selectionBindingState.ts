@@ -4,8 +4,7 @@
  * shapes, so a kit reads the same fields in every framework.
  */
 import type { QueryFilterGroup } from "../contracts/query";
-import { isFilterGroup } from "../source/queryContract";
-import { byCodeUnit, stableKey } from "../utils/stableKey";
+import { stableKey } from "../utils/stableKey";
 import type { HeaderSelectionState } from "./selectionState";
 
 /**
@@ -85,77 +84,26 @@ export interface SelectionState {
   acrossPages: boolean;
 }
 
-/** A stable number per object or function operand, read by identity only. */
-const objectIds = /* @__PURE__ */ new WeakMap<object, number>();
-/** Symbols that cannot key a weak map in every runtime keep a plain map. */
-const symbolIds = /* @__PURE__ */ new Map<symbol, number>();
-let nextOpaqueId = 0;
-
-function identityToken<T>(
-  ids: {
-    get(value: T): number | undefined;
-    set(value: T, id: number): unknown;
-  },
-  value: T
-): string {
-  const id = ids.get(value) ?? nextOpaqueId++;
-  ids.set(value, id);
-  return `#${id}`;
-}
-
-/**
- * A date by its time, and an array or a plain object by its own properties, so
- * one a host builds again on each render is the same operand. No getter is
- * run: an object that has one is refused, as is any other that cannot be read.
- */
-function contentToken(value: object, holders: readonly object[]): string {
-  const prototype: unknown = Object.getPrototypeOf(value);
-  if (prototype === Date.prototype)
-    return `date:${String(Date.prototype.getTime.call(value))}`;
-  const plain: unknown[] = [Object.prototype, Array.prototype, null];
-  if (holders.includes(value) || !plain.includes(prototype))
-    throw new TypeError("not plain data");
-  const properties = Reflect.ownKeys(value).map((key): [string, string] => {
-    const property = Object.getOwnPropertyDescriptor(value, key);
-    if (typeof key === "symbol" || !property || !("value" in property))
-      throw new TypeError("not plain data");
-    return [key, operandToken(property.value, [...holders, value])];
-  });
-  properties.sort(([a], [b]) => byCodeUnit(a, b));
-  return `${Array.isArray(value) ? "array" : "object"}:${JSON.stringify(properties)}`;
-}
-
-/**
- * An operand as text: a plain value by its type and value, a date, an array or
- * a plain object by its content, any other by identity.
- *
- * @param holders - The objects this value is read inside of.
- */
-function operandToken(value: unknown, holders: readonly object[] = []): string {
-  if (typeof value === "symbol") return identityToken(symbolIds, value);
-  if (typeof value === "function") return identityToken(objectIds, value);
-  if (typeof value === "object" && value !== null) {
-    try {
-      return contentToken(value, holders);
-    } catch {
-      // A class instance, a cycle, a getter, or a proxy that rejects
-      // inspection. Its identity is still a valid operand.
-      return identityToken(objectIds, value);
-    }
+/** Reads a filter tree as text; a table with filters brings its own. */
+let readTree = (tree: QueryFilterGroup): string => {
+  try {
+    return stableKey(tree);
+  } catch {
+    // JSON cannot write a bigint or a cycle. Such an operand is told apart
+    // only by the filters' own reader, and is no reason to draw no table.
+    return "";
   }
-  return `${typeof value}:${Object.is(value, -0) ? "-0" : String(value)}`;
-}
+};
 
-/** A filter tree as plain data: each condition's key, operator and operand. */
-function treeKey(tree: QueryFilterGroup): unknown[] {
-  return [
-    tree.combinator,
-    ...tree.conditions.map((node) =>
-      isFilterGroup(node)
-        ? treeKey(node)
-        : [node.key, node.op, operandToken(node.value)]
-    ),
-  ];
+/**
+ * Read filter trees with `reader` from now on. The filter engine brings one
+ * that also tells apart the operands JSON cannot write. The two agree on every
+ * other tree, so a table that has drawn already keeps its key.
+ */
+export function readFilterTreesWith(
+  reader: (tree: QueryFilterGroup) => string
+): void {
+  readTree = reader;
 }
 
 /**
@@ -165,10 +113,9 @@ function treeKey(tree: QueryFilterGroup): unknown[] {
  * changes, because a different result set can hide a selected row. A table
  * that scrolls back to its top when its filters change reads them this way too.
  *
- * An equivalent filter tree gives the same key. A date counts by its time, and
- * an array or a plain object by what it holds, so a host may build them on each
- * render. Any other operand (a class instance, a function, an object with a
- * getter) counts by identity.
+ * An equivalent filter tree gives the same key, so a host may build one on each
+ * render. With the filters feature, an operand that is not plain data (a class
+ * instance, a function, an object with a getter) counts by identity.
  *
  * @param source - The table's current query.
  * @returns A string that changes exactly when the result set does.
@@ -181,8 +128,6 @@ export function selectionResetKey(source: {
   readonly filterTree?: QueryFilterGroup;
   readonly groupBy?: unknown;
 }): string {
-  const tree = source.filterTree
-    ? JSON.stringify(treeKey(source.filterTree))
-    : "";
+  const tree = source.filterTree ? readTree(source.filterTree) : "";
   return `${stableKey([source.search, source.extra, source.groupBy])}|${tree}`;
 }

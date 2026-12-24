@@ -7,14 +7,16 @@
  */
 import {
   type ContrastRules,
-  framedParts,
+  EDIT_RANK,
+  FIND_RANK,
+  framedRules,
   panelRules,
-  RANK,
+  SELECTION_RANK,
 } from "./forcedColors";
 
 /** The selected range of a keyboard grid. */
 export const SELECTION_CONTRAST_RULES: ContrastRules = {
-  rank: RANK.selection,
+  rank: SELECTION_RANK,
   css: `@media (forced-colors: active) {
   [data-cell-selected] {
     outline: 2px solid Highlight;
@@ -24,9 +26,10 @@ export const SELECTION_CONTRAST_RULES: ContrastRules = {
 };
 
 /** Find hits and the find bar. */
-export const FIND_CONTRAST_RULES: ContrastRules = {
-  rank: RANK.find,
-  css: `${/* @__PURE__ */ framedParts(["find-bar"])}
+export const FIND_CONTRAST_RULES: ContrastRules = /* @__PURE__ */ framedRules(
+  FIND_RANK,
+  ["find-bar"],
+  `
 @media (forced-colors: active) {
   [data-cell-match] {
     outline: 2px dashed CanvasText;
@@ -36,12 +39,12 @@ export const FIND_CONTRAST_RULES: ContrastRules = {
     outline: 2px solid CanvasText;
     outline-offset: -2px;
   }
-}`,
-};
+}`
+);
 
 /** Dirty and changed cells. */
 export const EDIT_CONTRAST_RULES: ContrastRules = {
-  rank: RANK.edit,
+  rank: EDIT_RANK,
   css: `[data-dirty]:not([data-cell-match]):not([data-cell-match-current]) {
   outline: 2px dotted currentColor;
   outline-offset: -2px;

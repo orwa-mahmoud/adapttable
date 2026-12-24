@@ -228,7 +228,9 @@ interface PatchProvenance {
  * One registry per JavaScript realm, keyed by the shape of the provenance, so
  * the ESM and CommonJS builds loaded side by side read each other's patches.
  */
-const PROVENANCE_KEY = Symbol.for("adapttable.rowPatchProvenance.v3");
+const PROVENANCE_KEY = /* @__PURE__ */ Symbol.for(
+  "adapttable.rowPatchProvenance.v3"
+);
 
 let provenance: PatchProvenance | undefined;
 
