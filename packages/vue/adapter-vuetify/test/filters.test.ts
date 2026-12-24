@@ -257,12 +257,18 @@ it("hands a dateRange filter YYYY-MM-DD text from Vuetify's date fields", async 
     node(host, `${part("filter-operator")} input:not([type=hidden])`),
     labels.opBetween
   );
-  const fields = host.querySelectorAll<HTMLInputElement>(
-    `${part("filter-input")} input`
-  );
-  expect(fields).toHaveLength(2);
+  const fields = await vi.waitFor(() => {
+    const drawn = [
+      ...host.querySelectorAll<HTMLInputElement>(
+        `${part("filter-input")} input`
+      ),
+    ];
+    expect(drawn).toHaveLength(2);
+    for (const field of drawn)
+      expect(field.closest(".v-date-input")).not.toBeNull();
+    return drawn;
+  });
   for (const field of fields) {
-    expect(field.closest(".v-date-input")).not.toBeNull();
     expect(
       field.closest(part("filter-input"))?.classList.contains("own-input")
     ).toBe(true);
@@ -287,9 +293,10 @@ it("draws a column header's date bound with Vuetify's date field", async () => {
     })
   );
   await settle();
-  const fields = host.querySelectorAll<HTMLInputElement>(".v-date-input input");
-  expect(fields.length).toBeGreaterThanOrEqual(1);
-  await typeDay(fields[0]!, "2026-10-02");
+  const field = await vi.waitFor(() =>
+    node<HTMLInputElement>(host, ".v-date-input input")
+  );
+  await typeDay(field, "2026-10-02");
   expect(JSON.stringify(state.extra.value)).toContain("2026-10-02");
 });
 

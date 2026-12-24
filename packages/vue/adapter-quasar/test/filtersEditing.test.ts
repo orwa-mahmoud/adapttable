@@ -161,6 +161,13 @@ async function activate(wrapper: ReturnType<typeof host>) {
   return wrapper.get(part("edit-cell-editor"));
 }
 
+/** Opens a date editor and waits for Quasar's date field in it. */
+async function activateDate(wrapper: ReturnType<typeof host>) {
+  await activate(wrapper);
+  await vi.waitFor(() => wrapper.getComponent(QuasarDateInput));
+  return wrapper.get(part("edit-cell-editor"));
+}
+
 describe("Quasar filters and editors", () => {
   it("shifts an Arabic filter surface by the reserved scrollbar gutter", async () => {
     const width = vi
@@ -290,8 +297,11 @@ describe("Quasar filters and editors", () => {
       .getComponent(QSelect)
       .vm.toggleOption({ value: "between", label: "Between" });
     await settle();
-    const fields = range.wrapper.findAllComponents(QuasarDateInput);
-    expect(fields).toHaveLength(2);
+    const fields = await vi.waitFor(() => {
+      const drawn = range.wrapper.findAllComponents(QuasarDateInput);
+      expect(drawn).toHaveLength(2);
+      return drawn;
+    });
     await fields[0]!.get("input").setValue("2026-10-01");
     await settle();
     await fields[1]!.get("input").setValue("2026-10-06");
@@ -310,7 +320,7 @@ describe("Quasar filters and editors", () => {
       })
     );
     await settle();
-    const bound = wrapper.getComponent(QuasarDateInput);
+    const bound = await vi.waitFor(() => wrapper.getComponent(QuasarDateInput));
     await bound.get("input").setValue("2026-10-02");
     await settle();
     expect(JSON.stringify(state.extra.value)).toContain("2026-10-02");
@@ -513,7 +523,7 @@ describe("Quasar filters and editors", () => {
         },
       ]
     );
-    const input = await activate(wrapper);
+    const input = await activateDate(wrapper);
     expect(input.attributes("type")).toBe("text");
     expect(wrapper.findComponent(QuasarDateInput).exists()).toBe(true);
     expect((input.element as HTMLInputElement).value).toBe("2026-10-06");
@@ -537,7 +547,7 @@ describe("Quasar filters and editors", () => {
         },
       ]
     );
-    const input = await activate(wrapper);
+    const input = await activateDate(wrapper);
     wrapper.getComponent(QPopupProxy).vm.$emit("before-show");
     await settle();
     await input.trigger("keydown", { key: "Escape", keyCode: 27 });
