@@ -30,7 +30,10 @@ export {
   planCardLines,
 } from "./virtual/cardLines";
 export { observeTablePrint } from "./virtual/nativePrint";
-export { RowPairMeasureController } from "./virtual/rowMeasurement";
+export {
+  RowPairMeasureController,
+  trimItemSizes,
+} from "./virtual/rowMeasurement";
 export {
   asSizeEstimator,
   bodyWindowKind,

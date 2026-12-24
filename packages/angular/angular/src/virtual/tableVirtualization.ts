@@ -19,6 +19,7 @@ import {
   keyedWindow,
   materializeWindowRows,
   rowWindow,
+  trimItemSizes,
   virtualItemMeta,
 } from "@adapttable/core/window";
 import {
@@ -160,6 +161,7 @@ type ActiveVirtualizer = Pick<
   AngularVirtualizer<Element, Element>,
   | "getVirtualItems"
   | "getTotalSize"
+  | "itemSizeCache"
   | "measureElement"
   | "resizeItem"
   | "scrollToIndex"
@@ -264,6 +266,14 @@ export function injectTableVirtualizer<TRow>(
       pickVirtualizer(elementMode, elementVirtualizer, windowVirtualizer);
 
     const measureElement = measureAfterRender(activeVirtualizer);
+    effect(() => {
+      const keyAt = getItemKey();
+      trimItemSizes<number | string | bigint>(
+        activeVirtualizer().itemSizeCache,
+        options.rows().length,
+        keyAt
+      );
+    });
     const endLatch = new EndReachedLatch();
     effect(() => {
       const items = activeVirtualizer().getVirtualItems();
@@ -436,6 +446,14 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
       pickVirtualizer(elementMode, elementVirtualizer, windowVirtualizer);
 
     const measureElement = measureAfterRender(activeVirtualizer);
+    effect(() => {
+      const keyAt = getItemKey();
+      trimItemSizes<number | string | bigint>(
+        activeVirtualizer().itemSizeCache,
+        options.keys().length,
+        keyAt
+      );
+    });
     const endLatch = new EndReachedLatch();
     // The end of the list is counted in items: where a key stands for a line
     // of cards, a page that only fills the last line leaves the key count as

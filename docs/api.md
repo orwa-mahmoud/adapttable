@@ -1720,7 +1720,9 @@ shares, so a new binding calls them rather than re-deriving them.
   `readColumnViewport` and `columnWindowPlan` (`ColumnViewport`,
   `ColumnWindowPlan`) window the columns, and a `ColumnSpacerSide` names the
   side of the window a spacer cell holds open; `RowPairMeasureController`
-  measures a row with its open detail panel.
+  measures a row with its open detail panel, and
+  `trimItemSizes(sizes, count, keyAt)` drops the sizes a virtualizer keeps for
+  rows that left.
   `columnScrollTarget({ columns, columnKey, viewport, widths, pinnedKeys,
 leadingWidth, trailingWidth })` returns a logical scroll offset that reveals
   an unpinned column in the space left by pinned columns and reserved controls,

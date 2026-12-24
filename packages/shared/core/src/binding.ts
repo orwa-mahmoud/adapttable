@@ -1151,6 +1151,7 @@ export {
   rowScrollTarget,
   rowWindow,
   SummaryCellsCache,
+  trimItemSizes,
   virtualItemMeta,
   virtualizeIgnoredOnPage,
   virtualListElement,
