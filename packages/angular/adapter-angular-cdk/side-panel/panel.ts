@@ -1,14 +1,14 @@
+import {
+  type SidePanelCloseSlotProps,
+  type SidePanelFrameSlotProps,
+  type SidePanelTabSlotProps,
+} from "@adapttable/angular/adapter";
 import { A11yModule } from "@angular/cdk/a11y";
 /**
  * The side panel, drawn with native controls.
  */
 import { NgTemplateOutlet } from "@angular/common";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  type TemplateRef,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 /** The docked frame. The chrome outlets the header and the body into it. */
 @Component({
@@ -33,12 +33,7 @@ import {
 })
 export class AdaptSidePanelFrame {
   /** The edge, the class, and the chrome's header and body. */
-  readonly props = input.required<{
-    readonly side: "start" | "end";
-    readonly className?: string;
-    readonly header?: TemplateRef<unknown>;
-    readonly body?: TemplateRef<unknown>;
-  }>();
+  readonly props = input.required<SidePanelFrameSlotProps>();
 }
 
 /** One tab in the strip. */
@@ -67,18 +62,7 @@ export class AdaptSidePanelFrame {
 })
 export class AdaptSidePanelTab {
   /** The panel and the tab button's wiring. */
-  readonly props = input.required<{
-    readonly panel: { readonly key: string; readonly label?: string };
-    readonly selected: boolean;
-    readonly buttonProps: {
-      readonly id: string;
-      readonly tabIndex: number;
-      readonly "aria-selected": boolean;
-      readonly "aria-controls": string;
-      readonly onClick: () => void;
-      readonly onKeyDown: (event: KeyboardEvent) => void;
-    };
-  }>();
+  readonly props = input.required<SidePanelTabSlotProps>();
 }
 
 /** The control that closes the panel. */
@@ -101,8 +85,5 @@ export class AdaptSidePanelTab {
 })
 export class AdaptSidePanelClose {
   /** The accessible name and the close handler. */
-  readonly props = input.required<{
-    readonly label: string;
-    readonly onClose: () => void;
-  }>();
+  readonly props = input.required<SidePanelCloseSlotProps>();
 }

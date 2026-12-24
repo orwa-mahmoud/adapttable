@@ -25,6 +25,8 @@ export {
 } from "./actions/contextMenuChrome";
 export {
   AdaptCommandEmpty,
+  type CommandInputSlotProps,
+  type CommandItemSlotProps,
   commandPaletteInputValue,
 } from "./actions/kitCommandPaletteShared";
 export {
@@ -314,7 +316,10 @@ export { injectPopoverSpace } from "./layout/popoverSpace";
 export {
   AdaptSidePanelChrome,
   AdaptSidePanelLayout,
+  type SidePanelCloseSlotProps,
+  type SidePanelFrameSlotProps,
   type SidePanelSlots,
+  type SidePanelTabSlotProps,
 } from "./layout/sidePanelChrome";
 export { AdaptTableRegion } from "./layout/tableRegion";
 export {

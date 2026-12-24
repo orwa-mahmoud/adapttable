@@ -6,6 +6,45 @@ export function commandPaletteInputValue(event: Event): string {
   return (event.target as HTMLInputElement).value;
 }
 
+/**
+ * What a kit's command search box is given.
+ *
+ * @public
+ */
+export interface CommandInputSlotProps {
+  /** The combobox props the chrome computed. */
+  readonly inputProps: {
+    readonly value: string;
+    readonly onChange: (next: string) => void;
+    readonly onKeyDown: (event: KeyboardEvent) => void;
+    readonly ref: (element: HTMLInputElement | null) => void;
+    readonly "aria-controls": string;
+    readonly "aria-activedescendant": string | undefined;
+    readonly "aria-label": string;
+    readonly placeholder: string;
+  };
+}
+
+/**
+ * What a kit's command row is given.
+ *
+ * @public
+ */
+export interface CommandItemSlotProps {
+  /** The command this row runs. */
+  readonly command: { readonly label: string; readonly disabled?: boolean };
+  /** Whether the highlight is on this row. */
+  readonly active: boolean;
+  /** The option's own props. */
+  readonly itemProps: {
+    readonly id: string;
+    readonly "aria-selected": boolean;
+    readonly "aria-disabled": boolean | undefined;
+    readonly onClick: () => void;
+    readonly onMouseEnter: () => void;
+  };
+}
+
 /** Shown when the query matches nothing. @public */
 @Component({
   selector: "adapt-command-empty",
