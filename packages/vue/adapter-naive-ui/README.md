@@ -90,8 +90,9 @@ The adapter uses the following public Naive UI APIs:
 - `NInput.inputProps` sends IDs, accessible names, part markers and classes to
   the actual input. Value changes use `update:value`.
 - `NSelect` is a compound control. Its part marker and class are on the component
-  host; `inputProps` supplies the accessible name of its filtering input. Its
-  menu stays inside the table with `to=false`, including in fullscreen mode.
+  host; `inputProps` supplies the accessible name of its filtering input. In a cell
+  editor and in the header filter row its menu opens above the table, in
+  fullscreen mode too; elsewhere it stays beside its field with `to=false`.
 
 The density and fullscreen features are separate imports:
 

@@ -193,7 +193,8 @@ Enter sends the draft or answers the active question. Shift+Enter creates a
 newline, and IME composition is preserved. The composer reflects disconnected,
 busy, awaiting-user, approval, detached, and error states. When a request got no
 usable answer, `errorCode` is `request-failed`: the panel shows a sentence from
-its labels, `error` holds the message and the console the full error. Escape closes the
+its labels, `error` holds the message and the console the full error. A refused undo
+has the code `undo-failed`. Escape closes the
 conversation; focus returns to the launcher. A floating window becomes a modal
 sheet below the neutral minimum width, and RTL is forwarded to modal surfaces.
 Within a full approval, Escape first returns to the conversation. The native

@@ -175,7 +175,9 @@ _accurate_. `columnText(column, row)` resolves it in this order:
 5. the key's data path
 
 The first that yields one of those wins, a `Date` as the day a reader sees;
-nothing yields `""`. JSX and a `Cell` are never read, so a column that draws
+nothing yields `""`. In a column without a `Cell`, an accessor that returns
+`null`, `undefined` or an empty text yields `""` too, so a cell the table shows
+empty is empty in find, copy and exports. JSX and a `Cell` are never read, so a column that draws
 them sets `formatValue` to say what it shows.
 
 ## Computed columns
