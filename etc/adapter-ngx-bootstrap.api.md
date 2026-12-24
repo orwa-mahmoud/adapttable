@@ -4,6 +4,7 @@
 
 ```ts
 
+import { ActionItem } from '@adapttable/angular/adapter';
 import { ActiveFilterChipsSlotProps } from '@adapttable/angular/adapter';
 import { AdaptAutoFilterFormModel } from '@adapttable/angular/adapter';
 import { AdaptColumnMenuModel } from '@adapttable/angular/adapter';
@@ -17,7 +18,8 @@ import { AdaptTableRegion } from '@adapttable/angular/adapter';
 import { BodyCellView } from '@adapttable/angular/adapter';
 import { BodyRow } from '@adapttable/angular/adapter';
 import { BodySlot } from '@adapttable/angular/adapter';
-import { BulkActionRunnerState } from '@adapttable/angular';
+import { BulkAction } from '@adapttable/core';
+import { BulkBarRunner } from '@adapttable/angular/adapter';
 import { BulkBarSlotProps } from '@adapttable/angular/adapter';
 import { ChecklistSlots } from '@adapttable/angular/adapter';
 import { ColumnDef } from '@adapttable/angular';
@@ -52,6 +54,7 @@ import { GroupingPanelSlotProps } from '@adapttable/angular/adapter';
 import { GroupingPanelSlots } from '@adapttable/angular/adapter';
 import { GroupMoreButtonSlotProps } from '@adapttable/angular/adapter';
 import * as i0 from '@angular/core';
+import * as i1 from 'ngx-bootstrap/dropdown';
 import { IconDescriptor } from '@adapttable/angular/adapter';
 import { InputSignal } from '@angular/core';
 import { isBooleanEditor } from '@adapttable/angular/adapter';
@@ -103,12 +106,18 @@ export class AdaptAutoFilterForm<TRow> extends AdaptAutoFilterFormModel<TRow> {
 // @internal
 export class AdaptBulkBar {
     // (undocumented)
-    protected readonly actions: Signal<{
-        action: BulkBarSlotProps<SelectionState>["bulkActions"][number];
-        reason: string | undefined;
-    }[]>;
+    protected readonly actions: Signal<readonly ActionItem<BulkAction>[]>;
     // (undocumented)
     protected readonly banner: Signal<boolean>;
+    // (undocumented)
+    protected readonly dangerButton: {
+        "--bs-btn-color": string;
+        "--bs-btn-border-color": string;
+        "--bs-btn-hover-bg": string;
+        "--bs-btn-hover-border-color": string;
+        "--bs-btn-active-bg": string;
+        "--bs-btn-active-border-color": string;
+    };
     // (undocumented)
     protected readonly errorMessage: Signal<string | null>;
     // (undocumented)
@@ -117,7 +126,7 @@ export class AdaptBulkBar {
     // (undocumented)
     protected run(action: BulkBarSlotProps<SelectionState>["bulkActions"][number]): void;
     // (undocumented)
-    protected readonly runner: BulkActionRunnerState;
+    protected readonly runner: BulkBarRunner;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBulkBar, "adapt-bulk-bar", never, {
         "props": {
@@ -223,6 +232,8 @@ export class AdaptColumnHeaderRename {
 // @public
 export class AdaptColumnMenu extends AdaptColumnMenuModel {
     constructor();
+    // (undocumented)
+    protected readonly keepRemovedContentInside: (event: MouseEvent) => void;
     // (undocumented)
     protected readonly menuOpen: WritableSignal<boolean>;
     // (undocumented)
@@ -358,6 +369,7 @@ export class AdaptErrorState {
     readonly error: InputSignal<Error>;
     readonly labels: InputSignal<Required<TableLabels>>;
     readonly retry: InputSignal<(() => void) | undefined>;
+    readonly retrying: InputSignal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptErrorState, "adapt-error-state", never, {
         "error": {
@@ -372,6 +384,11 @@ export class AdaptErrorState {
         };
         "retry": {
             "alias": "retry";
+            "required": false;
+            "isSignal": true;
+        };
+        "retrying": {
+            "alias": "retrying";
             "required": false;
             "isSignal": true;
         };
@@ -487,7 +504,7 @@ export class AdaptFilterPopover {
     // (undocumented)
     protected closed(): void;
     // (undocumented)
-    protected keepRemovedContentInside(event: MouseEvent): void;
+    protected readonly keepRemovedContentInside: (event: MouseEvent) => void;
     // (undocumented)
     protected readonly overlayContainer: Signal<string | undefined>;
     readonly props: InputSignal<FilterOverlaySlotProps<TemplateRef<unknown>>>;
@@ -739,6 +756,8 @@ export class AdaptSavedViewsMenu implements OnInit {
     // (undocumented)
     protected apply(name: string): void;
     // (undocumented)
+    protected readonly keepRemovedContentInside: (event: MouseEvent) => void;
+    // (undocumented)
     protected readonly menuOpen: WritableSignal<boolean>;
     // (undocumented)
     protected readonly name: WritableSignal<string>;
@@ -762,6 +781,8 @@ export class AdaptSavedViewsMenu implements OnInit {
     };
     readonly props: InputSignal<SavedViewsSlotProps<SavedViewsControllerOptions>>;
     // (undocumented)
+    protected remove(name: string): void;
+    // (undocumented)
     protected readonly rowStyle: {
         display: string;
         "align-items": string;
@@ -769,6 +790,7 @@ export class AdaptSavedViewsMenu implements OnInit {
     };
     // (undocumented)
     protected save(): void;
+    protected saveOnEnter(event: Event): void;
     // (undocumented)
     protected readonly trimmed: Signal<string>;
     protected readonly views: WritableSignal<SavedViewsState | undefined>;
@@ -999,6 +1021,18 @@ export const textFilterWidget: FilterWidget;
 
 // @public
 export type TreeCellSlotProps = TreeCellProps<unknown, TemplateRef<unknown>>;
+
+// @public
+export class ɵAdaptDialogToggle {
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵAdaptDialogToggle, "button[adaptDialogToggle]", never, {}, {}, never, never, true, [{
+        directive: typeof i1.BsDropdownToggleDirective;
+        inputs: {};
+        outputs: {};
+    }]>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<ɵAdaptDialogToggle, never>;
+}
 
 // @public
 export function ɵbootstrapModal(options: {

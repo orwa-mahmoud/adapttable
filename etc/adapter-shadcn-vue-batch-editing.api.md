@@ -5,30 +5,25 @@
 ```ts
 
 import { BatchEditBarProps } from '@adapttable/vue/adapter';
+import { BatchEditingFactory } from '@adapttable/vue/adapter';
 import { BatchEditingState } from '@adapttable/vue';
 import { BatchRowEdit } from '@adapttable/vue';
 import { EditingOptions } from '@adapttable/vue/features';
-import { NoCall } from '@adapttable/vue';
 import { RendererElement } from 'vue';
 import { RendererNode } from 'vue';
-import { RowTypedFeature } from '@adapttable/vue';
+import { RowTypedFactory } from '@adapttable/vue';
 import { SetupContext } from 'vue';
-import { TableEditingOptions } from '@adapttable/vue';
-import { TableFeature } from '@adapttable/vue';
 import { VNode } from 'vue';
 
 // @public (undocumented)
 export const BatchEditBar: (<TRow>(props: BatchEditBarProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>) & {
-    props: ("labels" | "className" | "buttonClassName" | "batch" | "contested")[];
+    props: (keyof BatchEditBarProps<unknown>)[];
 };
 
 // @public
-export function batchEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
-
-// @public (undocumented)
-export function batchEditing<TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingOptions<TRow>): TableFeature<TRow>;
+export const batchEditing: RowTypedFactory<BatchEditingFactory>;
 
 export { BatchEditingState }
 

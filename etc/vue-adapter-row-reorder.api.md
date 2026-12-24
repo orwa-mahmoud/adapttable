@@ -57,6 +57,7 @@ export function rowReorderModelKey<TRow>(): FeatureStateKey<VueRowReorderModel<T
 export interface VueRowReorderModel<TRow> {
     // (undocumented)
     readonly controller: RowReorderActions<TRow>;
+    readonly drawsRowAs?: (previous: VueRowReorderModel<TRow>, rowId: string, index: number) => boolean;
     // (undocumented)
     readonly enabled: boolean;
     readonly moveMenu?: RowReorderActions<TRow>["moveMenu"];
@@ -64,6 +65,7 @@ export interface VueRowReorderModel<TRow> {
     readonly ownsPending: (row: TRow) => boolean;
     // (undocumented)
     readonly rowAttrs: (rowId: string, index: number, row: TRow, windowStart: number) => Attrs;
+    readonly session?: object;
     // (undocumented)
     readonly snapshot: RowReorderSnapshot<TRow>;
 }

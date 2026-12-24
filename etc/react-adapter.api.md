@@ -35,6 +35,7 @@ import { approvalReview } from '@adapttable/core/binding';
 import { ApprovalReviewItem } from '@adapttable/core';
 import { ApprovalReviewSlots as ApprovalReviewSlots_2 } from '@adapttable/core/binding';
 import { AssemblyFns } from '@adapttable/core/binding';
+import { assistantButtonStyle } from '@adapttable/core/binding';
 import { assistantIsBusy } from '@adapttable/core/binding';
 import { assistantIsUsable } from '@adapttable/core/binding';
 import { autoSizeColumns } from '@adapttable/core';
@@ -57,6 +58,13 @@ import { BulkActionContext } from '@adapttable/core';
 import { bulkActionErrorMessage } from '@adapttable/core/binding';
 import { BulkBarState } from '@adapttable/core/binding';
 import { ButtonHTMLAttributes } from 'react';
+import { CARD_CELL_STYLE } from '@adapttable/core/binding';
+import { CARD_GRID_COLUMNS } from '@adapttable/core/binding';
+import { CARD_GRID_STYLE } from '@adapttable/core/binding';
+import { CARD_LINE_ATTRIBUTE } from '@adapttable/core/binding';
+import { CARD_MIN_WIDTH_REM } from '@adapttable/core/binding';
+import { CardLineItem } from '@adapttable/core/binding';
+import { cardListStyle } from '@adapttable/core/binding';
 import { CellConflictAsk } from '@adapttable/core';
 import { CellEdit } from '@adapttable/core';
 import { CellEditCommit } from '@adapttable/core';
@@ -127,6 +135,7 @@ import { ColumnHeaderController } from '@adapttable/core';
 import { columnHeaderLabel } from '@adapttable/core/binding';
 import { ColumnHeaderRenameSlotProps as ColumnHeaderRenameSlotProps_2 } from '@adapttable/core/binding';
 import { ColumnInput } from '@adapttable/core';
+import { ColumnKeyAnnouncer } from '@adapttable/core/binding';
 import { ColumnLayoutState } from '@adapttable/core';
 import { ColumnMenuAction } from '@adapttable/core';
 import { ColumnMenuActionContext } from '@adapttable/core';
@@ -312,6 +321,7 @@ import { FilterHeaderSelectProps } from '@adapttable/core/binding';
 import { FilterHeaderSlots as FilterHeaderSlots_2 } from '@adapttable/core/binding';
 import { filterLabel } from '@adapttable/core';
 import { filterOpLabel } from '@adapttable/core/binding';
+import { filterOpOptions } from '@adapttable/core/binding';
 import { FilterOption } from '@adapttable/core';
 import { FilterOptionsSource } from '@adapttable/core';
 import { FilterOverlaySlotProps as FilterOverlaySlotProps_2 } from '@adapttable/core/binding';
@@ -349,8 +359,11 @@ import { fittedTableStyle } from '@adapttable/core/binding';
 import { flattenColumnTree } from '@adapttable/core/binding';
 import { FlattenedColumns } from '@adapttable/core/binding';
 import { flattenFeatures } from '@adapttable/core/binding';
+import { FLOATING_MENU_STYLE } from '@adapttable/core/binding';
+import { floatMenu } from '@adapttable/core/binding';
 import { focusEditorOnMount } from '@adapttable/core/editing';
 import { formatMultiDraft } from '@adapttable/core/editing';
+import { FULL_LINE_STYLE } from '@adapttable/core/binding';
 import { FullscreenState } from '@adapttable/core/binding';
 import { GetCellSpan } from '@adapttable/core';
 import { GetCellSpanArgs } from '@adapttable/core';
@@ -407,6 +420,9 @@ import { groupRowParts } from '@adapttable/core/binding';
 import { groupSelectionState } from '@adapttable/core/grouping';
 import { GroupSort } from '@adapttable/core';
 import { hasActiveHeaderFilter } from '@adapttable/core/binding';
+import { headerFilterBooleanOptions } from '@adapttable/core/binding';
+import { headerFilterLabel } from '@adapttable/core/binding';
+import { HeaderFilterOption } from '@adapttable/core/binding';
 import { HeaderGroupCell } from '@adapttable/core/binding';
 import { headerGroupRow } from '@adapttable/core/binding';
 import { headerGroupRows } from '@adapttable/core/binding';
@@ -423,7 +439,9 @@ import { isBooleanEditor } from '@adapttable/core/editing';
 import { isColumnGroupRenderKey } from '@adapttable/core/binding';
 import { isColumnGroupStubKey } from '@adapttable/core/binding';
 import { isColumnGroupSummaryKey } from '@adapttable/core/binding';
+import { isComposingKey } from '@adapttable/core/binding';
 import { isCurrentMatchCell } from '@adapttable/core/binding';
+import { isDangerColor } from '@adapttable/core/binding';
 import { isDeclarativeFilters } from '@adapttable/core/binding';
 import { isDraftChecked } from '@adapttable/core/editing';
 import { isExtraEntry } from '@adapttable/core/binding';
@@ -440,6 +458,7 @@ import { KeyedVirtualization as KeyedVirtualization_2 } from '@adapttable/core/b
 import { KeyedWindowSlotProps as KeyedWindowSlotProps_2 } from '@adapttable/core/binding';
 import { KitEnvironment } from '@adapttable/core/binding';
 import { LayoutStorage } from '@adapttable/core';
+import { LINE_START_STYLE } from '@adapttable/core/binding';
 import { LocalizedFeature } from '@adapttable/core/binding';
 import { logicalAlign } from '@adapttable/core/binding';
 import { MobileCardField } from '@adapttable/core';
@@ -497,7 +516,7 @@ import { PinOffset as PinOffset_2 } from '@adapttable/core/binding';
 import { PinSide } from '@adapttable/core';
 import { PinSide as PinSide_2 } from '@adapttable/core/binding';
 import { PivotAddProps } from '@adapttable/core/binding';
-import { PivotAggProps } from '@adapttable/core/binding';
+import { PivotAggProps as PivotAggProps_2 } from '@adapttable/core/binding';
 import { PivotConfig } from '@adapttable/core';
 import { PivotField } from '@adapttable/core';
 import { PivotFieldProps as PivotFieldProps_2 } from '@adapttable/core/binding';
@@ -507,6 +526,8 @@ import { PivotPanelSlots as PivotPanelSlots_2 } from '@adapttable/core/binding';
 import { PivotPanelSurfaceProps as PivotPanelSurfaceProps_2 } from '@adapttable/core/binding';
 import { PivotZone } from '@adapttable/core';
 import { PivotZoneProps as PivotZoneProps_2 } from '@adapttable/core/binding';
+import { PlaceFloatingMenu } from '@adapttable/core/binding';
+import { placeMenuAtPoint } from '@adapttable/core/binding';
 import { PlainSlotKey } from '@adapttable/core/binding';
 import { Props } from '@adapttable/core';
 import { QueryAggregate } from '@adapttable/core';
@@ -528,6 +549,8 @@ import { RefCallback } from 'react';
 import { RefObject } from 'react';
 import { RELATIVE_PRESET_LABEL_KEYS } from '@adapttable/core';
 import { RELATIVE_PRESETS } from '@adapttable/core';
+import { RelativeTokenEditor } from '@adapttable/core/binding';
+import { relativeTokenEditor } from '@adapttable/core/binding';
 import { renderedRowsOf } from '@adapttable/core/binding';
 import { renderRegisteredFilter } from '@adapttable/core';
 import { REORDER_COLUMN_KEY } from '@adapttable/core/binding';
@@ -595,6 +618,7 @@ import { rowPinSignature } from '@adapttable/core/binding';
 import { RowPinState } from '@adapttable/core';
 import { RowReorderButtonsProps as RowReorderButtonsProps_2 } from '@adapttable/core/binding';
 import { RowReorderButtonsSlots as RowReorderButtonsSlots_2 } from '@adapttable/core/binding';
+import { rowReorderDropCellStyle } from '@adapttable/core/binding';
 import { RowReorderHandleProps as RowReorderHandleProps_2 } from '@adapttable/core/binding';
 import { RowReorderHandler } from '@adapttable/core';
 import { RowReorderHandleSlotProps as RowReorderHandleSlotProps_2 } from '@adapttable/core/binding';
@@ -666,6 +690,7 @@ import { TableAssistantAvatars as TableAssistantAvatars_2 } from '@adapttable/co
 import { TableAssistantBadgeProps } from '@adapttable/core/binding';
 import { TableAssistantButtonProps as TableAssistantButtonProps_2 } from '@adapttable/core/binding';
 import { TableAssistantComposerProps as TableAssistantComposerProps_2 } from '@adapttable/core/binding';
+import { TableAssistantControlStyle } from '@adapttable/core/binding';
 import { TableAssistantFace as TableAssistantFace_2 } from '@adapttable/core/binding';
 import { TableAssistantLanguageChipProps } from '@adapttable/core/binding';
 import { TableAssistantMenuItem as TableAssistantMenuItem_2 } from '@adapttable/core/binding';
@@ -688,6 +713,7 @@ import { TableAssistantView } from '@adapttable/core/binding';
 import { TableAssistantWindowProps as TableAssistantWindowProps_2 } from '@adapttable/core/binding';
 import { TableCommandOptions } from '@adapttable/core';
 import { TableDensity } from '@adapttable/core';
+import { TableDensity as TableDensity_2 } from '@adapttable/core/binding';
 import { TableEngine } from '@adapttable/core';
 import { TableErrorState } from '@adapttable/core';
 import { tableErrorState } from '@adapttable/core/binding';
@@ -709,6 +735,7 @@ import { TdHTMLAttributes } from 'react';
 import { textFilterSpecs } from '@adapttable/core/binding';
 import { ThHTMLAttributes } from 'react';
 import { toggleCollapsedColumnGroup } from '@adapttable/core/binding';
+import { toggledItem } from '@adapttable/core/binding';
 import { TOOLBAR_EXTRAS } from '@adapttable/core/binding';
 import { ToolbarEntrySlotProps } from '@adapttable/core/binding';
 import { toolbarShowsFilters } from '@adapttable/core';
@@ -786,7 +813,7 @@ export type AdapterEditingFamilyFactories = Pick<AdapterEditingFeatures, "editin
 
 // @public
 export interface AdapterEditingFeatures {
-    readonly batchEditing: <TRow>(onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown) => TableFeature<TRow>;
+    readonly batchEditing: <TRow>(onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown, extras?: EditingOptions<TRow>) => TableFeature<TRow>;
     readonly dirtyIndicators: () => StaticTableFeature;
     readonly editHistory: (options?: boolean | EditHistoryOptions) => StaticTableFeature;
     readonly editing: <TRow>(onCellEdit: (row: TRow, key: string, nextValue: unknown) => unknown, extras?: EditingOptions<TRow>) => TableFeature<TRow>;
@@ -980,6 +1007,8 @@ export type ApprovalReviewSlots = ApprovalReviewSlots_2<ReactNode>;
 
 export { AssemblyFns }
 
+export { assistantButtonStyle }
+
 export { assistantIsBusy }
 
 export { assistantIsUsable }
@@ -989,6 +1018,7 @@ export { autoSizeColumns }
 // @public
 export interface BaseDataTableProps<TRow> extends Omit<TableOptions<TRow, ReactNode>, FeatureOwnedOptionKey> {
     columns: ColumnInput_2<TRow>[];
+    defaultDensity?: TableDensity;
     features?: readonly FeatureListEntry<TableFeature<NoInfer<TRow>>>[];
     renderCard?: ReactMobileCardRenderer<TRow>;
 }
@@ -1066,6 +1096,20 @@ export interface BulkBarChromeProps {
 }
 
 export { BulkBarState }
+
+export { CARD_CELL_STYLE }
+
+export { CARD_GRID_COLUMNS }
+
+export { CARD_GRID_STYLE }
+
+export { CARD_LINE_ATTRIBUTE }
+
+export { CARD_MIN_WIDTH_REM }
+
+export { CardLineItem }
+
+export { cardListStyle }
 
 export { CellConflictAsk }
 
@@ -1194,6 +1238,7 @@ export type ChromeBodyDraw = <TRow>(props: ChromeBodySlotProps<TRow>) => ReactNo
 export function ChromeBodyGate<TRow>(input: {
     readonly chrome: TableChrome<TRow>;
     readonly props: ComposedTableProps<TRow>;
+    readonly windowsItself?: boolean;
     readonly children: (body: ChromeBodyData<TRow>) => ReactNode;
 }): ReactNode;
 
@@ -1411,7 +1456,9 @@ export interface ColumnReorderKeyProps {
 }
 
 // @public
-export function columnReorderKeyProps(key: string, index: number, move: (key: string, toIndex: number) => void, label: string): ColumnReorderKeyProps;
+export function columnReorderKeyProps(key: string, index: number, move: (key: string, toIndex: number) => void, label: string, announce?: ColumnKeyAnnouncer & {
+    readonly total: number;
+}): ColumnReorderKeyProps;
 
 export { ColumnResizeHandleProps }
 
@@ -1508,6 +1555,11 @@ export type CommandPaletteSurfaceProps = CommandPaletteSurfaceProps_2<ReactNode>
 
 // @public
 export function commitBooleanDraft(ctrl: EditableCellEditorCtrl, checked: boolean): void;
+
+// @public
+export function commitOrCancelKeys(onCommit: () => void, onCancel: () => void): (event: {
+    readonly key: string;
+}) => void;
 
 // @public
 export type ComposedTableProps<TRow> = BaseDataTableProps<TRow> & FeatureProps<TRow>;
@@ -1732,13 +1784,25 @@ export function createPager(kit: KitPager): (view: KitPagerView) => ReactElement
 export function createPaginationFooter(footer: (view: KitPagerView) => ReactElement): (props: Readonly<PaginationFooterProps>) => ReactElement;
 
 // @public
+export function createPivotField(Row: ComponentType<KitPivotFieldRowProps>, Button: ComponentType<KitPivotFieldButtonProps>): (props: PivotFieldProps) => ReactNode;
+
+// @public
 export function createPrintButton(Button: ComponentType<KitButtonProps>): (props: Readonly<ToolbarEntrySlotProps>) => ReactElement | null;
 
 // @public
 export function createRowActionButtons(kit: KitRowActions): <TRow>(props: Readonly<RowActionButtonsProps<TRow>>) => ReactElement | null;
 
 // @public
+export function createRowActionIcons(glyphs: RowActionGlyphs): (action: Readonly<{
+    key: string;
+    icon?: unknown;
+}>) => ReactNode | undefined;
+
+// @public
 export function createRowEditActions(kit: KitPrimitivesOf<"Button" | "IconButton">, iconFor: (part: string, icon: unknown) => ReactNode): <TRow>(props: Readonly<RowEditActionsProps<TRow>>) => ReactElement;
+
+// @public
+export function createRowEditIcons(glyphs: RowEditGlyphs): (part: string, icon?: unknown) => ReactNode;
 
 // @public
 export function createRowReorderButtons(kit: KitPrimitivesOf<"IconButton"> & (KitPrimitivesOf<"Button" | "Menu" | "Popover" | "Text"> | {
@@ -1862,6 +1926,7 @@ export interface DataTableShellToolbarProps<TRow> {
 // @public
 export function DataTableShellView<TRow>(input: {
     readonly shell: DataTableShellResult<TRow>;
+    readonly windowsItself?: boolean;
     readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
 }): ReactNode;
 
@@ -2162,6 +2227,11 @@ export const DISABLED_FIND: FindInTableState;
 
 // @public
 export function disabledHistory<TRow>(): EditHistoryState<TRow>;
+
+// @public
+export function dotsGlyph<TProps extends object>(Frame: ComponentType<TProps & {
+    children: ReactNode;
+}>, ...centers: readonly (readonly [x: number, y: number])[]): (props: Readonly<TProps>) => ReactNode;
 
 export { DUPLICATE_ROW_ACTION_KEY }
 
@@ -2468,12 +2538,16 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     commandPalette?: boolean | CommandPaletteOptions;
     confirmDeleteRow?: boolean;
     contextMenu?: boolean | ContextMenuOptions<TRow>;
+    defaultCollapsedGroupIds?: readonly string[];
+    defaultDensity?: TableDensity;
+    defaultExpandedIds?: readonly string[];
     defaultExpandedRowIds?: readonly string[];
     defaultSelectedIds?: readonly string[];
     densityChooser?: boolean;
     dirtyIndicators?: boolean;
     editHistory?: boolean | EditHistoryOptions;
     enableColumnMenu?: boolean;
+    expandedRowIds?: readonly string[];
     exportCsv?: boolean | ExportCsvOptions<TRow>;
     extraRows?: readonly ExtraRow[];
     featureLabels?: readonly Partial<TableLabels>[];
@@ -2496,6 +2570,7 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     onDeleteRow?: (row: TRow) => unknown;
     onDirtyChange?: (dirty: DirtyEdits) => void;
     onDuplicateRow?: (row: TRow) => unknown;
+    onExpandedRowIdsChange?: (ids: string[]) => void;
     onLoadChildren?: (row: TRow) => void | Promise<void>;
     onPinnedRowIdsChange?: (next: RowPinState) => void;
     onPrint?: () => void;
@@ -2538,6 +2613,7 @@ export interface FeatureProviderProps<TRow = unknown> {
         readonly urlAdapter?: UrlStateAdapter;
         readonly urlSync?: boolean;
         readonly urlKey?: string;
+        readonly defaultDensity?: TableDensity_2;
     };
 }
 
@@ -2686,6 +2762,8 @@ export { filterLabel }
 
 export { filterOpLabel }
 
+export { filterOpOptions }
+
 export { FilterOption }
 
 export { FilterOptionsSource }
@@ -2697,7 +2775,18 @@ export { FilterRuntime }
 
 export { FILTERS_FORM }
 
+// @public
+export type FiltersFormFieldsProps = SharedFormProps & {
+    readonly widgets: readonly FilterWidget[];
+};
+
+// @public
+export function filtersFormOf(Tree: ComponentType<FiltersFormTreeProps>, Fields: ComponentType<FiltersFormFieldsProps>, widgets: readonly FilterWidget[]): (props: Readonly<FiltersFormSlotProps<unknown>>) => ReactElement;
+
 export { FiltersFormSlotProps }
+
+// @public
+export type FiltersFormTreeProps = SharedFormProps & Pick<FiltersFormSlotProps<unknown>, "defaultExpanded">;
 
 // @public
 export function FiltersIcon(): ReactElement;
@@ -2827,9 +2916,15 @@ export { FlattenedColumns }
 
 export { flattenFeatures }
 
+export { FLOATING_MENU_STYLE }
+
+export { floatMenu }
+
 export { focusEditorOnMount }
 
 export { formatMultiDraft }
+
+export { FULL_LINE_STYLE }
 
 // @public
 export const FULLSCREEN_STATE: FeatureStateKey<FullscreenState>;
@@ -3034,6 +3129,12 @@ export function GroupToggleSpacer(): ReactElement;
 
 export { hasActiveHeaderFilter }
 
+export { headerFilterBooleanOptions }
+
+export { headerFilterLabel }
+
+export { HeaderFilterOption }
+
 export { HeaderGroupCell }
 
 export { headerGroupRow }
@@ -3071,7 +3172,11 @@ export { isColumnGroupStubKey }
 
 export { isColumnGroupSummaryKey }
 
+export { isComposingKey }
+
 export { isCurrentMatchCell }
+
+export { isDangerColor }
 
 export { isDeclarativeFilters }
 
@@ -3107,6 +3212,7 @@ export interface KeyedWindow extends KeyedVirtualization {
 // @public
 export type KeyedWindowSlotProps = KeyedWindowSlotProps_2<KeyedWindow, ReactNode> & {
     listRoot?: RefObject<Element | null>;
+    cards?: readonly CardLineItem[];
 };
 
 // @public
@@ -3179,6 +3285,7 @@ export interface KitCardRegions {
     readonly reorder: ReactNode;
     readonly rowEdit: ReactNode;
     readonly select: ReactNode;
+    readonly title?: ReactNode;
     readonly tree: ReactNode;
 }
 
@@ -3369,6 +3476,14 @@ export interface KitDividerProps extends KitDataAttributes {
 export { KitEnvironment }
 
 // @public
+export interface KitErrorProps {
+    readonly error: Error;
+    readonly labels: Required<TableLabels>;
+    readonly onRetry?: () => void;
+    readonly retrying?: boolean;
+}
+
+// @public
 export type KitFilterHeader = KitPrimitivesOf<"TextInput" | "Select" | "Button" | "Checkbox"> & (KitPrimitivesOf<"Popover"> | {
     readonly Multi: (props: Readonly<FilterHeaderMultiProps>) => ReactNode;
 });
@@ -3471,6 +3586,14 @@ export interface KitIconButtonProps extends KitButtonProps {
 }
 
 // @public
+export interface KitLoadingProps {
+    readonly columns: number;
+    readonly loadingLabel?: string;
+    readonly mobile?: boolean;
+    readonly rows: number;
+}
+
+// @public
 export interface KitMenuItem {
     readonly disabled?: boolean;
     readonly disabledReason?: string;
@@ -3508,6 +3631,7 @@ export interface KitMobileCards<TExtra> {
         readonly render: MobileCardBodyProps<TRow>["renderRowActions"];
     }) => ReactNode;
     readonly Select: ComponentType<KitCardSelectProps>;
+    readonly splitTitle?: boolean;
     readonly SummaryCard: ComponentType<{
         readonly fields: readonly KitSummaryField[];
         readonly compact: boolean;
@@ -3571,6 +3695,21 @@ export interface KitPagesProps {
     readonly onPageChange: (page: number) => void;
     readonly page: number;
     readonly totalPages: number;
+}
+
+// @public
+export interface KitPivotFieldButtonProps {
+    readonly "aria-label": string;
+    readonly children: ReactNode;
+    readonly disabled?: boolean;
+    readonly onClick?: () => void;
+}
+
+// @public
+export interface KitPivotFieldRowProps {
+    readonly "data-adapttable-part": "pivot-field";
+    readonly children: ReactNode;
+    readonly label: string;
 }
 
 // @public
@@ -3734,6 +3873,7 @@ export interface KitTable {
     readonly Frame: (props: KitTableFrameProps) => ReactNode;
     readonly skeleton: (rows: number, columns: number, labels: Required<TableLabels>, shape: KitSkeletonShape) => ReactNode;
     readonly toolbar: <TRow>(props: KitToolbarProps<TRow>) => ReactNode;
+    readonly windowsItself?: boolean;
 }
 
 // @public
@@ -3876,6 +4016,8 @@ export type KitUsePartClass = () => (part: string) => string | undefined;
 
 export { LayoutStorage }
 
+export { LINE_START_STYLE }
+
 // @public
 export function LiveRegion(input: Readonly<LiveRegionProps>): ReactElement;
 
@@ -3887,6 +4029,12 @@ export interface LiveRegionProps {
 }
 
 export { logicalAlign }
+
+// @public
+export interface MenuKeyboard {
+    readonly onKeyDown: (event: KeyboardEvent_2<HTMLElement>) => void;
+    readonly ref: RefObject<HTMLDivElement | null>;
+}
 
 // @public
 export const mergedCellStyle: (colSpan: number, rowSpan: number, appearance?: CellSpanAppearance_2, fill?: "on" | "off") => CSSProperties | undefined;
@@ -4035,6 +4183,7 @@ export interface MobileCardsChromeProps {
     readonly hosts?: Partial<MobileCardsHosts>;
     readonly listProps?: Record<string, unknown>;
     readonly listStyle?: CSSProperties;
+    readonly oneCardPerLine?: boolean;
     readonly paddingBottom?: number;
     readonly paddingTop?: number;
     readonly regionProps: Record<string, unknown>;
@@ -4053,7 +4202,10 @@ export interface MobileCardsHosts {
 // @public
 export interface MobileCardSlot {
     readonly content: ReactNode;
+    readonly fullLine?: boolean;
     readonly key: string;
+    readonly line?: number;
+    readonly measure?: (node: Element | null) => void;
     readonly part?: string;
     readonly props?: Record<string, unknown>;
 }
@@ -4169,6 +4321,11 @@ export { parseBooleanChoice }
 
 export { partitionPinnedRows }
 
+// @public
+export function pathGlyph<TProps extends object>(Frame: ComponentType<TProps & {
+    children: ReactNode;
+}>, ...paths: readonly string[]): (props: Readonly<TProps>) => ReactNode;
+
 export { PIN_BOTTOM_ACTION_KEY }
 
 export { PIN_TOP_ACTION_KEY }
@@ -4223,7 +4380,7 @@ export { pinnedSummaryRowId }
 export { pinnedSummarySideFromId }
 
 // @public
-export function pinnedSurfacePaint(background: string): Pick<KitDesktopPaint, "rail" | "cell">;
+export function pinnedSurfacePaint(surface: string): Pick<KitDesktopPaint, "rail" | "cell">;
 
 export { PINNING_LIVE }
 
@@ -4233,7 +4390,10 @@ export { PinSide }
 
 export { PivotAddProps }
 
-export { PivotAggProps }
+// @public
+export interface PivotAggProps extends PivotAggProps_2 {
+    readonly optionLabels: Readonly<Record<AggregateName, string>>;
+}
 
 export { PivotConfig }
 
@@ -4248,10 +4408,14 @@ export { PivotMeasure }
 export function PivotPanelChrome(input: Readonly<PivotPanelChromeProps>): JSX.Element;
 
 // @public
-export type PivotPanelChromeProps = PivotPanelChromeProps_2<ReactNode>;
+export type PivotPanelChromeProps = Omit<PivotPanelChromeProps_2<ReactNode>, "slots"> & {
+    readonly slots: PivotPanelSlots;
+};
 
 // @public
-export type PivotPanelSlots = PivotPanelSlots_2<ReactNode>;
+export type PivotPanelSlots = Omit<PivotPanelSlots_2<ReactNode>, "Agg"> & {
+    readonly Agg: (props: PivotAggProps) => ReactNode;
+};
 
 // @public
 export type PivotPanelSurfaceProps = PivotPanelSurfaceProps_2<ReactNode>;
@@ -4260,6 +4424,10 @@ export { PivotZone }
 
 // @public
 export type PivotZoneProps = PivotZoneProps_2<ReactNode>;
+
+export { PlaceFloatingMenu }
+
+export { placeMenuAtPoint }
 
 // @public
 export interface PrintToolbar {
@@ -4342,6 +4510,10 @@ export function ReducedMotionScope(input: {
 export { RELATIVE_PRESET_LABEL_KEYS }
 
 export { RELATIVE_PRESETS }
+
+export { RelativeTokenEditor }
+
+export { relativeTokenEditor }
 
 // @public
 export function rememberFeatureHost(props: object, host: FeatureHostState | undefined): void;
@@ -4445,6 +4617,20 @@ export interface RowActionButtonsProps<TRow> {
     readonly row: TRow;
 }
 
+// @public
+export interface RowActionGlyphs {
+    // (undocumented)
+    readonly Delete: ComponentType;
+    // (undocumented)
+    readonly Duplicate: ComponentType;
+    // (undocumented)
+    readonly PinBottom: ComponentType;
+    // (undocumented)
+    readonly PinTop: ComponentType;
+    // (undocumented)
+    readonly Unpin: ComponentType;
+}
+
 export { RowActionsLayout }
 
 export { RowActionsRenderContext }
@@ -4465,6 +4651,12 @@ export type RowClickProps = Pick<HTMLAttributes<HTMLElement>, "onClick" | "onKey
 
 // @public (undocumented)
 export function rowClickProps<TRow>(row: TRow, onRowClick: ((row: TRow) => void) | undefined, index?: number): RowClickProps | undefined;
+
+// @public
+export interface RowDetailFeatureOptions extends RowDetailOptions {
+    readonly expandedRowIds?: readonly string[];
+    readonly onExpandedRowIdsChange?: (ids: string[]) => void;
+}
 
 // @public
 export interface RowDetailState<TRow = unknown> {
@@ -4518,6 +4710,16 @@ export { rowEditControls }
 export { RowEditControlsOptions }
 
 export { RowEditDrafts }
+
+// @public
+export interface RowEditGlyphs {
+    // (undocumented)
+    readonly Cancel: ComponentType;
+    // (undocumented)
+    readonly Edit: ComponentType;
+    // (undocumented)
+    readonly Save: ComponentType;
+}
 
 export { RowEditIcons }
 
@@ -4603,6 +4805,8 @@ export type RowReorderButtonsProps<TRow> = RowReorderButtonsProps_2<TRow, RowReo
 
 // @public
 export type RowReorderButtonsSlots = RowReorderButtonsSlots_2<ReactNode>;
+
+export { rowReorderDropCellStyle }
 
 // @public
 export function rowReorderDropStyle(attrs: {
@@ -4742,6 +4946,9 @@ export interface SearchInputElementProps extends Props {
 
 export { SearchInputState }
 
+// @public
+export function selectedRowStyle(tint: string): CSSProperties;
+
 export { selectFilterSpecs }
 
 export { SELECTION_LIVE }
@@ -4768,7 +4975,11 @@ export { shallowEqualByKeys }
 export { SHARED_DESKTOP_ROW_KEYS }
 
 // @public
+type SharedFormProps = Pick<FiltersFormSlotProps<unknown>, "defs" | "source" | "labels" | "registry">;
+
+// @public
 export interface SharedTableRenderProps<TRow> {
+    announce?: (message: string) => void;
     assembly?: Partial<AssemblyFns<TRow>>;
     cardSetSize?: number;
     cellSpanAppearance?: CellSpanAppearance;
@@ -4984,6 +5195,7 @@ export interface StaticFeatureMountContext {
 // @public
 export interface StaticGroupingExtras {
     collapsedGroupIds?: readonly string[];
+    defaultCollapsedGroupIds?: readonly string[];
     groupFilter?: (group: GroupNode<unknown>) => boolean;
     groupFooters?: boolean;
     groupPageSize?: number;
@@ -5058,6 +5270,8 @@ export interface TableAssistantChromeProps extends TableAssistantProps {
 
 // @public
 export type TableAssistantComposerProps = TableAssistantComposerProps_2<KeyboardEvent_2<HTMLElement>>;
+
+export { TableAssistantControlStyle }
 
 // @public
 export type TableAssistantFace = TableAssistantFace_2<ReactNode>;
@@ -5181,6 +5395,7 @@ export { TableDensity }
 export interface TableEditHistoryProps<TRow> {
     columns: readonly ColumnDef<TRow>[];
     editHistory?: boolean | EditHistoryOptions;
+    getRowId?: (row: TRow) => string;
     onCellEdit?: (row: TRow, key: string, nextValue: unknown) => unknown;
 }
 
@@ -5288,7 +5503,12 @@ export { TableVirtualization }
 
 export { textFilterSpecs }
 
+// @public
+export function tintedSurface(surface: string): string;
+
 export { toggleCollapsedColumnGroup }
+
+export { toggledItem }
 
 export { TOOLBAR_EXTRAS }
 
@@ -5333,6 +5553,7 @@ export { TreeExpansionState }
 
 // @public
 export interface TreeFeatureOptions<TRow> {
+    defaultExpandedIds?: readonly string[];
     expandedIds?: readonly string[];
     getChildren?: (row: TRow) => readonly TRow[] | undefined;
     getParentId?: (row: TRow) => string | null | undefined;
@@ -5493,6 +5714,9 @@ export function useDesktopTableAssembly<TRow>(props: DesktopAssemblyProps<TRow>,
 export function useEscapeClose(open: boolean, close: () => void, options?: EscapeCloseOptions): void;
 
 // @public
+export function useEventCallback<TArgs extends readonly unknown[], TReturn>(callback: (...args: TArgs) => TReturn): (...args: TArgs) => TReturn;
+
+// @public
 export function useExportHandler(handler: ((controls?: ExportAllControls) => ExportAllResult | Promise<ExportAllResult>) | undefined, labels: Required<TableLabels>, format?: string, pageOnly?: boolean, serverBuilt?: boolean): ExportHandlerState;
 
 // @public
@@ -5559,13 +5783,25 @@ function useKeyedVirtualization_2(options: {
     scrollMargin?: number;
     getScrollElement?: () => Element | null;
     onEndReached?: () => void;
+    gap?: number;
+    indexAttribute?: string;
+    itemCount?: number;
+    lastItemOf?: (index: number) => number;
 }): KeyedVirtualization;
 
 // @public
 export function useKitLocaleLabels(locale: string | undefined, features: readonly FeatureListEntry<LocalizedFeature>[] | undefined): TableLabels | undefined;
 
 // @public
+export function useLatest<T>(value: T): {
+    readonly current: T;
+};
+
+// @public
 export function useLocaleLabels(locale: string | undefined): Required<TableLabels> | undefined;
+
+// @public
+export function useMenuKeyboard(onClose: () => void): MenuKeyboard;
 
 // @public
 export function useMobileTarget(): CSSProperties | undefined;
@@ -5575,6 +5811,9 @@ export function useMountStagger(ref: RefObject<HTMLElement | null>, deps: Depend
 
 // @public
 export function useOffsetHeight(enabled?: boolean): [(node: HTMLElement | null) => void, number];
+
+// @public
+export function useOpenForQuestion(question: object | undefined): [boolean, (open: boolean) => void];
 
 // @public
 export function useOverlayTransition(open: boolean, exitMs?: number): OverlayTransition;
@@ -5591,6 +5830,7 @@ export function useResolvedAdapter(adapter: UrlStateAdapter | undefined, enabled
 // @public
 export function useResolvedDensity(input: {
     readonly density?: TableDensity;
+    readonly defaultDensity?: TableDensity;
     readonly onDensityChange?: (next: TableDensity) => void;
 }): ResolvedDensity;
 
@@ -5705,6 +5945,7 @@ export interface UseTableVirtualizationOptions<TRow> {
     enabled?: boolean;
     estimateSize?: number | ((index: number) => number);
     expandable?: boolean;
+    gap?: number;
     getScrollElement?: () => Element | null;
     onEndReached?: () => void;
     overscan?: number;

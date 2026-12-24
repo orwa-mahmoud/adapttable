@@ -26,6 +26,7 @@ import { NeutralFeatureHost } from '@adapttable/core';
 import { NoCall } from '@adapttable/core/binding';
 import { PatchFeature } from '@adapttable/core/binding';
 import { ReactNode } from 'react';
+import { TableDensity } from '@adapttable/core/binding';
 import { UrlStateAdapter } from '@adapttable/core';
 import { xlsxWriter } from '@adapttable/core/xlsx';
 
@@ -61,6 +62,7 @@ export interface FeatureProviderProps<TRow = unknown> {
         readonly urlAdapter?: UrlStateAdapter;
         readonly urlSync?: boolean;
         readonly urlKey?: string;
+        readonly defaultDensity?: TableDensity;
     };
 }
 

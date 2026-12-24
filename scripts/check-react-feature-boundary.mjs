@@ -42,6 +42,7 @@ export const MACHINERY = new Set([
   "adapterFeatures/featureRoot.tsx",
   "features/chromeBodyGate.tsx",
   "features/chromeExtrasGate.tsx",
+  "features/drawnRows.ts",
   "features/featureHost.ts",
   "features/featureHostContext.tsx",
   "features/featureState.tsx",

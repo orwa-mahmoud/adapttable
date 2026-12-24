@@ -905,6 +905,10 @@ explains which import a program changes. This list is the reference.
   `groupingCollapseCommands` closes over the open groups and the binding's
   collapse owner. `groupingProjectionBundle` is the grouped view a binding
   publishes (`GroupedTableView`), or `undefined` when the projection has no model.
+  For a binding whose values are reactive, `rememberedGroupTotals(mapper,
+remember)` reads a group's rows once and again only when they or a value the
+  mapper read change, and `groupFunctionsAnew` hands the host's group functions
+  over as new ones, so they are asked again.
 - `SHELL_OPERATION_OWNERS` names the module that owns each shell operation.
   `ShellOperation` is one of those keys. `ShellOperationInput` holds the
   optional contributions: `FindContribution`, `DensityContribution`,
@@ -1181,6 +1185,8 @@ EditHistoryController` — the history a table runs: records a gesture with
   cells changed and not yet confirmed. `DirtyCellSnapshot`, `dirtyCellKey`,
   `dirtyCellView` (`DirtyCellState`), and `dirtyMarkerView`, which keeps the
   count but draws no marks when the host did not ask for them.
+  `trackDirtyCell(dirty, saves, save)` marks a cell as it is sent and clears
+  the mark once the host has kept the value; a refused save keeps it.
 - `cellEditingView` (`CellEditingState`), `editValidationView`
   (`EditValidationState`) and `cellSaveView` (`CellSaveState`) — the state a
   binding hands its cells, read off the session, validation and save
@@ -1305,6 +1311,9 @@ CommandPaletteController` — the palette's open state, controlled or its own.
   highlighted row. `CommandListSnapshot`, `commandListView`
   (`CommandListView`), `commandListKeyAction` (`CommandListKeyAction`),
   `nextCommandIndex`, `runCommand`, `tabTrapTarget`.
+- `tabStopItem(last, count, perLine, lines)` — the one item of a custom layout
+  Tab stops at: the item focused last, or the first one drawn when a scroll has
+  taken that one out of the window.
 
 - `createMenuNavigation(): MenuNavigationController` — flat-menu keyboard
   navigation with disabled-item skipping and incremental typeahead.

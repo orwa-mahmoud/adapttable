@@ -13,7 +13,7 @@ import { StaticTableFeature } from '@adapttable/react';
 import { TableFeature } from '@adapttable/react';
 
 // @public
-export const batchEditing: RowTypedFactory<(<TRow>(onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown) => TableFeature<TRow>)>;
+export const batchEditing: RowTypedFactory<(<TRow>(onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown, extras?: EditingOptions<TRow>) => TableFeature<TRow>)>;
 
 // @public
 export const dirtyIndicators: () => StaticTableFeature;

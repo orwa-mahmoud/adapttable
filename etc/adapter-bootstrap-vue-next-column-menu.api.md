@@ -27,6 +27,7 @@ export const ColumnMenu: (<TRow>(props: ColumnMenuSlotProps<TRow>, context: Pick
         onSortColumn: null;
         onFilterColumn: null;
         onRenameColumn: null;
+        onAnnounce: null;
         sortBy: null;
         sortDir: null;
         dir: null;

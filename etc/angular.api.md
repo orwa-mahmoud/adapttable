@@ -66,6 +66,7 @@ import { ColumnFilter } from '@adapttable/core';
 import { ColumnGroupDef } from '@adapttable/core';
 import { ColumnGroupRecord } from '@adapttable/core';
 import { ColumnGroupShow } from '@adapttable/core';
+import { ColumnKeyAnnouncer } from '@adapttable/core/binding';
 import { ColumnLayoutState } from '@adapttable/core';
 import { ColumnMenuSlotProps } from '@adapttable/core/binding';
 import { ColumnMetadata } from '@adapttable/core';
@@ -172,6 +173,7 @@ import { gridCellAttr } from '@adapttable/core';
 import { GridFocusControllerOptions } from '@adapttable/core';
 import { GroupAggregateOps } from '@adapttable/core';
 import { GroupCollapseState } from '@adapttable/core/binding';
+import { groupFunctionsAnew } from '@adapttable/core/binding';
 import { groupingIgnoredWarning } from '@adapttable/core/binding';
 import { groupingPanelAggregations } from '@adapttable/core/binding';
 import { groupingPanelState } from '@adapttable/core/binding';
@@ -232,6 +234,7 @@ import { ReconcileLiveEdit } from '@adapttable/core';
 import { ReconcileLiveRowEdit } from '@adapttable/core';
 import { rekeyRow } from '@adapttable/core';
 import { RelativePreset } from '@adapttable/core';
+import { rememberedGroupTotals } from '@adapttable/core/binding';
 import { ResolvedPaginationMode } from '@adapttable/core';
 import { RowAction } from '@adapttable/core';
 import { RowActionsLayout } from '@adapttable/core';
@@ -264,6 +267,7 @@ import { rowReorderRowAttributes } from '@adapttable/core/binding';
 import { rowReorderRuntimeOptions } from '@adapttable/core/binding';
 import { RowReorderSlot } from '@adapttable/core';
 import { RowReorderSnapshot } from '@adapttable/core';
+import { RowReorderState } from '@adapttable/core/binding';
 import { RowStyle } from '@adapttable/core';
 import { RowValidator } from '@adapttable/core';
 import { SAVED_VIEW_VERSION } from '@adapttable/core';
@@ -596,6 +600,13 @@ export interface ColumnDrag {
     readonly rowAttrs: (key: string, index: number, move: (key: string, toIndex: number) => void) => Attrs;
 }
 
+// @public
+export interface ColumnDragOptions extends InjectorOptions {
+    readonly announce?: (key: string) => (ColumnKeyAnnouncer & {
+        readonly total: number;
+    }) | undefined;
+}
+
 export { ColumnDragRowAttrs }
 
 export { ColumnFilter }
@@ -614,6 +625,12 @@ export type ColumnInput<TRow> = ColumnDef<TRow> | ColumnGroup<TRow>;
 
 // @public
 export type ColumnLayout<TRow> = UseColumnLayoutResult<TRow>;
+
+// @public
+export function columnLayoutFor<TRow>(columns: Signal<readonly ColumnDef<TRow>[]>, options: ColumnLayoutOptions, injector: Injector, groups?: {
+    readonly columnGroups: Signal<ReadonlyMap<string, ColumnGroupRecord<TRow>>>;
+    readonly collapsible: boolean;
+}): Signal<ColumnLayout<TRow>>;
 
 // @public
 export interface ColumnLayoutOptions {
@@ -691,6 +708,7 @@ export { datasetIndex }
 // @public
 export interface DataTable<TRow> {
     readonly allColumns: Signal<readonly ColumnDef<TRow>[]>;
+    readonly announce: (message: string) => void;
     readonly autoSizeColumn: (root: Element | null, key: string) => void;
     readonly autoSizeColumns: (root: Element | null) => void;
     readonly bodyRegion: Signal<ChromeBodyRegion>;
@@ -769,6 +787,7 @@ export interface DataTableClassNames {
     readonly checkbox?: string;
     readonly fullWidthCell?: string;
     readonly fullWidthRow?: string;
+    readonly rowActionsList?: string;
     readonly rowActionsMenu?: string;
     readonly rowActionsTrigger?: string;
     readonly rowReorderButtons?: string;
@@ -780,6 +799,11 @@ export interface DataTableClassNames {
     readonly treeSpacer?: string;
     readonly treeToggle?: string;
     readonly virtualSpacer?: string;
+}
+
+// @public
+export interface DataTableLeanOptions<TRow> extends DataTableOptions<TRow> {
+    readonly liveColumnLayout: Signal<ColumnLayout<TRow> | undefined>;
 }
 
 // @public
@@ -975,13 +999,14 @@ export { ExportAllResult }
 // @public
 export type ExportContext<TRow> = Omit<ExportContext_2<TRow>, "summaryRow"> & {
     readonly summaryRow?: SummaryRowFn<TRow>;
+    readonly getSelectionId?: (row: TRow) => string;
 };
 
 // @public
 export interface ExportCsvHandlerOptions<TRow> {
     readonly columns: Signal<readonly ColumnMetadata<TRow>[]>;
     readonly context?: Signal<ExportContext<TRow> | undefined>;
-    readonly exportCsv: boolean | ExportCsvOptions<TRow>;
+    readonly exportCsv: MaybeSignal<boolean | ExportCsvOptions<TRow>>;
     readonly featureHost?: FeatureHostState_2;
     readonly injector?: Injector;
     readonly labels: Signal<Required<TableLabels>>;
@@ -1034,6 +1059,7 @@ export { FailedCellSave }
 
 // @public
 export const FEATURE_IMPLEMENTATIONS: {
+    readonly columnLayout: FeatureStateKey<typeof columnLayoutFor>;
     readonly editing: FeatureStateKey<typeof editingBundleFor>;
     readonly editableCell: FeatureStateKey<typeof editableCellController>;
     readonly editHistory: FeatureStateKey<EditHistoryImplementation>;
@@ -1274,6 +1300,7 @@ export interface GridFocusInjectOptions<TRow> {
     readonly onRedo?: () => number;
     readonly onUndo?: () => number;
     readonly recordEdits?: (edits: readonly CellEdit<TRow>[]) => void;
+    readonly rows?: Signal<readonly TRow[]>;
     readonly scrollToRow?: (rowIndex: number) => void;
     readonly table: DataTable<TRow>;
 }
@@ -1283,6 +1310,7 @@ export { GroupAggregateOps }
 // @public
 export interface GroupCollapseOptions {
     readonly collapsedGroupIds?: MaybeSignalOptional<readonly string[]>;
+    readonly defaultCollapsedGroupIds?: readonly string[];
     readonly injector?: Injector;
     readonly onCollapsedGroupIdsChange?: (ids: string[]) => void;
 }
@@ -1302,12 +1330,14 @@ export interface GroupCollapseUrlStateOptions extends UrlSliceOptions {
 
 // @public
 export interface GroupingImplementation {
+    readonly anew: typeof groupFunctionsAnew;
     readonly bundle: typeof groupingProjectionBundle;
     readonly collapse: typeof injectGroupCollapse;
     readonly ignoredWarning: typeof groupingIgnoredWarning;
     readonly paging: typeof injectGroupPaging;
     readonly project: typeof projectGrouping;
     readonly sourceOf: typeof groupingSourceOf;
+    readonly totals: typeof rememberedGroupTotals;
 }
 
 // @public
@@ -1387,7 +1417,7 @@ export function injectCellSaveState<TRow>(options?: CellSaveStateInjectOptions<T
 export function injectChangedCellFlash(options?: ChangedCellFlashOptions): ChangedCellFlash;
 
 // @public
-export function injectColumnDrag(input?: InjectorOptions): ColumnDrag;
+export function injectColumnDrag(input?: ColumnDragOptions): ColumnDrag;
 
 // @public
 export function injectColumnLayoutUrlState(options?: ColumnLayoutUrlStateOptions): ColumnLayoutUrlState;
@@ -1397,6 +1427,9 @@ export function injectContextMenu<TRow>(enabled: Signal<boolean>, input?: Inject
 
 // @public
 export function injectDataTable<TRow>(options: DataTableOptions<TRow>): DataTable<TRow>;
+
+// @public
+export function injectDataTableLean<TRow>(options: DataTableLeanOptions<TRow>): DataTable<TRow>;
 
 // @public
 export function injectDensity(options?: DensityOptions): DensityState;
@@ -1521,10 +1554,10 @@ export function injectHighlight(enabled: MaybeSignal<boolean>, input?: InjectorO
 export function injectIsMobile(options?: IsMobileOptions): Signal<boolean>;
 
 // @public
-export function injectKeyedVirtualization(options: KeyedVirtualizationOptions): Signal<KeyedVirtualization>;
+export function injectKeyedVirtualization(options: KeyedVirtualizationOptions_2): Signal<KeyedVirtualization>;
 
 // @public
-export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
+export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions_2): {
     readonly virtualization: Signal<KeyedVirtualization>;
     readonly scrollToIndex: (index: number) => void;
 };
@@ -1568,7 +1601,7 @@ export function injectRowExpansion(options?: RowExpansionOptions): Signal<RowExp
 export function injectRowMutations<TRow>(options: MaybeSignal<RowMutationsOptions<TRow>>, input?: InjectorOptions): Signal<RowMutationsState<TRow>>;
 
 // @public
-export function injectRowPairMeasurer(options: RowPairMeasurerOptions): RowPairMeasurer;
+export function injectRowPairMeasurer(options: RowPairMeasurerOptions_2): RowPairMeasurer;
 
 // @public
 export function injectRowPinning<TRow>(options: RowPinningOptions<TRow>): Signal<RowPinningState<TRow>>;
@@ -1598,10 +1631,10 @@ export function injectTableDataLean<TRow>(options: TableDataOptions<TRow>): Tabl
 export function injectTableUrlState(options?: TableUrlStateOptions): TableUrlState;
 
 // @public
-export function injectTableVirtualization<TRow>(options: TableVirtualizationOptions<TRow>): Signal<TableVirtualization<TRow>>;
+export function injectTableVirtualization<TRow>(options: TableVirtualizationOptions_2<TRow>): Signal<TableVirtualization<TRow>>;
 
 // @public
-export function injectTableVirtualizer<TRow>(options: TableVirtualizationOptions<TRow>): {
+export function injectTableVirtualizer<TRow>(options: TableVirtualizationOptions_2<TRow>): {
     readonly virtualization: Signal<TableVirtualization<TRow>>;
     readonly scrollToIndex: (index: number) => void;
 };
@@ -1627,9 +1660,29 @@ export { KeyedVirtualization }
 export interface KeyedVirtualizationOptions {
     readonly enabled?: Signal<boolean> | boolean;
     readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
+    readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
+    readonly indexAttribute?: Signal<string> | string;
     readonly injector?: Injector;
+    readonly itemCount?: Signal<number | undefined>;
     readonly keys: Signal<readonly string[]>;
+    readonly lastItemOf?: (index: number) => number;
+    readonly onEndReached?: () => void;
+    readonly overscan?: Signal<number> | number;
+    readonly scrollMargin?: Signal<number> | number;
+}
+
+// @public
+interface KeyedVirtualizationOptions_2 {
+    readonly enabled?: Signal<boolean> | boolean;
+    readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
+    readonly gap?: Signal<number> | number;
+    readonly getScrollElement?: () => Element | null;
+    readonly indexAttribute?: Signal<string> | string;
+    readonly injector?: Injector;
+    readonly itemCount?: Signal<number | undefined>;
+    readonly keys: Signal<readonly string[]>;
+    readonly lastItemOf?: (index: number) => number;
     readonly onEndReached?: () => void;
     readonly overscan?: Signal<number> | number;
     readonly scrollMargin?: Signal<number> | number;
@@ -1672,6 +1725,9 @@ export type LocalTableViewStateOptions = Pick<TableUrlStateOptions, "defaults" |
 
 // @public
 export type MaybeSignal<T> = T | Signal<T>;
+
+// @public
+type MaybeSignal_2<T> = T | Signal<T>;
 
 // @public
 export type MaybeSignalOptional<T> = T | Signal<T | undefined>;
@@ -1823,6 +1879,11 @@ export interface ResizableVirtualizer {
 }
 
 // @public
+interface ResizableVirtualizer_2 {
+    readonly resizeItem: (index: number, size: number) => void;
+}
+
+// @public
 export function resolveColumns<TRow>(columns: readonly ColumnDef<TRow>[], locale?: string): ColumnDef<TRow>[];
 
 export { ResolvedPaginationMode }
@@ -1872,7 +1933,9 @@ export { RowEditingState }
 // @public
 export interface RowExpansionOptions {
     readonly defaultExpandedIds?: readonly string[];
+    readonly expandedIds?: MaybeSignalOptional<readonly string[]>;
     readonly injector?: Injector;
+    readonly onExpandedIdsChange?: (ids: string[]) => void;
 }
 
 export { RowExpansionState }
@@ -1905,6 +1968,13 @@ export interface RowPairMeasurerOptions {
     readonly enabled: MaybeSignal<boolean>;
     readonly injector?: Injector;
     readonly virtualizer: () => ResizableVirtualizer | undefined;
+}
+
+// @public
+interface RowPairMeasurerOptions_2 {
+    readonly enabled: MaybeSignal_2<boolean>;
+    readonly injector?: Injector;
+    readonly virtualizer: () => ResizableVirtualizer_2 | undefined;
 }
 
 export { RowPinLabels }
@@ -1947,7 +2017,7 @@ export { RowReorderHandler }
 export interface RowReorderImplementation {
     readonly controller: typeof createRowReorderController;
     readonly isMovePending: typeof isRowMovePending;
-    readonly rowAttributes: typeof rowReorderRowAttributes;
+    readonly rowAttributes: (...args: Parameters<typeof rowReorderRowAttributes>) => ReturnType<RowReorderState<unknown>["rowAttrs"]>;
     readonly runtimeOptions: typeof rowReorderRuntimeOptions;
 }
 
@@ -2000,6 +2070,7 @@ export interface SavedViewsOptions extends SavedViewsControllerOptions {
 // @public
 export interface SavedViewsState extends Omit<UseSavedViewsResult, "views" | "defaultView"> {
     readonly defaultView: Signal<SavedView | undefined>;
+    readonly error: Signal<unknown>;
     readonly views: Signal<readonly SavedView[]>;
 }
 
@@ -2065,8 +2136,10 @@ export type SlotFills = ReadonlyMap<string, readonly SlotFill<SlotComponent>[]>;
 
 // @public
 export interface SlotTable {
+    readonly announce?: (message: string) => void;
     readonly featureHost: FeatureHostState_2;
     readonly featureState?: FeatureState;
+    readonly labels?: () => TableLabels;
     readonly slotFills: SlotFills;
 }
 
@@ -2169,6 +2242,7 @@ export { TableDensity }
 export interface TableEditHistoryProps<TRow> {
     readonly columns: readonly ColumnDef<TRow>[];
     readonly editHistory?: boolean | EditHistoryOptions;
+    readonly getRowId?: (row: TRow) => string;
     readonly onCellEdit?: (row: TRow, key: string, value: unknown) => unknown;
 }
 
@@ -2241,6 +2315,22 @@ export interface TableVirtualizationOptions<TRow> {
     readonly enabled?: Signal<boolean> | boolean;
     readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
     readonly expandable?: Signal<boolean> | boolean;
+    readonly gap?: Signal<number> | number;
+    readonly getScrollElement?: () => Element | null;
+    readonly injector?: Injector;
+    readonly onEndReached?: () => void;
+    readonly overscan?: Signal<number> | number;
+    readonly rowKey: (row: TRow) => string;
+    readonly rows: Signal<readonly TRow[]>;
+    readonly scrollMargin?: Signal<number> | number;
+}
+
+// @public
+interface TableVirtualizationOptions_2<TRow> {
+    readonly enabled?: Signal<boolean> | boolean;
+    readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
+    readonly expandable?: Signal<boolean> | boolean;
+    readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
     readonly injector?: Injector;
     readonly onEndReached?: () => void;
@@ -2261,6 +2351,7 @@ export { TreeEntry }
 
 // @public
 export interface TreeExpansionOptions {
+    readonly defaultExpandedIds?: readonly string[];
     readonly expandedIds?: MaybeSignalOptional<readonly string[]>;
     readonly injector?: Injector;
     readonly onExpandedIdsChange?: (ids: string[]) => void;

@@ -8,6 +8,7 @@ import { DataTableClassNames } from '@adapttable/vue/adapter';
 import { FilterHeaderControlOptions } from '@adapttable/vue/adapter';
 import { FilterHeaderRowProps } from '@adapttable/vue/adapter';
 import { HeaderFilterOptions } from '@adapttable/vue/adapter';
+import { HeaderFiltersOptions } from '@adapttable/vue/features';
 import { RendererElement } from 'vue';
 import { RendererNode } from 'vue';
 import { SetupContext } from 'vue';
@@ -43,7 +44,9 @@ export interface HeaderFilterProps<TRow> extends HeaderFilterOptions<TRow> {
 }
 
 // @public (undocumented)
-export function headerFilters(): StaticTableFeature;
+export function headerFilters(options?: HeaderFiltersOptions): StaticTableFeature;
+
+export { HeaderFiltersOptions }
 
 // (No @packageDocumentation comment for this package)
 

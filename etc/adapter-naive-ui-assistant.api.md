@@ -4,11 +4,20 @@
 
 ```ts
 
+import { ActionApprovalPolicy } from '@adapttable/vue/adapter';
+import { AgentApprovalDecision } from '@adapttable/vue/adapter';
+import { AgentApprovalOperation } from '@adapttable/vue/adapter';
+import { AgentApprovalPending } from '@adapttable/vue/adapter';
+import { AgentApprovalProposal } from '@adapttable/vue/adapter';
 import { AgentApprovalProps } from '@adapttable/vue/adapter';
+import { ApprovalPresentation } from '@adapttable/vue/adapter';
 import { DefineSetupFnComponent } from 'vue';
 import { PublicProps } from 'vue';
 import { StaticTableFeature } from '@adapttable/vue';
 import { TableAssistantProps } from '@adapttable/vue/adapter';
+import { TableLabels } from '@adapttable/vue/adapter';
+
+export { ActionApprovalPolicy }
 
 // @public (undocumented)
 export const AgentApproval: DefineSetupFnComponent<AgentApprovalProps, {}, {}, AgentApprovalProps & {}, PublicProps>;
@@ -16,7 +25,17 @@ export const AgentApproval: DefineSetupFnComponent<AgentApprovalProps, {}, {}, A
 // @public (undocumented)
 export function agentApproval(): StaticTableFeature;
 
+export { AgentApprovalDecision }
+
+export { AgentApprovalOperation }
+
+export { AgentApprovalPending }
+
+export { AgentApprovalProposal }
+
 export { AgentApprovalProps }
+
+export { ApprovalPresentation }
 
 // @public (undocumented)
 export const TableAssistant: DefineSetupFnComponent<TableAssistantProps, {}, {}, TableAssistantProps & {}, PublicProps>;
@@ -25,6 +44,8 @@ export const TableAssistant: DefineSetupFnComponent<TableAssistantProps, {}, {},
 export function tableAssistant(): StaticTableFeature;
 
 export { TableAssistantProps }
+
+export { TableLabels }
 
 // (No @packageDocumentation comment for this package)
 

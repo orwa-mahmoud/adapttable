@@ -8,7 +8,9 @@ import { JSX } from 'react';
 import { PivotPanelChromeProps } from '@adapttable/react/adapter';
 
 // @public
-export function PivotPanel(props: Readonly<Omit<PivotPanelChromeProps, "slots">>): JSX.Element;
+export function PivotPanel(props: Readonly<Omit<PivotPanelChromeProps, "slots"> & {
+    classNames?: DataTableClassNames;
+}>): JSX.Element;
 
 
 export * from "@adapttable/react/pivot";
