@@ -26,3 +26,13 @@ export function doneWorkOf(
     ? (error as { readonly [DONE]?: AssistantTransportReply })[DONE]
     : undefined;
 }
+
+/** What a turn has said and done so far, as the reply a transport gives. */
+export function turnReply({
+  text,
+  results,
+  keys,
+  subjects,
+}: AssistantTransportReply): AssistantTransportReply {
+  return { text, results, keys, subjects };
+}

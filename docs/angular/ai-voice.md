@@ -108,8 +108,8 @@ permissions to a voice turn as to a typed one.
 `send()` returns a promise, `busy` identifies an in-flight turn and `stop()`
 requests cancellation. Awaiting approval is still busy work that can be
 stopped. `error` and `errorCode` describe failed turns, and a request that got no
-usable answer has the code `request-failed`; receipts report actual
-table outcomes. Suggestions are filtered against capabilities the table
+usable answer has the code `request-failed`, a refused undo `undo-failed`; receipts
+report actual table outcomes. Suggestions are filtered against capabilities the table
 currently offers. `clear()` refuses while a turn is in flight.
 
 For a panel outside the table, wire approval and view bridge values from the

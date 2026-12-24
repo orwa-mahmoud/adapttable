@@ -23,4 +23,4 @@
 - A page of a server table asked for just before leaving a screen is not written onto the next page's address.
 - Two browser tabs, or a table's menu and your own `useSavedViews`, keep each other's saved views: a change is made to the stored list as it is now.
 - The saved-views controller names a change the store or the browser's storage refused, and a list that did not load, in the `error` of its snapshot.
-- A saved view keeps a filter, a column layout or folded groups too long for the URL, and gives them back.
+- A saved view keeps a filter, a column layout or folded groups too long for the URL, and gives them back. In Angular, `injectSavedViews` follows the URL backend given by `ADAPTTABLE_URL_ADAPTER`.

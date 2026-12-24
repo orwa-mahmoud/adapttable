@@ -194,7 +194,10 @@ export const itTable: TableLocaleLabels = {
   rowSeparator: "Separatore",
   expandColumnGroup: "Espandi gruppo di colonne",
   collapseColumnGroup: "Comprimi gruppo di colonne",
-  moreGroups: (remaining) => `Mostra altri ${remaining} gruppi`,
+  moreGroups: (remaining) =>
+    remaining === 1
+      ? "Mostra 1 altro gruppo"
+      : `Mostra altri ${remaining} gruppi`,
   moreRowsInGroup: (remaining) => `Mostra altri ${remaining} in questo gruppo`,
   groupTotal: (label) => `Totale ${label}`,
   expandGroup: "Espandi gruppo",
@@ -228,11 +231,14 @@ export const itTable: TableLocaleLabels = {
     `La colonna ${label} è stata spostata alla posizione di raggruppamento ${position}`,
   groupingAggregateChanged: (label, aggregation) =>
     `Aggregazione di ${label} cambiata in ${aggregation}`,
-  gridRangeCopied: (cells) => `${cells} celle copiate`,
+  gridRangeCopied: (cells) =>
+    cells === 1 ? "1 cella copiata" : `${cells} celle copiate`,
   gridRangeCopyFailed: "Copia non riuscita",
-  gridRangePasted: (cells) => `${cells} celle incollate`,
+  gridRangePasted: (cells) =>
+    cells === 1 ? "1 cella incollata" : `${cells} celle incollate`,
   gridRangePasteFailed: "Incolla non riuscito",
-  gridRangeFilled: (cells) => `${cells} celle riempite`,
+  gridRangeFilled: (cells) =>
+    cells === 1 ? "1 cella riempita" : `${cells} celle riempite`,
   gridRangeFillFailed: "Riempimento non riuscito",
   gridFillHandle: "Riempi dalla selezione",
   selectionCount: "Conteggio",
@@ -240,8 +246,10 @@ export const itTable: TableLocaleLabels = {
   selectionAverage: "Media",
   selectionMin: "Min",
   selectionMax: "Max",
-  editUndone: (cells) => `${cells} celle ripristinate`,
-  editRedone: (cells) => `${cells} celle ripetute`,
+  editUndone: (cells) =>
+    cells === 1 ? "1 cella ripristinata" : `${cells} celle ripristinate`,
+  editRedone: (cells) =>
+    cells === 1 ? "1 cella ripetuta" : `${cells} celle ripetute`,
   editNothingToUndo: "Niente da annullare",
   editUndoFailed: "Annullamento non riuscito",
   editRedoFailed: "Ripristino non riuscito",

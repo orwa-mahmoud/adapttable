@@ -432,7 +432,7 @@ export function groupingTests(
         const settle = await mount([grouping("team", { groupPageSize: 1 })]);
         expect(texts("group-label")).toEqual(["Core"]);
         const more = all("group-more")[0]!;
-        expect(more.textContent.trim()).toBe("Show 1 more groups");
+        expect(more.textContent.trim()).toBe("Show 1 more group");
         expect(all("group-more-row")).toHaveLength(1);
         more.click();
         await settle();

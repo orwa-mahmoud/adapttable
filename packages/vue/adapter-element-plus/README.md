@@ -164,8 +164,9 @@ The header popup uses `ElPopover` and the same binding-owned filter fields.
 `FilterHeaderControl`, `FilterHeaderRow` and `ElementHeaderFilter` are available
 from the header-filter entry point for custom layouts. Compact text and range
 fields use `ElInput`; single and Boolean choices use `ElSelect`; multiple choices
-use `ElCheckbox` inside an `ElPopover`. Their menus portal outside the scrolling
-viewport and stay inside the table root during fullscreen. Popup stacking follows
+use `ElCheckbox` inside an `ElPopover`. Their menus, and the lists of a select in
+a cell editor, portal outside the scrolling viewport and stay inside the table
+root during fullscreen. Popup stacking follows
 `ElConfigProvider`'s `zIndex` setting.
 
 Pass `dir="rtl"` or `dir="ltr"` to a standalone `FilterHeaderControl` or
@@ -221,7 +222,9 @@ Use Element Plus's documented per-request `ID_INJECTION_KEY` and
 `ZINDEX_INJECTION_KEY` setup, with the same seeds on the server and client.
 Also inject the actual `ssrContext.teleports` payload into its reported targets
 before hydration, as described in the Element Plus SSR guide. Internal select
-anchors can be present in that payload even when `teleported` is false.
+anchors can be present in that payload even when `teleported` is false. The kit
+sends a select's choices beside their field, in the page itself; a date field's
+calendar is always in the payload.
 
 Element Plus 2.14.7 assigns supplied form-control IDs after mounting. Checkbox
 labels therefore use their native nested-label association during server

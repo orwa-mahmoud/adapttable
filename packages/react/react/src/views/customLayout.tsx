@@ -343,8 +343,9 @@ export function CustomLayout<TRow>({
       "data-adapttable-item-index": index,
       "aria-current": id === activeRowId ? "true" : undefined,
       "data-selected": selection?.isSelected(id) ? "" : undefined,
-      onFocus: (event: FocusEvent<HTMLElement>) => {
-        if (isFromPopup(event.currentTarget, event.target)) return;
+      // A layout may call it from a handler of its own, without the event.
+      onFocus: (event?: FocusEvent<HTMLElement>) => {
+        if (event && isFromPopup(event.currentTarget, event.target)) return;
         setFocusIndex(index);
       },
       onClick: (event: MouseEvent<HTMLElement>) => {

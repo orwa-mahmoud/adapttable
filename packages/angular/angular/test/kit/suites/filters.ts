@@ -252,6 +252,36 @@ export function filtersTests(
         expect(ids()).toEqual(["1"]);
       });
 
+      it.each(["select", "multiSelect"] as const)(
+        "says at a %s field that its choices did not load",
+        async (type) => {
+          const warn = vi
+            .spyOn(console, "warn")
+            .mockImplementation(() => undefined);
+          const failing: FilterDef<Person> = {
+            key: "city",
+            type,
+            options: () => Promise.reject(new Error("offline")),
+          };
+          const { fixture, field, openFilters, settle } = await mount([
+            filters([failing]),
+          ]);
+          fixture.componentRef.setInput("labels", {
+            errorMessage: "The choices did not load.",
+          });
+          await openFilters();
+          await settle();
+          const line = () =>
+            field("City")?.querySelector(
+              '[data-adapttable-part="filter-options-error"]'
+            )?.textContent;
+          await vi.waitFor(() => {
+            expect(line()).toBe("The choices did not load.");
+          });
+          warn.mockRestore();
+        }
+      );
+
       it("names the popover's Clear and Done buttons", async () => {
         const { part, openFilters, settle } = await mount();
         await openFilters();

@@ -10,8 +10,8 @@ export const plTable: TableLocaleLabels = {
   noData: "Brak danych",
   noResults: "Brak wyników pasujących do filtrów",
   pageSelected: (count) => `Zaznaczono ${count} na tej stronie`,
-  selectAllMatching: (total) => `Zaznacz ${total} pasujących`,
-  allMatchingSelected: (total) => `Wybrano wszystkie ${total} pasujące`,
+  selectAllMatching: (total) => `Zaznacz wszystkie pasujące (${total})`,
+  allMatchingSelected: (total) => `Zaznaczono wszystkie pasujące (${total})`,
   expandRow: "Rozwiń wiersz",
   collapseRow: "Zwiń wiersz",
   operator: "Operator",
@@ -94,8 +94,7 @@ export const plTable: TableLocaleLabels = {
   previousPage: "Poprzednia strona",
   nextPage: "Następna strona",
   goToPage: (page) => `Przejdź do strony ${page}`,
-  selectedCount: (count) =>
-    count === 1 ? "1 zaznaczony" : `${count} zaznaczonych`,
+  selectedCount: (count) => `Zaznaczono: ${count}`,
   showing: ({ from, to, total }) => `Wyświetlanie ${from}–${to} z ${total}`,
   pageOf: ({ page, total }) => `Strona ${page} z ${total}`,
   columns: "Kolumny",
@@ -150,7 +149,7 @@ export const plTable: TableLocaleLabels = {
   pendingRows: (count) =>
     count === 1
       ? "1 niezapisany wiersz"
-      : `${String(count)} niezapisanych wierszy`,
+      : `Niezapisane wiersze: ${String(count)}`,
   saveAll: "Zapisz wszystko",
   cancelAll: "Anuluj wszystko",
   approveProposal: "Zatwierdź",
@@ -195,7 +194,7 @@ export const plTable: TableLocaleLabels = {
   rowSeparator: "Separator",
   expandColumnGroup: "Rozwiń grupę kolumn",
   collapseColumnGroup: "Zwiń grupę kolumn",
-  moreGroups: (remaining) => `Pokaż ${remaining} więcej grup`,
+  moreGroups: (remaining) => `Pokaż kolejne grupy: ${remaining}`,
   moreRowsInGroup: (remaining) => `Pokaż ${remaining} więcej w tej grupie`,
   groupTotal: (label) => `Suma ${label}`,
   expandGroup: "Rozwiń grupę",
@@ -227,11 +226,11 @@ export const plTable: TableLocaleLabels = {
     `Przeniesiono ${label} na pozycję grupowania ${position}`,
   groupingAggregateChanged: (label, aggregation) =>
     `Agregacja dla ${label} zmieniona na ${aggregation}`,
-  gridRangeCopied: (cells) => `${cells} komórek skopiowanych`,
+  gridRangeCopied: (cells) => `Skopiowane komórki: ${cells}`,
   gridRangeCopyFailed: "Błąd kopiowania",
-  gridRangePasted: (cells) => `${cells} komórek wklejonych`,
+  gridRangePasted: (cells) => `Wklejone komórki: ${cells}`,
   gridRangePasteFailed: "Błąd wklejania",
-  gridRangeFilled: (cells) => `${cells} komórek wypełnionych`,
+  gridRangeFilled: (cells) => `Wypełnione komórki: ${cells}`,
   gridRangeFillFailed: "Wypełnianie nie powiodło się",
   gridFillHandle: "Wypełnij z zaznaczenia",
   selectionCount: "Liczba",
@@ -239,8 +238,8 @@ export const plTable: TableLocaleLabels = {
   selectionAverage: "Śr.",
   selectionMin: "Min",
   selectionMax: "Maks",
-  editUndone: (cells) => `${cells} komórek przywróconych`,
-  editRedone: (cells) => `${cells} komórek ponowionych`,
+  editUndone: (cells) => `Przywrócone komórki: ${cells}`,
+  editRedone: (cells) => `Ponowione komórki: ${cells}`,
   editNothingToUndo: "Nic do cofnięcia",
   editUndoFailed: "Nie udało się cofnąć",
   editRedoFailed: "Nie udało się ponowić",
@@ -279,7 +278,7 @@ export const plTable: TableLocaleLabels = {
   pivotGrandTotal: "Suma ogólna",
   gridCellPosition: (row, total) => `wiersz ${row} z ${total}`,
   gridRangeSelection: ({ fromRow, toRow, fromColumn, toColumn, cells }) =>
-    `Wybrano wiersze od ${fromRow} do ${toRow}, kolumny od ${fromColumn} do ${toColumn}, ${cells} komórek`,
+    `Wybrano wiersze od ${fromRow} do ${toRow}, kolumny od ${fromColumn} do ${toColumn}, komórki: ${cells}`,
   noticeVirtualizePaged:
     "Wirtualizacja jest wyłączona: ta tabela paginowana wyświetla po jednej stronie na raz.",
   noticePinNested:

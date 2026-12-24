@@ -28,7 +28,7 @@ const CAPABILITY: Readonly<Record<string, string>> = {
 export const faAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "در دسترس نیست",
   proposalSummary: proposalSummary(
-    "۱ تغییر پیشنهادی",
+    "1 تغییر پیشنهادی",
     "{c} تغییر پیشنهادی",
     "در {r} ردیف"
   ),
@@ -111,7 +111,7 @@ export const faAssistant: AssistantLocaleLabels = {
   assistantAlwaysAllowedRevoke: (capability) =>
     `دوباره دربارهٔ ${CAPABILITY[capability] ?? capability} بپرس`,
   assistantCapabilityName: (capability) => CAPABILITY[capability],
-  assistantActions: (count) => (count === 1 ? "۱ کنش" : `${String(count)} کنش`),
+  assistantActions: (count) => `${String(count)} کنش`,
   assistantActionsTitle: "آنچه این نوبت تغییر داد",
   assistantUndoAll: "واگرد همه",
   assistantExamples: "میان‌برها",

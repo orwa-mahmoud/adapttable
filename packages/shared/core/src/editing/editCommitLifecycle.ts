@@ -218,3 +218,32 @@ export function createEditCommitLifecycle(
     },
   };
 }
+
+/**
+ * Whether a save under way still stands on what it started with. A host that
+ * writes its handlers and columns inline hands over new ones on every render,
+ * also on the one its own save causes, so a callback counts by its presence.
+ */
+export function savesAlike(
+  next: SaveGround,
+  current: SaveGround,
+  handler: "onRowEdit" | "onBatchEdit"
+): boolean {
+  return (
+    next.enabled === current.enabled &&
+    !next[handler] === !current[handler] &&
+    !next.validateRow === !current.validateRow &&
+    !next.applyEdit === !current.applyEdit &&
+    next.featureHost === current.featureHost
+  );
+}
+
+/** What a row or batch store is configured with that a save depends on. */
+interface SaveGround {
+  readonly enabled?: boolean;
+  readonly onRowEdit?: unknown;
+  readonly onBatchEdit?: unknown;
+  readonly validateRow?: unknown;
+  readonly applyEdit?: unknown;
+  readonly featureHost?: unknown;
+}

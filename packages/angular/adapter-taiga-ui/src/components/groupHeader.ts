@@ -29,14 +29,6 @@ const GROUP_CHEVRON_STYLE = `
   }
 `;
 
-/** A group card's toggle takes a whole fingertip. */
-const GROUP_CARD_STYLE = `
-  [data-adapttable-part="group-toggle"] {
-    min-width: 44px;
-    min-height: 44px;
-  }
-`;
-
 /**
  * The "show more" button inside a more row or card.
  *
@@ -192,7 +184,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
  */
 @Component({
   selector: "adapt-group-header-card",
-  styles: [GROUP_CHEVRON_STYLE, GROUP_CARD_STYLE],
+  styles: GROUP_CHEVRON_STYLE,
   imports: [
     ...TAIGA_CONTROLS,
     AdaptAttrs,
@@ -225,16 +217,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             </span>
           </button>
           @if (p.selection) {
-            <label
-              style="
-                display: inline-flex;
-                min-width: 44px;
-                min-height: 44px;
-                align-items: center;
-                justify-content: center;
-                cursor: pointer;
-              "
-            >
+            <label class="adapt-fingertip">
               <input
                 tuiCheckbox
                 type="checkbox"

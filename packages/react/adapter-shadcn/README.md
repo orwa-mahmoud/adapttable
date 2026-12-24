@@ -98,7 +98,7 @@ change.
 - **XLSX export** (`@adapttable/core/xlsx`) — optional entry; `xlsxWriter()` on `exportCsv` writes a real `.xlsx` workbook with no extra dependency.
 - **Command palette and context menus** (`commandPalette()`, `contextMenu()`) — Cmd/Ctrl+K opens a searchable list of table actions; right-click opens a menu for the header, row or cell.
 - **View controls** — `densityChooser()`, `fullscreen()`, `print(...)`, `statusBar()`, `selectionStats()`, `sidePanel(...)` and `undoRedoButtons()`, each an opt-in toolbar control from its own subpath.
-- **Virtualization** (`virtualize(...)`) — opt-in row/card windowing for very large lists.
+- **Virtualization** — a long plain list draws only the rows or cards on screen by itself; `virtualize(...)` does it for grouped, tree and server tables, windows wide columns too and sets the sizes.
 - **Pagination** — numbered pagination, or infinite scroll (auto by device).
 - **SSR & server components** — renders with no DOM; the client boundary is already in the build, so it drops straight into the Next.js App Router. [Docs](https://adapttable.orwamahmoud.com/react/ssr-rsc/).
 - **States** — skeleton loading, error with retry, and an empty state.

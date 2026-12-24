@@ -29,11 +29,11 @@ export const csAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "Nedostupné",
   proposalSummary: proposalSummary(
     "1 navržená změna",
-    "{c} navržených změn",
+    "Navržené změny: {c}",
     "v {r} řádcích"
   ),
   reviewAllProposals: (count) =>
-    "Zkontrolovat {c} změn".replace("{c}", String(count)),
+    "Zkontrolovat všechny změny ({c})".replace("{c}", String(count)),
   backToConversation: "Zpět k rozhovoru",
   approveAllProposals: "Schválit vše",
   approveRemainingProposals: "Schválit zbývající",
@@ -113,7 +113,7 @@ export const csAssistant: AssistantLocaleLabels = {
     `Znovu se ptát na ${CAPABILITY[capability] ?? capability}`,
   assistantCapabilityName: (capability) => CAPABILITY[capability],
   assistantActions: (count) =>
-    count === 1 ? "1 akce" : `${String(count)} akcí`,
+    count === 1 ? "1 akce" : `Akce: ${String(count)}`,
   assistantActionsTitle: "Co se v tomto kole změnilo",
   assistantUndoAll: "Vrátit vše zpět",
   assistantExamples: "Zkratky",

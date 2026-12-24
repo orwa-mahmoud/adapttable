@@ -7,6 +7,7 @@ import {
   useFilterFieldWith,
 } from "@adapttable/vue/adapter";
 
+import { usePopupLayer } from "../controls/popupContainer";
 import { antdFilterControls } from "./fieldControls";
 
 defineOptions({ name: "AntdBasicFilterField" });
@@ -18,7 +19,10 @@ const props = defineProps<
   }
 >();
 const model = useFilterFieldWith(() => props, props.parts);
-const controls = antdFilterControls(() => props.classNames ?? {});
+const controls = antdFilterControls(
+  () => props.classNames ?? {},
+  usePopupLayer()
+);
 const Render = () =>
   FilterFieldChrome({
     model: model.value,

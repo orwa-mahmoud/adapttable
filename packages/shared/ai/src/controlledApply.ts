@@ -159,6 +159,18 @@ function beginCall(
     if (lane.active?.owner === owner) lane.active.cancel(error);
     for (const reject of failures) reject(error);
   };
+  /** Refuse, with `message`, a source or a contract other than admitted. */
+  const assertSource = (message: string): void => {
+    if (
+      inputs.sourceEpoch() !== admittedSourceEpoch ||
+      inputs.contract() !== contract
+    )
+      throw new ControlledApplyError(
+        "revision-mismatch",
+        message,
+        lastRevision
+      );
+  };
   const assertActive = (): void => {
     if (failure) throw failure;
     if (closed || scope.signal?.aborted)
@@ -184,15 +196,7 @@ function beginCall(
       );
     if (undelivered.size > 0) lastRevision = inputs.observe().viewRevision;
     scope.guard(lastRevision);
-    if (
-      inputs.sourceEpoch() !== admittedSourceEpoch ||
-      inputs.contract() !== contract
-    )
-      throw new ControlledApplyError(
-        "revision-mismatch",
-        "the table source or contract changed",
-        lastRevision
-      );
+    assertSource("the table source or contract changed");
   };
   const abort = (): void =>
     fail(
@@ -410,15 +414,9 @@ function beginCall(
                   lastRevision
                 );
               const observation = inputs.observe();
-              if (
-                inputs.sourceEpoch() !== admittedSourceEpoch ||
-                inputs.contract() !== contract
-              )
-                throw new ControlledApplyError(
-                  "revision-mismatch",
-                  "the table source or contract changed during delivery",
-                  lastRevision
-                );
+              assertSource(
+                "the table source or contract changed during delivery"
+              );
               if (
                 inputs.revisionEpoch() !==
                   expectedEpoch + Number(planned.plan.changed) ||

@@ -1,8 +1,7 @@
-import type { ResolvedAggregateOperation } from "../aggregate/aggregatable";
 import type { ColumnMetadata } from "../contracts/columns";
 import type { FeatureHostState } from "../features/currentHost";
 import type { GroupingPanelState } from "../grouping/groupingPanelModel";
-import { aggregationNames } from "../labelGroups/aggregationNames";
+import { aggregationName } from "../labelGroups/aggregationNames";
 import type { Direction } from "../types";
 import {
   applyColumnOrder,
@@ -440,7 +439,7 @@ function appendGroupingPanelActions<TRow>(
   if (active && !active.editable) return;
   const options = candidate.operations.map((operation) => ({
     value: operation.id,
-    label: operationLabel(operation, ctx.labels),
+    label: aggregationName(operation, ctx.labels),
   }));
   if (active && active.operationId === undefined) {
     options.unshift({
@@ -453,7 +452,7 @@ function appendGroupingPanelActions<TRow>(
   ) {
     options.unshift({
       value: active.operationId,
-      label: operationLabel(
+      label: aggregationName(
         { id: active.operationId, builtIn: true },
         ctx.labels
       ),
@@ -479,16 +478,6 @@ function appendGroupingPanelActions<TRow>(
       run: () => panel.removeAggregate(row.key),
     });
   }
-}
-
-/** What one operation is called: the table's own name, or the host's. */
-function operationLabel(
-  operation: ResolvedAggregateOperation,
-  labels: ColumnMenuLabels
-): string {
-  if (!operation.builtIn) return operation.label ?? operation.id;
-  const named: Partial<Record<string, string>> = aggregationNames(labels);
-  return named[operation.id] ?? operation.id;
 }
 
 function appendPluginColumnMenuActions<TRow>(

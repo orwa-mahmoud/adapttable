@@ -455,13 +455,7 @@ export function createEditHistoryStack<TRow>(
  */
 export function readCellValue<TRow>(
   row: TRow,
-  column: Pick<
-    EditableColumnLike<TRow>,
-    "key" | "editable" | "editor" | "parseValue"
-  > & {
-    readonly editValue?: (row: TRow) => unknown;
-    readonly sortValue?: (row: TRow) => unknown;
-  }
+  column: EditHistoryControllerOptions<TRow>["columns"][number]
 ): unknown {
   if (column.editValue) {
     const draft = column.editValue(row);

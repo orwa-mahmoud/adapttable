@@ -224,11 +224,14 @@ export const urTable: TableLocaleLabels = {
     `${label} گروپ بندی کی پوزیشن ${position} پر منتقل ہوا`,
   groupingAggregateChanged: (label, aggregation) =>
     `${label} کا گروپ مجموعہ ${aggregation} میں تبدیل ہوا`,
-  gridRangeCopied: (cells) => `${cells} خانے کاپی ہو گئے`,
+  gridRangeCopied: (cells) =>
+    cells === 1 ? "1 خانہ کاپی ہو گیا" : `${cells} خانے کاپی ہو گئے`,
   gridRangeCopyFailed: "کاپی ناکام",
-  gridRangePasted: (cells) => `${cells} خانے چسپاں ہوئے`,
+  gridRangePasted: (cells) =>
+    cells === 1 ? "1 خانہ چسپاں ہوا" : `${cells} خانے چسپاں ہوئے`,
   gridRangePasteFailed: "چسپاں کرنا ناکام",
-  gridRangeFilled: (cells) => `${cells} خانے بھرے گئے`,
+  gridRangeFilled: (cells) =>
+    cells === 1 ? "1 خانہ بھرا گیا" : `${cells} خانے بھرے گئے`,
   gridRangeFillFailed: "بھرنا ناکام ہوا",
   gridFillHandle: "انتخاب سے بھریں",
   selectionCount: "تعداد",
@@ -236,8 +239,10 @@ export const urTable: TableLocaleLabels = {
   selectionAverage: "اوسط",
   selectionMin: "کم سے کم",
   selectionMax: "زیادہ سے زیادہ",
-  editUndone: (cells) => `${cells} خانے بحال ہوئے`,
-  editRedone: (cells) => `${cells} خانے دوبارہ ہوئے`,
+  editUndone: (cells) =>
+    cells === 1 ? "1 خانہ بحال ہوا" : `${cells} خانے بحال ہوئے`,
+  editRedone: (cells) =>
+    cells === 1 ? "1 خانہ دوبارہ ہوا" : `${cells} خانے دوبارہ ہوئے`,
   editNothingToUndo: "کالعدم کرنے کو کچھ نہیں",
   editUndoFailed: "کالعدم نہیں کیا جا سکا",
   editRedoFailed: "دوبارہ نہیں کیا جا سکا",

@@ -37,7 +37,7 @@ import type {
 import { subjectFor } from "./assistantSubjects";
 import { buildAgentContext } from "./context";
 import type { AgentContextView } from "./contextSnapshot";
-import { withDoneWork } from "./doneWork";
+import { turnReply, withDoneWork } from "./doneWork";
 import { createTurnRevision } from "./turnRevision";
 import type { AgentSession } from "./types";
 
@@ -386,10 +386,8 @@ export function aguiTransport(options: AgUiOptions): AssistantTransport {
           );
           if (!outcome.interrupt) {
             return {
+              ...turnReply(turn),
               text: outcome.text,
-              results: turn.results,
-              keys: turn.keys,
-              subjects: turn.subjects,
             };
           }
           const settled = await settle(outcome.interrupt, ask, signal);
@@ -401,15 +399,11 @@ export function aguiTransport(options: AgUiOptions): AssistantTransport {
         }
       } catch (error) {
         // Calls run as they arrive, so some may have run before it broke.
-        const { text: said, results, keys, subjects } = turn;
-        throw withDoneWork(error, { text: said, results, keys, subjects });
+        throw withDoneWork(error, turnReply(turn));
       }
 
       return {
-        text: turn.text,
-        results: turn.results,
-        keys: turn.keys,
-        subjects: turn.subjects,
+        ...turnReply(turn),
         unresolved:
           unresolved ??
           unresolvedTurn(

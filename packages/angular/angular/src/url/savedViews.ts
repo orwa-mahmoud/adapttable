@@ -24,6 +24,7 @@ import {
 } from "@angular/core";
 
 import { fromStore, type MaybeSignal, readMaybe } from "../store";
+import { ADAPTTABLE_URL_ADAPTER } from "./tableUrlState";
 
 /**
  * Options for {@link injectSavedViews}.
@@ -60,7 +61,8 @@ export interface SavedViewsState extends Omit<
  * Saved views for a table.
  *
  * @param options - Where the views are kept and the URL backend, or a live
- * signal of that configuration. Persistence destination changes reload the
+ * signal of that configuration. Without a URL backend the views use the one
+ * the tables use: `ADAPTTABLE_URL_ADAPTER`, then the browser's History API. Persistence destination changes reload the
  * list; URL and callback changes preserve the current views.
  * @returns See {@link SavedViewsState}.
  *
@@ -72,9 +74,12 @@ export function injectSavedViews(
   const initial = untracked(() => readMaybe(options));
   if (!initial.injector) assertInInjectionContext(injectSavedViews);
   const injector = initial.injector ?? inject(Injector);
+  // The URL the tables of this injector are kept in.
+  const provided = injector.get(ADAPTTABLE_URL_ADAPTER, null);
   // No backend at all — the server, blocked storage — keeps them in memory.
   const resolve = (next: SavedViewsOptions): SavedViewsControllerOptions => ({
     ...next,
+    urlAdapter: next.urlAdapter ?? provided ?? undefined,
     storage:
       next.storage === undefined ? (safeLocalStorage() ?? null) : next.storage,
   });

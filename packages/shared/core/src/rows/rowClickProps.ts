@@ -31,9 +31,9 @@ const CONTROLS =
 
 /**
  * True when the event started on an interactive child (button, link, input,
- * checkbox, disclosure, …) whose own behaviour must win over the row activation — a
- * click on the row-actions button or the selection checkbox is never a
- * navigation.
+ * checkbox, disclosure, …) or in a panel a cell opened, whose own behaviour
+ * must win over the row activation — a click on the row-actions button, the
+ * selection checkbox or a popover's text is never a navigation.
  */
 export function fromInteractiveChild(
   target: EventTarget | null,
@@ -41,8 +41,10 @@ export function fromInteractiveChild(
 ): boolean {
   if (!(target instanceof Element)) return false;
   const control = target.closest(CONTROLS);
-  // A target the click itself took off the page has no place to tell by.
-  if (!row || !target.isConnected) return control !== null;
+  if (!row) return control !== null;
+  // A target the click itself took out of the row and off the page has no
+  // place to tell by.
+  if (!target.isConnected && !row.contains(target)) return control !== null;
   if (isFromPopup(row, target)) return true;
   // The row may be an option of a list itself, or sit in a document that is
   // being edited.

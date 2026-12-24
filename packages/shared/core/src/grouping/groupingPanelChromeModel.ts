@@ -10,7 +10,7 @@
 import { focusFirst } from "../a11y/focusAfterRemoval";
 import type { ResolvedAggregateOperation } from "../aggregate/aggregatable";
 import type { AggregationItem } from "../aggregate/aggregationModel";
-import { aggregationNames } from "../labelGroups/aggregationNames";
+import { aggregationName } from "../labelGroups/aggregationNames";
 import type { TableLabels } from "../types";
 import type { GroupingDragState } from "./groupingPanelModel";
 
@@ -205,9 +205,7 @@ export function groupingOperationLabel(
   operation: Pick<ResolvedAggregateOperation, "id" | "builtIn" | "label">,
   labels: Required<TableLabels>
 ): string {
-  if (!operation.builtIn) return operation.label ?? operation.id;
-  const named: Partial<Record<string, string>> = aggregationNames(labels);
-  return named[operation.id] ?? operation.id;
+  return aggregationName(operation, labels);
 }
 
 /**

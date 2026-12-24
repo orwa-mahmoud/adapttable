@@ -2,9 +2,15 @@
  * What a binding's table runtime looks like to an agent: options, columns, the
  * observation, its pagination and its aggregation inputs.
  */
-import { type ActionAiOptions, pageSizeOptions } from "@adapttable/core";
+import {
+  type ActionAiOptions,
+  getPath,
+  pageSizeOptions,
+} from "@adapttable/core";
 import {
   deriveRuntimeOperations,
+  isRecord,
+  showsNothing,
   type TableRuntime,
   type TableRuntimeView,
 } from "@adapttable/core/binding";
@@ -112,20 +118,43 @@ function mergeColumn(
   return { ...base, ...extra };
 }
 
+/**
+ * A row's cells as the agent reads them when no engine answers: the row's
+ * values, `null` for a cell that the column leaves empty.
+ */
 export function cellRecord(
   row: unknown,
   columns: readonly AgentColumn[],
-  wanted?: readonly string[]
+  wanted?: readonly string[],
+  hidden: (id: string, row: unknown) => boolean = () => false
 ): Record<string, unknown> {
-  const record =
-    row && typeof row === "object" ? (row as Record<string, unknown>) : {};
   const cells: Record<string, unknown> = {};
   for (const column of columns) {
     if (!column.readable) continue;
     if (wanted && !wanted.includes(column.id)) continue;
-    cells[column.id] = record[column.id];
+    cells[column.id] = hidden(column.id, row)
+      ? null
+      : heldValue(row, column.id);
   }
   return cells;
+}
+
+/** What a row holds for a column: at the key itself, else at its path. */
+export function heldValue(row: unknown, column: string): unknown {
+  if (!isRecord(row)) return undefined;
+  return Object.hasOwn(row, column) ? row[column] : getPath(row, column);
+}
+
+/** Whether the table's own column leaves this row's cell empty. */
+export function cellHides(
+  runtime: TableRuntime
+): (id: string, row: unknown) => boolean {
+  const columns = runtime.view()?.groupingState?.columns ?? [];
+  const byKey = new Map(columns.map((column) => [column.key, column]));
+  return (id, row) => {
+    const column = byKey.get(id);
+    return column !== undefined && showsNothing(column, row);
+  };
 }
 
 export function findRow(runtime: TableRuntime, rowKey: string): unknown {

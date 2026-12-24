@@ -300,6 +300,8 @@ export function createLazyServerSourceWith<TRow>(
     subscribe: signal.subscribe,
     revision: signal.revision,
     dispose() {
+      // A page asked of a table that has gone is not turned to later.
+      moves = [];
       if (engine) engine.dispose();
       else sender.dispose();
     },

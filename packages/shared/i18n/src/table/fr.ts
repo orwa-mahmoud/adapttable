@@ -194,7 +194,10 @@ export const frTable: TableLocaleLabels = {
   rowSeparator: "Séparateur",
   expandColumnGroup: "Développer le groupe de colonnes",
   collapseColumnGroup: "Réduire le groupe de colonnes",
-  moreGroups: (remaining) => `Afficher ${remaining} groupes de plus`,
+  moreGroups: (remaining) =>
+    remaining === 1
+      ? "Afficher 1 groupe de plus"
+      : `Afficher ${remaining} groupes de plus`,
   moreRowsInGroup: (remaining) =>
     `Afficher ${remaining} de plus dans ce groupe`,
   groupTotal: (label) => `Total ${label}`,
@@ -227,11 +230,14 @@ export const frTable: TableLocaleLabels = {
     `${label} déplacé à la position de groupement ${position}`,
   groupingAggregateChanged: (label, aggregation) =>
     `Agrégation de ${label} remplacée par ${aggregation}`,
-  gridRangeCopied: (cells) => `${cells} cellules copiées`,
+  gridRangeCopied: (cells) =>
+    cells === 1 ? "1 cellule copiée" : `${cells} cellules copiées`,
   gridRangeCopyFailed: "Échec de la copie",
-  gridRangePasted: (cells) => `${cells} cellules collées`,
+  gridRangePasted: (cells) =>
+    cells === 1 ? "1 cellule collée" : `${cells} cellules collées`,
   gridRangePasteFailed: "Échec du collage",
-  gridRangeFilled: (cells) => `${cells} cellules remplies`,
+  gridRangeFilled: (cells) =>
+    cells === 1 ? "1 cellule remplie" : `${cells} cellules remplies`,
   gridRangeFillFailed: "Échec du remplissage",
   gridFillHandle: "Remplir depuis la sélection",
   selectionCount: "Nombre",
@@ -239,8 +245,10 @@ export const frTable: TableLocaleLabels = {
   selectionAverage: "Moy.",
   selectionMin: "Min",
   selectionMax: "Max",
-  editUndone: (cells) => `${cells} cellules restaurées`,
-  editRedone: (cells) => `${cells} cellules rétablies`,
+  editUndone: (cells) =>
+    cells === 1 ? "1 cellule restaurée" : `${cells} cellules restaurées`,
+  editRedone: (cells) =>
+    cells === 1 ? "1 cellule rétablie" : `${cells} cellules rétablies`,
   editNothingToUndo: "Rien à annuler",
   editUndoFailed: "Échec de l’annulation",
   editRedoFailed: "Échec du rétablissement",

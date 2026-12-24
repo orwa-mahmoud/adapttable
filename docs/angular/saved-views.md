@@ -74,7 +74,10 @@ injector destruction.
 ## A management panel
 
 The kit's `/saved-views` entry also exports `AdaptSavedViewsPanel`. Connect
-it to an `injectSavedViews()` controller in a component injection context:
+it to an `injectSavedViews()` controller in a component injection context. The
+controller saves and applies through the URL backend given by
+`ADAPTTABLE_URL_ADAPTER`, as the tables do, unless its options name a
+`urlAdapter`:
 
 ```ts
 import { Component } from "@angular/core";
