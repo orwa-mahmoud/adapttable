@@ -385,6 +385,26 @@ it("headless table keys follow the newest callback and exposes its live surface 
   expect(shell.handle.getView()).toBeUndefined();
 });
 
+it("hands out a neutral table that agrees with the view it stands in", () => {
+  const scope = effectScope();
+  const shell = scope.run(() =>
+    useDataTableShell({ data: rows, columns, rowKey, urlSync: false })
+  );
+  if (!shell) throw new Error("missing shell");
+  const read = () => {
+    const view = shell.handle.getView();
+    if (!view?.neutralTable) throw new Error("missing neutral table");
+    return { view, neutral: view.neutralTable };
+  };
+  const before = read().neutral.revisions.view;
+  read().view.query?.setLimit(1);
+  const { view, neutral } = read();
+  expect(view.rows).toHaveLength(1);
+  expect(neutral.rows("page")).toEqual(view.rows);
+  expect(neutral.revisions.view).toBe(before + 1);
+  scope.stop();
+});
+
 it("supports immediate search, duplicate diagnostics and reactive sort/rename projections", async () => {
   const scope = effectScope();
   const rename = vi.fn();

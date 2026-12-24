@@ -63,6 +63,41 @@ describe("useFrontendData", () => {
     scope.stop();
   });
 
+  it("publishes the engine as an action returns, once, and only while live", async () => {
+    let source: ReturnType<typeof useFrontendData<Row>> | undefined;
+    const app = createApp({
+      setup() {
+        source = useFrontendData({
+          data: rows,
+          urlSync: false,
+          columns: [{ key: "score" }],
+        });
+        return () => h("p", source?.value.total);
+      },
+    });
+    app.mount(document.createElement("div"));
+    await nextTick();
+    const engine = source?.value.tableEngine;
+    if (!engine) throw new Error("missing engine");
+    const told = vi.fn();
+    engine.subscribe("all", told);
+    const ids = () => engine.rows("page").map((row) => row.id);
+
+    source?.value.setSort("score", "asc");
+    expect(ids()).toEqual(["b", "c", "a"]);
+    expect(told).toHaveBeenCalledTimes(1);
+    // The flush has nothing left to tell.
+    await nextTick();
+    expect(told).toHaveBeenCalledTimes(1);
+    // An action that changes nothing tells nothing.
+    source?.value.setSort("score", "asc");
+    expect(told).toHaveBeenCalledTimes(1);
+
+    app.unmount();
+    source?.value.setSort("score", "desc");
+    expect(told).toHaveBeenCalledTimes(1);
+  });
+
   it("replaces columns, locale and semantic filter keys", () => {
     const scope = effectScope();
     let allowed = 2;
