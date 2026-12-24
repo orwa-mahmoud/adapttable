@@ -135,6 +135,11 @@ ships is written against the same values, so it is a convenience and never a
 requirement. `examples/ai-assistant-custom-ui.tsx` is a complete panel with no
 widget in it.
 
+`errorCode` says why a turn stopped, and `request-failed` that its request got no
+usable answer. `labels.assistantUnresolved(errorCode)` is the sentence for a
+code; `error` is the message itself, to show when a code has no sentence or there is
+no code.
+
 The rules it keeps:
 
 - **One send at a time**, reserved before any await, so two clicks in one tick

@@ -66,8 +66,9 @@ succeeds clears it.
 
 The toolbar menu says it for you: while there is an `error`, one line above the
 save row reads "Saved views could not be updated" (`labels.savedViewsError`),
-in the kit's error text and announced to a screen reader. The store's own reason
-is never shown.
+in the kit's error text and announced to a screen reader. The
+[management panel](#the-management-panel) says the same when you pass it the
+`error`. The store's own reason is never shown.
 
 ## Views outliving the table that saved them
 
@@ -206,9 +207,13 @@ import { SavedViewsPanel } from "@adapttable/mantine";
   onMove={move}
   onSetDefault={setDefault}
   onRemove={remove}
+  error={error}
   footer={<span>Upgraded on load: Legacy view (v1)</span>}
 />;
 ```
+
+`error` is the one `useSavedViews` returns: while it is set, the panel shows and
+announces "Saved views could not be updated" under the views.
 
 `footer` puts anything of yours inside the card, under the list — a note about
 where the views came from, a link to your own docs. Outside the card a line
@@ -232,7 +237,8 @@ already on screen, and Escape abandons the edit without changing anything.
 
 The card names four parts for styling and testing: `saved-views-panel` and
 `saved-views-title` on the card, `saved-view-row` on each view, and
-`saved-views-footer` on your note.
+`saved-views-footer` on your note. The line about a change that was not kept is
+`views-error`, as in the menu.
 
 ## Example
 

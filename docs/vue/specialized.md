@@ -21,6 +21,7 @@ On a desktop, a plain list draws only the rows on screen from 1,000 rows, when i
 is not paged, holds every row of its filtered data, and is neither grouped nor a
 tree. For phone cards, shorter lists and the other tables, and to set the sizes,
 use the feature; `virtualize(false)` draws every row.
+Printing, from the browser or by `window.print()`, prints every row.
 
 Import `virtualize` from `@adapttable/vue-unstyled/virtualize` and include
 `virtualize({ maxHeight: 360, virtualizeColumns: true })` in the table's features.

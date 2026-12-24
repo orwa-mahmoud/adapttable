@@ -131,7 +131,9 @@ Every `DataTableSurfaceSlots<TRow>` renderer is required: `Search`, `Select`,
 `Button`, `Loading`, `Desktop`, and `Mobile`. The kit owns its controls, styling,
 and table/card rendering. `Desktop` and `Mobile` receive the prepared binding
 models and class names; they can use the structural Chrome or their own
-renderer. No native control or table renderer is selected implicitly.
+renderer. No native control or table renderer is selected implicitly. `Loading`
+receives `underHeader` while the table's own header stands above it, for the
+filters in it: draw placeholder rows without a header row then.
 
 `Search` receives both native attributes and explicit `value` / `onChange`
 properties. Native inputs can use the attributes. A kit with model-value events
@@ -717,7 +719,9 @@ row action requests confirmation; the binding does not draw a dialog.
 `DesktopTableChrome({ model, slots, classNames? })` and
 `MobileCardsChrome({ model, slots, classNames? })` return structural Vue content.
 `TableChromeSlots<TRow>` requires `SortButton` and `SelectionCheckbox`.
-`SortButtonProps` contains `attrs`, `HeaderContext` and rendered `content`;
+`SortButtonProps` contains `attrs`, `HeaderContext` as `context` and rendered
+`content`. `sortGlyph(context.sortDir)` is the arrow the kits draw after the
+content: up or down for a sorted column, both ways and faint for the others.
 `SelectionCheckboxProps` includes a `header` flag and the
 `SelectionCheckboxControl` contract: `attrs`, `checked`, `indeterminate` and
 `onToggle(): void`. Native controls forward the complete `attrs`, including
@@ -876,7 +880,7 @@ your kit draws every control.
 - `useInheritedDirection(trigger, dir)` returns a popup's direction, given or
   read from its trigger.
 - `skeletonLoading(props, skeletonClass, lineClass)` draws the loading table or
-  cards for `SkeletonLoadingProps`.
+  cards for `SkeletonLoadingProps`. With `underHeader` it draws rows alone.
 - `pivotSlots(button, select, surfaceClass)` builds the pivot panel's slots
   around your button and select; `PivotSelect` is what the select receives.
 - `groupingRemoveZone(names)` and `groupingAggregationItem(names)` are the

@@ -26,8 +26,9 @@ npx @adapttable/cli migrate-column-layout src
 The command adds `columnLayout()` to each table that passes a layout and has no
 such feature. It draws no control, so the table looks as it did. Each
 table of a file is read on its own. A table whose features the command cannot
-find is listed with its file, its line and the reason, and `--check` lists
-the changes without writing them. It does not see a table in a file that imports
+find is listed with its file, its line and the reason, and so is one whose features are
+written in the template of a component without `<script setup>`, which cannot call
+an import. `--check` lists the changes without writing them. The command does not see a table in a file that imports
 nothing from a kit, or in a template joined from several strings.
 
 ```vue

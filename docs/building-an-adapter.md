@@ -432,10 +432,18 @@ same model, each kit's pixels.
   `kit.body`, `kit.skeleton`, `kit.empty` or `kit.error` for the region the
   table is in, and hands `kit.Frame` the finished regions as
   `KitTableFrameProps`: `announcers`, `toolbar`, `bars`, `main`, `loadMore`,
-  `footers` and `overlays`, in reading order. When a header filter matches no
-  row (`chrome.emptyUnderHeader`) it calls `kit.body` without rows and draws
-  `kit.empty` below it; a kit whose library shows an empty table itself sets
-  `emptyInTable: true` and draws that view inside its table.
+  `footers` and `overlays`, in reading order.
+- **A header that stays without rows** (`chrome.emptyUnderHeader`): a header
+  filter matches no row, or its rows are on their way. `TableComposition` calls
+  `kit.body` without rows and draws `kit.empty` below it. While rows load, a kit
+  with `loadingLine: (width) => …`, one placeholder line for a cell, has
+  placeholder rows in its own table, drawn by `createDesktopTable` in the
+  table's columns; without `loadingLine`, and for a skeleton of the host's own,
+  the skeleton stands below the header.
+- **A kit whose library shows an empty table itself** sets `emptyInTable: true`
+  and draws the empty view inside its table. While rows load under the header,
+  its `kit.skeleton` is called with `shape.inTable` and drawn as that view: rows
+  alone, with no header row.
 - **By hand, two components.** `DataTableContent` does the rendering inside
   the providers.
 - **`useDataTableShell(props, renderAutoForm)`** resolves the tier

@@ -107,7 +107,8 @@ permissions to a voice turn as to a typed one.
 
 `send()` returns a promise, `busy` identifies an in-flight turn and `stop()`
 requests cancellation. Awaiting approval is still busy work that can be
-stopped. `error` and `errorCode` describe failed turns; receipts report actual
+stopped. `error` and `errorCode` describe failed turns, and a request that got no
+usable answer has the code `request-failed`; receipts report actual
 table outcomes. Suggestions are filtered against capabilities the table
 currently offers. `clear()` refuses while a turn is in flight.
 
