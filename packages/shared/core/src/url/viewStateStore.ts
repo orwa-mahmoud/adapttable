@@ -48,7 +48,11 @@ import { memoLast } from "../utils/memoLast";
 import { sameItems } from "../utils/sameItems";
 import { stableKey } from "../utils/stableKey";
 import { adapterPage } from "./historyAdapter";
-import { holdScreenState, type ScreenStateHolder } from "./screenState";
+import {
+  holdScreenState,
+  type SliceHolder,
+  type TableHolder,
+} from "./screenHolders";
 import {
   FILTER_PREFIX,
   isEmptyFilterValue,
@@ -191,7 +195,7 @@ function pagesInUrl(config: TableViewStateConfig): boolean {
 }
 
 /** What a URL's table params set, for one namespace. */
-function overridesFromParams(
+export function overridesFromParams(
   params: URLSearchParams,
   ns: string,
   config: TableViewStateConfig
@@ -277,7 +281,7 @@ function writeSortOverrides(
  * exactly the params the action set, as the view state has always written
  * them.
  */
-function writeOverrides(
+export function writeOverrides(
   params: URLSearchParams,
   before: ViewOverrides,
   after: ViewOverrides,
@@ -456,27 +460,15 @@ export function createTableViewStore(
   store.slice(VIEW_OVERRIDES).subscribe(push);
   store.slice(VIEW_WRITTEN).subscribe(push);
 
-  const holder: ScreenStateHolder = {
+  const holder: TableHolder = {
     adapter,
     namespace: ns,
-    write(params) {
-      const inUrl = overridesOf(adapter.getSearch(), configured);
-      if (!stillKept(inUrl)) return false;
-      const shown = store.read(VIEW_OVERRIDES);
-      writeOverrides(params, inUrl, shown, new Set(), ns, configured);
-      return true;
-    },
-    take(params, search) {
-      const whole = overridesFromParams(params, ns, configured);
-      const inUrl = overridesOf(search, configured);
-      if (stableKey(whole) !== stableKey(inUrl)) {
-        kept = inUrl;
-        show(adapter.getSearch(), whole);
-      } else if (kept) {
-        kept = undefined;
-        rereadUrl = true;
-        pull();
-      }
+    config: () => configured,
+    kept: () => kept,
+    shown: () => store.read(VIEW_OVERRIDES),
+    keep(whole, inUrl) {
+      kept = inUrl;
+      show(adapter.getSearch(), whole);
     },
   };
 
@@ -690,7 +682,7 @@ export function createUrlSliceStore<T, TConfig extends object>(
     if (!accepted) notify();
   };
 
-  const holder: ScreenStateHolder = {
+  const holder: SliceHolder = {
     adapter,
     namespace: ns,
     write(params) {

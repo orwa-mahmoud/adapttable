@@ -2,10 +2,11 @@
  * The state one table shows, for whoever keeps or restores it as a whole.
  *
  * The URL holds most of it. A state too long for the URL, and a change still
- * waiting to be written, are in the table's stores alone. Each store that is
- * read says so here, so a saved view holds what the reader sees and gives all
- * of it back.
+ * waiting to be written, are in the table's stores alone. Those on screen are
+ * asked, so a saved view holds what the reader sees and gives all of it back.
  */
+import { stableKey } from "../utils/stableKey";
+import { holdersOf, type ScreenStateHolder } from "./screenHolders";
 import type { UrlStateAdapter } from "./urlStateAdapter";
 import {
   applyTableUrlState,
@@ -15,91 +16,45 @@ import {
   parseTableUrlState,
   stampTableUrlState,
 } from "./urlStateCodec";
+import { overridesFromParams, writeOverrides } from "./viewStateStore";
 
-/** A store of one table's state, while somebody reads it. */
-export interface ScreenStateHolder {
-  readonly adapter: UrlStateAdapter;
-  readonly namespace: string;
-  /**
-   * Write what the store shows and the URL does not hold.
-   *
-   * @returns Whether there was any.
-   */
-  readonly write: (params: URLSearchParams) => boolean;
-  /**
-   * Show the state `params` describe.
-   *
-   * @param params - The whole state of the table.
-   * @param search - The query string that now holds as much of it as fits.
-   */
-  readonly take: (params: URLSearchParams, search: string) => void;
-}
-
-const holders = /* @__PURE__ */ new Set<ScreenStateHolder>();
-
-/** What each forwarding adapter reads and writes through. */
-const forwardsTo = /* @__PURE__ */ new WeakMap<
-  UrlStateAdapter,
-  UrlStateAdapter
->();
-
-/**
- * Say that `adapter` forwards to `given`, so what is kept beside one of them
- * is found through the other.
- *
- * @param adapter - The adapter that forwards.
- * @param given - The one it reads and writes through now.
- *
- * @public
- */
-export function forwardUrlAdapter(
-  adapter: UrlStateAdapter,
-  given: UrlStateAdapter
-): void {
-  forwardsTo.set(adapter, given);
-}
-
-/**
- * The adapter that `adapter` forwards to, or `adapter` itself.
- *
- * @param adapter - The adapter a table was given.
- * @returns The one whose state it shares.
- *
- * @public
- */
-export function givenUrlAdapter(adapter: UrlStateAdapter): UrlStateAdapter {
-  return forwardsTo.get(adapter) ?? adapter;
-}
-
-/**
- * Let a store be found while it follows its adapter.
- *
- * @param holder - The store.
- * @param onChange - Hears the adapter.
- * @returns Stops both.
- */
-export function holdScreenState(
+/** Write what a store shows and the URL does not hold; whether there was any. */
+function writeHeld(
   holder: ScreenStateHolder,
-  onChange: () => void
-): () => void {
-  const stop = holder.adapter.subscribe(onChange);
-  holders.add(holder);
-  return () => {
-    holders.delete(holder);
-    stop();
-  };
+  params: URLSearchParams
+): boolean {
+  if ("write" in holder) return holder.write(params);
+  const { namespace } = holder;
+  const config = holder.config();
+  const kept = holder.kept();
+  const inUrl = overridesFromParams(params, namespace, config);
+  // The URL may have moved on since, and then says it all.
+  if (!kept || stableKey(inUrl) !== stableKey(kept)) return false;
+  writeOverrides(params, inUrl, holder.shown(), new Set(), namespace, config);
+  return true;
 }
 
-function holdersOf(
-  adapter: UrlStateAdapter,
-  namespace: string
-): ScreenStateHolder[] {
-  const given = givenUrlAdapter(adapter);
-  return [...holders].filter(
-    (holder) =>
-      holder.namespace === namespace &&
-      givenUrlAdapter(holder.adapter) === given
+/** Let a store show the state `params` describe, whose URL is now `search`. */
+function takeHeld(
+  holder: ScreenStateHolder,
+  params: URLSearchParams,
+  search: string
+): void {
+  if ("take" in holder) {
+    holder.take(params, search);
+    return;
+  }
+  const { namespace } = holder;
+  const config = holder.config();
+  const whole = overridesFromParams(params, namespace, config);
+  const inUrl = overridesFromParams(
+    parseTableUrlState(search, namespace),
+    namespace,
+    config
   );
+  if (stableKey(whole) !== stableKey(inUrl)) holder.keep(whole, inUrl);
+  // The store follows the URL by itself, but for a state it kept over it.
+  else if (holder.kept()) holder.keep(whole, undefined);
 }
 
 /** One table's state as its reader sees it, as a query string of any length. */
@@ -111,7 +66,7 @@ export function captureScreenState(
   const params = parseTableUrlState(search, namespace);
   let beyondUrl = false;
   for (const holder of holdersOf(adapter, namespace)) {
-    beyondUrl = holder.write(params) || beyondUrl;
+    beyondUrl = writeHeld(holder, params) || beyondUrl;
   }
   if (!beyondUrl) return captureTableUrlState(search, namespace);
   return stampTableUrlState(params, namespace).toString();
@@ -131,6 +86,6 @@ export function showScreenState(
   adapter.setSearch(search);
   const params = parseSavedTableState(saved, namespace);
   for (const holder of holdersOf(adapter, namespace)) {
-    holder.take(params, search);
+    takeHeld(holder, params, search);
   }
 }

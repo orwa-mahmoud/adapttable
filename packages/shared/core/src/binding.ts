@@ -2244,7 +2244,7 @@ export type {
 } from "./url/savedViewsController";
 export { createSavedViewsController } from "./url/savedViewsController";
 export { savedViewsErrorText } from "./url/savedViewsErrorText";
-export { forwardUrlAdapter, givenUrlAdapter } from "./url/screenState";
+export { forwardUrlAdapter, givenUrlAdapter } from "./url/screenHolders";
 export type {
   SavedViewGlyph,
   SavedViewRenameController,

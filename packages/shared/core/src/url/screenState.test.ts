@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetDevWarnings } from "../utils/devWarn";
 import { createMemoryAdapter } from "./historyAdapter";
 import { createSavedViewsController } from "./savedViewsController";
-import { forwardUrlAdapter } from "./screenState";
+import { forwardUrlAdapter } from "./screenHolders";
 import type { UrlStateAdapter } from "./urlStateAdapter";
 import { MAX_TABLE_URL_STATE_LENGTH } from "./urlStateCodec";
 import { densitySlice, groupCollapseSlice } from "./viewStateSlices";
