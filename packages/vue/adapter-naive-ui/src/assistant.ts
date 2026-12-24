@@ -55,6 +55,13 @@ export function agentApproval(): StaticTableFeature {
   );
 }
 export type {
+  ActionApprovalPolicy,
+  AgentApprovalDecision,
+  AgentApprovalOperation,
+  AgentApprovalPending,
+  AgentApprovalProposal,
   AgentApprovalProps,
+  ApprovalPresentation,
   TableAssistantProps,
+  TableLabels,
 } from "@adapttable/vue/adapter";

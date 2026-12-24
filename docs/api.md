@@ -89,6 +89,8 @@ Options of the `filters` feature from `@adapttable/<kit>/filters`.
 #### `headerFilters(options?)`
 
 Options of the `headerFilters` feature from `@adapttable/<kit>/header-filters`.
+Their type in Vue is `HeaderFiltersOptions`, exported by the same entry and by
+`@adapttable/vue/features`.
 
 | Option          | Type      | Default | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -5423,6 +5425,29 @@ owns focus, Tab trapping and dismissal. `CommandPaletteSurfaceSlot` and
 state, guarded lifetime and original-opener access. Matching, active command
 selection and execution remain in the binding. See the
 [Vue compound presentation contract](./vue/api.md#compound-side-panels-and-command-surfaces).
+
+### Vue shared kit parts
+
+`@adapttable/vue/adapter` publishes the parts the Vue kits share. They hold
+behaviour and structure; a kit draws every control. See
+[shared parts for a kit of your own](./vue/api.md#shared-parts-for-a-kit-of-your-own).
+
+| Shared part                                                                                           | Role                                                                                                               |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `useManagedPanel`, `ManagedPanelOptions`, `ManagedPanel`                                              | A popover panel's element, direction, dismissal and focus.                                                         |
+| `useCellEditorHost`, `CellEditorHost`                                                                 | The element around a cell editor: validation state, the keys that reach the edit and the commit when focus leaves. |
+| `useInheritedDirection`                                                                               | A popup's direction, given or read from its trigger.                                                               |
+| `skeletonLoading`, `SkeletonLoadingProps`                                                             | The loading table or cards, with the kit's skeleton class.                                                         |
+| `pivotSlots`, `PivotSelect`                                                                           | The pivot panel's slots around a kit's button and select, and what that select receives.                           |
+| `groupingRemoveZone`, `groupingAggregationItem`                                                       | The grouping panel's drop area and aggregation caption.                                                            |
+| `filterPanelTrigger`, `filterPanelButtonClass`                                                        | The Filters button, and the class of a button inside the panel.                                                    |
+| `exportMessages`                                                                                      | An export's message and error.                                                                                     |
+| `shortcutsKeydown`                                                                                    | The keys of the assistant's shortcuts menu.                                                                        |
+| `TABLE_ASSISTANT_ENTRY_PROPS`, `AGENT_APPROVAL_ENTRY_PROPS`                                           | The runtime props of the two assistant components.                                                                 |
+| `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`, `RowReorderFactory`                     | Signatures of the editing and reorder factories a kit's feature entry exports.                                     |
+| `EditingFamilyFactory`, `FilteringFamilyFactory`, `StandardFeaturesFactory`, `StandardFeatureOptions` | Signatures of the factories that return several features, and the options of the standard ones.                    |
+| `RowTypedFactory`, `RowTypedListFactory`                                                              | A factory typed by its row, returning one feature or a list.                                                       |
+| `kitEditingFamily`, `kitFilteringFamily`, `kitStandardFeatures`                                       | A family's members, or the standard table's, in the order a table takes them.                                      |
 
 ### Vue navigation channels
 
