@@ -93,6 +93,8 @@ export const esAssistant: AssistantLocaleLabels = {
           "El asistente pidió algo que esta tabla no puede hacer.",
         "output-denied": "Parte de eso no se permitió ejecutar.",
         "not-run": "Eso no se ejecutó.",
+        "request-failed":
+          "El asistente no pudo responder. Inténtelo de nuevo o pídalo de otra manera.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

@@ -92,6 +92,8 @@ export const idAssistant: AssistantLocaleLabels = {
           "Asisten meminta sesuatu yang tidak dapat dilakukan tabel ini.",
         "output-denied": "Sebagian dari itu tidak diizinkan dijalankan.",
         "not-run": "Itu tidak dijalankan.",
+        "request-failed":
+          "Asisten tidak dapat menjawab. Coba lagi atau minta dengan cara lain.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

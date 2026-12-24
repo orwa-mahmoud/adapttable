@@ -105,6 +105,8 @@ const ASSISTANT_UNRESOLVED: Readonly<Record<string, string>> = {
     "The assistant asked for something this table cannot do.",
   "output-denied": "Part of that was not allowed to run.",
   "not-run": "That did not run.",
+  "request-failed":
+    "The assistant could not answer. Try again, or ask in a different way.",
 };
 
 /**

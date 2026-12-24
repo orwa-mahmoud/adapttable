@@ -10,7 +10,11 @@ import {
   type AssistantTransport,
   type AssistantTransportReply,
 } from "./assistantContracts";
-import { dropStreamingMessage, release } from "./assistantLifecycle";
+import {
+  dropStreamingMessage,
+  noteFailure,
+  release,
+} from "./assistantLifecycle";
 import {
   type AssistantReceipt,
   receiptsFromResults,
@@ -131,8 +135,7 @@ export function recover(
   // A detached turn never reaches here at all: releasing the lane moves the
   // turn on, so the transport's eventual failure belongs to nobody.
   if (!aborted) {
-    s.error = cause instanceof Error ? cause.message : String(cause);
-    s.errorCode = undefined;
+    noteFailure(s, cause);
   }
   s.status = aborted ? "ready" : "error";
   publish(s);
@@ -348,6 +351,7 @@ export async function send(
   if (!session || !transport) {
     s.status = "disconnected";
     s.error = "no transport is connected";
+    s.errorCode = undefined;
     publish(s);
     return;
   }
@@ -372,6 +376,7 @@ export async function sendClip(
   if (!session || !transport) {
     s.status = "disconnected";
     s.error = "no transport is connected";
+    s.errorCode = undefined;
     publish(s);
     return;
   }

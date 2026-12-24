@@ -14,6 +14,7 @@ import {
 } from "./aiSdkTypes";
 import type { AssistantUnresolved } from "./assistantContracts";
 import type { AssistantReceiptSubject } from "./assistantReceipts";
+import { backendWorded, technical } from "./technicalError";
 import { type TurnRevision } from "./turnRevision";
 import type { AgentSession, ApprovalSubject, ExecuteResult } from "./types";
 import { proposalsOf } from "./writeProposals";
@@ -26,6 +27,7 @@ export class AiSdkProtocolError extends Error {
     super(message);
     this.name = "AiSdkProtocolError";
     this.code = code;
+    technical(this);
   }
 }
 
@@ -265,12 +267,12 @@ export function deniedCall(session: AgentSession, part: AiSdkPart): DeniedCall {
 
 /** The refusal an `error` part stands for. */
 export function streamFailure(part: AiSdkPart): AiSdkProtocolError {
-  return new AiSdkProtocolError(
-    "stream-error",
-    typeof part.errorText === "string"
-      ? part.errorText
-      : "the route failed without saying why"
-  );
+  return typeof part.errorText === "string" && part.errorText !== ""
+    ? backendWorded(new AiSdkProtocolError("stream-error", part.errorText))
+    : new AiSdkProtocolError(
+        "stream-error",
+        "the route failed without saying why"
+      );
 }
 
 /** A part with no type is not a part from a newer SDK; it is not a part. */

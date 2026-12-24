@@ -21,6 +21,7 @@
  * the turn is asking for, what it will run, and under which identity.
  */
 import type { AgentHttpQuestion, AgentHttpToolCall } from "./httpTypes";
+import { technical } from "./technicalError";
 
 /**
  * Where one phase of a turn has got to.
@@ -92,6 +93,7 @@ export class AgentTurnError extends Error {
     super(message);
     this.name = "AgentTurnError";
     this.code = code;
+    technical(this);
   }
 }
 

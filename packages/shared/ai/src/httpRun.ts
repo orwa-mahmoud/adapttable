@@ -54,6 +54,7 @@ import {
   type AgentHttpTurnResult,
   type AgentHttpUnresolved,
 } from "./httpWire";
+import { technical } from "./technicalError";
 import type {
   AgentSession,
   CapabilityGuide,
@@ -298,7 +299,8 @@ async function runTurnPhases(
       toolResults,
       voice,
     });
-    if (!pass.last) throw new Error("agent HTTP returned no response");
+    if (!pass.last)
+      throw technical(new Error("agent HTTP returned no response"));
     assertTurnContext(session, turn);
     text = pass.text || text;
     fulfilled.describe += pass.fulfilled.describe;

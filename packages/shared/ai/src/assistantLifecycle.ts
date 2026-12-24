@@ -6,6 +6,22 @@
 import { type AssistantAnswer } from "./assistantContracts";
 import { current, publish, setMessages, setStatus } from "./assistantSnapshot";
 import { type AssistantStoreState, stripQuestion } from "./assistantState";
+import { errorMessage } from "./errorMessage";
+import { isTechnical, REQUEST_FAILED } from "./technicalError";
+
+/**
+ * Keep why a request failed.
+ *
+ * `error` always holds the failure's own message. One a transport worded also
+ * gets the code a panel has a sentence for, and since the panel then no longer
+ * shows the cause, the console does, in full.
+ */
+export function noteFailure(s: AssistantStoreState, cause: unknown): void {
+  const internal = isTechnical(cause);
+  s.error = errorMessage(cause);
+  s.errorCode = internal ? REQUEST_FAILED : undefined;
+  if (internal) console.error("[adapttable] assistant: request failed", cause);
+}
 
 /**
  * Settle the open question, once.
@@ -76,8 +92,7 @@ export function startConnection(s: AssistantStoreState): void {
       setStatus(s, "ready");
     } catch (cause) {
       if (!current(s, mine) || s.connection !== controller) return;
-      s.error = cause instanceof Error ? cause.message : String(cause);
-      s.errorCode = undefined;
+      noteFailure(s, cause);
       s.status = "error";
       publish(s);
     }
