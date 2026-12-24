@@ -36,7 +36,10 @@ import { TAIGA_CONTROLS } from "../taigaControls";
       <span aria-hidden="true">✎</span>
     </button>
     @if (editor.editing()) {
+      <!-- A native form: the rename editor holds its one value and its error. -->
       <form
+        ngNoForm
+        novalidate
         data-adapttable-part="header-rename-form"
         style="display: inline-flex; align-items: center; gap: 4px"
         (submit)="save($event)"
