@@ -10,6 +10,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { useLatest } from "../hooks/useLatest";
+
 export type { SortDirection } from "@adapttable/core";
 
 import {
@@ -35,8 +37,7 @@ export function useTableStatus(
 ): readonly [announcement: string, announce: (message: string) => void] {
   const [announcement, setAnnouncement] = useChangedState("");
   const previous = useRef<TableStatusSignature | undefined>(undefined);
-  const latest = useRef(options);
-  latest.current = options;
+  const latest = useLatest(options);
   // `shown` is in here because it decides the bounds whenever the source
   // reports no limit — leave it out and the message moves while the effect
   // never runs.
@@ -66,6 +67,7 @@ export function useTableStatus(
     limit,
     shown,
     setAnnouncement,
+    latest,
   ]);
   return [announcement, setAnnouncement];
 }

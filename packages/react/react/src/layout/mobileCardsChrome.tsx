@@ -154,6 +154,7 @@ export function MobileCardsChrome(
   props: Readonly<MobileCardsChromeProps>
 ): ReactElement {
   const names = props.classNames ?? {};
+  const { scrollRef } = props;
   const Section = props.hosts?.Section ?? "section";
   const List = props.hosts?.List ?? "ul";
   const Card = props.hosts?.Card ?? "li";
@@ -185,7 +186,7 @@ export function MobileCardsChrome(
     <Section
       {...props.regionProps}
       dir={props.dir}
-      ref={props.scrollRef}
+      ref={scrollRef}
       className={names.scrollBox}
       style={props.style}
     >

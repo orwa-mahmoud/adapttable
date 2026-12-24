@@ -24,7 +24,7 @@ export interface WindowedBodies<TRow> {
   /** Have the body compare the rows it drew with the ones left for it. */
   notify(): void;
   /** Hear each call of `notify`. */
-  subscribe(listener: () => void): () => void;
+  readonly subscribe: (listener: () => void) => () => void;
 }
 
 /** Make the meeting point of one table. */

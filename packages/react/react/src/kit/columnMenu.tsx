@@ -227,7 +227,7 @@ function FixedRow<TRow>({
   const item = {
     "data-adapttable-part": "column-menu-item",
     // The reorder column leads and the actions column trails.
-    [side === "start" ? "data-reorder" : "data-actions"]: "",
+    ...(side === "start" ? { "data-reorder": "" } : { "data-actions": "" }),
     "data-hidden": hidden ? "" : undefined,
     "data-pinned": pinned ? side : undefined,
     className: classOf("column-menu-item"),

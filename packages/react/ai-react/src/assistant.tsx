@@ -104,13 +104,11 @@ export function useTableAssistant(
   // Created once, inert until the mount effect connects it. Constructing a
   // store during render must not open a connection — a render can be thrown
   // away, and Strict Mode throws the first one away on purpose.
-  const storeRef = useRef<ReturnType<typeof createTableAssistant> | null>(null);
   const mountRef = useRef<{ superseded: boolean } | null>(null);
   const table = { approval, alwaysAllow, viewState, progress };
-  storeRef.current ??= createTableAssistant(
-    tableAssistantInputs(options, table)
+  const [store] = useState(() =>
+    createTableAssistant(tableAssistantInputs(options, table))
   );
-  const store = storeRef.current;
 
   // Live inputs, every render. The store decides what a change means: a new
   // session resets the conversation, a new transport key reconnects, and an

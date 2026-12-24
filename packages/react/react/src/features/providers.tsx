@@ -228,6 +228,23 @@ export function PublishTableRuntime<TRow>({
   );
 }
 
+/** Hold a layer's slot with a reader; the return gives it up. */
+function occupyLayer(
+  { layered }: RuntimeLayer,
+  reader: TableRuntimeReader<unknown>
+): () => void {
+  layered.current = reader;
+  return () => {
+    if (layered.current === reader) layered.current = null;
+  };
+}
+
+/** The cell's listeners, made with the first of them. */
+function listenersOf(cell: RefObject<RuntimeCell>): Set<() => void> {
+  cell.current.listeners ??= new Set();
+  return cell.current.listeners;
+}
+
 /**
  * Publish a reader for the providers above this chrome: as the layer over a
  * {@link PublishTableRuntime} above it, or on its own when there is none.
@@ -248,10 +265,7 @@ export function usePublishTableRuntime<TRow>(
       commitReader(cell, published, featureIds);
       return undefined;
     }
-    layer.layered.current = published;
-    return () => {
-      if (layer.layered.current === published) layer.layered.current = null;
-    };
+    return occupyLayer(layer, published);
   });
 }
 
@@ -269,6 +283,28 @@ export function useCurrentTableRuntimeReader<TRow>(): TableRuntimeReader<TRow> {
     NO_RUNTIME) as TableRuntimeReader<TRow>;
 }
 
+/** The live table behind a provider's cell; inert without one. */
+function runtimeOf<TRow>(
+  cell: RefObject<RuntimeCell> | undefined
+): TableRuntime<TRow> {
+  return {
+    rowAt: (localIndex: number) =>
+      cell?.current.reader.rows()[localIndex] as TRow | undefined,
+    labels: () => cell?.current.reader.labels(),
+    view: () =>
+      cell?.current.reader.view?.() as TableRuntimeView<TRow> | undefined,
+    featureIds: () => cell?.current.featureIds ?? [],
+    subscribe: (listener: () => void) => {
+      if (!cell) return () => undefined;
+      const listeners = listenersOf(cell);
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+
 /**
  * Read the live table from inside a provider.
  *
@@ -276,25 +312,7 @@ export function useCurrentTableRuntimeReader<TRow>(): TableRuntimeReader<TRow> {
  */
 export function useTableRuntime<TRow = unknown>(): TableRuntime<TRow> {
   const cell = useContext(TableRuntimeContext);
-  return useMemo(
-    () => ({
-      rowAt: (localIndex: number) =>
-        cell?.current.reader.rows()[localIndex] as TRow | undefined,
-      labels: () => cell?.current.reader.labels(),
-      view: () =>
-        cell?.current.reader.view?.() as TableRuntimeView<TRow> | undefined,
-      featureIds: () => cell?.current.featureIds ?? [],
-      subscribe: (listener: () => void) => {
-        if (!cell) return () => undefined;
-        const listeners = (cell.current.listeners ??= new Set());
-        listeners.add(listener);
-        return () => {
-          listeners.delete(listener);
-        };
-      },
-    }),
-    [cell]
-  );
+  return useMemo(() => runtimeOf<TRow>(cell), [cell]);
 }
 
 /**

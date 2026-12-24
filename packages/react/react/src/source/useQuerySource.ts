@@ -148,7 +148,8 @@ export function useQuerySource<
   TPage = PaginatedResponse<TRow>,
 >(options: UseQuerySourceOptions<TRow, TParams, TPage>): TableSource<TRow> {
   // The source is mutable and must see every render's inputs; its own state
-  // re-renders through the subscription below.
+  // re-renders through the subscription below. The React Compiler leaves this
+  // hook as it is: `usePaginatedQuery` is the host's own hook, passed by name.
   const {
     usePaginatedQuery,
     selectPage,
