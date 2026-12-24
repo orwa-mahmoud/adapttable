@@ -753,7 +753,9 @@ function Body({
           style={{
             position: "absolute",
             insetBlockEnd: "0.5em",
-            insetInlineStart: "50%",
+            insetInline: 0,
+            width: "fit-content",
+            marginInline: "auto",
           }}
         >
           <Button
