@@ -2,7 +2,11 @@
 import { computed, shallowRef } from "vue";
 import { VSelect } from "vuetify/components/VSelect";
 
-import { useControlRef, valueControlAttrs } from "./controlRef";
+import {
+  nestedFieldInput,
+  useControlRef,
+  valueControlAttrs,
+} from "./controlRef";
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
@@ -18,7 +22,7 @@ const props = defineProps<{
 const select = shallowRef<InstanceType<typeof VSelect> | null>(null);
 const attrs = computed(() => valueControlAttrs(props.attrs));
 useControlRef(
-  () => select.value?.controlRef,
+  () => nestedFieldInput(select.value),
   () => props.attrs
 );
 function change(value: unknown): void {

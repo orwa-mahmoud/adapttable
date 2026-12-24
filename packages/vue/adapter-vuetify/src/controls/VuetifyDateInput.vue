@@ -5,7 +5,11 @@ import { VDateInput } from "vuetify/components/VDateInput";
 import { useDate } from "vuetify/framework";
 
 import { dayFromText, textFromDay } from "./calendarDay";
-import { useControlRef, valueControlAttrs } from "./controlRef";
+import {
+  nestedFieldInput,
+  useControlRef,
+  valueControlAttrs,
+} from "./controlRef";
 
 /**
  * Vuetify's date field over the `YYYY-MM-DD` text a filter or a cell editor
@@ -98,11 +102,11 @@ function change(value: unknown): void {
   props.onChange(textFromDay(dates.toJsDate(value)));
 }
 useControlRef(
-  () => input.value?.controlRef,
+  () => nestedFieldInput(input.value),
   () => props.attrs
 );
 useElementClass(
-  () => input.value?.controlRef,
+  () => nestedFieldInput(input.value),
   () => props.inputClass
 );
 </script>
