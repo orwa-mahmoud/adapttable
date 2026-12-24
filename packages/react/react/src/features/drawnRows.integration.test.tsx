@@ -1,3 +1,4 @@
+import type { ExportWriteContext } from "@adapttable/core/export";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -19,6 +20,7 @@ import { selectionStats } from "./selection-stats";
 import { EXPORT_STATE } from "./stateKeys";
 import { applyTableFeatures, type TableFeature } from "./tableFeature";
 import { tree } from "./tree";
+import { virtualize } from "./virtualize";
 
 /**
  * A cell's row number counts the rows as they are drawn. Groups and trees
@@ -284,3 +286,57 @@ describe.each(CASES)(
     });
   }
 );
+
+/** Two hundred rows, drawn a screenful at a time. */
+const LONG: Row[] = Array.from({ length: 200 }, (_, index) =>
+  row(`r${String(index)}`, "Core", index)
+);
+
+describe.each([
+  { kind: "grouped", data: LONG, feature: () => grouping<Row>("team") },
+  {
+    kind: "tree",
+    data: [{ ...row("p", "Core", 0), children: LONG.slice(1) }],
+    feature: () =>
+      tree<Row>({ getChildren: (r) => r.children, expandedIds: ["p"] }),
+  },
+])("a $kind table that draws a window of its rows", ({ data, feature }) => {
+  it("numbers every row, not the ones in the window", () => {
+    const view = mount(data, [feature(), virtualize(), cellNavigation()]);
+    expect(drawn(view()).length).toBeLessThan(200);
+    act(() => view().gridFocus.focusCell({ row: 0, col: 0 }));
+    fireEvent.keyDown(screen.getByRole("grid"), { key: "End", ctrlKey: true });
+    expect(view().gridFocus.active?.row).toBe(199);
+  });
+
+  it("exports every row, not the ones in the window", async () => {
+    const build = vi.fn((_context: ExportWriteContext) => ({
+      parts: [],
+      mimeType: "text/plain",
+      text: "",
+    }));
+    mount(data, [
+      feature(),
+      virtualize(),
+      exportCsv<Row>({ writer: { extension: "txt", build } }),
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+    await vi.waitFor(() => expect(build).toHaveBeenCalledOnce());
+    const names = build.mock.calls[0]![0].table.rows.map(([name]) => name);
+    expect(names).toContain("Name r199");
+  });
+
+  it("finds a row outside the window", () => {
+    const view = mount(data, [
+      feature(),
+      virtualize(),
+      cellNavigation(),
+      findInTable(),
+    ]);
+    act(() => {
+      view().find.setOpen(true);
+      view().find.setQuery("Name r199");
+    });
+    expect(view().find.matches).toHaveLength(1);
+  });
+});

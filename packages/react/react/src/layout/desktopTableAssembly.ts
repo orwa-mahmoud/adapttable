@@ -70,6 +70,8 @@ import {
   toReactColumnResizeHandleProps,
 } from "../columns/reactColumnResize";
 import { type EditableCellEditing } from "../editing/editableCellController";
+import { useFeatureState } from "../features/featureState";
+import { TREE_STATE } from "../features/stateKeys";
 import type { GridFocusState } from "../focus/useGridFocus";
 import type { RowPinSide } from "../rows/rowPinning";
 import { withRowDropTarget } from "../rows/rowReorder";
@@ -734,6 +736,8 @@ export function useDesktopTableAssembly<TRow>(
     renderRowActions,
     assembly,
   } = props;
+  // A window draws some of a tree's rows; the grid states how many there are.
+  const everyNode = useFeatureState(TREE_STATE)?.entries;
   const assemblyFns = resolveAssembly(assembly);
   const {
     ref: overflowRef,
@@ -1105,7 +1109,7 @@ export function useDesktopTableAssembly<TRow>(
       tree && !grouping
         ? {
             ...gridFocus?.getGridProps(),
-            ...treeTableAria(tree.entries.length),
+            ...treeTableAria(everyNode?.length ?? tree.entries.length),
           }
         : gridFocus?.getGridProps(),
     callbacks: {
