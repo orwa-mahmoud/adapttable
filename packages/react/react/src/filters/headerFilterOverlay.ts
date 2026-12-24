@@ -159,6 +159,46 @@ function holdsFocus(sessionId: string, nestedSelector?: string): boolean {
  */
 const openCopies = /* @__PURE__ */ new WeakMap<object, Set<() => void>>();
 
+/** The mounted sessions of each table, by the setter of its open state. */
+const tableSessions = /* @__PURE__ */ new WeakMap<object, Set<string>>();
+
+/**
+ * Close on a press in another table's header filter. To a table that shares
+ * one open state every session counts as inside, as each may be a copy of its
+ * own; only the ones it mounted are. Heard ahead of the pressed control, which
+ * may keep the press from the page.
+ */
+function useOtherTablesPress(
+  open: boolean,
+  dismiss: () => void,
+  shared: object | undefined,
+  id: string
+): void {
+  useEffect(() => {
+    if (shared === undefined) return undefined;
+    const own = tableSessions.get(shared) ?? new Set<string>();
+    tableSessions.set(shared, own.add(id));
+    return () => {
+      own.delete(id);
+    };
+  }, [shared, id]);
+  useEffect(() => {
+    if (!open || shared === undefined) return undefined;
+    const onPress = ({ target }: MouseEvent): void => {
+      if (!(target instanceof Element)) return;
+      const pressed = target
+        .closest(`[${HEADER_FILTER_SESSION_ATTR}]`)
+        ?.getAttribute(HEADER_FILTER_SESSION_ATTR);
+      if (pressed == null || tableSessions.get(shared)?.has(pressed)) return;
+      dismiss();
+    };
+    document.addEventListener("mousedown", onPress, true);
+    return () => {
+      document.removeEventListener("mousedown", onPress, true);
+    };
+  }, [open, dismiss, shared]);
+}
+
 /**
  * Open state + a source that honours {@link bindHeaderFilterDismiss}.
  * `afterEscape` runs once an Escape has closed the overlay and the header is
@@ -223,8 +263,10 @@ export function useHeaderFilterOverlay<TRow>(
       copies.delete(noteEscape);
     };
   }, [open, shared, noteEscape]);
+  const dismissible = open && options?.pointerDismiss !== false;
+  useOtherTablesPress(dismissible, controller.dismiss, shared, id);
   usePointerDismiss(
-    open && options?.pointerDismiss !== false,
+    dismissible,
     controller.dismiss,
     headerFilterInsideSelector({
       sessionId: id,
