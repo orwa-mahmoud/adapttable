@@ -117,14 +117,17 @@ const TABLE_TAGS =
 
 /** A tag's opening `<name`, whatever the name. */
 const TAG_START = /(?<![\w$])<[A-Za-z][\w.-]*/g;
-/** A binding of the file's own called `columnLayout`. */
-const HOST_NAME =
-  /\b(?:const|let|var|function|as)\s+columnLayout\b|[{,(]\s*columnLayout\s*[,})]/;
-
-/** A call of a feature that applies a layout. */
-const LAYOUT_CALL = new RegExp(
-  String.raw`\b(?:${[...LAYOUT_FEATURES, ALIAS].join("|")})\s*(?:<[^()]*>)?\(`
-);
+/** The host's own `columnLayout`: declared, listed or a parameter. */
+const HOST_NAMES = [
+  /\b(?:const|let|var|function|class|as)\s+columnLayout\b/,
+  /[[{,:(]\s*columnLayout\s*[\]),}=]/,
+  /\([^(){}]*\bcolumnLayout\s*\??:/,
+];
+/** The same read by a Vue template, which finds an import before a prop. */
+const TEMPLATE_NAMES = [
+  /(?<![\w$.:-])columnLayout\b(?!\s*=)/,
+  /(?<!\w):(?:columnLayout|column-layout)(?=[\s/>])/,
+];
 
 /** The text that draws tables: the file, or a template it names. */
 interface Markup {
@@ -152,6 +155,8 @@ interface Expression {
 interface Host {
   readonly file: SourceText;
   readonly imports: readonly ImportStatement[];
+  /** Matches a call of a feature that applies a layout. */
+  readonly layoutCall: RegExp;
 }
 
 /** The texts that may draw a table: the file, or the template it names. */
@@ -353,13 +358,36 @@ function featuresOf(
   return undefined;
 }
 
+/** Matches a call of a feature that applies a layout, by the file's names. */
+function layoutCallOf(
+  { code }: SourceText,
+  imports: readonly ImportStatement[]
+): RegExp {
+  const own = LAYOUT_FEATURES.filter(
+    (name) =>
+      !new RegExp(String.raw`\b(?:const|let|var|function)\s+${name}\b`).test(
+        code
+      )
+  );
+  const renamed = imports
+    .flatMap(({ names }) => names)
+    .filter(({ imported }) => LAYOUT_FEATURES.includes(imported))
+    .map(({ local }) => literally(local));
+  const names = [...new Set([...own, ...renamed])].join("|");
+  // A method the file defines under one of the names is not a call of it.
+  const definition = String.raw`\s*\([^()]*\)\s*(?::\s*[\w$][^;{}()=]*)?\{`;
+  return new RegExp(
+    String.raw`(?<![\w$.])(?:${names})(?!${definition})\s*(?:<[^()]*>)?\(`
+  );
+}
+
 /** Whether features, or a list of this file they name, apply a layout. */
 function appliesLayout(
   host: Host,
   features: string,
   seen = new Set<string>()
 ): boolean {
-  if (LAYOUT_CALL.test(features)) return true;
+  if (host.layoutCall.test(features)) return true;
   for (const [, name = ""] of features.matchAll(NAMED_ENTRY)) {
     if (seen.has(name)) continue;
     seen.add(name);
@@ -403,7 +431,9 @@ function layoutFeatureFor(
     .flatMap(({ names }) => names)
     .find((name) => name.imported === FEATURE);
   if (imported) return { entry, name: imported.local };
-  const taken = HOST_NAME.test(file.code);
+  const taken =
+    HOST_NAMES.some((pattern) => pattern.test(file.code)) ||
+    TEMPLATE_NAMES.some((pattern) => pattern.test(file.template));
   const binding = taken ? `${FEATURE} as ${ALIAS}` : FEATURE;
   const { quote, end, semicolon } = kitImport;
   return {
@@ -510,7 +540,7 @@ function verdictOn(
   }
   // A layout feature anywhere in the file is its only table's.
   const written = `${code}\n${features?.text ?? ""}`;
-  return alone && LAYOUT_CALL.test(written) ? "composed" : "not found";
+  return alone && host.layoutCall.test(written) ? "composed" : "not found";
 }
 
 /**
@@ -545,7 +575,7 @@ export function migrateColumnLayoutFile(
   const [first] = kitImports;
   if (!first) return untouched;
 
-  const host = { file, imports };
+  const host = { file, imports, layoutCall: layoutCallOf(file, imports) };
   const { count, laidOut } = readTables(host, markupsOf(file, readBeside));
   const feature = layoutFeatureFor(host, first.statement, first.kit);
   const mixesKits = new Set(kitImports.map(({ kit }) => kit)).size > 1;

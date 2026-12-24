@@ -511,4 +511,82 @@ export const render = () =>
       expect(code).toContain("features: [columnLayout(), selection()]");
     });
   });
+
+  describe("tells the feature from the host's own names", () => {
+    it("reads an Angular signal called columnLayout as the layout", () => {
+      const component = (
+        features: string
+      ) => `import { AdaptDataTable } from "@adapttable/ng-zorro";
+@Component({
+  template: \`<adapt-data-table [features]="features" [columnLayout]="columnLayout()" />\`,
+})
+export class People {
+  readonly columnLayout = signal({ hidden: ["email"] });
+  readonly features = ${features};
+  save() {
+    store(this.columnLayout());
+  }
+}
+`;
+      expect(migrate(component("[selection()]")).code).toContain(
+        "features = [columnLayout(), selection()]"
+      );
+      expect(migrate(component("shared()")).issues).toHaveLength(1);
+    });
+
+    it.each([
+      [
+        "a computed property",
+        "export default {\n  computed: {\n    columnLayout(): Layout {\n      return this.saved;\n    },\n  },\n};",
+      ],
+      [
+        "a function",
+        "function columnLayout() {\n  return {};\n}\nsave(columnLayout());",
+      ],
+      ["a member", "save(store.columnLayout());"],
+    ])("reports a table beside %s of the feature's name", (_, script) => {
+      const result = migrate(`<script>
+import { DataTable } from "@adapttable/quasar";
+${script}
+</script>
+<template><DataTable :features="shared" :column-layout="layout" /></template>
+`);
+      expect(result.changed).toBe(false);
+      expect(result.issues).toHaveLength(1);
+    });
+
+    it("knows a layout feature by the name the file imports it under", () => {
+      const source = `<script setup>
+import { DataTable } from "@adapttable/quasar";
+import { columnLayout as keepLayout } from "@adapttable/quasar/column-layout";
+const features = [keepLayout()];
+</script>
+<template><DataTable :features="features" :column-layout="layout" /></template>
+`;
+      expect(migrate(source)).toMatchObject({ changed: false, issues: [] });
+    });
+
+    it.each([
+      ["a prop its template reads", "defineProps<{ columnLayout: Layout }>();"],
+      ["a pair", "const [columnLayout, setLayout] = useLayout();"],
+      ["a renamed name", "const { layout: columnLayout } = useLayout();"],
+      [
+        "a typed parameter",
+        "const save = (id: string, columnLayout: Layout) => id;",
+      ],
+    ])("imports the feature under another name beside %s", (_, script) => {
+      const { code } = migrate(`<script setup lang="ts">
+import { DataTable } from "@adapttable/quasar";
+${script}
+const features = [selection()];
+</script>
+<template><DataTable :features="features" :column-layout="${
+        script.startsWith("defineProps") ? "columnLayout" : "layout"
+      }" /></template>
+`);
+      expect(code).toContain("import { columnLayout as applyColumnLayout }");
+      expect(code).toContain("[applyColumnLayout(), selection()]");
+      expect(migrate(code).changed).toBe(false);
+    });
+  });
 });
