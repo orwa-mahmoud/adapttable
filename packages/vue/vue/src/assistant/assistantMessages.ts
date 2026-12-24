@@ -33,8 +33,8 @@ import {
   watch,
 } from "vue";
 
-import { useAssistantActionOwnership } from "./assistantActionOwnership";
 import { coreIcon } from "../layout/coreIcon";
+import { useAssistantActionOwnership } from "./assistantActionOwnership";
 import type { TableAssistantAvatars, TableAssistantSlots } from "./contracts";
 
 const ASSISTANT_GROUPS = [ASSISTANT_LABELS] as const;

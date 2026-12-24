@@ -33,12 +33,12 @@ import {
   watch,
 } from "vue";
 
+import { coreIcon } from "../layout/coreIcon";
 import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
 import { approvalIdentity } from "./approvalIdentity";
 import { ApprovalReviewChrome } from "./approvalReviewChrome";
 import { AssistantComposer } from "./assistantComposer";
-import { coreIcon } from "../layout/coreIcon";
 import { AssistantMessage, speakerMark } from "./assistantMessages";
 import type {
   ApprovalReviewSlots,
@@ -349,6 +349,59 @@ function answerDraft(
     void admitQuestionAnswer(admission, owner, { text: draft.trim() }, draft);
   };
 }
+/** The dots rise in turn; where motion is unwelcome they hold still. */
+const WORKING_CSS = `
+@keyframes adapttable-assistant-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-0.15em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-adapttable-part="assistant-working-dot"] { animation: none !important; opacity: 0.55; }
+}
+`;
+
+/**
+ * A running turn, in the place of its answer and beside the face that will
+ * give it. The status line announces it, so a screen reader is not told twice.
+ */
+function workingLine(face: VNodeChild, word: string): VNodeChild {
+  return h(
+    "li",
+    {
+      "data-adapttable-part": "assistant-working",
+      "aria-hidden": "true",
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: "0.5em",
+        opacity: 0.75,
+        minHeight: "1.5em",
+      },
+    },
+    [
+      h("style", WORKING_CSS),
+      speakerMark(face, "assistant"),
+      h(
+        "span",
+        { style: { display: "inline-flex", gap: "0.25em" } },
+        [0, 1, 2].map((index) =>
+          h("span", {
+            "data-adapttable-part": "assistant-working-dot",
+            style: {
+              width: "0.35em",
+              height: "0.35em",
+              borderRadius: "50%",
+              background: "currentColor",
+              animation: `adapttable-assistant-dot 1.2s ${String(index * 0.16)}s infinite ease-in-out`,
+            },
+          })
+        )
+      ),
+      h("span", { "data-adapttable-part": "assistant-working-text" }, word),
+    ]
+  );
+}
+
 function messages(props: TableAssistantChromeProps, state: ChromeState) {
   const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
   const assistant = props.assistant;
@@ -408,25 +461,10 @@ function messages(props: TableAssistantChromeProps, state: ChromeState) {
     [
       ...rows,
       working
-        ? h("li", { "data-adapttable-part": "assistant-working" }, [
-            h("span", {
-              "data-adapttable-part": "assistant-working-dot",
-              "aria-hidden": "true",
-              style: {
-                display: "inline-block",
-                inlineSize: "0.5em",
-                blockSize: "0.5em",
-                borderRadius: "50%",
-                background: "currentColor",
-                marginInlineEnd: "0.5em",
-              },
-            }),
-            h(
-              "span",
-              { "data-adapttable-part": "assistant-working-text" },
-              assistantWorkingText(assistant.progress, copy)
-            ),
-          ])
+        ? workingLine(
+            props.avatars?.assistant,
+            assistantWorkingText(assistant.progress, copy)
+          )
         : null,
     ]
   );
