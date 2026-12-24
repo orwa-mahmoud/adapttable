@@ -25,7 +25,7 @@ import {
   Component,
   computed,
   effect,
-  type ElementRef,
+  ElementRef,
   inject,
   Injector,
   input,
@@ -99,6 +99,15 @@ export class AdaptRowActions<TRow> implements OnDestroy {
   private settle: (() => void) | undefined;
 
   constructor() {
+    // A reader may open a server's page before Angular listens to it: the host
+    // element then already holds the open menu.
+    const drawn = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+      .firstElementChild as HTMLDetailsElement | null;
+    if (drawn?.open) {
+      afterNextRender(() => {
+        this.toggled(drawn);
+      });
+    }
     // Captured: the Angular Aria menu inside the disclosure stops Escape
     // before it bubbles to the disclosure.
     effect((onCleanup) => {

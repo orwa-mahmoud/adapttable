@@ -23,7 +23,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  type ElementRef,
+  ElementRef,
   inject,
   Injector,
   input,
@@ -93,6 +93,18 @@ export class AdaptRowActions<TRow> implements OnDestroy {
   protected readonly items = computed(() =>
     rowActionItems(this.actions(), this.row())
   );
+
+  constructor() {
+    // A reader may open a server's page before Angular listens to it: the host
+    // element then already holds the open menu.
+    const drawn = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+      .firstElementChild as HTMLDetailsElement | null;
+    if (drawn?.open) {
+      afterNextRender(() => {
+        this.toggled(drawn);
+      });
+    }
+  }
 
   /** Draws the open menu's list and floats it beside the trigger until it closes. */
   protected toggled(menu: HTMLDetailsElement): void {

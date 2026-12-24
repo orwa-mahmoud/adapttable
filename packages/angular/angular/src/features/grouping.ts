@@ -22,6 +22,8 @@ import {
 import { createTableEngine } from "@adapttable/core/engine";
 
 import { withFeatureCode } from "../featureCode";
+import { groupHeaders } from "../grouping/groupHeaders";
+import { GROUP_HEADERS } from "../layout/featureViewKeys";
 import { withFrontendRowModel } from "../source/rowModel";
 import { type GroupingExtras } from "./groupingExtras";
 
@@ -48,12 +50,16 @@ export function withGrouping<
 >(feature: TFeature): TFeature {
   return withFeatureCode(
     withFeatureCode(
-      withFrontendRowModel(feature, createTableEngine),
-      FEATURE_IMPLEMENTATIONS.grouping,
-      GROUPING_IMPLEMENTATION
+      withFeatureCode(
+        withFrontendRowModel(feature, createTableEngine),
+        FEATURE_IMPLEMENTATIONS.grouping,
+        GROUPING_IMPLEMENTATION
+      ),
+      FEATURE_IMPLEMENTATIONS.groupingModel,
+      groupingModel
     ),
-    FEATURE_IMPLEMENTATIONS.groupingModel,
-    groupingModel
+    GROUP_HEADERS,
+    groupHeaders
   );
 }
 
