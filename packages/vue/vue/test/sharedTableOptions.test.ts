@@ -166,3 +166,16 @@ it("closes a column's filter on a choice when told to", async () => {
   expect(await close(true)).toBe(true);
   expect(await close()).toBe(false);
 });
+
+it("puts the app's controls at both ends of the toolbar", async () => {
+  const { host } = await mount(
+    {},
+    {
+      toolbarStart: () => h("app-back"),
+      toolbarEnd: () => h("app-help"),
+    }
+  );
+  const toolbar = host.querySelector('[data-adapttable-part="toolbar"]');
+  expect(toolbar?.firstElementChild?.localName).toBe("app-back");
+  expect(toolbar?.lastElementChild?.localName).toBe("app-help");
+});

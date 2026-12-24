@@ -307,9 +307,12 @@ function toolbarContent<TRow>(
     table.isMobile.value ||
     sortOptions.length > 0 ||
     content.toolbar ||
+    content.toolbarStart ||
+    content.toolbarEnd ||
     drawsSomething(entries) ||
     shell.rowActions.value?.canAdd
     ? h("div", { "data-adapttable-part": "toolbar", class: names.toolbar }, [
+        content.toolbarStart ? contentSlot(content.toolbarStart, {}) : null,
         options.searchable !== false
           ? slots.Search({
               attrs: {
@@ -375,6 +378,7 @@ function toolbarContent<TRow>(
               labels.addRow
             )
           : null,
+        content.toolbarEnd ? contentSlot(content.toolbarEnd, {}) : null,
       ])
     : null;
 }
