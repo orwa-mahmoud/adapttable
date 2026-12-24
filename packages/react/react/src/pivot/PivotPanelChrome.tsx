@@ -55,8 +55,11 @@ export type { PivotAddProps } from "@adapttable/core/binding";
  * @public
  */
 export interface PivotAggProps extends NeutralPivotAggProps {
-  /** What to call each option. */
-  readonly optionLabels: Readonly<Record<AggregateName, string>>;
+  /**
+   * What to call each option. The panel always passes it; a chooser drawn
+   * without it falls back to the option's own id.
+   */
+  readonly optionLabels?: Readonly<Record<AggregateName, string>>;
 }
 
 /**

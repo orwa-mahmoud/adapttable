@@ -71,7 +71,7 @@ const slots: PivotPanelSlots = {
       value={value}
       options={options.map((option) => ({
         value: option,
-        label: optionLabels[option],
+        label: optionLabels?.[option] ?? option,
       }))}
       getPopupContainer={(trigger: HTMLElement) =>
         trigger.parentElement ?? document.body

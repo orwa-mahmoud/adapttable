@@ -111,7 +111,7 @@ function Agg({ label, value, options, optionLabels, onChange }: PivotAggProps) {
     >
       {options.map((option) => (
         <option key={option} value={option}>
-          {optionLabels[option]}
+          {optionLabels?.[option] ?? option}
         </option>
       ))}
     </select>

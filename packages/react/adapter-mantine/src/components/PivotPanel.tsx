@@ -81,7 +81,7 @@ const slots: PivotPanelSlots = {
       allowDeselect={false}
       data={options.map((option) => ({
         value: option,
-        label: optionLabels[option],
+        label: optionLabels?.[option] ?? option,
       }))}
       comboboxProps={{ withinPortal: false }}
       onChange={(next) => {
