@@ -4251,8 +4251,9 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   and what the table draws for filters under `filtersView`. The built-in
   factories file these, and `withFeatureImplementation` adds the matching
   function to an implementation of your own. `feature(id, patch)` files the
-  code of the options its patch sets: `filters`, `headerFilters` and
-  `resizableColumns`.
+  code of the options its patch sets: the filters' view for `filters` and
+  `headerFilters`, and the column layout for `resizableColumns`,
+  `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`.
   The filter engine travels under core's `FILTER_ENGINE` key. The adapter
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,

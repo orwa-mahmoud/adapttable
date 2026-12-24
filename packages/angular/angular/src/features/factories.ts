@@ -168,6 +168,10 @@ const OPTION_CODE: Readonly<
   filters: filtersFeature,
   headerFilters: filtersFeature,
   resizableColumns: layoutFeature,
+  enableColumnMenu: layoutFeature,
+  fitColumns: layoutFeature,
+  collapsibleColumnGroups: layoutFeature,
+  savedViews: layoutFeature,
 };
 
 /**
