@@ -34,7 +34,7 @@ import {
 import {
   type ChangeEvent,
   type CSSProperties,
-  type KeyboardEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
   useEffect,
   useLayoutEffect,
@@ -102,7 +102,7 @@ function HeaderMulti({
     placeUnderField
   );
   // On the controls, which hold the focus in here; the disclosure never does.
-  const closeOnEscape = (event: KeyboardEvent<HTMLElement>) => {
+  const closeOnEscape = (event: ReactKeyboardEvent<HTMLElement>) => {
     const menu = menuRef.current;
     if (event.key !== "Escape" || !menu?.open) return;
     event.preventDefault();

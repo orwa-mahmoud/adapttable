@@ -83,8 +83,9 @@ describe("columnText", () => {
   it("reads the value behind a cell that the column's own renderer draws", () => {
     const column = { key: "name", accessor: () => null };
     const draw = () => "drawn";
-    expect(columnText({ ...column, Cell: draw }, ROW)).toBe("Ada");
-    expect(columnText({ ...column, cell: draw }, ROW)).toBe("Ada");
+    // Each binding names its renderer, which core's own column does not know.
+    for (const drawn of [{ Cell: draw }, { cell: draw }])
+      expect(columnText({ ...column, ...drawn }, ROW)).toBe("Ada");
   });
 
   it("reads the value behind a cell the host draws outside the column", () => {
