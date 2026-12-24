@@ -6,7 +6,6 @@
       "assistant": "pending: shared-surface decision",
       "classNames": "pending: shared-surface decision",
       "columnWidths": "pending: shared-surface decision",
-      "defaultDensity": "pending: shared-surface decision",
       "getSearchText": "the data source sets it; this binding's table does not take it as an input",
       "isFetching": "the data source sets it; this binding's table does not take it as an input",
       "isLoading": "the data source sets it; this binding's table does not take it as an input",

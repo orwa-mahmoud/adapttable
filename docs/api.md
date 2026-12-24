@@ -1329,7 +1329,8 @@ ColumnDragRowAttrs` — the column-menu reorder: which drags start, which arrow
   `acceptColumnDrag`, `dropColumn` and `columnReorderKeyDown` are its steps
   on their own: they read any DOM-shaped event (`ColumnDragEvent` with its
   `ColumnDataTransfer`, `ColumnReorderKeyEvent`), a browser's or a
-  framework's wrapper.
+  framework's wrapper. `ColumnKeyAnnouncer` — the column's name, the labels and
+  the live region, so an arrow key says where a column went or how wide it is.
 - `createColumnRenameEditor(options: ColumnRenameEditorOptions):
 ColumnRenameEditor` — the inline rename form. `ColumnRenameEditorSnapshot`;
   `submit()` returns a `ColumnRenameSubmit`.
@@ -1452,11 +1453,16 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   `DEFAULT_SIDE_PANEL_ID_PREFIX` — the side panel's tablist.
 - `stickyToolbarStyle` (`StickyToolbarStyle`), `stickyHeaderOffset` and
   `measuredToolbarHeight` — the sticky toolbar rule. `shouldEscapeClose`
-  and `isElementShowing` — the Escape-close rule. `restoreFocusSoon` and
+  and `isElementShowing` — the Escape-close rule. `isComposingKey` — whether a
+  key belongs to an input method composing a word. `restoreFocusSoon` and
   `focusWasDropped` — restore-focus timing. `watchClickedOpener`
   (`ClickedOpener`) — the button a click pressed, so an overlay that opens
   with focus on the document can return focus there. `resolveDensity`,
   `requestDensityChange` and `DEFAULT_DENSITY` — density.
+- `controlName(action, name)` — a control named with the thing it acts on,
+  "Delete view: Overdue"; `editFieldName` — the same for a field of a row
+  form. `focusAfterRemoval` (`FocusAfterRemovalInput`) — moves focus to the
+  next control of its kind when the pressed one is gone.
 - `createAllMatchingScope(): AllMatchingScope` — selection's "all matching"
   scope. `createHighlightStore(options: HighlightStoreOptions):
 HighlightStore` (`HighlightSnapshot`, `highlightDuration`,
@@ -3346,6 +3352,8 @@ Radix drawers share),
 focus is, since kits disagree about when they do it themselves — pass
 `ignoreWithin` a selector for controls inside that answer the key first, so
 one Escape closes one layer),
+`commitOrCancelKeys(onCommit, onCancel)` (Enter and Escape of a one-line
+field, left to an input method while it composes),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
 context menu drawn in an element with no menu keyboard of its own),
 `placeMenuAtPoint(menu, at)` (opens a menu at the pointer, moved back inside the
