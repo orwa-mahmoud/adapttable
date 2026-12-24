@@ -202,6 +202,16 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
     color: var(--ui-text);
     background: var(--ui-bg);
   }
+  /* In fullscreen the overlays mount in the table itself, beside its sticky
+   * header, pinned cells and assistant, which have layers of their own. */
+  .adapttable-nuxt:fullscreen
+    > :is(
+      [data-reka-popper-content-wrapper],
+      [data-slot="overlay"],
+      [data-slot="content"]
+    ) {
+    z-index: 50 !important;
+  }
   .adapttable-nuxt > [data-adapttable-part="toolbar"],
   .adapttable-nuxt > [data-adapttable-part="footer"] {
     display: flex;
