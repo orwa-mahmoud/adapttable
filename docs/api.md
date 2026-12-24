@@ -4102,8 +4102,11 @@ order and start/end pins. The kit owns buttons and native popup integration.
 room below an open origin, updating on resize and scroll; it does not position
 or draw the overlay. `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE` and
 `PlaceFloatingMenu` place a kit's menus, and `injectTableHostDisplay()` is the
-`display` of a part that may sit on a native table element. `injectBulkBarRunner(props)` reads live bulk-action labels
-and confirmation options when invoked and clears selection only on success.
+`display` of a part that may sit on a native table element.
+`injectBulkBarRunner(props)` returns a `BulkBarRunner`: it reads live bulk-action
+labels and confirmation options when invoked and clears selection only on
+success. `keepFocusNear(part, injector)`, called before a pressed control goes
+away, hands focus to the control that takes its place in that part.
 `watchClickedOpener(document)` (`ClickedOpener`) records the button a click
 pressed, so a kit dialog or drawer hands focus back to it on close.
 See [building an Angular adapter](./angular/building-an-adapter.md).
@@ -4417,7 +4420,9 @@ groups)` builds that layout; the layout features file it under
   or default layout, the change callback and the rename handler), and the
   table's `layout` is a `ColumnLayout` signal — hidden, order, pins, widths
   and names with their setters. `injectColumnDrag` returns a `ColumnDrag`
-  (row and grip attributes that reorder a Columns menu by drag or keyboard),
+  (row and grip attributes that reorder a Columns menu by drag or keyboard;
+  `ColumnDragOptions` takes `announce`, which gives the place an arrow-key move
+  reports),
   and `injectColumnRenameEditor` the inline column-name editor.
   `injectColumnResize` (`ColumnResizeHandleProps`) is the header's resize
   handle: pointer drag, arrow keys and a double-click that sizes to content.
