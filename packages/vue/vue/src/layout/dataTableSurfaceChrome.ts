@@ -239,6 +239,16 @@ function emptyState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
   );
 }
 
+/**
+ * The desktop table with its header alone. Pinned, extra and total rows
+ * belong to the rows, so they go with them.
+ */
+function headerOnly<TRow>(
+  model: UseDataTableShellResult<TRow>["desktop"]["value"]
+): UseDataTableShellResult<TRow>["desktop"]["value"] {
+  return { ...model, rows: [], bodySlots: undefined, summary: undefined };
+}
+
 function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
   const { model: shell, options, slots, content } = props;
   const { table } = shell;
@@ -272,6 +282,15 @@ function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
         ]),
       ]
     );
+  // The same table with and without rows: the header, its open filter and the
+  // focus in it stay the same elements. The empty view follows the scroll box.
+  if (shell.emptyUnderHeader.value)
+    return h(Fragment, null, [
+      slots.Desktop({
+        model: headerOnly(shell.desktop.value),
+        classNames: names,
+      }),
+    ]);
   if (table.bodyRegion.value === "empty" && !table.errorState.value)
     return emptyState(props);
   if (!table.rows.value.length) return createCommentVNode();
@@ -473,7 +492,13 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
     const button = (attrs: Attrs, child: VNodeChild) =>
       slots.Button({ attrs, content: child });
     const sidePanelLayout = shell.sidePanelLayout.value;
-    const body = () => (table.errorState.value ? null : scroll());
+    const body = (): VNodeChild => {
+      if (table.errorState.value) return null;
+      // Beside the scroll box, so a wide table never scrolls it out of sight.
+      return shell.emptyUnderHeader.value
+        ? [scroll(), emptyState(props)]
+        : scroll();
+    };
     const scroll = () =>
       h(
         "div",
