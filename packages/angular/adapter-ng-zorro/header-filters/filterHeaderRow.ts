@@ -153,10 +153,11 @@ class AdaptHeaderFilterRange {
       <fieldset
         #choices
         role="dialog"
+        class="ant-dropdown-menu"
         data-adapttable-part="filter-header-menu"
         [attr.aria-label]="props().label"
         [class]="props().menuClassName"
-        style="min-width: 10rem; max-height: 220px; overflow: auto; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--ant-color-bg-elevated, white); color: var(--ant-color-text, inherit); border: 0; box-shadow: 0 6px 16px rgb(0 0 0 / 12%)"
+        style="min-width: 10rem; max-height: 220px; overflow: auto; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 6px; border: 0"
         (keydown.escape)="dismiss($event)"
       >
         @for (option of props().options; track option.value) {
