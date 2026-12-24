@@ -251,7 +251,7 @@ describe("the Taiga UI Angular filters", () => {
     expect(part("filters-count")?.textContent).toBe("1");
     expect(parts("chip")[0]?.textContent).toContain("Name");
     // Taiga's appearance paints the chip, on the element that is the chip.
-    expect(parts("chip")[0]?.dataset["appearance"]).toBe("neutral");
+    expect(parts("chip")[0]?.dataset.appearance).toBe("neutral");
     expect(part("filters-title")?.textContent).toContain("(1)");
   });
 

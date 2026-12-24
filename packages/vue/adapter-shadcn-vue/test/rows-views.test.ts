@@ -252,7 +252,7 @@ it("says what a saved view's buttons do in the kit's own tooltip", async () => {
   ];
   // The view's name stays the button's name; what it does is its description.
   expect(apply?.textContent).toBe("Personal");
-  expect(apply?.title).toBeTruthy();
+  expect(apply?.getAttribute("aria-description")).toBeTruthy();
   const label = rename?.getAttribute("aria-label") ?? "";
   expect(label).not.toBe("");
   expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();

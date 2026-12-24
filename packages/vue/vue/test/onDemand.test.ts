@@ -28,8 +28,8 @@ afterEach(() => {
 
 /** A module that arrives, or fails, when the test says so. */
 function module<TPart>() {
-  let arrive: (part: TPart) => void = () => undefined;
-  let fail: (error: Error) => void = () => undefined;
+  let arrive = (_part: TPart): void => undefined;
+  let fail = (_error: Error): void => undefined;
   const load = vi.fn(
     () =>
       new Promise<TPart>((resolve, reject) => {

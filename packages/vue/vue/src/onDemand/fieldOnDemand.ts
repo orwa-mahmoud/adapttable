@@ -4,6 +4,7 @@ import {
   getCurrentInstance,
   h,
   onMounted,
+  type ShallowRef,
   shallowRef,
   type VNode,
   watch,
@@ -46,6 +47,28 @@ function silenceBlur(field: HTMLElement): () => void {
 }
 
 /**
+ * Follows whether the reader is using a field, and calls `left` once they have
+ * left it.
+ */
+function watchUse(field: HTMLElement, left: () => void): () => boolean {
+  let inUse = false;
+  const use = (): void => {
+    inUse = true;
+  };
+  // A window that loses focus blurs the field and gives it back.
+  const settle = (): void => {
+    if (field.matches(":focus")) return;
+    inUse = false;
+    left();
+  };
+  for (const name of USES) field.addEventListener(name, use);
+  field.addEventListener("blur", () => {
+    scheduleTick(settle);
+  });
+  return () => inUse;
+}
+
+/**
  * A field whose library control is loaded when the first one is drawn. Until
  * then, and if it does not load, the field is the native one, usable at once.
  * The value is the caller's, so it is the same in both. A focused field hands
@@ -59,14 +82,14 @@ export function fieldOnDemand<TProps extends Record<string, unknown>>(
   field: FieldOnDemandOptions<TProps>
 ) {
   const control = onDemand(field.load);
-  return defineComponent(
-    (props: TProps, { attrs, expose }) => {
+  return defineComponent<TProps>(
+    (props, { attrs, expose }) => {
       const instance = getCurrentInstance();
       // The server drew the native field, so the browser takes that over.
-      const drawn = shallowRef<Component | undefined>(
+      const drawn: ShallowRef<Component | undefined> = shallowRef(
         isHydrating() ? undefined : control.loaded.value
       );
-      let inUse = false;
+      let inUse = (): boolean => false;
       function input(): HTMLInputElement | null {
         const root: unknown = instance?.proxy?.$el;
         if (!(root instanceof Element)) return null;
@@ -79,7 +102,7 @@ export function fieldOnDemand<TProps extends Record<string, unknown>>(
         const native = input();
         const focused = native?.matches(":focus") === true;
         // A day half typed is in the native field alone.
-        if (native && focused && (inUse || native.validity.badInput)) return;
+        if (native && focused && (inUse() || native.validity.badInput)) return;
         const release = native && focused ? silenceBlur(native) : undefined;
         drawn.value = control.loaded.value;
         scheduleTick(() => {
@@ -89,20 +112,7 @@ export function fieldOnDemand<TProps extends Record<string, unknown>>(
       }
       onMounted(() => {
         const native = input();
-        if (!drawn.value && native) {
-          for (const name of USES)
-            native.addEventListener(name, () => {
-              inUse = true;
-            });
-          native.addEventListener("blur", () => {
-            // A window that loses focus blurs the field and gives it back.
-            scheduleTick(() => {
-              if (native.matches(":focus")) return;
-              inUse = false;
-              swap();
-            });
-          });
-        }
+        if (!drawn.value && native) inUse = watchUse(native, swap);
         control.request();
         swap();
       });
