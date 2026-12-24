@@ -47,7 +47,7 @@ export const OWN_FILES = new Set([
   "assistant/assistant.test.ts",
   "assistant/assistant.ts",
   "context-menu/menu.ts",
-  "header-filters/filterHeaderRow.ts",
+  "header-filters/headerFilterControls.ts",
   "header-filters/headerFilterTrigger.ts",
   "row-reorder/rowMoveMenu.ts",
   "row-reorder/rowReorder.test.ts",

@@ -8,7 +8,14 @@ import {
   type TableQuery,
   type TableSource,
 } from "@adapttable/core";
-import { Component, Injector, type Signal, signal } from "@angular/core";
+import {
+  afterNextRender,
+  Component,
+  Injector,
+  PLATFORM_ID,
+  type Signal,
+  signal,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -236,6 +243,53 @@ describe("injectServerData", () => {
     mode = undefined;
     const { source } = await mount();
     expect(source().paginationMode).toBe("infinite");
+  });
+
+  describe("a link to page 3", () => {
+    /** The page, and the table's mode, asked for by the time it is drawn. */
+    async function follow(tableMode?: "paged" | "infinite") {
+      TestBed.overrideProvider(ADAPTTABLE_URL_ADAPTER, {
+        useValue: createMemoryAdapter("page=3"),
+      });
+      const sent: number[] = [];
+      let beforeTable: number[] | undefined;
+      @Component({ template: "" })
+      class LinkedHost {
+        readonly source = injectServerData<Row>({
+          rows: [],
+          total: 7,
+          forceMobile: false,
+          defaults: { limit: 3 },
+          onQueryChange: (query) => {
+            sent.push(query.page);
+          },
+        });
+        constructor() {
+          // A table is drawn after the view that owns its source.
+          afterNextRender(() => {
+            beforeTable = [...sent];
+            this.source().requestPaginationMode?.(tableMode);
+          });
+        }
+      }
+      const fixture = TestBed.createComponent(LinkedHost);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      return { sent, beforeTable };
+    }
+
+    it("waits for the table, then asks once for page 3 when it pages", async () => {
+      expect(await follow("paged")).toEqual({ sent: [3], beforeTable: [] });
+    });
+
+    it("asks once for page 1 when the table loads more", async () => {
+      expect(await follow("infinite")).toEqual({ sent: [1], beforeTable: [] });
+    });
+
+    it("is asked for at once on a server, which draws once", async () => {
+      TestBed.overrideProvider(PLATFORM_ID, { useValue: "server" });
+      expect((await follow()).sent).toEqual([3]);
+    });
   });
 
   it("runs outside an injection context with the injector it is given", () => {

@@ -9,6 +9,8 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptComposingKeys,
+  isComposingKey,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -38,7 +40,12 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
  */
 @Component({
   selector: "adapt-saved-views-menu",
-  imports: [NgbDropdown, NgbDropdownMenu, NgbDropdownToggle],
+  imports: [
+    AdaptComposingKeys,
+    NgbDropdown,
+    NgbDropdownMenu,
+    NgbDropdownToggle,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let l = props().labels;
@@ -69,6 +76,7 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
       <div ngbDropdownMenu>
         @if (popover.open()) {
           <div
+            adaptComposingKeys
             #panel
             role="dialog"
             [attr.aria-label]="l.savedViews"
@@ -195,7 +203,7 @@ export class AdaptSavedViewsMenu implements OnInit {
 
   /** Enter saves, except where it picks a word in an input method. */
   protected saveOnEnter(event: Event): void {
-    if ((event as KeyboardEvent).isComposing) return;
+    if (isComposingKey(event)) return;
     event.preventDefault();
     if (this.trimmed() !== "") this.save();
   }

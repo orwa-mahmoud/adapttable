@@ -1,41 +1,115 @@
 /**
- * Which glyph a row's control shows: the host's own first, then the kit's by
- * name. A kit hands over its drawings and keeps their look.
+ * Which glyph a row's control shows: the host's own first, then the kit's. A
+ * kit hands over its frame and its drawings and keeps their look.
  */
-import type { ReactNode } from "react";
+import {
+  DELETE_ROW_ACTION_KEY,
+  DUPLICATE_ROW_ACTION_KEY,
+  PIN_BOTTOM_ACTION_KEY,
+  PIN_TOP_ACTION_KEY,
+  UNPIN_ROW_ACTION_KEY,
+} from "@adapttable/core/binding";
+import type { ComponentType, ReactNode } from "react";
 
 /**
- * The glyph of a row action.
+ * A glyph made of paths, in the kit's own SVG frame.
  *
- * @param action - The action; its `icon` wins over the kit's.
- * @param glyphs - The kit's glyphs by action key, for the built-in actions.
- * @returns The glyph, or `undefined` for an action that shows its caption.
+ * @typeParam TProps - The frame's own props, such as its size.
+ * @param Frame - The kit's frame: its size, stroke and corners.
+ * @param paths - What each path draws.
+ * @returns The glyph, taking the frame's own props.
  *
  * @public
  */
-export function rowActionIcon(
-  action: Readonly<{ key: string; icon?: unknown }>,
-  glyphs: Readonly<Record<string, ReactNode>>
-): ReactNode | undefined {
-  return (action.icon as ReactNode | undefined) ?? glyphs[action.key];
+/* @__NO_SIDE_EFFECTS__ */
+export function pathGlyph<TProps extends object>(
+  Frame: ComponentType<TProps & { children: ReactNode }>,
+  ...paths: readonly string[]
+): (props: Readonly<TProps>) => ReactNode {
+  return function Glyph(props) {
+    return (
+      <Frame {...props}>
+        {paths.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </Frame>
+    );
+  };
 }
 
 /**
- * The glyph of a row-mode control.
- *
- * @param part - The control's part name.
- * @param icon - The host's answer, which wins: a node replaces the glyph and
- *   `false` asks for the caption as text.
- * @param glyphs - The kit's glyphs by part name.
- * @returns The glyph, or `undefined` for a control that shows its caption.
+ * The kit's drawings for the built-in row actions.
  *
  * @public
  */
-export function rowEditIcon(
-  part: string,
-  icon: unknown,
-  glyphs: Readonly<Record<string, ReactNode>>
-): ReactNode {
-  if (icon === false) return undefined;
-  return (icon as ReactNode | undefined) ?? glyphs[part];
+export interface RowActionGlyphs {
+  readonly Duplicate: ComponentType;
+  readonly Delete: ComponentType;
+  readonly PinTop: ComponentType;
+  readonly PinBottom: ComponentType;
+  readonly Unpin: ComponentType;
+}
+
+/**
+ * Build the lookup of a row action's glyph.
+ *
+ * @param glyphs - The kit's drawings for the built-in actions.
+ * @returns For an action, its own `icon`, else the kit's drawing, else
+ *   `undefined`: the action shows its caption.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function createRowActionIcons(
+  glyphs: RowActionGlyphs
+): (
+  action: Readonly<{ key: string; icon?: unknown }>
+) => ReactNode | undefined {
+  const byKey: Readonly<Record<string, ComponentType | undefined>> = {
+    [DUPLICATE_ROW_ACTION_KEY]: glyphs.Duplicate,
+    [DELETE_ROW_ACTION_KEY]: glyphs.Delete,
+    [PIN_TOP_ACTION_KEY]: glyphs.PinTop,
+    [PIN_BOTTOM_ACTION_KEY]: glyphs.PinBottom,
+    [UNPIN_ROW_ACTION_KEY]: glyphs.Unpin,
+  };
+  return function iconForRowAction({ key, icon }) {
+    const Glyph = byKey[key];
+    return (icon as ReactNode | undefined) ?? (Glyph && <Glyph />);
+  };
+}
+
+/**
+ * The kit's drawings for a row's edit, save and cancel controls.
+ *
+ * @public
+ */
+export interface RowEditGlyphs {
+  readonly Edit: ComponentType;
+  readonly Save: ComponentType;
+  readonly Cancel: ComponentType;
+}
+
+/**
+ * Build the lookup of a row-mode control's glyph.
+ *
+ * @param glyphs - The kit's drawings.
+ * @returns For a control's part name and the host's `icon`, the glyph: a node
+ *   of the host's replaces the kit's, and `false` asks for the caption as text.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function createRowEditIcons(
+  glyphs: RowEditGlyphs
+): (part: string, icon?: unknown) => ReactNode {
+  const byPart: Readonly<Record<string, ComponentType | undefined>> = {
+    "row-edit-begin": glyphs.Edit,
+    "row-edit-save": glyphs.Save,
+    "row-edit-cancel": glyphs.Cancel,
+  };
+  return function iconForRowEditPart(part, icon) {
+    if (icon === false) return undefined;
+    const Glyph = byPart[part];
+    return (icon as ReactNode | undefined) ?? (Glyph && <Glyph />);
+  };
 }

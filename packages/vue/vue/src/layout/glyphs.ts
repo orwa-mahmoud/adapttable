@@ -64,3 +64,27 @@ export function pinGlyph(): VNode {
     [h("path", { d: PIN_PATH })]
   );
 }
+
+/**
+ * A magnifier in a 24 by 24 box, at 16 pixels.
+ *
+ * @param className - The table's class for it.
+ *
+ * @public
+ */
+export function searchGlyph(className: string | undefined): VNode {
+  return h(
+    "svg",
+    {
+      "data-adapttable-part": "search-icon",
+      class: className,
+      viewBox: "0 0 24 24",
+      width: 16,
+      height: 16,
+      "aria-hidden": true,
+      fill: "none",
+      stroke: "currentColor",
+    },
+    [h("circle", { cx: 10, cy: 10, r: 6 }), h("path", { d: "m15 15 5 5" })]
+  );
+}

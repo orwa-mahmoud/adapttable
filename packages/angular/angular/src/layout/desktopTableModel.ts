@@ -40,6 +40,7 @@ import { columnSelectLabel } from "../focus/columnSelectCheckbox";
 import { type RowReorderState } from "../rows/rowReorder";
 import { type RowReorderHandleProps } from "../rows/rowReorderHandle";
 import { type TableTree } from "../tree/tableTree";
+import { keepRecent, readRecent, recentLimit } from "./recentCache";
 import { AdaptTableSurface, scrollBoxStyle } from "./tableSurface";
 import { type BodyCellView, type BodyRow } from "./tableSurfaceHost";
 
@@ -292,7 +293,7 @@ export abstract class AdaptDesktopTableModel<
     }
     const rowId = this.rowId(row);
     const key = `${rowId}:${String(localIndex)}`;
-    const cached = this.handlePropsCache.get(key);
+    const cached = readRecent(this.handlePropsCache, key);
     if (cached?.reorder === reorder && cached.row === row) {
       return cached;
     }
@@ -305,7 +306,7 @@ export abstract class AdaptDesktopTableModel<
       windowStart,
       rowCount,
     };
-    this.handlePropsCache.set(key, props);
+    keepRecent(this.handlePropsCache, key, props, recentLimit(rowCount));
     return props;
   }
   protected treeCellProps(

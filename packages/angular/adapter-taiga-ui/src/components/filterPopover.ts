@@ -1,4 +1,5 @@
 import {
+  AdaptComposingKeys,
   AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
@@ -43,7 +44,12 @@ const MIN_ROOM_BELOW = 160;
  */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [AdaptPanelFocus, ...TAIGA_CONTROLS, NgTemplateOutlet],
+  imports: [
+    AdaptComposingKeys,
+    AdaptPanelFocus,
+    ...TAIGA_CONTROLS,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -67,6 +73,7 @@ const MIN_ROOM_BELOW = 160;
       @if (p.open) {
         <div
           #card
+          adaptComposingKeys
           adaptPanelFocus
           [style.max-height.px]="availableHeight()"
           style="box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; width: 340px; max-width: calc(100vw - 32px)"

@@ -1,9 +1,10 @@
 import type { FilterDef, FilterTypeRegistry } from "@adapttable/core";
 import { filterWidgetFor, type FilterWidgetOf } from "@adapttable/core/binding";
-import type { Component } from "vue";
+import { type Component, type FunctionalComponent, h } from "vue";
 
 import type { TableFeature } from "../features/tableFeature";
 import type { FiltersOptions } from "../filters";
+import type { FilterFieldOptions, FilterFieldPart } from "./filterFieldChrome";
 
 /**
  * One kit's field for one or more built-in widget kinds, composed into a
@@ -46,4 +47,22 @@ export function filterWidgetComponent(
   widgets: readonly FilterWidget[]
 ): Component {
   return filterWidgetFor(def, registry, widgets) ?? blankFilterField;
+}
+
+/**
+ * The widget of one shared field part, drawn by a kit's own field.
+ *
+ * @param field - The kit's field, which takes the parts it draws.
+ * @param part - The part this widget draws.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function fieldPartWidget(
+  field: Component,
+  part: FilterFieldPart
+): FilterWidget {
+  const render: FunctionalComponent<FilterFieldOptions<unknown>> = (props) =>
+    h(field, { ...props, parts: [part] });
+  return { kinds: part.kinds, render };
 }

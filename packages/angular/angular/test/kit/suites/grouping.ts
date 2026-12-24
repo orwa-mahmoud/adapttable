@@ -31,14 +31,15 @@ export function groupingTests(
       title: string;
       team: string;
       points: number;
+      status?: string;
     }
 
     const ROWS: Task[] = [
-      { id: "1", title: "Ship", team: "Core", points: 3 },
-      { id: "2", title: "Test", team: "Web", points: 5 },
-      { id: "3", title: "Plan", team: "Core", points: 2 },
-      { id: "4", title: "Fix", team: "Core", points: 4 },
-      { id: "5", title: "Demo", team: "Web", points: 1 },
+      { id: "1", title: "Ship", team: "Core", points: 3, status: "Open" },
+      { id: "2", title: "Test", team: "Web", points: 5, status: "Open" },
+      { id: "3", title: "Plan", team: "Core", points: 2, status: "Done" },
+      { id: "4", title: "Fix", team: "Core", points: 4, status: "Open" },
+      { id: "5", title: "Demo", team: "Web", points: 1, status: "Done" },
     ];
 
     const COLS: ColumnDef<Task>[] = [
@@ -329,6 +330,59 @@ export function groupingTests(
         all("group-toggle")[0]!.click();
         await settle();
         expect(bodyOrder()).toHaveLength(7);
+      });
+
+      it("nests a second level, and closes one branch alone", async () => {
+        const settle = await mount([grouping<Task>(["team", "status"])]);
+        const drawn = () =>
+          bodyOrder().map((line) => line.replace(/^group:/, "- "));
+        expect(drawn()).toEqual([
+          "- Core",
+          "- Open",
+          "Ship",
+          "Fix",
+          "- Done",
+          "Plan",
+          "- Web",
+          "- Open",
+          "Test",
+          "- Done",
+          "Demo",
+        ]);
+        // The first team's open tasks.
+        all("group-toggle")[1]!.click();
+        await settle();
+        expect(drawn()).toEqual([
+          "- Core",
+          "- Open",
+          "- Done",
+          "Plan",
+          "- Web",
+          "- Open",
+          "Test",
+          "- Done",
+          "Demo",
+        ]);
+        all("group-toggle")[0]!.click();
+        await settle();
+        expect(drawn()).toEqual([
+          "- Core",
+          "- Web",
+          "- Open",
+          "Test",
+          "- Done",
+          "Demo",
+        ]);
+        // The branch opens again as it was left.
+        all("group-toggle")[0]!.click();
+        await settle();
+        expect(drawn().slice(0, 5)).toEqual([
+          "- Core",
+          "- Open",
+          "- Done",
+          "Plan",
+          "- Web",
+        ]);
       });
 
       it("closes each group with a footer carrying its subtotal", async () => {

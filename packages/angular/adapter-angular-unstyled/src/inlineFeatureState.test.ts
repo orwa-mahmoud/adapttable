@@ -225,6 +225,68 @@ it("keeps closed groups closed and follows new grouping options", async () => {
   expect(part("group-footer-row")).toBeDefined();
 });
 
+it("asks a group filter declared anew over the same rows", async () => {
+  const { remake } = await mount((version) => [
+    grouping<Person>(["team"], {
+      groupFilter: (group) =>
+        version === 1 || group.leafRows.some((row) => row.id === "c"),
+    }),
+  ]);
+  expect(rowIds()).toEqual(["a", "b", "c"]);
+  await remake();
+  expect(rowIds()).toEqual(["c"]);
+});
+
+it("closes a branch that failed to load, with the open ids given anew", async () => {
+  const openIds = signal<readonly string[]>([]);
+  const failures: ((reason: Error) => void)[] = [];
+  const { settle } = await mount(() => [
+    tree<Person>({
+      getChildren: () => undefined,
+      hasChildren: () => true,
+      expandedIds: openIds(),
+      onExpandedIdsChange: (ids) => {
+        openIds.set(ids);
+      },
+      onLoadChildren: () =>
+        new Promise<void>((_resolve, reject) => {
+          failures.push(reject);
+        }),
+    }),
+  ]);
+  const expanded = () => part("tree-toggle").getAttribute("aria-expanded");
+  part("tree-toggle").click();
+  await settle();
+  expect(openIds()).toEqual(["a"]);
+  expect(expanded()).toBe("true");
+  failures[0]!(new Error("offline"));
+  await expect.poll(openIds).toEqual([]);
+  await settle();
+  expect(expanded()).toBe("false");
+});
+
+it("keeps an open cell draft while the host closes another group", async () => {
+  const closed = signal<readonly string[]>([]);
+  const { settle, type } = await mount(() => [
+    editing<Person>(() => undefined),
+    grouping<Person>(["team"], {
+      collapsedGroupIds: closed(),
+      onCollapsedGroupIdsChange: (ids) => {
+        closed.set(ids);
+      },
+    }),
+  ]);
+  await type("Draft");
+  const toggles = document.querySelectorAll<HTMLElement>(
+    '[data-adapttable-part="group-toggle"]'
+  );
+  toggles[1]!.click();
+  await settle();
+  expect(closed()).toHaveLength(1);
+  expect(rowIds()).toEqual(["a", "b"]);
+  expect(part<HTMLInputElement>("edit-cell-editor").value).toBe("Draft");
+});
+
 it("keeps a lifted row and moves it through the handler declared last", async () => {
   const { remake, settle } = await mount((version) => [
     rowReorder<Person>(report("move", version)),

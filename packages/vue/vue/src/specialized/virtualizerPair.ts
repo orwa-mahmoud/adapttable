@@ -3,6 +3,7 @@
  * one shared seam of the table body window, the keyed window and the headless
  * row window.
  */
+import { trimItemSizes } from "@adapttable/core/window";
 import {
   elementScroll,
   observeElementOffset,
@@ -93,6 +94,11 @@ export function useVirtualizerPair(input: VirtualizerPairInput): {
       });
       elementVirtualizer._willUpdate();
       pageVirtualizer._willUpdate();
+      trimItemSizes<number | string | bigint>(
+        current().itemSizeCache,
+        settings.count,
+        settings.getItemKey
+      );
       input.afterUpdate();
     },
     { flush: "post" }

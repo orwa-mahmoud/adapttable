@@ -1720,7 +1720,9 @@ shares, so a new binding calls them rather than re-deriving them.
   `readColumnViewport` and `columnWindowPlan` (`ColumnViewport`,
   `ColumnWindowPlan`) window the columns, and a `ColumnSpacerSide` names the
   side of the window a spacer cell holds open; `RowPairMeasureController`
-  measures a row with its open detail panel.
+  measures a row with its open detail panel, and
+  `trimItemSizes(sizes, count, keyAt)` drops the sizes a virtualizer keeps for
+  rows that left.
   `columnScrollTarget({ columns, columnKey, viewport, widths, pinnedKeys,
 leadingWidth, trailingWidth })` returns a logical scroll offset that reveals
   an unpinned column in the space left by pinned columns and reserved controls,
@@ -1832,6 +1834,8 @@ so an editor can put the choice inside its own surface; the table draws its
 notice either way, in cell, row and batch editing alike.
 `EditableColumnLike` is the minimal column shape editing reads, and
 `isCellEditable` / `hasEditableColumns` are the two predicates the chrome uses.
+`warnEditableWithoutWriter` says in development that a table's `editable` columns
+have no handler for a new value: an edit, paste or fill handler is one.
 
 **A save the reader can see.** `onCellEdit` may return a promise;
 `useCellSaveState(options)` (`UseCellSaveStateOptions` in, `CellSaveState` out)
@@ -3360,8 +3364,10 @@ focus is, since kits disagree about when they do it themselves — pass
 one Escape closes one layer),
 `commitOrCancelKeys(onCommit, onCancel)` (Enter and Escape of a one-line
 field, left to an input method while it composes),
-`rowActionIcon(action, glyphs)` and `rowEditIcon(part, icon, glyphs)` (the
-glyph of a row's control: the host's own first, then the kit's),
+`createRowActionIcons(glyphs)` with `RowActionGlyphs` and
+`createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
+control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`
+(a glyph of paths in the kit's own SVG frame),
 `filtersFormOf(Tree, Fields, widgets)` with `FiltersFormTreeProps` and
 `FiltersFormFieldsProps` (the filters panel's body, from the kit's condition
 builder and its simple fields),
@@ -4126,14 +4132,46 @@ room below an open origin, updating on resize and scroll; it does not position
 or draw the overlay. `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE` and
 `PlaceFloatingMenu` place a kit's menus, and `injectTableHostDisplay()` is the
 `display` of a part that may sit on a native table element.
+`AdaptFilterHeaderRowModel` and `AdaptFilterHeaderControlModel` hold the inputs of
+a kit's filter header row and of one compact header filter; the kit gives them its
+`FilterHeaderSlots` and a template over `AdaptFilterHeaderChrome` or
+`AdaptFilterHeaderControlChrome`.
 `injectBulkBarRunner(props)` returns a `BulkBarRunner`: it reads live bulk-action
 labels and confirmation options when invoked and clears selection only on
 success. `keepFocusNear(part, injector)`, called before a pressed control goes
 away, hands focus to the control that takes its place in that part.
 `watchClickedOpener(document)` (`ClickedOpener`) records the button a click
 pressed, so a kit dialog or drawer hands focus back to it on close.
+
+A panel drawn away from its button takes `adaptPanelFocus` (`AdaptPanelFocus`),
+which focuses its first control once it shows, and a menu `adaptMenuKeys`
+(`AdaptMenuKeys`), which walks its enabled entries with the arrows, Home and
+End. `injectOutsidePress(root, close)` closes on a press outside `root`, and
+`closeOnEscape(event, close)` on an Escape that then goes no further.
+`injectLiveContextMenu(props)` is a kit's live context menu, and
+`injectMenuAtPoint(menu, props)` keeps a menu element the kit draws itself at
+the point it was opened. `injectPanelUnderTrigger(open, trigger, panel)` keeps a
+native panel under its button, `injectHeaderFilterTrigger(props)` returns what a
+header filter funnel draws (`HeaderFilterTrigger`), and
+`syncNativeDialog` opens and closes a native `<dialog>`.
+`rowActionItems(actions, row)` and `bulkActionItems(actions, ids)` list what a
+kit draws as `ActionItem`s — icon, danger colour, reason and whether it is
+disabled — and `AdaptActionIcon` draws the icon. `rowEditButtonFace`
+(`RowEditButtonFace`) is the glyph and label of a row edit button, and
+`FIND_GLYPH` the glyphs of the find bar. A kit's slots read
+`ContextMenuSurfaceSlotProps`, `ContextMenuItemSlotProps`,
+`CommandInputSlotProps`, `CommandItemSlotProps`, `SidePanelFrameSlotProps`,
+`SidePanelTabSlotProps` and `SidePanelCloseSlotProps`.
+
+`isComposingKey(event)` says whether a key belongs to an input method, so an
+overlay leaves its Enter and Escape alone, and `AdaptComposingKeys` keeps such a
+key inside a panel whose library closes on any Escape.
 See [building an Angular adapter](./angular/building-an-adapter.md).
 
+- What starts open: `rowDetail` and `nestedTable` take `RowDetailFeatureOptions`
+  (`defaultExpandedRowIds`, or `expandedRowIds` with `onExpandedRowIdsChange`
+  to control the panels), `tree` takes `defaultExpandedIds`, and `grouping`
+  takes `defaultCollapsedGroupIds`.
 - `AdaptTableFeature.mount` receives a `FeatureMountContext`: the live runtime,
   Angular injector, per-table `FeatureState`, and synchronous `flush` /
   `flushAdmission` boundaries. `mountTableFeatures` accepts a feature list or
@@ -4767,7 +4805,9 @@ and `AdaptMobileCards` are the internal desktop body and phone card list;
 `AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `injectSelection` (`SelectionInjectOptions`) is row selection outside a table, and `computedColumn` (`AngularComputedColumnSpec`) a derived column. Every `inject*` that runs outside an injection context takes `InjectorOptions`, naming the injector to run in. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
-A `#tableFooter` template renders under the pager, and `#toolbarStart`,
+A `#tableFooter` template renders between the rows and the pager; `#loading`,
+`#error` (`TableErrorContext`: the error, `retry` and `retrying`) and `#empty`
+(`TableEmptyContext`) replace the table's own states, and `#toolbarStart`,
 `#toolbar` and `#toolbarEnd` templates fill the toolbar's start, middle and
 end. `AdaptDataTable`'s `features` input composes
 factories from secondary entries, each drawing the kit's own native
@@ -5054,7 +5094,7 @@ The following `ɵ` exports are internal cross-entry implementation bridges, not
 application extension points or a stable API: Taiga's `ɵTAIGA_CONTROLS` and
 `ɵAdaptTaigaLabels` and `ɵAdaptTaigaDropdownLabel`; ng-bootstrap's `ɵbootstrapModal` and
 `ɵbootstrapPopperOptions`; ngx-bootstrap's `ɵbootstrapModal` and
-`ɵinjectBootstrapOverlayContainer`; and Spartan's `ɵHlmButton`, `ɵHlmInput`,
+`ɵinjectBootstrapOverlayContainer`, `ɵAdaptDialogToggle`; and Spartan's `ɵHlmButton`, `ɵHlmInput`,
 `ɵHlmCheckbox`, `ɵHlmNativeSelect`, `ɵHlmNativeOption`, `ɵHlmPopoverLabel` and
 `ɵSpartanSelection`.
 Applications should use the documented table, feature and provider APIs instead.
@@ -5447,7 +5487,9 @@ behaviour and structure; a kit draws every control. See
 | `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`, `RowReorderFactory`                     | Signatures of the editing and reorder factories a kit's feature entry exports.                                     |
 | `EditingFamilyFactory`, `FilteringFamilyFactory`, `StandardFeaturesFactory`, `StandardFeatureOptions` | Signatures of the factories that return several features, and the options of the standard ones.                    |
 | `RowTypedFactory`, `RowTypedListFactory`                                                              | A factory typed by its row, returning one feature or a list.                                                       |
-| `kitEditingFamily`, `kitFilteringFamily`, `kitStandardFeatures`                                       | A family's members, or the standard table's, in the order a table takes them.                                      |
+| `kitFilteringFamily`, `kitStandardFeatures`                                                           | A family's members, or the standard table's, in the order a table takes them.                                      |
+| `createKitEditing`, `createKitRowEditing`, `createKitBatchEditing`, `createKitEditingFamily`          | Build a kit's editing factories from the renders of its cell, buttons and bar.                                     |
+| `createKitContextMenu`, `ContextMenuFactory`, `KitContextMenuSlots`                                   | Build a kit's `contextMenu()` from its surface, entry and separator.                                               |
 
 ### Vue navigation channels
 

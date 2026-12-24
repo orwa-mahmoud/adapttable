@@ -18,3 +18,4 @@ An Angular table does less work each time it draws.
 - A table without row reorder no longer listens for drags on its rows.
 - Material, NG-ZORRO and Spartan checkboxes, selects and row menus are looked up and listened to only while they change or are open.
 - An Angular pivot loads about 4.1 KiB gzip less of strings.
+- A windowed table whose rows differ in height places them by their own heights after a sort or a live change.

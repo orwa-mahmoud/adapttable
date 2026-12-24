@@ -104,6 +104,30 @@ export function savedViewsPanelTests(
           "Kept from last year."
         );
       });
+
+      it("renames on Enter, but not on the one that picks a composed word", () => {
+        const { root, host, detect } = mount();
+        root
+          .querySelector<HTMLElement>('[aria-label="Rename view: Mine"]')!
+          .click();
+        detect();
+        const field = root.querySelector<HTMLInputElement>("input")!;
+        field.value = "Ours";
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        detect();
+        const press = (key: string, isComposing: boolean) => {
+          field.dispatchEvent(
+            new KeyboardEvent("keydown", { key, isComposing, bubbles: true })
+          );
+          detect();
+        };
+        press("Enter", true);
+        press("Escape", true);
+        expect(host.onRename).not.toHaveBeenCalled();
+        expect(root.contains(field)).toBe(true);
+        press("Enter", false);
+        expect(host.onRename).toHaveBeenCalledExactlyOnceWith("Mine", "Ours");
+      });
     });
   });
 }

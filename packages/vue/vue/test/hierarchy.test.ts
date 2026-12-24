@@ -571,3 +571,24 @@ function required<T>(value: T | undefined): T {
   if (value === undefined) throw new Error("Expected fixture value");
   return value;
 }
+
+describe("tree column", () => {
+  it.each([
+    [undefined, "Ada"],
+    ["team", "Core"],
+  ])(
+    "draws the chevron in the cell of the column treeColumn names (%s)",
+    (treeColumn, text) => {
+      const { el, stop } = mountTable([
+        tree<Row>({
+          getChildren: (row) => (row.id === "a" ? [rows[1]!] : undefined),
+          treeColumn,
+        }),
+      ]);
+      const toggles = el.querySelectorAll('[data-row-id="a"] [aria-expanded]');
+      expect(toggles).toHaveLength(1);
+      expect(toggles[0]?.closest("td")?.textContent).toContain(text);
+      stop();
+    }
+  );
+});

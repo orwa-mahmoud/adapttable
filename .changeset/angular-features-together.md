@@ -15,6 +15,8 @@ Features of an Angular table work together the way they do on their own.
 - A custom layout counts its items per line again when you resize the items.
 - In the Taiga UI kit, a multi-select cell saves its choices when the reader leaves it.
 - `#tableFooter` draws between the rows and the pager.
+- A host that holds the closed groups or the open branches as a plain list keeps an open cell draft when that list changes, and a branch whose children fail to load closes, so the next click asks again.
+- An export under way keeps its progress, Cancel and Retry when you declare the features again.
 - The pivot panel names each aggregation in the table's language.
 - Enter saves a view under the name typed, and a view marked `readOnly` cannot be deleted.
 - The Retry button of a failed load rests while the retry is on its way.

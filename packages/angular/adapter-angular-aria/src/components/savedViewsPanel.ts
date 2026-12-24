@@ -8,6 +8,7 @@ import type { SavedView, TableLabels } from "@adapttable/angular";
 import {
   AdaptSavedViewGlyph,
   AdaptSavedViewsPanelChrome,
+  isComposingKey,
   type SavedViewsPanelSlots,
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
@@ -259,8 +260,12 @@ class AdaptSavedViewsInput {
     this.props().onChange((event.target as HTMLInputElement).value);
   }
 
-  /** Enter keeps the name. Escape puts the old one back. */
+  /**
+   * Enter keeps the name. Escape puts the old one back. An input method
+   * that is composing a word takes both keys first.
+   */
   protected key(event: KeyboardEvent): void {
+    if (isComposingKey(event)) return;
     if (event.key === "Enter") this.props().onCommit();
     if (event.key === "Escape") this.props().onCancel();
   }

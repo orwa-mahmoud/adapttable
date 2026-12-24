@@ -8,8 +8,10 @@ import {
   AdaptColumnMenuEdgeRowModel,
   AdaptColumnMenuModel,
   AdaptColumnMenuRowModel,
+  AdaptComposingKeys,
   AdaptIcon,
   AdaptLiveRegion,
+  isComposingKey,
 } from "@adapttable/angular/adapter";
 import {
   afterRenderEffect,
@@ -285,6 +287,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptComposingKeys,
     BrnPopover,
     HlmPopoverLabel,
     BrnPopoverContent,
@@ -324,6 +327,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
       </button>
       <ng-template brnPopoverContent>
         <fieldset
+          adaptComposingKeys
           #panel
           class="at-spartan-surface at-spartan-popover"
           data-adapttable-kit="spartan"
@@ -438,7 +442,7 @@ export class AdaptColumnMenu extends AdaptColumnMenuModel {
       const keydown = (event: KeyboardEvent) => {
         if (
           event.key !== "Escape" ||
-          event.isComposing ||
+          isComposingKey(event) ||
           (event.target instanceof Element &&
             event.target.closest(
               '[data-adapttable-part="column-rename-input"]'

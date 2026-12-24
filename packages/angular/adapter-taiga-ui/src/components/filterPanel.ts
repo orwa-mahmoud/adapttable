@@ -2,6 +2,7 @@ import {
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
+  isComposingKey,
   restoreFocusSoon,
   watchClickedOpener,
 } from "@adapttable/angular/adapter";
@@ -203,7 +204,7 @@ export class AdaptFilterDrawer {
             event.target.closest("tui-dropdown"))
         )
           return;
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !isComposingKey(event)) {
           onClose();
           return;
         }

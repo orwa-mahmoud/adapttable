@@ -148,16 +148,11 @@ export function groupingOver<TRow>(
       panelOf(readMaybe(options.features))?.extras?.groupAggregates
     )
   );
-  const {
-    collapsedGroupIds,
-    defaultCollapsedGroupIds,
-    onCollapsedGroupIdsChange,
-  } = untracked(live);
   const collapse = code.collapse({
-    collapsedGroupIds,
-    defaultCollapsedGroupIds,
+    collapsedGroupIds: computed(() => live().collapsedGroupIds),
+    defaultCollapsedGroupIds: untracked(live).defaultCollapsedGroupIds,
     onCollapsedGroupIdsChange:
-      onCollapsedGroupIdsChange &&
+      untracked(live).onCollapsedGroupIdsChange &&
       ((ids) => {
         untracked(live).onCollapsedGroupIdsChange?.(ids);
       }),

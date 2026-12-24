@@ -5,6 +5,7 @@ import {
   assistantIsBusy,
   assistantIsUsable,
   type AssistantStrings,
+  isComposingKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import {
@@ -183,7 +184,8 @@ export class AdaptAssistantComposer {
     })
   );
   private onKeyDown(event: KeyboardEvent): void {
-    if (event.key !== "Enter" || event.isComposing || event.shiftKey) return;
+    if (event.key !== "Enter" || isComposingKey(event) || event.shiftKey)
+      return;
     event.preventDefault();
     if (!this.busy() && this.usable()) this.props().onSend();
   }

@@ -64,6 +64,12 @@ export function tableRowView<TRow>(
   );
 }
 
+const HOST_SLOTS = ["card", "cell", "header", "headerActions", "footer"];
+
+function keptHostSlots(controls: object): readonly unknown[] {
+  return HOST_SLOTS.map((name): unknown => Reflect.get(controls, name));
+}
+
 /**
  * The kit's controls as one object while the host slots they carry stay the
  * same, so the rows drawn with them keep their props.
@@ -73,6 +79,7 @@ export function tableRowView<TRow>(
  *
  * @param build - Builds the kit's controls.
  * @param hostSlots - The host slots `build` put in them, in a fixed order.
+ *   Left out, they are the card, cell, header, header actions and footer.
  * @returns Reads the controls: the kept object, or a new one when a host slot
  *   changed.
  *
@@ -80,7 +87,7 @@ export function tableRowView<TRow>(
  */
 export function keepTableControls<TControls extends object>(
   build: () => TControls,
-  hostSlots: (controls: TControls) => readonly unknown[]
+  hostSlots: (controls: TControls) => readonly unknown[] = keptHostSlots
 ): () => TControls {
   let kept: { controls: TControls; slots: readonly unknown[] } | undefined;
   return () => {

@@ -282,7 +282,8 @@ export function treeCardStyle(level: number): {
 /**
  * The ARIA a table carries while its rows are a tree: a row's level, open
  * state and place among its siblings are only read inside a treegrid, which
- * counts its header row and every entry, shown or not.
+ * counts every entry, shown or not. The header row is left out, as it is from
+ * each row's `aria-rowindex` and from every other table's count.
  *
  * @param entryCount - How many tree entries the table holds; none when its
  *   rows are not a tree.
@@ -296,7 +297,7 @@ export function treeTableAria(entryCount: number | undefined): {
 } {
   return entryCount === undefined
     ? {}
-    : { role: "treegrid", "aria-rowcount": entryCount + 1 };
+    : { role: "treegrid", "aria-rowcount": entryCount };
 }
 
 /**

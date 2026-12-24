@@ -5,6 +5,31 @@
  * not read the DOM, and a query or server entry never imports this module.
  */
 
+/** How many sizes of rows that left are kept, for the ones that come back. */
+const SPARE_SIZES = 5000;
+
+/**
+ * Drop the sizes a virtualizer keeps for rows its list no longer holds, once
+ * they outnumber the ones it does. The virtualizer keeps every size it ever
+ * measured, and a live feed brings new rows for as long as the page is open.
+ *
+ * @param sizes - The virtualizer's sizes, by key.
+ * @param count - How many items the list holds.
+ * @param keyAt - The key of the item at an index.
+ *
+ * @public
+ */
+export function trimItemSizes<TKey>(
+  sizes: Map<TKey, number>,
+  count: number,
+  keyAt: (index: number) => TKey
+): void {
+  if (sizes.size <= 2 * count + SPARE_SIZES) return;
+  const held = new Set<TKey>();
+  for (let index = 0; index < count; index++) held.add(keyAt(index));
+  for (const key of sizes.keys()) if (!held.has(key)) sizes.delete(key);
+}
+
 /**
  * Measures each windowed row together with its open detail panel.
  *
@@ -81,7 +106,8 @@ export class RowPairMeasureController {
       this.#owners.delete(previous);
     }
     pair[half] = node;
-    this.#pairs.set(index, pair);
+    if (pair.row || pair.detail) this.#pairs.set(index, pair);
+    else this.#pairs.delete(index);
     if (node) {
       this.#owners.set(node, index);
       this.#observer?.observe(node);

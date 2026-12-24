@@ -1,4 +1,5 @@
 /** NG-ZORRO portal ownership and scoped dismissal. Positioning belongs to the kit. */
+import { isComposingKey } from "@adapttable/angular/adapter";
 import { FlexibleConnectedPositionStrategy } from "@angular/cdk/overlay";
 import { DOCUMENT } from "@angular/common";
 import {
@@ -87,9 +88,18 @@ export function overlayContains(
   return contains(panel);
 }
 
-/** The deepest kit control gets the first Escape. @internal */
+/**
+ * The deepest kit control gets the first Escape, and an input method that is
+ * composing a word gets it before every control.
+ *
+ * @internal
+ */
 export function overlayEscapeHandled(event: KeyboardEvent): boolean {
-  return event.defaultPrevented || consumedEscapes.has(event);
+  return (
+    event.defaultPrevented ||
+    consumedEscapes.has(event) ||
+    isComposingKey(event)
+  );
 }
 
 /**
