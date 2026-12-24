@@ -10,18 +10,25 @@ import {
   type ContextMenuPoint,
   type TableLabels,
 } from "@adapttable/core";
-import { ACTION_LABELS, resolveFeatureLabels } from "@adapttable/core/binding";
 import {
+  ACTION_LABELS,
+  placeMenuAtPoint,
+  resolveFeatureLabels,
+} from "@adapttable/core/binding";
+import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   type ElementRef,
   input,
+  type Signal,
   type Type,
   viewChild,
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { injectOutsidePress } from "../focus/dismiss";
 
 const ACTION_GROUPS = [ACTION_LABELS] as const;
 
@@ -80,6 +87,31 @@ export interface ContextMenuItemSlotProps {
   };
   /** Close the menu, then run the entry. */
   readonly onSelect: () => void;
+}
+
+/**
+ * Keep a kit's own menu element at the point it was opened, and close it on a
+ * press outside. For a kit whose library draws no menu at a point.
+ *
+ * @param menu - The menu element.
+ * @param props - The surface's props.
+ *
+ * @public
+ */
+export function injectMenuAtPoint(
+  menu: Signal<ElementRef<HTMLElement> | undefined>,
+  props: Signal<ContextMenuSurfaceSlotProps>
+): void {
+  afterRenderEffect(() => {
+    const element = menu()?.nativeElement;
+    if (element) placeMenuAtPoint(element, props().at);
+  });
+  injectOutsidePress(
+    () => menu()?.nativeElement,
+    () => {
+      props().onClose();
+    }
+  );
 }
 
 /**

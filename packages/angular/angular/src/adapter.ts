@@ -22,6 +22,7 @@ export {
   type ContextMenuRow,
   type ContextMenuSlots,
   type ContextMenuSurfaceSlotProps,
+  injectMenuAtPoint,
 } from "./actions/contextMenuChrome";
 export {
   AdaptCommandEmpty,
@@ -40,6 +41,7 @@ export {
 export { rowActionsFor, type RowActionsOptions } from "./actions/rowActions";
 export {
   ADAPTTABLE_CONTEXT_MENU,
+  injectLiveContextMenu,
   injectTableContextMenu,
   type TableContextMenu,
   type TableContextMenuOptions,
@@ -201,10 +203,14 @@ export {
   createFilterFieldId,
 } from "./filters/filterFieldModels";
 export {
+  AdaptFilterHeaderControlModel,
+  AdaptFilterHeaderRowModel,
+  injectTableHostDisplay,
+} from "./filters/filterHeaderModels";
+export {
   AdaptFilterHeaderChrome,
   AdaptFilterHeaderControlChrome,
   type FilterHeaderSlots,
-  injectTableHostDisplay,
 } from "./filters/filterHeaderRow";
 export {
   AdaptFilterTreeChrome,
@@ -218,7 +224,11 @@ export {
   type FilterWidget,
   withFilterWidgets,
 } from "./filters/filterWidgets";
-export { placeUnderTrigger } from "./filters/placeUnderTrigger";
+export {
+  type HeaderFilterTrigger,
+  injectHeaderFilterTrigger,
+} from "./filters/headerFilterTrigger";
+export { injectPanelUnderTrigger } from "./filters/placeUnderTrigger";
 export {
   type FiltersMode,
   type FiltersView,
@@ -237,6 +247,7 @@ export {
   columnSelectLabel,
   type ColumnSelectSlots,
 } from "./focus/columnSelectCheckbox";
+export { closeOnEscape, injectOutsidePress } from "./focus/dismiss";
 export {
   AdaptFillHandleChrome,
   type FillHandleChromeProps,
@@ -249,7 +260,6 @@ export {
   type GridFocusAnnouncement,
 } from "./focus/gridFocusAnnouncer";
 export { keepFocusNear } from "./focus/keepFocusNear";
-export { onOutsidePress } from "./focus/outsidePress";
 export { AdaptMenuKeys, AdaptPanelFocus } from "./focus/panelFocus";
 export { selectionStatsOf } from "./focus/selectionStats";
 export {

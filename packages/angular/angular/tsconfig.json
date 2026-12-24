@@ -7,6 +7,7 @@
     "useDefineForClassFields": false,
     "types": ["node", "vitest/globals"],
     "paths": {
+      "kit-under-test/*": ["../adapter-angular-unstyled/*/index.ts"],
       "@adapttable/angular": ["./src/index.ts"],
       "@adapttable/angular/*": ["./*/index.ts"],
       "@adapttable/angular/features": ["./src/features.ts"],

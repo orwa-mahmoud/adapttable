@@ -19,6 +19,13 @@ export default defineConfig({
   plugins: [angular({ tsconfig: path.join(packageDir, "tsconfig.spec.json") })],
   resolve: {
     alias: [
+      {
+        find: /^kit-under-test\/(.+)$/,
+        replacement: path.resolve(
+          packageDir,
+          "../adapter-angular-unstyled/$1/index.ts"
+        ),
+      },
       // The shared shell's integration contracts use native reference-kit
       // slots, with its feature entries resolving to the same binding source.
       {

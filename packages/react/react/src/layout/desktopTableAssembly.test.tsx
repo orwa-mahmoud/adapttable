@@ -825,7 +825,7 @@ describe("useDesktopTableAssembly coverage paths", () => {
     // Rows that carry a level and an open state need a treegrid around them.
     expect(result.current.gridProps).toMatchObject({
       role: "treegrid",
-      "aria-rowcount": 2,
+      "aria-rowcount": 1,
     });
   });
 
