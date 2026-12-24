@@ -36,4 +36,3 @@ React tables use more of their library's own components, and phone cards read at
 - **Ant Design**: a table with `virtualize()` works on React 18.
 - **Ant Design**: with `virtualize()`, the last group can be scrolled to, on a desktop, in a `maxHeight` box and on a phone, a tree's phone cards are windowed too, and find brings a match in any group into view.
 - **Ant Design**: Enter, paste, fill and find act on the row you see in a table with groups, extra rows or pinned rows, `summaryRow` totals leave pinned totals out, and phone cards draw your `extraRows`.
-- A group's toggle and its checkbox say which group they act on: "Collapse group: Asia", "Select all: Asia".
