@@ -61,9 +61,14 @@
         </li>
       }
       @case ("group") {
+        @let group = slot.entry;
+        <!-- The button for more of a group's rows stands as deep as its heading. -->
+        @let moreRows = group.kind === "groupMore" && group.scope === "rows";
         <li
           style="display: block; grid-column: 1 / -1; min-width: 0"
-          [style.margin-inline-start]="levelIndent(slot.entry.level)"
+          [style.margin-inline-start]="
+            levelIndent(moreRows ? group.level - 1 : group.level)
+          "
           [adaptAttrs]="lineAttrs(slot.key)"
         >
           <ng-container
