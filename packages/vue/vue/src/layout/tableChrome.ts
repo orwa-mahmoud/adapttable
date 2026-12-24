@@ -40,6 +40,7 @@ import {
 } from "../selection/checkboxControl";
 import type { DataTableSlots } from "../tableAdapterContracts";
 import type { TableRail } from "../useDataTable";
+import type { ColumnMenuClassNames } from "./columnMenuClassNames";
 import type { RowActionControl } from "./modelChannels";
 import { desktopRowContext, tableRowView } from "./rowView";
 import {
@@ -56,7 +57,8 @@ import {
   TableSummaryChrome,
   type TableSummaryClassNames,
 } from "./tableSummaryChrome";
-export interface TableChromeClassNames extends TableSummaryClassNames {
+export interface TableChromeClassNames
+  extends ColumnMenuClassNames, TableSummaryClassNames {
   readonly groupCell?: string;
   readonly groupCard?: string;
   readonly groupSelect?: string;
@@ -67,44 +69,6 @@ export interface TableChromeClassNames extends TableSummaryClassNames {
   readonly expandButton?: string;
   readonly expandHeader?: string;
   readonly expandCell?: string;
-
-  readonly columnMenu?: string;
-  readonly columnMenuButton?: string;
-  readonly columnMenuPanel?: string;
-  readonly columnMenuHeader?: string;
-  readonly columnMenuTitle?: string;
-  readonly columnMenuSearch?: string;
-  readonly columnMenuBulk?: string;
-  readonly columnMenuBulkButton?: string;
-  readonly columnMenuItem?: string;
-  readonly columnMenuGrip?: string;
-  readonly columnMenuVisibility?: string;
-  readonly columnMenuLabel?: string;
-  readonly columnMenuPin?: string;
-  readonly columnMenuMore?: string;
-  readonly columnMenuSubmenu?: string;
-  readonly columnMenuAction?: string;
-  readonly columnMenuChoice?: string;
-  readonly columnMenuChoiceLabel?: string;
-  readonly columnMenuChoiceSelect?: string;
-  readonly columnMenuSeparator?: string;
-  readonly columnMenuAutoSize?: string;
-  readonly columnMenuReset?: string;
-  readonly columnRenameForm?: string;
-  readonly columnRenameLabel?: string;
-  readonly columnRenameInput?: string;
-  readonly columnRenameError?: string;
-  readonly columnRenameSave?: string;
-  readonly columnRenameCancel?: string;
-  readonly columnRenameAnnouncer?: string;
-  readonly headerRenameButton?: string;
-  readonly headerRenameForm?: string;
-  readonly headerRenameLabel?: string;
-  readonly headerRenameInput?: string;
-  readonly headerRenameError?: string;
-  readonly headerRenameSave?: string;
-  readonly headerRenameCancel?: string;
-  readonly headerRenameAnnouncer?: string;
 
   readonly table?: string;
   readonly thead?: string;

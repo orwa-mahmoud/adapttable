@@ -25,7 +25,6 @@ import {
   h,
   type MaybeRefOrGetter,
   onScopeDispose,
-  shallowRef,
   toValue,
   type VNode,
   type VNodeChild,
@@ -36,6 +35,7 @@ import type { ColumnDef } from "../columnDef";
 import { useInstanceId } from "../componentId";
 import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
+import { useClearedValidation, useRevision } from "./cellScope";
 import { editableUnitModel } from "./editableUnitModel";
 import { useEditableCell } from "./editingModels";
 export type VueEditableCellProps<TRow> = EditableCellSlotProps<
@@ -85,41 +85,23 @@ export function useEditableCellModel<TRow>(
     editableUnitModel({ ...toValue(input), controller: cell.value })
   );
   const ctrl = computed(() => unit.value.controller);
-  const revision = shallowRef(0);
   // A target returning A → B → A is a new session, even when the row id matches.
-  watch(
-    () => {
-      const props = toValue(input);
-      const editing = props.editing;
-      return [
-        props.rowId,
-        props.column.key,
-        unit.value.unit,
-        editing?.state.close,
-        unit.value.unit === "cell"
-          ? editing?.state.active
-          : editing?.rowEditing?.activeRowId,
-        editing?.rowEditing?.setDraft,
-        editing?.batch?.setDraft,
-      ];
-    },
-    (next, previous) => {
-      if (next.some((value, index) => !Object.is(value, previous[index])))
-        revision.value++;
-    },
-    { flush: "sync" }
-  );
-  const clearValidation = () => {
+  const revision = useRevision(() => {
     const props = toValue(input);
-    props.editing?.validation?.clear(props.rowId, props.column.key);
-  };
-  watch(
-    active,
-    (enabled) => {
-      if (!enabled) clearValidation();
-    },
-    { flush: "sync" }
-  );
+    const editing = props.editing;
+    return [
+      props.rowId,
+      props.column.key,
+      unit.value.unit,
+      editing?.state.close,
+      unit.value.unit === "cell"
+        ? editing?.state.active
+        : editing?.rowEditing?.activeRowId,
+      editing?.rowEditing?.setDraft,
+      editing?.batch?.setDraft,
+    ];
+  });
+  const clearValidation = useClearedValidation(active, () => toValue(input));
   const prefix = useInstanceId(() => "");
   let activate: HTMLButtonElement | null = null;
   let restore = false;
