@@ -276,7 +276,7 @@ adapt-showcase-matrix-page *::after {
   background: var(--ng-row-surface, var(--ng-surface));
 }
 
-.mx-ng--unstyled [data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
+.mx-ng--unstyled [data-adapttable-part="column-menu-pin"][data-active] {
   border-color: var(--ng-accent);
   background: var(--ng-accent);
   color: var(--ng-surface);
