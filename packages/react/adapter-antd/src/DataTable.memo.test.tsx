@@ -21,6 +21,7 @@ describe("rows antd draws", () => {
   const { DataTable } = kit;
   const {
     batchEditing,
+    cellNavigation,
     columnMenu,
     editHistory,
     editing,
@@ -107,6 +108,19 @@ describe("rows antd draws", () => {
   ];
   it.each(composed)("draws none for a letter typed over %s", (_, features) => {
     mount({ features });
+    typeInSearch();
+    expect(drawn).not.toHaveBeenCalled();
+  });
+
+  it("draws none for a letter typed beside a range that can be filled", () => {
+    mount({ features: [cellNavigation({ onFill: write })] });
+    const cell = (address: string) =>
+      document.querySelector<HTMLElement>(`[data-grid-cell="${address}"]`)!;
+    fireEvent.mouseDown(cell("0:0"));
+    fireEvent.mouseDown(cell("1:0"), { shiftKey: true });
+    fireEvent.mouseUp(cell("1:0"));
+    expect(document.querySelectorAll("[data-cell-selected]")).toHaveLength(2);
+    drawn.mockClear();
     typeInSearch();
     expect(drawn).not.toHaveBeenCalled();
   });

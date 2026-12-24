@@ -212,9 +212,10 @@ export function useGridFocus<TRow>(
     [controller, enabled, columnsWindowed]
   );
 
+  const canFill = onFill !== undefined;
   const fillHandleCell = useMemo(
-    () => gridFillHandleCell({ enabled, range, canFill: onFill !== undefined }),
-    [enabled, range, onFill]
+    () => gridFillHandleCell({ enabled, range, canFill }),
+    [enabled, range, canFill]
   );
 
   const getFillHandleProps = useCallback(
