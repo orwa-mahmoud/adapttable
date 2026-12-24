@@ -597,7 +597,9 @@ styles the panel without importing the table component.
 
 `filterOperator` styles native operator selects, and `filterCheckboxGroup`
 styles the multi-select group wrapper. `filterCheckbox` applies to each option's
-label; its input retains its own accessible name. `undoButton` and `redoButton`
+label; its input retains its own accessible name. `filterOptionsError` styles
+the line a filter shows when its choices did not load; it reads
+`labels.errorMessage` and carries the `filter-options-error` part. `undoButton` and `redoButton`
 style the history controls.
 
 The table is unthemed. Attribute fallthrough applies ordinary host attributes
@@ -1056,8 +1058,8 @@ while composing the feature, including server setup, rather than being an alias
 for Vue's `onMounted`.
 
 `feature(id, patch?, setup?)` creates a declaration, with the code the patch's
-options run on: `feature("mine", { selectable: true })` selects rows. An object
-written without it brings no code, so compose `selection()` with it; a
+options run on: `feature("mine", { selectable: true })` selects rows. For an
+object written without it the table loads that code after its first draw; a
 development warning says so. `extendFeature(base, renders)` appends typed render fills. `normalizeFeatures(features)` validates
 IDs/callbacks and resolves duplicates before application: the last declaration
 wins, with a development warning. `featureOptionsOf(features)` merges patches;

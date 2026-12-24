@@ -31,6 +31,7 @@ Vue tables answer as the React and Angular ones do.
 - `useFilter`, `useSort`, `useSearch`, `usePagination` and `useViews` hold a value from the moment it is set, so one handler can set it, read it and change it again.
 - A sparkline column keeps the header given in its `column` options.
 - A live feed the app closes reports `closed`, and opens again when its address or `enabled` changes.
+- A select or multiple choice filter whose options do not load says so where the filter is, with the words of `labels.errorMessage`. `classNames.filterOptionsError` styles the line.
 - A relative date filter offers its days by name, with a number box for "last" and "next" days. The two bounds of a range filter are named From and To, in the header row too, a text filter shows its `placeholder`, and the empty choice of a select filter reads All.
 - A narrow table gives up the columns that set `responsivePriority`, highest number first; the cards keep every field.
 - `batchEditing()` outlines a changed cell, in a high-contrast theme too, and there the grouping panel keeps its frame.

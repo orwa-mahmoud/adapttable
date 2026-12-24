@@ -66,6 +66,25 @@ describe("AdaptUnderTrigger", () => {
     expect(panel().style.top).toBe("54px");
   });
 
+  it("draws the panel in the browser's top layer, where there is one", async () => {
+    const shown: Element[] = [];
+    Object.defineProperty(HTMLElement.prototype, "showPopover", {
+      configurable: true,
+      value(this: HTMLElement) {
+        shown.push(this);
+      },
+    });
+    try {
+      await drawn();
+      expect(shown).toEqual([panel()]);
+      expect(panel().getAttribute("popover")).toBe("manual");
+      expect(panel().style.margin).toMatch(/^0/);
+      expect(panel().style.left).toBe("100px");
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
+    }
+  });
+
   it("lines the panel up with the button's right edge in RTL", async () => {
     button.left = 600;
     await drawn("rtl");

@@ -22,6 +22,7 @@ import {
   hasActiveHeaderFilter,
   headerFilterLabel,
   type KitButtonProps,
+  type KitIconButtonProps,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
   type TableSource,
@@ -49,6 +50,7 @@ import {
   Select,
   TextInput,
   TooltipIconButton,
+  unclipped,
 } from "./primitives";
 
 export type {
@@ -68,6 +70,10 @@ export type { FilterHeaderControlProps };
 
 const Button = /* @__PURE__ */ button("xs");
 const IconButton = /* @__PURE__ */ iconButton("sm");
+/** A tree's or a column group's chevron, its press area whole. */
+const ToggleButton = ({ style, ...rest }: Readonly<KitIconButtonProps>) => (
+  <IconButton {...rest} style={unclipped(style)} />
+);
 /** A whole touch target for the cards' move-up and move-down. */
 const TouchIconButton = /* @__PURE__ */ iconButton("xl");
 
@@ -217,14 +223,18 @@ export const AgentApproval = /* @__PURE__ */ createAgentApproval({ Button });
  *
  * @public
  */
-export const TreeToggle = /* @__PURE__ */ createTreeToggle({ IconButton });
+export const TreeToggle = /* @__PURE__ */ createTreeToggle({
+  IconButton: ToggleButton,
+});
 
 /**
  * A tree row's first cell: indentation, toggle and content.
  *
  * @public
  */
-export const TreeCell = /* @__PURE__ */ createTreeCell({ IconButton });
+export const TreeCell = /* @__PURE__ */ createTreeCell({
+  IconButton: ToggleButton,
+});
 
 /**
  * The control that collapses a grouped column header.
@@ -232,7 +242,7 @@ export const TreeCell = /* @__PURE__ */ createTreeCell({ IconButton });
  * @public
  */
 export const ColumnGroupToggle = /* @__PURE__ */ createColumnGroupToggle({
-  IconButton,
+  IconButton: ToggleButton,
 });
 
 /**

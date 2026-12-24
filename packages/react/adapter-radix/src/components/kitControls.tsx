@@ -41,7 +41,6 @@ import { useRef, useState } from "react";
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
 import { keepOnComposingEscape } from "./composingEscape";
-import { ghostTarget } from "./ghostTarget";
 import {
   AccentIconButton,
   Button,
@@ -203,7 +202,7 @@ function RowMoveMenu({
             size="1"
             variant="ghost"
             color="gray"
-            style={ghostTarget(targetStyle)}
+            style={targetStyle}
             aria-label={label}
             data-adapttable-part="row-move-menu-trigger"
             onClick={(event) => event.stopPropagation()}

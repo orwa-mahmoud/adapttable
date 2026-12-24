@@ -3599,6 +3599,7 @@ function Frame({
 }
 
 const kit: KitTable = {
+  windowsLongLists: true,
   Frame,
   toolbar: (props) => <Toolbar {...props} />,
   body: (view) =>
@@ -3887,12 +3888,26 @@ same model, each kit's pixels.
   `kit.body`, `kit.skeleton`, `kit.empty` or `kit.error` for the region the
   table is in, and hands `kit.Frame` the finished regions as
   `KitTableFrameProps`: `announcers`, `toolbar`, `bars`, `main`, `loadMore`,
-  `footers` and `overlays`, in reading order. When a header filter matches no
-  row (`chrome.emptyUnderHeader`) it calls `kit.body` without rows and draws
-  `kit.empty` below it; a kit whose library shows an empty table itself sets
-  `emptyInTable: true` and draws that view inside its table.
+  `footers` and `overlays`, in reading order.
+- **A header that stays without rows** (`chrome.emptyUnderHeader`): a header
+  filter matches no row, or its rows are on their way. `TableComposition` calls
+  `kit.body` without rows and draws `kit.empty` below it. While rows load, a kit
+  with `loadingLine: (width) => …`, one placeholder line for a cell, has
+  placeholder rows in its own table, drawn by `createDesktopTable` in the
+  table's columns; without `loadingLine`, and for a skeleton of the host's own,
+  the skeleton stands below the header.
+- **A kit whose library shows an empty table itself** sets `emptyInTable: true`
+  and draws the empty view inside its table. While rows load under the header,
+  its `kit.skeleton` is called with `shape.inTable` and drawn as that view: rows
+  alone, with no header row.
+- **`windowsLongLists: true`** says the kit's table and cards can draw some of
+  the rows: the ones in `tableProps.rowEntries`, with `paddingTop` and
+  `paddingBottom` around them and the scroll and measuring refs attached. What
+  `createDesktopTable` and `createMobileCards` build does. A long plain list
+  then [windows without `virtualize()`](./virtualization.md#how-it-works).
+  Without it, a table draws every row until it composes that feature.
 - **By hand, two components.** `DataTableContent` does the rendering inside
-  the providers.
+  the providers. `DataTableShellView` takes `windowsLongLists` as a prop.
 - **`useDataTableShell(props, renderAutoForm)`** resolves the tier
   (`source`, else `data`), builds the declarative-filter
   runtime, wires the chrome, and returns the `tableProps` and `toolbarProps`
@@ -5811,9 +5826,11 @@ declarations and the standalone definitions into a filter runtime;
   dropdown the kit portals out of the overlay (a select menu, a date picker)
   is not treated as an outside click. A true outside press or **Escape**
   closes it.
-- **When nothing matches.** The header stays while a search or filter hides
-  every row, with the open overlay, its field and the focus, so a typo is
-  corrected where it was typed. The kit's empty view, or your `slots.noResults`,
+- **When nothing matches, or rows are loading.** The header stays while a search
+  or filter hides every row, with the open overlay, its field and the focus, so a
+  typo is corrected where it was typed. It stays too while a server or query
+  source loads the rows of a changed filter: the kit's placeholder rows, or your
+  `slots.skeleton`, stand under it. The first load shows the skeleton alone. The kit's empty view, or your `slots.noResults`,
   stands in the place of the rows with its "Clear all"; column totals and extra
   rows go with the rows. A table with no data at all shows the empty view alone.
 - **`headerFilters({ closeOnSelect: true })`.** Off by default. When set, the overlay also
@@ -12207,8 +12224,9 @@ succeeds clears it.
 
 The toolbar menu says it for you: while there is an `error`, one line above the
 save row reads "Saved views could not be updated" (`labels.savedViewsError`),
-in the kit's error text and announced to a screen reader. The store's own reason
-is never shown.
+in the kit's error text and announced to a screen reader. The
+[management panel](#the-management-panel) says the same when you pass it the
+`error`. The store's own reason is never shown.
 
 ## Views outliving the table that saved them
 
@@ -12347,9 +12365,13 @@ import { SavedViewsPanel } from "@adapttable/mantine";
   onMove={move}
   onSetDefault={setDefault}
   onRemove={remove}
+  error={error}
   footer={<span>Upgraded on load: Legacy view (v1)</span>}
 />;
 ```
+
+`error` is the one `useSavedViews` returns: while it is set, the panel shows and
+announces "Saved views could not be updated" under the views.
 
 `footer` puts anything of yours inside the card, under the list — a note about
 where the views came from, a link to your own docs. Outside the card a line
@@ -12373,7 +12395,8 @@ already on screen, and Escape abandons the edit without changing anything.
 
 The card names four parts for styling and testing: `saved-views-panel` and
 `saved-views-title` on the card, `saved-view-row` on each view, and
-`saved-views-footer` on your note.
+`saved-views-footer` on your note. The line about a change that was not kept is
+`views-error`, as in the menu.
 
 ## Example
 
@@ -12618,10 +12641,11 @@ real measured sizes (like the `140` above) when your cells differ.
   window extends itself at the box's scroll end instead. Without a window, a
   `maxHeight` box loads the next page as it nears its own end too, with the
   **Load more** button below it.
-- Ant Design maps `virtualize()` to antd's **native** virtual table mode on
-  desktop; on mobile the cards window through the shared engine, just like
-  every other adapter, and the page-level sentinel keeps loading more, or the
-  cards' own box under `maxHeight`.
+- Ant Design maps `virtualize()` to antd's **native** virtual table mode for
+  the flat rows and trees of a desktop table. Its grouped rows, and its cards on
+  mobile, window through the shared engine, just like every other adapter, and
+  the page-level sentinel keeps loading more, or the cards' own box under
+  `maxHeight`.
   `virtualize({ virtualizeColumns: true })` has no effect there: antd owns its scroller, so there is
   no measured box for the horizontal window, and every column stays in the DOM.
 
@@ -14635,6 +14659,11 @@ ships is written against the same values, so it is a convenience and never a
 requirement. `examples/ai-assistant-custom-ui.tsx` is a complete panel with no
 widget in it.
 
+`errorCode` says why a turn stopped, and `request-failed` that its request got no
+usable answer. `labels.assistantUnresolved(errorCode)` is the sentence for a
+code; `error` is the message itself, to show when a code has no sentence or there is
+no code.
+
 The rules it keeps:
 
 - **One send at a time**, reserved before any await, so two clicks in one tick
@@ -15376,10 +15405,15 @@ function Orders({ rows }: { rows: Order[] }) {
 }
 ```
 
-`assistant.error` carries the last failure and each receipt says what
-actually happened — `executed`, `staged`, `partial`, `awaiting-approval`,
-`rejected`, `stale`, `failed` or `cancelled`. A staged write is not a saved one, and the
-panel says so rather than reporting success.
+`assistant.error` carries the last failure. When a request was refused, timed out,
+could not reach the backend or got an answer that cannot be read, `assistant.errorCode` is
+`request-failed`: the panel shows a sentence from its labels, and the browser
+console holds the full error. A message written by your own transport or backend
+is shown as it is.
+
+Each receipt says what actually happened — `executed`, `staged`, `partial`,
+`awaiting-approval`, `rejected`, `stale`, `failed` or `cancelled`. A staged write
+is not a saved one, and the panel says so rather than reporting success.
 
 **2. Your own agent, our executor.** You already have a model call and a reply
 to parse. Map whatever it produced onto a capability key and arguments, and
@@ -18950,9 +18984,10 @@ the press is cancelled. Mouse and pen presses never open the menu by holding.
 
 - **Keyboard.** In the palette, focus moves to the search input on open. The
   arrow keys move the highlighted entry (wrapping), Home and End jump to the
-  ends, Enter runs it and Escape closes. Tab stays inside the dialog. Clicking
-  outside closes it. Focus returns to the element that had it before the
-  palette opened. The context menu is the kit's own menu primitive, which
+  ends, Enter runs it and Escape closes the palette alone, not a panel under
+  it. Tab stays inside the dialog. Clicking outside closes it. Focus returns to
+  the element that had it before the palette opened, before the command runs, so
+  a command can move it on. The context menu is the kit's own menu primitive, which
   handles arrow keys, typeahead and Escape; closing returns focus to the
   header, row or cell it opened from.
 - **Screen readers.** The palette is a dialog named `labels.commandPalette`
@@ -21254,7 +21289,7 @@ shares, so a new binding calls them rather than re-deriving them.
   finish the shell.
 - **Table chrome state.** `chromeBodyRegion` (`ChromeBodyRegion`),
   `chromeEmptyVariant`, `chromeEmptyUnderHeader` (whether the header stays
-  over the empty view, for the filters in it), `chromeIsRefreshing`,
+  over a "no results" view, for the filters in it), `chromeIsRefreshing`,
   `chromeShowFooter`,
   `clearChromeFilters`, `clearSearchAndFilters` (the no-results view's clear,
   which takes the search too), `selectionObserverIds`, `rowReorderEnablement`,
@@ -22132,7 +22167,7 @@ from your kit and pass `fields`, `config` and `onChange`. It is
 
 **`SavedViewsPanel`** is each adapter's pre-wired management panel — import it
 from your kit and pass the views plus the five handlers. shadcn's names its own
-`SavedViewsPanelProps`: the views, the five handlers, `labels`, `footer`,
+`SavedViewsPanelProps`: the views, the five handlers, `error`, `labels`, `footer`,
 `className`, and a `classNames` map merged per key over the shadcn preset. It
 is the panel's whole contract, with no slot type to fill in — the kit has
 already filled them.
@@ -22149,8 +22184,9 @@ session only. See [saved views](./saved-views.md).
 
 **The saved-views management panel.** `SavedViewsPanelChrome` from
 `@adapttable/react/adapter` is a titled card listing every saved view;
-`SavedViewsPanelChromeProps` takes the views, the five handlers, and an
-optional `footer` rendered inside the card under the list. Applying a view is
+`SavedViewsPanelChromeProps` takes the views, the five handlers, an optional
+`error` (the one of `useSavedViews`, told in one line under the list) and an
+optional `footer` rendered inside the card. Applying a view is
 clicking its name; rename, move, set-default and delete are an icon cluster
 described by `SavedViewRowControl`, keyed by `SavedViewControlKey`.
 `SavedViewsPanelSlots` names the four kit-supplied pieces —
@@ -23039,8 +23075,10 @@ pager renderers) and props shaped as `KitTableProps`, which adds
 and the host's `tableFooter`) to the shell's props; its toolbar receives
 `KitToolbarProps`, whose `loadsMore` says the table loads its next page as it
 scrolls. The frame receives the table's `density`, and the skeleton renderer a
-`KitSkeletonShape`: whether the body will be cards and whether rows have
-actions. `KitLoadingProps` and `KitErrorProps` are what a kit's own placeholder
+`KitSkeletonShape`: whether the body will be cards, whether rows have
+actions, and `inTable` when the placeholder is rows inside the kit's own table.
+`loadingLine` draws one placeholder line for the rows of a table whose header
+stays while they load. `KitLoadingProps` and `KitErrorProps` are what a kit's own placeholder
 and load-failure components take.
 
 A kit's desktop table and mobile cards draw each optional control with
@@ -23830,7 +23868,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`,
   and what the table draws for filters under `filtersView`. The built-in
   factories file these, and `withFeatureImplementation` adds the matching
-  function to an implementation of your own. `feature(id, patch)` files the
+  function to an implementation of your own, and what joins `findInTable` and
+  `editHistory` to the table. `feature(id, patch)` files the
   code of the options its patch sets: the filters' view for `filters` and
   `headerFilters`, and the column layout for `resizableColumns`,
   `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`.
@@ -24389,7 +24428,8 @@ groups)` builds that layout; the layout features file it under
   and `injectSavedViews` (`SavedViewsOptions`, returning `SavedViewsState`)
   the saved views over the table's URL. `AdaptSavedViewsPanelChrome`
   (`SavedViewsPanelSlots`) is the management panel for that list — rename,
-  reorder, choose the default and delete — and `AdaptSavedViewGlyph` draws
+  reorder, choose the default and delete, with one line under the views while
+  its `error` is set — and `AdaptSavedViewGlyph` draws
   each row's control. `urlAdapterFor` resolves the one URL
   adapter a table and its features share.
 - `fromStore(store, options)` turns any core store, an `ExternalStore`, into a
@@ -31471,7 +31511,8 @@ for a stable comparable value. Use primitives accepted by `SortableValue`.
 
 `multiSort()` from your kit's `/multi-sort` entry makes Shift-click add a
 column to the existing chain. Each member cycles ascending, descending and
-removed. Headers show sort priority. A normal single-column sort replaces
+removed. Each header shows its place in the chain and the arrow of its own
+direction. A normal single-column sort replaces
 the chain.
 
 With a prebuilt source, `source().setSort("amount", "desc")` sets a single
@@ -31996,8 +32037,10 @@ fields beside the builder.
 
 When a search or filter hides every row, the header stays with the open
 overlay, its field and the focus, and the empty view with its "Clear all"
-stands below it, in the place of the rows. A table with no data at all shows
-the empty view alone.
+stands below it, in the place of the rows. The header stays too while a source
+loads the rows of a changed filter, with the loading view, or your `#loading`
+template, below it. A first load, and a table with no data at all, show their
+view alone.
 
 ## A compact row in a custom table
 
@@ -35895,6 +35938,7 @@ import { AdaptSavedViewsPanel } from "@adapttable/angular-unstyled/saved-views";
       [onMove]="move"
       [onSetDefault]="views.setDefault"
       [onRemove]="views.remove"
+      [error]="views.error()"
     />
   `,
 })
@@ -35912,6 +35956,9 @@ This standalone controller must use the same backend and namespace as the
 table whose state it manages. Two controller instances do not become a
 shared live list merely by using the same storage key; call `reload()` after
 an external change or make one controller the owner of a custom interface.
+
+While `error` is set, the panel shows and announces the menu's line,
+`labels.savedViewsError`, under the views.
 
 The panel focuses its rename input. Enter commits and Escape cancels. It
 shows read-only/default labels and disables unavailable management actions.
@@ -36663,8 +36710,9 @@ All-row server exports need `onExportAll`, `request` or explicitly capped
 export controller owns busy, error and retry presentation and releases its run
 on destroy. `onAfterExport` means browser handoff, not a confirmed file save.
 
-Browser printing only sees content available to the print flow. A virtualized
-or server-paged table is not automatically a complete report. Build a full
+Browser printing takes every row the table holds, the rows a virtualized table
+keeps off screen included. A paged or server table holds the rows it has loaded,
+so it is not automatically a complete report. Build a full
 report with a declared export scope when that is the intent. Keep print/export
 controls available to keyboard and mobile users, and use localized labels and
 the correct direction in the host.
@@ -37191,7 +37239,8 @@ permissions to a voice turn as to a typed one.
 
 `send()` returns a promise, `busy` identifies an in-flight turn and `stop()`
 requests cancellation. Awaiting approval is still busy work that can be
-stopped. `error` and `errorCode` describe failed turns; receipts report actual
+stopped. `error` and `errorCode` describe failed turns, and a request that got no
+usable answer has the code `request-failed`; receipts report actual
 table outcomes. Suggestions are filtered against capabilities the table
 currently offers. `clear()` refuses while a turn is in flight.
 
@@ -39889,8 +39938,9 @@ npx @adapttable/cli migrate-column-layout src
 The command adds `columnLayout()` to each table that passes a layout and has no
 such feature. It draws no control, so the table looks as it did. Each
 table of a file is read on its own. A table whose features the command cannot
-find is listed with its file, its line and the reason, and `--check` lists
-the changes without writing them. It does not see a table in a file that imports
+find is listed with its file, its line and the reason, and so is one whose features are
+written in the template of a component without `<script setup>`, which cannot call
+an import. `--check` lists the changes without writing them. The command does not see a table in a file that imports
 nothing from a kit, or in a template joined from several strings.
 
 ```vue
@@ -40469,7 +40519,7 @@ const features = [multiSort()];
 
 Use `:searchable="false"` to omit the search field, and `getSearchText` to choose the text searched for each row. `searchDebounceMs` controls the draft delay, and `searchPlaceholder` sets the search box placeholder ahead of the `searchPlaceholder` label. With a supplied server source, query changes request data from the host; the table does not download the complete dataset to sort it.
 
-A custom header owns its sort control. Invoke the provided `toggleSort` callback instead of changing the row array. For headless surfaces, use the sorting state and requests exposed by `useDataTable`; see the [API](./api.md).
+Every kit's sortable header shows an arrow for the column's direction, and a faint one while it is not sorted. A custom header owns its sort control: draw the direction from `sortDir` (undefined while the column is not sorted) and the place in a multi-sort from `sortIndex`, and invoke the provided `toggleSort` callback instead of changing the row array. For headless surfaces, use the sorting state and requests exposed by `useDataTable`; see the [API](./api.md).
 
 To sort or search from controls of your own, bind them with `useSort(link)`
 and `useSearch(link)` — see [host-drawn controls](./host-controls.md).
@@ -40954,9 +41004,9 @@ table does the same and leaves the fields to its headers; phone cards have no
 headers and keep them in the panel. `fields: true` keeps them there in both. The
 popover is anchored with no backdrop; the drawer uses a native modal dialog. Escape closes an open surface and returns focus to its
 trigger. Header filters are desktop-only; the toolbar filters remain available
-on mobile cards. When no row matches a header filter, the header, the open
-filter and the focus in it stay, with the empty state and its "Clear all" below
-the header.
+on mobile cards. When no row matches a header filter, and while its rows load,
+the header, the open filter and the focus in it stay, with the empty state and
+its "Clear all", or the loading rows, below the header.
 
 `filterTypes(specs: readonly FilterTypeSpec[])` extends the filter registry.
 Custom filter types still need a supported widget kind or an adapter field
@@ -42329,7 +42379,8 @@ it is set, the toolbar menu shows and announces one line,
 
 `SavedViewsPanel` from the native entry takes `SavedViewsPanelProps`: `views`,
 `onApply`, `onRename`, `onMove`, `onSetDefault`, `onRemove`, optional labels,
-footer and class name. Connect these to `useSavedViews` for a separate
+footer, `error` and class name. With `error`, the panel shows and announces
+the same line under its views. Connect these to `useSavedViews` for a separate
 management surface. Adapter authors can render `SavedViewsPanelChrome` from
 `@adapttable/vue/adapter` with `SavedViewsPanelChromeProps`, providing the
 required `SavedViewsPanelSlots` controls. It coordinates row actions and rename
@@ -42633,7 +42684,9 @@ Every `DataTableSurfaceSlots<TRow>` renderer is required: `Search`, `Select`,
 `Button`, `Loading`, `Desktop`, and `Mobile`. The kit owns its controls, styling,
 and table/card rendering. `Desktop` and `Mobile` receive the prepared binding
 models and class names; they can use the structural Chrome or their own
-renderer. No native control or table renderer is selected implicitly.
+renderer. No native control or table renderer is selected implicitly. `Loading`
+receives `underHeader` while the table's own header stands above it, for the
+filters in it: draw placeholder rows without a header row then.
 
 `Search` receives both native attributes and explicit `value` / `onChange`
 properties. Native inputs can use the attributes. A kit with model-value events
@@ -43219,7 +43272,9 @@ row action requests confirmation; the binding does not draw a dialog.
 `DesktopTableChrome({ model, slots, classNames? })` and
 `MobileCardsChrome({ model, slots, classNames? })` return structural Vue content.
 `TableChromeSlots<TRow>` requires `SortButton` and `SelectionCheckbox`.
-`SortButtonProps` contains `attrs`, `HeaderContext` and rendered `content`;
+`SortButtonProps` contains `attrs`, `HeaderContext` as `context` and rendered
+`content`. `sortGlyph(context.sortDir)` is the arrow the kits draw after the
+content: up or down for a sorted column, both ways and faint for the others.
 `SelectionCheckboxProps` includes a `header` flag and the
 `SelectionCheckboxControl` contract: `attrs`, `checked`, `indeterminate` and
 `onToggle(): void`. Native controls forward the complete `attrs`, including
@@ -43351,6 +43406,8 @@ See the [managed panel contract](./column-menu.md#building-a-vue-kit).
   guessing is performed.
 - `composeElementRefs(...refs)` returns one `ElementRef` and releases the previous
   target with `null` before publishing a replacement to all refs.
+- `touchTarget(control)` draws a control smaller than a finger, such as a
+  checkbox, in a 44 px label: a press anywhere in it reaches the control.
 - `useElementClass(target, className)` is a setup composable that keeps a
   host's class on a native element a UI library draws inside its own wrapper.
   Supply getters for the element and the class; the class leaves the element
@@ -43378,7 +43435,7 @@ your kit draws every control.
 - `useInheritedDirection(trigger, dir)` returns a popup's direction, given or
   read from its trigger.
 - `skeletonLoading(props, skeletonClass, lineClass)` draws the loading table or
-  cards for `SkeletonLoadingProps`.
+  cards for `SkeletonLoadingProps`. With `underHeader` it draws rows alone.
 - `pivotSlots(button, select, surfaceClass)` builds the pivot panel's slots
   around your button and select; `PivotSelect` is what the select receives.
 - `groupingRemoveZone(names)` and `groupingAggregationItem(names)` are the
@@ -43545,14 +43602,15 @@ three exist for the type checker alone.
 `active`, `reconcile()`, `flushAdmission()` and `flush(run)`. It also exposes
 `root`, `urlAdapter`, `source`, optional `density`/`rowInventory`,
 `flushViewState()` and `registerViewStateFlush(flush)` for state writers that
-need to finish before Saved Views capture/apply. Setup/mount may
-return cleanup callbacks. Guard external effects using `active`: mount runs
+need to finish before Saved Views capture/apply. In a component `drawNow()`
+brings the page up to date before it returns, for a `beforeprint` listener.
+Setup/mount may return cleanup callbacks. Guard external effects using `active`: mount runs
 while composing the feature, including server setup, rather than being an alias
 for Vue's `onMounted`.
 
 `feature(id, patch?, setup?)` creates a declaration, with the code the patch's
-options run on: `feature("mine", { selectable: true })` selects rows. An object
-written without it brings no code, so compose `selection()` with it; a
+options run on: `feature("mine", { selectable: true })` selects rows. For an
+object written without it the table loads that code after its first draw; a
 development warning says so. `extendFeature(base, renders)` appends typed render fills. `normalizeFeatures(features)` validates
 IDs/callbacks and resolves duplicates before application: the last declaration
 wins, with a development warning. `featureOptionsOf(features)` merges patches;
@@ -43887,7 +43945,9 @@ belongs to the table's normal host-controlled save path.
 
 Enter sends the draft or answers the active question. Shift+Enter creates a
 newline, and IME composition is preserved. The composer reflects disconnected,
-busy, awaiting-user, approval, detached, and error states. Escape closes the
+busy, awaiting-user, approval, detached, and error states. When a request got no
+usable answer, `errorCode` is `request-failed`: the panel shows a sentence from
+its labels, `error` holds the message and the console the full error. Escape closes the
 conversation; focus returns to the launcher. A floating window becomes a modal
 sheet below the neutral minimum width, and RTL is forwarded to modal surfaces.
 Within a full approval, Escape first returns to the conversation. The native
@@ -44783,6 +44843,7 @@ On a desktop, a plain list draws only the rows on screen from 1,000 rows, when i
 is not paged, holds every row of its filtered data, and is neither grouped nor a
 tree. For phone cards, shorter lists and the other tables, and to set the sizes,
 use the feature; `virtualize(false)` draws every row.
+Printing, from the browser or by `window.print()`, prints every row.
 
 Import `virtualize` from `@adapttable/vue-unstyled/virtualize` and include
 `virtualize({ maxHeight: 360, virtualizeColumns: true })` in the table's features.

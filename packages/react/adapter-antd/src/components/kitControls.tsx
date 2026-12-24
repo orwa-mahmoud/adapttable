@@ -26,8 +26,8 @@ import {
   type RowMoveMenuSlotProps,
   useLatest,
   useMenuKeyboard,
-  useOpenForQuestion,
   useMobileTarget,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import {
   Button as AntButton,
@@ -38,6 +38,7 @@ import {
 } from "antd";
 import {
   type CSSProperties,
+  type KeyboardEvent,
   type MouseEvent,
   useContext,
   useEffect,
@@ -82,6 +83,12 @@ export const FilterHeaderRow = /* @__PURE__ */ createFilterHeaderRow(headerKit);
 /** One column's header filter. */
 export const FilterHeaderControl =
   /* @__PURE__ */ createFilterHeaderControl(headerKit);
+
+const stopClick = (event: MouseEvent): void => event.stopPropagation();
+
+const stopEnter = (event: KeyboardEvent): void => {
+  if (event.key === "Enter") event.stopPropagation();
+};
 
 /** Opened and closed by the binding's overlay session, never by antd. */
 const NO_TRIGGER: never[] = [];
@@ -131,23 +138,27 @@ export function FilterHeaderTrigger<TRow>(
       content={
         // Closed means gone: the field and its form leave with the session.
         open ? (
-          <dialog
-            {...sessionProps}
-            ref={panelRef}
-            id={panelId}
-            open
-            tabIndex={-1}
-            aria-label={label}
-            data-adapttable-part="filter-header-cell"
-            style={HEADER_FILTER_PANEL}
-          >
-            <AutoFilterForm
-              defs={[props.def]}
-              source={source}
-              labels={props.labels}
-              registry={props.registry}
-            />
-          </dialog>
+          // React hands the popover's events on to the header it is drawn in,
+          // which sorts on a click and on Enter.
+          <Flex onClick={stopClick} onKeyDown={stopEnter}>
+            <dialog
+              {...sessionProps}
+              ref={panelRef}
+              id={panelId}
+              open
+              tabIndex={-1}
+              aria-label={label}
+              data-adapttable-part="filter-header-cell"
+              style={HEADER_FILTER_PANEL}
+            >
+              <AutoFilterForm
+                defs={[props.def]}
+                source={source}
+                labels={props.labels}
+                registry={props.registry}
+              />
+            </dialog>
+          </Flex>
         ) : null
       }
     >
@@ -212,8 +223,6 @@ const MOVE_PANEL: CSSProperties = {
   gap: 4,
   minWidth: "12rem",
 };
-
-const stopClick = (event: MouseEvent): void => event.stopPropagation();
 
 /** The places a row can move to, walked with the arrow keys. */
 function MoveEntries({

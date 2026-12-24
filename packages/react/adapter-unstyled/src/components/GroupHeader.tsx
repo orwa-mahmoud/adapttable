@@ -7,6 +7,7 @@ import {
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  PressArea,
   useMobileTarget,
 } from "@adapttable/react/adapter";
 import type { CSSProperties } from "react";
@@ -33,7 +34,9 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
       onClick={onToggle}
     >
       <span style={CHEVRON}>
-        <ExpandChevron open={expanded} />
+        <PressArea>
+          <ExpandChevron open={expanded} />
+        </PressArea>
       </span>
     </button>
   );

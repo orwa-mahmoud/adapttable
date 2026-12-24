@@ -112,7 +112,7 @@ import {
               nz-button
               nzType="primary"
               type="button"
-              (click)="p.onClose()"
+              (click)="done()"
             >
               {{ p.labels.filtersDone }}
             </button>
@@ -206,5 +206,13 @@ export class AdaptFilterPopover {
         document.removeEventListener("keydown", onKey);
       });
     });
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
+    this.props().onClose();
+    this.anchor()
+      .nativeElement.querySelector<HTMLElement>('button, [role="button"]')
+      ?.focus();
   }
 }

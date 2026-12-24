@@ -225,7 +225,11 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             <adapt-selection-checkbox [attrs]="selectionAttrs()" />
           }
         }
-        <span nz-typography [attr.data-adapttable-part]="view.parts().label">
+        <span
+          nz-typography
+          [attr.data-adapttable-part]="view.parts().label"
+          style="min-width: 0; overflow-wrap: anywhere"
+        >
           @if (view.more(); as more) {
             <adapt-group-more-button-chrome
               [scope]="more.scope"

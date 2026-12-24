@@ -193,6 +193,15 @@
   max-inline-size: calc(100vw - 1rem);
   z-index: 1070;
 }
+/* A menu opens inside its cell. While it is open the cell stands above the
+   pinned and sticky cells, which would otherwise cover the menu. */
+.adapttable-ng-bootstrap :is(td, th):has(.dropdown-menu.show) {
+  z-index: 6 !important;
+}
+.adapttable-ng-bootstrap
+  :is(td, th):has(.dropdown-menu.show):not([style*="sticky"]) {
+  position: relative;
+}
 /* The three dots already say that a menu opens. */
 .adapttable-ng-bootstrap [data-adapttable-part="row-actions-trigger"]::after {
   display: none;

@@ -659,6 +659,7 @@ export {
   type KitSummaryField,
 } from "./kit/mobileCards";
 export { MobileTarget, useMobileTarget } from "./kit/mobileTarget";
+export { PressArea } from "./kit/pressArea";
 export {
   createPageButtons,
   createPager,

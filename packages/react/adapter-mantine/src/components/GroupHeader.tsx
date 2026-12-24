@@ -6,6 +6,7 @@ import {
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  PressArea,
   useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
@@ -16,7 +17,7 @@ import {
 
 import { Cell, Checkbox, Row } from "./DesktopTable";
 import { GroupMoreButton } from "./kitControls";
-import { smallTarget } from "./primitives";
+import { unclipped } from "./primitives";
 
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
   return (
@@ -26,13 +27,15 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
       size="sm"
       fz={14}
       // A touch target in a group card; the kit's size in the table.
-      style={smallTarget(useMobileTarget())}
+      style={unclipped(useMobileTarget())}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
       aria-label={label}
       onClick={onToggle}
     >
-      <ExpandChevron open={expanded} />
+      <PressArea>
+        <ExpandChevron open={expanded} />
+      </PressArea>
     </ActionIcon>
   );
 }

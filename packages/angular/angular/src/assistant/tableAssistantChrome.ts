@@ -41,6 +41,7 @@ import {
   type AgentApprovalListProps,
   type ApprovalReviewSlots,
 } from "../editing/approvalReviewChrome";
+import { AdaptComposingKeys } from "../focus/composingKeys";
 import {
   AdaptAssistantComposer,
   type AssistantComposerProps,
@@ -141,6 +142,7 @@ export interface TableAssistantChromeProps extends TableAssistantProps {
     },
   ],
   imports: [
+    AdaptComposingKeys,
     AdaptControl,
     AdaptLiveRegion,
     AdaptAssistantComposer,

@@ -104,3 +104,7 @@
 [data-density="compact"] .adapt-taiga-mobile [data-adapttable-part="card-row"] {
   column-gap: 0.375rem;
 }
+/* In a card the tree's chevron takes a whole fingertip. */
+.adapt-taiga-mobile [data-adapttable-part="card"] .tree-chevron::after {
+  inset: min(0px, calc((100% - 44px) / 2));
+}

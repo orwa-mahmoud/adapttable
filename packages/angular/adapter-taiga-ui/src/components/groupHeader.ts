@@ -225,20 +225,33 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             </span>
           </button>
           @if (p.selection) {
-            <input
-              tuiCheckbox
-              type="checkbox"
-              [ngModelOptions]="{ standalone: true }"
-              [adaptAttrs]="selectionAttrs()"
-              [ngModel]="
-                view.selectState() === 'some'
-                  ? null
-                  : view.selectState() === 'all'
+            <label
+              style="
+                display: inline-flex;
+                min-width: 44px;
+                min-height: 44px;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
               "
-            />
+            >
+              <input
+                tuiCheckbox
+                type="checkbox"
+                [ngModelOptions]="{ standalone: true }"
+                [adaptAttrs]="selectionAttrs()"
+                [ngModel]="
+                  view.selectState() === 'some'
+                    ? null
+                    : view.selectState() === 'all'
+                "
+            /></label>
           }
         }
-        <span [attr.data-adapttable-part]="view.parts().label">
+        <span
+          [attr.data-adapttable-part]="view.parts().label"
+          style="min-width: 0; overflow-wrap: anywhere"
+        >
           @if (view.more(); as more) {
             <adapt-group-more-button-chrome
               [scope]="more.scope"

@@ -8,6 +8,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
+import { expectPressArea } from "../../react/test/kit/pressArea";
 import { GroupingPanel } from "./components/GroupingPanel";
 import { DataTable } from "./DataTable";
 import { groupingPanel } from "./grouping-panel";
@@ -134,20 +135,23 @@ const chips = () =>
   );
 
 describe("GroupingPanel", () => {
-  it.each([
-    [false, "24px"],
-    [true, "44px"],
-  ])(
-    "sizes an aggregation's remove button (phone: %s) to %s",
-    (mobile, size) => {
-      render(<Harness initial={["region"]} mobile={mobile} />);
-      expect(
-        document.querySelector(
-          '[data-adapttable-part="grouping-aggregation-remove"]'
-        )
-      ).toHaveStyle({ minWidth: size, minHeight: size });
-    }
-  );
+  it("removes an aggregation from a 24 px press area", () => {
+    render(<Harness initial={["region"]} mobile={false} />);
+    expectPressArea(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    );
+  });
+
+  it("removes an aggregation from a 44 px button on a phone", () => {
+    render(<Harness initial={["region"]} mobile={true} />);
+    expect(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    ).toHaveStyle({ minWidth: "44px", minHeight: "44px" });
+  });
 
   it("renders the shared parts with MUI controls", () => {
     render(<Harness initial={["region"]} />);

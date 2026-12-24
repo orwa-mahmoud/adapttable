@@ -411,9 +411,16 @@
   background: var(--adapttable-ark-ui-accent-soft);
   border-color: #c7aff4;
 }
+/* The list keeps the gutter at its start, so a tree's indent is the whole
+   margin of its cards there, as in every kit. */
+.adapttable-ark-ui [data-adapttable-part="cards"] {
+  column-gap: 12px;
+  padding-inline-start: 12px;
+}
 .adapttable-ark-ui [data-adapttable-part="card"],
 .adapttable-ark-ui :where([data-adapttable-part="cards"]) > [data-row-id] {
-  margin: 12px;
+  margin-block: 12px;
+  margin-inline: 0 12px;
   padding: 16px;
   border: 1px solid var(--adapttable-ark-ui-border);
   border-radius: 10px;
@@ -423,7 +430,7 @@
 .adapttable-ark-ui
   [data-adapttable-part="cards"]
   > :not([data-adapttable-part="card"]) {
-  margin-inline: 12px;
+  margin-inline: 0 12px;
 }
 .adapttable-ark-ui
   [data-adapttable-part="cards"]

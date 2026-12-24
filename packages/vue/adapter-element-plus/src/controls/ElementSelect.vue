@@ -3,6 +3,8 @@ import { scheduleTick } from "@adapttable/vue/adapter";
 import { ElOption, ElSelect, type SelectInstance } from "element-plus";
 import { computed, shallowRef } from "vue";
 
+import { useTeleportedList } from "./teleported";
+
 defineOptions({ inheritAttrs: false });
 const {
   disabled = false,
@@ -18,6 +20,7 @@ const {
 }>();
 const emit = defineEmits<{ change: [value: string] }>();
 const control = shallowRef<SelectInstance>();
+const listTeleported = useTeleportedList(() => teleported);
 /** What the select shows while nothing is chosen: its empty choice, by name. */
 const placeholder = computed(
   () => props.options.find((option) => option.value === "")?.label
@@ -45,7 +48,7 @@ defineExpose({
     v-bind="$attrs"
     :model-value="props.value"
     :disabled="disabled"
-    :teleported="teleported"
+    :teleported="listTeleported"
     :append-to="appendTo"
     :validate-event="false"
     @update:model-value="change"

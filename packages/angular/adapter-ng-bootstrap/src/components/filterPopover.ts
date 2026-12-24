@@ -91,7 +91,7 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
             data-adapttable-part="filters-done"
             class="btn btn-primary btn-sm"
             type="button"
-            (click)="p.onClose()"
+            (click)="done()"
           >
             {{ p.labels.filtersDone }}
           </button>
@@ -181,5 +181,11 @@ export class AdaptFilterPopover {
       queueMicrotask(() => anchor.querySelector("button")?.focus());
     }
     this.restoreFocus = false;
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
+    this.restoreFocus = true;
+    this.props().onClose();
   }
 }

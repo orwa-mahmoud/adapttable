@@ -5,10 +5,13 @@ import {
 } from "@adapttable/angular/adapter";
 import { ɵTAIGA_CONTROLS as TAIGA_CONTROLS } from "@adapttable/taiga-ui";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   effect,
   type ElementRef,
+  inject,
+  Injector,
   input,
   signal,
   viewChild,
@@ -41,6 +44,15 @@ const REORDER_BUTTON = {
 @Component({
   imports: [AdaptPanelFocus, ...TAIGA_CONTROLS],
   selector: "adapt-row-move-menu",
+  styles: `
+    /* In a card the menu's button takes a whole fingertip, as its
+       neighbours do. */
+    :host-context([data-adapttable-part="card"])
+      [data-adapttable-part="row-move-menu-trigger"] {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
@@ -113,7 +125,7 @@ const REORDER_BUTTON = {
                 [attr.title]="item.disabledReason ?? null"
                 data-adapttable-part="row-move-menu-item"
                 style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-                (click)="item.onSelect()"
+                (click)="select(item.onSelect)"
               >
                 {{ item.label }}
               </button>
@@ -137,6 +149,8 @@ export class AdaptRowMoveMenu {
 
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
 
+  private readonly injector = inject(Injector);
+
   constructor() {
     effect(() => {
       const confirmation = this.props().confirmation;
@@ -148,6 +162,17 @@ export class AdaptRowMoveMenu {
     const confirmation = this.props().confirmation;
     if (!open && confirmation) this.finish(confirmation.onCancel);
     else this.menuOpen.set(open);
+  }
+
+  /** Move to a chosen destination: the menu stays only to ask about it. */
+  protected select(action: () => void): void {
+    action();
+    afterNextRender(
+      () => {
+        if (!this.props().confirmation) this.finish(() => undefined);
+      },
+      { injector: this.injector }
+    );
   }
 
   protected finish(action: () => void): void {

@@ -267,6 +267,28 @@ export function filtersTests(
       });
 
       it.each(["popover", "drawer"] as const)(
+        "keeps the focus in the %s's field while a filter is typed",
+        async (mode) => {
+          const { ids, field, type, openFilters, settle } = await mount(
+            [filters(DEFS)],
+            mode
+          );
+          await openFilters();
+          const name = field("Name")!.querySelector<HTMLInputElement>("input")!;
+          await vi.waitFor(() => {
+            name.focus();
+            expect(document.activeElement).toBe(name);
+          });
+          await type(name, "a");
+          await type(name, "ad");
+          await settle();
+          expect(ids()).toEqual(["1"]);
+          expect(name.isConnected).toBe(true);
+          expect(document.activeElement).toBe(name);
+        }
+      );
+
+      it.each(["popover", "drawer"] as const)(
         "keeps its %s open while Escape drops a word an input method is composing",
         async (mode) => {
           const { part, field, openFilters, settle } = await mount(
