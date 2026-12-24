@@ -932,6 +932,7 @@ export class AdaptAssistantMessage {
 
 // @public
 export class AdaptAssistantReceipt {
+    constructor();
     // (undocumented)
     protected readonly change: Signal<{
         before: string;
@@ -3383,7 +3384,7 @@ export class AdaptGridFocusAnnouncer {
 // @public
 export abstract class AdaptGroupHeaderCardModel {
     // (undocumented)
-    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, "none" | AggregateOperationId>>> | undefined>;
+    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, AggregateOperationId | "none">>> | undefined>;
     // (undocumented)
     protected readonly aggregates: Signal<GroupRowCell<unknown, ColumnDef<unknown>>[]>;
     // (undocumented)
@@ -3467,7 +3468,7 @@ export abstract class AdaptGroupHeaderCardModel {
 // @public
 export abstract class AdaptGroupHeaderRowModel {
     // (undocumented)
-    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, "none" | AggregateOperationId>>> | undefined>;
+    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, AggregateOperationId | "none">>> | undefined>;
     // (undocumented)
     protected readonly chevron: Signal<IconDescriptor>;
     // (undocumented)
@@ -3793,6 +3794,7 @@ export abstract class AdaptMobileCardsModel<TRow> extends AdaptTableSurface<TRow
     // (undocumented)
     protected readonly groupHeaderCardSlot: FeatureSlotKey<GroupHeaderCardSlotProps<unknown, unknown, ColumnModel<unknown>>>;
     protected hostOwnsList(): boolean;
+    protected levelIndent(level: number): string | null;
     protected lineAttrs(key: string): Attrs;
     // (undocumented)
     protected readonly listAttrs: Signal<Readonly<Record<string, unknown>>>;
@@ -5119,7 +5121,7 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
 export class AdaptTableRegion {
     readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
     readonly reserved: InputSignal<boolean>;
-    readonly side: InputSignal<"start" | "end">;
+    readonly side: InputSignal<"end" | "start">;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
         "panel": {

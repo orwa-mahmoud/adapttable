@@ -4145,6 +4145,7 @@ export interface MobileCardEntry<TRow> {
     };
     // (undocumented)
     readonly key: string;
+    readonly level?: number;
     readonly pinned: boolean;
     // (undocumented)
     readonly row: TRow;
@@ -4235,6 +4236,7 @@ export interface MobileCardSlot {
     readonly content: ReactNode;
     readonly fullLine?: boolean;
     readonly key: string;
+    readonly level?: number;
     readonly line?: number;
     readonly measure?: (node: Element | null) => void;
     readonly part?: string;

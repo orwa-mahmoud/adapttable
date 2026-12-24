@@ -1105,6 +1105,15 @@ export class ɵAdaptTaigaLabels implements PipeTransform {
     static ɵpipe: i0.ɵɵPipeDeclaration<ɵAdaptTaigaLabels, "taigaLabels", true>;
 }
 
+// @internal
+export class ɵAdaptTopLayer {
+    constructor();
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ɵAdaptTopLayer, "[adaptTopLayer]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<ɵAdaptTopLayer, never>;
+}
+
 // @public
 export const ɵTAIGA_CONTROLS: readonly [typeof ɵAdaptTaigaLabels, typeof ɵAdaptTaigaDropdownLabel, typeof FormsModule, typeof TuiButton, typeof TuiCheckbox, readonly [TuiDataListComponent, TuiOption, TuiOptionWithValue, TuiOptGroup], readonly [TuiDropdownOptionsDirective, TuiDropdownDriverDirective, TuiDropdownDirective, TuiDropdownComponent, TuiDropdownA11y, TuiDropdownOpen, TuiDropdownManual, TuiDropdownHover, TuiDropdownContent, TuiDropdownContext, TuiDropdownPosition, TuiDropdownPositionSided, TuiDropdownSelection], typeof TuiPopup, typeof TuiDialog, readonly [TuiLabel, TuiTextfieldComponent, TuiTextfieldOptionsDirective, TuiDropdownContent, TuiInputDirective], readonly [TuiItem, TuiLabel, TuiTextfieldComponent, TuiTextfieldOptionsDirective, TuiTextfieldMultiComponent, TuiDropdownContent], readonly [TuiSelectDirective, TuiNativeSelect, TuiLabel, TuiTextfieldComponent, TuiTextfieldOptionsDirective, TuiDropdownContent], typeof TuiDrawer, readonly [TuiTextareaComponent, TuiTextareaDirective, TuiLabel, TuiTextfieldComponent, TuiTextfieldOptionsDirective, TuiDropdownContent], typeof TuiSkeleton];
 

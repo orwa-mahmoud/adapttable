@@ -23923,7 +23923,12 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   and what the table draws for filters under `filtersView`. The built-in
   factories file these, and `withFeatureImplementation` adds the matching
   function to an implementation of your own, and what joins `findInTable` and
-  `editHistory` to the table. `feature(id, patch)` files the
+  `editHistory` to the table (`FindWiring` and `EditHistoryWiring`). What a
+  table draws for groups and editing and what runs its export travel the same
+  way, under `groupHeaders` (`groupHeaders`, from `GroupHeadersInput` to
+  `GroupHeaderSlots`), `editingView` (`EDITING_VIEW_CODE`, an `EditingView`)
+  and `tableExport` (`tableExport`, from `TableExportInput`).
+  `reusesServerRender` says whether a component hydrates markup a server drew. `feature(id, patch)` files the
   code of the options its patch sets: the filters' view for `filters` and
   `headerFilters`, and the column layout for `resizableColumns`,
   `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`.
@@ -24827,7 +24832,7 @@ providers, and `AdaptTaigaRoot` supplies the required root/content environment.
 
 The following `ɵ` exports are internal cross-entry implementation bridges, not
 application extension points or a stable API: Taiga's `ɵTAIGA_CONTROLS` and
-`ɵAdaptTaigaLabels` and `ɵAdaptTaigaDropdownLabel`; ng-bootstrap's `ɵbootstrapModal` and
+`ɵAdaptTaigaLabels`, `ɵAdaptTaigaDropdownLabel` and `ɵAdaptTopLayer`; ng-bootstrap's `ɵbootstrapModal` and
 `ɵbootstrapPopperOptions`; ngx-bootstrap's `ɵbootstrapModal` and
 `ɵinjectBootstrapOverlayContainer`, `ɵAdaptDialogToggle`; and Spartan's `ɵHlmButton`, `ɵHlmInput`,
 `ɵHlmCheckbox`, `ɵHlmNativeSelect`, `ɵHlmNativeOption`, `ɵHlmPopoverLabel` and

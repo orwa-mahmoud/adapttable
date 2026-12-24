@@ -198,6 +198,8 @@ export class AdaptAssistantPanel {
 // @public
 export class AdaptAssistantSheet {
     // (undocumented)
+    protected readonly inheritedDirection: Directionality;
+    // (undocumented)
     protected keydown(event: KeyboardEvent): void;
     // (undocumented)
     readonly props: InputSignal<TableAssistantSheetProps>;

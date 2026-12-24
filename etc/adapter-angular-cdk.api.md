@@ -140,6 +140,7 @@ export class AdaptBulkBar {
 export class AdaptCdkPopover {
     constructor();
     close(): void;
+    closeOntoTrigger(): void;
     // (undocumented)
     readonly content: InputSignal<TemplateRef<unknown>>;
     // (undocumented)

@@ -28,6 +28,7 @@ import { ApprovalReview } from '@adapttable/core';
 import { ApprovalReviewItem } from '@adapttable/core';
 import { asBatchGesture } from '@adapttable/core/editing';
 import { AssemblyFns } from '@adapttable/core/binding';
+import { BatchEditBarProps } from '@adapttable/core/binding';
 import { BatchEditHandler } from '@adapttable/core';
 import { BatchEditingState } from '@adapttable/core';
 import { BatchEditStoreOptions } from '@adapttable/core/editing';
@@ -59,6 +60,7 @@ import { CellValidator } from '@adapttable/core';
 import { ChecklistValue } from '@adapttable/core';
 import { ChipLabelResolver } from '@adapttable/core';
 import { ChromeBodyRegion } from '@adapttable/core/binding';
+import { ChromeBodySlot } from '@adapttable/core/binding';
 import { closeFailedTreeNode } from '@adapttable/core/binding';
 import { ColumnAiOptions } from '@adapttable/core';
 import { ColumnDragRowAttrs } from '@adapttable/core';
@@ -102,6 +104,7 @@ import { DisplayValue } from '@adapttable/core';
 import { EditableCellController } from '@adapttable/core';
 import { EditableCellEditorCtrl } from '@adapttable/core';
 import { EditableCellMode } from '@adapttable/core';
+import { EditableCellSlotProps } from '@adapttable/core/binding';
 import { EditableColumnLike } from '@adapttable/core';
 import { EditCommitSnapshot } from '@adapttable/core';
 import { EditCommitValidationFailure } from '@adapttable/core';
@@ -161,6 +164,7 @@ import { FilterType } from '@adapttable/core';
 import { FilterTypeRegistry } from '@adapttable/core';
 import { FilterTypeSpec } from '@adapttable/core';
 import { FilterValue } from '@adapttable/core';
+import { FindBarProps } from '@adapttable/core/binding';
 import { FindInTableState } from '@adapttable/core/binding';
 import { FrontendEngineFactory } from '@adapttable/core';
 import { FullscreenState } from '@adapttable/core/binding';
@@ -176,6 +180,8 @@ import { GroupCollapseState } from '@adapttable/core/binding';
 import { GroupedFlatEntry } from '@adapttable/core';
 import { GroupedTableView } from '@adapttable/core/binding';
 import { groupFunctionsAnew } from '@adapttable/core/binding';
+import { GroupHeaderCardSlotProps } from '@adapttable/core/binding';
+import { GroupHeaderRowSlotProps } from '@adapttable/core/binding';
 import { groupingIgnoredWarning } from '@adapttable/core/binding';
 import { groupingPanelAggregations } from '@adapttable/core/binding';
 import { GroupingPanelSlotProps } from '@adapttable/core/binding';
@@ -244,6 +250,7 @@ import { RowActionsLayout } from '@adapttable/core';
 import { RowActionsRenderContext } from '@adapttable/core';
 import { RowDetailOptions } from '@adapttable/core';
 import { RowDragEvent } from '@adapttable/core';
+import { RowEditActionsProps } from '@adapttable/core/binding';
 import { RowEditDrafts } from '@adapttable/core';
 import { RowEditHandler } from '@adapttable/core';
 import { RowEditIcons } from '@adapttable/core/binding';
@@ -953,7 +960,7 @@ export interface EditHistoryHandle {
 export interface EditHistoryImplementation {
     readonly batchGesture: typeof asBatchGesture;
     readonly inject: typeof injectEditHistory;
-    readonly wiring?: object;
+    readonly wiring?: EditHistoryWiring;
 }
 
 // @public
@@ -963,6 +970,16 @@ export interface EditHistoryOptions {
 }
 
 export { EditHistoryState }
+
+// @public
+export interface EditHistoryWiring {
+    readonly historyFor: <TRow>(implementation: EditHistoryImplementation, options: Readonly<Record<string, unknown>>, live: Signal<Readonly<Record<string, unknown>>>, table: DataTable<TRow>, injector: Injector) => ReturnType<typeof injectEditHistory<TRow>> | undefined;
+    readonly recordedOptions: <TRow>(implementation: EditHistoryImplementation, options: Readonly<Record<string, unknown>>, history: ReturnType<typeof injectEditHistory<TRow>>, rowKey: (row: TRow) => string) => Readonly<Record<string, unknown>>;
+    readonly toolbarFor: <TRow>(history: ReturnType<typeof injectEditHistory<TRow>>, wanted: boolean, labels: Signal<Required<TableLabels>>) => Signal<UndoRedoToolbar>;
+}
+
+// @public
+export const EDITING_VIEW_CODE: EditingView;
 
 export { EditingBundle }
 
@@ -976,6 +993,31 @@ export function editingBundleFor<TRow>(options: {
     readonly labels: DataTable<TRow>["labels"];
     readonly injector: Injector;
 }): Signal<EditableCellEditing<TRow>> | undefined;
+
+// @public
+export interface EditingView {
+    readonly batchBar: <TRow>(editing: Signal<EditableCellEditing<TRow>>, labels: Signal<Required<TableLabels>>) => Signal<BatchEditBarProps<TRow> | undefined>;
+    readonly editableCells: <TRow>(options: {
+        readonly table: Pick<DataTable<TRow>, "columns" | "labels">;
+        readonly editing: Signal<EditableCellEditing<TRow>>;
+        readonly rows: Signal<readonly {
+            readonly row: TRow;
+            readonly index: number;
+        }[]>;
+        readonly drawnRows: Signal<readonly TRow[]>;
+        readonly rowKey: Signal<(row: TRow) => string>;
+    }) => Signal<ReadonlyMap<string, EditableCellSlotProps<unknown>>>;
+    readonly editedRowControls: <TRow>(editing: EditableCellEditing<TRow>, options: {
+        readonly actions: RowAction<TRow>[] | undefined;
+        readonly labels: Required<TableLabels>;
+        readonly row: TRow;
+        readonly rowId: string;
+    }) => {
+        readonly rowEdit: RowEditActionsProps<unknown> | undefined;
+        readonly actions: readonly RowAction<TRow>[];
+    };
+    readonly optionValues: (options: Readonly<Record<string, unknown>>) => readonly unknown[];
+}
 
 export { EditLifecycle }
 
@@ -1067,13 +1109,16 @@ export const FEATURE_IMPLEMENTATIONS: {
     readonly columnLayout: FeatureStateKey<typeof columnLayoutFor>;
     readonly editing: FeatureStateKey<typeof editingBundleFor>;
     readonly editableCell: FeatureStateKey<typeof editableCellController>;
+    readonly editingView: FeatureStateKey<EditingView>;
     readonly editHistory: FeatureStateKey<EditHistoryImplementation>;
     readonly findInTable: FeatureStateKey<FindInTableImplementation>;
     readonly exportCsv: FeatureStateKey<typeof injectExportCsv>;
+    readonly tableExport: FeatureStateKey<typeof tableExport>;
     readonly rowReorder: FeatureStateKey<RowReorderImplementation>;
     readonly rowReorderModel: FeatureStateKey<typeof rowReorderModel>;
     readonly grouping: FeatureStateKey<GroupingImplementation>;
     readonly groupingModel: FeatureStateKey<typeof groupingModel>;
+    readonly groupHeaders: FeatureStateKey<typeof groupHeaders>;
     readonly groupingPanel: FeatureStateKey<GroupingPanelImplementation>;
     readonly groupingPanelModel: FeatureStateKey<typeof groupingPanelModel>;
     readonly rowPinning: FeatureStateKey<RowPinningImplementation>;
@@ -1191,7 +1236,7 @@ export interface FindInTableImplementation {
     readonly shortcut: typeof injectFindShortcut;
     readonly state: typeof injectFindInTable;
     readonly windowScroll: typeof injectFindWindowScroll;
-    readonly wiring?: object;
+    readonly wiring?: FindWiring;
 }
 
 // @public
@@ -1210,6 +1255,26 @@ export { FindInTableState }
 
 // @public
 export function findMarkAttrs(base: Attrs, find: Pick<FindInTableState, "matchKeys" | "current">, cell: GridCell): Attrs;
+
+// @public
+export interface FindWiring {
+    readonly barFor: (find: Signal<FindInTableState>, labels: Signal<Required<TableLabels>>) => Signal<FindBarProps>;
+    readonly markedAttrs: <TRow>(implementation: FindInTableImplementation, table: DataTable<TRow>, find: Signal<FindInTableState>) => (column: ColumnDef<TRow>, index: number, col: number) => Attrs;
+    readonly stateFor: <TRow>(implementation: FindInTableImplementation, table: DataTable<TRow>, options: Pick<FindInTableOptions<TRow>, "rows" | "urlAdapter" | "urlKey" | "injector">) => Signal<FindInTableState>;
+    readonly wireChrome: <TRow>(implementation: FindInTableImplementation, options: {
+        readonly find: Signal<FindInTableState>;
+        readonly grid: GridFocus<TRow> | undefined;
+        readonly root: () => HTMLElement | null;
+        readonly injector: Injector;
+    }) => void;
+    readonly wireWindow: <TRow>(implementation: FindInTableImplementation, options: {
+        readonly find: Signal<FindInTableState>;
+        readonly rows: Signal<readonly TRow[]>;
+        readonly table: DataTable<TRow>;
+        readonly scrollToRow: (rowIndex: number) => void;
+        readonly injector: Injector;
+    }) => void;
+}
 
 // @public
 export function flattenColumns<TRow>(columns: readonly ColumnInput<TRow>[]): {
@@ -1339,6 +1404,39 @@ export interface GroupCollapseUrlState {
 // @public
 export interface GroupCollapseUrlStateOptions extends UrlSliceOptions {
     readonly defaultCollapsedGroupIds?: MaybeSignalOptional<readonly string[]>;
+}
+
+// @public
+export function groupHeaders<TRow>(options: GroupHeadersInput<TRow>): Signal<GroupHeaderSlots>;
+
+// @public
+export interface GroupHeadersInput<TRow> {
+    // (undocumented)
+    readonly columns: Signal<readonly ColumnDef<TRow>[]>;
+    // (undocumented)
+    readonly grouping: Signal<GroupedTableView<TRow, GroupCollapseState> | undefined>;
+    // (undocumented)
+    readonly leadingCells: Signal<number>;
+    // (undocumented)
+    readonly selection: {
+        readonly state: Signal<SelectionState>;
+    } | undefined;
+    // (undocumented)
+    readonly showActions: Signal<boolean>;
+    readonly slots: Signal<readonly ChromeBodySlot<TRow, unknown>[]>;
+    // (undocumented)
+    readonly table: {
+        readonly labels: Signal<Required<TableLabels>>;
+        readonly cellAttrs: (column: ColumnDef<TRow>) => Attrs;
+    };
+}
+
+// @public
+export interface GroupHeaderSlots {
+    // (undocumented)
+    readonly cards: ReadonlyMap<string, GroupHeaderCardSlotProps<unknown>>;
+    // (undocumented)
+    readonly rows: ReadonlyMap<string, GroupHeaderRowSlotProps<unknown>>;
 }
 
 // @public
@@ -1919,6 +2017,9 @@ export function resolveColumns<TRow>(columns: readonly ColumnDef<TRow>[], locale
 
 export { ResolvedPaginationMode }
 
+// @public
+export function reusesServerRender(injector: Injector): boolean;
+
 export { RowAction }
 
 // @public
@@ -2315,6 +2416,36 @@ export interface TableEditHistoryProps<TRow> {
 export { TableEngine }
 
 export { TableErrorState }
+
+// @public
+export function tableExport<TRow>(code: typeof injectExportCsv, input: TableExportInput<TRow>): ReturnType<typeof injectExportCsv>;
+
+// @public
+export interface TableExportInput<TRow> {
+    readonly drawnRows: Signal<readonly TRow[]>;
+    // (undocumented)
+    readonly grid: {
+        readonly range: Signal<CellRange | null>;
+    } | undefined;
+    // (undocumented)
+    readonly grouping: Signal<ExportContext<TRow>["grouping"]> | undefined;
+    // (undocumented)
+    readonly injector: Injector;
+    readonly lasting: Readonly<Record<string, unknown>>;
+    readonly live: Signal<Readonly<Record<string, unknown>>>;
+    // (undocumented)
+    readonly rowKey: Signal<(row: TRow) => string>;
+    // (undocumented)
+    readonly selection: {
+        readonly selectedIds: Signal<ReadonlySet<string>>;
+    } | undefined;
+    // (undocumented)
+    readonly summaryRow: Signal<SummaryRowFn<TRow> | undefined>;
+    // (undocumented)
+    readonly table: Pick<DataTable<TRow>, "source" | "layout" | "columns" | "allColumns" | "windowStart" | "labels" | "featureHost">;
+    // (undocumented)
+    readonly tree: Signal<ExportContext<TRow>["tree"]> | undefined;
+}
 
 // @public
 export function tableFeaturesOf(injector: Injector, own: readonly FeatureListEntry<AdaptTableFeature>[] | undefined): readonly (AdaptTableFeature & {
