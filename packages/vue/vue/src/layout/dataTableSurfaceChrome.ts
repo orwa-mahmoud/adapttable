@@ -187,7 +187,7 @@ function contentSlot<TProps>(
  * its own, else a plain line with a button that clears the search and filters.
  */
 function emptyState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
-  const { model: shell, options, slots, content } = props;
+  const { model: shell, options, slots } = props;
   const { table } = shell;
   const names = options.classNames ?? NO_CLASS_NAMES;
   const labels = table.labels.value;
