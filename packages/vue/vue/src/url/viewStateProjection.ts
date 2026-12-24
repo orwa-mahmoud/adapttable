@@ -18,9 +18,46 @@ import {
 
 import { isHydrating, useExternalStore, useScopeActivity } from "../store";
 import type {
+  TableUrlActions,
   TableUrlState,
   UseTableUrlStateOptions,
 } from "./useTableUrlState";
+
+/** Every action of a view, by name: a name left out fails the type check. */
+const ACTIONS: Readonly<Record<keyof TableUrlActions, 1>> = {
+  setPage: 1,
+  setLimit: 1,
+  setSort: 1,
+  setGroupBy: 1,
+  initializeGroupBy: 1,
+  setGroupAggregateOverrides: 1,
+  toggleSortLevel: 1,
+  setSearch: 1,
+  setExtra: 1,
+  setExtras: 1,
+  setFilterTree: 1,
+  clearExtras: 1,
+  clearAll: 1,
+};
+
+/**
+ * A view's actions, all carried out by one function.
+ *
+ * @param run - Carries out the action of that name with those arguments.
+ * @returns The actions, each the same function for as long as they are kept.
+ */
+export function viewActions(
+  run: (name: keyof TableUrlActions, args: readonly unknown[]) => void
+): TableUrlActions {
+  return Object.fromEntries(
+    (Object.keys(ACTIONS) as (keyof TableUrlActions)[]).map((name) => [
+      name,
+      (...args: readonly unknown[]) => {
+        run(name, args);
+      },
+    ])
+  ) as TableUrlActions;
+}
 
 /**
  * Project a view-state store into a scope: configure it from the options,
@@ -110,22 +147,10 @@ export function useViewStoreProjection(
   }
   return {
     state: shallowReadonly(state),
-    setPage: (...args) => mutate(() => current.value.setPage(...args)),
-    setLimit: (...args) => mutate(() => current.value.setLimit(...args)),
-    setSort: (...args) => mutate(() => current.value.setSort(...args)),
-    setGroupBy: (...args) => mutate(() => current.value.setGroupBy(...args)),
-    initializeGroupBy: (...args) =>
-      mutate(() => current.value.initializeGroupBy(...args)),
-    setGroupAggregateOverrides: (...args) =>
-      mutate(() => current.value.setGroupAggregateOverrides(...args)),
-    toggleSortLevel: (...args) =>
-      mutate(() => current.value.toggleSortLevel(...args)),
-    setSearch: (...args) => mutate(() => current.value.setSearch(...args)),
-    setExtra: (...args) => mutate(() => current.value.setExtra(...args)),
-    setExtras: (...args) => mutate(() => current.value.setExtras(...args)),
-    setFilterTree: (...args) =>
-      mutate(() => current.value.setFilterTree(...args)),
-    clearExtras: (...args) => mutate(() => current.value.clearExtras(...args)),
-    clearAll: (...args) => mutate(() => current.value.clearAll(...args)),
+    ...viewActions((name, args) =>
+      mutate(() => {
+        Reflect.apply(current.value[name], current.value, args);
+      })
+    ),
   };
 }
