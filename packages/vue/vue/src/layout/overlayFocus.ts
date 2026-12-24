@@ -22,6 +22,25 @@ export function rtlScrollbarGutter(
 }
 
 /**
+ * The size of a panel that opens beside its control, and the shift that keeps
+ * it off a classic scrollbar on the left of a right-to-left page.
+ *
+ * @param dir - The panel's direction.
+ * @param anchor - The control the panel opens beside.
+ *
+ * @public
+ */
+export function anchoredPanelStyle(
+  dir: string | undefined,
+  anchor: HTMLElement | null | undefined
+): { readonly width: string; readonly translate: string } {
+  return {
+    width: "min(28rem, calc(100vw - 1rem))",
+    translate: `${rtlScrollbarGutter(dir, anchor?.ownerDocument.defaultView)} 0`,
+  };
+}
+
+/**
  * Whether an attribute bag's `ref` is a callback a kit control can hand its
  * DOM target to.
  *

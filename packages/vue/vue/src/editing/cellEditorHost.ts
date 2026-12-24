@@ -13,7 +13,9 @@ import { useScopeActivity } from "../store";
 import type { EditableCellEditorProps } from "./editableCellChrome";
 
 /** Takes the editor's field when it is mounted, and `null` when it goes. */
-type FieldRef = (target: HTMLInputElement | HTMLTextAreaElement | null) => void;
+export type FieldRef = (
+  target: HTMLInputElement | HTMLTextAreaElement | null
+) => void;
 
 /** The element around a kit's cell editor. @public */
 export interface CellEditorHost {
