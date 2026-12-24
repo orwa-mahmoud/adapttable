@@ -471,7 +471,7 @@ const TableRoot = /* @__PURE__ */ forwardRef<
     "aria-rowcount": ariaRowCount,
     "aria-colcount": ariaColCount,
     "aria-label": ariaLabel,
-    "data-adapttable-part": part,
+    "data-adapttable-part": part = "table",
     ...rest
   },
   ref
@@ -482,10 +482,10 @@ const TableRoot = /* @__PURE__ */ forwardRef<
       className={cx("adapttable-table-root", className)}
       data-size={size}
       {...rest}
-      data-adapttable-part={role === "grid" ? "grid" : part}
+      data-adapttable-part={role === "grid" ? "grid" : undefined}
     >
       <table
-        data-adapttable-part="table"
+        data-adapttable-part={part}
         style={tableStyle}
         role={role}
         aria-rowcount={ariaRowCount}
