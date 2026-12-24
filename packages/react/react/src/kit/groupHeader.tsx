@@ -77,7 +77,7 @@ export interface KitGroupRowProps<TRow> extends KitGroupHeaderProps<TRow> {
   /** A column's cell attributes. */
   readonly getCellProps: (column: ColumnDef<TRow>) => Record<string, unknown>;
   /** Where the window measures the row, while one does. */
-  readonly measured?: GroupHeaderRowSlotProps["measured"];
+  readonly measured?: NonNullable<GroupHeaderRowSlotProps["measured"]>;
 }
 
 /**
@@ -221,13 +221,9 @@ export function createGroupHeader(kit: KitGroupHeader): {
   /** The select-all; on a card, the whole touch target presses it. */
   function SelectAll(props: Readonly<KitCheckboxProps>): ReactElement {
     const target = useMobileTarget();
-    if (target === undefined || kit.touchCheckbox === true)
-      return <Checkbox {...props} />;
-    return (
-      <label style={{ ...target, ...CENTERED }}>
-        <Checkbox {...props} />
-      </label>
-    );
+    const checkbox = <Checkbox {...props} />;
+    if (target === undefined || kit.touchCheckbox === true) return checkbox;
+    return <label style={{ ...target, ...CENTERED }}>{checkbox}</label>;
   }
 
   /** The toggle, select-all, label and count every form of a group shows. */
