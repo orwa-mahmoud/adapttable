@@ -8,8 +8,8 @@ import {
 import {
   type AssemblyFns,
   bodyCellsHaveRowSpan,
-  cellsForRow,
   type CardLineItem,
+  cellsForRow,
   COLUMN_HEADER_RENAME,
   columnsHaveFooter,
   type ConfirmHandler,
@@ -1201,8 +1201,12 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
     tableRef,
     Boolean(expandable) || Boolean(summary)
   );
+  // With a height of its own the body scrolls below the header, which antd
+  // draws outside the scroll box: nothing in there has to clear it.
   const headerOffset =
-    sticky === undefined ? 0 : sticky.offsetHeader + headerHeight;
+    sticky === undefined || virtualize || maxHeight !== undefined
+      ? 0
+      : sticky.offsetHeader + headerHeight;
   // antd owns the <table>, <thead> and <tbody> elements, so their part names
   // reach them through the `components` seam. Memoized: a new component
   // identity here would remount the whole table on every render.

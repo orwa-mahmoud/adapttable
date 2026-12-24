@@ -88,6 +88,33 @@ describe("row pinning (antd)", () => {
     expect(part("pinned-top")?.style.position).toBe("sticky");
   });
 
+  it.each([
+    // Every element measures 47 px: what stands above the header, and it.
+    ["the page scrolls", undefined, "94px"],
+    ["the table scrolls in its own box", 420, "0px"],
+  ])(
+    "sticks a pinned row right below a sticky header when %s",
+    (_name, maxHeight, top) => {
+      const height = vi
+        .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+        .mockReturnValue(new DOMRect(0, 0, 600, 47));
+      render(
+        <DataTable
+          data={ROWS}
+          columns={COLS}
+          rowKey={(r) => r.id}
+          urlSync={false}
+          stickyHeader
+          maxHeight={maxHeight}
+          pinnedRowIds={{ top: ["1"], bottom: [] }}
+          onPinnedRowIdsChange={vi.fn()}
+        />
+      );
+      expect(part("pinned-top")?.style.top).toBe(top);
+      height.mockRestore();
+    }
+  );
+
   it("paints every cell of a pinned row so scrolled rows cannot show through", () => {
     render(
       <DataTable
