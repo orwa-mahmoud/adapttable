@@ -1,5 +1,6 @@
 /** The session of a header filter's popup, apart from how the kit draws it. */
 import type { Direction } from "@adapttable/core";
+import { isComposingKey } from "@adapttable/core/binding";
 import { type ComputedRef, type ShallowRef, shallowRef, watch } from "vue";
 
 import { useScopeActivity } from "../store";
@@ -77,7 +78,7 @@ export function useHeaderFilterPopup<TRow>(
       if (
         event.key !== "Escape" ||
         (options.handled?.(event) ?? event.defaultPrevented) ||
-        event.isComposing ||
+        isComposingKey(event) ||
         anchor?.getAttribute("aria-expanded") !== "true"
       )
         return;
