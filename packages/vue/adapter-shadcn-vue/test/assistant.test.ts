@@ -405,7 +405,9 @@ it("keeps a rejected host draft visible, preserves multiline editing, and expose
   assistant.value = { ...assistant.value, status: "sending" };
   await flush();
   const stop = element<HTMLButtonElement>(part("assistant-stop"));
-  expect(stop.getAttribute("data-slot")).toBe("button");
+  // The button carries its hint, whose slot name it takes.
+  expect(stop.getAttribute("data-slot")).toBe("tooltip-trigger");
+  expect(stop.tagName).toBe("BUTTON");
   stop.click();
   expect(assistant.value.stop).toHaveBeenCalledTimes(1);
   expect(

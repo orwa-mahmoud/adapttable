@@ -1,33 +1,44 @@
+import { computed, type ComputedRef, inject, provide, type Ref } from "vue";
+
+/** Vuetify's defaults, by component. */
+type Defaults = Record<string, Record<string, unknown> | undefined>;
+
 /**
- * How deep the table's overlays open from one another: a drawer, a menu in it,
- * and a list or a hint in that.
+ * Where Vuetify keeps the application's defaults. What stands in a dialog or a
+ * menu starts from these again, whatever was provided around the menu.
  */
-const DEPTH = 3;
-
-/** Vuetify's defaults for the overlays of a table, by component. */
-export type OverlayDefaults = Record<string, Record<string, unknown>>;
-
-function overlaysIn(attach: HTMLElement, depth: number): OverlayDefaults {
-  if (depth === 0) return {};
-  const inside = overlaysIn(attach, depth - 1);
-  return {
-    VDialog: { attach, ...inside },
-    VMenu: { attach, ...inside },
-    VTooltip: { attach },
-  };
-}
+const ROOT_DEFAULTS = Symbol.for("vuetify:defaults:root");
 
 /**
- * Mounts every overlay of the table's controls in one element. Vuetify gives
- * what stands in a dialog or a menu the application's defaults again, and keeps
- * only those written under the dialog or the menu itself, so each level states
- * its own.
+ * Mounts every overlay of the table's controls in one element, also those
+ * opened from another overlay.
  *
- * @param attach - The element, or nothing for Vuetify's own place.
+ * @param attach - Reads the element, or nothing for Vuetify's own place.
  * @returns The defaults to provide around the table.
  */
-export function overlayDefaults(
-  attach: HTMLElement | undefined
-): OverlayDefaults | undefined {
-  return attach && overlaysIn(attach, DEPTH);
+export function useOverlayDefaults(
+  attach: () => HTMLElement | undefined
+): ComputedRef<Defaults | undefined> {
+  const application = inject<Ref<Defaults | undefined> | null>(
+    ROOT_DEFAULTS,
+    null
+  );
+  const overlays = computed(() => {
+    const element = attach();
+    if (!element) return undefined;
+    const place = { attach: element };
+    return { VDialog: place, VMenu: place, VTooltip: place };
+  });
+  provide(
+    ROOT_DEFAULTS,
+    computed(() => {
+      const given = application?.value;
+      if (!overlays.value) return given;
+      const all: Defaults = { ...given };
+      for (const [name, place] of Object.entries(overlays.value))
+        all[name] = { ...given?.[name], ...place };
+      return all;
+    })
+  );
+  return overlays;
 }

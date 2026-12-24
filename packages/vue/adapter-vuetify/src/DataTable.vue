@@ -23,7 +23,7 @@ import {
   useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
-import { computed, h } from "vue";
+import { h } from "vue";
 import { VDefaultsProvider } from "vuetify/components/VDefaultsProvider";
 import { VIcon } from "vuetify/components/VIcon";
 import { VLocaleProvider } from "vuetify/components/VLocaleProvider";
@@ -33,7 +33,7 @@ import VuetifyInput from "./controls/VuetifyInput.vue";
 import { VUETIFY_GROUP_ROW } from "./groupRowSlot";
 import { useVuetifyLibrary } from "./libraryEnvironment";
 import LoadingState from "./LoadingState.vue";
-import { overlayDefaults } from "./overlayDefaults";
+import { useOverlayDefaults } from "./overlayDefaults";
 import { pagerControls } from "./pagination";
 import { rowActionsControlKey } from "./rowActionsSlot";
 import { VuetifyDesktop } from "./table/Desktop";
@@ -77,7 +77,7 @@ const fullscreen = shell.state.get(FULLSCREEN_MODEL);
  * Where Vuetify mounts the overlays of the table's controls: in the table
  * while it is in fullscreen, where nothing else on the page is drawn.
  */
-const overlays = computed(() => overlayDefaults(fullscreen.value?.container));
+const overlays = useOverlayDefaults(() => fullscreen.value?.container);
 const { attach, rootRef, scrollRef } = useTableSurface();
 attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
