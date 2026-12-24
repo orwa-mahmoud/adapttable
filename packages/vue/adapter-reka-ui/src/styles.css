@@ -366,9 +366,16 @@
   background: var(--at-reka-accent-soft);
   border-color: #c7aff4;
 }
+/* The list keeps the gutter at its start, so a tree's indent is the whole
+   margin of its cards there, as in every kit. */
+.at-reka [data-adapttable-part="cards"] {
+  column-gap: 12px;
+  padding-inline-start: 12px;
+}
 .at-reka [data-adapttable-part="card"],
 .at-reka :where([data-adapttable-part="cards"]) > [data-row-id] {
-  margin: 12px;
+  margin-block: 12px;
+  margin-inline: 0 12px;
   padding: 16px;
   border: 1px solid var(--at-reka-border);
   border-radius: 10px;
@@ -376,7 +383,7 @@
 /* What stands between the cards keeps their gutter; a pinned total is a card
    of its own. */
 .at-reka [data-adapttable-part="cards"] > :not([data-adapttable-part="card"]) {
-  margin-inline: 12px;
+  margin-inline: 0 12px;
 }
 .at-reka
   [data-adapttable-part="cards"]

@@ -34,6 +34,7 @@ Vue tables use more of their library's own components, and phone cards read at a
 - **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the panel, dialog or menu around the field closes on the next one.
 - In a phone's list, a pinned row's card has the frame, the selected look and the 44 px controls of the other cards. The box that selects a group is a 44 px target, and groups, group totals and "more" sit on a card in every styled kit.
 - A card's open detail stands apart from the fields, a long label wraps inside its column, and the cards of Reka UI, Ark UI, Headless UI and the native kit draw one line above their actions.
+- The cards of a tree are indented by the same step at every level in Reka UI, Ark UI and Headless UI.
 - `@adapttable/vue/adapter` gains `touchTarget`, a 44 px label around a small control.
 - The list of a select in a cell editor opens above the table in Ant Design Vue, Element Plus, Naive UI, Nuxt UI and Vuestic UI, so a short table or a pinned column no longer cuts it off. The header filter row's select does the same in all but Nuxt UI.
 - The buttons that remove a grouping, an aggregation, a filter chip or a saved view are 44 px targets on a phone in every kit.
