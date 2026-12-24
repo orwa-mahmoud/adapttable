@@ -11,11 +11,19 @@ import { treeRowAria } from "@adapttable/core/binding";
 import type { Attrs } from "../attrs";
 import type { RowDetailModel, TreeCellModel } from "./models";
 
+/**
+ * What a row's place in a hierarchy adds to its element.
+ *
+ * @param entry - The row's entry in a tree.
+ * @param card - Whether it is drawn as a card, which steps in as a whole.
+ * @param level - The depth of a card that stands under groups.
+ */
 export function hierarchyRowAttrs<TRow>(
   entry: TreeEntry<TRow> | undefined,
-  card: boolean
+  card: boolean,
+  level = 0
 ): Attrs {
-  if (!entry) return {};
+  if (!entry) return card && level > 0 ? { style: treeCardStyle(level) } : {};
   return {
     ...treeRowAria(entry),
     style: card ? treeCardStyle(entry.level) : undefined,
