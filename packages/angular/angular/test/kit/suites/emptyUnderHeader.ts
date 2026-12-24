@@ -9,6 +9,9 @@ import { expect, vi } from "vitest";
 
 import type { AngularKitUnderTest } from "../kit";
 
+/** How long an opened overlay takes to move the focus into itself. */
+const OVERLAY_FOCUS_MS = 50;
+
 /**
  * The shared `emptyUnderHeader.test.ts` suite: what stays of the table when a
  * header filter matches no row, in every Angular kit.
@@ -120,6 +123,7 @@ export function emptyUnderHeaderTests(
         const { openField, type } = await mount();
         const thead = document.querySelector("thead");
         const field = await openField();
+        await new Promise((resolve) => setTimeout(resolve, OVERLAY_FOCUS_MS));
         field.focus();
 
         await type(field, "zzz");

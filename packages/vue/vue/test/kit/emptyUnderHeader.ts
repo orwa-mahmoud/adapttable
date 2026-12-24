@@ -38,6 +38,9 @@ const COLUMNS = [
 ];
 const FIELD = `${part("filter-header-cell")} :is(input${part("filter-input")}, ${part("filter-input")} input)`;
 
+/** How long an opened overlay takes to move the focus into itself. */
+const OVERLAY_FOCUS_MS = 50;
+
 /** A total that needs a row, as a host may write it. */
 const largest = (rows: readonly Row[]) => ({
   amount: rows.reduce((a, b) => (a.amount > b.amount ? a : b)).id,
@@ -96,7 +99,7 @@ export function emptyUnderHeaderTests(
       const { root } = await mount();
       const thead = find(root, "thead");
       const field = await openField(root);
-      await settle();
+      await new Promise((resolve) => setTimeout(resolve, OVERLAY_FOCUS_MS));
       field.focus();
 
       await type(field, "zzz");

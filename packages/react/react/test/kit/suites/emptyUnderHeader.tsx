@@ -9,6 +9,9 @@ import { expect } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
 
+/** How long an opened overlay takes to move the focus into itself. */
+const OVERLAY_FOCUS_MS = 50;
+
 /**
  * The shared `emptyUnderHeader.test.tsx` suite: what stays of the table when a
  * header filter matches no row, in every React kit.
@@ -77,6 +80,12 @@ export function emptyUnderHeaderTests(
         const thead = parts("thead")[0]!;
         fireEvent.click(parts("filter-header-trigger")[0]!);
         const field = await screen.findByPlaceholderText(HINT);
+        await act(
+          () =>
+            new Promise((resolve) => {
+              setTimeout(resolve, OVERLAY_FOCUS_MS);
+            })
+        );
         act(() => field.focus());
 
         type(field, "zzz");
