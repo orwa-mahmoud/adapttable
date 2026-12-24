@@ -3,20 +3,10 @@ import {
   editorInputType,
   formatMultiDraft,
   readMultiDraft,
-  scheduleTick,
-  useScopeActivity,
+  useCellEditorHost,
   withProps,
 } from "@adapttable/vue/adapter";
-import {
-  computed,
-  createVNode,
-  defineComponent,
-  h,
-  onMounted,
-  type PropType,
-  shallowRef,
-  watch,
-} from "vue";
+import { createVNode, defineComponent, h } from "vue";
 
 import BvnCheckbox from "../controls/BvnCheckbox.vue";
 import BvnInput from "../controls/BvnInput.vue";
@@ -25,136 +15,25 @@ import BvnSelect from "../controls/BvnSelect.vue";
 import { focusControlRef } from "../controls/focusRef";
 
 /** The kit owns its nested popup; draft and commit transitions stay in Chrome. */
-const editorRuntimeProps = {
-  controller: {
-    type: Object as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["controller"]
-    >,
-  },
-  label: {
-    type: String as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["label"]
-    >,
-  },
-  attrs: {
-    type: Object as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["attrs"]
-    >,
-  },
-  editorRef: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["editorRef"]
-    >,
-  },
-  onChange: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["onChange"]
-    >,
-  },
-  onBlur: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["onBlur"]
-    >,
-  },
-  onKeyDown: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["onKeyDown"]
-    >,
-  },
-  className: {
-    type: String as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["className"]
-    >,
-  },
-};
+const editorRuntimeProps: (keyof (EditableCellEditorProps<unknown> & {
+  className?: string;
+}))[] = [
+  "controller",
+  "label",
+  "attrs",
+  "editorRef",
+  "onChange",
+  "onBlur",
+  "onKeyDown",
+  "className",
+];
 
 const BvnCellEditorPresentation = defineComponent(
   (props: EditableCellEditorProps<unknown> & { className?: string }) => {
-    const active = useScopeActivity();
-    const mounted = shallowRef(false);
-    const host = shallowRef<HTMLElement | null>(null);
-    const field = shallowRef<HTMLInputElement | HTMLTextAreaElement | null>(
-      null
-    );
-    const popup = shallowRef(false);
-    onMounted(() => {
-      mounted.value = true;
-    });
-    const present = computed(() => !mounted.value || active.value);
-    watch(
-      active,
-      (live) => {
-        if (!live) popup.value = false;
-      },
-      { flush: "sync" }
-    );
-    function validation(): void {
-      const target = field.value;
-      if (!target || !active.value || !target.isConnected) return;
-      for (const name of ["aria-invalid", "aria-describedby"] as const) {
-        const value = props.attrs[name];
-        if (typeof value === "string" || typeof value === "boolean")
-          target.setAttribute(name, String(value));
-        else target.removeAttribute(name);
-      }
-    }
-    watch([field, active, () => props.attrs], validation, { flush: "post" });
-    function focusin(event: FocusEvent): void {
-      const target = event.target;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement
-      ) {
-        // The native focus event identifies Select's field without private refs.
-        field.value = target;
-        validation();
-      }
-    }
-    function keydown(event: KeyboardEvent): void {
-      if (
-        active.value &&
-        !popup.value &&
-        !event.defaultPrevented &&
-        !event.isComposing
-      )
-        props.onKeyDown(event);
-    }
-    function focusout(event: FocusEvent): void {
-      if (
-        event.relatedTarget instanceof Node &&
-        host.value?.contains(event.relatedTarget)
-      )
-        return;
-      const commit = props.onBlur;
-      scheduleTick(() => {
-        if (
-          active.value &&
-          !popup.value &&
-          host.value &&
-          !host.value.contains(document.activeElement)
-        )
-          commit();
-      });
-    }
+    const { present, popup, fieldRef, hostAttrs } = useCellEditorHost(props);
     function control() {
       const editor = props.controller.editor;
-      const owner = props.editorRef;
-      const inputRef = (
-        target: HTMLInputElement | HTMLTextAreaElement | null
-      ): void => {
-        field.value = target;
-        owner(target);
-      };
+      const inputRef = fieldRef();
       const attrs = {
         ...props.attrs,
         class: props.className,
@@ -201,11 +80,8 @@ const BvnCellEditorPresentation = defineComponent(
       h(
         "div",
         {
-          ref: host,
+          ...hostAttrs,
           class: "adapttable-bootstrap-vue-next-editor-host",
-          onKeydownCapture: keydown,
-          onFocusinCapture: focusin,
-          onFocusout: focusout,
         },
         present.value ? [control()] : []
       );
@@ -225,7 +101,7 @@ const BvnCellEditor = /* @__PURE__ */ withProps(
   ) {
     return createVNode(BvnCellEditorPresentation, { ...props });
   },
-  Object.keys(editorRuntimeProps) as (keyof typeof editorRuntimeProps)[],
+  editorRuntimeProps,
   { inheritAttrs: false }
 );
 export default BvnCellEditor;

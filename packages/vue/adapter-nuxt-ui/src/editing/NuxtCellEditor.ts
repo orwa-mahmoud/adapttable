@@ -11,7 +11,6 @@ import {
   defineComponent,
   h,
   onMounted,
-  type PropType,
   shallowRef,
   watch,
 } from "vue";
@@ -21,58 +20,18 @@ import NuxtInput from "../controls/NuxtInput.vue";
 import NuxtMultiSelect from "../controls/NuxtMultiSelect";
 import NuxtSelect from "../controls/NuxtSelect.vue";
 
-const editorRuntimeProps = {
-  controller: {
-    type: Object as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["controller"]
-    >,
-  },
-  label: {
-    type: String as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["label"]
-    >,
-  },
-  attrs: {
-    type: Object as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["attrs"]
-    >,
-  },
-  editorRef: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["editorRef"]
-    >,
-  },
-  onChange: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["onChange"]
-    >,
-  },
-  onBlur: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & { className?: string })["onBlur"]
-    >,
-  },
-  onKeyDown: {
-    type: Function as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["onKeyDown"]
-    >,
-  },
-  className: {
-    type: String as PropType<
-      (EditableCellEditorProps<unknown> & {
-        className?: string;
-      })["className"]
-    >,
-  },
-};
+const editorRuntimeProps: (keyof (EditableCellEditorProps<unknown> & {
+  className?: string;
+}))[] = [
+  "controller",
+  "label",
+  "attrs",
+  "editorRef",
+  "onChange",
+  "onBlur",
+  "onKeyDown",
+  "className",
+];
 
 const NuxtCellEditorPresentation = defineComponent(
   (props: EditableCellEditorProps<unknown> & { className?: string }) => {
@@ -198,7 +157,7 @@ const NuxtCellEditor = /* @__PURE__ */ withProps(
   ) {
     return createVNode(NuxtCellEditorPresentation, { ...props });
   },
-  Object.keys(editorRuntimeProps) as (keyof typeof editorRuntimeProps)[],
+  editorRuntimeProps,
   { inheritAttrs: false }
 );
 export default NuxtCellEditor;

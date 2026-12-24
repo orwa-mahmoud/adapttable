@@ -6,9 +6,10 @@ import {
   FULLSCREEN_MODEL,
   useFeatureState,
   useFilterHeaderControl,
+  useInheritedDirection,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import { computed, Fragment, h, shallowRef, watch } from "vue";
+import { Fragment, h, shallowRef, watch } from "vue";
 import { VaDropdownContent } from "vuestic-ui";
 
 import { vuesticButton } from "../controls/button";
@@ -38,19 +39,13 @@ watch(active, (isActive) => {
   if (!isActive) open.value = false;
 });
 const trigger = shallowRef<HTMLElement | null>(null);
-const inheritedDirection = shallowRef<"ltr" | "rtl">();
-const popupDirection = computed(() => props.dir ?? inheritedDirection.value);
 const setTrigger = (element: HTMLElement | null) => {
   trigger.value = element;
 };
-const readInheritedDirection = () => {
-  if (props.dir !== undefined || !trigger.value) return;
-  const target = trigger.value;
-  const direction =
-    target.ownerDocument.defaultView?.getComputedStyle(target).direction;
-  inheritedDirection.value =
-    direction === "rtl" || direction === "ltr" ? direction : undefined;
-};
+const [popupDirection, readInheritedDirection] = useInheritedDirection(
+  () => trigger.value,
+  () => props.dir
+);
 const dismiss = (event: KeyboardEvent) => {
   if (
     event.key !== "Escape" ||

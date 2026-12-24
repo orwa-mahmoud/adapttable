@@ -2,7 +2,7 @@ import {
   type ActiveFilterChipsSlotProps,
   FilterChipsChrome,
 } from "@adapttable/vue/adapter";
-import { defineComponent, type PropType } from "vue";
+import { defineComponent } from "vue";
 
 import { useClassNames } from "../classNamesContext";
 import { vuesticButton } from "../controls/button";
@@ -24,14 +24,6 @@ export const VuesticFilterChips = defineComponent(
   },
   {
     name: "VuesticFilterChips",
-    props: {
-      chips: { type: Array as PropType<ActiveFilterChipsSlotProps["chips"]> },
-      labels: {
-        type: Object as PropType<ActiveFilterChipsSlotProps["labels"]>,
-      },
-      onClearAll: {
-        type: Function as PropType<ActiveFilterChipsSlotProps["onClearAll"]>,
-      },
-    },
+    props: ["chips", "labels", "onClearAll"],
   }
 );

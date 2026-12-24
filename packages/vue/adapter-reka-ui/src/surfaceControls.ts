@@ -4,6 +4,7 @@ import {
   DesktopTableChrome,
   MobileCardsChrome,
   type PaginationFooterControls,
+  skeletonLoading,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { Label } from "reka-ui";
@@ -11,7 +12,6 @@ import { h } from "vue";
 
 import { rekaButton, rekaInput } from "./controls/basic";
 import { rekaSelect } from "./controls/select";
-import { RekaLoading } from "./RekaLoading";
 
 /** Reka has no table/card widget: semantic Chrome renders both kit-owned fills. */
 export function rekaSurfaceControls<TRow>(
@@ -54,7 +54,8 @@ export function rekaSurfaceControls<TRow>(
       );
     },
     ...pagerControls,
-    Loading: (props) => h(RekaLoading, props),
+    Loading: (props) =>
+      skeletonLoading(props, "at-reka-skeleton", "at-reka-loading-line"),
     Desktop: (props) => h(DesktopTableChrome<TRow>, { ...props, slots: table }),
     Mobile: (props) => h(MobileCardsChrome<TRow>, { ...props, slots: table }),
   };

@@ -11,7 +11,6 @@ import {
   defineComponent,
   h,
   onMounted,
-  type PropType,
   shallowRef,
   type VNodeChild,
   watch,
@@ -209,120 +208,18 @@ export const VuesticFilterSurface = defineComponent(
   },
   {
     name: "VuesticFilterSurface",
-    props: {
-      className: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            /** Class for the drawer's backdrop (its modal overlay). */
-            readonly backdropClassName?: string;
-          })["className"]
-        >,
-      },
-      open: {
-        type: Boolean as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            /** Class for the drawer's backdrop (its modal overlay). */
-            readonly backdropClassName?: string;
-          })["open"]
-        >,
-        default: undefined,
-      },
-      label: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            /** Class for the drawer's backdrop (its modal overlay). */
-            readonly backdropClassName?: string;
-          })["label"]
-        >,
-      },
-      dir: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            /** Class for the drawer's backdrop (its modal overlay). */
-            readonly backdropClassName?: string;
-          })["dir"]
-        >,
-      },
-      anchor: {
-        type: Object as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            /** Class for the drawer's backdrop (its modal overlay). */
-            readonly backdropClassName?: string;
-          })["anchor"]
-        >,
-      },
-      container: {
-        type: Object as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            /** Class for the drawer's backdrop (its modal overlay). */
-            readonly backdropClassName?: string;
-          })["container"]
-        >,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            /** Class for the drawer's backdrop (its modal overlay). */
-            readonly backdropClassName?: string;
-          })["children"]
-        >,
-        default: undefined,
-      },
-      onClose: {
-        type: Function as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            /** Class for the drawer's backdrop (its modal overlay). */
-            readonly backdropClassName?: string;
-          })["onClose"]
-        >,
-      },
-      modal: {
-        type: Boolean as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            /** Class for the drawer's backdrop (its modal overlay). */
-            readonly backdropClassName?: string;
-          })["modal"]
-        >,
-        default: undefined,
-      },
-      part: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            /** Class for the drawer's backdrop (its modal overlay). */
-            readonly backdropClassName?: string;
-          })["part"]
-        >,
-      },
-      backdropClassName: {
-        type: String as PropType<
-          (FilterPanelSurfaceProps & {
-            readonly modal: boolean;
-            readonly part?: string;
-            /** Class for the drawer's backdrop (its modal overlay). */
-            readonly backdropClassName?: string;
-          })["backdropClassName"]
-        >,
-      },
-    },
+    props: [
+      "className",
+      "open",
+      "label",
+      "dir",
+      "anchor",
+      "container",
+      "children",
+      "onClose",
+      "modal",
+      "part",
+      "backdropClassName",
+    ],
   }
 );
