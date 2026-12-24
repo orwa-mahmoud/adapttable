@@ -68,7 +68,7 @@ jobs:
           RELEASE_GATE_PRIVATE_KEY: ${{ secrets.RELEASE_GATE_PRIVATE_KEY }}
 
       - name: Open or update the Version Packages PR
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           # Version only — publish is a separate OIDC job so changesets/action
           # never writes an npm _authToken that would shadow trusted publishing.
