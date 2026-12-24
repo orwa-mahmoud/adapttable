@@ -2,7 +2,9 @@
  * Scroll back to the table when its view changes, below the sticky chrome.
  */
 import { tableTopScrollDelta } from "@adapttable/core/binding";
-import { effect, type Injector, untracked } from "@angular/core";
+import { DestroyRef, effect, type Injector, untracked } from "@angular/core";
+
+import { onBrowser } from "../hooks/platform";
 
 /**
  * What {@link wireScrollReset} reads.
@@ -27,11 +29,14 @@ export interface ScrollResetOptions {
 /**
  * Scroll the page back to the table when the keys change. The first run only
  * records the keys, so the first paint never scrolls; a change to
- * `enabled`, `offset` or `gap` alone never scrolls either.
+ * `enabled`, `offset` or `gap` alone never scrolls either. A server has no
+ * page to scroll.
  *
  * @param options - See {@link ScrollResetOptions}.
  */
 export function wireScrollReset(options: ScrollResetOptions): void {
+  if (!onBrowser(options.injector)) return;
+  const destroyRef = options.injector.get(DestroyRef);
   let last: string | undefined;
   effect(
     () => {
@@ -45,7 +50,7 @@ export function wireScrollReset(options: ScrollResetOptions): void {
         const gap = options.gap();
         queueMicrotask(() => {
           const root = options.root();
-          if (!root) return;
+          if (!root || destroyRef.destroyed) return;
           const delta = tableTopScrollDelta(
             root.getBoundingClientRect().top,
             offset,
