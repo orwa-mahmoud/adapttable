@@ -3440,7 +3440,8 @@ and the host's `tableFooter`) to the shell's props; its toolbar receives
 `KitToolbarProps`, whose `loadsMore` says the table loads its next page as it
 scrolls. The frame receives the table's `density`, and the skeleton renderer a
 `KitSkeletonShape`: whether the body will be cards and whether rows have
-actions.
+actions. `KitLoadingProps` and `KitErrorProps` are what a kit's own placeholder
+and load-failure components take.
 
 A kit's desktop table and mobile cards draw each optional control with
 `FeatureSlot` and its slot key (`TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,

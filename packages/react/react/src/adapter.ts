@@ -714,6 +714,8 @@ export {
   type KitSavedViewsLook,
 } from "./kit/savedViewsMenu";
 export {
+  type KitErrorProps,
+  type KitLoadingProps,
   type KitSkeletonShape,
   type KitTable,
   type KitTableClassNames,

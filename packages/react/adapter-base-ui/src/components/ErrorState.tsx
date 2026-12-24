@@ -1,5 +1,5 @@
 /** Load failure, with a retry. */
-import type { TableLabels } from "@adapttable/react/adapter";
+import type { KitErrorProps } from "@adapttable/react/adapter";
 
 import { Box, Button, Callout, Text } from "../ui";
 
@@ -9,13 +9,7 @@ export function ErrorState({
   labels,
   onRetry,
   retrying,
-}: Readonly<{
-  error: Error;
-  labels: Required<TableLabels>;
-  onRetry?: () => void;
-  /** A retry is under way, so another cannot start. */
-  retrying?: boolean;
-}>) {
+}: Readonly<KitErrorProps>) {
   return (
     <Callout.Root data-adapttable-part="error" color="red" role="alert">
       <Callout.Text>

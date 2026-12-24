@@ -194,6 +194,38 @@ export interface KitSkeletonShape {
 }
 
 /**
+ * What a kit's first-load placeholder draws.
+ *
+ * @public
+ */
+export interface KitLoadingProps {
+  /** Rows or cards to draw. */
+  readonly rows: number;
+  /** Columns in the table, or lines on a card. */
+  readonly columns: number;
+  /** Screen-reader text announcing the loading state. */
+  readonly loadingLabel?: string;
+  /** The body will be the mobile cards, so the placeholder is cards too. */
+  readonly mobile?: boolean;
+}
+
+/**
+ * What a kit's load-failure view draws.
+ *
+ * @public
+ */
+export interface KitErrorProps {
+  /** The failure to show. */
+  readonly error: Error;
+  /** Fully resolved labels. */
+  readonly labels: Required<TableLabels>;
+  /** Ask the source to try again; absent when it cannot. */
+  readonly onRetry?: () => void;
+  /** A retry is under way, so another cannot start. */
+  readonly retrying?: boolean;
+}
+
+/**
  * The pieces a kit draws with its own components.
  *
  * @public
