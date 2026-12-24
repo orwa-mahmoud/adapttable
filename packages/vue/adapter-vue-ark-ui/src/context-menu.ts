@@ -13,7 +13,7 @@ import {
   type ContextMenuOptions,
 } from "@adapttable/vue/features";
 import { MenuSeparator } from "@ark-ui/vue";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import { ArkContextSurface } from "./actions/ContextSurface";
 import { arkMenuItem } from "./controls/menu";
@@ -65,37 +65,7 @@ const ArkContextMenuControl = /*#__PURE__*/ defineComponent(
   },
   {
     name: "ArkContextMenuControl",
-    props: {
-      model: {
-        type: Object as PropType<
-          (ActionPresentation & { readonly model: ContextMenuModel })["model"]
-        >,
-      },
-      labels: {
-        type: Object as PropType<
-          (ActionPresentation & { readonly model: ContextMenuModel })["labels"]
-        >,
-      },
-      dir: {
-        type: String as PropType<
-          (ActionPresentation & { readonly model: ContextMenuModel })["dir"]
-        >,
-      },
-      container: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: ContextMenuModel;
-          })["container"]
-        >,
-      },
-      classNames: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: ContextMenuModel;
-          })["classNames"]
-        >,
-      },
-    },
+    props: ["model", "labels", "dir", "container", "classNames"],
   }
 );
 /** The row is the table's own when the feature is written inside it. @public */

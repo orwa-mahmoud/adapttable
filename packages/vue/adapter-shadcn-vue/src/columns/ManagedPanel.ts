@@ -5,7 +5,7 @@ import {
   scheduleTick,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import { Popover, PopoverAnchor, PopoverContent } from "../components/popover";
 import { shadcnControlAttrs } from "../controls";
@@ -58,12 +58,7 @@ const ManagedPanel = defineComponent(
       ]),
   {
     name: "ShadcnManagedPanel",
-    props: {
-      control: { type: Object as PropType<ManagedOverlayPanelProps> },
-      requestClose: {
-        type: Function as PropType<(reason: OverlayCloseReason) => void>,
-      },
-    },
+    props: ["control", "requestClose"],
   }
 );
 

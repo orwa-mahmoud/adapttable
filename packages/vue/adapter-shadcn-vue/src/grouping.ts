@@ -1,9 +1,3 @@
-import type {
-  NoCall,
-  RowTypedFeature,
-  StaticTableFeature,
-  TableFeature,
-} from "@adapttable/vue";
 import {
   extendFeature,
   GROUP_ROW,
@@ -13,7 +7,6 @@ import {
 import {
   grouping as bindingGrouping,
   type GroupingExtras,
-  type StaticGroupingExtras,
 } from "@adapttable/vue/features";
 import { ChevronDown, ChevronRight } from "@lucide/vue";
 import { h, type MaybeRefOrGetter } from "vue";
@@ -21,22 +14,12 @@ import { h, type MaybeRefOrGetter } from "vue";
 import { shadcnSelectionCheckbox } from "./controls";
 import { shadcnAction } from "./tableControls";
 
-export function grouping(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras?: StaticGroupingExtras
-): StaticTableFeature;
-/** The row is the table's own when the feature is written inside it. @public */
-export function grouping<TRow>(...form: NoCall): RowTypedFeature<TRow>;
-export function grouping<TRow>(
+/** Only group presentation is contributed; the binding owns hierarchy and selection. @public */
+export const grouping = (<TRow>(
   groupBy: MaybeRefOrGetter<string | readonly string[]>,
   extras?: GroupingExtras<TRow>
-): TableFeature<TRow>;
-/** Only group presentation is contributed; the binding owns hierarchy and selection. */
-export function grouping<TRow>(
-  groupBy: MaybeRefOrGetter<string | readonly string[]>,
-  extras: GroupingExtras<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingGrouping<TRow>(groupBy, extras), [
+) =>
+  extendFeature(bindingGrouping<TRow>(groupBy, extras), [
     slotRender(GROUP_ROW, (props) =>
       GroupRowChrome({
         ...props,
@@ -61,8 +44,7 @@ export function grouping<TRow>(
         },
       })
     ),
-  ]);
-}
+  ])) as typeof bindingGrouping;
 export type {
   GroupCollapseOptions,
   GroupNode,

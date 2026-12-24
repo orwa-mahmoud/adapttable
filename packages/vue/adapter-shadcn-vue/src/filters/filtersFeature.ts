@@ -54,15 +54,7 @@ const ChipsFeatureControl = defineComponent(
   },
   {
     name: "ShadcnFilterChipsFeature",
-    props: {
-      chips: { type: Array as PropType<ActiveFilterChipsSlotProps["chips"]> },
-      labels: {
-        type: Object as PropType<ActiveFilterChipsSlotProps["labels"]>,
-      },
-      onClearAll: {
-        type: Function as PropType<ActiveFilterChipsSlotProps["onClearAll"]>,
-      },
-    },
+    props: ["chips", "labels", "onClearAll"],
   }
 );
 

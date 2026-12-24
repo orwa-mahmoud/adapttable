@@ -1,5 +1,5 @@
 import { FindBarChrome, type FindBarProps } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import { useClassNames } from "../classNamesContext";
 import AntdInput from "../controls/AntdInput.vue";
@@ -44,10 +44,6 @@ export const AntdFindBar = defineComponent(
   },
   {
     name: "AntdFindBar",
-    props: {
-      find: { type: Object as PropType<FindBarProps["find"]> },
-      labels: { type: Object as PropType<FindBarProps["labels"]> },
-      className: { type: String as PropType<FindBarProps["className"]> },
-    },
+    props: ["find", "labels", "className"],
   }
 );

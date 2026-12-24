@@ -3,7 +3,7 @@ import {
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { DialogDescription } from "@headlessui/vue";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import { defineComponent, h, shallowRef, watch } from "vue";
 
 import { headlessButton } from "../controls/basic";
 import { HeadlessDialog } from "../controls/dialog";
@@ -132,12 +132,6 @@ export const HeadlessMoveMenu = defineComponent(
   },
   {
     name: "HeadlessMoveMenu",
-    props: {
-      label: { type: String as PropType<RowMoveMenuSlotProps["label"]> },
-      items: { type: Array as PropType<RowMoveMenuSlotProps["items"]> },
-      confirmation: {
-        type: Object as PropType<RowMoveMenuSlotProps["confirmation"]>,
-      },
-    },
+    props: ["label", "items", "confirmation"],
   }
 );

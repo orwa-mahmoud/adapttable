@@ -1329,7 +1329,8 @@ ColumnDragRowAttrs` — the column-menu reorder: which drags start, which arrow
   `acceptColumnDrag`, `dropColumn` and `columnReorderKeyDown` are its steps
   on their own: they read any DOM-shaped event (`ColumnDragEvent` with its
   `ColumnDataTransfer`, `ColumnReorderKeyEvent`), a browser's or a
-  framework's wrapper.
+  framework's wrapper. `ColumnKeyAnnouncer` — the column's name, the labels and
+  the live region, so an arrow key says where a column went or how wide it is.
 - `createColumnRenameEditor(options: ColumnRenameEditorOptions):
 ColumnRenameEditor` — the inline rename form. `ColumnRenameEditorSnapshot`;
   `submit()` returns a `ColumnRenameSubmit`.
@@ -1452,11 +1453,16 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   `DEFAULT_SIDE_PANEL_ID_PREFIX` — the side panel's tablist.
 - `stickyToolbarStyle` (`StickyToolbarStyle`), `stickyHeaderOffset` and
   `measuredToolbarHeight` — the sticky toolbar rule. `shouldEscapeClose`
-  and `isElementShowing` — the Escape-close rule. `restoreFocusSoon` and
+  and `isElementShowing` — the Escape-close rule. `isComposingKey` — whether a
+  key belongs to an input method composing a word. `restoreFocusSoon` and
   `focusWasDropped` — restore-focus timing. `watchClickedOpener`
   (`ClickedOpener`) — the button a click pressed, so an overlay that opens
   with focus on the document can return focus there. `resolveDensity`,
   `requestDensityChange` and `DEFAULT_DENSITY` — density.
+- `controlName(action, name)` — a control named with the thing it acts on,
+  "Delete view: Overdue"; `editFieldName` — the same for a field of a row
+  form. `focusAfterRemoval` (`FocusAfterRemovalInput`) — moves focus to the
+  next control of its kind when the pressed one is gone.
 - `createAllMatchingScope(): AllMatchingScope` — selection's "all matching"
   scope. `createHighlightStore(options: HighlightStoreOptions):
 HighlightStore` (`HighlightSnapshot`, `highlightDuration`,
@@ -3346,6 +3352,8 @@ Radix drawers share),
 focus is, since kits disagree about when they do it themselves — pass
 `ignoreWithin` a selector for controls inside that answer the key first, so
 one Escape closes one layer),
+`commitOrCancelKeys(onCommit, onCancel)` (Enter and Escape of a one-line
+field, left to an input method while it composes),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
 context menu drawn in an element with no menu keyboard of its own),
 `placeMenuAtPoint(menu, at)` (opens a menu at the pointer, moved back inside the
@@ -4104,8 +4112,11 @@ order and start/end pins. The kit owns buttons and native popup integration.
 room below an open origin, updating on resize and scroll; it does not position
 or draw the overlay. `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE` and
 `PlaceFloatingMenu` place a kit's menus, and `injectTableHostDisplay()` is the
-`display` of a part that may sit on a native table element. `injectBulkBarRunner(props)` reads live bulk-action labels
-and confirmation options when invoked and clears selection only on success.
+`display` of a part that may sit on a native table element.
+`injectBulkBarRunner(props)` returns a `BulkBarRunner`: it reads live bulk-action
+labels and confirmation options when invoked and clears selection only on
+success. `keepFocusNear(part, injector)`, called before a pressed control goes
+away, hands focus to the control that takes its place in that part.
 `watchClickedOpener(document)` (`ClickedOpener`) records the button a click
 pressed, so a kit dialog or drawer hands focus back to it on close.
 See [building an Angular adapter](./angular/building-an-adapter.md).
@@ -4419,7 +4430,9 @@ groups)` builds that layout; the layout features file it under
   or default layout, the change callback and the rename handler), and the
   table's `layout` is a `ColumnLayout` signal — hidden, order, pins, widths
   and names with their setters. `injectColumnDrag` returns a `ColumnDrag`
-  (row and grip attributes that reorder a Columns menu by drag or keyboard),
+  (row and grip attributes that reorder a Columns menu by drag or keyboard;
+  `ColumnDragOptions` takes `announce`, which gives the place an arrow-key move
+  reports),
   and `injectColumnRenameEditor` the inline column-name editor.
   `injectColumnResize` (`ColumnResizeHandleProps`) is the header's resize
   handle: pointer drag, arrow keys and a double-click that sizes to content.

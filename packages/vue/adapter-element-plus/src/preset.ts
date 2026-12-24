@@ -1,14 +1,9 @@
 /** The standard Element Plus table, composed from the public individual features. */
-import type {
-  BulkAction,
-  FilterDef,
-  NoCall,
-  RowTypedFeatureList,
-  StaticTableFeature,
-  TableFeature,
-  UseSavedViewsOptions,
-} from "@adapttable/vue";
-import { standardFeatureList } from "@adapttable/vue/adapter";
+import {
+  kitStandardFeatures,
+  type StandardFeatureOptions,
+  type StandardFeaturesFactory,
+} from "@adapttable/vue/adapter";
 
 import { bulkActions } from "./bulk-actions";
 import { columnMenu } from "./column-menu";
@@ -25,38 +20,11 @@ import { resizableColumns } from "./resizable-columns";
 import { savedViews } from "./saved-views";
 import { statusBar } from "./status-bar";
 
-/** Only configured members join the useful zero-argument feature list. @public */
-export interface StandardFeatureOptions<TRow> {
-  /** Group rows by these column keys. */
-  readonly grouping?: string | readonly string[];
-  /** Host-owned actions offered for selected rows. */
-  readonly bulkActions?: readonly BulkAction[];
-  /** Typed declarative filter definitions. */
-  readonly filters?: readonly FilterDef<TRow>[];
-  /** Saved-view persistence and naming. */
-  readonly savedViews?: UseSavedViewsOptions;
-  /** Show Find in the toolbar; keyboard Find remains available without it. */
-  readonly findButton?: boolean;
-}
-
 /** Compose Element Plus features; append a same-ID feature to replace its default. @public */
-export function standardFeatures(): StaticTableFeature[];
-/** The row is the table's own when the feature is written inside it. @public */
-export function standardFeatures<TRow>(
-  ...form: NoCall
-): RowTypedFeatureList<TRow>;
-export function standardFeatures<TRow>(
+export const standardFeatures = (<TRow>(
   options?: StandardFeatureOptions<TRow>
-): TableFeature<TRow>[];
-export function standardFeatures<TRow>(
-  options: StandardFeatureOptions<TRow> = {}
-): TableFeature<TRow>[] {
-  return standardFeatureList<
-    TableFeature<TRow>,
-    BulkAction,
-    FilterDef<TRow>,
-    UseSavedViewsOptions
-  >(
+) =>
+  kitStandardFeatures<TRow>(
     {
       columnMenu,
       densityChooser,
@@ -74,6 +42,6 @@ export function standardFeatures<TRow>(
       savedViews,
     },
     options
-  );
-}
+  )) as StandardFeaturesFactory;
 export type { FilterDef, UseSavedViewsOptions } from "@adapttable/vue";
+export type { StandardFeatureOptions } from "@adapttable/vue/adapter";

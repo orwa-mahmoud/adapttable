@@ -7,7 +7,6 @@ import {
   defineComponent,
   h,
   mergeProps,
-  type PropType,
   shallowRef,
 } from "vue";
 
@@ -75,10 +74,7 @@ export const BvnCard = defineComponent(
   },
   {
     name: "BvnCard",
-    props: {
-      attrs: { type: Object as PropType<Attrs> },
-      bodyStyle: { type: Object as PropType<CSSProperties | undefined> },
-    },
+    props: ["attrs", "bodyStyle"],
     inheritAttrs: false,
   }
 );

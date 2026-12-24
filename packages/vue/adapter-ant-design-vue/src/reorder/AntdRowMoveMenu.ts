@@ -4,14 +4,7 @@ import {
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { Modal, Select } from "ant-design-vue";
-import {
-  defineComponent,
-  h,
-  type PropType,
-  shallowRef,
-  useId,
-  watch,
-} from "vue";
+import { defineComponent, h, shallowRef, useId, watch } from "vue";
 
 import { antdButton } from "../controls/button";
 import { popupContainer } from "../controls/popupContainer";
@@ -116,12 +109,6 @@ export const AntdRowMoveMenu = defineComponent(
   },
   {
     name: "AntdRowMoveMenu",
-    props: {
-      label: { type: String as PropType<RowMoveMenuSlotProps["label"]> },
-      items: { type: Array as PropType<RowMoveMenuSlotProps["items"]> },
-      confirmation: {
-        type: Object as PropType<RowMoveMenuSlotProps["confirmation"]>,
-      },
-    },
+    props: ["label", "items", "confirmation"],
   }
 );

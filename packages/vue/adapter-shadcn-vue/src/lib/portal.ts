@@ -4,7 +4,6 @@ import {
   h,
   inject,
   type InjectionKey,
-  type PropType,
   provide,
   type VNodeChild,
 } from "vue";
@@ -37,12 +36,7 @@ const ShadcnPortal = defineComponent(
   },
   {
     name: "ShadcnPortal",
-    props: {
-      component: { type: [Object, Function] as PropType<Component> },
-      to: {
-        type: [String, Object] as PropType<(HTMLElement | string) | undefined>,
-      },
-    },
+    props: ["component", "to"],
     inheritAttrs: false,
   }
 );

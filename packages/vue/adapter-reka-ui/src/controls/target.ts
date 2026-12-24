@@ -5,7 +5,6 @@ import {
   type ComponentPublicInstance,
   defineComponent,
   h,
-  type PropType,
   shallowRef,
   type VNodeChild,
 } from "vue";
@@ -54,10 +53,7 @@ const RekaTarget = defineComponent(
   },
   {
     name: "RekaTarget",
-    props: {
-      component: { type: [Object, Function] as PropType<Component> },
-      targetAttrs: { type: Object as PropType<Attrs> },
-    },
+    props: ["component", "targetAttrs"],
     inheritAttrs: false,
   }
 );

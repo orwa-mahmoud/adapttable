@@ -10,7 +10,6 @@ import {
   defineComponent,
   h,
   mergeProps,
-  type PropType,
   shallowRef,
   type VNode,
   type VNodeChild,
@@ -75,13 +74,7 @@ const BvnButton = defineComponent(
   },
   {
     name: "BvnButton",
-    props: {
-      attrs: { type: Object as PropType<Attrs> },
-      content: {
-        type: [String, Number, Boolean, Array, Object] as PropType<VNodeChild>,
-        default: undefined,
-      },
-    },
+    props: ["attrs", "content"],
     inheritAttrs: false,
   }
 );

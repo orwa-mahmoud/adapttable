@@ -66,7 +66,8 @@ export const AGENT_APPROVAL_ENTRY_PROPS = {
 export interface KitAssistantEntryOptions {
   tableAssistantName: string;
   agentApprovalName: string;
-  defaultAccent: string;
+  /** The accent where the app names none; without it the text colour is used. */
+  defaultAccent?: string;
   assistantSlots: TableAssistantSlots;
   approvalSlots: ApprovalReviewSlots;
   wrapTableChrome?: (

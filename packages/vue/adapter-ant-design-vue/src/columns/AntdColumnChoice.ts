@@ -1,5 +1,5 @@
 import type { ColumnMenuSlots } from "@adapttable/vue/adapter";
-import { defineComponent, h, inject, type PropType } from "vue";
+import { defineComponent, h, inject } from "vue";
 
 import AntdSelect from "../controls/AntdSelect.vue";
 import { columnMenuContainer } from "./panelContext";
@@ -40,8 +40,6 @@ export const AntdColumnChoice = defineComponent(
   },
   {
     name: "AntdColumnChoice",
-    props: {
-      control: { type: Object as PropType<ChoiceControl> },
-    },
+    props: ["control"],
   }
 );

@@ -1,11 +1,5 @@
 import { NTooltip } from "naive-ui";
-import {
-  defineComponent,
-  h,
-  type PropType,
-  type VNode,
-  type VNodeChild,
-} from "vue";
+import { defineComponent, h, type VNode, type VNodeChild } from "vue";
 
 import { useNaiveOverlayContainer } from "./overlayContainer";
 
@@ -25,10 +19,7 @@ const NaiveHint = /* @__PURE__ */ defineComponent(
   },
   {
     name: "NaiveHint",
-    props: {
-      text: { type: String as PropType<string> },
-      disabled: { type: Boolean as PropType<boolean | undefined> },
-    },
+    props: ["text", "disabled"],
   }
 );
 

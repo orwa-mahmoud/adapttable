@@ -4,12 +4,12 @@ import {
   DesktopTableChrome,
   MobileCardsChrome,
   type PaginationFooterControls,
+  skeletonLoading,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { ark } from "@ark-ui/vue/factory";
 import { h } from "vue";
 
-import { ArkLoading } from "./ArkLoading";
 import { arkButton, arkInput } from "./controls/basic";
 import { arkSelect } from "./controls/select";
 
@@ -54,7 +54,12 @@ export function arkSurfaceControls<TRow>(
       );
     },
     ...pagerControls,
-    Loading: (props) => h(ArkLoading, props),
+    Loading: (props) =>
+      skeletonLoading(
+        props,
+        "adapttable-ark-ui-skeleton",
+        "adapttable-ark-ui-loading-line"
+      ),
     Desktop: (props) => h(DesktopTableChrome<TRow>, { ...props, slots: table }),
     Mobile: (props) => h(MobileCardsChrome<TRow>, { ...props, slots: table }),
   };

@@ -1,10 +1,11 @@
 import {
   createMenuNavigation,
+  shortcutsKeydown,
   type TableAssistantMenuProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import UPopover from "@nuxt/ui/components/Popover.vue";
-import { defineComponent, h, type PropType, shallowRef, watch } from "vue";
+import { defineComponent, h, shallowRef, watch } from "vue";
 
 import NuxtButton from "../controls/NuxtButton.vue";
 
@@ -79,30 +80,8 @@ export const NuxtExamplesMenu = defineComponent(
       open.value = false;
       if (restore) trigger.value?.focus({ preventScroll: true });
     };
-    const keydown = (event: KeyboardEvent) => {
-      const panel = event.currentTarget;
-      if (!(panel instanceof HTMLElement)) return;
-      const items = [
-        ...panel.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
-      ];
-      const focusTargets: readonly (EventTarget | null | undefined)[] = items;
-      const action = navigation.key(
-        event,
-        items.map((item) => ({
-          label: item.textContent ?? "",
-          disabled: item.disabled,
-        })),
-        focusTargets.indexOf(panel.ownerDocument.activeElement)
-      );
-      if (!action) return;
-      if (action.kind !== "close" || action.key !== "Tab")
-        event.preventDefault();
-      // Reka's dismissable layers listen on the window; the menu's own keys
-      // never reach the assistant sheet beneath it.
-      event.stopPropagation();
-      if (action.kind === "close") close(action.key === "Escape");
-      else items[action.index]?.focus({ preventScroll: true });
-    };
+    const keydown = (event: KeyboardEvent) =>
+      shortcutsKeydown(event, navigation, close);
     const outside = (event: CustomEvent<{ originalEvent: Event }>) => {
       const target = event.detail.originalEvent.target;
       // The trigger owns its own toggle.
@@ -184,29 +163,15 @@ export const NuxtExamplesMenu = defineComponent(
   },
   {
     name: "NuxtExamplesMenu",
-    props: {
-      label: { type: String as PropType<TableAssistantMenuProps["label"]> },
-      part: { type: String as PropType<TableAssistantMenuProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantMenuProps["className"]>,
-      },
-      icon: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantMenuProps["icon"]
-        >,
-        default: undefined,
-      },
-      disabled: {
-        type: Boolean as PropType<TableAssistantMenuProps["disabled"]>,
-        default: undefined,
-      },
-      items: { type: Array as PropType<TableAssistantMenuProps["items"]> },
-      onSelect: {
-        type: Function as PropType<TableAssistantMenuProps["onSelect"]>,
-      },
-      maxHeight: {
-        type: String as PropType<TableAssistantMenuProps["maxHeight"]>,
-      },
-    },
+    props: [
+      "label",
+      "part",
+      "className",
+      "icon",
+      "disabled",
+      "items",
+      "onSelect",
+      "maxHeight",
+    ],
   }
 );
