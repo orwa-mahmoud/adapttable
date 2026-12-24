@@ -29,17 +29,21 @@ function editingButton(control: EditingActionButtonProps, className?: string) {
     ]
   );
 }
-const rowProps: (keyof RowEditActionsProps<unknown>)[] = [
-  "rowEditing",
-  "row",
-  "rowId",
-  "labels",
-  "className",
-  "buttonClassName",
-  "icons",
-  "conflict",
-  "showBegin",
-];
+/** Written bare in a template, a boolean prop is true. */
+const rowDeclaredProps = {
+  rowEditing: null,
+  row: null,
+  rowId: null,
+  labels: null,
+  className: null,
+  buttonClassName: null,
+  icons: null,
+  conflict: null,
+  showBegin: { type: Boolean, default: undefined },
+} satisfies Record<keyof RowEditActionsProps<unknown>, unknown>;
+const rowProps = Object.keys(
+  rowDeclaredProps
+) as (keyof RowEditActionsProps<unknown>)[];
 const RowActionsPresentation = defineComponent(
   (props: RowEditActionsProps<unknown>) => {
     const names = useDataTableClassNames();
@@ -55,7 +59,7 @@ const RowActionsPresentation = defineComponent(
         },
       });
   },
-  { name: "ShadcnRowEditActionsPresentation", props: rowProps }
+  { name: "ShadcnRowEditActionsPresentation", props: rowDeclaredProps }
 );
 export const RowEditActions = /* @__PURE__ */ withProps(function RowEditActions<
   TRow,
@@ -63,13 +67,17 @@ export const RowEditActions = /* @__PURE__ */ withProps(function RowEditActions<
   return createVNode(RowActionsPresentation, { ...context.attrs, ...props });
 }, rowProps);
 
-const batchProps: (keyof BatchEditBarProps<unknown>)[] = [
-  "batch",
-  "contested",
-  "labels",
-  "className",
-  "buttonClassName",
-];
+/** Written bare in a template, a boolean prop is true. */
+const batchDeclaredProps = {
+  batch: null,
+  contested: { type: Boolean, default: undefined },
+  labels: null,
+  className: null,
+  buttonClassName: null,
+} satisfies Record<keyof BatchEditBarProps<unknown>, unknown>;
+const batchProps = Object.keys(
+  batchDeclaredProps
+) as (keyof BatchEditBarProps<unknown>)[];
 const BatchBarPresentation = defineComponent(
   (props: BatchEditBarProps<unknown>) => {
     const names = useDataTableClassNames();
@@ -85,7 +93,7 @@ const BatchBarPresentation = defineComponent(
         },
       });
   },
-  { name: "ShadcnBatchEditBarPresentation", props: batchProps }
+  { name: "ShadcnBatchEditBarPresentation", props: batchDeclaredProps }
 );
 export const BatchEditBar = /* @__PURE__ */ withProps(function BatchEditBar<
   TRow,
