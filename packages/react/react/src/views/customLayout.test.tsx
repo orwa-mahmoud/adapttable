@@ -633,6 +633,25 @@ describe("views: a windowed host layout", () => {
     await waitFor(() => expect(item(0)).toBeInTheDocument());
   });
 
+  it("prints every line, and goes back to its window after", async () => {
+    stubLayout(() => 960);
+    render(linesTable(() => undefined, { limit: 600 }));
+    const drawn = () =>
+      document.querySelectorAll("[data-adapttable-part='view-item']").length;
+    await waitFor(() => expect(drawn()).toBeGreaterThan(0));
+    expect(drawn()).toBeLessThan(200);
+    act(() => {
+      window.dispatchEvent(new Event("beforeprint"));
+      // `window.print()` reads the page as soon as its listeners return.
+      expect(drawn()).toBe(600);
+    });
+    act(() => {
+      window.dispatchEvent(new Event("afterprint"));
+    });
+    // A print asks for no further page.
+    expect(drawn()).toBeLessThan(200);
+  });
+
   it("lets Tab enter the list when the item it left is scrolled out of the window", async () => {
     stubLayout(() => 960);
     let latest: CustomLayoutView<Invoice> | undefined;

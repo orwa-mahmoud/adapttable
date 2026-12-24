@@ -4,6 +4,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
+import { aguiToolName, aguiTransport } from "./agui";
 import type {
   AssistantAnswer,
   AssistantTransport,
@@ -354,6 +355,122 @@ describe("an undo that cannot be finished", () => {
     await table.session.execute("view.setPage", { page: 7 }, 2, "reader");
     await store.undoAction("page-4");
     expect(table.page()).toBe(7);
+  });
+});
+
+describe("a turn that ends after it changed the table", () => {
+  const FAILED = new Error("socket closed");
+  /** Pages to 4, then does what `next` does. */
+  const pagingThen = (
+    next: (signal: AbortSignal | undefined) => Promise<void> | void
+  ): AssistantTransport =>
+    aguiTransport({
+      connection: {
+        run: async function* ({ runId, threadId }, signal) {
+          yield { type: "RUN_STARTED", threadId, runId };
+          yield {
+            type: "TOOL_CALL_START",
+            toolCallId: "page",
+            toolCallName: aguiToolName("orders", "view.setPage"),
+          };
+          yield {
+            type: "TOOL_CALL_ARGS",
+            toolCallId: "page",
+            delta: '{"page":4}',
+          };
+          yield { type: "TOOL_CALL_END", toolCallId: "page" };
+          await next(signal);
+          yield { type: "RUN_FINISHED", threadId, runId };
+        },
+      },
+    });
+  function storeOver(transport: AssistantTransport) {
+    const table = movingTable();
+    const store = createTableAssistant({
+      session: table.session,
+      transport,
+      contextInputs: () => ({ view: { page: table.page(), limit: 10 } }),
+    });
+    store.connect();
+    return { table, store };
+  }
+
+  it("shows what ran, with its undo, when the stream breaks", async () => {
+    const { table, store } = storeOver(
+      pagingThen(() => {
+        throw FAILED;
+      })
+    );
+    await store.send("page 4");
+    expect(table.page()).toBe(4);
+    expect(store.getState().error).toBe("socket closed");
+    const last = store.getState().messages.at(-1);
+    expect(last?.role).toBe("assistant");
+    expect(last?.receipts?.map((receipt) => receipt.status)).toEqual([
+      "executed",
+    ]);
+    await store.undoTurn();
+    expect(table.page()).toBe(1);
+  });
+
+  it("shows what ran before Stop, and leaves the later words out", async () => {
+    const { table, store } = storeOver(
+      pagingThen(
+        (signal) =>
+          new Promise((resolve) => {
+            signal?.addEventListener("abort", () => resolve());
+          })
+      )
+    );
+    const turn = store.send("page 4");
+    await vi.waitFor(() => expect(table.page()).toBe(4));
+    store.stop();
+    await turn;
+    expect(store.getState()).toMatchObject({
+      status: "ready",
+      busy: false,
+      error: undefined,
+    });
+    const last = store.getState().messages.at(-1);
+    expect(last?.text).toBe("");
+    expect(last?.receipts).toHaveLength(1);
+    await store.undoTurn();
+    expect(table.page()).toBe(1);
+  });
+
+  it("adds nothing to a conversation cleared meanwhile", async () => {
+    const { table, store } = storeOver(
+      pagingThen(
+        (signal) =>
+          new Promise((resolve) => {
+            signal?.addEventListener("abort", () => resolve());
+          })
+      )
+    );
+    const turn = store.send("page 4");
+    await vi.waitFor(() => expect(table.page()).toBe(4));
+    store.clear();
+    await turn;
+    expect(store.getState().messages).toEqual([]);
+  });
+
+  it("gives one receipt and an undo to a call the backend sends twice", async () => {
+    const { table, store } = storeOver({
+      send: async ({ session }) => {
+        const revision = session.manifest().viewRevision;
+        const call = () =>
+          session.execute("view.setPage", { page: 4 }, revision, "same");
+        return {
+          text: "Page 4.",
+          keys: ["view.setPage", "view.setPage"],
+          results: [await call(), await call()],
+        };
+      },
+    });
+    await store.send("page 4");
+    expect(store.getState().messages.at(-1)?.receipts).toHaveLength(1);
+    await store.undoAction("same");
+    expect(table.page()).toBe(1);
   });
 });
 

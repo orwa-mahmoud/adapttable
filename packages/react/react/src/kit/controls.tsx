@@ -395,17 +395,20 @@ export function createGroupMoreButton(
   kit: KitPrimitivesOf<"Button">
 ): (props: Readonly<GroupMoreButtonProps>) => ReactElement | null {
   const { Button } = kit;
-  const slots = {
-    Button: ({ label, onClick }: GroupMoreButtonSlotProps) => (
+  function MoreButton({ label, onClick }: Readonly<GroupMoreButtonSlotProps>) {
+    return (
       <Button
         variant="text"
+        // A touch target in a group card; the kit's size in the table.
+        style={useMobileTarget()}
         data-adapttable-part="group-more"
         onClick={onClick}
       >
         {label}
       </Button>
-    ),
-  };
+    );
+  }
+  const slots = { Button: MoreButton };
   return function GroupMoreButton(props) {
     return <GroupMoreButtonChrome {...props} slots={slots} />;
   };
@@ -424,8 +427,10 @@ function rowMoveMenu(kit: RowMoveMenuKit) {
     confirmation,
   }: Readonly<RowMoveMenuSlotProps>) {
     const triggerRef = useRef<HTMLButtonElement | null>(null);
+    const targetStyle = useMobileTarget();
     const trigger = (props: KitTriggerProps) => (
       <IconButton
+        style={targetStyle}
         {...props}
         elementRef={mergeRefs(triggerRef, props.elementRef)}
         aria-label={label}

@@ -56,7 +56,12 @@ function Card({
   ...data
 }: Readonly<KitGroupCardProps>) {
   return (
-    <ChakraCard.Root {...data} variant="outline" fontWeight="semibold">
+    <ChakraCard.Root
+      {...data}
+      role="listitem"
+      variant="outline"
+      fontWeight="semibold"
+    >
       <ChakraCard.Body>
         {head}
         {aggregates}
@@ -87,6 +92,7 @@ export const { GroupHeaderRow, GroupHeaderCard } =
     Row,
     Cell,
     Checkbox,
+    touchCheckbox: true,
     Toggle,
     Text,
     Card,

@@ -24,7 +24,7 @@ import { safeLocalStorage } from "../utils/env";
 import { sameItems } from "../utils/sameItems";
 import { createMemoryAdapter, resolveUrlAdapter } from "./historyAdapter";
 import type { UrlStateAdapter } from "./urlStateAdapter";
-import { applyTableUrlState, captureTableUrlState } from "./urlStateCodec";
+import { captureScreenState, showScreenState } from "./screenState";
 
 /**
  * One captured view: a name plus the table's own URL params.
@@ -724,7 +724,7 @@ export function createSavedViewsController(
         return saveChange(views, {
           ...previous,
           name,
-          search: captureTableUrlState(urlAdapter().getSearch(), namespace()),
+          search: captureScreenState(urlAdapter(), namespace()),
           version: SAVED_VIEW_VERSION,
           ...(visibility === "private" ? {} : { visibility }),
         });
@@ -733,10 +733,7 @@ export function createSavedViewsController(
     apply(name) {
       const view = snapshot.views.find((v) => v.name === name);
       if (!view) return;
-      const adapter = urlAdapter();
-      adapter.setSearch(
-        applyTableUrlState(adapter.getSearch(), view.search, namespace())
-      );
+      showScreenState(urlAdapter(), view.search, namespace());
     },
     remove(name) {
       commit((views) => removeChange(views, name));

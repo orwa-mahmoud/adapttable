@@ -200,6 +200,57 @@ export function updateTableUrlState(
   return proposeTableUrlState(search, namespace, mutate).search;
 }
 
+/** Mark a table's slice as the current version, in place. */
+export function stampTableUrlState(
+  table: URLSearchParams,
+  namespace: string
+): URLSearchParams {
+  table.set(namespace + PARAM_URL_STATE_VERSION, CURRENT_URL_STATE_VERSION);
+  return table;
+}
+
+/**
+ * A saved slice, whatever its length. An unknown version contributes no
+ * recognized state.
+ */
+export function parseSavedTableState(
+  saved: string,
+  namespace: string
+): URLSearchParams {
+  const { canonical } = inspectTableParams(
+    new URLSearchParams(saved),
+    namespace
+  );
+  const marker = canonical.get(namespace + PARAM_URL_STATE_VERSION);
+  return marker === null || marker === CURRENT_URL_STATE_VERSION
+    ? canonical
+    : new URLSearchParams();
+}
+
+/**
+ * A saved slice without its longest parameters, as far as the URL has no room
+ * for them. One that fits comes back as it is.
+ */
+export function fitTableUrlState(saved: string, namespace: string): string {
+  const { canonical } = inspectTableParams(
+    new URLSearchParams(saved),
+    namespace
+  );
+  // The version marker is written with the slice, so it needs its room too.
+  const isTooLong = (): boolean =>
+    stampTableUrlState(new URLSearchParams(canonical), namespace).toString()
+      .length > MAX_TABLE_URL_STATE_LENGTH;
+  if (!isTooLong()) return saved;
+  const longestFirst = [...canonical].sort(
+    ([, a], [, b]) => b.length - a.length
+  );
+  for (const [key] of longestFirst) {
+    canonical.delete(key);
+    if (!isTooLong()) break;
+  }
+  return canonical.toString();
+}
+
 /** Capture a canonical, current-version table slice for Saved Views. */
 export function captureTableUrlState(
   search: string,

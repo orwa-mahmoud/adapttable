@@ -132,6 +132,20 @@ describe("csvWriter", () => {
     expect(table.rows[1]).toEqual(["Linus", "Linus"]);
   });
 
+  it("keeps a cell empty that its column shows empty", () => {
+    const row = { tags: ["secret"], due: new Date(2026, 0, 2) };
+    const hidden: ColumnModel<typeof row>[] = [
+      { key: "tags", accessor: () => "" },
+      { key: "due", accessor: () => "" },
+    ];
+    expect(buildExportTable([row], hidden).rows).toEqual([["", ""]]);
+    // A cell drawn as something else than text still writes its choices.
+    const drawn: ColumnModel<typeof row>[] = [
+      { key: "tags", accessor: () => null },
+    ];
+    expect(buildExportTable([row], drawn).rows).toEqual([["secret"]]);
+  });
+
   it("keeps a Date from the row when nothing else answers", () => {
     const due = new Date("2026-08-15T00:00:00.000Z");
     const table = buildExportTable([{ due }], [{ key: "due", header: "Due" }]);

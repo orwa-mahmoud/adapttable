@@ -56,7 +56,7 @@ function Card({
   ...data
 }: Readonly<KitGroupCardProps>) {
   return (
-    <UiCard {...data} style={SEMIBOLD}>
+    <UiCard {...data} role="listitem" style={SEMIBOLD}>
       {head}
       {aggregates}
     </UiCard>
