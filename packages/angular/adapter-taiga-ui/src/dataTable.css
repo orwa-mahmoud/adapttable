@@ -93,7 +93,7 @@
   gap: 0.75rem;
   padding: 0.75rem;
 }
-/* The filter chips are Taiga chips, laid out as one wrapping line. */
+/* The filter chips, laid out as one wrapping line. */
 [data-adapttable-kit="taiga-ui"] [data-adapttable-part="chips"] {
   display: flex;
   flex-wrap: wrap;
@@ -103,12 +103,20 @@
   padding: 0 0.75rem 0.5rem;
   list-style: none;
 }
-/* A long value wraps, and Taiga's chip height is a floor. */
-[data-adapttable-kit="taiga-ui"] [data-adapttable-part="chip"][tuiChip] {
-  block-size: auto;
-  min-block-size: var(--t-size);
-  overflow: visible;
-  white-space: normal;
+/* Taiga's medium chip. A long value wraps, so the height is a floor. */
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="chip"][tuiAppearance] {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.875rem;
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-block-size: var(--tui-height-m);
+  padding: 0.125rem 1rem;
+  border-radius: var(--tui-radius-m);
+  font: var(--tui-typography-ui-m);
   overflow-wrap: anywhere;
 }
 @media (max-width: 767px) {
