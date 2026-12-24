@@ -3,6 +3,8 @@ import { scheduleTick } from "@adapttable/vue/adapter";
 import { ElOption, ElSelect, type SelectInstance } from "element-plus";
 import { shallowRef } from "vue";
 
+import { useTeleportedList } from "./teleported";
+
 defineOptions({ inheritAttrs: false });
 const {
   teleported = false,
@@ -16,6 +18,7 @@ const {
 }>();
 const emit = defineEmits<{ change: [value: string[]] }>();
 const control = shallowRef<SelectInstance>();
+const listTeleported = useTeleportedList(() => teleported);
 function change(value: unknown): void {
   if (
     Array.isArray(value) &&
@@ -42,7 +45,7 @@ defineExpose({
     v-bind="$attrs"
     :model-value="[...props.value]"
     multiple
-    :teleported="teleported"
+    :teleported="listTeleported"
     :append-to="appendTo"
     :validate-event="false"
     @update:model-value="change"
