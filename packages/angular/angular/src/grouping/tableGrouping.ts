@@ -10,15 +10,14 @@ import {
 } from "@adapttable/angular";
 import {
   type ExtraRow,
-  type GroupAggregatesFn,
   type GroupByInput,
-  type GroupedFlatEntry,
   type GroupingRuntimeSource,
   type TableSource,
 } from "@adapttable/core";
 import {
   devWarn,
   type GroupCollapseState,
+  type GroupedTableView,
   sameItems,
 } from "@adapttable/core/binding";
 import { declaredAggregates, parseGroupBy } from "@adapttable/core/grouping";
@@ -41,29 +40,7 @@ import { sameFields } from "../layout/sameFields";
  *
  * @public
  */
-export interface TableGrouping<TRow> {
-  /** The grouping keys in order — one for a flat group, more for nested. */
-  readonly groupBy: readonly string[];
-  /** Which groups are closed. */
-  readonly collapsed: GroupCollapseState;
-  /** The per-group subtotals, with the reader's overrides applied. */
-  readonly aggregates: GroupAggregatesFn<TRow> | undefined;
-  /** Group headers, footers, "show more" rows, leaves and extras, in order. */
-  readonly entries: readonly GroupedFlatEntry<TRow>[];
-  /** Change the grouping keys. */
-  readonly setGroupBy: (key: GroupByInput) => void;
-  /** Open every group. */
-  readonly expandAll: () => void;
-  /** Close every group, at every level. */
-  readonly collapseAll: () => void;
-  /** Show the tree down to `depth`: `0` leaves only the outermost headers. */
-  readonly collapseToDepth: (depth: number) => void;
-  /** Reveal the next page of groups, or of one group's rows. */
-  readonly showMore: (entry: {
-    scope: "groups" | "rows";
-    groupKey?: string;
-  }) => void;
-}
+export type TableGrouping<TRow> = GroupedTableView<TRow, GroupCollapseState>;
 
 /**
  * Options for {@link injectGrouping}.

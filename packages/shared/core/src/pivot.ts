@@ -49,8 +49,10 @@ export {
 export {
   PIVOT_ROW_COLUMN_KEY,
   PIVOT_ROW_INDENT,
+  type PivotLeafColumn,
   pivotLeafColumnKey,
   type PivotLeafColumnLayout,
+  pivotLeafColumns,
   pivotLeafGroup,
   pivotRowCaption,
   pivotRowIndentStyle,

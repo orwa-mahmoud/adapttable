@@ -117,6 +117,50 @@ export interface PivotLeafColumnLayout {
 }
 
 /**
+ * One leaf column as a table's column definition, for a binding whose cells
+ * draw a display value as it is.
+ *
+ * @public
+ */
+export interface PivotLeafColumn {
+  /** The column key. */
+  readonly key: string;
+  /** The measure caption. */
+  readonly header: string;
+  /** The header group. */
+  readonly group: readonly string[] | undefined;
+  /** The caption on a phone card, which has no header groups. */
+  readonly mobileLabel: string;
+  readonly align: "end";
+  /** A line's value under this leaf. */
+  readonly accessor: (row: PivotRow) => DisplayValue | undefined;
+  /** The leaf, for a host that asks which measure and path a column shows. */
+  readonly meta: { readonly pivotLeaf: PivotColumnLeaf };
+}
+
+/**
+ * The leaf columns of a laid-out pivot, as column definitions.
+ *
+ * @param layout - What `pivotTableLayout` returned.
+ * @returns One column per leaf, in order.
+ *
+ * @public
+ */
+export function pivotLeafColumns(
+  layout: Pick<PivotTableLayout, "leafColumns">
+): PivotLeafColumn[] {
+  return layout.leafColumns.map(({ key, index, header, group, leaf }) => ({
+    key,
+    header,
+    group,
+    mobileLabel: [...(group ?? []), header].join(" / "),
+    align: "end",
+    accessor: (row) => row.cells[index],
+    meta: { pivotLeaf: leaf },
+  }));
+}
+
+/**
  * A pivot laid out as a table.
  *
  * @public

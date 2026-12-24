@@ -901,7 +901,7 @@ explains which import a program changes. This list is the reference.
   `groupingShowMoreAction` advances a `GroupingShowMoreTarget`.
   `groupingCollapseCommands` closes over the open groups and the binding's
   collapse owner. `groupingProjectionBundle` is the grouped view a binding
-  publishes, or `undefined` when the projection has no model.
+  publishes (`GroupedTableView`), or `undefined` when the projection has no model.
 - `SHELL_OPERATION_OWNERS` names the module that owns each shell operation.
   `ShellOperation` is one of those keys. `ShellOperationInput` holds the
   optional contributions: `FindContribution`, `DensityContribution`,
@@ -1484,6 +1484,7 @@ ChangedCellFlashStore` (`changedRowFields`, `patchTouchedKeys`,
 - On `@adapttable/core` and `@adapttable/core/pivot`:
   `pivotTableLayout` (`PivotTableLayout`, `PivotLeafColumnLayout`),
   `pivotLeafColumnKey`, `pivotLeafGroup`, `pivotRowCaption`,
+  `pivotLeafColumns` (`PivotLeafColumn`),
   `pivotRowIndentStyle` and `PIVOT_ROW_INDENT` lay out a pivot table;
   `pivotPanelZones` (`PivotZoneModel`, `PivotZoneEntry`), `pivotZoneLabel`,
   `pivotMeasureAggName` and `PIVOT_AGGREGATIONS` model its panel.

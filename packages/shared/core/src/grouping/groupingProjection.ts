@@ -217,6 +217,39 @@ export function groupingCollapseCommands(
 }
 
 /**
+ * A grouped table as a kit draws it: its keys, collapse state and flat
+ * entries, and the actions that change them.
+ *
+ * @typeParam TRow - The row type.
+ * @typeParam TCollapsed - The binding's collapse state.
+ *
+ * @public
+ */
+export interface GroupedTableView<TRow, TCollapsed> {
+  /** The grouping keys in order — one for a flat group, more for nested. */
+  readonly groupBy: readonly string[];
+  /** Which groups are closed. */
+  readonly collapsed: TCollapsed;
+  /** The per-group subtotals, with the reader's overrides applied. */
+  readonly aggregates: GroupingAggregates<TRow>["aggregates"];
+  /** Group headers, footers, "show more" rows, leaves and extras, in order. */
+  readonly entries: GroupedRowModel<TRow>["entries"];
+  /** Change the grouping keys. */
+  readonly setGroupBy: (key: GroupByInput) => void;
+  /** Open every group. */
+  readonly expandAll: () => void;
+  /** Close every group, at every level. */
+  readonly collapseAll: () => void;
+  /** Show the tree down to `depth`: `0` leaves only the outermost headers. */
+  readonly collapseToDepth: (depth: number) => void;
+  /** Reveal the next page of groups, or of one group's rows. */
+  readonly showMore: (entry: {
+    readonly scope: "groups" | "rows";
+    readonly groupKey?: string;
+  }) => void;
+}
+
+/**
  * The grouped view a binding publishes, or `undefined` when the projection
  * has no model.
  *
@@ -254,22 +287,7 @@ export function groupingProjectionBundle<
    * Collapse commands stay available.
    */
   readonly whenActive?: () => boolean;
-}):
-  | {
-      readonly groupBy: readonly string[];
-      readonly collapsed: TCollapsed;
-      readonly aggregates: GroupingAggregates<TRow>["aggregates"];
-      readonly entries: GroupedRowModel<TRow>["entries"];
-      readonly setGroupBy: (key: GroupByInput) => void;
-      readonly showMore: (entry: {
-        readonly scope: "groups" | "rows";
-        readonly groupKey?: string;
-      }) => void;
-      readonly expandAll: () => void;
-      readonly collapseAll: () => void;
-      readonly collapseToDepth: (depth: number) => void;
-    }
-  | undefined {
+}): GroupedTableView<TRow, TCollapsed> | undefined {
   const model = input.projection.model;
   if (!model) return undefined;
   const commands = groupingCollapseCommands(model.openGroups, input.collapsed);

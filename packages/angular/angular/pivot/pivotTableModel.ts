@@ -25,7 +25,11 @@ import {
   type PivotRow,
   type TableLabels,
 } from "@adapttable/core";
-import { PIVOT_ROW_COLUMN_KEY, pivotRowCaption } from "@adapttable/core/pivot";
+import {
+  PIVOT_ROW_COLUMN_KEY,
+  pivotLeafColumns,
+  pivotRowCaption,
+} from "@adapttable/core/pivot";
 
 import { AdaptPivotRowHeader } from "./rowHeader";
 
@@ -138,17 +142,7 @@ export function pivotTableModel(
       cell: AdaptPivotRowHeader,
       meta: { pivotIndent: indent, pivotCaption: caption },
     },
-    ...layout.leafColumns.map(({ key, index, header, group, leaf }) => ({
-      key,
-      header,
-      group,
-      mobileLabel: [...(group ?? []), header].join(" / "),
-      align: "end" as const,
-      accessor: (row: PivotRow) => row.cells[index],
-      // The leaf a column renders, for a host that needs to know which
-      // measure and which column path it is looking at.
-      meta: { pivotLeaf: leaf },
-    })),
+    ...pivotLeafColumns(layout),
   ];
   const summaryCells = layout.summaryCells as
     Partial<Record<string, unknown>> | undefined;
