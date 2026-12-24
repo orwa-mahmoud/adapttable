@@ -49,7 +49,8 @@ export interface ImportMoves {
 
 const ADAPTTABLE_IMPORT =
   /(import|export)\s+(type\s+)?\{([^{}]*)\}\s+from\s+(["'])(@adapttable\/[a-z0-9/-]+)\4[ \t]*;?/g;
-const IMPORT_SPECIFIER =
+/** One name of an import list, and the name the file gives it. */
+export const IMPORT_SPECIFIER =
   /^(?:type\s+)?([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?$/;
 
 function locationAt(
@@ -301,7 +302,7 @@ function skipQuoted(
 }
 
 /** True for each index that is source code, not a string, comment or template text. */
-function codeIndexes(source: string): boolean[] {
+export function codeIndexes(source: string): boolean[] {
   const code = Array.from({ length: source.length }, () => true);
   const hide: HideRange = (from, until) => {
     for (let index = from; index < until && index < code.length; index += 1) {
@@ -325,7 +326,12 @@ function codeIndexes(source: string): boolean[] {
   return code;
 }
 
-function endOfString(source: string, start: number, quote: string): number {
+/** The index after the string that opens at `start`, or the end of the text. */
+export function endOfString(
+  source: string,
+  start: number,
+  quote: string
+): number {
   let index = start + 1;
   while (index < source.length) {
     if (source[index] === "\\") {

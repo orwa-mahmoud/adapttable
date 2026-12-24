@@ -77,7 +77,7 @@ export class People {
 `;
     const read = (path: string) =>
       path === "./people.html"
-        ? '<adapt-data-table [defaultColumnLayout]="layout" />'
+        ? '<adapt-data-table [features]="features()" [defaultColumnLayout]="layout" />'
         : undefined;
     expect(migrateColumnLayoutFile(source, read).code).toContain(
       "computed(() => [columnLayout(), selection()])"
@@ -262,6 +262,253 @@ import { DataTable } from "@adapttable/quasar";
       changed: false,
       movedImports: 0,
       issues: [],
+    });
+  });
+
+  describe("reads code, not what looks like it", () => {
+    it("adds the feature where only comments and strings name one", () => {
+      const { code } = migrate(`<script setup lang="ts">
+import { DataTable } from "@adapttable/quasar";
+// const features = [columnMenu()];
+const hint = 'It\\'s columnLayout() that applies it';
+const features = [
+  // columnMenu(),
+  selection(),
+];
+</script>
+<template>
+  <!-- <DataTable :features="old" :column-layout="layout" /> -->
+  <DataTable :features="features" :column-layout="layout" />
+</template>
+`);
+      expect(code).toContain("// const features = [columnMenu()];");
+      expect(code).toContain(
+        "= [\n  columnLayout(),\n  // columnMenu(),\n  selection(),\n]"
+      );
+      expect(code).toContain(
+        'import { columnLayout } from "@adapttable/quasar/column-layout";'
+      );
+    });
+
+    it.each([
+      [
+        "a commented table",
+        '<script setup>\nimport { DataTable } from "@adapttable/quasar";\nconst features = [];\n</script>\n<template>\n  <!-- <DataTable :features="features" :column-layout="layout" /> -->\n</template>\n',
+      ],
+      [
+        "a sample in a string",
+        'import { DataTable } from "@adapttable/quasar";\nconst features = [];\nconst sample = `<DataTable :features="features" :column-layout="layout" />`;\n',
+      ],
+      [
+        "an import in a string",
+        'const sample = `\nimport { DataTable } from "@adapttable/quasar";\n`;\nconst features = [];\nh(DataTable, { features, columnLayout: layout });\n',
+      ],
+      [
+        "a commented template option",
+        'import { AdaptDataTable } from "@adapttable/ng-zorro";\n@Component({\n  // template: `<adapt-data-table [features]="features" [columnLayout]="layout" />`,\n  template: PAGE,\n})\nexport class People {\n  features = [];\n}\n',
+      ],
+    ])("leaves %s alone", (_, source) => {
+      expect(migrate(source)).toMatchObject({
+        code: source,
+        changed: false,
+        issues: [],
+      });
+    });
+
+    it("reads a script whose generic attribute holds a bracket", () => {
+      const { code } =
+        migrate(`<script setup lang="ts" generic="TRow extends Record<string, unknown>">
+import { from } from "rxjs"
+import "./people.css"
+import { DataTable } from "@adapttable/quasar"
+const features = [selection()]
+</script>
+<template><DataTable :features="features" :column-layout="layout" /></template>
+`);
+      expect(code).toContain(
+        'import { DataTable } from "@adapttable/quasar"\nimport { columnLayout } from "@adapttable/quasar/column-layout"\nconst features = [columnLayout(), selection()]'
+      );
+    });
+
+    it("reads a template kept in a constant", () => {
+      const { code } =
+        migrate(`import { AdaptDataTable } from "@adapttable/ng-zorro";
+const PAGE = \`<adapt-data-table [features]="features" [columnLayout]="layout" />\`;
+@Component({ template: PAGE })
+export class People {
+  readonly features = [selection()];
+}
+`);
+      expect(code).toContain("features = [columnLayout(), selection()]");
+    });
+  });
+
+  describe("changes only the features the table is handed", () => {
+    const page = (script: string, table: string) => `<script setup lang="ts">
+import { DataTable } from "@adapttable/quasar";
+${script}
+</script>
+<template>
+  ${table}
+</template>
+`;
+    const table = (features: string) =>
+      `<DataTable :features="${features}" :column-layout="layout" />`;
+
+    it("finds them under any name", () => {
+      const { code, issues } = migrate(
+        page(
+          'const features = ["Fast", "Small"];\nconst tableFeatures = [selection()];',
+          table("tableFeatures")
+        )
+      );
+      expect(issues).toEqual([]);
+      expect(code).toContain('const features = ["Fast", "Small"];');
+      expect(code).toContain("tableFeatures = [columnLayout(), selection()]");
+    });
+
+    it("finds them in an object and in an options component", () => {
+      expect(
+        migrate(
+          page(
+            "const state = reactive<State<Person, Extra>>({\n  features: [selection()],\n});",
+            table("state.features")
+          )
+        ).code
+      ).toContain("features: [columnLayout(), selection()]");
+      expect(
+        migrate(`<template>
+  <DataTable :features="features" :column-layout="layout" />
+</template>
+<script>
+import { DataTable } from "@adapttable/quasar";
+export default {
+  components: { DataTable },
+  data() {
+    return { features: [selection()], layout: {} };
+  },
+};
+</script>
+`).code
+      ).toContain("features: [columnLayout(), selection()]");
+    });
+
+    it("reads brackets inside the strings of an inline array", () => {
+      const { code } = migrate(
+        page("", table("[find({ hint: 'a ] or \\\\' }), columnMenu()]"))
+      );
+      expect(code).not.toContain("columnLayout()");
+    });
+
+    it("keeps a list whose named entries apply a layout", () => {
+      const source = page(
+        "const menu = columnMenu();\nconst base = [...base, selection(), menu];\nconst features = [...base, filters()];",
+        table("features")
+      );
+      expect(migrate(source)).toMatchObject({ changed: false, issues: [] });
+    });
+
+    it.each([
+      [
+        "has no features",
+        "const features = [];",
+        '<DataTable :column-layout="layout" />',
+      ],
+      ["is handed a call", "const list = [];", table("featuresFor(list)")],
+      ["is handed a choice", "const a = [];", table("wide ? a : []")],
+      [
+        "is handed names the file imports",
+        'import { features } from "./features";\nfunction other() {\n  const features = [];\n}',
+        table("features"),
+      ],
+      [
+        "is handed names out of an object",
+        "const { features } = useFeatures();\nfunction other(features = []) {}",
+        table("features"),
+      ],
+      [
+        "is handed a name with two values",
+        "let features = [];\nif (wide) features = [selection()];",
+        table("features"),
+      ],
+      [
+        "is handed a name with a value of another kind",
+        "const features = props.features;\nconst product = { features: [] };",
+        table("features"),
+      ],
+      ["is handed an unknown object's", "", table("state.features")],
+      [
+        "is written in another template language",
+        "const features = [];",
+        'DataTable(:features="features" :column-layout="layout")',
+      ],
+    ])("reports a table that %s", (_, script, markup) => {
+      const source = page(script, markup);
+      const result = migrate(source);
+      expect(result.code).toBe(source);
+      expect(result.issues.map(({ line }) => line)).toEqual([
+        source.slice(0, source.indexOf(":column-layout")).split("\n").length,
+      ]);
+    });
+
+    it("keeps quiet when the only table's file calls a layout feature", () => {
+      expect(
+        migrate(
+          page(
+            "function build() {\n  return [columnMenu()];\n}\nconst features = build();",
+            table("features")
+          )
+        )
+      ).toMatchObject({ changed: false, issues: [] });
+    });
+
+    it("writes no call into an Angular template", () => {
+      const source = `import { AdaptDataTable } from "@adapttable/ng-zorro";
+@Component({
+  template: \`<adapt-data-table [features]="[picker]" [columnLayout]="layout" />\`,
+})
+export class People {
+  readonly picker = selection();
+}
+`;
+      const result = migrate(source);
+      expect(result.code).toBe(source);
+      expect(result.issues).toHaveLength(1);
+    });
+
+    it("reads a table's own props, not those of a table inside it", () => {
+      const { code, issues } =
+        migrate(`import { DataTable } from "@adapttable/naive-ui";
+const outer = [selection()];
+export const render = () =>
+  h(DataTable, {
+    rowDetail: () => h(DataTable, { columnLayout: layout, features: [filters()] }),
+    features: outer,
+  });
+`);
+      expect(issues).toEqual([]);
+      expect(code).toContain("outer = [selection()]");
+      expect(code).toContain("features: [columnLayout(), filters()]");
+    });
+
+    it("reads a call that is not finished", () => {
+      const { code } = migrate(
+        'import { DataTable } from "@adapttable/naive-ui";\nh(DataTable, { columnLayout: layout, features: [selection()]'
+      );
+      expect(code).toContain("features: [columnLayout(), selection()]");
+    });
+
+    it("reads a layout written after a handler with statements", () => {
+      const { code } =
+        migrate(`import { DataTable } from "@adapttable/naive-ui";
+export const render = () =>
+  h(DataTable, {
+    onRowClick: () => { open(); },
+    columnLayout: layout,
+    features: [selection()],
+  });
+`);
+      expect(code).toContain("features: [columnLayout(), selection()]");
     });
   });
 });
