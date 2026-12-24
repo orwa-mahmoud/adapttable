@@ -434,6 +434,12 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
     min-block-size: 44px;
   }
 }
+/* The move menu beside a row's grip stays on one line. */
+.adapttable-nuxt
+  [data-adapttable-part="reorder-cell"]
+  [data-adapttable-part="row-move-menu-trigger"] {
+  white-space: nowrap;
+}
 
 /* One card: a header line with the select control, the title and the detail
    toggle; one field per line, label beside value; a footer line for reorder
