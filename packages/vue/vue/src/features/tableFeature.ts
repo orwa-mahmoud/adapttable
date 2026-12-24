@@ -64,6 +64,12 @@ export interface FeatureMountContext<TRow = unknown> {
   readonly state: FeatureState;
   readonly scope: EffectScope;
   readonly active: Readonly<ShallowRef<boolean>>;
+  /**
+   * Bring the page up to date before this call returns, ahead of Vue's next
+   * flush: for an event the browser reads the page right after, as a print.
+   * Absent where the table is not set up in a component.
+   */
+  readonly drawNow?: () => void;
   reconcile(): void;
   flushAdmission(): void | Promise<void>;
   flush<T>(run: () => T): T;

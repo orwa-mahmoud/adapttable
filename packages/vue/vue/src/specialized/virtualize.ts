@@ -173,6 +173,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
           () => node,
           (value) => {
             printing.value = value;
+            if (value) context.drawNow?.();
           }
         )
       );

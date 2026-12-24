@@ -69,6 +69,7 @@ import {
 } from "./actions/contracts";
 import { mergeVueAttrs, toVueAttrs } from "./attrs";
 import { COLUMN_HEADER_RENAME } from "./columns/columnMenuContracts";
+import { componentDrawer } from "./drawNow";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
 import { missingCode } from "./features/missingCode";
 import {
@@ -670,9 +671,11 @@ export function useDataTableShell<TRow>(
         },
       }
   );
+  const drawNow = componentDrawer(getCurrentInstance());
   // While the window's file is on the way: the first screenful, with a
   // spacer for the rest.
   const firstScreenful = useFirstScreenful<TRow>({
+    drawNow,
     pending: () => windowPending.value,
     body: () => body.value,
     cards: () => table.isMobile.value,
@@ -1184,6 +1187,7 @@ export function useDataTableShell<TRow>(
       const column = table.columns.value[index];
       if (column) bodyWindow.value?.scrollToColumn(column.key);
     },
+    drawNow,
     runtime,
     bodyProjection: body,
     root,
