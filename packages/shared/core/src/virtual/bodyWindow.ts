@@ -300,6 +300,8 @@ export type {
   ColumnSpacerSide,
   ColumnViewport,
   ColumnWindowPlan,
+  VirtualizeFeature,
+  WindowableBody,
   WindowVirtualizer,
 } from "./windowMath";
 export { readColumnViewport } from "./windowMath";

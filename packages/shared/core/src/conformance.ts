@@ -43,3 +43,4 @@ export {
   type ConformanceTest,
   tableConformanceTests,
 } from "./conformance/tableConformance";
+export type { LayoutStorage } from "./state/tableStores";
