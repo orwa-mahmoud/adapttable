@@ -111,7 +111,7 @@ describe("Ant Design Vue Columns and rename controls", () => {
       const next = view.changed.mock.calls[0]?.[0];
       if (!next) throw new Error("Missing layout request");
       expect(next.pinned.name).toBe("start");
-      expect(pin.getAttribute("aria-pressed")).toBe("false");
+      expect(pin.getAttribute("data-active")).toBeNull();
       expect(
         node(view.root, 'th[data-column-key="name"]').getAttribute(
           "data-pinned"
@@ -120,7 +120,7 @@ describe("Ant Design Vue Columns and rename controls", () => {
       view.props.value = { ...view.props.value, columnLayout: next };
       await tick();
       expect(node(row(panel, "Name"), part("column-menu-pin"))).toBe(pin);
-      expect(pin.getAttribute("aria-pressed")).toBe("true");
+      expect(pin.getAttribute("data-active")).toBe("true");
       // A pinned column's pin button is the kit's own primary button.
       expect(pin.classList.contains("ant-btn-primary")).toBe(true);
       expect(
@@ -150,7 +150,7 @@ describe("Ant Design Vue Columns and rename controls", () => {
     hide.click();
     await tick();
     expect(view.root.querySelector('th[data-column-key="name"]')).toBeNull();
-    expect(hide.getAttribute("aria-pressed")).toBe("false");
+    expect(hide.getAttribute("data-active")).toBeNull();
     hide.click();
     await tick();
     expect(

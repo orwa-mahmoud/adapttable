@@ -10,6 +10,7 @@ import type {
   TableSource,
   TableViewStateConfig,
   UrlStateAdapter,
+  SortByOption,
 } from "@adapttable/core";
 import {
   type FeatureListEntry,
@@ -341,10 +342,22 @@ export interface DataTableProps<TRow> {
   readonly stickyHeader?: boolean;
   /** Page offset for a sticky header, in pixels. Ignored inside a scroll box. */
   readonly stickyTop?: number;
+  /**
+   * Scroll the page back to the table's top when the search, sort, filters or
+   * page change while that top is out of view. Defaults to true.
+   */
+  readonly scrollToTopOnChange?: boolean;
+  /** Space left above the table after scrolling back, in pixels. Defaults to 8. */
+  readonly scrollTopGap?: number;
   /** The search box's placeholder. Defaults to the `searchPlaceholder` label. */
   readonly searchPlaceholder?: string;
   readonly forceMobile?: boolean;
   readonly mobileBreakpoint?: number;
+  /**
+   * What the toolbar's sort select offers, on any layout. Without it, cards
+   * offer the sortable columns and a desktop table draws no select.
+   */
+  readonly sortByOptions?: readonly SortByOption[];
   /** Bound the scroll body while keeping the toolbar and pagination outside it. */
   readonly maxHeight?: number | string;
   readonly paginationMode?: PaginationMode;
@@ -387,6 +400,15 @@ export interface DataTableProps<TRow> {
   /** Omit or use buttons for the inline strip; menu uses the kit menu control. */
   /** Activate a row, or a phone card, by clicking it or pressing Enter or Space. */
   readonly onRowClick?: (row: TRow) => void;
+  /**
+   * Called after the table clears its filters (chips, panel, no-results view).
+   * The table always performs the clear itself.
+   */
+  readonly onClearFilters?: () => void;
+  /** Called with the rows the table holds whenever they change, first load included. */
+  readonly onRowsChange?: (rows: readonly TRow[]) => void;
+  /** Called when the pointer enters a desktop row, to warm what a click would load. */
+  readonly prefetch?: (row: TRow) => void;
   /** Mark cells a patch just changed; pair with `useChangedCellFlash` from `/stream`. */
   readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
   readonly rowActionsLayout?: RowActionsLayout;

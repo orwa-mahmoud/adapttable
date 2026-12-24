@@ -193,9 +193,11 @@ describe("required Chrome controls", () => {
       slots: { Button },
     });
     expect(Button.mock.calls[0]?.[0]).toMatchObject({
-      attrs: { "aria-label": "Quitter", "aria-pressed": true },
+      attrs: { "aria-label": "Quitter", "data-active": true },
       label: "Quitter",
     });
+    // The name already says the state; a pressed one would contradict it.
+    expect(Button.mock.calls[0]?.[0]?.attrs).not.toHaveProperty("aria-pressed");
     expect(
       FullscreenButtonChrome({
         fullscreen: { ...fullscreen, supported: false },
@@ -301,11 +303,12 @@ describe("required Chrome controls", () => {
     state?.save("Second");
     await nextTick();
     const labels = resolveLabels({});
-    const action = (label: string, index = 0) =>
-      fixture.root.querySelectorAll<HTMLButtonElement>(
-        `button[aria-label="${label}"]`
-      )[index];
-    action(labels.renameView)?.click();
+    // Each button names its view, so two rows' buttons are told apart.
+    const action = (label: string, view: string) =>
+      fixture.root.querySelector<HTMLButtonElement>(
+        `button[aria-label="${label}: ${view}"]`
+      );
+    action(labels.renameView, "First")?.click();
     await nextTick();
     const input = fixture.root.querySelector<HTMLInputElement>("input")!;
     expect(document.activeElement).toBe(input);
@@ -316,7 +319,7 @@ describe("required Chrome controls", () => {
     );
     await nextTick();
     expect(state?.views.value[0]?.name).toBe("Renamed");
-    action(labels.renameView)?.click();
+    action(labels.renameView, "Renamed")?.click();
     await nextTick();
     fixture.root
       .querySelector<HTMLInputElement>("input")
@@ -325,13 +328,13 @@ describe("required Chrome controls", () => {
       );
     await nextTick();
     expect(fixture.root.querySelector("input")).toBeNull();
-    action(labels.setDefaultView)?.click();
+    action(labels.setDefaultView, "Renamed")?.click();
     await nextTick();
     expect(state?.defaultView.value?.name).toBe("Renamed");
-    action(labels.moveViewDown)?.click();
+    action(labels.moveViewDown, "Renamed")?.click();
     await nextTick();
     expect(state?.views.value[1]?.name).toBe("Renamed");
-    action(labels.deleteView)?.click();
+    action(labels.deleteView, "Renamed")?.click();
     await nextTick();
     expect(state?.views.value.length).toBe(1);
     fixture.stop();

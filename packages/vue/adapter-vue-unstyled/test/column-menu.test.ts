@@ -204,7 +204,7 @@ describe("native column manager", () => {
       findControl<HTMLElement>(
         row(f.root, "Name"),
         part("column-menu-visibility")
-      ).getAttribute("aria-pressed")
+      ).getAttribute("data-active")
     ).toBe("true");
     control.accept = true;
     await clickControl(row(f.root, "Name"), part("column-menu-visibility"));
@@ -212,8 +212,8 @@ describe("native column manager", () => {
       findControl<HTMLElement>(
         row(f.root, "Name"),
         part("column-menu-visibility")
-      ).getAttribute("aria-pressed")
-    ).toBe("false");
+      ).getAttribute("data-active")
+    ).toBeNull();
     expect(
       findControl<HTMLButtonElement>(
         row(f.root, "ID"),

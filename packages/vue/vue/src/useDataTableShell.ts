@@ -40,6 +40,8 @@ import {
   TableRuntimePublisher,
   type TableRuntimeView,
   withRowPinActions,
+  scrollResetKeys,
+  devWarn,
 } from "@adapttable/core/binding";
 import { type EditingBundle, isCellEditable } from "@adapttable/core/editing";
 import {
@@ -138,6 +140,7 @@ import type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./shell/shellContract";
+import { useScrollReset } from "./layout/scrollReset";
 import { useShellDataTier } from "./shell/shellDataTier";
 import { useViewportMobile } from "./source/sourceLifecycle";
 import { sourceRows } from "./source/sourceRows";
@@ -160,6 +163,9 @@ export type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./shell/shellContract";
+/** Warned when a column is editable and nothing takes its edits. */
+const EDITABLE_WITHOUT_WRITER =
+  "columns declare `editable` but no edit handler is composed, so cells cannot be edited. Add editing(handler) to features.";
 /**
  * Whether two navigation cell lists draw the same: each cell's own fields are
  * the same, its attributes have the same entries, and it has a fill handle in
@@ -571,6 +577,17 @@ export function useDataTableShell<TRow>(
         })
       : [];
   const editing = state.get(editingModelKey<TRow>());
+  watch(
+    () =>
+      table.allColumns.value.some((column) => column.editable) &&
+      !resolved.value.onCellEdit &&
+      !resolved.value.onRowEdit &&
+      !resolved.value.onBatchEdit,
+    (unwritten) => {
+      if (unwritten) devWarn(EDITABLE_WITHOUT_WRITER);
+    },
+    { immediate: true }
+  );
   const drawnEditing = state.get(editingDrawnKey<TRow>());
   const editingChrome = state.get(editingChromeModelKey<TRow>());
   const approval = state.get(AGENT_APPROVAL_STATE);
@@ -609,6 +626,13 @@ export function useDataTableShell<TRow>(
   const resize = state.get(COLUMN_RESIZE_MODEL);
   const headerFilters = state.get(headerFilterModelKey<TRow>());
   const filterPanel = state.get(filterViewKey<TRow>());
+  useScrollReset({
+    root,
+    keys: () => scrollResetKeys(source.value, filterPanel.value?.count ?? 0),
+    enabled: () => resolved.value.scrollToTopOnChange ?? true,
+    offset: () => toValue(resolved.value.stickyTop) ?? 0,
+    gap: () => resolved.value.scrollTopGap ?? 8,
+  });
   const renderActiveFilterChips = () =>
     filterPanel.value?.chips?.length
       ? renderFeatureSlot(ACTIVE_FILTER_CHIPS, slotFills.value, {
