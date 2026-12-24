@@ -256,9 +256,6 @@ export const FEATURE_IMPLEMENTATIONS = {
   tree: featureStateKey<TreeImplementation>("tree"),
   /** Builds the live tree over that code, from `tree()`. */
   treeModel: featureStateKey<(...inputs: never[]) => unknown>("tree-model"),
-  /** Builds which rows are open, from `rowDetail()` and `nestedTable()`. */
-  rowDetailModel:
-    featureStateKey<(...inputs: never[]) => unknown>("row-detail-model"),
   /** The row window, from `virtualize()`. */
   virtualize: featureStateKey<VirtualizeImplementation>("virtualize"),
   /** View modes and custom layouts, from `views()`. */

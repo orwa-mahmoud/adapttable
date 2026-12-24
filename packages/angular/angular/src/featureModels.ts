@@ -18,7 +18,6 @@ import type { groupingOver } from "./grouping/groupingModel";
 import type { groupingPanelOver } from "./grouping/groupingPanelModel";
 import type { rowPinningOver } from "./rows/rowPinningModel";
 import type { rowReorderOver } from "./rows/rowReorderModel";
-import type { rowDetailOver } from "./tree/rowDetailModel";
 import type { treeOver } from "./tree/treeModel";
 
 /** Each feature's function, by its key in `FEATURE_IMPLEMENTATIONS`. */
@@ -26,7 +25,6 @@ interface FeatureModels {
   readonly filtersView: typeof filtersViewFor;
   readonly groupingModel: typeof groupingOver;
   readonly groupingPanelModel: typeof groupingPanelOver;
-  readonly rowDetailModel: typeof rowDetailOver;
   readonly rowPinningModel: typeof rowPinningOver;
   readonly rowReorderModel: typeof rowReorderOver;
   readonly treeModel: typeof treeOver;
