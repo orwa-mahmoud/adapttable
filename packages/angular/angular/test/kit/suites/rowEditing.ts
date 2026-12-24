@@ -19,7 +19,14 @@ export function rowEditingTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { rowActions, rowEditing } = kit.features;
+  const {
+    batchEditing,
+    dirtyIndicators,
+    editHistory,
+    editing,
+    rowActions,
+    rowEditing,
+  } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     /**
      * Row editing through the each kit table — one patch per save, on desktop
@@ -194,6 +201,75 @@ export function rowEditingTests(
         expect(onRowEdit).toHaveBeenCalledExactlyOnceWith(ROWS[0], {
           title: "Ship it",
         });
+      });
+
+      it("reports a saved row's changed cells as unsaved until the host keeps them", async () => {
+        for (const unit of ["row", "batch"] as const) {
+          let keep: (() => void) | undefined;
+          const save = () =>
+            new Promise<void>((resolve) => {
+              keep = resolve;
+            });
+          const counts: number[] = [];
+          const watched = {
+            onDirtyChange: ({ count }: { readonly count: number }) => {
+              counts.push(count);
+            },
+          };
+          const settle = await mount([
+            unit === "row"
+              ? rowEditing(save, watched)
+              : batchEditing(save, watched),
+            dirtyIndicators(),
+          ]);
+          if (unit === "row") all("row-edit-begin")[0]!.click();
+          await settle();
+          type(editors()[0]!, "Sail");
+          await settle();
+          one(unit === "row" ? "row-edit-save" : "batch-edit-save").click();
+          await vi.waitFor(() => {
+            expect(counts.at(-1), unit).toBe(1);
+          });
+          expect(document.querySelectorAll("[data-dirty]").length, unit).toBe(
+            1
+          );
+          keep?.();
+          await vi.waitFor(() => {
+            expect(counts.at(-1), unit).toBe(0);
+          });
+          document.body.replaceChildren();
+        }
+      });
+
+      it("undoes a saved row as one gesture through the cell callback", async () => {
+        const wrote: [string, string, unknown][] = [];
+        let undo: (() => number) | undefined;
+        const settle = await mount([
+          editing((row: Task, key: string, value: unknown) => {
+            wrote.push([row.id, key, value]);
+          }),
+          rowEditing(vi.fn()),
+          editHistory({
+            onChange: (history) => {
+              undo = history.canUndo ? history.undo : undefined;
+            },
+          }),
+        ]);
+        all("row-edit-begin")[0]!.click();
+        await settle();
+        type(editors()[0]!, "Sail");
+        type(editors()[1]!, "8");
+        await settle();
+        one("row-edit-save").click();
+        await vi.waitFor(() => {
+          expect(undo).toBeDefined();
+        });
+        undo!();
+        expect(wrote).toHaveLength(2);
+        expect(wrote).toContainEqual(["1", "title", "Ship"]);
+        expect(wrote).toContainEqual(["1", "points", 3]);
+        await settle();
+        expect(undo).toBeUndefined();
       });
 
       it("draws no row controls without the feature", async () => {

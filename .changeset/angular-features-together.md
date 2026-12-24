@@ -19,3 +19,4 @@ Features of an Angular table work together the way they do on their own.
 - Enter saves a view under the name typed, and a view marked `readOnly` cannot be deleted.
 - The Retry button of a failed load rests while the retry is on its way.
 - `icon` and `color` of row and bulk actions are drawn in the row, in its menu and in the selection bar: an icon may be a text glyph, and a red action takes the library's own danger look. Unstyled carries `data-color` for your stylesheet.
+- `dirtyIndicators()` marks the cells a row save or a batch save has on its way.
