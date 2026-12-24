@@ -1,9 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-import { builtAdapters } from "../apps/showcase/matrix.mjs";
+import { builtAdapters, pathOf } from "../apps/showcase/matrix.mjs";
 
-const ADAPTERS = builtAdapters().map((adapter) => adapter.key);
-const REPRESENTATIVE = ADAPTERS[0]!;
+const REPRESENTATIVE = builtAdapters()[0]!.key;
+const ADAPTERS = (["react", "vue", "angular"] as const).flatMap((framework) =>
+  builtAdapters(framework).map((adapter) =>
+    framework === "vue" ? `vue/${pathOf(adapter)}` : pathOf(adapter)
+  )
+);
 
 async function openServerExport(
   page: import("@playwright/test").Page,
@@ -25,6 +29,12 @@ test.describe("server-built export progress", () => {
         .filter({ hasText: "Export CSV" })
         .first();
       await expect(exportButton).toHaveAccessibleName("Export CSV");
+      const table = page.locator(".mx-demo table").first();
+      const top = () =>
+        table.evaluate((node) =>
+          Math.round(node.getBoundingClientRect().top + scrollY)
+        );
+      const restingTop = await top();
       await exportButton.click();
 
       const surface = page.locator(
@@ -36,10 +46,18 @@ test.describe("server-built export progress", () => {
         surface.locator('[data-adapttable-part="export-progress-bar"]')
       ).toBeVisible();
       await expect(exportButton).toHaveAttribute("aria-busy", "true");
+      // It sits in the corner, so the rows keep their place.
+      expect(await top()).toBe(restingTop);
+      const viewport = page.viewportSize()!;
+      const box = (await surface.boundingBox())!;
+      expect(viewport.height - box.y - box.height).toBeLessThanOrEqual(24);
+      expect(viewport.width - box.x - box.width).toBeLessThanOrEqual(40);
 
       await surface.getByRole("button", { name: "Cancel" }).click();
       await expect(surface).toHaveAccessibleName("Export cancelled");
-      await expect(page.getByRole("status")).toContainText("Export cancelled");
+      await expect(
+        page.getByRole("status").filter({ hasText: "Export cancelled" })
+      ).toHaveCount(1);
       await expect(exportButton).toHaveAttribute("aria-busy", "false");
 
       const dismiss = surface.getByRole("button", { name: "Dismiss" });

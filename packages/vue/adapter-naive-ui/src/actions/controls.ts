@@ -82,6 +82,7 @@ export const naiveExportSlots = (names: Names = {}): ExportSlots => ({
         role: "region",
         "aria-label": control.heading,
         title: control.heading,
+        contentStyle: { display: "grid", gap: "0.75rem" },
       },
       {
         default: () => [

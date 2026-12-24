@@ -31,7 +31,7 @@ export const bvnExportSlots = (
       },
       {
         default: () => [
-          h("h3", props.heading),
+          h("h3", { class: "h6" }, props.heading),
           props.status === "busy"
             ? h(BProgress, {
                 "data-adapttable-part": "export-progress-bar",

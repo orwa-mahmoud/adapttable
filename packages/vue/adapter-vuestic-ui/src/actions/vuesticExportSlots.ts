@@ -36,6 +36,7 @@ export const vuesticExportSlots = (
           role: "region",
           "aria-label": props.heading,
         },
+        bodyStyle: { display: "grid", gap: "0.75rem" },
       },
       {
         default: () => [

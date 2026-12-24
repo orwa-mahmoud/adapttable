@@ -9,6 +9,7 @@ import {
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
+import { SURFACE_BORDER } from "../overlayPlacement";
 import { NativeContextMenuSurface } from "./NativeContextMenuSurface";
 import { NativePaletteSurface } from "./NativePaletteSurface";
 export const nativeActionButton = ({ label, attrs, icon }: ActionButton) =>
@@ -154,9 +155,20 @@ export const nativeExportSlots = (
         class: names.exportProgress,
         role: "region",
         "aria-label": props.heading,
+        // It floats over the rows, so without a class it still needs a ground.
+        style: names.exportProgress
+          ? undefined
+          : {
+              padding: "1rem",
+              border: SURFACE_BORDER,
+              borderRadius: "8px",
+              background: "Canvas",
+              color: "CanvasText",
+              boxShadow: "0 8px 28px rgb(0 0 0 / 18%)",
+            },
       },
       [
-        h("h3", props.heading),
+        h("h3", { style: { margin: 0, fontSize: "1rem" } }, props.heading),
         props.status === "busy"
           ? h("progress", {
               "data-adapttable-part": "export-progress-bar",

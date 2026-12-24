@@ -28,7 +28,7 @@ export const shadcnExportControls = (
       {
         "data-adapttable-part": "export-progress-surface",
         class: [
-          "grid gap-3 rounded-lg border bg-card p-4 text-card-foreground",
+          "grid gap-3 rounded-lg border bg-card p-4 text-card-foreground shadow-lg",
           names.exportProgress,
         ],
         role: "region",
