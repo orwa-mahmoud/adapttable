@@ -74,7 +74,6 @@ import {
   OptionalRowReorderHandle,
   OptionalTreeCell,
 } from "./components/featureSlots";
-import { stopClick, stopEnter } from "./components/headerEvents";
 import {
   type AdaptTableExtraRow,
   type AdaptTableGroupRow,
@@ -82,6 +81,7 @@ import {
   isAdaptTableExtraRow,
   isAdaptTableGroupRow,
 } from "./components/grouping";
+import { stopClick, stopEnter } from "./components/headerEvents";
 import { RowActionButtons } from "./components/RowActionButtons";
 
 /**
