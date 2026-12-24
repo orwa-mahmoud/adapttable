@@ -80,6 +80,28 @@ describe("Element Plus date input", () => {
     expect(field(root).disabled).toBe(true);
   });
 
+  it("opens its calendar on a press or the down arrow, not on focus", async () => {
+    const onOpenChange = vi.fn();
+    const { root } = mount(() =>
+      h(ElementDateInput, { value: "2024-03-05", onOpenChange })
+    );
+    await settle();
+    const input = field(root);
+    input.focus();
+    await settle();
+    expect(document.activeElement).toBe(input);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        code: "ArrowDown",
+        bubbles: true,
+      })
+    );
+    await settle();
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+  });
+
   it("hands a typed day back as plain YYYY-MM-DD text", async () => {
     const change = vi.fn();
     const { root } = mount(() =>

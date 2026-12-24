@@ -85,6 +85,9 @@ export const ElementDateInput = defineComponent(
           type: "date",
           modelValue: DAY_TEXT.test(props.value) ? props.value : "",
           valueFormat: DAY_FORMAT,
+          // A press or the down arrow opens the calendar; focus alone does not,
+          // so an editor that opens keeps the table as it is.
+          automaticDropdown: false,
           // Never left open: a disabled `ElForm` around the table would fill it.
           disabled: props.disabled === true,
           ariaLabel: typeof label === "string" ? label : undefined,
