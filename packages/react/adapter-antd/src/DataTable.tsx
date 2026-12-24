@@ -7,9 +7,7 @@ import {
 } from "@adapttable/react";
 import {
   type AssemblyFns,
-  bodyCellsHaveRowSpan,
   type CardLineItem,
-  cellsForRow,
   COLUMN_HEADER_RENAME,
   columnsHaveFooter,
   type ConfirmHandler,
@@ -307,14 +305,27 @@ type AntdRowHtmlAttrs = HTMLAttributes<HTMLElement> & {
   "data-collapsed"?: string;
 };
 
+/**
+ * Whether a merged cell ties a pinned row to the row beside it: one of its own
+ * reaches down, or one from above takes a column the row then leaves out.
+ */
+function isTiedByMerge(
+  cells: readonly { colSpan: number; rowSpan: number }[] | undefined,
+  columnCount: number
+): boolean {
+  if (!cells) return false;
+  const drawn = cells.reduce((sum, { colSpan }) => sum + colSpan, 0);
+  return drawn < columnCount || cells.some(({ rowSpan }) => rowSpan > 1);
+}
+
 function antdPinnedRowAttrs(
   pinSide: RowPinSide | undefined,
-  headerOffset: number,
+  pinTop: number,
   sticky: boolean
 ): AntdRowHtmlAttrs {
   if (!pinSide) return {};
   return {
-    ...(sticky ? { style: pinnedRowStickyStyle(pinSide, headerOffset) } : {}),
+    ...(sticky ? { style: pinnedRowStickyStyle(pinSide, pinTop) } : {}),
     "data-row-pin": pinSide,
     "data-adapttable-part": pinnedRowPart(pinSide),
   };
@@ -348,7 +359,7 @@ function antdSummaryRowAttrs(
   index: number,
   labels: Required<TableLabels>,
   pinRowSticky: boolean,
-  headerOffset: number,
+  pinTop: number,
   rowIndex: number | undefined,
   gridFocus: GridFocusState | undefined
 ): AntdRowHtmlAttrs {
@@ -358,9 +369,7 @@ function antdSummaryRowAttrs(
     "data-row-pin": side,
     "data-adapttable-part": pinnedSummaryPart(side),
     "data-row-id": pinnedSummaryRowId(side, index),
-    ...(pinRowSticky
-      ? { style: pinnedRowStickyStyle(side, headerOffset) }
-      : {}),
+    ...(pinRowSticky ? { style: pinnedRowStickyStyle(side, pinTop) } : {}),
     ...(rowIndex === undefined ? {} : gridFocus?.getRowPropsAt(rowIndex)),
   };
 }
@@ -378,6 +387,8 @@ function antdOnRow<TRow>(options: {
   pinnedSummaryTop: readonly TRow[];
   pinnedSummaryBottom: readonly TRow[];
   headerOffset: number;
+  /** Where a pinned row sticks, from the top of the box that scrolls it. */
+  pinTop: number;
   /** Sticky pin chrome — off when a cell span would overlay the next rows. */
   pinRowSticky: boolean;
   rowReorder: RowReorderState<TRow> | undefined;
@@ -405,6 +416,7 @@ function antdOnRow<TRow>(options: {
     pinnedSummaryTop,
     pinnedSummaryBottom,
     headerOffset,
+    pinTop,
     pinRowSticky,
     rowReorder,
     windowStart,
@@ -430,7 +442,7 @@ function antdOnRow<TRow>(options: {
       topIndex,
       labels,
       pinRowSticky,
-      headerOffset,
+      pinTop,
       rowIndex,
       gridFocus
     );
@@ -441,17 +453,13 @@ function antdOnRow<TRow>(options: {
       bottomIndex,
       labels,
       pinRowSticky,
-      headerOffset,
+      pinTop,
       rowIndex,
       gridFocus
     );
   }
   const id = getRowId(row);
-  const pin = antdPinnedRowAttrs(
-    rowPinning?.sideOf(id),
-    headerOffset,
-    pinRowSticky
-  );
+  const pin = antdPinnedRowAttrs(rowPinning?.sideOf(id), pinTop, pinRowSticky);
   const visual = resolveRowStyle(rowStyle, rowHeight, row, rowIndex ?? 0);
   const reorderIndex = reorderIndices?.get(id);
   const reorderAttrs =
@@ -1207,6 +1215,10 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
     sticky === undefined || virtualize || maxHeight !== undefined
       ? 0
       : sticky.offsetHeader + headerHeight;
+  const scroll = resolveScroll(virtualize, hasPinned, maxHeight, minWidth);
+  // Columns wider than the table scroll in a box that starts below the header,
+  // and a pinned row can stick in that box alone.
+  const pinTop = scroll.x === undefined ? headerOffset : 0;
   // antd owns the <table>, <thead> and <tbody> elements, so their part names
   // reach them through the `components` seam. Memoized: a new component
   // identity here would remount the whole table on every render.
@@ -1342,6 +1354,7 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
           pinnedSummaryTop,
           pinnedSummaryBottom,
           headerOffset,
+          pinTop,
           pinRowSticky,
           rowReorder,
           windowStart,
@@ -1356,7 +1369,7 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
           treeById,
         })
       }
-      scroll={resolveScroll(virtualize, hasPinned, maxHeight, minWidth)}
+      scroll={scroll}
       locale={{ emptyText: emptyNode }}
     />
   );
@@ -2083,15 +2096,10 @@ function AntdViewBody<TRow>({
       featureAssembly,
     ]
   );
-  // A pinned row sticks beside merged cells, unless a merge of its own ties it
-  // to the next row.
-  const pinRowSticky = !bodyCellsHaveRowSpan(
-    new Map(
-      [...pinnedTopRows, ...pinnedBottomRows].map((row) => {
-        const id = getRowId(row);
-        return [id, cellsForRow(cellsByRow, id)];
-      })
-    )
+  // A pinned row sticks beside merged cells, unless a merge ties it to a row
+  // that scrolls.
+  const pinRowSticky = ![...pinnedTopRows, ...pinnedBottomRows].some((row) =>
+    isTiedByMerge(cellsByRow.get(getRowId(row)), tableColumns.length)
   );
   const {
     pinned,

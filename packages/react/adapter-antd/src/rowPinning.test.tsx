@@ -88,20 +88,40 @@ describe("row pinning (antd)", () => {
     expect(part("pinned-top")?.style.position).toBe("sticky");
   });
 
+  it("leaves a pinned row at the floor in the flow when a merge from above reaches into it", () => {
+    render(
+      <DataTable
+        data={ROWS}
+        columns={[...COLS, { key: "id", header: "Id" }]}
+        rowKey={(r) => r.id}
+        urlSync={false}
+        getCellSpan={({ row, column }) =>
+          row.id === "2" && column.key === "title" ? { rowSpan: 2 } : undefined
+        }
+        pinnedRowIds={{ top: ["1"], bottom: ["3"] }}
+        onPinnedRowIdsChange={vi.fn()}
+      />
+    );
+    expect(document.querySelector('td[rowspan="2"]')).not.toBeNull();
+    expect(part("pinned-bottom")).not.toBeNull();
+    expect(part("pinned-bottom")?.style.position).not.toBe("sticky");
+  });
+
   it.each([
     // Every element measures 47 px: what stands above the header, and it.
-    ["the page scrolls", undefined, "94px"],
-    ["the table scrolls in its own box", 420, "0px"],
+    ["the page scrolls", undefined, undefined, "94px"],
+    ["the table scrolls in its own box", 420, undefined, "0px"],
+    ["wide columns scroll sideways in a box", undefined, 900, "0px"],
   ])(
     "sticks a pinned row right below a sticky header when %s",
-    (_name, maxHeight, top) => {
+    (_name, maxHeight, width, top) => {
       const height = vi
         .spyOn(HTMLElement.prototype, "getBoundingClientRect")
         .mockReturnValue(new DOMRect(0, 0, 600, 47));
       render(
         <DataTable
           data={ROWS}
-          columns={COLS}
+          columns={COLS.map((column) => ({ ...column, width }))}
           rowKey={(r) => r.id}
           urlSync={false}
           stickyHeader

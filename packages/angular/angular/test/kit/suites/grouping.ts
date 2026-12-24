@@ -472,6 +472,28 @@ export function groupingTests(
         ]);
       });
 
+      it("stands the button for more rows as deep as its group's heading", async () => {
+        await mount(
+          [grouping<Task>(["team", "status"], { groupRowPageSize: 1 })],
+          { mobile: true }
+        );
+        const step = (name: string) => {
+          const item = all(name).at(0)?.closest("li");
+          return item?.style.marginInlineStart;
+        };
+        expect(step("group-more")).toBe("1.25rem");
+      });
+
+      it("keeps the button for more rows of one level of groups flush", async () => {
+        await mount([grouping("team", { groupRowPageSize: 1 })], {
+          mobile: true,
+        });
+        const more = all("group-more");
+        expect(more.length).toBeGreaterThan(0);
+        for (const button of more)
+          expect(button.closest("li")?.style.marginInlineStart).toBe("");
+      });
+
       it("keeps the cards of one level of groups flush", async () => {
         await mount([grouping("team")], { mobile: true });
         for (const card of all("card"))
