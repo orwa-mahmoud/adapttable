@@ -8,6 +8,7 @@ import {
 import {
   type AssemblyFns,
   bodyCellsHaveRowSpan,
+  cellsForRow,
   type CardLineItem,
   COLUMN_HEADER_RENAME,
   columnsHaveFooter,
@@ -2078,7 +2079,16 @@ function AntdViewBody<TRow>({
       featureAssembly,
     ]
   );
-  const pinRowSticky = !bodyCellsHaveRowSpan(cellsByRow);
+  // A pinned row sticks beside merged cells, unless a merge of its own ties it
+  // to the next row.
+  const pinRowSticky = !bodyCellsHaveRowSpan(
+    new Map(
+      [...pinnedTopRows, ...pinnedBottomRows].map((row) => {
+        const id = getRowId(row);
+        return [id, cellsForRow(cellsByRow, id)];
+      })
+    )
+  );
   const {
     pinned,
     widths,

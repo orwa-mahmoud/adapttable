@@ -72,6 +72,22 @@ describe("row pinning (antd)", () => {
     expect(part("pinned-bottom")).toHaveAttribute("data-row-pin", "bottom");
   });
 
+  it("keeps a pinned row in place beside rows that share a merged cell", () => {
+    render(
+      <DataTable
+        data={ROWS}
+        columns={COLS}
+        rowKey={(r) => r.id}
+        urlSync={false}
+        getCellSpan={({ row }) => (row.id === "2" ? { rowSpan: 2 } : undefined)}
+        pinnedRowIds={{ top: ["1"], bottom: [] }}
+        onPinnedRowIdsChange={vi.fn()}
+      />
+    );
+    expect(document.querySelector('td[rowspan="2"]')).not.toBeNull();
+    expect(part("pinned-top")?.style.position).toBe("sticky");
+  });
+
   it("paints every cell of a pinned row so scrolled rows cannot show through", () => {
     render(
       <DataTable
