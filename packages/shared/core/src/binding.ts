@@ -1195,6 +1195,7 @@ export {
 } from "./columns/resolveColumns";
 export { isRecord } from "./utils/isRecord";
 export { retainItems, sameItems } from "./utils/sameItems";
+export { toggledItem } from "./utils/toggledItem";
 
 // One contract per feature: the options, store slices, actions, labels and
 // URL params it adds, and the types a table's feature list composes.
@@ -1708,6 +1709,11 @@ export {
   filterEngineForDeclared,
   filterEngineForWidgets,
 } from "./filters/filterEngine";
+export type { RelativeTokenEditor } from "./filters/filterFieldChoices";
+export {
+  filterOpOptions,
+  relativeTokenEditor,
+} from "./filters/filterFieldChoices";
 export { withFilterType } from "./filters/filterRegistry";
 export { filterTreeConditionChips } from "./filters/filterTreeChips";
 export {

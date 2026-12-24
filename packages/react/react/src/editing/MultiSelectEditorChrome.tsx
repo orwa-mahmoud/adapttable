@@ -13,9 +13,10 @@
  * "group">` is the defect this exists to avoid.
  */
 
-import type {
-  MultiSelectEditorCheckboxProps as NeutralMultiSelectEditorCheckboxProps,
-  MultiSelectEditorSlots as NeutralMultiSelectEditorSlots,
+import {
+  type MultiSelectEditorCheckboxProps as NeutralMultiSelectEditorCheckboxProps,
+  type MultiSelectEditorSlots as NeutralMultiSelectEditorSlots,
+  toggledItem,
 } from "@adapttable/core/binding";
 import { formatMultiDraft, readMultiDraft } from "@adapttable/core/editing";
 import type { KeyboardEvent, ReactNode } from "react";
@@ -80,9 +81,7 @@ export function MultiSelectEditorChrome({
   const Checkbox = slots.Checkbox;
 
   const toggle = (value: string) => {
-    const next = selected.includes(value)
-      ? selected.filter((item) => item !== value)
-      : [...selected, value];
+    const next = toggledItem(selected, value);
     // Written in the editor's own option order, so a round-trip through the
     // draft never reshuffles what the reader ticked.
     ctrl.setDraft(

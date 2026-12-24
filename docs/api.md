@@ -1347,6 +1347,9 @@ ColumnRenameEditor` — the inline rename form. `ColumnRenameEditorSnapshot`;
   `RangeOpLabelKeys`), `TextFieldWidget`, `BooleanFieldWidget`
   (`BooleanChoice`, `parseBooleanChoice`). `scalarFilterText`,
   `filterOpLabel`.
+- `filterOpOptions(ops, labelKeys, labels)` — a field's operators as captioned
+  choices — and `relativeTokenEditor(token, labels): RelativeTokenEditor` — a
+  relative date's window, its count and the token each edit stores.
 - `filterTreeSnapshot(tree)` records a filter tree as a `FilterTreeSnapshot`
   (its `FilterTreeSnapshotNode`s, each operand a `FilterOperandSnapshot` of
   `FilterOperandPrimitive` values or kept by identity), and
@@ -1512,6 +1515,7 @@ results and the rest), the feature-state keys `DENSITY_STATE`
 (`DensityFeatureState`) and `ROW_REORDER`, `resolveColumnDefaults`
 (`ResolvableColumn`) and `resolveColumnHeaders` for a column's declarative
 defaults, `columnPathText` for a data-path value as cell text, and
+`toggledItem(items, item)` — the list with an item added or taken out — and
 `sameItems` — whether two lists hold the same items by identity, so a table
 engine does not rebuild for an inline array — with `retainItems`, which keeps the previous list while its
 items are unchanged — and `isRecord`, whether a value is a plain record.
@@ -3375,6 +3379,11 @@ own SVG frame),
 `filtersFormOf(Tree, Fields, widgets)` with `FiltersFormTreeProps` and
 `FiltersFormFieldsProps` (the filters panel's body, from the kit's condition
 builder and its simple fields),
+`filterOpOptions(ops, labelKeys, labels)`,
+`headerFilterBooleanOptions(labels)` and `relativeTokenEditor(token, labels)`
+with `HeaderFilterOption` and `RelativeTokenEditor` (what a filter field's
+operator, yes/no and relative-date selects offer and store),
+`toggledItem(items, item)` (a list with an item added or taken out),
 `isComposingKey(event)` (whether a key belongs to an input method, in Safari
 too),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a

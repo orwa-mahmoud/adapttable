@@ -9,15 +9,12 @@ import {
   defaultFilterRegistry,
   type FilterDef,
   filterLabel,
-  filterOpLabel,
+  filterOpOptions,
   type FilterTypeRegistry,
   type FilterValue,
   type FilterWidget,
   FilterWidgetField,
-  joinRelativeToken,
-  RELATIVE_PRESET_LABEL_KEYS,
-  RELATIVE_PRESETS,
-  splitRelativeToken,
+  relativeTokenEditor,
   type TableLabels,
   type TableSource,
 } from "@adapttable/react/adapter";
@@ -123,9 +120,9 @@ function TextFilter<TRow>({
           }}
           sx={{ flex: "0 0 8.5rem", width: "8.5rem" }}
         >
-          {ops.map((choice) => (
-            <MenuItem key={choice} value={choice}>
-              {filterOpLabel(labels, opLabelKeys[choice])}
+          {filterOpOptions(ops, opLabelKeys, labels).map((option) => (
+            <MenuItem key={option.value} value={option.value}>
+              {option.label}
             </MenuItem>
           ))}
         </TextField>
@@ -265,38 +262,32 @@ function RelativeTokenField({
   value: string;
   onValue: (next: string) => void;
 }>) {
-  const { preset, n } = splitRelativeToken(value);
-  const counted = preset === "last" || preset === "next";
+  const editor = relativeTokenEditor(value, labels);
   return (
     <>
       <TextField
         select
         size="small"
-        value={preset}
-        onChange={(e) => {
-          const found = RELATIVE_PRESETS.find((p) => p === e.target.value);
-          if (found) onValue(joinRelativeToken(found, n));
-        }}
+        value={editor.preset}
+        onChange={(e) => onValue(editor.writePreset(e.target.value))}
         slotProps={{
           select: FILTER_SELECT_SLOTS,
           htmlInput: { "aria-label": labels.opRelative },
         }}
         sx={{ flex: "1 1 8.5rem", minWidth: "8.5rem" }}
       >
-        {RELATIVE_PRESETS.map((p) => (
-          <MenuItem key={p} value={p}>
-            {labels[RELATIVE_PRESET_LABEL_KEYS[p]]}
+        {editor.options.map((option) => (
+          <MenuItem key={option.value} value={option.value}>
+            {option.label}
           </MenuItem>
         ))}
       </TextField>
-      {counted && (
+      {editor.counted && (
         <TextField
           size="small"
           type="number"
-          value={n}
-          onChange={(e) =>
-            onValue(joinRelativeToken(preset, Number(e.target.value)))
-          }
+          value={editor.n}
+          onChange={(e) => onValue(editor.writeCount(e.target.value))}
           slotProps={{
             htmlInput: { min: 1, "aria-label": labels.value },
           }}
@@ -381,12 +372,9 @@ function RangeFilter<TRow>({
           sx={{ flex: "0 0 8.5rem", width: "8.5rem" }}
         >
           <MenuItem value="">{labels.operator}</MenuItem>
-          {ops.map((candidate) => (
-            <MenuItem key={candidate} value={candidate}>
-              {filterOpLabel(
-                labels,
-                opLabelKeys[candidate as keyof typeof opLabelKeys]
-              )}
+          {filterOpOptions(ops, opLabelKeys, labels).map((option) => (
+            <MenuItem key={option.value} value={option.value}>
+              {option.label}
             </MenuItem>
           ))}
         </TextField>
