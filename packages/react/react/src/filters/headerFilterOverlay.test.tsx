@@ -449,6 +449,55 @@ describe("useHeaderFilterOverlay", () => {
     expect(elsewhere).toHaveFocus();
   });
 
+  it("closes on a press on another table's button, and on no copy of its own", async () => {
+    /** Keeps its press from the page, as a button in a sorting header does. */
+    function Header({ name }: Readonly<{ name: string }>) {
+      const { open, setOpen, sessionProps } = useHeaderFilterOverlay({
+        source,
+        def: { key: "name", type: "text" },
+      });
+      return (
+        <div {...sessionProps}>
+          <button
+            onMouseDown={(event) => event.stopPropagation()}
+            onClick={() => setOpen(!open)}
+          >
+            {name}
+          </button>
+          {open ? <input aria-label={`${name} field`} /> : null}
+        </div>
+      );
+    }
+    render(
+      <>
+        <HeaderFilterOpenProvider>
+          <Header name="here" />
+          <Header name="copy" />
+        </HeaderFilterOpenProvider>
+        <HeaderFilterOpenProvider>
+          <Header name="there" />
+        </HeaderFilterOpenProvider>
+      </>
+    );
+    const field = (name: string) =>
+      screen.queryByRole("textbox", { name: `${name} field` });
+    fireEvent.click(screen.getByRole("button", { name: "here" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    fireEvent.mouseDown(field("copy")!);
+    fireEvent.mouseDown(field("here")!);
+    expect(field("here")).toBeVisible();
+    expect(field("copy")).toBeVisible();
+
+    const there = screen.getByRole("button", { name: "there" });
+    fireEvent.mouseDown(there);
+    fireEvent.click(there);
+    expect(field("here")).toBeNull();
+    expect(field("copy")).toBeNull();
+    expect(field("there")).toBeVisible();
+  });
+
   it("leaves focus in a field of the page outside the overlay", () => {
     render(
       <>
