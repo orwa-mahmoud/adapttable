@@ -1,3 +1,4 @@
+import { showsNothing } from "../columns/columnValue";
 import type { ColumnMetadata } from "../contracts/columns";
 import type { DisplayValue } from "../display";
 import { resolveColumnPath } from "../engine/cellValue";
@@ -541,6 +542,18 @@ function partitionLevel<TRow>(
 }
 
 /**
+ * Whether a group may be named by its value: the column's `groupValue` states
+ * the caption, or a cell of one of its rows shows something.
+ */
+function namesGroup<TRow>(
+  column: ColumnMetadata<TRow> | undefined,
+  rows: readonly TRow[]
+): boolean {
+  if (!column?.accessor || column.groupValue) return true;
+  return rows.some((row) => !showsNothing(column, row));
+}
+
+/**
  * Turn a partition tree into the flat model adapters render.
  *
  * This is the emit half of {@link buildGroupedFlatModel}: filtering, ordering,
@@ -583,6 +596,7 @@ export function flattenGroupPartitions<TRow>(
     parentLevels: readonly RowGroupLevel[]
   ): void => {
     const key = keys[level]!;
+    const column = options.columns.find((candidate) => candidate.key === key);
 
     // Filtering and ordering happen on the whole level at once, before any of
     // it is emitted: a group dropped here takes its leaves with it, and one
@@ -590,7 +604,12 @@ export function flattenGroupPartitions<TRow>(
     const nodes = levelPartitions.flatMap((part) => {
       const node: GroupNode<TRow> = {
         value: part.value,
-        label: formatGroupLabel(part.value, blankLabel),
+        label: formatGroupLabel(
+          part.valueKey === "" || namesGroup(column, part.rows)
+            ? part.value
+            : undefined,
+          blankLabel
+        ),
         level,
         groupBy: key,
         leafRows: part.rows,

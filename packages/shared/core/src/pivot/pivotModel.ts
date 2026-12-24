@@ -31,6 +31,7 @@
  * {@link PIVOT_BLANK}, rather than being dropped. Rows that fall in no column
  * silently disappearing is how a pivot table lies about a total.
  */
+import { showsNothing } from "../columns/columnValue";
 import type {
   AggregateName,
   AggregateOrderedValue,
@@ -225,6 +226,26 @@ function valueReader<TRow>(
   return (row) => read(row) as AggregateOrderedValue;
 }
 
+/**
+ * Each row's label under one dimension. A value that no cell of its column
+ * shows counts as no value.
+ */
+function dimensionLabels<TRow>(
+  rows: readonly TRow[],
+  key: string,
+  column: ColumnMetadata<TRow> | undefined
+): string[] {
+  const read = valueReader(key, column);
+  const labels = rows.map((row) => dimensionLabel(read(row)));
+  if (!column?.accessor) return labels;
+  const shown = new Set([PIVOT_BLANK]);
+  rows.forEach((row, index) => {
+    const label = labels[index]!;
+    if (!shown.has(label) && !showsNothing(column, row)) shown.add(label);
+  });
+  return labels.map((label) => (shown.has(label) ? label : PIVOT_BLANK));
+}
+
 /** One dimension value inside its parent, and the rows that carry it. */
 interface PathNode {
   readonly label: string;
@@ -254,17 +275,19 @@ function pathTree<TRow>(
     rows: rows.map((_, index) => index),
     children: [],
   };
-  const readers = dimensions.map((key) => valueReader(key, byKey.get(key)));
+  const levels = dimensions.map((key) =>
+    dimensionLabels(rows, key, byKey.get(key))
+  );
   const inside = new Map<PathNode, Map<string, PathNode>>();
-  rows.forEach((row, index) => {
+  rows.forEach((_, index) => {
     let node = root;
-    for (const read of readers) {
+    for (const labels of levels) {
       let known = inside.get(node);
       if (!known) {
         known = new Map();
         inside.set(node, known);
       }
-      const label = dimensionLabel(read(row));
+      const label = labels[index]!;
       let child = known.get(label);
       if (!child) {
         const path = [...node.path, label];

@@ -309,6 +309,32 @@ describe("buildGroupedFlatModel", () => {
     }
   });
 
+  it("names no group whose value none of its cells shows", () => {
+    const captions = (column: ColumnModel<Person>) =>
+      buildGroupedFlatModel({
+        rows: ROWS,
+        groupBy: "team",
+        columns: [column],
+        getRowId: (row) => row.id,
+        collapsedGroupIds: new Set(),
+        footers: true,
+      }).flatMap((entry) =>
+        entry.kind === "group" || entry.kind === "groupFooter"
+          ? [entry.label]
+          : []
+      );
+    const accessor = (row: Person) => (row.name === "Ada" ? row.team : "");
+    expect(captions({ key: "team", accessor })).toEqual([
+      "Core",
+      "Core",
+      "(blank)",
+      "(blank)",
+    ]);
+    expect(
+      captions({ key: "team", accessor, groupValue: (row) => row.team })
+    ).toEqual(["Core", "Core", "Platform", "Platform"]);
+  });
+
   it("buckets blank values together", () => {
     const withBlank: Person[] = [
       { id: "a", name: "A", team: "", budget: 1 },
