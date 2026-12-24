@@ -1,4 +1,8 @@
-import type { Direction, TableLabels } from "@adapttable/react/adapter";
+import {
+  type Direction,
+  isComposingKey,
+  type TableLabels,
+} from "@adapttable/react/adapter";
 import { type ReactNode, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
@@ -86,7 +90,7 @@ export function FilterPopover({
       onCloseRef.current();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing) return;
+      if (event.key !== "Escape" || isComposingKey(event)) return;
       onCloseRef.current();
       rootRef.current?.querySelector("button")?.focus();
     };

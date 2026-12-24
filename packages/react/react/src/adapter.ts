@@ -1502,7 +1502,7 @@ export {
   useColumnDragState,
 } from "./columns/columnReorder";
 export { resolveNeutralColumnHeaders } from "./columns/resolveColumns";
-export { commitOrCancelKeys } from "./editing/composition";
+export { commitOrCancelKeys, isComposingKey } from "./editing/composition";
 export type { EditableCellActivateProps as EditableCellActivateControlProps } from "./editing/EditableCellGate";
 export type { TableEditHistoryProps } from "./editing/editHistory";
 export { readCellValue, useTableEditHistory } from "./editing/editHistory";

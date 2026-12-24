@@ -3354,6 +3354,8 @@ focus is, since kits disagree about when they do it themselves — pass
 one Escape closes one layer),
 `commitOrCancelKeys(onCommit, onCancel)` (Enter and Escape of a one-line
 field, left to an input method while it composes),
+`isComposingKey(event)` (whether a key belongs to an input method, in Safari
+too),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
 context menu drawn in an element with no menu keyboard of its own),
 `placeMenuAtPoint(menu, at)` (opens a menu at the pointer, moved back inside the

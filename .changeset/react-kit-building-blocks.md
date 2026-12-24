@@ -10,3 +10,4 @@ For a kit of your own: `createDesktopTable` takes an optional `HeaderCaption` th
 - `rowActionIcon` and `rowEditIcon`, on `@adapttable/react/adapter`, pick a row control's glyph: the host's own first, then your kit's by name.
 - `filtersFormOf(Tree, Fields, widgets)`, on `@adapttable/react/adapter`, builds the body of a filters panel from your kit's condition builder and fields.
 - `useHeaderFilterOverlay` takes `afterEscape`, which runs once Escape has closed the overlay.
+- `isComposingKey(event)`, on `@adapttable/react/adapter`, tells a key that belongs to an input method, in Safari too.

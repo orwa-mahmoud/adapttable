@@ -21,6 +21,7 @@ import {
   type FilterHeaderControlProps,
   hasActiveHeaderFilter,
   headerFilterLabel,
+  isComposingKey,
   type KitButtonProps,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
@@ -124,7 +125,7 @@ export const FilterHeaderControl =
  * every Escape it sees.
  */
 function stopComposingEscape(event: KeyboardEvent): void {
-  if (event.key === "Escape" && event.nativeEvent.isComposing) {
+  if (event.key === "Escape" && isComposingKey(event)) {
     event.stopPropagation();
   }
 }

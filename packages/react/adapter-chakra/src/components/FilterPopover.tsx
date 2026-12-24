@@ -1,5 +1,6 @@
 import {
   type Direction,
+  isComposingKey,
   restoreFocusSoon,
   type TableLabels,
 } from "@adapttable/react/adapter";
@@ -58,7 +59,7 @@ export function FilterPopover({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing) return;
+      if (event.key !== "Escape" || isComposingKey(event)) return;
       onClose();
       const trigger =
         anchorRef.current?.querySelector<HTMLButtonElement>("button");

@@ -55,8 +55,6 @@ export function useEscapeClose(
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent): void => {
-      // Escape that drops a word an input method composes is not the overlay's.
-      if (event.isComposing) return;
       if (shouldEscapeClose(event, ignoreRef.current)) closeRef.current();
     };
     document.addEventListener("keydown", onKey, true);

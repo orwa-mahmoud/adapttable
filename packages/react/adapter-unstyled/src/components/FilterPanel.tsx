@@ -1,5 +1,6 @@
 import {
   type Direction,
+  isComposingKey,
   OVERLAY_MOTION,
   type TableLabels,
   useOverlayTransition,
@@ -75,7 +76,7 @@ export function FilterPanel({
     const trigger = document.activeElement as HTMLElement | null;
     panelRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.isComposing) {
+      if (event.key === "Escape" && !isComposingKey(event)) {
         onCloseRef.current();
         return;
       }

@@ -4,13 +4,13 @@
  * Enter sends and Shift+Enter starts a line. The exception that matters is an
  * IME: while a Japanese, Chinese or Korean reader is composing, Enter is
  * choosing a candidate, and treating it as Send would post a half-written
- * word. `isComposing` is the only reliable signal for that, so it is checked
- * before anything else.
+ * word. So the composition is checked before anything else.
  */
 
 import { type TableLabels } from "@adapttable/core";
 import {
   ASSISTANT_LABELS,
+  isComposingKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import type { KeyboardEvent, ReactElement } from "react";
@@ -119,7 +119,7 @@ export function AssistantComposer({
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     if (event.key !== "Enter") return;
     // Mid-composition Enter belongs to the IME, not to Send.
-    if (event.nativeEvent.isComposing) return;
+    if (isComposingKey(event)) return;
     if (event.shiftKey) return;
     event.preventDefault();
     if (!busy) onSend();

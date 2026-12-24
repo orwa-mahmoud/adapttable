@@ -24,6 +24,7 @@ import {
   floatMenu,
   hasActiveHeaderFilter,
   headerFilterLabel,
+  isComposingKey,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
   useMenuKeyboard,
@@ -193,7 +194,7 @@ export function FilterHeaderTrigger<TRow>(
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing) return;
+      if (event.key !== "Escape" || isComposingKey(event)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       setOpen(false);

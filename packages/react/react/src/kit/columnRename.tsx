@@ -8,7 +8,7 @@
  */
 
 import type { ColumnMenuLabels } from "@adapttable/core";
-import { controlName } from "@adapttable/core/binding";
+import { controlName, isComposingKey } from "@adapttable/core/binding";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -134,7 +134,7 @@ export function RenameForm({
   // header cell's, a grid's) cannot swallow the implicit submit.
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     rename.onKeyDown(event);
-    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    if (event.key !== "Enter" || isComposingKey(event)) return;
     event.preventDefault();
     rename.submit();
   };
