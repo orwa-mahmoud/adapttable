@@ -149,7 +149,9 @@ const HOST_NAMES = [
 ];
 /** The same read by a Vue template, which finds an import before a prop. */
 const TEMPLATE_NAMES = [
-  /(?<![\w$.:-])columnLayout\b(?!\s*=)/,
+  // Not `{ columnLayout: … }`, where it is a key.
+  /(?<![\w$.:-])columnLayout\b(?!\s*[=:])/,
+  /\?\s*columnLayout\s*:/,
   /(?<!\w):(?:columnLayout|column-layout)(?=[\s/>])/,
 ];
 
