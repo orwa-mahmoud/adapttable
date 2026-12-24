@@ -3,7 +3,7 @@
  * removed, a view that is deleted, a bar that clears itself.
  */
 
-import { type RefObject, useLayoutEffect, useRef } from "react";
+import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
 
 const CONTROLS = [
   "a[href]",
@@ -77,18 +77,34 @@ const ROW_CONTROLS = [
   CONTROLS,
 ];
 
+/** What {@link useRowFocus} binds to a part of a row's form. */
+interface RowFocusProps<TElement> {
+  readonly ref: RefObject<TElement | null>;
+  readonly onFocus: () => void;
+  readonly onBlur: () => void;
+}
+
 /**
  * Keep the focus in the row when a part of its form goes away with the focus
  * in it, on a key, a press or once a save is done: focus goes to the row's Edit
- * button, else to another control of the row.
+ * button, else to another control of the row. A list a kit opened from the form
+ * is part of it, wherever on the page it is drawn.
  *
  * @param active - Whether the element is part of a row's form.
- * @returns The ref of that element.
+ * @returns The props of that element.
  */
 export function useRowFocus<TElement extends HTMLElement>(
   active = true
-): RefObject<TElement | null> {
+): RowFocusProps<TElement> {
   const ref = useRef<TElement | null>(null);
+  // React passes on the focus events of what the form draws elsewhere too.
+  const held = useRef(false);
+  const onFocus = useCallback(() => {
+    held.current = true;
+  }, []);
+  const onBlur = useCallback(() => {
+    held.current = false;
+  }, []);
   useLayoutEffect(() => {
     const element = ref.current;
     if (!active || !element) return undefined;
@@ -96,7 +112,8 @@ export function useRowFocus<TElement extends HTMLElement>(
     // still where it was.
     return () => {
       const row = element.closest("[data-row-id]");
-      if (!row || !element.contains(document.activeElement)) return;
+      const inForm = held.current || element.contains(document.activeElement);
+      if (!row || !inForm) return;
       refocusOnceLost(() =>
         ROW_CONTROLS.flatMap((controls) => [
           ...row.querySelectorAll<HTMLElement>(controls),
@@ -104,7 +121,7 @@ export function useRowFocus<TElement extends HTMLElement>(
       );
     };
   }, [active]);
-  return ref;
+  return { ref, onFocus, onBlur };
 }
 
 /**

@@ -17,7 +17,8 @@ import {
   renderHook,
   screen,
 } from "@testing-library/react";
-import { act } from "react";
+import { act, type ReactElement } from "react";
+import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -985,6 +986,48 @@ describe("where the focus goes when the editing ends", () => {
     const field = screen.getByLabelText("field");
     act(() => field.focus());
     fireEvent.keyDown(field, { key: "Escape" });
+    await nextFrame();
+    expect(part("row-edit-begin")).toHaveFocus();
+  });
+
+  it("stays in the row when the edit ends while a list drawn elsewhere has it", async () => {
+    let finish: (() => void) | undefined;
+    function Row() {
+      const rowEditing = useRowEditing<Task>({
+        enabled: true,
+        columns: COLUMNS,
+      });
+      finish = rowEditing.cancel;
+      return (
+        <div data-row-id="1">
+          {rowEditing.isEditing("1") ? (
+            <RowEditCell
+              rowEditing={rowEditing}
+              column={COLUMNS[0]!}
+              display="Ship"
+              editLabel="Edit cell"
+              takesFocus
+              renderEditor={() =>
+                createPortal(
+                  <div role="listbox" aria-label="Choices" tabIndex={0} />,
+                  document.body
+                ) as unknown as ReactElement
+              }
+            />
+          ) : null}
+          <RowEditActionsChrome
+            slots={rowEditTestSlots}
+            rowEditing={rowEditing}
+            row={TASK}
+            rowId="1"
+          />
+        </div>
+      );
+    }
+    render(<Row />);
+    fireEvent.click(part("row-edit-begin")!);
+    act(() => screen.getByRole("listbox").focus());
+    act(() => finish?.());
     await nextFrame();
     expect(part("row-edit-begin")).toHaveFocus();
   });

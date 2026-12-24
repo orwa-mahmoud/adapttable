@@ -263,10 +263,12 @@ function OpenRowControls({
   className,
   children,
 }: Readonly<{ className?: string; children: ReactNode }>): ReactElement {
-  const controls = useRowFocus<HTMLSpanElement>();
+  const { ref, onFocus, onBlur } = useRowFocus<HTMLSpanElement>();
   return (
     <span
-      ref={controls}
+      ref={ref}
+      onFocus={onFocus}
+      onBlur={onBlur}
       data-adapttable-part="row-edit-actions"
       className={className}
       style={{ display: "inline-flex", flexWrap: "wrap", gap: 4, minWidth: 0 }}
