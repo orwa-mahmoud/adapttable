@@ -4,6 +4,6 @@
     "noEmit": true,
     "types": ["node", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", "tsup.config.ts", "vitest.config.ts", "vitest.setup.ts"],
+  "include": ["src", "tsdown.config.ts", "vitest.config.ts", "vitest.setup.ts"],
   "exclude": ["node_modules", "dist", "coverage"]
 }
