@@ -28,7 +28,7 @@ export const ANSWERS_VERSION = 1;
  * of the view, then an edit that waits for approval.
  */
 export const AI_QUESTIONS = Object.freeze({
-  view: "Show only the Core team, highest salary first.",
+  view: "Show only the Platform team, highest salary first.",
   edit: "Raise Priya Nair's salary to 185.",
 });
 

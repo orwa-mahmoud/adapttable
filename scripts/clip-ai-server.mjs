@@ -155,7 +155,7 @@ async function main() {
       origin: { type: "string", multiple: true },
       model: {
         type: "string",
-        default: process.env.CLIPS_AI_MODEL ?? "sonnet",
+        default: process.env.CLIPS_AI_MODEL ?? "opus",
       },
     },
     strict: true,

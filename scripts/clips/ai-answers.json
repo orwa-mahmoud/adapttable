@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "model": "opus",
+  "answers": [
+    {
+      "message": "Show only the Platform team, highest salary first.",
+      "phases": [
+        {
+          "fragments": [
+            {
+              "at": 1685,
+              "text": "{"
+            },
+            {
+              "at": 1951,
+              "text": "\"text\": \""
+            },
+            {
+              "at": 1951,
+              "text": "Filtered to the Platform"
+            },
+            {
+              "at": 1951,
+              "text": " team and sorted by"
+            },
+            {
+              "at": 1951,
+              "text": " Salary, highest first.\","
+            },
+            {
+              "at": 1974,
+              "text": " \"toolCalls\": ["
+            },
+            {
+              "at": 2031,
+              "text": "{\"name\": \"view.set"
+            },
+            {
+              "at": 2083,
+              "text": "Filters\", \"args\": {"
+            },
+            {
+              "at": 2132,
+              "text": "\"filters\": {\"team\":"
+            },
+            {
+              "at": 2178,
+              "text": " \"Platform\"}}}"
+            },
+            {
+              "at": 2233,
+              "text": ", {\"name\": \"view."
+            },
+            {
+              "at": 2274,
+              "text": "setSort\", \"args\": {"
+            },
+            {
+              "at": 2326,
+              "text": "\"key\": \"salary\", \""
+            },
+            {
+              "at": 2376,
+              "text": "dir\": \"desc\"}"
+            },
+            {
+              "at": 2426,
+              "text": "}]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "message": "Raise Priya Nair's salary to 185.",
+      "phases": [
+        {
+          "fragments": [
+            {
+              "at": 2256,
+              "text": "{"
+            },
+            {
+              "at": 2304,
+              "text": "\"text\": \""
+            },
+            {
+              "at": 2358,
+              "text": "Looking up Priya N"
+            },
+            {
+              "at": 2408,
+              "text": "air's row so"
+            },
+            {
+              "at": 2458,
+              "text": " I can set her salary.\","
+            },
+            {
+              "at": 2511,
+              "text": " \"toolCalls\": ["
+            },
+            {
+              "at": 2563,
+              "text": "{\"name\": \"rows."
+            },
+            {
+              "at": 2616,
+              "text": "read\", \"args\": {\"off"
+            },
+            {
+              "at": 2669,
+              "text": "set\": 0, \"limit"
+            },
+            {
+              "at": 2719,
+              "text": "\": 100"
+            },
+            {
+              "at": 2766,
+              "text": ", \"columns\": [\"person"
+            },
+            {
+              "at": 2822,
+              "text": "\", \"team\", \"salary\""
+            },
+            {
+              "at": 2873,
+              "text": "], \"scope\": \"full\""
+            },
+            {
+              "at": 2929,
+              "text": "}}]}"
+            }
+          ]
+        },
+        {
+          "fragments": [
+            {
+              "at": 1580,
+              "text": "{"
+            },
+            {
+              "at": 1858,
+              "text": "\"text\":"
+            },
+            {
+              "at": 1859,
+              "text": " \"Ra"
+            },
+            {
+              "at": 1859,
+              "text": "ised Priya Nair's"
+            },
+            {
+              "at": 1859,
+              "text": " salary to 185 "
+            },
+            {
+              "at": 1863,
+              "text": "($185k"
+            },
+            {
+              "at": 1956,
+              "text": ").\", \"toolCalls"
+            },
+            {
+              "at": 1968,
+              "text": "\": [{\"name\": \"ed"
+            },
+            {
+              "at": 2019,
+              "text": "it.cells\", \"args\":"
+            },
+            {
+              "at": 2066,
+              "text": " {\"edits\": [{\""
+            },
+            {
+              "at": 2116,
+              "text": "column"
+            },
+            {
+              "at": 2173,
+              "text": "\": \"salary\", \"value\":"
+            },
+            {
+              "at": 2218,
+              "text": " 185, \"rowKey"
+            },
+            {
+              "at": 2271,
+              "text": "\": \"p1\"}]}"
+            },
+            {
+              "at": 2326,
+              "text": "}]}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

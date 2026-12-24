@@ -39,7 +39,7 @@ const VIEW = AI_QUESTIONS.view;
 const EDIT = AI_QUESTIONS.edit;
 
 const viewAnswer = JSON.stringify({
-  text: "Showing the Core team, highest salary first.",
+  text: "Showing the Platform team, highest salary first.",
   toolCalls: [
     { name: "view.setFilters", args: { filters: { team: ["Core"] } } },
     { name: "view.setSort", args: { key: "salary", dir: "desc" } },
@@ -374,12 +374,12 @@ describe("recording answers from a model", () => {
     await complete(
       turn(EDIT, [
         { role: "user", text: VIEW },
-        { role: "assistant", text: "Showing the Core team." },
+        { role: "assistant", text: "Showing the Platform team." },
       ])
     );
     assert.equal(
       asked[0].user,
-      `Earlier, the reader said: ${VIEW}\nEarlier, you answered: Showing the Core team.\n\n${EDIT}`
+      `Earlier, the reader said: ${VIEW}\nEarlier, you answered: Showing the Platform team.\n\n${EDIT}`
     );
     assert.equal(asked[0].system, SYSTEM);
     assert.equal(promptWithHistory(EDIT, []), EDIT);
