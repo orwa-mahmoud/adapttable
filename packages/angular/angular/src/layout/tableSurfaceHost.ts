@@ -544,6 +544,11 @@ interface SurfaceBodyInput<TRow> {
   readonly onRowClick: () => ((row: TRow) => void) | undefined;
   readonly prefetch: () => ((row: TRow) => void) | undefined;
   readonly summaryRow: () => SummaryRowFn<TRow> | undefined;
+  /**
+   * The empty view stands under the header, so the body draws nothing: pinned,
+   * extra and total rows belong to the rows.
+   */
+  readonly emptyUnderHeader?: Signal<boolean>;
 }
 
 export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
@@ -774,7 +779,9 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       },
     };
   };
+  const headerOnly = (): boolean => input.emptyUnderHeader?.() === true;
   const body = computed((): readonly BodySlot<TRow>[] => {
+    if (headerOnly()) return [];
     const window = bodyWindow();
     const entries = window.groupingEntries;
     const start = table.windowStart();
@@ -950,11 +957,15 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     }
     return toggles;
   });
-  const summary = computed(() => input.summaryRow()?.(table.source().rows));
+  // The host's totals describe rows; with none under the header, none is asked.
+  const summary = computed(() =>
+    headerOnly() ? undefined : input.summaryRow()?.(table.source().rows)
+  );
   const showSummary = computed(
     () =>
-      input.summaryRow() !== undefined ||
-      table.columns().some((column) => column.footer !== undefined)
+      !headerOnly() &&
+      (input.summaryRow() !== undefined ||
+        table.columns().some((column) => column.footer !== undefined))
   );
   const detailParent = computed((): NestedTableParent => ({
     density: density(),
