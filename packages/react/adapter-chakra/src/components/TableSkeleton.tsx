@@ -1,9 +1,9 @@
 /** Loading skeleton for the table and the card list. */
-import type { KitLoadingProps } from "@adapttable/react/adapter";
+import {
+  type KitLoadingProps,
+  loadingLineWidth,
+} from "@adapttable/react/adapter";
 import { Card, Skeleton, Stack, Table, VisuallyHidden } from "@chakra-ui/react";
-
-/** The first column holds the row's title, so its bar is the longest. */
-const lineWidth = (column: number) => (column === 0 ? "70%" : "55%");
 
 /** One placeholder line, in a cell of the skeleton or of the table itself. */
 export const loadingLine = (width: string) => (
@@ -37,7 +37,7 @@ export function LoadingState({
             >
               <Card.Body gap={3} p={4}>
                 {columnKeys.slice(0, 4).map((c) => (
-                  <Skeleton key={c} height="14px" width={lineWidth(c)} />
+                  <Skeleton key={c} height="14px" width={loadingLineWidth(c)} />
                 ))}
               </Card.Body>
             </Card.Root>
@@ -49,7 +49,7 @@ export function LoadingState({
             <Table.Row>
               {columnKeys.map((c) => (
                 <Table.ColumnHeader key={c}>
-                  <Skeleton height="14px" width={lineWidth(c)} />
+                  <Skeleton height="14px" width={loadingLineWidth(c)} />
                 </Table.ColumnHeader>
               ))}
             </Table.Row>
@@ -58,7 +58,9 @@ export function LoadingState({
             {rowKeys.map((r) => (
               <Table.Row key={r}>
                 {columnKeys.map((c) => (
-                  <Table.Cell key={c}>{loadingLine(lineWidth(c))}</Table.Cell>
+                  <Table.Cell key={c}>
+                    {loadingLine(loadingLineWidth(c))}
+                  </Table.Cell>
                 ))}
               </Table.Row>
             ))}

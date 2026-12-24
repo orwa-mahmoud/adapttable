@@ -2,7 +2,13 @@ import {
   defaultFilterRegistry,
   type QueryFilterGroup,
 } from "@adapttable/react/adapter";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -126,6 +132,35 @@ describe("kit header filters (unstyled)", () => {
       target: { value: "2024-01-01" },
     });
     expect(screen.getByLabelText("Hired")).toHaveValue("2024-01-01");
+  });
+
+  it("floats an open checklist beside its field and closes it on Escape", async () => {
+    render(<HeaderHarness />);
+    const list = document.querySelector<HTMLElement>(
+      '[data-adapttable-part="filter-header-menu"]'
+    )!;
+    const menu = list.closest("details")!;
+    const field = menu.querySelector("summary")!;
+    fireEvent.click(field);
+    await waitFor(() => expect(list.style.top).not.toBe(""));
+    expect(list).toHaveStyle({ position: "fixed" });
+    fireEvent.keyDown(screen.getByRole("checkbox", { name: "A" }), {
+      key: "Escape",
+    });
+    expect(menu.open).toBe(false);
+    expect(field).toHaveFocus();
+  });
+
+  it("closes an open checklist on a press outside", async () => {
+    render(<HeaderHarness />);
+    const list = document.querySelector<HTMLElement>(
+      '[data-adapttable-part="filter-header-menu"]'
+    )!;
+    const menu = list.closest("details")!;
+    fireEvent.click(menu.querySelector("summary")!);
+    await waitFor(() => expect(list.style.top).not.toBe(""));
+    fireEvent.pointerDown(document.body);
+    expect(menu.open).toBe(false);
   });
 
   it("writes the upper bound of a between pair", () => {

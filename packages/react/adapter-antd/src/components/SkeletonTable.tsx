@@ -1,3 +1,4 @@
+import { loadingLineWidth, LoadingStatus } from "@adapttable/react/adapter";
 import { Card, ConfigProvider, Flex, Skeleton, Table } from "antd";
 import { useContext, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -5,9 +6,7 @@ import { createPortal } from "react-dom";
 import { SR_ONLY } from "./srOnly";
 
 function skeletonLineWidth(isActions: boolean, index: number): string {
-  if (isActions) return "72px";
-  if (index === 0) return "70%";
-  return "55%";
+  return isActions ? "72px" : loadingLineWidth(index);
 }
 
 function skeletonWidth(index: number, total: number): string {
@@ -74,15 +73,7 @@ function RowsInTable({
                     data-adapttable-part="loading-cell"
                   >
                     {index === 0 && at === 0 ? (
-                      <span
-                        role="status"
-                        aria-busy="true"
-                        aria-live="polite"
-                        data-adapttable-part="loading"
-                        style={SR_ONLY}
-                      >
-                        {loadingLabel}
-                      </span>
+                      <LoadingStatus label={loadingLabel} />
                     ) : null}
                     {contentOf(at)}
                   </td>

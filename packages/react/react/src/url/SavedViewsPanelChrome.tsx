@@ -51,7 +51,8 @@ import {
 } from "react";
 
 import { useIsMobile } from "../hooks/useIsMobile";
-import { POINTER_PX, TOUCH_PX } from "../kit/mobileTarget";
+import { TOUCH_PX } from "../kit/mobileTarget";
+import { PressArea } from "../kit/pressArea";
 import { keepFocusInPlace, keepFocusNear } from "../overlays/keepFocusNear";
 import { useFieldEscape } from "../overlays/useFieldEscape";
 import type { SavedView } from "./useSavedViews";
@@ -106,12 +107,8 @@ const CONTROLS: CSSProperties = {
   minWidth: 0,
 };
 
-/** One control — an icon square, never stretched. */
-const CONTROL: CSSProperties = {
-  flex: "0 0 auto",
-  minWidth: POINTER_PX,
-  minHeight: POINTER_PX,
-};
+/** One control — an icon square, never stretched. Its glyph is 24 px to press. */
+const CONTROL: CSSProperties = { flex: "0 0 auto" };
 
 /** The same control on a phone. */
 const TOUCH_CONTROL: CSSProperties = {
@@ -275,7 +272,8 @@ export function SavedViewsPanelChrome({
   const { Surface, Row, Empty } = slots;
   // The panel is mounted beside a table as often as in one, so it reads the
   // screen's width itself.
-  const layout = useIsMobile() ? TOUCH_ROW_LAYOUT : ROW_LAYOUT;
+  const touch = useIsMobile();
+  const layout = touch ? TOUCH_ROW_LAYOUT : ROW_LAYOUT;
   // Which view is being renamed, and the draft. Held here rather than by the
   // host: a half-typed name is the panel's business, not the table's.
   const [rename] = useState(createSavedViewRenameController);
@@ -331,7 +329,7 @@ export function SavedViewsPanelChrome({
       },
     }).map(({ glyph: shape, ...control }) => ({
       ...control,
-      icon: glyph(shape),
+      icon: touch ? glyph(shape) : <PressArea>{glyph(shape)}</PressArea>,
     }));
 
   return (

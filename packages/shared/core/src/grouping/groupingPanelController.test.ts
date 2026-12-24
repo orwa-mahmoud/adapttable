@@ -297,6 +297,38 @@ describe("grouping panel controller: drag", () => {
     expect(controller.getSnapshot().drag?.key).toBe("status");
   });
 
+  it("moves no column from a panel opened in its header", () => {
+    const { controller } = harness();
+    const header = document.createElement("th");
+    header.innerHTML = '<div role="dialog"><p>Name</p></div>';
+    document.body.append(header);
+    const text = header.querySelector("p")!;
+
+    // Selected text, which the reader may drop in a field.
+    const selection = dragEvent(undefined, {
+      target: text.firstChild,
+      currentTarget: header,
+    });
+    controller.startDrag("team", "header", selection);
+    expect(selection.preventDefault).not.toHaveBeenCalled();
+    expect(controller.getSnapshot().drag).toBeUndefined();
+
+    // The panel's own surface: the browser says the header is dragged.
+    const known = document.elementFromPoint;
+    document.elementFromPoint = () => text;
+    const surface = dragEvent(undefined, {
+      target: header,
+      currentTarget: header,
+      clientX: 4,
+      clientY: 5,
+    });
+    controller.startDrag("team", "header", surface);
+    document.elementFromPoint = known;
+    header.remove();
+    expect(surface.preventDefault).toHaveBeenCalled();
+    expect(controller.getSnapshot().drag).toBeUndefined();
+  });
+
   it("tracks the hovered boundary and ignores foreign drags", () => {
     const { controller } = harness({ groupBy: ["team"] });
     controller.dragEnter(0, dragEvent("status"));

@@ -7,6 +7,7 @@
  * every one of those is invisible until someone navigates by keyboard.
  */
 import { fireEvent, render, screen } from "@testing-library/react";
+import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -138,6 +139,26 @@ describe("SidePanelChrome", () => {
     fireEvent.keyDown(screen.getByText("filter form"), { key: "Escape" });
 
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves Escape to a list opened from the panel", () => {
+    const { onClose } = setup({
+      panels: [
+        {
+          key: "filters",
+          label: "Filters",
+          content: createPortal(
+            <ul role="listbox" aria-label="Choices">
+              <li>Core</li>
+            </ul>,
+            document.body
+          ),
+        },
+      ],
+    });
+    fireEvent.keyDown(screen.getByText("Core"), { key: "Escape" });
+
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("opens a panel when its tab is clicked", () => {

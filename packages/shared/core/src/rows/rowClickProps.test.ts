@@ -154,6 +154,22 @@ describe("rowClickProps", () => {
     expect(onRowClick).toHaveBeenCalledExactlyOnceWith(ROW);
   });
 
+  it("leaves a click on the text of a popup to the popup", () => {
+    const onRowClick = vi.fn();
+    const page = document.createElement("div");
+    page.innerHTML =
+      "<div id='row'><div role='alertdialog'><p>Move the row?</p></div></div><p>Details</p>";
+    document.body.append(page);
+    for (const target of page.querySelectorAll("p")) {
+      rowClickProps(ROW, onRowClick)?.onClick({
+        target,
+        currentTarget: page.querySelector("#row"),
+      } as never);
+    }
+    page.remove();
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
   it("activates on Enter and Space, and on nothing else", () => {
     const onRowClick = vi.fn();
     const props = rowClickProps(ROW, onRowClick);

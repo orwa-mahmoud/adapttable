@@ -29,6 +29,18 @@ const TOUCH_TARGET: CSSProperties = {
 };
 
 /**
+ * The least target of a small button for a mouse pointer, for a button whose
+ * library draws it smaller.
+ *
+ * @public
+ */
+export const POINTER_TARGET: CSSProperties = {
+  minWidth: POINTER_PX,
+  minHeight: POINTER_PX,
+  flexShrink: 0,
+};
+
+/**
  * The touch-target style for a control in the mobile layout, or nothing on
  * desktop.
  *

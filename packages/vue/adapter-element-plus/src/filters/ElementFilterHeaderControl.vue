@@ -15,6 +15,7 @@ import { elementButton } from "../controls/button";
 import ElementCheckbox from "../controls/ElementCheckbox.vue";
 import ElementInput from "../controls/ElementInput.vue";
 import ElementSelect from "../controls/ElementSelect.vue";
+import { usePopupLayer } from "../controls/teleported";
 import { elementValueField } from "../controls/valueField";
 
 defineOptions({ name: "ElementFilterHeaderControl" });
@@ -39,10 +40,7 @@ const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
   );
 // A list or a calendar under a header cell mounts outside the scroll box, as the
 // checklist does, so a short table does not clip it.
-const layer = () => ({
-  teleported: true,
-  appendTo: fullscreen.value?.container ?? undefined,
-});
+const layer = usePopupLayer();
 const controls: FilterHeaderSlots = {
   Search: (control) =>
     h(ElementInput, {

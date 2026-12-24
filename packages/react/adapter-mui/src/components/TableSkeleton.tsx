@@ -1,5 +1,8 @@
 /** Loading skeleton for the table and the card list. */
-import type { KitLoadingProps } from "@adapttable/react/adapter";
+import {
+  type KitLoadingProps,
+  loadingLineWidth,
+} from "@adapttable/react/adapter";
 import {
   Box,
   Card,
@@ -24,9 +27,6 @@ const srOnly = {
   whiteSpace: "nowrap",
   border: 0,
 } as const;
-
-/** The first column holds the row's title, so its bar is the longest. */
-const lineWidth = (column: number) => (column === 0 ? "70%" : "55%");
 
 /** One placeholder line, in a cell of the skeleton or of the table itself. */
 export const loadingLine = (width: string) => (
@@ -60,7 +60,7 @@ export function LoadingState({
               sx={{ p: 2 }}
             >
               {columnKeys.slice(0, 4).map((c) => (
-                <Skeleton key={c} variant="text" width={lineWidth(c)} />
+                <Skeleton key={c} variant="text" width={loadingLineWidth(c)} />
               ))}
             </Card>
           ))}
@@ -71,7 +71,7 @@ export function LoadingState({
             <TableRow>
               {columnKeys.map((c) => (
                 <TableCell key={c}>
-                  <Skeleton variant="text" width={lineWidth(c)} />
+                  <Skeleton variant="text" width={loadingLineWidth(c)} />
                 </TableCell>
               ))}
             </TableRow>
@@ -80,7 +80,9 @@ export function LoadingState({
             {rowKeys.map((r) => (
               <TableRow key={r}>
                 {columnKeys.map((c) => (
-                  <TableCell key={c}>{loadingLine(lineWidth(c))}</TableCell>
+                  <TableCell key={c}>
+                    {loadingLine(loadingLineWidth(c))}
+                  </TableCell>
                 ))}
               </TableRow>
             ))}

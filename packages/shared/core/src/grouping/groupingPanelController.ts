@@ -31,6 +31,7 @@ import {
 } from "../aggregate/aggregationModel";
 import type { TableRuntime } from "../features/tableRuntime";
 import { isRtlElement } from "../layout/writingDirection";
+import { isFromPopup } from "../overlays/popupEvent";
 import type { GroupAggregateOverride } from "./groupAggregateOverrides";
 import {
   GROUPING_COLUMN_DND_MIME,
@@ -211,6 +212,21 @@ function isInteractiveDragTarget(event: GroupingDragEventLike): boolean {
     target !== event.currentTarget &&
     target.closest(OWN_GESTURE_SELECTOR) !== null
   );
+}
+
+/**
+ * Whether the heading was dragged by a panel drawn inside it. The browser
+ * names the heading as what is dragged, so the pointer tells what was pressed.
+ */
+function isDraggedByPopup(event: GroupingDragEventLike): boolean {
+  const { currentTarget, clientX, clientY } = event;
+  if (clientX === undefined || clientY === undefined) return false;
+  if (!(currentTarget instanceof Element)) return false;
+  const pressed = currentTarget.ownerDocument.elementFromPoint?.(
+    clientX,
+    clientY
+  );
+  return pressed != null && isFromPopup(currentTarget, pressed);
 }
 
 /** The chip's element, for its writing direction; `isRtlElement` tolerates stubs. */
@@ -414,9 +430,13 @@ export function createGroupingPanelController<TRow = unknown>(
     source: GroupingDragSource,
     event: GroupingDragEventLike
   ): void => {
-    if (source === "header" && isInteractiveDragTarget(event)) {
-      event.preventDefault();
-      return;
+    if (source === "header") {
+      // Text dragged out of a panel opened from the heading is the panel's.
+      if (isFromPopup(event.currentTarget, event.target)) return;
+      if (isInteractiveDragTarget(event) || isDraggedByPopup(event)) {
+        event.preventDefault();
+        return;
+      }
     }
     const transfer = event.dataTransfer;
     if (transfer) {

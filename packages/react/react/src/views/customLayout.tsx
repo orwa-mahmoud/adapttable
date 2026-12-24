@@ -8,6 +8,7 @@ import {
   DEFAULT_LINE_SIZE,
   devWarn,
   fetchNextBodyPage,
+  isFromPopup,
   isRtlElement,
   lineCount,
   lineItems,
@@ -22,6 +23,7 @@ import {
 } from "@adapttable/core/binding";
 import {
   type CSSProperties,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -341,9 +343,13 @@ export function CustomLayout<TRow>({
       "data-adapttable-item-index": index,
       "aria-current": id === activeRowId ? "true" : undefined,
       "data-selected": selection?.isSelected(id) ? "" : undefined,
-      onFocus: () => setFocusIndex(index),
+      onFocus: (event: FocusEvent<HTMLElement>) => {
+        if (isFromPopup(event.currentTarget, event.target)) return;
+        setFocusIndex(index);
+      },
       onClick: (event: MouseEvent<HTMLElement>) => {
         const item = event.currentTarget;
+        if (isFromPopup(item, event.target)) return;
         const hit =
           event.target instanceof Element
             ? event.target.closest(INTERACTIVE)

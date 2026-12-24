@@ -656,9 +656,15 @@ export {
   type KitCardTextProps,
   type KitMobileCards,
   type KitMobileCardsProps,
+  type KitSummaryCardProps,
   type KitSummaryField,
 } from "./kit/mobileCards";
-export { MobileTarget, useMobileTarget } from "./kit/mobileTarget";
+export { loadingLineWidth, LoadingStatus } from "./kit/loadingStatus";
+export {
+  MobileTarget,
+  POINTER_TARGET,
+  useMobileTarget,
+} from "./kit/mobileTarget";
 export { PressArea } from "./kit/pressArea";
 export {
   createPageButtons,
@@ -805,6 +811,7 @@ export {
   useStickyToolbarLayout,
 } from "./layout/useStickyToolbarLayout";
 export { restoreFocusSoon } from "./overlays/restoreFocus";
+export { isFromPopup } from "@adapttable/core/binding";
 export {
   type EscapeCloseOptions,
   useEscapeClose,
@@ -842,6 +849,7 @@ export {
   createRowEditIcons,
   dotsGlyph,
   pathGlyph,
+  VERTICAL_DOTS,
 } from "./rows/rowGlyphs";
 export type { RowPinningState, RowPinSide } from "./rows/rowPinning";
 export { rowPinSignature } from "./rows/rowPinning";

@@ -23,6 +23,7 @@
  * element containing all of them, with the target read back out of the DOM.
  */
 import type { ContextMenuItemsFactory } from "../features/currentHost";
+import { isFromPopup } from "../overlays/popupEvent";
 import type { ContextMenuTarget } from "./contextMenuModel";
 import {
   resolveContextTarget,
@@ -316,12 +317,17 @@ function cornerOf(element: Element): ContextMenuPoint {
   return { x: box.left + box.width / 2, y: box.bottom };
 }
 
-/** The header, row or cell an event started in, or `null`. */
+/**
+ * The header, row or cell an event started in, or `null`. A popup opened there
+ * keeps the browser's own menu, so a text field in it can paste.
+ */
 function resolveFrom<TRow>(
   from: EventTarget | null,
   rowFor: (rowId: string) => TRow | undefined
 ): ResolvedContextTarget<TRow> | null {
-  return from instanceof Element ? resolveContextTarget(from, rowFor) : null;
+  if (!(from instanceof Element)) return null;
+  const found = resolveContextTarget(from, rowFor);
+  return found && isFromPopup(found.element, from) ? null : found;
 }
 
 /**

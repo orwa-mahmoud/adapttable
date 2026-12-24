@@ -1,3 +1,5 @@
+import { isFromPopup } from "../overlays/popupEvent";
+
 /**
  * Handlers + affordance for an activatable (clickable) row.
  *
@@ -25,8 +27,7 @@ const CONTROLS =
   "button,a,input,select,textarea,label,summary," +
   "[contenteditable]:not([contenteditable='false'])," +
   "[role='button'],[role='checkbox'],[role='switch'],[role='combobox']," +
-  "[role='option'],[role='menuitem']," +
-  "dialog,[role='dialog'],[role='alertdialog']";
+  "[role='option'],[role='menuitem']";
 
 /**
  * True when the event started on an interactive child (button, link, input,
@@ -41,12 +42,12 @@ export function fromInteractiveChild(
   if (!(target instanceof Element)) return false;
   const control = target.closest(CONTROLS);
   if (!row) return control !== null;
-  // An event from elsewhere on the page came out of an overlay a cell opened:
-  // its text and its padding belong to the overlay as its buttons do. A target
-  // the click itself took off the page has no place to tell by.
-  if (!row.contains(target)) return target.isConnected || control !== null;
-  // The row may be an option of a list itself, or sit in a dialog or in a
-  // document that is being edited.
+  // A target the click itself took out of the row and off the page has no
+  // place to tell by.
+  if (!target.isConnected && !row.contains(target)) return control !== null;
+  if (isFromPopup(row, target)) return true;
+  // The row may be an option of a list itself, or sit in a document that is
+  // being edited.
   return control !== null && control !== row && row.contains(control);
 }
 

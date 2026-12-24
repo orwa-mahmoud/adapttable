@@ -1,6 +1,6 @@
 /** Removable chips for the active filters. */
 import type { ActiveFilterChip } from "@adapttable/react";
-import type { TableLabels } from "@adapttable/react/adapter";
+import { POINTER_TARGET, type TableLabels } from "@adapttable/react/adapter";
 import { Badge, Button, Flex, IconButton } from "@radix-ui/themes";
 import type { CSSProperties } from "react";
 
@@ -24,9 +24,7 @@ const CHIP: CSSProperties = {
  */
 const REMOVE: CSSProperties = {
   boxSizing: "border-box",
-  minWidth: 24,
-  minHeight: 24,
-  flexShrink: 0,
+  ...POINTER_TARGET,
   margin: "-4px -8px",
 };
 

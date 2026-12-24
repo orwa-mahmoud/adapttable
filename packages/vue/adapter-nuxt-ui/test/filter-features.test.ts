@@ -162,7 +162,13 @@ describe("Nuxt filtering feature", () => {
         new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })
       );
       await settle();
-      expect(document.querySelector('[role="listbox"]')).not.toBeNull();
+      // Outside the panel, whose fields would be drawn over it.
+      const list = target('[role="listbox"]');
+      expect(surface.contains(list)).toBe(false);
+      expect(list.getAttribute("dir")).toBe("rtl");
+      list.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+      await settle();
+      expect(document.body.contains(surface)).toBe(true);
       target('[role="listbox"]').dispatchEvent(
         new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
       );

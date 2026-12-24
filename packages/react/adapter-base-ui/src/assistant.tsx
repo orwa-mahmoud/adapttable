@@ -350,17 +350,12 @@ function AssistantMenu({
             {items.map((item) => (
               <Menu.Item
                 key={item.id}
+                className="adapttable-select-item"
                 data-adapttable-part={item.part}
                 onClick={() => {
                   onSelect(item.id);
                 }}
-                style={{
-                  display: "flex",
-                  gap: 8,
-                  alignItems: "flex-start",
-                  width: "100%",
-                  padding: "6px 8px",
-                }}
+                style={{ gap: 8, alignItems: "flex-start", width: "100%" }}
               >
                 {item.icon}
                 <span>

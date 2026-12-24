@@ -1,7 +1,7 @@
 /** The row move menu from the keyboard: its entries, then its confirmation. */
 import type { RowReorderState } from "@adapttable/react/adapter";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { RowReorderHandle } from "./components/kitControls";
 
@@ -76,6 +76,15 @@ const trigger = () =>
   document.querySelector<HTMLElement>(
     '[data-adapttable-part="row-move-menu-trigger"]'
   )!;
+const menu = () => trigger().closest("details")!;
+const PENDING: RowReorderState<Row>["pendingMove"] = {
+  kind: "group",
+  row: ROW,
+  rowLabel: "Ship",
+  fromGroup: { id: "core", label: "Core", levels: [] },
+  toGroup: { id: "docs", label: "Docs", levels: [] },
+  position: 0,
+};
 const press = (key: string) =>
   fireEvent.keyDown(document.activeElement!, { key });
 
@@ -98,14 +107,7 @@ describe("row move menu from the keyboard (unstyled)", () => {
       handle(
         state({
           cancelMove,
-          pendingMove: {
-            kind: "group",
-            row: ROW,
-            rowLabel: "Ship",
-            fromGroup: { id: "core", label: "Core", levels: [] },
-            toGroup: { id: "docs", label: "Docs", levels: [] },
-            position: 0,
-          },
+          pendingMove: PENDING,
         })
       )
     );
@@ -117,6 +119,68 @@ describe("row move menu from the keyboard (unstyled)", () => {
         .closest('[role="menu"]')
     ).toBeNull();
     press("Escape");
-    expect(cancelMove).toHaveBeenCalled();
+    expect(cancelMove).toHaveBeenCalledOnce();
+  });
+
+  it("closes on its button once a destination is chosen", async () => {
+    const selectMoveTarget = vi.fn();
+    render(handle(state({ selectMoveTarget })));
+    fireEvent.click(trigger());
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Move to Docs" })
+    );
+    expect(selectMoveTarget).toHaveBeenCalledOnce();
+    expect(menu().open).toBe(false);
+    expect(screen.queryByRole("menuitem")).toBeNull();
+    expect(trigger()).toHaveFocus();
+  });
+
+  it("closes on a press outside", async () => {
+    render(handle(state()));
+    fireEvent.click(trigger());
+    await screen.findByRole("menuitem", { name: "Move to Docs" });
+    fireEvent.pointerDown(document.body);
+    await waitFor(() => expect(screen.queryByRole("menuitem")).toBeNull());
+    expect(menu().open).toBe(false);
+  });
+
+  it("answers a question no, once, on a press outside", async () => {
+    const cancelMove = vi.fn();
+    const confirmMove = vi.fn();
+    render(handle(state({ cancelMove, confirmMove, pendingMove: PENDING })));
+    const asked = await screen.findByRole("alertdialog");
+    // Floated, so a press outside is heard.
+    await waitFor(() => expect(asked.parentElement?.style.top).not.toBe(""));
+    fireEvent.pointerDown(document.body);
+    await waitFor(() => expect(cancelMove).toHaveBeenCalledOnce());
+    expect(confirmMove).not.toHaveBeenCalled();
+  });
+
+  it("does not take a closing yes for a no", async () => {
+    const cancelMove = vi.fn();
+    const confirmMove = vi.fn();
+    render(handle(state({ cancelMove, confirmMove, pendingMove: PENDING })));
+    fireEvent.click(await screen.findByRole("button", { name: "Move" }));
+    await waitFor(() => expect(trigger()).toHaveFocus());
+    expect(confirmMove).toHaveBeenCalledOnce();
+    expect(cancelMove).not.toHaveBeenCalled();
+  });
+
+  it("opens above the table, where no scroll box clips it", async () => {
+    // jsdom has no top layer of its own.
+    const shown = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, "showPopover", {
+      configurable: true,
+      value: shown,
+    });
+    onTestFinished(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
+    });
+    render(handle(state()));
+    fireEvent.click(trigger());
+    const list = await screen.findByRole("menu");
+    await waitFor(() => expect(shown).toHaveBeenCalledOnce());
+    expect(list).toHaveAttribute("popover", "manual");
+    expect(list).toHaveStyle({ position: "fixed" });
   });
 });

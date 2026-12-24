@@ -87,6 +87,7 @@ import type {
 } from "../useDataTable/useDataTable";
 import { ColumnSpacer } from "../virtual/ColumnSpacer";
 import { CellContent, CellValue } from "./featureSlots";
+import { loadingLineWidth } from "./loadingStatus";
 import { measuredAt, measuredRowProps } from "./measuredRow";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import type { KitCheckboxProps, KitDataAttributes } from "./primitives";
@@ -1158,10 +1159,6 @@ export function createDesktopTable<TExtra>(
 /** The part names of the placeholder rows, as in a kit's own skeleton. */
 const LOADING_ROW = "loading-row";
 const LOADING_CELL = "loading-cell";
-
-/** The first column holds the row's title, so its line is the longest. */
-const loadingLineWidth = (column: number): string =>
-  column === 0 ? "70%" : "55%";
 
 /** Placeholder rows in the table's columns, its rails left blank. */
 function LoadingRows<TRow>({

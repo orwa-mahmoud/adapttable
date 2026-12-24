@@ -43,6 +43,8 @@ export function naiveFilterControls(
     Select: (control) =>
       naiveSelect({
         ...control,
+        // The panel scrolls, and would cut the list off at its edge.
+        teleported: true,
         attrs: {
           ...control.attrs,
           class:

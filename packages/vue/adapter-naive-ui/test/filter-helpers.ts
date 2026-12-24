@@ -125,14 +125,20 @@ export async function write(input: HTMLInputElement, value: string) {
   input.dispatchEvent(new InputEvent("input", { bubbles: true }));
   await tick();
 }
-/** Picks an option by its label; `lists` is where the select mounts its list. */
-export async function choose(
-  root: ParentNode,
-  label: string,
-  lists: ParentNode = root
-) {
-  find<HTMLInputElement>(root, 'input[role="combobox"]').click();
+/** The list a select's field names, wherever it is mounted. */
+export function listOf(input: Element): HTMLElement {
+  const list = document.getElementById(
+    input.getAttribute("aria-controls") ?? ""
+  );
+  if (!list) throw new Error("The select's list is not drawn");
+  return list;
+}
+/** Picks an option of the first select in `root` by its label. */
+export async function choose(root: ParentNode, label: string) {
+  const input = find<HTMLInputElement>(root, 'input[role="combobox"]');
+  input.click();
   await tick();
+  const lists = listOf(input);
   // Give the real vendor ResizeObserver a measurable jsdom viewport.
   const list = find(lists, ".n-virtual-list");
   list.style.height = "240px";

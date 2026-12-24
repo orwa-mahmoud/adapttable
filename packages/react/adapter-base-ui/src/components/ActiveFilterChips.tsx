@@ -1,6 +1,6 @@
 /** Removable chips for the active filters. */
 import type { ActiveFilterChip } from "@adapttable/react";
-import type { TableLabels } from "@adapttable/react/adapter";
+import { POINTER_TARGET, type TableLabels } from "@adapttable/react/adapter";
 import type { CSSProperties } from "react";
 
 import { Badge, Button, IconButton } from "../ui";
@@ -16,8 +16,6 @@ const CHIP: CSSProperties = {
   overflowWrap: "anywhere",
   borderRadius: 24,
 };
-
-const REMOVE: CSSProperties = { minWidth: 24, minHeight: 24, flexShrink: 0 };
 
 /** Removable badge chips. */
 export function Chips({
@@ -55,7 +53,7 @@ export function Chips({
               variant="ghost"
               radius="full"
               color="gray"
-              style={touchTarget ?? REMOVE}
+              style={touchTarget ?? POINTER_TARGET}
               aria-label={labels.removeFilter(chip.label)}
               onClick={chip.onRemove}
             >

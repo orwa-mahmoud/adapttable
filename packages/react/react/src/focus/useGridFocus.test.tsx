@@ -751,6 +751,40 @@ describe("useGridFocus — drag, columns and the range announcement", () => {
     expect(screen.getByRole("table")).toHaveAttribute("data-selected", "true");
   });
 
+  it("leaves a press and a focus in a cell's panel to the panel", () => {
+    function Body() {
+      const rows = makeRows(2);
+      const focus = useGridFocus<Row>({
+        enabled: true,
+        rowCount: rows.length,
+        columns: COLUMNS,
+        rows,
+      });
+      return (
+        <table data-active={JSON.stringify(focus.active)}>
+          <tbody>
+            <tr>
+              <td {...focus.getCellProps({ row: 1, col: 1 })}>
+                Details
+                {createPortal(
+                  <button type="button">Panel</button>,
+                  document.body
+                )}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      );
+    }
+    render(<Body />);
+    const before = screen.getByRole("grid").dataset.active;
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Panel" }));
+    act(() => screen.getByRole("button", { name: "Panel" }).focus());
+    expect(screen.getByRole("grid").dataset.active).toBe(before);
+    fireEvent.mouseDown(screen.getByText("Details"));
+    expect(screen.getByRole("grid").dataset.active).toBe('{"row":1,"col":1}');
+  });
+
   it("announces the rectangle's edges and size, not just the cell", () => {
     render(<Grid rows={makeRows(4)} />);
     act(() => cellAt(0, 0)!.focus());

@@ -3,6 +3,7 @@ import { effectScope, nextTick, shallowRef } from "vue";
 
 import {
   finishOverlayFocus,
+  inOwnPopup,
   rtlScrollbarGutter,
   trapTab,
   useOutsideDismiss,
@@ -157,4 +158,23 @@ describe("rtlScrollbarGutter", () => {
     expect(rtlScrollbarGutter("rtl", undefined)).toBe("0px");
     vi.restoreAllMocks();
   });
+});
+
+it("knows the popup a field of the panel opened from the rest of the page", () => {
+  const page = document.createElement("div");
+  page.innerHTML = `
+    <section><input aria-controls="list"><input aria-controls="gone"></section>
+    <div class="popup"><b></b><ul id="list"><li></li></ul></div>
+    <div class="popup"><ul id="other"><li></li></ul></div>`;
+  document.body.append(page);
+  const at = (selector: string) => page.querySelector(selector);
+  const panel = at("section");
+  expect(inOwnPopup(panel, at("#list li"))).toBe(true);
+  // The popup's edge, when the field names only the list in it.
+  expect(inOwnPopup(panel, at(".popup b"))).toBe(false);
+  expect(inOwnPopup(panel, at(".popup b"), ".popup")).toBe(true);
+  expect(inOwnPopup(panel, at("#other li"), ".popup")).toBe(false);
+  expect(inOwnPopup(panel, document.body, ".popup")).toBe(false);
+  expect(inOwnPopup(null, at("#list li"))).toBe(false);
+  page.remove();
 });

@@ -5,7 +5,7 @@ import {
   type KitButtonProps,
   type KitSavedViewsLook,
   mergeRefs,
-  type TableLabels,
+  type SavedViewsSlotProps,
 } from "@adapttable/react/adapter";
 import { Button as ChakraButton } from "@chakra-ui/react";
 import { forwardRef, type ReactElement } from "react";
@@ -39,11 +39,7 @@ function CrossIcon() {
  *
  * @public
  */
-export type SavedViewsLabels = Pick<
-  Required<TableLabels>,
-  "savedViews" | "saveView" | "viewName" | "deleteView"
-> &
-  Pick<TableLabels, "savedViewsError">;
+export type SavedViewsLabels = SavedViewsSlotProps["labels"];
 
 /**
  * Props for the saved-views menu: the views, and what may be done to them.

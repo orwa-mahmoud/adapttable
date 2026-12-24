@@ -153,4 +153,16 @@ describe("AntdCellEditor — multi-select", () => {
     fireEvent.keyDown(multiControl(), { key: "Escape" });
     expect(ctrl.onEditorKeyDown).toHaveBeenCalledOnce();
   });
+
+  it("closes an open list on Escape before the editor hears it", () => {
+    const ctrl = multiCtrl();
+    renderAntd(<AntdCellEditor ctrl={ctrl} label="Tags" />);
+    const field = screen.getByRole("combobox", { name: "Tags" });
+    fireEvent.mouseDown(field);
+    expect(field).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(field, { key: "Escape", keyCode: 27 });
+    expect(ctrl.onEditorKeyDown).not.toHaveBeenCalled();
+    fireEvent.keyDown(field, { key: "Escape", keyCode: 27 });
+    expect(ctrl.onEditorKeyDown).toHaveBeenCalledTimes(1);
+  });
 });

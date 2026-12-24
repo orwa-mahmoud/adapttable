@@ -1,6 +1,7 @@
 import {
   type FilterPanelSurfaceProps,
   FULLSCREEN_MODEL,
+  inOwnPopup,
   isComposingKey,
   rtlScrollbarGutter,
   scheduleTick,
@@ -50,10 +51,19 @@ export const ElementFilterSurface = defineComponent(
         });
       }
     };
-    const outside = (event: MouseEvent) => {
-      const target = event.target;
+    // A press that starts or ends in a list or a calendar a field of the panel
+    // opened belongs to that field.
+    const outside = (release: MouseEvent, press?: MouseEvent) => {
+      const target = release.target;
       if (target instanceof Node && props.anchor?.contains(target)) return;
-      close("outside");
+      const element: unknown = panel.value?.$el;
+      const own = [release, press].some(
+        (event) =>
+          event !== undefined &&
+          element instanceof Element &&
+          inOwnPopup(element, event.target, ".el-popper")
+      );
+      if (!own) close("outside");
     };
     const keydown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;

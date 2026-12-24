@@ -31,6 +31,7 @@ import {
   DEFAULT_SIDE_PANEL_ID_PREFIX,
   handleSidePanelBodyKey,
   handleSidePanelTabKey,
+  isFromPopup,
   type SidePanelChromeProps as NeutralSidePanelChromeProps,
   type SidePanelFrameProps as NeutralSidePanelFrameProps,
   sidePanelModel,
@@ -186,6 +187,8 @@ export function SidePanelChrome(props: Readonly<SidePanelChromeProps>) {
         // reader the moment a host asks for only one panel.
         aria-label={model.bodyLabel}
         onKeyDown={(event) => {
+          // A menu or a list opened in the panel closes first.
+          if (isFromPopup(event.currentTarget, event.target)) return;
           handleSidePanelBodyKey(event, onClose);
         }}
       >
