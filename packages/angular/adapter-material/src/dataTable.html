@@ -113,26 +113,21 @@
             data-adapttable-part="filters-button"
             (click)="f.click()"
           >
-            @if (f.count() > 0) {
-              <span
-                class="adapt-material-filters-icon"
-                data-adapttable-part="filters-icon"
-                style="display: inline-flex"
-                [matBadge]="f.count()"
-                ><svg [adaptIcon]="filtersIcon"></svg
-              ></span>
-            } @else {
-              <span
-                class="adapt-material-filters-icon"
-                data-adapttable-part="filters-icon"
-                style="display: inline-flex"
-                ><svg [adaptIcon]="filtersIcon"></svg
-              ></span>
-            }
+            <span
+              class="adapt-material-filters-icon"
+              data-adapttable-part="filters-icon"
+              style="display: inline-flex; position: relative"
+              ><svg [adaptIcon]="filtersIcon"></svg>
+              @if (f.count() > 0) {
+                <span class="adapt-material-filters-badge" aria-hidden="true">{{
+                  f.count()
+                }}</span>
+              }
+            </span>
             {{ v.table.labels().filters }}
             @if (f.count() > 0) {
-              <!-- Material hides a badge from assistive technology, so the
-                   count is also part of the button's name. -->
+              <!-- The badge sits before the name, so the count is said after
+                   it instead. -->
               <span
                 class="adapt-material-filters-count"
                 data-adapttable-part="filters-count"
@@ -241,12 +236,19 @@
     }
 
     @if (v.table.isRefreshing()) {
-      <mat-progress-bar
-        mode="indeterminate"
-        [attr.aria-label]="v.table.labels().loading"
-        class="adapt-material-refresh-indicator"
-        data-adapttable-part="refresh-indicator"
-      />
+      @if (refreshBar(); as bar) {
+        <ng-container
+          [ngComponentOutlet]="bar"
+          [ngComponentOutletInputs]="{ label: v.table.labels().loading }"
+        />
+      } @else {
+        <progress
+          [attr.aria-label]="v.table.labels().loading"
+          class="adapt-material-refresh-indicator"
+          data-adapttable-part="refresh-indicator"
+          style="display: block; inline-size: 100%; block-size: 4px"
+        ></progress>
+      }
     }
 
     <ng-template #featureSidePanel>

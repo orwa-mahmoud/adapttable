@@ -232,13 +232,19 @@
       }
 
       @if (v.table.isRefreshing()) {
-        <progress
-          tuiProgressBar
-          size="s"
-          [attr.aria-label]="v.table.labels().loading"
-          data-taiga-part="refresh-indicator"
-          data-adapttable-part="refresh-indicator"
-        ></progress>
+        @if (refreshBar(); as bar) {
+          <ng-container
+            [ngComponentOutlet]="bar"
+            [ngComponentOutletInputs]="{ label: v.table.labels().loading }"
+          />
+        } @else {
+          <progress
+            [attr.aria-label]="v.table.labels().loading"
+            data-taiga-part="refresh-indicator"
+            data-adapttable-part="refresh-indicator"
+            style="display: block; inline-size: 100%; block-size: 0.5rem"
+          ></progress>
+        }
       }
 
       <ng-template #featureSidePanel>

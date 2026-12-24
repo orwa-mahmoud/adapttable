@@ -985,6 +985,21 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         this.needsDefaultWindow() ? this.loadedWindow() : undefined
       );
     });
+    let barRequested = false;
+    afterRenderEffect(() => {
+      if (barRequested || !this.view()?.table.isRefreshing()) return;
+      barRequested = true;
+      this.loadRefreshBar()
+        ?.then((bar) => {
+          this.refreshBar.set(bar);
+        })
+        .catch((error: unknown) => {
+          reportFailure(
+            "the refresh bar did not load, so a plain line stands in for it",
+            error
+          );
+        });
+    });
     const printView = inject(ChangeDetectorRef);
     afterRenderEffect((cleanup) => {
       const owner = this.root()?.nativeElement.ownerDocument.defaultView;
@@ -1147,6 +1162,17 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   protected fullscreenElement(root: HTMLElement): HTMLElement {
     return root;
   }
+
+  /**
+   * The library's bar for a background refresh, from a chunk of its own. Its
+   * input is `label`. A kit whose bar is the plain line has none to load.
+   */
+  protected loadRefreshBar(): Promise<Type<unknown>> | undefined {
+    return undefined;
+  }
+
+  /** That bar, once the first refresh has brought it. */
+  protected readonly refreshBar = signal<Type<unknown> | undefined>(undefined);
 
   /**
    * The rows' selection while the table is selectable. It is made once, reads

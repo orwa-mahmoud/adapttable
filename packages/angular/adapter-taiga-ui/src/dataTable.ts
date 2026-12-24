@@ -9,17 +9,18 @@ import {
   type KitEnvironment,
   provideAdaptTableState,
 } from "@adapttable/angular/adapter";
-import { NgTemplateOutlet } from "@angular/common";
+import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
   inject,
   signal,
+  type Type,
   ViewEncapsulation,
 } from "@angular/core";
 import { TUI_ANIMATIONS_SPEED, TUI_REDUCED_MOTION } from "@taiga-ui/core";
 import { TUI_LANGUAGE } from "@taiga-ui/i18n";
-import { TuiBadgeNotification, TuiProgressBar } from "@taiga-ui/kit";
+import { TuiBadgeNotification } from "@taiga-ui/kit";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
@@ -45,7 +46,7 @@ export type {
     AdaptTaigaRoot,
     ...TAIGA_CONTROLS,
     TuiBadgeNotification,
-    TuiProgressBar,
+    NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
@@ -79,6 +80,10 @@ export type {
 })
 export class AdaptDataTable<TRow> extends AdaptDataTableShell<TRow> {
   private readonly language = inject(TUI_LANGUAGE);
+
+  protected override loadRefreshBar(): Promise<Type<unknown>> {
+    return import("./components/refreshBar").then((mod) => mod.AdaptRefreshBar);
+  }
 
   /**
    * Taiga's `TUI_LANGUAGE`. The default English pack stays unset. Arabic

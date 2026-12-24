@@ -336,6 +336,39 @@
 .adapt-material-filters-button {
   --mat-button-text-container-shape: var(--mat-sys-corner-small, 6px);
 }
+/* The number of active filters, as Material's badge draws it. */
+.adapt-material-filters-badge {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 100%;
+  box-sizing: border-box;
+  min-inline-size: var(--mat-badge-container-size, 16px);
+  min-block-size: var(--mat-badge-container-size, 16px);
+  margin: var(--mat-badge-container-overlap-offset, -12px);
+  padding: var(--mat-badge-container-padding, 0 4px);
+  border-radius: var(
+    --mat-badge-container-shape,
+    var(--mat-sys-corner-full, 9999px)
+  );
+  background: var(--mat-badge-background-color, var(--mat-sys-error, #b3261e));
+  color: var(--mat-badge-text-color, var(--mat-sys-on-error, #fff));
+  font-family: var(--mat-badge-text-font, var(--mat-sys-label-small-font));
+  font-size: var(--mat-badge-text-size, var(--mat-sys-label-small-size, 11px));
+  font-weight: var(
+    --mat-badge-text-weight,
+    var(--mat-sys-label-small-weight, 500)
+  );
+  line-height: var(--mat-badge-line-height, 16px);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .adapt-material-filters-badge {
+    outline: solid 1px;
+    border-radius: 0;
+  }
+}
 
 /* Flexible center bounds can reach the viewport edge. Reserve the horizontal
    gutter on the actual pane, where its percentage uses those native bounds. */
