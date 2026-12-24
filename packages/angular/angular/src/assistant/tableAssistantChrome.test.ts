@@ -304,6 +304,30 @@ describe("AdaptTableAssistantChrome", () => {
     expect(host.open()).toBe(false);
     expect(document.activeElement).toBe(part("assistant-launcher"));
   });
+  it("gives the composer the focus a kit's focus trap took, whatever the turn does meanwhile", async () => {
+    const fixture = await mounted({ open: false });
+    const host = fixture.componentInstance;
+    host.extras.set({});
+    host.open.set(false);
+    await settle(fixture);
+    const frames = new Map<number, FrameRequestCallback>();
+    let next = 0;
+    vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => {
+      frames.set(++next, run);
+      return next;
+    });
+    vi.stubGlobal("cancelAnimationFrame", (id: number) => {
+      frames.delete(id);
+    });
+    host.open.set(true);
+    fixture.detectChanges();
+    part("assistant-input")?.blur();
+    host.view.set({ ...EMPTY, draft: "Sort by" });
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(document.body);
+    for (const run of [...frames.values()]) run(0);
+    expect(document.activeElement).toBe(part("assistant-input"));
+  });
   it("restores focus after a modal releases inert and then stops observing", async () => {
     const fixture = await mounted();
     const owner = fixture.nativeElement as HTMLElement;
