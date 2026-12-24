@@ -1310,6 +1310,7 @@ export {
 } from "./actions/menuNavigation";
 export type { EditableColumnLike } from "./editing/cellEditing";
 export { openEditorFromCell } from "./editing/cellGesture";
+export { warnEditableWithoutWriter } from "./editing/editableWithoutWriter";
 export type {
   EditCommitSnapshot,
   EditCommitValidationFailure,
