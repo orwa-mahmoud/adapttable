@@ -92,8 +92,10 @@ export type {
 } from "./assistant/contracts";
 export { assistantExampleIds } from "./assistant/exampleMenuIds";
 export {
+  AGENT_APPROVAL_ENTRY_PROPS,
   createKitAssistantEntry,
   type KitAssistantEntryOptions,
+  TABLE_ASSISTANT_ENTRY_PROPS,
 } from "./assistant/kitAssistantEntry";
 export type { TableAssistantChromeProps } from "./assistant/tableAssistantChrome";
 export { TableAssistantChrome } from "./assistant/tableAssistantChrome";
