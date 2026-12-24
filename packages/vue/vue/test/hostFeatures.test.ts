@@ -7,13 +7,16 @@ import {
   resetDevWarnings,
 } from "@adapttable/core/binding";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { effectScope, shallowRef } from "vue";
+import { effectScope, reactive, shallowRef } from "vue";
 
 import { FIND_MODEL, rowReorderModelKey } from "../src/adapter";
-import { feature } from "../src/features";
+import { feature, selection } from "../src/features";
 import type { TableFeature } from "../src/features/tableFeature";
 import type { VueRowReorderModel } from "../src/specialized/rowReorder";
-import { useDataTableShell } from "../src/useDataTableShell";
+import {
+  useDataTableShell,
+  type UseDataTableShellOptions,
+} from "../src/useDataTableShell";
 
 interface Row {
   readonly id: string;
@@ -38,7 +41,7 @@ afterEach(() => {
   resetDevWarnings();
 });
 
-function table(features: readonly TableFeature<Row>[]) {
+function table(features: UseDataTableShellOptions<Row>["features"]) {
   const scope = effectScope();
   stops.push(() => {
     scope.stop();
@@ -56,6 +59,8 @@ function table(features: readonly TableFeature<Row>[]) {
   if (!shell) throw new Error("Missing shell");
   return shell;
 }
+
+const startingAtB = () => selection({ defaultSelectedIds: ["b"] });
 
 describe("rows made selectable without the selection() factory", () => {
   it("selects with feature() and selectable alone", () => {
@@ -78,6 +83,41 @@ describe("rows made selectable without the selection() factory", () => {
     expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith(["a", "b"]);
     selectedIds.value = [];
     expect(shell.desktop.value.rows[0]?.checkboxAttrs?.checked).toBe(false);
+  });
+
+  it.each([
+    ["before", (own: TableFeature<Row>) => [own, startingAtB()]],
+    ["after", (own: TableFeature<Row>) => [startingAtB(), own]],
+  ])(
+    "starts from the default ids when a selecting feature joins %s selection()",
+    (_place, list) => {
+      const features = shallowRef<readonly TableFeature<Row>[]>([]);
+      const shell = table(features);
+      features.value = list(feature<Row>("mine", { selectable: true }));
+      expect([...(shell.selection.value?.selectedIds.value ?? [])]).toEqual([
+        "b",
+      ]);
+    }
+  );
+
+  it("starts from the default ids of a feature() that joins a live table", () => {
+    const features = shallowRef<readonly TableFeature<Row>[]>([]);
+    const shell = table(features);
+    features.value = [
+      feature<Row>("mine", { selectable: true, defaultSelectedIds: ["a"] }),
+    ];
+    expect(shell.desktop.value.rows[0]?.checkboxAttrs?.checked).toBe(true);
+  });
+
+  it("follows a reactive patch that turns selection on", () => {
+    const patch = reactive({ selectable: false });
+    const shell = table([feature<Row>("mine", patch)]);
+    expect(shell.selection.value).toBeUndefined();
+    patch.selectable = true;
+    shell.selection.value?.toggle("b");
+    expect([...(shell.selection.value?.selectedIds.value ?? [])]).toEqual([
+      "b",
+    ]);
   });
 
   it("names the feature to compose for an object that leaves the code out", () => {

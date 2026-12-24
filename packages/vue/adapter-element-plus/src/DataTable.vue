@@ -95,7 +95,7 @@ function controls(): TableChromeSlots<TRow> {
           label: table.labels.value.rowActionsMenu,
           classNames: names.value,
         },
-        "AdaptTable: Element Plus row actions require rowActions() or rowPinning() from @adapttable/element-plus."
+        "AdaptTable: Element Plus row actions require rowActions() from @adapttable/element-plus/row-actions or rowPinning() from @adapttable/element-plus/row-pinning."
       ),
     ...elementHierarchyControls<TRow>(),
     GroupRow: (props) =>

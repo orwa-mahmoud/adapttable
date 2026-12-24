@@ -70,7 +70,7 @@ function controls(): TableChromeSlots<TRow> {
           label: shell.table.labels.value.rowActionsMenu,
           classNames: names.value,
         },
-        "AdaptTable: Quasar row actions require rowActions() or rowPinning() from @adapttable/quasar."
+        "AdaptTable: Quasar row actions require rowActions() from @adapttable/quasar/row-actions or rowPinning() from @adapttable/quasar/row-pinning."
       ),
     GroupRow: (props) =>
       renderRequiredSlot(

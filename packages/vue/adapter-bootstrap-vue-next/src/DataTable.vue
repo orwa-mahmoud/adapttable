@@ -99,7 +99,7 @@ function controls(): TableChromeSlots<TRow> {
           label: table.labels.value.rowActionsMenu,
           classNames: names.value,
         },
-        "AdaptTable: BootstrapVue Next row actions require rowActions() or rowPinning() from @adapttable/bootstrap-vue-next."
+        "AdaptTable: BootstrapVue Next row actions require rowActions() from @adapttable/bootstrap-vue-next/row-actions or rowPinning() from @adapttable/bootstrap-vue-next/row-pinning."
       ),
     ...bvnHierarchyControls<TRow>(),
     GroupRow: (props) =>

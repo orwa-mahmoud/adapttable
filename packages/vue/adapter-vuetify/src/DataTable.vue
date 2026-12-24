@@ -86,7 +86,7 @@ function controls(): TableChromeSlots<TRow> {
           label: table.labels.value.rowActionsMenu,
           classNames: names.value,
         },
-        "AdaptTable: Vuetify row actions require rowActions() or rowPinning() from @adapttable/vuetify."
+        "AdaptTable: Vuetify row actions require rowActions() from @adapttable/vuetify/row-actions or rowPinning() from @adapttable/vuetify/row-pinning."
       ),
     GroupRow: (group) =>
       renderRequiredSlot(

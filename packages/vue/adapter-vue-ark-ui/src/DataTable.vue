@@ -110,7 +110,7 @@ function controls(): TableChromeSlots<TRow> {
           label: shell.table.labels.value.rowActionsMenu,
           classNames: names.value,
         },
-        "AdaptTable: Ark UI row actions require rowActions() or rowPinning() from @adapttable/vue-ark-ui."
+        "AdaptTable: Ark UI row actions require rowActions() from @adapttable/vue-ark-ui/row-actions or rowPinning() from @adapttable/vue-ark-ui/row-pinning."
       ),
     ...arkHierarchyControls<TRow>(),
     GroupRow: (control) =>

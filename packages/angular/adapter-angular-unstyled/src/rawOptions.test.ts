@@ -66,21 +66,28 @@ const DEFS: FilterDef<Person>[] = [{ key: "name", type: "text" }];
       [rowKey]="rowKey"
       [forceMobile]="false"
       [features]="features()"
+      [defaultColumnLayout]="layout()"
       (columnLayoutChange)="layouts.push($event)"
     />
   `,
 })
 class Host {
   readonly features = input<readonly AdaptTableFeature[]>([]);
+  readonly layout = input<Partial<ColumnLayoutState>>();
   readonly data = PEOPLE;
   readonly columns: ColumnDef<Person>[] = [
     { key: "name", header: "Name", accessor: (row) => row.name },
+    { key: "id", header: "Id", accessor: (row) => row.id },
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly layouts: ColumnLayoutState[] = [];
 }
 
-async function mount(features: readonly AdaptTableFeature[], search = "") {
+async function mount(
+  features: readonly AdaptTableFeature[],
+  search = "",
+  layout?: Partial<ColumnLayoutState>
+) {
   TestBed.configureTestingModule({
     providers: [
       {
@@ -91,6 +98,7 @@ async function mount(features: readonly AdaptTableFeature[], search = "") {
   });
   const fixture = TestBed.createComponent(Host);
   fixture.componentRef.setInput("features", features);
+  fixture.componentRef.setInput("layout", layout);
   fixture.autoDetectChanges();
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
@@ -195,6 +203,24 @@ describe("options that need code only feature() brings", () => {
     await settle();
     expect(host.layouts.at(-1)?.widths.name).toBeGreaterThan(0);
   });
+
+  it.each([
+    { enableColumnMenu: true },
+    { fitColumns: true },
+    { collapsibleColumnGroups: true },
+    { savedViews: {} },
+  ])(
+    "applies the table's column layout with feature(id, %o)",
+    async (patch) => {
+      const { element } = await mount([feature("mine", patch)], "", {
+        hidden: ["id"],
+      });
+      const headers = element.querySelectorAll(
+        '[data-adapttable-part="header-cell"]'
+      );
+      expect(headers).toHaveLength(1);
+    }
+  );
 
   it("draws the Filters button without a filters feature", async () => {
     const { part } = await mount([

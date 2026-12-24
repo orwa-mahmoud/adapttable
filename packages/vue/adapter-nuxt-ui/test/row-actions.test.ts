@@ -210,7 +210,7 @@ describe("Nuxt UI row actions", () => {
       expect(errors.length).toBeGreaterThan(0);
       for (const error of errors)
         expect(error instanceof Error ? error.message : error).toBe(
-          "AdaptTable: Nuxt UI row actions require rowActions() or rowPinning() from @adapttable/nuxt-ui."
+          "AdaptTable: Nuxt UI row actions require rowActions() from @adapttable/nuxt-ui/row-actions or rowPinning() from @adapttable/nuxt-ui/row-pinning."
         );
     }
   );

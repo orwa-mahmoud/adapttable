@@ -149,7 +149,7 @@ export function lazyRowActionsTests(
             for (const error of errors) {
               expect(error).toBeInstanceOf(Error);
               expect(error instanceof Error ? error.message : error).toBe(
-                `AdaptTable: ${kit.name} row actions require rowActions() or rowPinning() from ${kit.packageName}.`
+                `AdaptTable: ${kit.name} row actions require rowActions() from ${kit.packageName}/row-actions or rowPinning() from ${kit.packageName}/row-pinning.`
               );
             }
           }

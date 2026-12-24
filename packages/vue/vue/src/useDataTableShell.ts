@@ -204,13 +204,14 @@ export function useDataTableShell<TRow>(
   );
   mountForcedColorsStyles(() => declarations.value);
   const patches = computed(() => featureOptionsOf(declarations.value));
-  // Read option by option: a change to one option reaches its readers only.
-  const resolved = useOptionFields(() =>
+  const composed = computed(() =>
     overlayFeatureOptions<
       UseDataTableShellOptions<TRow>,
       ResolvedTableOptions<TRow>
     >(patches.value, featureLabelsOf(declarations.value), options.value)
   );
+  // Read option by option: a change to one option reaches its readers only.
+  const resolved = useOptionFields(() => composed.value);
   const localUrlAdapter = createMemoryAdapter();
   const urlAdapter = computed(() =>
     resolveUrlAdapter(
@@ -357,7 +358,11 @@ export function useDataTableShell<TRow>(
             rows: rowInventory.value.visibleRows,
             rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
             selectedIds: resolved.value.selectedIds,
-            defaultSelectedIds: resolved.value.defaultSelectedIds,
+            // Read once, as the selection is made: the option fields change
+            // one after another, and this one may not have its turn yet.
+            get defaultSelectedIds() {
+              return composed.value.defaultSelectedIds;
+            },
             onSelectionChange: resolved.value.onSelectionChange,
             labels: resolved.value.labels,
             acrossPages: sourceCapabilities(source.value).selectAcrossPages,

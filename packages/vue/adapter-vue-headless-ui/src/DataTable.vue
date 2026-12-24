@@ -104,7 +104,7 @@ function controls(): TableChromeSlots<TRow> {
           label: shell.table.labels.value.rowActionsMenu,
           classNames: names.value,
         },
-        "AdaptTable: Headless UI row actions require rowActions() or rowPinning() from @adapttable/vue-headless-ui."
+        "AdaptTable: Headless UI row actions require rowActions() from @adapttable/vue-headless-ui/row-actions or rowPinning() from @adapttable/vue-headless-ui/row-pinning."
       ),
     ...headlessHierarchyControls<TRow>(),
     GroupRow: (control) =>
