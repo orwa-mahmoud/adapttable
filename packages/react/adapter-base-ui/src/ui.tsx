@@ -453,6 +453,7 @@ const TableRoot = /* @__PURE__ */ forwardRef<
       children?: ReactNode;
       /** Style for the inner `<table>` — the element a fitted layout needs. */
       tableStyle?: CSSProperties;
+      "data-adapttable-part"?: string;
     } & HTMLAttributes<HTMLDivElement>
   >
 >(function TableRoot(
@@ -470,6 +471,7 @@ const TableRoot = /* @__PURE__ */ forwardRef<
     "aria-rowcount": ariaRowCount,
     "aria-colcount": ariaColCount,
     "aria-label": ariaLabel,
+    "data-adapttable-part": part,
     ...rest
   },
   ref
@@ -480,7 +482,7 @@ const TableRoot = /* @__PURE__ */ forwardRef<
       className={cx("adapttable-table-root", className)}
       data-size={size}
       {...rest}
-      data-adapttable-part={role === "grid" ? "grid" : undefined}
+      data-adapttable-part={role === "grid" ? "grid" : part}
     >
       <table
         data-adapttable-part="table"

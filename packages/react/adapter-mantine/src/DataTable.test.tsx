@@ -85,6 +85,12 @@ function renderHarness(props: HarnessProps = {}) {
 beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
 afterEach(() => vi.useRealTimers());
 
+/** The offer to widen the selection; the selected count is a status too. */
+const scopeBanner = () =>
+  document.querySelector<HTMLElement>(
+    '[data-adapttable-part="select-all-banner"]'
+  );
+
 describe("<DataTable> (Mantine)", () => {
   it("empty + active search renders noResults with a working clear CTA", () => {
     const onClearFilters = vi.fn();
@@ -471,7 +477,7 @@ describe("<DataTable> (Mantine)", () => {
       renderHarness({ override: { bulkActions: [archive] } });
       fireEvent.click(screen.getByLabelText("Select all"));
       expect(screen.getByText("2 selected")).toBeInTheDocument();
-      expect(screen.queryByRole("status")).toBeNull();
+      expect(scopeBanner()).toBeNull();
       expect(
         screen.queryByRole("button", { name: "Select all 2 matching" })
       ).toBeNull();
@@ -484,7 +490,7 @@ describe("<DataTable> (Mantine)", () => {
         override: { bulkActions: [archive] },
       });
       fireEvent.click(screen.getByLabelText("Select all"));
-      const banner = screen.getByRole("status");
+      const banner = scopeBanner()!;
       expect(
         within(banner).getByText("All 2 on this page selected")
       ).toBeInTheDocument();
@@ -492,7 +498,7 @@ describe("<DataTable> (Mantine)", () => {
         within(banner).getByRole("button", { name: "Select all 4 matching" })
       );
       // The banner swaps to the active-scope message + a clear affordance.
-      const active = screen.getByRole("status");
+      const active = scopeBanner()!;
       expect(
         within(active).getByText("All 4 matching selected")
       ).toBeInTheDocument();
@@ -560,12 +566,12 @@ describe("<DataTable> (Mantine)", () => {
       // Deselect one row: the page is no longer fully selected, so the
       // banner disappears AND the scope narrows back to concrete ids.
       fireEvent.click(screen.getAllByLabelText("Select row")[0]!);
-      expect(screen.queryByRole("status")).toBeNull();
+      expect(scopeBanner()).toBeNull();
       expect(screen.queryByText("All 4 matching selected")).toBeNull();
       // Re-selecting the row restores a fully-selected page — the banner
       // returns in the OFFER state, proving allMatching did not survive.
       fireEvent.click(screen.getAllByLabelText("Select row")[0]!);
-      const banner = screen.getByRole("status");
+      const banner = scopeBanner()!;
       expect(
         within(banner).getByText("All 2 on this page selected")
       ).toBeInTheDocument();
