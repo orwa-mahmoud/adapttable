@@ -9,6 +9,7 @@ const names = (file: string, pattern: RegExp): (string | undefined)[] =>
 describe("the NG-ZORRO theme", () => {
   it.each([
     "assistant/assistant.ts",
+    "header-filters/filterHeaderRow.ts",
     "src/components/columnMenu.css",
     "src/components/desktopTable.css",
     "src/components/groupingPanel.ts",

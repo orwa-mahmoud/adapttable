@@ -18,6 +18,7 @@ import { PopoverDirective } from "ngx-bootstrap/popover";
 
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
 import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
+import { keepRemovedContentInside } from "./removedContent";
 
 /**
  * The kit owns placement, outside-click dismissal and Escape handling. The
@@ -69,6 +70,7 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
             }}
           </h3>
           <button
+            data-adapttable-part="filters-clear"
             class="btn btn-outline-secondary btn-sm"
             type="button"
             data-ngx-bootstrap-part="filters-clear"
@@ -88,6 +90,7 @@ import { fitBootstrapPopoverHorizontally } from "./bootstrapPopoverGeometry";
           style="flex: none; display: flex; justify-content: flex-end; padding-block-start: 12px"
         >
           <button
+            data-adapttable-part="filters-done"
             class="btn btn-primary btn-sm"
             type="button"
             (click)="p.onClose()"
@@ -191,13 +194,7 @@ export class AdaptFilterPopover {
     window?.setAttribute("aria-label", this.props().labels.filters);
   }
 
-  protected keepRemovedContentInside(event: MouseEvent): void {
-    // The bubbling path still includes this surface if an inside action
-    // removes its target. Preserve that inside press before ngx-bootstrap's
-    // document listener checks the target's current containment.
-    if (event.target instanceof Node && !event.target.isConnected)
-      event.stopPropagation();
-  }
+  protected readonly keepRemovedContentInside = keepRemovedContentInside;
 
   protected closed(): void {
     if (this.props().open) this.props().onClose();

@@ -144,7 +144,7 @@ describe("AdaptFilterHeaderRow", () => {
     expect(
       element.querySelector('[data-adapttable-part="filter-header-input"]')
     ).not.toBeNull();
-    const tagsTrigger = labeled("Tags").find(
+    const tagsTrigger = labeled("Tags: Any").find(
       (node) => node.tagName === "BUTTON"
     );
     if (!tagsTrigger) throw new Error("Tags filter trigger was not rendered");
@@ -168,7 +168,7 @@ describe("AdaptFilterHeaderRow", () => {
     await fixture.whenStable();
     expect(team.value).toBe("Web");
 
-    const tags = labeled("Tags").find((node) => node.tagName === "BUTTON");
+    const tags = labeled("Tags: Any").find((node) => node.tagName === "BUTTON");
     if (!tags) throw new Error("Tags filter trigger was not rendered");
     const box = (caption: string) => {
       const label = [...element.querySelectorAll("label")].find((node) =>

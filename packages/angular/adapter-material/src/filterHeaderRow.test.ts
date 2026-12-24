@@ -164,7 +164,9 @@ describe("AdaptFilterHeaderRow", () => {
     await fixture.whenStable();
     expect(team.value).toBe("Web");
 
-    const tags = labeled("Tags").find((node) => node.tagName === "MAT-SELECT");
+    const tags = labeled("Tags: Any").find(
+      (node) => node.tagName === "MAT-SELECT"
+    );
     if (!tags) throw new Error("Tags filter trigger was not rendered");
     const select = fixture.debugElement
       .query(By.directive(MatSelect))

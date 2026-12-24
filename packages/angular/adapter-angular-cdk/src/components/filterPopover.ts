@@ -90,6 +90,7 @@ import {
             style="flex: none; display: flex; justify-content: flex-end; padding-block-start: 12px"
           >
             <button
+              data-adapttable-part="filters-done"
               cdkMonitorElementFocus
               data-adapttable-cdk-control
               type="button"

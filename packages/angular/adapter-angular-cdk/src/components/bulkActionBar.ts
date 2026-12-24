@@ -47,7 +47,7 @@ import {
               data-adapttable-cdk-control
               type="button"
               data-adapttable-part="select-all-button"
-              (click)="s.allMatching ? s.clear() : s.selectAllMatching()"
+              (click)="s.allMatching ? runner.clear() : s.selectAllMatching()"
             >
               {{
                 s.allMatching
@@ -62,7 +62,7 @@ import {
           data-adapttable-cdk-control
           type="button"
           [disabled]="runner.pending() !== null"
-          (click)="s.clear()"
+          (click)="runner.clear()"
         >
           {{ p.labels.clearAll }}
         </button>

@@ -213,6 +213,7 @@ export {
   type FiltersViewInput,
 } from "./filters/tableFilters";
 export { AdaptFindBarChrome, type FindBarSlots } from "./find/findBar";
+export { keepFocusNear } from "./focus/keepFocusNear";
 export {
   AdaptColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxProps,
