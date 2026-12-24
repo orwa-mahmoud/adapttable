@@ -191,7 +191,7 @@ export function emptyUnderHeaderTests(
         expect(parts("thead")).toHaveLength(0);
       });
 
-      it.each([
+      it.each<[string, { inHeader?: boolean; cards?: boolean }]>([
         ["without header filters", { inHeader: false }],
         ["on cards", { cards: true }],
       ])("shows the empty view alone %s", async (_where, props) => {

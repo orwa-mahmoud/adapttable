@@ -350,6 +350,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 }
 .adapttable-nuxt-table [data-adapttable-part="sort-button"] {
   padding-inline: 0;
+  font-weight: inherit;
 }
 .adapttable-nuxt-table [data-adapttable-part="resize-handle"] {
   min-height: 0;

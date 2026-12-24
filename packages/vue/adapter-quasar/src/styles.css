@@ -64,6 +64,7 @@
 }
 .adapttable-quasar th .q-btn[data-adapttable-part="sort-button"] {
   padding-inline: 0;
+  font-weight: inherit;
 }
 .adapttable-quasar-density-toggle {
   max-inline-size: 100%;
