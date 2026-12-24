@@ -32,6 +32,16 @@ const drawn = (node: ReactNode): boolean =>
 /** The title line: the header's text is the row's first unlabelled value. */
 const TITLE_SX = { fontWeight: 600, minWidth: 0 } as const;
 
+/**
+ * MUI spaces a header's ends by left and right, which only its style plugin
+ * turns round. These follow the reading direction with or without it.
+ */
+const HEADER_SX = {
+  alignItems: "center",
+  "& .MuiCardHeader-avatar": { marginRight: 0, marginInlineEnd: 2 },
+  "& .MuiCardHeader-action": { marginRight: 0, marginInlineEnd: -1 },
+} as const;
+
 /** Edit and the row's actions sit together at the line's end. */
 const FOOTER_END_SX = {
   display: "flex",
@@ -68,7 +78,7 @@ function CardFrame({
       {header && (
         <CardHeader
           disableTypography
-          sx={{ p: pad, pb: 0, alignItems: "center" }}
+          sx={{ ...HEADER_SX, p: pad, pb: 0 }}
           avatar={
             lead ? (
               <Box sx={{ display: "flex", alignItems: "center" }}>
@@ -161,6 +171,7 @@ function SummaryCard({
   fields,
   compact,
 }: Readonly<{ fields: readonly KitSummaryField[]; compact: boolean }>) {
+  const look = useLook();
   return (
     <Card
       data-adapttable-part="summary-card"
@@ -168,27 +179,27 @@ function SummaryCard({
       role="listitem"
     >
       <CardContent sx={compact ? COMPACT_CONTENT : undefined}>
-        {fields.map(({ key, label, value }) => (
-          <Box
-            key={key}
-            data-adapttable-part="card-row"
-            sx={{ mb: compact ? 0.5 : 1 }}
-          >
-            {label && (
-              <Typography
-                data-adapttable-part="card-label"
-                variant="caption"
-                color="text.secondary"
-                sx={{ display: "block" }}
+        <div style={look.grid(compact)}>
+          {fields.map(({ key, label, value }) => (
+            <div
+              key={key}
+              data-adapttable-part="card-row"
+              style={look.field(Boolean(label), compact)}
+            >
+              {label && (
+                <FieldLabel labelled data-adapttable-part="card-label">
+                  {label}
+                </FieldLabel>
+              )}
+              <FieldValue
+                labelled={Boolean(label)}
+                data-adapttable-part="card-value"
               >
-                {label}
-              </Typography>
-            )}
-            <Typography component="div" variant="body2">
-              {value}
-            </Typography>
-          </Box>
-        ))}
+                {value}
+              </FieldValue>
+            </div>
+          ))}
+        </div>
       </CardContent>
     </Card>
   );

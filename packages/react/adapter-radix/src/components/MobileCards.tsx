@@ -130,7 +130,8 @@ function Select({
   );
 }
 
-const UPPERCASE: CSSProperties = { textTransform: "uppercase" };
+/** A total stands out from the rows' values. */
+const TOTAL: CSSProperties = { fontWeight: 600 };
 
 function SummaryCard({
   fields,
@@ -143,24 +144,27 @@ function SummaryCard({
       role="listitem"
       className={useContext(CardClass)}
     >
-      {fields.map(({ key, label, value }) => (
-        <Box key={key} data-adapttable-part="card-row" mb={compact ? "1" : "2"}>
-          {label && (
-            <Text
-              data-adapttable-part="card-label"
-              as="div"
-              size="1"
-              color="gray"
-              style={UPPERCASE}
+      <div style={LOOK.grid(compact)}>
+        {fields.map(({ key, label, value }) => (
+          <div
+            key={key}
+            data-adapttable-part="card-row"
+            style={LOOK.field(Boolean(label), compact)}
+          >
+            {label && (
+              <FieldLabel labelled data-adapttable-part="card-label">
+                {label}
+              </FieldLabel>
+            )}
+            <FieldValue
+              labelled={Boolean(label)}
+              data-adapttable-part="card-value"
             >
-              {label}
-            </Text>
-          )}
-          <Text as="div" size="2" weight="bold">
-            {value}
-          </Text>
-        </Box>
-      ))}
+              <div style={TOTAL}>{value}</div>
+            </FieldValue>
+          </div>
+        ))}
+      </div>
     </Card>
   );
 }

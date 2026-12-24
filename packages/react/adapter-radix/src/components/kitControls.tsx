@@ -26,6 +26,7 @@ import {
   type RowMoveMenuSlotProps,
   useLatest,
   useOpenForQuestion,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   Button as UiButton,
@@ -40,6 +41,7 @@ import { useRef, useState } from "react";
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
 import { keepOnComposingEscape } from "./composingEscape";
+import { ghostTarget } from "./ghostTarget";
 import {
   AccentIconButton,
   Button,
@@ -162,6 +164,7 @@ function RowMoveMenu({
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
+  const targetStyle = useMobileTarget();
   const portalContainer = usePortalContainer();
   const [open, setOpen] = useOpenForQuestion(confirmation);
   const [direction, setDirection] = useState<"ltr" | "rtl">("ltr");
@@ -200,6 +203,7 @@ function RowMoveMenu({
             size="1"
             variant="ghost"
             color="gray"
+            style={ghostTarget(targetStyle)}
             aria-label={label}
             data-adapttable-part="row-move-menu-trigger"
             onClick={(event) => event.stopPropagation()}

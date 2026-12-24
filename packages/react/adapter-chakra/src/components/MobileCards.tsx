@@ -128,6 +128,9 @@ function Select({
   return <Checkbox aria-label={label} checked={checked} onToggle={onToggle} />;
 }
 
+/** A total stands out from the rows' values. */
+const TOTAL = { fontWeight: 600 } as const;
+
 function SummaryCard({
   fields,
   compact,
@@ -140,23 +143,27 @@ function SummaryCard({
       className={useContext(CardClass)}
     >
       <Card.Body p={compact ? 3 : 4}>
-        {fields.map(({ key, label, value }) => (
-          <Box key={key} data-adapttable-part="card-row" mb={compact ? 1 : 2}>
-            {label && (
-              <Text
-                data-adapttable-part="card-label"
-                fontSize="xs"
-                {...subtleText}
-                textTransform="uppercase"
+        <div style={LOOK.grid(compact)}>
+          {fields.map(({ key, label, value }) => (
+            <div
+              key={key}
+              data-adapttable-part="card-row"
+              style={LOOK.field(Boolean(label), compact)}
+            >
+              {label && (
+                <FieldLabel labelled data-adapttable-part="card-label">
+                  {label}
+                </FieldLabel>
+              )}
+              <FieldValue
+                labelled={Boolean(label)}
+                data-adapttable-part="card-value"
               >
-                {label}
-              </Text>
-            )}
-            <Text fontSize="sm" fontWeight="semibold">
-              {value}
-            </Text>
-          </Box>
-        ))}
+                <div style={TOTAL}>{value}</div>
+              </FieldValue>
+            </div>
+          ))}
+        </div>
       </Card.Body>
     </Card.Root>
   );

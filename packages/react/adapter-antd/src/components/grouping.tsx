@@ -330,8 +330,11 @@ export function GroupSelectionCheckbox({
   labels: Required<TableLabels>;
 }>) {
   const state = groupSelectionState(group.leafIds, selection.selectedIds);
+  const target = useMobileTarget();
   return (
     <Checkbox
+      // A touch target in a group card; antd's own size in the table.
+      style={target && { ...target, alignItems: "center" }}
       data-adapttable-part="group-select"
       // Name the GROUP, not a row: "Select all: <group>" — the generic
       // row label made every group checkbox indistinguishable.
@@ -382,6 +385,8 @@ export function GroupHeaderCard({
         gap: 8,
         padding: "8px 12px",
         fontWeight: 600,
+        // A long label wraps inside the card.
+        overflowWrap: "anywhere",
       }}
     >
       {selection && isHeader ? (

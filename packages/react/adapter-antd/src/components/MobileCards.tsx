@@ -102,7 +102,11 @@ const AntdMobileCardHost = forwardRef<
  * The label beside its value, as in the other kits' cards: the label takes
  * two parts of the line and at least 6rem, the value three.
  */
-const LABEL_FLEX = { flex: "2 1 0%", minWidth: "6rem" } as const;
+const LABEL_FLEX = {
+  flex: "2 1 0%",
+  minWidth: "6rem",
+  overflowWrap: "anywhere",
+} as const;
 const CONTENT_FLEX = {
   flex: "3 1 0%",
   minWidth: 0,
@@ -441,7 +445,11 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
   );
 }
 
-const CARD_STYLES = { body: { flex: "1 1 auto" } } as const;
+const CARD_STYLES = {
+  body: { flex: "1 1 auto" },
+  // antd cuts a title to one line; the row's name is read whole.
+  title: { whiteSpace: "normal" },
+} as const;
 
 const SELECT_TARGET: CSSProperties = {
   minWidth: 44,
@@ -449,12 +457,11 @@ const SELECT_TARGET: CSSProperties = {
   alignItems: "center",
 };
 
-/** The row's title fills the header line and ends in an ellipsis. */
+/** The row's title fills the header line, on as many lines as it needs. */
 const TITLE: CSSProperties = {
   flex: "1 1 auto",
   minWidth: 0,
-  overflow: "hidden",
-  textOverflow: "ellipsis",
+  overflowWrap: "anywhere",
 };
 
 const VALUE: CSSProperties = { flex: "1 1 auto", minWidth: 0 };

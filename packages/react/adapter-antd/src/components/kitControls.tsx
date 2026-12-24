@@ -27,6 +27,7 @@ import {
   useLatest,
   useMenuKeyboard,
   useOpenForQuestion,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   Button as AntButton,
@@ -340,6 +341,7 @@ function RowMoveMenu({
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
+  const targetStyle = useMobileTarget();
   const [open, setOpen] = useOpenForQuestion(confirmation);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const confirmationRef = useLatest(confirmation);
@@ -387,6 +389,7 @@ function RowMoveMenu({
           ref={triggerRef}
           type="text"
           size="small"
+          style={targetStyle}
           aria-label={label}
           data-adapttable-part="row-move-menu-trigger"
           onClick={(event) => event.stopPropagation()}

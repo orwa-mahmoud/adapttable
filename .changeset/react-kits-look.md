@@ -36,3 +36,9 @@ React tables use more of their library's own components, and phone cards read at
 - **Ant Design**: a table with `virtualize()` works on React 18.
 - **Ant Design**: with `virtualize()`, the last group can be scrolled to, on a desktop, in a `maxHeight` box and on a phone, a tree's phone cards are windowed too, and find brings a match in any group into view.
 - **Ant Design**: Enter, paste, fill and find act on the row you see in a table with groups, extra rows or pinned rows, `summaryRow` totals leave pinned totals out, and phone cards draw your `extraRows`.
+- The chevrons that open a tree's branch, fold a group and fold a column group are at least 24 px in Mantine, Radix, Unstyled and shadcn, in rows no taller than before.
+- On a phone, a group's checkbox, its **Show more** button and the row move menu's button are 44 px targets in every kit, and so are Unstyled's group toggle and cell editors. A long group name wraps inside its card.
+- The totals card of a phone lists its columns as the rows' cards do, the label beside its value, in every kit, and a long total wraps.
+- **MUI**: in a right-to-left table, the space beside a phone card's checkbox and expand button is on their inner side, also without MUI's own right-to-left plugin.
+- **Ant Design**: a phone card shows a long title whole instead of cutting it to one line.
+- **MUI, Chakra, Radix and Base UI**: a screen reader counts a group's card among the cards of the list.

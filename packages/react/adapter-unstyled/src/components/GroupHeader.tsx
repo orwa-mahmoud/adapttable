@@ -7,6 +7,7 @@ import {
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import type { CSSProperties } from "react";
 
@@ -27,6 +28,8 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
       aria-expanded={expanded}
       aria-label={label}
       className={useClassNames().groupToggle}
+      // A touch target in a group card; the host's size in the table.
+      style={useMobileTarget()}
       onClick={onToggle}
     >
       <span style={CHEVRON}>
