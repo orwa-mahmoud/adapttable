@@ -22,9 +22,12 @@ import {
 
 import { elementButton } from "../controls/button";
 import ElementSelect from "../controls/ElementSelect.vue";
+import { type PopupLayer, usePopupLayer } from "../controls/teleported";
 import { elementValueField } from "../controls/valueField";
 
-const controls: FilterTreeSlots<VNodeChild> = {
+const treeControls = (
+  layer: () => PopupLayer
+): FilterTreeSlots<VNodeChild> => ({
   Select: (control) =>
     h(
       ElFormItem,
@@ -47,6 +50,7 @@ const controls: FilterTreeSlots<VNodeChild> = {
             "aria-label": control.label,
             "data-adapttable-part": control.part,
             onChange: control.onChange,
+            ...layer(),
           }),
       }
     ),
@@ -65,14 +69,17 @@ const controls: FilterTreeSlots<VNodeChild> = {
             { default: () => control.label }
           ),
         default: () =>
-          elementValueField({
-            value: control.value,
-            type: control.type,
-            class: control.className,
-            "aria-label": control.label,
-            "data-adapttable-part": "filter-input",
-            onChange: control.onChange,
-          }),
+          elementValueField(
+            {
+              value: control.value,
+              type: control.type,
+              class: control.className,
+              "aria-label": control.label,
+              "data-adapttable-part": "filter-input",
+              onChange: control.onChange,
+            },
+            layer()
+          ),
       }
     ),
   Button: (control) =>
@@ -116,7 +123,7 @@ const controls: FilterTreeSlots<VNodeChild> = {
           ),
       }
     ),
-};
+});
 
 const treeProps = {
   defs: null,
@@ -130,6 +137,7 @@ const treeProps = {
 const ElementFilterTreePresentation = defineComponent(
   (props: FilterTreeBuilderProps<unknown>) => {
     const model = useFilterTreeModel(() => props);
+    const controls = treeControls(usePopupLayer());
     return () => FilterTreeChrome({ model: model.value, controls });
   },
   {

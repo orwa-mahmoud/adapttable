@@ -7,6 +7,7 @@ import {
   useFilterFieldWith,
 } from "@adapttable/vue/adapter";
 
+import { usePopupLayer } from "../controls/teleported";
 import { elementFilterControls } from "./fieldControls";
 
 defineOptions({ name: "ElementBasicFilterField" });
@@ -18,7 +19,10 @@ const props = defineProps<
   }
 >();
 const model = useFilterFieldWith(() => props, props.parts);
-const controls = elementFilterControls(() => props.classNames ?? {});
+const controls = elementFilterControls(
+  () => props.classNames ?? {},
+  usePopupLayer()
+);
 const Render = () =>
   FilterFieldChrome({
     model: model.value,
