@@ -129,11 +129,9 @@ export const PinTopIcon = /* @__PURE__ */ pathGlyph<IconProps>(
   "M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V17h14v-1.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 1 0 0-4H8a2 2 0 1 0 0 4 1 1 0 0 1 1 1z"
 );
 
-/** Pin pointing into the bottom of the table. */
-export const PinBottomIcon = /* @__PURE__ */ pathGlyph<IconProps>(
-  Svg,
-  "M12 17v5",
-  "M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V17h14v-1.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 1 0 0-4H8a2 2 0 1 0 0 4 1 1 0 0 1 1 1z"
+/** Pin pointing into the bottom of the table: the top one, turned over. */
+export const PinBottomIcon = (p: IconProps) => (
+  <PinTopIcon {...p} style={{ ...p.style, transform: "rotate(180deg)" }} />
 );
 
 /** Pin with a slash — unpin. */

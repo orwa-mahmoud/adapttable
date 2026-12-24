@@ -990,6 +990,47 @@ describe("configure", () => {
     grid.configure({ ...options, rows: [...ROWS] });
     expect(getRowId).toHaveBeenCalled();
   });
+
+  /** Three rows, the last one given its saved id in place. */
+  function savedInPlace(
+    overrides: Partial<GridFocusControllerOptions<Row>> = {}
+  ) {
+    const rows = ROWS.map((row) => ({ ...row }));
+    const options = base({ rows, ...overrides });
+    const grid = createGridFocusController(options);
+    grid.selectRange({ anchor: { row: 0, col: 0 }, head: { row: 1, col: 0 } });
+    rows[2]!.id = "saved";
+    grid.configure({ ...options });
+    return { rows, options, grid };
+  }
+
+  it("pastes after a row got its saved id in place", async () => {
+    const onPaste = vi.fn();
+    const { grid, options } = savedInPlace({ onPaste });
+    clipboard.readText.mockResolvedValue("Zed");
+    grid.keyDown(key("v", { ctrlKey: true }));
+    grid.configure({ ...options, pageSize: 5 });
+    await settle();
+    expect(onPaste).toHaveBeenCalledOnce();
+  });
+
+  it("drops a paste whose rows get other ids while it is read", async () => {
+    const onPaste = vi.fn();
+    const { grid, options, rows } = savedInPlace({ onPaste });
+    clipboard.readText.mockResolvedValue("Zed");
+    grid.keyDown(key("v", { ctrlKey: true }));
+    rows[0]!.id = "other";
+    grid.configure({ ...options });
+    await settle();
+    expect(onPaste).not.toHaveBeenCalled();
+  });
+
+  it("selects no row a sort puts between the ends, also one saved in place", () => {
+    const { grid, options, rows } = savedInPlace();
+    grid.configure({ ...options, rows: [rows[0]!, rows[2]!, rows[1]!] });
+    grid.syncFocus();
+    expect(grid.getSnapshot().range).toBeNull();
+  });
 });
 
 describe("copyCells and cellAt", () => {
