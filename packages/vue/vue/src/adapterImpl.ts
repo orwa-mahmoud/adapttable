@@ -194,6 +194,7 @@ export {
   featureSlotFillsOf,
   normalizeFeatures,
   renderFeatureSlot,
+  renderRequiredSlot,
 } from "./features/tableFeature";
 export type { ToolbarEntryProps } from "./features/toolbarEntries";
 export {
@@ -890,11 +891,7 @@ export type {
   TableSummaryModel,
 } from "./layout/tableSummaryModel";
 export type { TableSurfaceRefs } from "./layout/tableSurface";
-export {
-  renderRequiredSlot,
-  useHostSlots,
-  useTableSurface,
-} from "./layout/tableSurface";
+export { useHostSlots, useTableSurface } from "./layout/tableSurface";
 export { fillHandleDraw } from "./navigation/fillHandle";
 export type { SelectionCheckboxAttrs } from "./selection/checkboxControl";
 export type { RowSelection } from "./selection/selection";

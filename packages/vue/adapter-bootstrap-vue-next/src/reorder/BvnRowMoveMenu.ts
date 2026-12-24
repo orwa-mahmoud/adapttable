@@ -59,7 +59,7 @@ export const BvnRowMoveMenu = defineComponent(
       );
     const listed = () => scheduleTick(nameContent);
     return () => {
-      const { live, items, confirmation: owner, isCurrent, finish } = begin();
+      const { live, confirmation: owner, isCurrent, finish } = begin();
       return h("span", { ref: host, "data-adapttable-part": "row-move-menu" }, [
         h(
           BDropdown,

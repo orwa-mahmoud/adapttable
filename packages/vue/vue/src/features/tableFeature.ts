@@ -209,6 +209,41 @@ export function renderFeatureSlot(
 ): VNodeChild[] {
   return drawFills(slot, fills.get(slot.id) ?? [], props);
 }
+/**
+ * Draws a control that only a feature brings.
+ *
+ * @param slot - The feature's slot.
+ * @param fills - What the table's features fill.
+ * @param props - What the slot is drawn with.
+ * @param missing - Says which feature to add when none fills the slot.
+ *
+ * @throws When no feature fills the slot.
+ *
+ * @public
+ */
+export function renderRequiredSlot<TProps>(
+  slot: PlainSlotKey<TProps>,
+  fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>,
+  props: TProps,
+  missing: string
+): VNodeChild[];
+/** Draws a control of the table's own row type that only a feature brings. @public */
+export function renderRequiredSlot<TProps>(
+  slot: RowSlotKey<(props: NoInfer<TProps>) => VNodeChild>,
+  fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>,
+  props: TProps,
+  missing: string
+): VNodeChild[];
+export function renderRequiredSlot(
+  slot: FeatureSlotKey<never>,
+  fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>,
+  props: unknown,
+  missing: string
+): VNodeChild[] {
+  const filled = fills.get(slot.id);
+  if (!filled?.length) throw new Error(missing);
+  return drawFills(slot, filled, props);
+}
 function drawFills(
   slot: FeatureSlotKey<never>,
   fills: readonly SlotFill<VNodeChild>[],

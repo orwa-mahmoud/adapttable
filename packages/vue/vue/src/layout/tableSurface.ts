@@ -1,15 +1,12 @@
 /** What every kit's table component wires around the shell. */
-import type { FeatureSlotKey, SlotFill } from "@adapttable/core/binding";
 import {
   onBeforeUnmount,
   onBeforeUpdate,
   type ShallowRef,
   shallowRef,
-  type VNodeChild,
   watch,
 } from "vue";
 
-import { renderFeatureSlot } from "../features/tableFeature";
 import type { DataTableSurface } from "../shell/shellContract";
 
 /** The table's own elements, and the refs that fill them. @public */
@@ -78,26 +75,4 @@ export function useHostSlots<TCard, TFooter>(slots: {
     footer.value = slots.footer;
   });
   return { card, footer };
-}
-
-/**
- * Draws a control that only a feature brings.
- *
- * @param slot - The feature's slot.
- * @param fills - What the table's features fill.
- * @param props - What the slot is drawn with.
- * @param missing - Says which feature to add when none fills the slot.
- *
- * @throws When no feature fills the slot.
- *
- * @public
- */
-export function renderRequiredSlot<TProps>(
-  slot: FeatureSlotKey<TProps>,
-  fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>,
-  props: TProps,
-  missing: string
-): VNodeChild[] {
-  if (!fills.get(slot.id)?.length) throw new Error(missing);
-  return renderFeatureSlot(slot, fills, props);
 }
