@@ -11,6 +11,7 @@ import {
   type GridKeyEvent,
 } from "./gridFocusController";
 import { GRID_CELL_ATTR, gridCellAttr } from "./gridNavigation";
+import { isGridColumnSelected } from "./gridRange";
 
 interface Row {
   id: string;
@@ -171,5 +172,37 @@ it("keeps a selection that a new row arrives inside", () => {
   expect(controller.getSnapshot().range).toEqual({
     anchor: at(2),
     head: at(0),
+  });
+});
+
+it("keeps a whole column selected through a sort", () => {
+  const [a, b, c, d, e] = ["a", "b", "c", "d", "e"].map(row) as [
+    Row,
+    Row,
+    Row,
+    Row,
+    Row,
+  ];
+  const { controller, update } = grid([a, b, c, d, e]);
+  controller.toggleColumn(0);
+  update([b, a, c, e, d]);
+  const { range } = controller.getSnapshot();
+  expect(range).toEqual({ anchor: at(0), head: at(4) });
+  expect(
+    isGridColumnSelected(
+      { enabled: true, range, firstRowIndex: 0, loadedRows: 5 },
+      0
+    )
+  ).toBe(true);
+});
+
+it("keeps every chosen row when a sort moves them among themselves", () => {
+  const [a, b, c, d] = ["a", "b", "c", "d"].map(row) as [Row, Row, Row, Row];
+  const { controller, update } = grid([a, b, c, d]);
+  controller.selectRange({ anchor: at(0), head: at(2) });
+  update([d, b, c, a]);
+  expect(controller.getSnapshot().range).toEqual({
+    anchor: at(3),
+    head: at(1),
   });
 });
