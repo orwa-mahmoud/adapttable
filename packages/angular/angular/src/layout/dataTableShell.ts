@@ -94,6 +94,7 @@ import {
   type SavedViewsControllerOptions,
   type SortByOption,
   sourceCapabilities,
+  stableKey,
   type TableDensity,
   type TableLabels,
   type TableQueryParams,
@@ -1712,7 +1713,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     resources.use("scroll-reset", [], (injector) => {
       wireScrollReset({
         root,
-        keys: () => scrollResetKeys(table.source(), filtersRef()?.count() ?? 0),
+        keys: () => {
+          const source = table.source();
+          return [
+            ...scrollResetKeys(source, filtersRef()?.count() ?? 0),
+            // By value: a source may hand equal filters over anew.
+            stableKey([source.extra, source.filterTree]),
+          ];
+        },
         enabled: () => this.scrollToTopOnChange(),
         offset: () => this.stickyTop(),
         gap: () => this.scrollTopGap(),
