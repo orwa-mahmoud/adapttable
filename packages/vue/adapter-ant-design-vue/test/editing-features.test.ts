@@ -101,6 +101,11 @@ async function activate(root: HTMLElement) {
     `${part("edit-cell-editor")} input, input${part("edit-cell-editor")}`
   );
 }
+/** Opens a date editor and waits for the kit's picker in it. */
+async function activateDate(root: HTMLElement) {
+  await activate(root);
+  return vi.waitFor(() => target<HTMLInputElement>(root, ".ant-picker input"));
+}
 async function input(element: HTMLInputElement, value: string) {
   element.value = value;
   element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -147,7 +152,7 @@ describe("Ant Design Vue editing feature", () => {
       [editing<Row>(vi.fn())],
       [{ key: "name", editable: true, editor: "date" }]
     );
-    const editor = await activate(root);
+    const editor = await activateDate(root);
     expect(editor.closest(".ant-picker")).not.toBeNull();
     expect(editor.getAttribute("type")).toBeNull();
     expect(document.activeElement).toBe(editor);
