@@ -1,5 +1,18 @@
 ---
 "@adapttable/vue": minor
+"@adapttable/ant-design-vue": patch
+"@adapttable/bootstrap-vue-next": patch
+"@adapttable/element-plus": patch
+"@adapttable/naive-ui": patch
+"@adapttable/nuxt-ui": patch
+"@adapttable/quasar": patch
+"@adapttable/reka-ui": patch
+"@adapttable/shadcn-vue": patch
+"@adapttable/vue-ark-ui": patch
+"@adapttable/vue-headless-ui": patch
+"@adapttable/vue-unstyled": patch
+"@adapttable/vuestic-ui": patch
+"@adapttable/vuetify": patch
 ---
 
 Vue tables answer as the React and Angular ones do.

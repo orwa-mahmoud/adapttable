@@ -15,7 +15,6 @@
 "@adapttable/ngx-bootstrap": patch
 "@adapttable/radix": patch
 "@adapttable/react": patch
-"@adapttable/shadcn": patch
 "@adapttable/spartan": patch
 "@adapttable/taiga-ui": patch
 "@adapttable/unstyled": patch

@@ -16,7 +16,6 @@
 "@adapttable/radix": patch
 "@adapttable/react": minor
 "@adapttable/reka-ui": patch
-"@adapttable/shadcn": patch
 "@adapttable/shadcn-vue": patch
 "@adapttable/unstyled": patch
 "@adapttable/vue": minor

@@ -13,6 +13,13 @@
 "@adapttable/spartan": patch
 "@adapttable/taiga-ui": patch
 "@adapttable/vue": patch
+"@adapttable/antd": patch
+"@adapttable/base-ui": patch
+"@adapttable/chakra": patch
+"@adapttable/mantine": patch
+"@adapttable/mui": patch
+"@adapttable/radix": patch
+"@adapttable/unstyled": patch
 ---
 
 - Double-clicking anywhere in an editable cell opens its editor, also below the value in a tall row. With `editActivation: "click"` one click anywhere in the cell does.

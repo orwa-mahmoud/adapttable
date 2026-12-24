@@ -1,18 +1,18 @@
 ---
-"@adapttable/ant-design-vue": patch
-"@adapttable/bootstrap-vue-next": patch
-"@adapttable/element-plus": patch
-"@adapttable/naive-ui": patch
-"@adapttable/nuxt-ui": patch
-"@adapttable/quasar": patch
-"@adapttable/reka-ui": patch
-"@adapttable/shadcn-vue": patch
+"@adapttable/ant-design-vue": minor
+"@adapttable/bootstrap-vue-next": minor
+"@adapttable/element-plus": minor
+"@adapttable/naive-ui": minor
+"@adapttable/nuxt-ui": minor
+"@adapttable/quasar": minor
+"@adapttable/reka-ui": minor
+"@adapttable/shadcn-vue": minor
 "@adapttable/vue": minor
-"@adapttable/vue-ark-ui": patch
-"@adapttable/vue-headless-ui": patch
-"@adapttable/vue-unstyled": patch
-"@adapttable/vuestic-ui": patch
-"@adapttable/vuetify": patch
+"@adapttable/vue-ark-ui": minor
+"@adapttable/vue-headless-ui": minor
+"@adapttable/vue-unstyled": minor
+"@adapttable/vuestic-ui": minor
+"@adapttable/vuetify": minor
 ---
 
 Vue tables use more of their library's own components, and phone cards read at a glance.

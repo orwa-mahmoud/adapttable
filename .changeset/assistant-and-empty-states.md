@@ -1,5 +1,5 @@
 ---
-"@adapttable/angular": minor
+"@adapttable/angular": patch
 "@adapttable/angular-aria": patch
 "@adapttable/angular-cdk": patch
 "@adapttable/angular-material": patch

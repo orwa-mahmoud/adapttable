@@ -21,10 +21,6 @@
 "@adapttable/naive-ui": patch
 "@adapttable/nuxt-ui": patch
 "@adapttable/quasar": patch
-"@adapttable/reka-ui": patch
-"@adapttable/shadcn-vue": patch
-"@adapttable/vue-ark-ui": patch
-"@adapttable/vue-headless-ui": patch
 "@adapttable/vue-unstyled": patch
 "@adapttable/vuestic-ui": patch
 "@adapttable/vuetify": patch

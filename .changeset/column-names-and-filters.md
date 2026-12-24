@@ -1,5 +1,6 @@
 ---
 "@adapttable/core": patch
+"@adapttable/react": patch
 ---
 
 - A formula column without a `header` shows its key as words: `unitTotal` reads "Unit Total".
