@@ -13,6 +13,12 @@ export const rekaSavedMenuSlots: SavedViewsMenuSlots = {
   Trigger: ({ attrs, label }) => rekaButton(attrs, label),
   Button: ({ attrs, label }) => rekaButton(attrs, label),
   Input: rekaInput,
+  Error: ({ attrs, text }) =>
+    h(
+      "div",
+      { ...attrs, style: { color: "var(--at-reka-danger, #b91c1c)" } },
+      text
+    ),
   Panel: rekaManagedPanel,
 };
 

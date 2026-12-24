@@ -4,6 +4,7 @@ import {
   type SortByOption,
   type TableDensity,
 } from "@adapttable/angular";
+import { defaultLabels } from "@adapttable/angular/adapter";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -265,6 +266,67 @@ export function toolbarTests(
           parts("views-item").map((item) => item.textContent.trim())
         ).toContain("Late");
         expect(name.value).toBe("");
+      });
+
+      it("says in the reader's words that a change was not kept, until one is", async () => {
+        let refuses = true;
+        const answer = () =>
+          refuses
+            ? Promise.reject(new Error("HTTP 507 at /api/views"))
+            : Promise.resolve();
+        const { part, parts, settle } = await mount([
+          savedViews({
+            storageKey: "views",
+            store: {
+              list: () => Promise.resolve([{ name: "Team", search: "" }]),
+              save: answer,
+              remove: answer,
+            },
+          }),
+        ]);
+        part("views-button")!.click();
+        await settle();
+        await vi.waitFor(() => {
+          expect(parts("views-item")).toHaveLength(1);
+        });
+        // The line carries the public part name in every kit.
+        const line = () =>
+          document.body.querySelector('[data-adapttable-part="views-error"]');
+        const said = async () => {
+          await vi.waitFor(() => {
+            expect(line()?.textContent.trim()).toBe(
+              defaultLabels.savedViewsError
+            );
+          });
+          expect(line()?.getAttribute("role")).toBe("alert");
+          expect(document.body.textContent).not.toContain("HTTP 507");
+          expect(part("views-button")!.getAttribute("aria-expanded")).toBe(
+            "true"
+          );
+        };
+        const save = async (name: string) => {
+          const field = part<HTMLInputElement>("views-input")!;
+          field.value = name;
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+          await settle();
+          part("views-save")!.click();
+          await settle();
+        };
+        expect(line()).toBeNull();
+
+        await save("Mine");
+        await said();
+
+        refuses = false;
+        await save("Kept");
+        await vi.waitFor(() => {
+          expect(line()).toBeNull();
+        });
+
+        refuses = true;
+        parts("views-delete")[0]!.click();
+        await settle();
+        await said();
       });
 
       it("clears a typed name on Escape and closes the menu on the next one", async () => {

@@ -309,6 +309,8 @@ export interface DataTableClassNames {
   viewsSave?: string;
   /** The separator between the views list and the save row. */
   viewsDivider?: string;
+  /** The line saying a change to the views was not kept. */
+  viewsError?: string;
   /** The pivot configuration panel. */
   pivotPanel?: string;
   /** One of the pivot panel's zones: rows, columns or measures. */

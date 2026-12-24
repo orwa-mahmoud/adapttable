@@ -1469,6 +1469,8 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   (`SavedViewRowControlModel`, `SavedViewGlyph`, `SAVED_VIEW_GLYPH_PATHS`)
   and `createSavedViewRenameController(): SavedViewRenameController`
   (`SavedViewRenameSnapshot`) — a saved view's row controls.
+- `savedViewsErrorText(error, labels): string | undefined` — the line a
+  saved-views menu shows while the views carry an `error`.
 - `exportProgressView` (`ExportProgressView`), `exportProgressHeading` and
   `focusExportTrigger` — the export progress panel.
 - `statusBarItems(input: StatusBarItemsInput)` and `selectionStatParts` —
@@ -3507,13 +3509,17 @@ button's `editIcon`; `useLook` returns `KitHeaderRenameLook`, the spacing of
 the control, the form and its buttons, and `buttonFirst` to put the button before the caption; it also takes `usePartClass`. Enter in the field saves.
 
 `createSavedViewsMenu(kit, useLook)` returns the saved-views menu: a button
-that opens a panel listing the saved views — a click applies one and closes
-the panel, the trailing button deletes it — above a row that saves the
-table's current state under a typed name and keeps the name field focused for
-the next one. A rule separates the list from that row while there is a list.
-The kit gives its button, icon button, text input, popover and divider, and
-the delete button's `deleteIcon`; `useLook` returns `KitSavedViewsLook`, the
-spacing of the panel, the rows, the rule, the save row and the name field. An optional `usePartClass` gives the host's class to the panel, rows and save row; the rule is `views-divider`, and the button carries `data-active` while the panel is open.
+that opens a panel listing the saved views — a click applies one and closes the
+panel, the trailing button deletes it — above a row that saves the table's
+current state under a typed name and keeps the name field focused for the next
+one. A rule separates the list from that row while there is a list. A line
+above that row says when a change was not kept. The kit gives its button, icon
+button, text input, popover and divider, the delete button's `deleteIcon`, and
+an optional `Text` that draws that line; `useLook` returns `KitSavedViewsLook`,
+the spacing of the panel, the rows, the rule, the save row and the name field.
+An optional `usePartClass` gives the host's class to the panel, rows and save
+row; the rule is `views-divider`, and the button carries `data-active` while
+the panel is open.
 
 `createPaginationFooter(footer)` turns a kit's footer into the `PaginationFooter` an app places itself, fed by `usePagination(link)`; `KitRowActionsProps` is what a kit's row-actions cell receives.
 
@@ -4184,6 +4190,8 @@ a kit's filter header row and of one compact header filter; the kit gives them i
 labels and confirmation options when invoked and clears selection only on
 success. `keepFocusNear(part, injector)`, called before a pressed control goes
 away, hands focus to the control that takes its place in that part.
+`savedViewsErrorText(error, labels)` is the line a kit's saved-views menu shows
+while the views carry an `error`, `undefined` otherwise.
 `watchClickedOpener(document)` (`ClickedOpener`) records the button a click
 pressed, so a kit dialog or drawer hands focus back to it on close.
 

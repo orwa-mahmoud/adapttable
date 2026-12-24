@@ -1,6 +1,5 @@
 /** Saved-view disclosure and keyboard wiring, shared by every Vue kit. */
-/** Saved-view disclosure and keyboard wiring, shared by every Vue kit. */
-import { isComposingKey } from "@adapttable/core/binding";
+import { isComposingKey, savedViewsErrorText } from "@adapttable/core/binding";
 import {
   defineComponent,
   h,
@@ -29,6 +28,14 @@ export interface SavedViewsMenuSlots {
     readonly onChange: (value: string) => void;
   }) => VNodeChild;
   readonly Panel: OverlayPanelSlot;
+  /**
+   * The line saying a change was not kept, in the kit's own error text.
+   * Absent, the line is a plain element.
+   */
+  readonly Error?: (props: {
+    readonly attrs: Attrs;
+    readonly text: string;
+  }) => VNodeChild;
 }
 export interface SavedViewsMenuChromeProps extends SavedViewsControlProps {
   readonly slots: SavedViewsMenuSlots;
@@ -224,9 +231,19 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
           ]
         )
       );
+      const errorText = savedViewsErrorText(model.error.value, props.labels);
+      const errorAttrs: Attrs = {
+        ...parts("views-error", names.viewsError),
+        role: "alert",
+      };
+      const errorLine = (text: string): VNodeChild =>
+        control.Error
+          ? control.Error({ attrs: errorAttrs, text })
+          : h("div", errorAttrs, text);
       const content = [
         ...rows,
         h("hr", parts("views-divider", names.viewsDivider)),
+        errorText === undefined ? null : errorLine(errorText),
         h(
           "div",
           {

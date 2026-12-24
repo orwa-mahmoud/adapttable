@@ -626,6 +626,7 @@ export {
   type RowMoveMenuSlotProps,
   type RowReorderMoveButtonProps,
   SAVED_VIEWS,
+  savedViewsErrorText,
   type SavedViewsSlotProps,
   SEARCH_ICON,
   showAllColumns,

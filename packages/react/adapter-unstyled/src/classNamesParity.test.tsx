@@ -220,6 +220,8 @@ const STATE_CLASSES = new Set([
   "groupMoreCell",
   "cellMatch",
   "cellMatchCurrent",
+  // Shown only after a refused save, which SavedViewsMenu.test drives.
+  "viewsError",
   // Plugin-only parts are driven with a registered host in ColumnMenu.test.
   "columnMenuChoice",
   "columnMenuChoiceLabel",
@@ -828,6 +830,7 @@ const KEYS = [
   "viewsInput",
   "viewsSave",
   "viewsDivider",
+  "viewsError",
   "resizeHandle",
   "bulkBar",
   "bulkButton",

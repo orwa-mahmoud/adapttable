@@ -58,3 +58,4 @@ Vue tables answer as the React and Angular ones do.
 - `useTableData` filters its rows by the `filters` it is given without an `engine` option, and a checklist counts only the rows an advanced filter keeps.
 - `@adapttable/vue/adapter` gains `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH` and `PIN_PATH`.
 - The `multiSort`, `fitColumns` and `collapsibleColumnGroups` table props are deprecated in favour of the features of the same name.
+- The Saved views menu says "Saved views could not be updated", in all 20 languages, when a view could not be saved or deleted; `labels.savedViewsError` changes the words and `classNames.viewsError` styles the line.

@@ -62,6 +62,7 @@ export const urTable: TableLocaleLabels = {
   setDefaultView: "ڈیفالٹ بنائیں",
   defaultViewBadge: "ڈیفالٹ",
   readOnlyViewBadge: "صرف پڑھنے کے لیے",
+  savedViewsError: "محفوظ مناظر اپ ڈیٹ نہیں ہو سکے",
   loading: "لوڈ ہو رہا ہے…",
   loadMore: "مزید لوڈ کریں",
   filters: "فلٹرز",

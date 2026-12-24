@@ -2,7 +2,12 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { type ColumnDef, createMemoryAdapter } from "@adapttable/react";
+import {
+  type ColumnDef,
+  createMemoryAdapter,
+  type SavedView,
+  type SavedViewsStore,
+} from "@adapttable/react";
 import { defaultLabels } from "@adapttable/react/adapter";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect } from "vitest";
@@ -58,7 +63,8 @@ const names = () =>
 
 /**
  * The shared suite for the saved views in the toolbar: a view keeps what the
- * reader filtered, brings it back, and leaves the list for good when deleted.
+ * reader filtered, brings it back, and leaves the list for good when deleted,
+ * and a change that was not kept is said in the menu.
  *
  * @param kit - The kit under test.
  * @returns The tests, for the kit's runner to register.
@@ -69,7 +75,11 @@ export function savedViewsMenuTests(
   const { Table, render } = kit;
   const { savedViews } = kit.features;
   return collectConformanceTests(({ describe, it }) => {
-    function mount(storage: ReturnType<typeof memoryStorage>) {
+    function mount(
+      kept:
+        | { storage: ReturnType<typeof memoryStorage> }
+        | { store: SavedViewsStore }
+    ) {
       const urlAdapter = createMemoryAdapter("");
       render(
         <Table<Row>
@@ -78,7 +88,7 @@ export function savedViewsMenuTests(
           rowKey={(row) => row.id}
           urlAdapter={urlAdapter}
           forceMobile={false}
-          features={[savedViews({ storageKey: KEY, storage })]}
+          features={[savedViews({ storageKey: KEY, ...kept })]}
         />
       );
     }
@@ -104,7 +114,7 @@ export function savedViewsMenuTests(
     describe(`saved views in the ${kit.name} toolbar`, () => {
       it("saves what the reader searched for, and brings it back", async () => {
         const storage = memoryStorage();
-        mount(storage);
+        mount({ storage });
         search("Ada");
         await waitFor(() => {
           expect(names()).toEqual(["Ada"]);
@@ -142,7 +152,7 @@ export function savedViewsMenuTests(
           { name: "Mine", search: "q=Ada" },
           { name: "Team", search: "q=Grace" },
         ]);
-        mount(storage);
+        mount({ storage });
         await open();
         expect(listed()).toEqual(["Mine", "Team"]);
 
@@ -163,7 +173,7 @@ export function savedViewsMenuTests(
         const storage = memoryStorage([
           { name: "Shared", search: "q=Ada", readOnly: true },
         ]);
-        mount(storage);
+        mount({ storage });
         const field = await open();
         expect(part("views-delete")).toBeDisabled();
         fireEvent.change(field, { target: { value: "Shared" } });
@@ -171,6 +181,58 @@ export function savedViewsMenuTests(
         fireEvent.keyDown(field, { key: "Enter" });
         expect(field).toHaveValue("Shared");
         expect(storage.names()).toEqual(["Shared"]);
+      });
+
+      it("says in the reader's words that a change was not kept, until one is", async () => {
+        let refuses = true;
+        const answer = () =>
+          refuses
+            ? Promise.reject(new Error("HTTP 507 at /api/views"))
+            : Promise.resolve();
+        const held: SavedView[] = [{ name: "Team", search: "" }];
+        mount({
+          store: {
+            list: () => Promise.resolve(held),
+            save: answer,
+            remove: answer,
+          },
+        });
+        const field = await open();
+        await waitFor(() => {
+          expect(listed()).toEqual(["Team"]);
+        });
+        expect(part("views-error")).toBeNull();
+        const save = (name: string) => {
+          fireEvent.change(field, { target: { value: name } });
+          fireEvent.click(part("views-save")!);
+        };
+        const said = async () => {
+          await waitFor(() => {
+            expect(part("views-error")).toHaveTextContent(
+              defaultLabels.savedViewsError
+            );
+          });
+          expect(part("views-error")?.closest('[role="alert"]')).not.toBeNull();
+          expect(document.body).not.toHaveTextContent("HTTP 507");
+          expect(expanded()).toBe("true");
+        };
+
+        save("Mine");
+        await said();
+
+        refuses = false;
+        save("Kept");
+        await waitFor(() => {
+          expect(part("views-error")).toBeNull();
+        });
+
+        refuses = true;
+        fireEvent.click(
+          screen.getByRole("button", {
+            name: `${defaultLabels.deleteView}: Team`,
+          })
+        );
+        await said();
       });
     });
   });

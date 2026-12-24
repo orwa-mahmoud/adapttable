@@ -85,6 +85,8 @@ export const naiveSavedViewsMenuSlots: SavedViewsMenuSlots = {
   Trigger: ({ attrs, label }) => naiveButton(attrs, label),
   Button: ({ attrs, label }) => naiveButton(attrs, label),
   Input: naiveInput,
+  Error: ({ attrs, text }) =>
+    h(NText, { ...attrs, tag: "div", type: "error" }, { default: () => text }),
   Panel: managedOverlayPanel((control) => h(NaiveManagedPopover, { control })),
 };
 export function naiveSavedViewsPanelSlots(

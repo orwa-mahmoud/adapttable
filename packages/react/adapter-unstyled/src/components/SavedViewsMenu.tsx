@@ -14,6 +14,7 @@ import {
   Button,
   Divider,
   IconButton,
+  Text,
   TextInput,
 } from "./partPrimitives";
 
@@ -36,7 +37,8 @@ const ROW_STYLE: CSSProperties = {
 export type SavedViewsLabels = Pick<
   Required<TableLabels>,
   "savedViews" | "saveView" | "viewName" | "deleteView"
->;
+> &
+  Pick<TableLabels, "savedViewsError">;
 
 /**
  * Props for the saved-views menu: the views, and what may be done to them.
@@ -68,6 +70,7 @@ const Menu = /* @__PURE__ */ createSavedViewsMenu(
     Button,
     IconButton,
     TextInput,
+    Text,
     Popover: anchoredPopover({ "data-adapttable-part": "views-menu" }),
     Divider,
     usePartClass,

@@ -14,7 +14,7 @@ import type { BaseUiAccentColor } from "../types";
 import { Button as UiButton } from "../ui";
 import { AccentColor, useAccentColor } from "./accent";
 import { IconButton, panelPopover } from "./ColumnMenu";
-import { Divider, TextInput } from "./kitPrimitives";
+import { Divider, Text, TextInput } from "./kitPrimitives";
 
 /**
  * The label strings the saved-views menu renders.
@@ -24,7 +24,8 @@ import { Divider, TextInput } from "./kitPrimitives";
 export type SavedViewsLabels = Pick<
   Required<TableLabels>,
   "savedViews" | "saveView" | "viewName" | "deleteView"
->;
+> &
+  Pick<TableLabels, "savedViewsError">;
 
 /**
  * Props for the saved-views menu: the views, and what may be done to them.
@@ -105,6 +106,7 @@ const Menu = /* @__PURE__ */ createSavedViewsMenu(
     Button,
     IconButton,
     TextInput,
+    Text,
     Popover: /* @__PURE__ */ panelPopover({
       minWidth: "min(240px, calc(100vw - 48px))",
       maxHeight: "min(70vh, 360px)",

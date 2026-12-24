@@ -64,6 +64,11 @@ const notice =
 A list that could not be loaded sets `error` too. The next change or load that
 succeeds clears it.
 
+The toolbar menu says it for you: while there is an `error`, one line above the
+save row reads "Saved views could not be updated" (`labels.savedViewsError`),
+in the kit's error text and announced to a screen reader. The store's own reason
+is never shown.
+
 ## Views outliving the table that saved them
 
 A saved view outlives the code that saved it — that is the point of saving one

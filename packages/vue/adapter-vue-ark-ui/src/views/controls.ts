@@ -15,6 +15,15 @@ export const arkSavedMenuSlots: SavedViewsMenuSlots = {
   Button: ({ attrs, label }) => arkButton(attrs, label),
   // An empty field has no name to clear, so its Escape closes the menu.
   Input: (control) => arkNameInput(control, control.value !== ""),
+  Error: ({ attrs, text }) =>
+    h(
+      "div",
+      {
+        ...attrs,
+        style: { color: "var(--adapttable-ark-ui-danger, #b91c1c)" },
+      },
+      text
+    ),
   Panel: arkManagedPanel,
 };
 

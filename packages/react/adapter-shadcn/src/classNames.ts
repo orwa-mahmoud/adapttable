@@ -323,6 +323,7 @@ export const shadcnClassNames = {
   viewsSave:
     "ms-1.5 h-8 shrink-0 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50",
   viewsDivider: "my-1.5 border-border",
+  viewsError: "block px-1 py-0.5 text-xs text-destructive",
   // ── Bulk actions & selection ────────────────────────────────────
   bulkBar:
     "flex flex-wrap items-center gap-2 border-b border-border bg-accent/60 px-3 py-2 text-sm",

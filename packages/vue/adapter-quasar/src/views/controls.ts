@@ -34,6 +34,12 @@ export const quasarSavedViewsMenuSlots: SavedViewsMenuSlots = {
         attrs: { ...control.attrs, autofocus: true },
       },
     }),
+  Error: ({ attrs, text }) =>
+    h(
+      "div",
+      { ...attrs, class: ["text-caption text-negative", attrs.class] },
+      text
+    ),
   Panel: managedOverlayPanel((control) => h(QuasarColumnPanel, { control })),
 };
 

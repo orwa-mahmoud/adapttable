@@ -13,6 +13,7 @@ import {
   AdaptPanelFocus,
   isComposingKey,
   keepFocusNear,
+  savedViewsErrorText,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
 import { A11yModule } from "@angular/cdk/a11y";
@@ -107,6 +108,15 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
             </div>
           }
           <hr data-adapttable-part="views-divider" />
+          @if (errorText(); as text) {
+            <p
+              role="alert"
+              data-adapttable-part="views-error"
+              style="margin: 0; color: var(--adapt-cdk-danger, color-mix(in srgb, #d92d20 75%, CanvasText))"
+            >
+              {{ text }}
+            </p>
+          }
           <div data-adapttable-part="views-save-row" [style]="rowStyle">
             <input
               cdkMonitorElementFocus
@@ -151,6 +161,10 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected readonly trimmed = computed(() => this.name().trim());
   /** The views, once the props say where they are kept. */
   protected readonly views = signal<SavedViewsState | undefined>(undefined);
+  /** Said in the menu while the last change to the views was not kept. */
+  protected readonly errorText = computed(() =>
+    savedViewsErrorText(this.views()?.error(), this.props().labels)
+  );
 
   private readonly injector = inject(Injector);
   private readonly direction = inject(Directionality);

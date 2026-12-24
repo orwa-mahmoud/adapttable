@@ -51,6 +51,10 @@ nothing by itself, so call `apply` with the name of `defaultView` when the table
 should start on it. Saving/applying through the installed feature flushes pending
 feature state writes first.
 
+`error` holds why the last change was not kept, or the list did not load. While
+it is set, the toolbar menu shows and announces one line,
+`labels.savedViewsError`; the store's own reason is never shown.
+
 `SavedViewsPanel` from the native entry takes `SavedViewsPanelProps`: `views`,
 `onApply`, `onRename`, `onMove`, `onSetDefault`, `onRemove`, optional labels,
 footer and class name. Connect these to `useSavedViews` for a separate
@@ -211,7 +215,9 @@ attrs, current value, localized options and `onChange`.
 `ViewControlButtonProps` with semantic attrs and label.
 `SavedViewsMenuChrome(props: SavedViewsMenuChromeProps)` requires
 `SavedViewsMenuSlots`: Trigger, Button, Input and Panel. It owns disclosure,
-keyboard and focus state; the kit draws each control/surface.
+keyboard and focus state; the kit draws each control/surface. An optional
+`Error` slot draws the line saying a change was not kept, from its attrs and
+text; without it the line is a plain element.
 
 ## Explore the implementation
 

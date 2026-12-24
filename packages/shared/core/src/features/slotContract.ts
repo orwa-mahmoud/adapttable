@@ -482,7 +482,8 @@ export interface SavedViewsSlotProps<TOptions = unknown> {
   labels: Pick<
     Required<TableLabels>,
     "savedViews" | "saveView" | "viewName" | "deleteView"
-  >;
+  > &
+    Pick<TableLabels, "savedViewsError">;
 }
 
 /**

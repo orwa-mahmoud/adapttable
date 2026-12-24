@@ -171,6 +171,39 @@ describe("unstyled SavedViewsMenu", () => {
     expect(part("views-divider")).toBeInTheDocument();
   });
 
+  it("puts the host's class on the line for a refused save, and its label in it", () => {
+    render(
+      <SavedViewsMenu
+        options={{
+          storageKey: "refused",
+          urlAdapter: createMemoryAdapter(""),
+          storage: {
+            getItem: () => null,
+            setItem: () => {
+              throw new Error("QuotaExceededError");
+            },
+            removeItem: () => undefined,
+          },
+        }}
+        labels={{
+          savedViews: "Saved views",
+          saveView: "Save view",
+          viewName: "View name",
+          deleteView: "Delete view",
+          savedViewsError: "Not kept",
+        }}
+        classNames={{ viewsError: "my-ve" }}
+      />
+    );
+    fireEvent.click(trigger());
+    fireEvent.change(screen.getByRole("textbox", { name: "View name" }), {
+      target: { value: "Mine" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save view" }));
+    expect(screen.getByRole("alert")).toHaveClass("my-ve");
+    expect(screen.getByRole("alert")).toHaveTextContent(/^Not kept$/);
+  });
+
   it("mounts in the DataTable toolbar wired to the table's urlAdapter", () => {
     interface Row {
       id: string;

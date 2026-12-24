@@ -13,7 +13,7 @@ import { forwardRef, type ReactElement } from "react";
 import type { RadixAccentColor } from "../types";
 import { AccentColor, useAccentColor } from "./accent";
 import { IconButton, panelPopover } from "./ColumnMenu";
-import { Divider, TextInput } from "./kitPrimitives";
+import { Divider, Text, TextInput } from "./kitPrimitives";
 
 /** Small × glyph for the per-view delete button. */
 function CrossIcon() {
@@ -43,7 +43,8 @@ function CrossIcon() {
 export type SavedViewsLabels = Pick<
   Required<TableLabels>,
   "savedViews" | "saveView" | "viewName" | "deleteView"
->;
+> &
+  Pick<TableLabels, "savedViewsError">;
 
 /**
  * Props for the saved-views menu: the views, and what may be done to them.
@@ -130,6 +131,7 @@ const Menu = /* @__PURE__ */ createSavedViewsMenu(
     Button,
     IconButton,
     TextInput,
+    Text,
     Popover: /* @__PURE__ */ panelPopover({
       minWidth: "240px",
       maxHeight: "min(70vh, 360px)",

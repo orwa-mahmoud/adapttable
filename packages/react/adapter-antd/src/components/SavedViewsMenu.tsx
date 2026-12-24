@@ -10,7 +10,7 @@ import {
 import { createContext, type CSSProperties, useContext } from "react";
 
 import { Button, Divider, IconButton, panelPopover } from "./ColumnMenu";
-import { TextInput } from "./kitPrimitives";
+import { Text, TextInput } from "./kitPrimitives";
 
 /**
  * The label strings the saved-views menu renders.
@@ -20,7 +20,8 @@ import { TextInput } from "./kitPrimitives";
 export type SavedViewsLabels = Pick<
   Required<TableLabels>,
   "savedViews" | "saveView" | "viewName" | "deleteView"
->;
+> &
+  Pick<TableLabels, "savedViewsError">;
 
 /**
  * Props for {@link SavedViewsMenu}.
@@ -69,6 +70,7 @@ const Menu = /* @__PURE__ */ createSavedViewsMenu(
     Button,
     IconButton,
     TextInput,
+    Text,
     Popover,
     Divider,
     deleteIcon: <span aria-hidden="true">×</span>,
