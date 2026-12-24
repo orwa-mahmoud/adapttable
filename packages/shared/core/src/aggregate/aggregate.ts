@@ -480,21 +480,35 @@ export function withDeclaredAggregates<TRow>(
   });
 }
 
-/** The host's own mapper behind one the table wrapped around it. */
-const hostMappers = /* @__PURE__ */ new WeakMap<object, unknown>();
+/** The host's own functions behind a mapper the table wrapped around them. */
+const hostFunctions = /* @__PURE__ */ new WeakMap<object, readonly unknown[]>();
 
-/** Record that `mapper` answers with the host's `host` mapper inside. */
+/**
+ * Record the host's functions `mapper` answers with: its own mapper, and the
+ * calculations its columns bring.
+ */
 export function withHostAggregates<T extends object>(
   mapper: T,
-  host: unknown
+  host: readonly unknown[]
 ): T {
-  hostMappers.set(mapper, host);
+  hostFunctions.set(mapper, host);
   return mapper;
 }
 
-/** The host's mapper a table's one was made from; the mapper itself otherwise. */
-export function hostAggregatesOf(mapper: object | undefined): unknown {
-  return mapper && hostMappers.has(mapper) ? hostMappers.get(mapper) : mapper;
+/** Whether two mappers answer with the same functions of the host. */
+export function sameHostAggregates(
+  a: object | undefined,
+  b: object | undefined
+): boolean {
+  if (a === b) return true;
+  const of = (mapper: object | undefined): readonly unknown[] =>
+    (mapper && hostFunctions.get(mapper)) ?? [mapper];
+  const before = of(a);
+  const after = of(b);
+  return (
+    before.length === after.length &&
+    before.every((held, index) => held === after[index])
+  );
 }
 
 /**

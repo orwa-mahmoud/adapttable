@@ -790,6 +790,53 @@ describe("configureIncrementalView", () => {
     });
   });
 
+  describe("a column's own calculation given anew over the same rows", () => {
+    const totalsIn = (unit: string) =>
+      vi.fn((values: readonly unknown[]) => `${String(values.length)} ${unit}`);
+    const mapped = (calculate: ReturnType<typeof totalsIn>) =>
+      withGroupAggregateOverrides<Person>(undefined, {}, [
+        {
+          key: "budget",
+          header: "Budget",
+          aggregatable: {
+            operations: [{ id: "spent", label: "Spent", calculate }],
+            default: "spent",
+          },
+        },
+      ]);
+    const start = (calculate: ReturnType<typeof totalsIn>) =>
+      createIncrementalView(ROWS, {
+        getRowId: byId,
+        columns: COLS,
+        groupBy: ["team"],
+        groupAggregates: mapped(calculate),
+      });
+    const cells = (view: IncrementalView<Person>) =>
+      view.groups?.flatMap((entry) =>
+        entry.kind === "group" ? [entry.aggregateCells?.budget] : []
+      );
+
+    it("asks a calculation that reads the host's own state again", () => {
+      const view = start(totalsIn("USD"));
+      const next = configureIncrementalView(view, {
+        groupAggregates: mapped(totalsIn("EUR")),
+      });
+      expect(cells(next)).toEqual(cells(start(totalsIn("EUR"))));
+      expect(cells(next)).not.toEqual(cells(view));
+    });
+
+    it("reads no row again for the calculation it holds", () => {
+      const calculate = totalsIn("USD");
+      const view = start(calculate);
+      const reads = calculate.mock.calls.length;
+      const next = configureIncrementalView(view, {
+        groupAggregates: mapped(calculate),
+      });
+      expect(next.groups).toBe(view.groups);
+      expect(calculate).toHaveBeenCalledTimes(reads);
+    });
+  });
+
   describe("a column's value inputs under the same key", () => {
     interface Named {
       id: string;

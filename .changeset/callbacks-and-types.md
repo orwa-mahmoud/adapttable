@@ -33,5 +33,5 @@ Your own types flow through a table's features.
 - `applyRowPatches` and the updater a row stream hands to `onPatch` return the kind of array they are given, so `useState(rows)` and its setter work with them as they are.
 - Every entry exports the types its own functions take and return. React's `tree()` options are `TreeFeatureOptions`, from `@adapttable/react/features`, the name Vue and Angular use.
 - A development warning about a handler that threw, an export that was refused or filter options that did not load carries the error itself, with its stack.
-- A `groupAggregates` function that reads your own state, such as a currency, gives new totals when you hand over a new one over the same rows. The same function reads no row again.
+- A `groupAggregates` function that reads your own state, such as a currency, gives new totals when you hand over a new one over the same rows. The same function reads no row again. A column's own `calculate` does the same.
 - In Vue and Angular, group totals, `groupFilter` and `groupSort` follow the refs or signals they read.

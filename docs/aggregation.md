@@ -267,7 +267,8 @@ const median = (values: readonly unknown[]) => {
   `labels`; a custom label is yours to translate.
 - `calculate` runs in the browser. Leave it out for an operation only the
   backend can answer — the table then offers it only when the source lists
-  it in `supports.aggregateOperations`.
+  it in `supports.aggregateOperations`. It may read your own state, such as a
+  currency: a new function is asked again over the same rows.
 - `description` says what the operation means to anything reading the
   table rather than looking at it, such as an agent.
 

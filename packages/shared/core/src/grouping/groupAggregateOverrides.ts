@@ -118,7 +118,10 @@ export function withGroupAggregateOverrides<TRow>(
     for (const key of applied) result[key] = calculated[key];
     return result;
   };
-  return withHostAggregates(withDeclaredAggregates(mapper, nextDeclared), base);
+  return withHostAggregates(withDeclaredAggregates(mapper, nextDeclared), [
+    base,
+    ...Object.values(spec).filter((fn) => typeof fn === "function"),
+  ]);
 }
 
 /**

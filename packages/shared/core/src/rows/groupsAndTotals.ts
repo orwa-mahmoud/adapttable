@@ -8,7 +8,7 @@
  * again only when a row that left or entered sits under it. Grand totals from an aggregate spec are
  * running accumulators that a patch moves by the rows that left and entered.
  */
-import { aggregate, hostAggregatesOf } from "../aggregate/aggregate";
+import { aggregate, sameHostAggregates } from "../aggregate/aggregate";
 import type { DisplayValue } from "../display";
 import { groupsOrTotalsRequested } from "../grouping/groupKeys";
 import {
@@ -137,10 +137,10 @@ function sameOrderAndFilter<TRow>(
 }
 
 /**
- * The cells of the drawn groups under a new `groupAggregates`, or `undefined`
- * when the kept ones stand. The function may read the host's own state, such
- * as a currency, so it is asked again over the kept buckets; the same function
- * reads no row. Cells of groups folded away are left out: unfolding asks for
+ * The cells of the drawn groups under a new `groupAggregates` or a column's new
+ * calculation, or `undefined` when the kept ones stand. Either may read the
+ * host's own state, such as a currency, so it is asked again over the kept
+ * buckets; the same functions read no row. Cells of groups folded away are left out: unfolding asks for
  * them.
  */
 function renewedCells<TRow>(
@@ -149,12 +149,8 @@ function renewedCells<TRow>(
   before: IncrementalViewConfig<TRow>,
   config: IncrementalViewConfig<TRow>
 ): ReadonlyMap<string, Cells> | undefined {
-  if (
-    hostAggregatesOf(before.groupAggregates) ===
-    hostAggregatesOf(config.groupAggregates)
-  ) {
+  if (sameHostAggregates(before.groupAggregates, config.groupAggregates))
     return undefined;
-  }
   const aggregator = groupAggregator(config);
   const cells = new Map<string, Cells>();
   let same = true;
