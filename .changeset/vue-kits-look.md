@@ -51,4 +51,4 @@ Vue tables use more of their library's own components, and phone cards read at a
 - The page scrolls back to the table's top when the search, sort, filters or page change while that top is out of view. `scrollTopGap` sets the space above it, and `scrollToTopOnChange={false}` turns it off.
 - With `headerFilters()`, the filter panel keeps the AND/OR builder and leaves the fields to the headers; phone cards keep the fields in the panel. `filters(defs, { fields: true })` keeps them in both.
 
-A plain table's first load is 2.8 to 3.2 KiB gzip larger in Vuetify, Quasar, Naive UI, Nuxt UI and shadcn-vue, and 0.7 to 1.9 KiB in the other eight kits.
+A plain table's first load is up to 1.9 KiB gzip smaller in ten kits, and up to 0.6 KiB larger in Naive UI, shadcn-vue and Vuetify. One with `standardFeatures()` is 11.2 to 15.7 KiB larger.

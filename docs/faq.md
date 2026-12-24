@@ -175,18 +175,18 @@ Every package declares its side effects — none, or only its stylesheet in
 zero UI-kit dependencies.
 
 The packed fixtures in `pnpm budget` measured these Rolldown min+gzip sizes
-on 2026-12-23 with React and the UI kit external.
+on 2026-12-24 with React and the UI kit external.
 
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
-| `useFrontendData` + `useDataTable` (react) | 19.5 KiB   |
-| every core export                          | 23.1 KiB   |
-| `DataTable` from an adapter                | ~61–67 KiB |
+| `useFrontendData` + `useDataTable` (react) | 19.3 KiB   |
+| every core export                          | 23.6 KiB   |
+| `DataTable` from an adapter                | ~63–68 KiB |
 
 The first row is the one to read: a working headless table with the React
 binding costs less than everything core's main entry exports, because the parts
 you never import never arrive. The every-export row imports the whole main entry at
-once and measures 23.1 KiB.
+once and measures 23.6 KiB.
 It includes the composed session with one committed state and a staged
 row-model evaluator, the sources, the store and the filter, sort and paging
 models. Binding and kit machinery lives on `@adapttable/core/binding`, CSV and

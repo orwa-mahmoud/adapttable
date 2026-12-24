@@ -567,15 +567,15 @@ public surface imported at once, not the download of a table.
 
 | Fixture (`--case`)      | What it imports                        |   Initial |     Total |
 | ----------------------- | -------------------------------------- | --------: | --------: |
-| `core-every-export`     | `export *` from `@adapttable/core`     |  23.1 KiB |  23.1 KiB |
+| `core-every-export`     | `export *` from `@adapttable/core`     |  23.6 KiB |  23.6 KiB |
 | `core-basic-table`      | `createBasicTableEngine`               |   6.4 KiB |   6.4 KiB |
-| `core-simple-table`     | `createTableEngine`                    |  10.2 KiB |  10.2 KiB |
-| `react-simple-table`    | `useFrontendData` + `useDataTable`     |  19.5 KiB |  19.5 KiB |
-| `mui-table`             | MUI `DataTable`                        |  61.8 KiB |  75.4 KiB |
-| `mui-plus-grouping`     | MUI `DataTable` + grouping             |  71.4 KiB |  85.0 KiB |
-| `mui-table-plus-preset` | MUI `DataTable` + `standardFeatures()` | 112.4 KiB | 126.0 KiB |
+| `core-simple-table`     | `createTableEngine`                    |  10.5 KiB |  10.5 KiB |
+| `react-simple-table`    | `useFrontendData` + `useDataTable`     |  19.3 KiB |  19.3 KiB |
+| `mui-table`             | MUI `DataTable`                        |  62.9 KiB |  76.8 KiB |
+| `mui-plus-grouping`     | MUI `DataTable` + grouping             |  73.7 KiB |  87.7 KiB |
+| `mui-table-plus-preset` | MUI `DataTable` + `standardFeatures()` | 120.1 KiB | 134.1 KiB |
 
-Measured 2026-12-23, min+gzip. The 13.6 KiB between a kit table's two numbers is
+Measured 2026-12-24, min+gzip. The 14 KiB between a kit table's two numbers is
 the row window, which a plain list loads when it is long enough to need one.
 Every ceiling is in `scripts/bundle-ceilings.json`, 3% over the measured size;
 `node scripts/bundle-budget.mjs --update` measures and rewrites it. Core's main

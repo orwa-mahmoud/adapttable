@@ -27,8 +27,8 @@ and use it, or open a live starter in
 [StackBlitz (Mantine)](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine)
 — or [any other kit](#try-it-in-stackblitz).
 
-A plain adapter `DataTable` is 61–67 KiB min+gzip (packed fixtures measured
-2026-12-23 with React and the kit external). See the method and the rest of
+A plain adapter `DataTable` is 63–68 KiB min+gzip (packed fixtures measured
+2026-12-24 with React and the kit external). See the method and the rest of
 the grid in the [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
 Or install manually: `@adapttable/core`, the adapter for your kit, and the
@@ -1616,8 +1616,8 @@ it, and a duplicate id warns in development.
 bundle contains the configurable members whether or not you pass their options.
 That is the trade: one import instead of ten.
 
-Measured on MUI, the table alone is 62 KiB gzipped and the same table with
-`standardFeatures()` composed is 112 KiB.
+Measured on MUI, the table alone is 63 KiB gzipped and the same table with
+`standardFeatures()` composed is 120 KiB.
 A table counting every byte imports the individual features it uses instead,
 and pays for those alone — `pnpm budget` measures both paths on every run.
 
@@ -5428,7 +5428,7 @@ Every kit's filters entry exports `filtersWith` and the six widgets:
 (both `dateRange` and `numberRange`). A filter whose widget was not composed
 throws when its field draws, naming the filter and the widget to add. A type
 registered with its own `render` draws that, whatever was composed. Measured
-2026-12-23 on MUI, a table with text filters only is 3.7 KiB (min+gzip)
+2026-12-24 on Unstyled, a table with text filters only is 5.1 KiB (min+gzip)
 lighter than one with every widget.
 
 `filtersDeclared(widgets, specs)` builds the engine from the specs you pass
@@ -11430,7 +11430,7 @@ A column whose value is `=[Unit Price] * Quantity`, typed by the user rather
 than written by you.
 
 `@adapttable/core/formula` is a separate entry, so a table with no computed
-columns never downloads a parser. It costs 2.9 KiB gzipped to the tables that
+columns never downloads a parser. It costs 3.0 KiB gzipped to the tables that
 import it and nothing to the rest, which the bundle budget checks on every
 build.
 
@@ -25550,18 +25550,18 @@ Every package declares its side effects — none, or only its stylesheet in
 zero UI-kit dependencies.
 
 The packed fixtures in `pnpm budget` measured these Rolldown min+gzip sizes
-on 2026-12-23 with React and the UI kit external.
+on 2026-12-24 with React and the UI kit external.
 
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
-| `useFrontendData` + `useDataTable` (react) | 19.5 KiB   |
-| every core export                          | 23.1 KiB   |
-| `DataTable` from an adapter                | ~61–67 KiB |
+| `useFrontendData` + `useDataTable` (react) | 19.3 KiB   |
+| every core export                          | 23.6 KiB   |
+| `DataTable` from an adapter                | ~63–68 KiB |
 
 The first row is the one to read: a working headless table with the React
 binding costs less than everything core's main entry exports, because the parts
 you never import never arrive. The every-export row imports the whole main entry at
-once and measures 23.1 KiB.
+once and measures 23.6 KiB.
 It includes the composed session with one committed state and a staged
 row-model evaluator, the sources, the store and the filter, sort and paging
 models. Binding and kit machinery lives on `@adapttable/core/binding`, CSV and
@@ -25727,7 +25727,7 @@ consumer fixtures in `scripts/bundle-budget.mjs`.
 - `@adapttable/ai` is a separate package. Eleven base graphs contain none
   of `createAgentSession`, `tableAgent`, `adapttable.agent.v1` or
   `@adapttable/ai` (`scripts/ai-isolation.mjs`).
-- Importing every core export measured 23.1 KiB gzip on 2026-12-23, and
+- Importing every core export measured 23.6 KiB gzip on 2026-12-24, and
   `scripts/bundle-ceilings.json` holds it there. The figure is the whole public surface, not a
   table's download. [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
@@ -25856,8 +25856,8 @@ libraries.
 
 <sub>Comparison as of August 2026, based on each project's public documentation; capabilities evolve, so verify against the latest docs. "Open-core" means a free, MIT/community edition plus paid Enterprise/Pro tiers (AG Grid Enterprise; MUI X DataGrid Pro/Premium); the advanced server-side data and infinite-loading features sit in those paid tiers. Verified against their own docs in August 2026: AG Grid puts pivoting, cell-range selection, the fill handle, tree data, clipboard operations and Excel export in Enterprise; MUI X puts pivoting, cell selection, the fill handle, clipboard paste and Excel export in Premium. AdaptTable ships all of them under MIT, with the prerequisites stated: cell-range selection, the fill handle and range copy all need `cellNavigation()`, and paste and fill write through editable columns and the composed `editing()` handler — the channel inline editing uses — unless `cellNavigation({ onPaste, onFill })` take the batch whole; cut reports its range to `onCut`. Pivoting is a separate engine plus its own panel rather than a one-line toggle. AG Grid and MUI X remain the more integrated spreadsheet-style products. Spotted something outdated or wrong? Please open an issue — we will correct it promptly.</sub>
 
-A plain AdaptTable adapter `DataTable` is 61–67 KiB min+gzip (packed fixtures
-measured 2026-12-23 with React and the kit external). Competitor
+A plain AdaptTable adapter `DataTable` is 63–68 KiB min+gzip (packed fixtures
+measured 2026-12-24 with React and the kit external). Competitor
 bundle sizes are not listed here — they depend on which paid modules you
 licence and are not produced by this repo's fixtures. Method and the rest of
 the grid: [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
@@ -31886,8 +31886,8 @@ and the six widgets: `textFilterWidget`, `booleanFilterWidget`,
 `selectFilterWidget`, `multiSelectFilterWidget`, `checklistFilterWidget` and
 `rangeFilterWidget`. A filter whose widget was not composed throws when its
 field draws, naming the filter and the widget to add. A type registered with
-its own `render` draws that, whatever was composed. Measured 2026-12-23 on the
-native kit, a table with text filters only is 4.8 KiB (min+gzip) lighter than
+its own `render` draws that, whatever was composed. Measured 2026-12-24 on the
+native kit, a table with text filters only is 5.1 KiB (min+gzip) lighter than
 one with every widget.
 
 A widget is a `FilterWidget`: the `kinds` it draws and a component with
@@ -41174,8 +41174,8 @@ taking the same definitions and options as `filters`) and the six widgets:
 `textFilterWidget`, `booleanFilterWidget`, `selectFilterWidget`,
 `multiSelectFilterWidget`, `checklistFilterWidget` and `rangeFilterWidget`.
 A filter whose widget was not composed throws when its field draws, naming
-the filter and the widget to add. Measured 2026-12-23, a table with text
-filters only is 0.6–3.1 KiB (min+gzip) lighter than one with every widget.
+the filter and the widget to add. Measured 2026-12-24, a table with text
+filters only is 1.5–3.3 KiB (min+gzip) lighter than one with every widget.
 
 A widget is a `FilterWidget`: the `kinds` it draws and the component that
 draws them with `FilterFieldOptions` props. Adapter authors find a field's

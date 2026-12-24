@@ -18,5 +18,5 @@ An Angular table does less work each time it draws.
 - A table without row reorder no longer listens for drags on its rows.
 - Material, NG-ZORRO and Spartan do no work for a checkbox, select or row menu that is neither changing nor open.
 - A table loads the state of filters, groups, trees, pinned rows, row reorder, find and undo only when a feature brings it. A feature object that leaves that code out is named in a development warning. A find, an edit history, a tree or another implementation of your own runs when you file it with `withFeatureImplementation()`.
-- An Angular pivot loads about 4.1 KiB gzip less.
+- An Angular pivot loads about 2.5 KiB gzip less.
 - A windowed table whose rows differ in height places them by their own heights after a sort or a live change.

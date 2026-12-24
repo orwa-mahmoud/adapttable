@@ -24,4 +24,4 @@ Angular tables use more of their library's own components, and phone cards read 
 - **Taiga UI**: the right-click menu and an export's progress stand above the assistant's window.
 - **Taiga UI**: the table and its cards use Taiga's own body fonts, 16 px with 14 px card labels. `--tui-typography-family-text` on the table's root sets another family.
 
-With the new cards and the long-list window, a plain table's first load is 2.5 to 3.5 KiB gzip larger, and 4.2 KiB in an app built with the Angular CLI (87.8 → 92.0 KiB for the native kit).
+With the new cards and the long-list window, a plain table's first load is 0.5 to 2.1 KiB gzip larger, one with text filters 4.1 to 5.4 KiB, and one with `standardFeatures()` 10.8 to 12.6 KiB.
