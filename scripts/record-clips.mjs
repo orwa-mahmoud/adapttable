@@ -7,7 +7,12 @@
  *   node scripts/record-clips.mjs                         every clip of every kit
  *   node scripts/record-clips.mjs --kit vue/element-plus  one kit
  *   node scripts/record-clips.mjs --feature pivot         one feature, every kit
+ *   node scripts/record-clips.mjs --only-missing          what is left or failed
  *   node scripts/record-clips.mjs --dry-run               play, record nothing
+ *
+ * A clip that fails stops no other: the run goes on, lists every failure at
+ * its end and exits with 1. `--only-missing` then records those clips alone,
+ * and goes on where a stopped run ended.
  *
  * The run serves its own build on port 4321, or on the port `CLIPS_PORT`
  * names, and stops when another server holds that port.
@@ -30,10 +35,11 @@ import {
   mkdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
@@ -47,10 +53,16 @@ import {
   withResults,
 } from "./clips/manifest.mjs";
 import {
+  missingClips,
+  pendingResult,
+  unsavedResults,
+} from "./clips/missing.mjs";
+import {
   clipsDir,
   filesDir,
   REPO_ROOT,
   resultPath,
+  trialDir,
   workDir,
 } from "./clips/paths.mjs";
 import {
@@ -157,6 +169,32 @@ function startAiServer(mode, port) {
   });
 }
 
+/** Write what a page or a tour reported, for this run and a later one. */
+function writeResult(directory, result) {
+  const file = resultPath(directory, result.kit, result.feature);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
+}
+
+/**
+ * What a page or a tour reported last, or `null` when it never ran.
+ *
+ * @param {string} directory The working folder of the run.
+ * @param {string} kit
+ * @param {string} feature
+ */
+function readResult(directory, kit, feature) {
+  const file = resultPath(directory, kit, feature);
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    // A run stopped while it wrote the file: the clip is not finished.
+    console.error(new Error(`${file} is not a result`, { cause: error }));
+    return pendingResult(kit, feature, true);
+  }
+}
+
 /**
  * Run Playwright over one plan.
  *
@@ -169,9 +207,10 @@ function runPlaywright(plan, { workers, headed }) {
   const planPath = join(plan.workDir, "plan.json");
   writeFileSync(planPath, `${JSON.stringify(plan, null, 2)}\n`);
   for (const play of plan.plays) {
-    rmSync(resultPath(plan.workDir, play.kit.id, play.feature), {
-      force: true,
-    });
+    writeResult(
+      plan.workDir,
+      pendingResult(play.kit.id, play.feature, play.clip !== null)
+    );
   }
   const cli = createRequire(import.meta.url).resolve("@playwright/test/cli");
   const run = spawnSync(
@@ -200,21 +239,9 @@ function runPlaywright(plan, { workers, headed }) {
   return run.status ?? 1;
 }
 
-/** What each play of a plan reported. A play with no report did not run. */
-function resultsOf(plan) {
-  return plan.plays.map((play) => {
-    const file = resultPath(plan.workDir, play.kit.id, play.feature);
-    if (!existsSync(file)) {
-      return {
-        kit: play.kit.id,
-        feature: play.feature,
-        ok: false,
-        problems: ["the page was not played: see Playwright's report above"],
-      };
-    }
-    return JSON.parse(readFileSync(file, "utf8"));
-  });
-}
+/** What each play of a plan reported. */
+const resultsOf = (plan) =>
+  plan.plays.map((play) => readResult(plan.workDir, play.kit.id, play.feature));
 
 /**
  * Have a model answer the AI clip's questions once, and save the answers.
@@ -230,6 +257,7 @@ async function recordAnswers(base, play, headed) {
   try {
     const plan = {
       ...base,
+      workDir: trialDir(base.workDir, "answers"),
       mode: "answers",
       ai: { mode: "record", endpoints: [server.endpoint] },
       plays: [{ ...play, clip: null, tourSeconds: null }],
@@ -255,9 +283,9 @@ async function recordAnswers(base, play, headed) {
 
 /**
  * Settle how the AI clips get their answers, and start the backends they
- * talk to.
+ * talk to. Where that fails, only the AI clips are lost: `failure` says why.
  *
- * @returns {Promise<{ ai: { mode: string, endpoints: string[] }, stop: () => void }>}
+ * @returns {Promise<{ ai: { mode: string, endpoints: string[] }, stop: () => void, failure?: string }>}
  */
 async function prepareAi(options, base, plays) {
   const servers = [];
@@ -271,10 +299,6 @@ async function prepareAi(options, base, plays) {
     signedIn: claudeSignedIn,
     dryRun: options.dryRun,
   });
-  if (mode === "record") {
-    await recordAnswers(base, aiPlay, options.headed);
-    mode = "replay";
-  }
   if (mode === "scripted") {
     console.log(
       "The AI clips use the demo's own script: there are no saved answers. Their captions must say the answers are scripted."
@@ -282,12 +306,21 @@ async function prepareAi(options, base, plays) {
     return { ai: { mode, endpoints: [] }, stop };
   }
   try {
+    if (mode === "record") {
+      await recordAnswers(base, aiPlay, options.headed);
+      mode = "replay";
+    }
     for (let worker = 0; worker < options.workers; worker++) {
       servers.push(await startAiServer("replay", AI_PORT + worker));
     }
   } catch (error) {
     stop();
-    throw error;
+    console.error(error);
+    return {
+      ai: { mode: "scripted", endpoints: [] },
+      stop,
+      failure: `the assistant had no answers: ${error.message}`,
+    };
   }
   return {
     ai: { mode, endpoints: servers.map((server) => server.endpoint) },
@@ -295,50 +328,91 @@ async function prepareAi(options, base, plays) {
   };
 }
 
-/** Join the tours of the kits whose cuts were refreshed. */
-async function writeTours(tours, results, directories) {
-  const written = [];
-  const notes = [];
-  for (const tour of tours) {
-    const failedCut = results.find(
-      (result) =>
-        result.kit === tour.kit &&
-        !result.ok &&
-        TOUR_CUTS.some((cut) => cut.feature === result.feature)
-    );
-    if (failedCut) {
-      notes.push(
-        `${tour.kit} ${TOUR}: not joined, because ${failedCut.feature} was not recorded`
-      );
-      continue;
-    }
-    const missing = missingTourCuts(directories.workDir, tour.kit);
-    if (missing.length > 0) {
-      notes.push(
-        `${tour.kit} ${TOUR}: not joined, its cuts of ${missing.join(", ")} are missing. Record them with --kit ${tour.kit} --feature ${TOUR}`
-      );
-      continue;
-    }
-    try {
-      written.push({
-        kit: tour.kit,
-        feature: TOUR,
-        version: tour.version,
-        ...(await writeTour({ ...tour, ...directories })),
-      });
-    } catch (error) {
-      console.error(error);
-      notes.push(`${tour.kit} ${TOUR}: not joined, ${error.message}`);
-    }
+/**
+ * Join one kit's tour from its cuts.
+ *
+ * @returns {Promise<object>} What it reports, as a play does.
+ */
+async function joinTour(tour, results, directories) {
+  const base = { kit: tour.kit, feature: TOUR, forClip: true };
+  const failed = (problem) => ({ ...base, ok: false, problems: [problem] });
+  const failedCut = results.find(
+    (result) =>
+      result.kit === tour.kit &&
+      !result.ok &&
+      TOUR_CUTS.some((cut) => cut.feature === result.feature)
+  );
+  if (failedCut) {
+    return failed(`not joined, because ${failedCut.feature} was not recorded`);
   }
-  return { written, notes };
+  const missing = missingTourCuts(directories.workDir, tour.kit);
+  if (missing.length > 0) {
+    return failed(
+      `not joined, its cuts of ${missing.join(", ")} are missing. Record them with --kit ${tour.kit} --feature ${TOUR}`
+    );
+  }
+  try {
+    return {
+      ...base,
+      ok: true,
+      problems: [],
+      version: tour.version,
+      ...(await writeTour({ ...tour, ...directories })),
+    };
+  } catch (error) {
+    console.error(error);
+    return failed(`not joined, ${error.message}`);
+  }
+}
+
+/** Join the tours of a run, and keep what each reports. */
+async function joinTours(tours, results, directories) {
+  const joined = [];
+  for (const tour of tours) {
+    const result = await joinTour(tour, results, directories);
+    writeResult(directories.workDir, result);
+    joined.push(result);
+  }
+  return joined;
+}
+
+/** Write the record of the clips. */
+async function saveManifest(manifest) {
+  writeFileSync(
+    MANIFEST_PATH,
+    await formatLikeRepo(MANIFEST_PATH, manifestText(manifest))
+  );
+}
+
+/**
+ * What an earlier run left of a selection.
+ *
+ * @param {import("./clips/plan.mjs").ClipRef[]} selected
+ * @param {import("./clips/manifest.mjs").ClipManifest} recorded
+ * @param {{ filesDir: string, workDir: string }} directories
+ * @returns {{ clips: import("./clips/plan.mjs").ClipRef[], manifest: import("./clips/manifest.mjs").ClipManifest }}
+ *   The clips to record, and the record with every finished clip in it.
+ */
+function leftOver(selected, recorded, directories) {
+  const sizeOf = (path) =>
+    statSync(join(directories.filesDir, ...path.split("/")), {
+      throwIfNoEntry: false,
+    })?.size ?? null;
+  const results = selected
+    .map(({ kit, feature }) => readResult(directories.workDir, kit, feature))
+    .filter((result) => result !== null);
+  const manifest = withResults(
+    recorded,
+    unsavedResults(results, recorded, sizeOf)
+  );
+  return { clips: missingClips(selected, results, manifest, sizeOf), manifest };
 }
 
 /** Print what stopped pages from being recorded. */
 function printFailures(results) {
   const failures = results.filter((result) => !result.ok);
   if (failures.length === 0) return 0;
-  console.log(`\n${String(failures.length)} pages were not recorded:`);
+  console.log(`\n${String(failures.length)} clips failed:`);
   for (const failure of failures) {
     const step = failure.failedStep ? ` (step: ${failure.failedStep})` : "";
     console.log(`  ${failure.kit} ${failure.feature}${step}`);
@@ -361,6 +435,39 @@ function printDryRun(results) {
   else console.log("Every page plays. Nothing was recorded.");
 }
 
+/** Play the pages of a run, and say what each reported. */
+async function playAll(options, base, plays) {
+  const backends = await prepareAi(options, base, plays);
+  try {
+    const { failure } = backends;
+    const played =
+      failure === undefined
+        ? plays
+        : plays.filter((play) => play.feature !== AI_FEATURE);
+    const lost = plays
+      .filter((play) => !played.includes(play))
+      .map((play) => ({
+        ...pendingResult(play.kit.id, play.feature, play.clip !== null),
+        problems: [failure],
+      }));
+    for (const result of lost) writeResult(base.workDir, result);
+    if (played.length === 0) return lost;
+    const plan = {
+      ...base,
+      mode: options.dryRun ? "dry-run" : "record",
+      ai: backends.ai,
+      plays: played,
+    };
+    console.log(
+      `${options.dryRun ? "Playing" : "Recording"} ${String(played.length)} pages with ${String(options.workers)} workers.`
+    );
+    runPlaywright(plan, options);
+    return [...resultsOf(plan), ...lost];
+  } finally {
+    backends.stop();
+  }
+}
+
 async function main() {
   const options = parseRecordArgs(process.argv.slice(2));
   if (options.help) {
@@ -372,12 +479,25 @@ async function main() {
     filesDir: filesDir(directory),
     workDir: workDir(directory),
   };
-  const manifest = readManifest();
-  const clips = selectClips({ kits: options.kits, features: options.features });
-  const plays = plannedPlays(clips, manifest, options.only);
+  let manifest = readManifest();
+  let clips = selectClips({ kits: options.kits, features: options.features });
+  if (options.onlyMissing) {
+    ({ clips, manifest } = leftOver(clips, manifest, directories));
+    if (!options.dryRun) await saveManifest(manifest);
+    console.log(`${String(clips.length)} clips are missing.`);
+    if (clips.length === 0) return;
+  }
+  const plays = plannedPlays(
+    clips,
+    manifest,
+    options.only,
+    options.onlyMissing
+      ? (kit) => missingTourCuts(directories.workDir, kit)
+      : undefined
+  );
   const tours = options.dryRun
     ? []
-    : plannedTours(plays, manifest, options.only);
+    : plannedTours(plays, manifest, options.only, clips);
 
   // Found before a page is played, so a missing ffmpeg costs no recording.
   if (!options.dryRun) findTool(FFMPEG);
@@ -385,41 +505,28 @@ async function main() {
   const base = {
     capture: options.capture,
     baseUrl: `http://localhost:${String(SHOWCASE_PORT)}`,
-    ...directories,
+    filesDir: directories.filesDir,
+    workDir: options.dryRun
+      ? trialDir(directories.workDir, "dry-run")
+      : directories.workDir,
   };
-  const backends = await prepareAi(options, base, plays);
-  let results;
-  try {
-    const plan = {
-      ...base,
-      mode: options.dryRun ? "dry-run" : "record",
-      ai: backends.ai,
-      plays,
-    };
-    console.log(
-      `${options.dryRun ? "Playing" : "Recording"} ${String(plays.length)} pages with ${String(options.workers)} workers.`
-    );
-    runPlaywright(plan, options);
-    results = resultsOf(plan);
-  } finally {
-    backends.stop();
+  // A run that is stopped before it joins a tour leaves the tour to do.
+  for (const { kit } of tours) {
+    writeResult(base.workDir, pendingResult(kit, TOUR, true));
   }
+  const results = plays.length > 0 ? await playAll(options, base, plays) : [];
 
   if (options.dryRun) {
     printDryRun(results);
     return;
   }
 
-  const joined = await writeTours(tours, results, directories);
-  const recorded = [
-    ...results.filter((result) => result.ok && result.version !== undefined),
-    ...joined.written,
-  ];
-  const next = withResults(manifest, recorded);
-  writeFileSync(
-    MANIFEST_PATH,
-    await formatLikeRepo(MANIFEST_PATH, manifestText(next))
+  const all = [...results, ...(await joinTours(tours, results, directories))];
+  const recorded = all.filter(
+    (result) => result.ok && result.version !== undefined
   );
+  const next = withResults(manifest, recorded);
+  await saveManifest(next);
   mkdirSync(directory, { recursive: true });
   const page = join(directory, "index.html");
   writeFileSync(
@@ -433,11 +540,15 @@ async function main() {
   );
 
   console.log(`\n${reportText(sizeReport(next))}`);
-  for (const note of joined.notes) console.log(note);
   console.log(
     `\n${String(recorded.length)} clips written. Look at them: ${page}`
   );
-  if (printFailures(results) + joined.notes.length > 0) process.exitCode = 1;
+  if (printFailures(all) > 0) {
+    console.log(
+      "\nRecord them again: node scripts/record-clips.mjs --only-missing"
+    );
+    process.exitCode = 1;
+  }
 }
 
 main().catch((error) => {

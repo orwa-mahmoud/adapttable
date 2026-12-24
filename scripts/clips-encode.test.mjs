@@ -17,6 +17,7 @@ import {
   alignFrames,
   concatList,
   CROP_MAX_HEIGHT,
+  CROP_PAD,
   cropRect,
   ENCODING,
   fitWidth,
@@ -144,6 +145,13 @@ describe("the crop of a clip", () => {
     });
   });
 
+  it("never cuts a menu, however tall the crop may be", () => {
+    const table = { x: 40, y: 80, width: 880, height: 2000 };
+    const menu = { x: 600, y: 130, width: 300, height: 650 };
+    const crop = cropRect([table, menu], VIEWPORT, { whole: [menu] });
+    assert.equal(crop.y + crop.height, 130 + 650 + CROP_PAD);
+  });
+
   it("refuses a crop that is not in the window at all", () => {
     assert.throws(
       () => cropRect([{ x: 2000, y: 80, width: 300, height: 200 }], VIEWPORT),
@@ -152,17 +160,17 @@ describe("the crop of a clip", () => {
     assert.throws(() => unionOf([]), /at least one box/);
   });
 
-  it("gives every cut of a tour one frame from the table's corner", () => {
-    const filtering = tourRect(
-      { x: 40, y: 80, width: 880, height: 420 },
-      VIEWPORT
-    );
-    const grouping = tourRect(
-      { x: 40, y: 80, width: 880, height: 700 },
-      VIEWPORT
-    );
-    assert.deepEqual(filtering, grouping);
-    assert.deepEqual(filtering, { x: 28, y: 68, width: 904, height: 520 });
+  it("gives every cut of a tour one corner and one width", () => {
+    const corner = { x: 29, y: 80, width: 902 };
+    const panel = { x: 29, y: 130, width: 340, height: 560 };
+    const short = tourRect({ ...corner, height: 420 }, [], VIEWPORT);
+    const opened = tourRect({ ...corner, height: 420 }, [panel], VIEWPORT);
+    const tall = tourRect({ ...corner, height: 2000 }, [], VIEWPORT);
+    assert.deepEqual(short, { x: 17, y: 68, width: 928, height: 444 });
+    assert.deepEqual(opened, { ...short, height: 634 });
+    assert.deepEqual(tall, { ...short, height: 696 });
+    // The tallest cut has the tour's own shape, so all share one scale.
+    assert.equal(tall.width * TOUR_SIZE.height, tall.height * TOUR_SIZE.width);
   });
 
   it("turns CSS pixels into even frame pixels inside the frame", () => {
@@ -340,9 +348,9 @@ describe("the ffmpeg arguments", () => {
     assert.equal(after(cut, "-t"), "3.000");
     assert.match(
       after(cut, "-vf"),
-      /^crop=1808:1068:56:136,fps=30,scale=1280:720:/
+      /^crop=1808:1068:56:136,fps=30,scale=1280:960:/
     );
-    assert.match(after(cut, "-vf"), /pad=1280:720:/);
+    assert.match(after(cut, "-vf"), /pad=1280:960:/);
 
     const cuts = ["a.mkv", "b.mkv", "c.mkv"];
     const video = tourVideoArgs({ cuts, out: "tour.mp4" });
@@ -361,10 +369,10 @@ describe("the ffmpeg arguments", () => {
     assert.equal(after(video.args, "-map"), "[out]");
 
     const gif = tourGifArgs({ cuts, out: "tour.gif", step: GIF_LADDER[0] });
-    assert.deepEqual([gif.width, gif.height], [800, 450]);
+    assert.deepEqual([gif.width, gif.height], [800, 600]);
     assert.match(
       after(gif.args, "-filter_complex"),
-      /^\[0:v\]\[1:v\]\[2:v\]concat=n=3:v=1:a=0\[tour\];\[tour\]fps=12,scale=800:450:/
+      /^\[0:v\]\[1:v\]\[2:v\]concat=n=3:v=1:a=0\[tour\];\[tour\]fps=12,scale=800:600:/
     );
     assert.throws(
       () => tourVideoArgs({ cuts: [], out: "tour.mp4" }),
@@ -450,10 +458,15 @@ describe("what a clip must not show", () => {
 
   it("refuses content that is cut off at the window's edge", () => {
     const table = { x: 40, y: 80, width: 880, height: 2000 };
-    assert.deepEqual(cropProblems([table], VIEWPORT), []);
-    const menu = { x: 800, y: 120, width: 300, height: 200 };
-    assert.equal(cropProblems([table, menu], VIEWPORT).length, 1);
-    assert.equal(cropProblems([{ ...table, y: -30 }], VIEWPORT).length, 1);
+    assert.deepEqual(cropProblems([table], [], VIEWPORT), []);
+    const wide = { x: 800, y: 120, width: 300, height: 200 };
+    assert.equal(cropProblems([table, wide], [wide], VIEWPORT).length, 1);
+    assert.equal(cropProblems([{ ...table, y: -30 }], [], VIEWPORT).length, 1);
+    const low = { x: 40, y: 700, width: 300, height: 400 };
+    assert.match(
+      cropProblems([table, low], [low], VIEWPORT).join(),
+      /cut off at the bottom/
+    );
   });
 });
 

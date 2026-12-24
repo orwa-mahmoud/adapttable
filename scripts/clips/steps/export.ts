@@ -1,3 +1,6 @@
+import { expect } from "@playwright/test";
+
+import { button } from "../kit";
 import { partSelector } from "../stage";
 import { type ClipStep, DEMO, ENGLISH } from "./step";
 
@@ -29,10 +32,7 @@ export const exportClip: ClipStep = {
 
     await stage.step("start the export");
     await stage.click(
-      stage
-        .part("export-csv-button")
-        .or(stage.demo.locator("button").filter({ hasText: "Export CSV" }))
-        .first()
+      stage.part("export-csv-button").or(button(stage, "Export CSV")).first()
     );
     const progress = stage.page
       .locator(partSelector("export-progress-surface"))
@@ -42,8 +42,12 @@ export const exportClip: ClipStep = {
     await stage.hold(1500);
 
     await stage.step("let the job run");
+    // Every report of the skipped time arrives, not the last one alone.
+    await stage.page.clock.runFor(SKIPPED_MS);
     stage.mark("poster");
-    await stage.page.clock.fastForward(SKIPPED_MS);
-    await stage.hold(3400);
+    await expect(
+      progress.locator(partSelector("export-progress-download")).first()
+    ).toBeVisible();
+    await stage.hold(1500);
   },
 };

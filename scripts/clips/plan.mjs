@@ -47,6 +47,9 @@ export const TOUR_CUTS = Object.freeze([
   { feature: "selection", seconds: 2 },
 ]);
 
+/** The features the tour is cut from, by slug. */
+const TOUR_FEATURES = Object.freeze(TOUR_CUTS.map((cut) => cut.feature));
+
 /**
  * The clips a kit's README shows. A README is read on npm and on GitHub,
  * where only a GIF plays by itself, so these clips also get a GIF. Every
@@ -248,10 +251,12 @@ export function selectClips({ kits = [], features = [] } = {}) {
  * unless that feature is selected too.
  *
  * @param {readonly ClipRef[]} clips
+ * @param {(kit: string) => readonly string[]} [cutsToPlay] The features to
+ *   play for a selected tour, where some of its cuts are there already.
  * @returns {ClipPlay[]}
  */
-export function playsFor(clips) {
-  const sources = new Set(TOUR_CUTS.map((cut) => cut.feature));
+export function playsFor(clips, cutsToPlay = () => TOUR_FEATURES) {
+  const sources = new Set(TOUR_FEATURES);
   /** @type {Map<string, ClipPlay>} */
   const plays = new Map();
   const playOf = (kit, feature) => {
@@ -265,7 +270,7 @@ export function playsFor(clips) {
   };
   for (const { kit, feature } of clips) {
     if (feature === TOUR) {
-      for (const cut of TOUR_CUTS) playOf(kit, cut.feature);
+      for (const cut of cutsToPlay(kit)) playOf(kit, cut);
     } else playOf(kit, feature).clip = true;
   }
   return [...plays.values()];
@@ -336,11 +341,14 @@ export const USAGE = `Record the clips of the showcase.
   node scripts/record-clips.mjs --kit vue/element-plus  one kit
   node scripts/record-clips.mjs --feature pivot         one feature, every kit
   node scripts/record-clips.mjs --kit react/mantine --feature pivot --only gif
+  node scripts/record-clips.mjs --only-missing          what is left or failed
   node scripts/record-clips.mjs --dry-run               play, record nothing
 
   --kit <framework/path>   a kit; repeat it, or separate several with commas
   --feature <slug>         a feature, or "tour"; repeat it, or use commas
   --only <mp4|gif|jpg>     write only these files of a clip already recorded
+  --only-missing           skip the clips that are recorded; record those that
+                           are not, or whose last recording failed
   --dry-run                play every step and report failing steps and crops
   --workers <n>            pages played at once (default 2)
   --ai <mode>              ${AI_MODES.join(" | ")} (default auto)
@@ -374,6 +382,7 @@ function oneOf(option, value, allowed) {
  *   kits: string[],
  *   features: string[],
  *   only: string[],
+ *   onlyMissing: boolean,
  *   dryRun: boolean,
  *   workers: number,
  *   ai: string,
@@ -388,6 +397,7 @@ export function parseRecordArgs(argv) {
       kit: { type: "string", multiple: true },
       feature: { type: "string", multiple: true },
       only: { type: "string", multiple: true },
+      "only-missing": { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
       workers: { type: "string", default: "2" },
       ai: { type: "string", default: "auto" },
@@ -410,11 +420,17 @@ export function parseRecordArgs(argv) {
   if (only.length > 0 && values["dry-run"]) {
     throw new Error("--only writes files and --dry-run writes none: use one");
   }
+  if (only.length > 0 && values["only-missing"]) {
+    throw new Error(
+      "--only adds files to a recorded clip and --only-missing skips it: use one"
+    );
+  }
   return {
     help: values.help,
     kits: listOf(values.kit),
     features: listOf(values.feature),
     only: [...new Set(only)],
+    onlyMissing: values["only-missing"],
     dryRun: values["dry-run"],
     workers,
     ai: oneOf("ai", values.ai, AI_MODES),

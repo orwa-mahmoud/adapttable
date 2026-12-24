@@ -9,7 +9,6 @@
  */
 import { expect, type Locator, type Page } from "@playwright/test";
 
-import { angularPart } from "../../e2e/angular-kit";
 import { now } from "./capture";
 import { pulsePointer, raisePointer, showKey } from "./pointer";
 import type { AiPlan, ClipKit, Point, Rect } from "./types";
@@ -19,6 +18,9 @@ const GLIDE_MS = 350;
 
 /** The moves one glide is made of. */
 const GLIDE_STEPS = 20;
+
+/** The fewest moves a drag is made of, recorded or not. */
+const DRAG_STEPS = 6;
 
 /** The pause between two typed characters, in milliseconds. */
 const TYPE_DELAY_MS = 45;
@@ -32,6 +34,12 @@ const DEMO_ROOTS = ".mx-demo, .ai-demo";
 /** A `data-adapttable-part` selector. */
 export const partSelector = (name: string): string =>
   `[data-adapttable-part="${name}"]`;
+
+/**
+ * One entry of a table, drawn as a table row, as a grid row, or as a phone's
+ * card.
+ */
+const ENTRIES = `tbody tr, [data-row-id], ${partSelector("card")}`;
 
 /** Ease in and out, 0 to 1. */
 const ease = (t: number): number =>
@@ -74,10 +82,56 @@ async function standsStill(element: Element): Promise<boolean> {
   return true;
 }
 
-/** In the page: how far an element can still scroll down, after a frame. */
-async function roomBelow(element: Element): Promise<number> {
+/** In the page: how far an element can still scroll each way, after a frame. */
+async function roomToScroll(
+  element: Element
+): Promise<{ above: number; below: number }> {
   await new Promise(requestAnimationFrame);
-  return element.scrollHeight - element.clientHeight - element.scrollTop;
+  return {
+    above: element.scrollTop,
+    below: element.scrollHeight - element.clientHeight - element.scrollTop,
+  };
+}
+
+/** In the page: the boxes of the elements that are drawn and stand still. */
+function restingBoxes(elements: Element[]): Rect[] {
+  const moves = (element: Element): boolean => {
+    for (
+      let parent: Element | null = element;
+      parent;
+      parent = parent.parentElement
+    ) {
+      const running = parent
+        .getAnimations()
+        .some(
+          (animation) =>
+            animation.playState === "running" &&
+            animation.effect?.getComputedTiming().iterations !== Infinity
+        );
+      if (running) return true;
+    }
+    return false;
+  };
+  return elements
+    .filter((element) => element.checkVisibility() && !moves(element))
+    .map((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    })
+    .filter((box) => box.width > 0 && box.height > 0);
+}
+
+/**
+ * In the page: whether the middle of an element is what a reader sees there,
+ * and not scrolled away or covered.
+ */
+function isOnTop(element: Element): boolean {
+  const box = element.getBoundingClientRect();
+  const hit = document.elementFromPoint(
+    box.x + box.width / 2,
+    box.y + box.height / 2
+  );
+  return hit !== null && element.contains(hit);
 }
 
 export class Stage {
@@ -92,6 +146,11 @@ export class Stage {
   readonly demo: Locator;
   /** Every box the clip has shown so far: the crop is their union. */
   readonly boxes: Rect[] = [];
+  /**
+   * The boxes among them that the crop never cuts: every surface that
+   * opened, and every element a step checked is seen.
+   */
+  readonly whole: Rect[] = [];
   /**
    * The text the clip has shown: the crop root and every surface that
    * opened, as they read at each step of the play that records nothing.
@@ -121,14 +180,8 @@ export class Stage {
     this.currentStep = name;
   }
 
-  /**
-   * A part of the table. On an Angular kit that keeps a part under its own
-   * hook, or has none, the kit's own lookup finds it.
-   */
+  /** A part of the table, by the name every kit gives it. */
   part(name: string, within?: Locator): Locator {
-    if (this.kit.framework === "angular") {
-      return angularPart(this.kit, this.page, name, within ?? this.demo);
-    }
     return (within ?? this.demo).locator(partSelector(name));
   }
 
@@ -137,15 +190,13 @@ export class Stage {
    * popover, a drawer, a menu.
    */
   surfacePart(name: string): Locator {
-    if (this.kit.framework === "angular") {
-      return angularPart(this.kit, this.page, name).filter({ visible: true });
-    }
     return this.page.locator(partSelector(name)).filter({ visible: true });
   }
 
   /** Wait for the page to be ready to record, and put it in place. */
   async ready(): Promise<void> {
     await expect(this.root).toBeVisible();
+    await this.checkTable();
     await this.page.evaluate(() => document.fonts.ready.then(() => undefined));
     // The site's navigation is sticky: the root sits just below it, and the
     // page stays where it is for the whole clip.
@@ -162,6 +213,21 @@ export class Stage {
     await this.frameRoot();
   }
 
+  /** Check that the table holds entries with text in them, and no error. */
+  async checkTable(): Promise<void> {
+    await expect(
+      this.demo
+        .locator(ENTRIES)
+        .filter({ hasText: /\S/, visible: true })
+        .first(),
+      "the table shows no rows"
+    ).toBeVisible();
+    await expect(
+      this.part("error").filter({ visible: true }),
+      "the table shows an error"
+    ).toHaveCount(0);
+  }
+
   /** Put the pointer at its starting place, beside the table's corner. */
   async resetPointer(): Promise<void> {
     const box = await this.boxOf(this.root);
@@ -176,13 +242,25 @@ export class Stage {
   }
 
   /**
-   * Take the crop root's box, as it is now, into the crop, and read what the
-   * clip shows at this moment.
+   * Take the crop root's box and those of the open surfaces, as they are
+   * now, into the crop, and read what the clip shows at this moment.
    */
   async frameRoot(): Promise<void> {
     const box = await this.root.boundingBox();
     if (box) this.boxes.push(box);
+    // Only the play that records nothing decides the crop.
+    if (!this.recording) {
+      for (const surface of this.surfaces) {
+        this.keepWhole(...(await surface.evaluateAll(restingBoxes)));
+      }
+    }
     await this.readTexts();
+  }
+
+  /** Take boxes into the crop that it must hold from edge to edge. */
+  private keepWhole(...boxes: readonly Rect[]): void {
+    this.boxes.push(...boxes);
+    this.whole.push(...boxes);
   }
 
   /**
@@ -192,10 +270,41 @@ export class Stage {
   async show(surface: Locator): Promise<void> {
     await expect(surface).toBeVisible();
     await this.settle(surface);
-    this.boxes.push(await this.boxOf(surface));
+    this.keepWhole(await this.boxOf(surface));
     this.surfaces.push(surface);
     await this.readTexts();
     await raisePointer(this.page);
+  }
+
+  /**
+   * Check that a reader sees an element: it is drawn, not scrolled out of
+   * its box and not covered, and the crop holds it.
+   */
+  async seen(target: Locator): Promise<void> {
+    await expect(target).toBeVisible();
+    await expect
+      .poll(() => target.evaluate(isOnTop), {
+        message: `${String(target)} is scrolled away or covered`,
+      })
+      .toBe(true);
+    this.keepWhole(await this.boxOf(target));
+  }
+
+  /**
+   * Scroll the table smoothly until an element of it is seen, as far as it
+   * takes and no further.
+   */
+  async reveal(target: Locator): Promise<void> {
+    await expect(target).toBeVisible();
+    await target.evaluate((element) => {
+      element.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+        behavior: "smooth",
+      });
+    });
+    await this.settle(target);
+    await this.seen(target);
   }
 
   /**
@@ -261,8 +370,13 @@ export class Stage {
   /** Move the pointer to a point, eased, as a hand does. */
   async glideTo(point: Point): Promise<void> {
     await raisePointer(this.page);
+    await this.moveTo(point);
+  }
+
+  /** Take the mouse from where it is to a point, in small eased moves. */
+  private async moveTo(point: Point, fewest = 1): Promise<void> {
     const from = this.at;
-    const steps = this.recording ? GLIDE_STEPS : 1;
+    const steps = this.recording ? GLIDE_STEPS : fewest;
     for (let index = 1; index <= steps; index++) {
       const t = ease(index / steps);
       await this.page.mouse.move(
@@ -328,10 +442,11 @@ export class Stage {
   }
 
   /**
-   * Turn the wheel over an element that scrolls, faster with every turn. The
-   * page behind it stands still: the first turn waits until nothing covers
-   * the element, such as the backdrop of a menu that is fading out, and no
-   * turn goes past the rows the element has.
+   * Turn the wheel over an element that scrolls, faster with every turn: down
+   * for a distance above zero, up for one below it. The page behind it stands
+   * still: the first turn waits until nothing covers the element, such as the
+   * backdrop of a menu that is fading out, and no turn goes past the rows the
+   * element has.
    */
   async wheel(target: Locator, distance: number, turns = 12): Promise<void> {
     await this.glide(target);
@@ -346,12 +461,18 @@ export class Stage {
       .toBe(true);
     // Turn k is k parts of the whole: the turns add up to the distance.
     const parts = (turns * (turns + 1)) / 2;
+    const start = await target.evaluate(roomToScroll);
     for (let turn = 1; turn <= turns; turn++) {
-      const room = await target.evaluate(roomBelow);
-      const by = Math.min((distance * turn) / parts, room);
-      if (by > 0) await this.page.mouse.wheel(0, by);
+      const { above, below } = await target.evaluate(roomToScroll);
+      const by = Math.max(Math.min((distance * turn) / parts, below), -above);
+      if (by !== 0) await this.page.mouse.wheel(0, by);
       await this.hold(40);
     }
+    await expect
+      .poll(async () => (await target.evaluate(roomToScroll)).above, {
+        message: "the wheel did not scroll the table",
+      })
+      .not.toBe(start.above);
   }
 
   /** Press a key, with its name shown beside the pointer. */
@@ -366,10 +487,9 @@ export class Stage {
     await this.glide(target);
     const from = this.at;
     await this.page.mouse.down();
-    await this.page.mouse.move(from.x + by.x, from.y + by.y, { steps: 12 });
+    await this.moveTo({ x: from.x + by.x, y: from.y + by.y }, DRAG_STEPS);
     await this.hold(150);
     await this.page.mouse.up();
-    this.at = { x: from.x + by.x, y: from.y + by.y };
   }
 
   /** Let the picture stand, while it is being recorded. */

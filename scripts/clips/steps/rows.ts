@@ -1,10 +1,13 @@
 import { expect } from "@playwright/test";
 
-import { menuEntry, rowOf, scroller } from "../kit";
+import { menuEntry, menuOf, rowOf, scroller } from "../kit";
 import { BODY, type ClipStep, ENGLISH } from "./step";
 
 /** The record whose row is pinned. */
 const PINNED_ROW = "313";
+
+/** How far the table is scrolled down and back, in CSS pixels. */
+const SCROLL_BY = 300;
 
 /**
  * Pin a row from its menu, scroll under it, add a row. The menu's Delete is
@@ -21,7 +24,7 @@ export const rowsClip: ClipStep = {
     const row = rowOf(stage, PINNED_ROW);
     await stage.click(stage.part("row-actions-trigger", row).first());
     const pin = menuEntry(stage, "Pin to top");
-    await stage.show(pin);
+    await stage.show(menuOf(pin));
 
     await stage.step("pin the row to the top");
     await stage.click(pin);
@@ -30,12 +33,30 @@ export const rowsClip: ClipStep = {
     await stage.hold(900);
 
     await stage.step("scroll the table under the pinned row");
-    await stage.wheel(await scroller(stage), 300);
+    const box = await scroller(stage);
+    await stage.wheel(box, SCROLL_BY);
+    await stage.seen(
+      stage
+        .part("pinned-top")
+        .locator('[data-column-key="person"]')
+        .filter({ visible: true })
+        .first()
+    );
     await stage.hold(700);
+
+    await stage.step("scroll back to the first rows");
+    await stage.wheel(box, -SCROLL_BY);
+    await stage.hold(300);
 
     await stage.step("add a row");
     await stage.click(stage.part("add-row").first());
-    await expect(stage.demo).toContainText("New person");
+    // The new row is the first one under the pinned row.
+    await stage.seen(
+      stage.demo
+        .getByText("New person", { exact: true })
+        .filter({ visible: true })
+        .first()
+    );
     await stage.hold(1000);
   },
 };

@@ -220,6 +220,7 @@ describe("the options of record-clips", () => {
       kits: [],
       features: [],
       only: [],
+      onlyMissing: false,
       dryRun: false,
       workers: 2,
       ai: "auto",
@@ -267,6 +268,10 @@ describe("the options of record-clips", () => {
     assert.throws(() => parseRecordArgs(["--workers", "two"]), /--workers/);
     assert.throws(
       () => parseRecordArgs(["--dry-run", "--only", "gif"]),
+      /use one/
+    );
+    assert.throws(
+      () => parseRecordArgs(["--only-missing", "--only", "gif"]),
       /use one/
     );
     assert.throws(() => parseRecordArgs(["--kits", "react/mantine"]));

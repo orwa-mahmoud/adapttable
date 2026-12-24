@@ -1,7 +1,17 @@
 import { expect } from "@playwright/test";
 
-import { partSelector } from "../stage";
+import type { Stage } from "../stage";
 import { BODY, type ClipStep, ENGLISH } from "./step";
+
+/** The ids of the rows, from the top. */
+const order = (stage: Stage): Promise<(string | null)[]> =>
+  stage.demo
+    .locator("[data-row-id]")
+    .evaluateAll((elements) => [
+      ...new Set(
+        elements.map((element) => element.getAttribute("data-row-id"))
+      ),
+    ]);
 
 /**
  * Move the first row two places down from the keyboard. A pointer drag
@@ -17,6 +27,7 @@ export const rowReordering: ClipStep = {
 
     await stage.step("pick the first row up");
     const handle = stage.part("row-reorder-handle").first();
+    const [first] = await order(stage);
     await stage.glide(handle);
     await handle.focus();
     await stage.press("Space");
@@ -35,15 +46,11 @@ export const rowReordering: ClipStep = {
 
     await stage.step("drop it");
     await stage.press("Space");
-    const confirmation = page
-      .locator(partSelector("row-move-confirmation"))
-      .filter({ visible: true });
-    if ((await confirmation.count()) > 0) {
-      await stage.show(confirmation.first());
-      await stage.click(
-        confirmation.first().getByRole("button", { name: "Move", exact: true })
-      );
-    }
+    await expect
+      .poll(async () => (await order(stage))[2], {
+        message: "the first row is not the third one now",
+      })
+      .toBe(first);
     stage.mark("poster");
     await stage.hold(1200);
   },

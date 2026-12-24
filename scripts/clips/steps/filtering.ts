@@ -31,6 +31,7 @@ export const filtering: ClipStep = {
 
     await stage.step("remove the chip");
     await stage.click(stage.part("chip-remove").first());
+    await expect(stage.part("chip-remove")).toHaveCount(0);
     await expect(rows(stage)).not.toHaveCount(1);
     await stage.hold(900);
   },

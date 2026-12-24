@@ -35,13 +35,15 @@ import {
  * @param {readonly import("./plan.mjs").ClipRef[]} clips The selection.
  * @param {import("./manifest.mjs").ClipManifest} manifest
  * @param {readonly string[]} only The files asked for; none means all.
+ * @param {(kit: string) => readonly string[]} [cutsToPlay] The features to
+ *   play for a selected tour, where some of its cuts are there already.
  * @returns {PlannedPlay[]}
  */
-export function plannedPlays(clips, manifest, only) {
+export function plannedPlays(clips, manifest, only, cutsToPlay) {
   const tours = new Set(
     clips.filter((clip) => clip.feature === TOUR).map((clip) => clip.kit)
   );
-  return playsFor(clips).flatMap((play) => {
+  return playsFor(clips, cutsToPlay).flatMap((play) => {
     const kit = kitById(play.kit);
     const cut =
       play.tourCut && (only.length === 0 || tours.has(play.kit))
@@ -70,20 +72,23 @@ export function plannedPlays(clips, manifest, only) {
 
 /**
  * The tours a run joins once its pages are played: one for each kit that
- * refreshed a cut.
+ * refreshed a cut, and one for each selected tour, whose cuts may all be
+ * there from an earlier run.
  *
  * @param {readonly PlannedPlay[]} plays
  * @param {import("./manifest.mjs").ClipManifest} manifest
  * @param {readonly string[]} only
+ * @param {readonly import("./plan.mjs").ClipRef[]} [clips] The selection.
  * @returns {{ kit: string, version: number, outputs: string[] }[]}
  */
-export function plannedTours(plays, manifest, only) {
+export function plannedTours(plays, manifest, only, clips = []) {
   const kits = [
-    ...new Set(
-      plays
+    ...new Set([
+      ...plays
         .filter((play) => play.tourSeconds !== null)
-        .map((play) => play.kit.id)
-    ),
+        .map((play) => play.kit.id),
+      ...clips.filter((clip) => clip.feature === TOUR).map((clip) => clip.kit),
+    ]),
   ];
   return kits.map((kit) => ({
     kit,
