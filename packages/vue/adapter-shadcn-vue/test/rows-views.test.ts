@@ -255,8 +255,6 @@ it("says what a saved view's buttons do in the kit's own tooltip", async () => {
   expect(apply?.title).toBeTruthy();
   const label = rename?.getAttribute("aria-label") ?? "";
   expect(label).not.toBe("");
-  // The native hint, until the kit's tooltip is here.
-  expect(rename?.title).toBe(label);
   expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
   rename?.dispatchEvent(new MouseEvent("pointerenter"));
   await vi.waitFor(() =>

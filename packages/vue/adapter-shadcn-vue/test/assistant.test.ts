@@ -533,8 +533,12 @@ it("maps assistant variants and icon-only controls to genuine shadcn buttons wit
   expect(primary.getAttribute("data-size")).toBe("icon");
   expect(primary.getAttribute("aria-label")).toBe("Approve");
   expect(primary.getAttribute("aria-expanded")).toBe("true");
-  // The native hint, until the kit's tooltip is here.
-  expect(primary.title).toBe("Approve proposal");
+  primary.dispatchEvent(new MouseEvent("pointerenter"));
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[data-slot="tooltip-content"]')?.textContent
+    ).toContain("Approve proposal")
+  );
   expect(primary.textContent).toBe("✓");
   expect(primary.classList.contains("consumer-icon")).toBe(true);
   primary.click();
