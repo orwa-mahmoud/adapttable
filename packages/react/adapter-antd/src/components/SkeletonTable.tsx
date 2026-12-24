@@ -3,9 +3,8 @@ import { Card, Flex, Skeleton, Table } from "antd";
 
 import { SR_ONLY } from "./srOnly";
 
-export function skeletonLineWidth(isActions: boolean, index: number): string {
-  return isActions ? "72px" : loadingLineWidth(index);
-}
+/** The width of the placeholder line of a row's actions. */
+export const ACTIONS_LINE_WIDTH = "72px";
 
 function skeletonWidth(index: number, total: number): string {
   if (index === 0) return "34%";
@@ -54,7 +53,7 @@ export function SkeletonTable({
   const skeletonColumns = Array.from({ length: totalColumns }, (_, i) => {
     const isActions = Boolean(hasActions && i === totalColumns - 1);
     const width = isActions ? "96px" : skeletonWidth(i, dataColumns);
-    const lineWidth = skeletonLineWidth(isActions, i);
+    const lineWidth = isActions ? ACTIONS_LINE_WIDTH : loadingLineWidth(i);
     return {
       key: `skeleton-${i}`,
       width,

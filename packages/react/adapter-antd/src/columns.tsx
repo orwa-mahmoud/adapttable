@@ -74,6 +74,7 @@ import {
   OptionalTreeCell,
 } from "./components/featureSlots";
 import {
+  type AdaptTableExtraRow,
   type AdaptTableGroupRow,
   type GroupedDataRecord,
   isAdaptTableExtraRow,
@@ -529,6 +530,25 @@ const SELECTED_CELL = {
   background: "var(--ant-control-item-bg-active, rgba(0, 0, 0, 0.06))",
 };
 
+/** Props of the one cell an extra row has, across every data column. */
+function extraRowCell(
+  { extraKind, height }: AdaptTableExtraRow,
+  colSpan: number,
+  labels: Required<TableLabels>
+): Record<string, unknown> {
+  if (extraKind === "spacer") {
+    return { colSpan, style: { height, padding: 0 } };
+  }
+  const separator = extraKind === "separator";
+  return {
+    colSpan,
+    "data-adapttable-part": EXTRA_ROW_PARTS[extraKind].cell,
+    role: separator ? "separator" : undefined,
+    "aria-label": separator ? labels.rowSeparator : undefined,
+    style: EXTRA_OVER_SPAN_STYLE,
+  };
+}
+
 /** Cell props for a data column when grouping may produce synthetic rows. */
 function groupedOnCell<TRow>(
   columnKey: string,
@@ -917,24 +937,12 @@ export function buildColumns<TRow>({
         showSorterTooltip: false,
         onCell: (record: GroupedDataRecord<TRow>, rowIndex?: number) => {
           if (isAdaptTableExtraRow(record)) {
-            const colSpan = grouping?.dataColumnCount ?? columns.length;
-            if (columnIndex === 0 && record.extraKind === "spacer") {
-              return { colSpan, style: { height: record.height, padding: 0 } };
-            }
-            if (columnIndex === 0 && record.extraKind !== "spacer") {
-              return {
-                colSpan,
-                "data-adapttable-part": EXTRA_ROW_PARTS[record.extraKind].cell,
-                role:
-                  record.extraKind === "separator" ? "separator" : undefined,
-                "aria-label":
-                  record.extraKind === "separator"
-                    ? labels.rowSeparator
-                    : undefined,
-                style: EXTRA_OVER_SPAN_STYLE,
-              };
-            }
-            return { colSpan: 0 };
+            if (columnIndex > 0) return { colSpan: 0 };
+            return extraRowCell(
+              record,
+              grouping?.dataColumnCount ?? columns.length,
+              labels
+            );
           }
           const grouped = groupedOnCell(
             column.key,

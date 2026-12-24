@@ -1,12 +1,12 @@
-import { LoadingStatus } from "@adapttable/react/adapter";
+import { loadingLineWidth, LoadingStatus } from "@adapttable/react/adapter";
 import { ConfigProvider } from "antd";
 import { useContext, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import {
+  ACTIONS_LINE_WIDTH,
   line,
   type LoadingRowsProps,
-  skeletonLineWidth,
 } from "./SkeletonTable";
 
 /**
@@ -36,10 +36,11 @@ export function LoadingRows({
   const cells = cell?.colSpan ?? 0;
   // The rails before the data, such as the checkboxes, stay blank.
   const rails = Math.max(0, cells - columnCount - actions);
-  const contentOf = (at: number) =>
-    at < rails
-      ? null
-      : line(skeletonLineWidth(hasActions && at === cells - 1, at - rails));
+  const contentOf = (at: number) => {
+    if (at < rails) return null;
+    const isActions = hasActions && at === cells - 1;
+    return line(isActions ? ACTIONS_LINE_WIDTH : loadingLineWidth(at - rails));
+  };
   return (
     <>
       <span ref={setAnchor} />

@@ -34,6 +34,7 @@ import {
 import {
   type ChangeEvent,
   type CSSProperties,
+  type KeyboardEvent,
   type RefObject,
   useEffect,
   useLayoutEffect,
@@ -100,22 +101,24 @@ function HeaderMulti({
     open,
     placeUnderField
   );
+  // On the controls, which hold the focus in here; the disclosure never does.
+  const closeOnEscape = (event: KeyboardEvent<HTMLElement>) => {
+    const menu = menuRef.current;
+    if (event.key !== "Escape" || !menu?.open) return;
+    event.preventDefault();
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+  };
   return (
     <details
       ref={menuRef}
       style={{ position: "relative", width: "100%" }}
       onToggle={(event) => setOpen(event.currentTarget.open)}
-      onKeyDown={(event) => {
-        const menu = event.currentTarget;
-        if (event.key !== "Escape" || !menu.open) return;
-        event.preventDefault();
-        menu.open = false;
-        menu.querySelector("summary")?.focus();
-      }}
     >
       <summary
         aria-label={label}
         data-adapttable-part="filter-header-input"
+        onKeyDown={closeOnEscape}
         className={className}
         style={{
           cursor: "pointer",
@@ -173,6 +176,7 @@ function HeaderMulti({
             <input
               type="checkbox"
               checked={selected.includes(option.value)}
+              onKeyDown={closeOnEscape}
               onChange={(event: ChangeEvent<HTMLInputElement>) => {
                 onToggle(option.value, event.target.checked);
               }}
