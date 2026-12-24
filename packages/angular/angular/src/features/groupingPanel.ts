@@ -14,6 +14,8 @@ import {
   groupingPanelState,
 } from "@adapttable/core/binding";
 
+import { withFeatureModel } from "../featureModels";
+import { groupingPanelOver } from "../grouping/groupingPanelModel";
 import { type GroupingExtras, withGrouping } from "./grouping";
 
 /**
@@ -57,14 +59,18 @@ export function groupingPanel<TRow = unknown>(
   groupBy?: string | readonly string[],
   extras: GroupingPanelExtras<TRow> = {}
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    withGrouping({
-      ...coreGroupingPanel<TRow>(groupBy, extras),
-      initialGroupBy: groupBy,
-      extras,
-    }),
-    FEATURE_IMPLEMENTATIONS.groupingPanel,
-    GROUPING_PANEL_IMPLEMENTATION
+  return withFeatureModel(
+    withFeatureImplementation(
+      withGrouping({
+        ...coreGroupingPanel<TRow>(groupBy, extras),
+        initialGroupBy: groupBy,
+        extras,
+      }),
+      FEATURE_IMPLEMENTATIONS.groupingPanel,
+      GROUPING_PANEL_IMPLEMENTATION
+    ),
+    "groupingPanelModel",
+    groupingPanelOver
   );
 }
 

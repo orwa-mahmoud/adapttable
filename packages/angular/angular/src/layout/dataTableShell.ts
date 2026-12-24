@@ -230,7 +230,6 @@ export type {
   BodySlot,
   RowActionsCell,
 } from "./tableSurfaceHost";
-import { injectGroupingPanelState } from "../grouping/groupingPanelState";
 import type { TableGrouping } from "../grouping/tableGrouping";
 import { injectTableRowPinning } from "../rows/tableRowPinning";
 import { frontendRowModelOf } from "../source/rowModel";
@@ -2139,11 +2138,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "grouping-panel",
       [features.find((feature) => feature.id === "grouping-panel"), grouping],
       (injector) =>
-        injectGroupingPanelState({
+        featureModel(
+          features,
+          "groupingPanelModel"
+        )?.({
           table,
           source: viewSource,
           features,
           grouping,
+          runtime: () => tableRuntimeFor(table, viewSource, features, grouping),
           injector,
         })
     );

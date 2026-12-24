@@ -236,6 +236,10 @@ export const FEATURE_IMPLEMENTATIONS = {
     featureStateKey<(...inputs: never[]) => unknown>("grouping-model"),
   /** The grouping strip, from `groupingPanel()`. */
   groupingPanel: featureStateKey<GroupingPanelImplementation>("grouping-panel"),
+  /** Builds the strip's live state over that code, from `groupingPanel()`. */
+  groupingPanelModel: featureStateKey<(...inputs: never[]) => unknown>(
+    "grouping-panel-model"
+  ),
   /** Pinned rows, from `rowPinning()`. */
   rowPinning: featureStateKey<RowPinningImplementation>("row-pinning"),
   /** The expandable tree, from `tree()`. */
