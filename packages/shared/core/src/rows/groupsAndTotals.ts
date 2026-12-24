@@ -8,7 +8,7 @@
  * again only when a row that left or entered sits under it. Grand totals from an aggregate spec are
  * running accumulators that a patch moves by the rows that left and entered.
  */
-import { aggregate } from "../aggregate/aggregate";
+import { aggregate, hostAggregatesOf } from "../aggregate/aggregate";
 import type { DisplayValue } from "../display";
 import { groupsOrTotalsRequested } from "../grouping/groupKeys";
 import {
@@ -22,6 +22,7 @@ import {
   makeGroupRowKey,
   partitionGroupedRows,
 } from "../grouping/groupRows";
+import { shallowEqual } from "../state/viewState";
 import { stableKey } from "../utils/stableKey";
 import {
   type Derivation,
@@ -77,9 +78,10 @@ function layoutFingerprint<TRow>(config: IncrementalViewConfig<TRow>): string {
 }
 
 /**
- * What the partition and the totals are made from. Callbacks a host rebuilds
- * on every render count by presence; `derivedKey` carries what they answer,
- * and any change to it derives the stage again from the rows.
+ * What the partition and the totals are made from. Callbacks count by
+ * presence: a new one is asked over the kept buckets instead. `derivedKey`
+ * names the operations, and any change to it derives the stage again from the
+ * rows.
  */
 function contentFingerprint<TRow>(config: IncrementalViewConfig<TRow>): string {
   return stableKey({
@@ -132,6 +134,37 @@ function sameOrderAndFilter<TRow>(
     next.length === drawn.length &&
     next.every((entry, index) => sameEntry(entry, drawn[index]!))
   );
+}
+
+/**
+ * The cells of the drawn groups under a new `groupAggregates`, or `undefined`
+ * when the kept ones stand. The function may read the host's own state, such
+ * as a currency, so it is asked again over the kept buckets; the same function
+ * reads no row. Cells of groups folded away are left out: unfolding asks for
+ * them.
+ */
+function renewedCells<TRow>(
+  view: IncrementalView<TRow>,
+  kept: ReadonlyMap<string, Cells>,
+  before: IncrementalViewConfig<TRow>,
+  config: IncrementalViewConfig<TRow>
+): ReadonlyMap<string, Cells> | undefined {
+  if (
+    hostAggregatesOf(before.groupAggregates) ===
+    hostAggregatesOf(config.groupAggregates)
+  ) {
+    return undefined;
+  }
+  const aggregator = groupAggregator(config);
+  const cells = new Map<string, Cells>();
+  let same = true;
+  for (const entry of view.groups ?? []) {
+    if (entry.kind !== "group") continue;
+    const next = aggregator?.(entry.leafRows);
+    if (next) cells.set(entry.key, next);
+    same &&= shallowEqual(next, kept.get(entry.key));
+  }
+  return same && cells.size === kept.size ? undefined : cells;
 }
 
 /**
@@ -365,8 +398,11 @@ export function groupsAndTotals<TRow>(): DerivedStage<TRow> {
       const before = evaluation.config;
       const sameContent =
         contentFingerprint(before) === contentFingerprint(config);
+      const kept = sameContent ? stateOf(evaluation.derivation) : undefined;
+      const cells = kept && renewedCells(view, kept.cells, before, config);
       if (
         sameContent &&
+        !cells &&
         layoutFingerprint(before) === layoutFingerprint(config) &&
         sameOrderAndFilter(view, evaluation, config)
       ) {
@@ -381,7 +417,7 @@ export function groupsAndTotals<TRow>(): DerivedStage<TRow> {
       }
       // A new record's copies hold the same rows in the same order, so the
       // kept buckets still describe them.
-      const previous = sameContent ? stateOf(evaluation.derivation) : undefined;
+      const previous = kept && cells ? { ...kept, cells } : kept;
       return derivedRecord(view.rows, filtered, sorted, {
         ...evaluation,
         config,

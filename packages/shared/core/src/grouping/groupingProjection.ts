@@ -6,7 +6,11 @@
  * whether a server's groups replace client math, and which source the table
  * renders. It does not subscribe, and it does not keep a copy of the state.
  */
-import type { DeclaredAggregates } from "../aggregate/aggregate";
+import {
+  type DeclaredAggregates,
+  declaredAggregates,
+  withDeclaredAggregates,
+} from "../aggregate/aggregate";
 import type { ColumnMetadata } from "../contracts/columns";
 import type { ExtraRow } from "../rows/extraRows";
 import type { GroupCollapseActions } from "./groupCollapse";
@@ -21,7 +25,12 @@ import {
   groupShowMoreRequest,
 } from "./groupingRuntime";
 import type { GroupByInput } from "./groupKeys";
-import type { GroupNode, GroupPaging, GroupSort } from "./groupRows";
+import type {
+  GroupAggregatesFn,
+  GroupNode,
+  GroupPaging,
+  GroupSort,
+} from "./groupRows";
 
 /**
  * The source fields the projection reads.
@@ -86,6 +95,74 @@ export interface GroupingProjectionInput<TRow> {
   readonly paging?: GroupPaging;
   /** Host-injected separators and full-width rows. */
   readonly extraRows?: readonly ExtraRow[];
+}
+
+/** `next` with what `mapper` declares. */
+function declaredAs<TRow>(
+  mapper: (rows: readonly TRow[]) => unknown,
+  next: (rows: readonly TRow[]) => unknown
+): (rows: readonly TRow[]) => unknown {
+  const declared = declaredAggregates(mapper);
+  return declared
+    ? withDeclaredAggregates(next as GroupAggregatesFn<TRow>, declared)
+    : next;
+}
+
+/**
+ * A totals mapper that reads a group's rows once, for a binding whose values
+ * are reactive. It reads them again when the group has other rows, or when a
+ * ref or a signal the mapper read has changed.
+ *
+ * @param mapper - The host's `groupAggregates`.
+ * @param remember - The binding's computed value: it returns the reader.
+ * @returns The mapper, declaring what `mapper` declares.
+ *
+ * @public
+ */
+export function rememberedGroupTotals<TRow>(
+  mapper: (rows: readonly TRow[]) => unknown,
+  remember: (read: () => unknown) => () => unknown
+): (rows: readonly TRow[]) => unknown {
+  const totals = new WeakMap<readonly TRow[], () => unknown>();
+  return declaredAs(mapper, (rows) => {
+    let read = totals.get(rows);
+    if (!read) {
+      read = remember(() => mapper(rows));
+      totals.set(rows, read);
+    }
+    return read();
+  });
+}
+
+/**
+ * The host's group functions as new ones, for a projection that runs again
+ * because a ref or a signal they read has changed. The functions themselves
+ * are then the same, and only a new one is asked again over the same rows.
+ *
+ * @param functions - The host's functions; `groupAggregates` comes from
+ *   {@link rememberedGroupTotals}, so asking it again reads no row twice.
+ * @returns The same functions under new identities.
+ *
+ * @public
+ */
+export function groupFunctionsAnew<TRow>(
+  functions: Pick<
+    GroupingProjectionInput<TRow>,
+    "groupAggregates" | "groupSort" | "groupFilter"
+  >
+): Pick<
+  GroupingProjectionInput<TRow>,
+  "groupAggregates" | "groupSort" | "groupFilter"
+> {
+  const { groupAggregates, groupSort, groupFilter } = functions;
+  return {
+    groupAggregates:
+      groupAggregates &&
+      declaredAs(groupAggregates, (rows) => groupAggregates(rows)),
+    groupSort:
+      typeof groupSort === "function" ? (a, b) => groupSort(a, b) : groupSort,
+    groupFilter: groupFilter && ((group) => groupFilter(group)),
+  };
 }
 
 /**

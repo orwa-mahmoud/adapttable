@@ -712,6 +712,84 @@ describe("configureIncrementalView", () => {
     });
   });
 
+  describe("group totals given anew over the same rows", () => {
+    const totalsIn = (unit: string) =>
+      vi.fn((rows: readonly Person[]) => ({
+        budget: `${String(rows.length)} ${unit}`,
+      }));
+    const start = (
+      groupAggregates: ReturnType<typeof totalsIn>,
+      config: Partial<IncrementalViewConfig<Person>> = {}
+    ) =>
+      createIncrementalView(ROWS, {
+        getRowId: byId,
+        columns: COLS,
+        groupBy: ["team", "status"],
+        groupFooters: true,
+        groupAggregates,
+        ...config,
+      });
+    const cells = (view: IncrementalView<Person>) =>
+      view.groups?.flatMap((entry) =>
+        entry.kind === "group" || entry.kind === "groupFooter"
+          ? [entry.aggregateCells?.budget]
+          : []
+      );
+
+    it("asks a function that reads the host's own state again", () => {
+      const view = start(totalsIn("USD"));
+      const euros = totalsIn("EUR");
+      const next = configureIncrementalView(view, { groupAggregates: euros });
+      expect(cells(next)).toEqual(cells(start(totalsIn("EUR"))));
+      expect(cells(next)).not.toEqual(cells(view));
+      expect(next.sorted).toBe(view.sorted);
+
+      // The function it holds reads no row again.
+      const reads = euros.mock.calls.length;
+      const again = configureIncrementalView(next, { groupAggregates: euros });
+      expect(again.groups).toBe(next.groups);
+      expect(euros).toHaveBeenCalledTimes(reads);
+    });
+
+    it("keeps the drawn entries when a new function answers alike", () => {
+      const view = start(totalsIn("USD"));
+      const inline = totalsIn("USD");
+      const next = configureIncrementalView(view, { groupAggregates: inline });
+      expect(next.groups).toBe(view.groups);
+      expect(inline).toHaveBeenCalled();
+    });
+
+    it("asks it for a group that was folded away when it changed", () => {
+      const view = start(totalsIn("USD"));
+      const top = view.groups?.find((entry) => entry.kind === "group")?.key;
+      const folded = configureIncrementalView(view, {
+        collapsedGroupIds: new Set([top ?? ""]),
+      });
+      const turned = configureIncrementalView(folded, {
+        groupAggregates: totalsIn("EUR"),
+      });
+      const open = configureIncrementalView(turned, {
+        collapsedGroupIds: new Set<string>(),
+      });
+      expect(cells(open)).toEqual(cells(start(totalsIn("EUR"))));
+    });
+
+    it("asks nothing when only the reader's overrides are applied anew", () => {
+      const host = totalsIn("USD");
+      const wrapped = () =>
+        withGroupAggregateOverrides<Person>(host, { budget: "none" }, [
+          { key: "budget", header: "Budget", aggregatable: true },
+        ]);
+      const view = start(host, { groupAggregates: wrapped() });
+      const reads = host.mock.calls.length;
+      const next = configureIncrementalView(view, {
+        groupAggregates: wrapped(),
+      });
+      expect(next.groups).toBe(view.groups);
+      expect(host).toHaveBeenCalledTimes(reads);
+    });
+  });
+
   describe("a column's value inputs under the same key", () => {
     interface Named {
       id: string;

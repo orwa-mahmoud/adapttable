@@ -1888,9 +1888,11 @@ export {
   removeGroupingKey,
 } from "./grouping/groupingPanelModel";
 export {
+  groupFunctionsAnew,
   groupingCollapseCommands,
   groupingShowMoreAction,
   projectedGroupingSource,
+  rememberedGroupTotals,
 } from "./grouping/groupingProjection";
 export type {
   GroupedRowModelOptions,

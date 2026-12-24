@@ -1,16 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { aggregate, declaredAggregates } from "../aggregate/aggregate";
 import type { ColumnMetadata } from "../contracts/columns";
 import type { QueryGroupRow } from "../source/queryGroups";
 import { createControllableStore } from "../state/controllableStore";
 import { groupCollapseActions } from "./groupCollapse";
 import {
+  groupFunctionsAnew,
   groupingCollapseCommands,
   groupingProjectionBundle,
   groupingShowMoreAction,
   groupingSourceOf,
   projectedGroupingSource,
   projectGrouping,
+  rememberedGroupTotals,
 } from "./groupingProjection";
 import { createGroupPagingController } from "./groupPaging";
 
@@ -47,6 +50,50 @@ function project(
     ...overrides,
   });
 }
+
+describe("group functions of a reactive binding", () => {
+  it("reads a group's rows once, and again through the binding's own value", () => {
+    const mapper = vi.fn((group: readonly Row[]) => ({ n: group.length }));
+    const made: (() => unknown)[] = [];
+    const totals = rememberedGroupTotals(mapper, (read) => {
+      made.push(read);
+      let known: unknown;
+      return () => (known ??= read());
+    });
+    expect(totals(rows)).toEqual({ n: 3 });
+    expect(totals(rows)).toBe(totals(rows));
+    expect(totals(pageSlice)).toEqual({ n: 1 });
+    expect(mapper).toHaveBeenCalledTimes(2);
+    expect(made).toHaveLength(2);
+  });
+
+  it("hands the same functions on under new identities", () => {
+    const groupAggregates = aggregate<Row>({ budget: "sum" }, { columns });
+    const groupFilter = () => true;
+    const byLabel = (a: { label: string }, b: { label: string }) =>
+      a.label.localeCompare(b.label);
+    const first = groupFunctionsAnew<Row>({
+      groupAggregates,
+      groupFilter,
+      groupSort: byLabel,
+    });
+    const second = groupFunctionsAnew<Row>({
+      groupAggregates,
+      groupFilter,
+      groupSort: byLabel,
+    });
+    expect(first.groupAggregates).not.toBe(second.groupAggregates);
+    expect(first.groupFilter).not.toBe(second.groupFilter);
+    expect(first.groupSort).not.toBe(second.groupSort);
+    expect(first.groupAggregates?.(rows)).toEqual({ budget: 60 });
+    expect(declaredAggregates(first.groupAggregates)).toEqual({
+      budget: "sum",
+    });
+    expect(groupFunctionsAnew<Row>({ groupSort: "count" })).toEqual({
+      groupSort: "count",
+    });
+  });
+});
 
 describe("projectGrouping", () => {
   it("groups the full filtered set and warns only when the source cannot", () => {

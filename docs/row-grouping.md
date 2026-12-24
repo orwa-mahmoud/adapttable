@@ -602,7 +602,12 @@ export function People() {
 - **Shared mapper.** `groupAggregates(rows)` uses the same `(rows) => cells`
   shape as `summaryRow` (`SummaryRowFn` on `@adapttable/react`); reuse
   one function for both if the math is identical — or build both with
-  `aggregate()` (below).
+  `aggregate()` (below). It may read your own state, such as a currency. A new
+  function is asked for every group's total again, which reads every row, and
+  the groups are drawn again only when a total changed. The same function costs
+  nothing, so in React keep it with `useCallback` or outside the component when
+  the table holds many rows. In Vue and Angular one function that reads a ref or
+  a signal is enough: the totals follow it.
 - **Session aggregation overrides.** Each active column has its own operation.
   Reader choices overlay the developer's `aggregatable.default`, declared
   `groupAggregates`, or original `query.aggregates`. Removing a developer
