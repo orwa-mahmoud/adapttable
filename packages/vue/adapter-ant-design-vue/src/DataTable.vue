@@ -11,6 +11,7 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
   useHostSlots,
@@ -35,19 +36,10 @@ import { antdCard } from "./presentation/AntdMobileCards";
 import { rowActionsControlKey } from "./rowActionsSlot";
 
 defineOptions({ inheritAttrs: false });
-const {
-  searchable = true,
-  pager = true,
-  forceMobile = undefined,
-  urlSync = undefined,
-  multiSort = undefined,
-  fitColumns = undefined,
-  collapsibleColumnGroups = undefined,
-  scrollToTopOnChange = undefined,
-  isLoading = undefined,
-  isFetching = undefined,
-  ...props
-} = defineProps<DataTableProps<TRow>>();
+const props = withDefaults(
+  defineProps<DataTableProps<TRow>>(),
+  TABLE_PROP_DEFAULTS
+);
 const emit = defineEmits<{
   "update:columnLayout": [layout: ColumnLayoutState];
   "update:density": [density: TableDensity];
@@ -68,16 +60,6 @@ const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
     {
       ...props,
-      searchable,
-      pager,
-      forceMobile,
-      urlSync,
-      multiSort,
-      fitColumns,
-      collapsibleColumnGroups,
-      scrollToTopOnChange,
-      isLoading,
-      isFetching,
       footer: footer.value,
       confirm: props.confirm ?? confirmRequest,
       onDensityChange: (density: TableDensity) => {
@@ -146,7 +128,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
     :model="shell"
     :options="{
       ...props,
-      searchable,
+      searchable: props.searchable,
       classNames: names,
     }"
     :slots="antdSurfaceControls(tableControls())"

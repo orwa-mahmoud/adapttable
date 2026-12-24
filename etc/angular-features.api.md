@@ -16,6 +16,7 @@ import { Command } from '@adapttable/core';
 import { ContextMenuItem } from '@adapttable/core';
 import { ContextMenuTarget } from '@adapttable/core';
 import { ContrastRules } from '@adapttable/core/binding';
+import { CoreCustomLayoutView } from '@adapttable/core/binding';
 import { DirtyCellState } from '@adapttable/core';
 import { EditingOptions as EditingOptions_2 } from '@adapttable/core';
 import { ExtraRow } from '@adapttable/core';
@@ -221,6 +222,9 @@ export interface ColumnDef<TRow> extends Omit<ColumnMetadata<TRow>, "header" | "
 export function columnGroups(): AdaptTableFeature;
 
 // @public
+export function columnLayout(): AdaptTableFeature;
+
+// @public
 export function columnMenu(options?: ColumnMenuOptions): AdaptTableFeature;
 
 // @public
@@ -302,29 +306,8 @@ export type CustomLayoutRender<TRow> = TemplateRef<{
 }>;
 
 // @public
-export interface CustomLayoutView<TRow> {
-    // (undocumented)
-    readonly activeRowId: string | undefined;
+export interface CustomLayoutView<TRow> extends CoreCustomLayoutView<TRow, CustomLayoutContainerProps, CustomLayoutItemProps> {
     readonly cell: RowCallback<[row: TRow, key: string], CustomLayoutCell<TRow> | undefined>;
-    // (undocumented)
-    readonly clearSearchAndFilters: () => void;
-    readonly containerProps: CustomLayoutContainerProps;
-    readonly empty: boolean;
-    readonly itemProps: RowCallback<[row: TRow, index: number], CustomLayoutItemProps>;
-    // (undocumented)
-    readonly labels: Required<TableLabels>;
-    readonly loading: boolean;
-    readonly noResults: boolean;
-    readonly phone: boolean;
-    // (undocumented)
-    readonly rowId: RowCallback<[row: TRow], string>;
-    readonly rows: readonly TRow[];
-    readonly selection: {
-        readonly isSelected: RowCallback<[row: TRow], boolean>;
-        readonly toggle: RowCallback<[row: TRow], void>;
-    } | undefined;
-    // (undocumented)
-    readonly setActiveRow: (id: string | undefined) => void;
     readonly virtual: CustomLayoutVirtual<TRow> | undefined;
 }
 
@@ -422,6 +405,7 @@ export function grouping<TRow = unknown>(groupBy: string | readonly string[], ex
 // @public
 export interface GroupingExtras<TRow = unknown> {
     readonly collapsedGroupIds?: readonly string[];
+    readonly defaultCollapsedGroupIds?: readonly string[];
     readonly groupAggregates?: (rows: readonly TRow[]) => unknown;
     readonly groupFilter?: (group: GroupNode<TRow>) => boolean;
     readonly groupFooters?: boolean;
@@ -535,7 +519,7 @@ export interface NestedTable<TRow = unknown> {
 }
 
 // @public
-export function nestedTable<TRow>(nested: NestedTableFor<TRow>, options?: RowDetailOptions): AdaptTableFeature;
+export function nestedTable<TRow>(nested: NestedTableFor<TRow>, options?: RowDetailFeatureOptions): AdaptTableFeature;
 
 // @public
 export interface NestedTableContext<TRow = unknown> {
@@ -573,12 +557,18 @@ export interface RowAppearanceOptions<TRow> {
 }
 
 // @public
-export function rowDetail<TRow>(renderRowDetail: Renderer<RowDetailContext<TRow>>, options?: RowDetailOptions): AdaptTableFeature;
+export function rowDetail<TRow>(renderRowDetail: Renderer<RowDetailContext<TRow>>, options?: RowDetailFeatureOptions): AdaptTableFeature;
 
 // @public
 export interface RowDetailContext<TRow> {
     readonly $implicit: TRow;
     readonly row: TRow;
+}
+
+// @public
+export interface RowDetailFeatureOptions extends RowDetailOptions {
+    readonly expandedRowIds?: MaybeSignal<readonly string[]>;
+    readonly onExpandedRowIdsChange?: (ids: string[]) => void;
 }
 
 export { RowEditHandler }
@@ -649,6 +639,7 @@ export function tree<TRow>(options?: TreeFeatureOptions<TRow>): AdaptTableFeatur
 
 // @public
 export interface TreeFeatureOptions<TRow> {
+    readonly defaultExpandedIds?: readonly string[];
     readonly expandedIds?: MaybeSignal<readonly string[]>;
     readonly getChildren?: (row: TRow) => readonly TRow[] | undefined;
     readonly getParentId?: (row: TRow) => string | null | undefined;

@@ -6,7 +6,8 @@
 
 import { ActionApprovalPolicy } from '@adapttable/core/binding';
 import { ACTIVE_FILTER_CHIPS } from '@adapttable/core/binding';
-import { ActiveFilterChip } from '@adapttable/core';
+import { ActiveFilterChip } from '@adapttable/core/binding';
+import { ActiveFilterChip as ActiveFilterChip_2 } from '@adapttable/core';
 import { ActiveFilterChipsSlotProps } from '@adapttable/core/binding';
 import { AGENT_ALWAYS_ALLOW_STATE } from '@adapttable/core/binding';
 import { AGENT_APPROVAL_STATE } from '@adapttable/core/binding';
@@ -25,15 +26,23 @@ import { applyCollapsedColumnGroups } from '@adapttable/core/binding';
 import { ApprovalPresentation } from '@adapttable/core/binding';
 import { ApprovalReviewSlots as ApprovalReviewSlots_2 } from '@adapttable/core/binding';
 import { AssemblyFns } from '@adapttable/core/binding';
+import { assistantButtonStyle } from '@adapttable/core/binding';
 import { BASE_LABELS } from '@adapttable/core/binding';
 import { BatchEditBarProps as BatchEditBarProps_2 } from '@adapttable/core/binding';
 import { BatchEditStoreOptions } from '@adapttable/core';
 import { bodyCellsHaveRowSpan } from '@adapttable/core/binding';
 import { BulkAction } from '@adapttable/core';
 import { BulkBarModel } from '@adapttable/core/binding';
+import { CARD_CELL_STYLE } from '@adapttable/core/binding';
+import { CARD_GRID_COLUMNS } from '@adapttable/core/binding';
+import { CARD_GRID_STYLE } from '@adapttable/core/binding';
+import { CARD_LINE_ATTRIBUTE } from '@adapttable/core/binding';
+import { CARD_MIN_WIDTH_REM } from '@adapttable/core/binding';
+import { cardListStyle } from '@adapttable/core/binding';
 import { CellConflictAsk } from '@adapttable/core';
 import { CellEdit } from '@adapttable/core';
 import { CellEditHandler } from '@adapttable/core';
+import { CellEditorOption } from '@adapttable/core';
 import { CellRange } from '@adapttable/core';
 import { CellSaveStoreOptions } from '@adapttable/core';
 import { cellsForRow } from '@adapttable/core/binding';
@@ -45,6 +54,7 @@ import { ChecklistFilterState } from '@adapttable/core/binding';
 import { ChecklistSlots } from '@adapttable/core/binding';
 import { ChecklistValue } from '@adapttable/core';
 import { ChecklistWindow } from '@adapttable/core/binding';
+import { ChipLabelResolver } from '@adapttable/core/binding';
 import { ChromeBodyRegion } from '@adapttable/core/binding';
 import { ChromeBodySlot } from '@adapttable/core/binding';
 import { ChromeExtraSlot } from '@adapttable/core/binding';
@@ -93,7 +103,10 @@ import { ContextMenuItem } from '@adapttable/core';
 import { ContextMenuPoint } from '@adapttable/core';
 import { ContextMenuSlots as ContextMenuSlots_2 } from '@adapttable/core/binding';
 import { ContextMenuSurfaceProps } from '@adapttable/core/binding';
+import { ContextMenuTarget } from '@adapttable/core';
 import { ContrastRules } from '@adapttable/core/binding';
+import { CoreFilteringFamilyFactories } from '@adapttable/core/binding';
+import { CoreStandardFeatureFactories } from '@adapttable/core/binding';
 import { createMenuNavigation } from '@adapttable/core/binding';
 import { CSSProperties } from 'vue';
 import { CssProperties } from '@adapttable/core/binding';
@@ -190,23 +203,26 @@ import { FindInTableState } from '@adapttable/core/binding';
 import { FindSearchProps } from '@adapttable/core/binding';
 import { flattenColumnTree } from '@adapttable/core/binding';
 import { flattenFeatures } from '@adapttable/core/binding';
+import { FLOATING_MENU_STYLE } from '@adapttable/core/binding';
+import { floatMenu } from '@adapttable/core/binding';
 import { formatMultiDraft } from '@adapttable/core/editing';
 import { FrontendEngineFactory } from '@adapttable/core';
+import { FULL_LINE_STYLE } from '@adapttable/core/binding';
 import { FullscreenState } from '@adapttable/core/binding';
 import { GetCellSpan } from '@adapttable/core';
 import { GridFocusAnnouncerSlotProps } from '@adapttable/core/binding';
 import { GridFocusState } from '@adapttable/core/binding';
-import { GroupAggregatesFn } from '@adapttable/core';
-import { GroupByInput } from '@adapttable/core';
 import { GroupCollapseState } from '@adapttable/core/binding';
-import { GroupedFlatEntry } from '@adapttable/core';
 import { GroupedHeaderAlign } from '@adapttable/core';
 import { groupedHeaderAlign } from '@adapttable/core/binding';
 import { groupedHeaderCellStyle } from '@adapttable/core/binding';
 import { groupedHeaderChildRule } from '@adapttable/core/binding';
 import { groupedHeaderLabelStyle } from '@adapttable/core/binding';
+import { GroupedTableView } from '@adapttable/core/binding';
 import { GroupingPanelSlotProps } from '@adapttable/core/binding';
 import { GroupingPanelSlots as GroupingPanelSlots_2 } from '@adapttable/core/binding';
+import { GroupNode } from '@adapttable/core';
+import { GroupSort } from '@adapttable/core';
 import { HeaderGroupCell } from '@adapttable/core/binding';
 import { headerGroupRow } from '@adapttable/core/binding';
 import { headerGroupRows } from '@adapttable/core/binding';
@@ -220,8 +236,11 @@ import { insertExtrasBeforeRows } from '@adapttable/core/binding';
 import { isColumnGroupRenderKey } from '@adapttable/core/binding';
 import { isColumnGroupStubKey } from '@adapttable/core/binding';
 import { isColumnGroupSummaryKey } from '@adapttable/core/binding';
+import { isComposingKey } from '@adapttable/core/binding';
+import { isDangerColor } from '@adapttable/core/binding';
 import { isExtraEntry } from '@adapttable/core/binding';
 import { KitEnvironment } from '@adapttable/core/binding';
+import { LINE_START_STYLE } from '@adapttable/core/binding';
 import { LiveFeatureHost } from '@adapttable/core/binding';
 import { LocalizedFeature } from '@adapttable/core/binding';
 import { MaybeRefOrGetter } from 'vue';
@@ -250,7 +269,10 @@ import { PinnedSide } from '@adapttable/core';
 import { PivotAggProps } from '@adapttable/core/binding';
 import { PivotPanelChromeProps as PivotPanelChromeProps_2 } from '@adapttable/core/binding';
 import { PivotPanelSlots as PivotPanelSlots_2 } from '@adapttable/core/binding';
+import { PlaceFloatingMenu } from '@adapttable/core/binding';
+import { placeMenuAtPoint } from '@adapttable/core/binding';
 import { PlainSlotKey } from '@adapttable/core/binding';
+import { PropType } from 'vue';
 import { PublicProps } from 'vue';
 import { QueryCondition } from '@adapttable/core';
 import { QueryFilterGroup } from '@adapttable/core';
@@ -278,8 +300,10 @@ import { RowPinningState } from '@adapttable/core/binding';
 import { rowPinSignature } from '@adapttable/core/binding';
 import { RowReorderActions } from '@adapttable/core';
 import { rowReorderDropStyle } from '@adapttable/core/binding';
+import { RowReorderHandler } from '@adapttable/core';
 import { RowReorderHandleSlotProps } from '@adapttable/core/binding';
 import { RowReorderMoveButtonProps } from '@adapttable/core/binding';
+import { RowReorderOptions } from '@adapttable/core';
 import { rowReorderSignature } from '@adapttable/core/binding';
 import { RowReorderSlot } from '@adapttable/core';
 import { RowReorderSnapshot } from '@adapttable/core';
@@ -292,6 +316,7 @@ import { rowStyleSignature } from '@adapttable/core/binding';
 import { RuntimeChromeInput } from '@adapttable/core/binding';
 import { SavedView } from '@adapttable/core';
 import { SavedViewControlKey } from '@adapttable/core/binding';
+import { SavedViewsControllerOptions } from '@adapttable/core';
 import { SavedViewsPanelChromeProps as SavedViewsPanelChromeProps_2 } from '@adapttable/core/binding';
 import { SavedViewsPanelEmptyProps } from '@adapttable/core/binding';
 import { SavedViewsPanelInputProps } from '@adapttable/core/binding';
@@ -323,6 +348,7 @@ import { TableAssistantAvatars as TableAssistantAvatars_2 } from '@adapttable/co
 import { TableAssistantBadgeProps } from '@adapttable/core/binding';
 import { TableAssistantButtonProps as TableAssistantButtonProps_2 } from '@adapttable/core/binding';
 import { TableAssistantComposerProps } from '@adapttable/core/binding';
+import { TableAssistantControlStyle } from '@adapttable/core/binding';
 import { TableAssistantLanguageChipProps } from '@adapttable/core/binding';
 import { TableAssistantMenuProps as TableAssistantMenuProps_2 } from '@adapttable/core/binding';
 import { TableAssistantPanelProps as TableAssistantPanelProps_2 } from '@adapttable/core/binding';
@@ -396,6 +422,22 @@ export type AdapterFiltersFeature = <TRow>(defs?: readonly FilterDef<TRow>[], op
 
 export { AGENT_ALWAYS_ALLOW_STATE }
 
+// @internal
+export const AGENT_APPROVAL_ENTRY_PROPS: {
+    readonly pending: {
+        readonly type: PropType<AgentApprovalProps["pending"]>;
+    };
+    readonly labels: {
+        readonly type: PropType<AgentApprovalProps["labels"]>;
+    };
+    readonly className: {
+        readonly type: PropType<AgentApprovalProps["className"]>;
+    };
+    readonly buttonClassName: {
+        readonly type: PropType<AgentApprovalProps["buttonClassName"]>;
+    };
+};
+
 export { AGENT_APPROVAL_STATE }
 
 export { AGENT_PROGRESS_STATE }
@@ -426,7 +468,16 @@ export { AgentApprovalProposal }
 
 export { AgentApprovalProps }
 
+// @public
+export function anchoredPanelStyle(dir: string | undefined, anchor: HTMLElement | null | undefined): {
+    readonly width: string;
+    readonly translate: string;
+};
+
 export { applyCollapsedColumnGroups }
+
+// @public
+export function approvalKitControls(button: TableAssistantSlots["Button"], listClass: string): ApprovalReviewSlots;
 
 export { ApprovalPresentation }
 
@@ -457,13 +508,43 @@ export type ApprovalReviewSlots = ApprovalReviewSlots_2<VNodeChild>;
 // @public (undocumented)
 export function assertRequiredSlots<TRow>(features: readonly ComposedFeature<TRow>[], fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>): void;
 
+export { assistantButtonStyle }
+
 // @public
 export function assistantExampleIds(items: readonly {
     readonly id: string;
 }[]): string;
 
+// @public
+export interface AssistantKit extends Pick<TableAssistantSlots, "Composer" | "Menu" | "Sheet"> {
+    readonly button: (attrs: Readonly<Record<string, unknown>>, content: VNodeChild[]) => VNodeChild;
+    readonly classPrefix: string;
+    readonly select: (control: {
+        readonly attrs: Readonly<Record<string, unknown>>;
+        readonly value: string;
+        readonly options: readonly {
+            readonly value: string;
+            readonly label: string;
+        }[];
+        readonly onChange: (value: string) => void;
+    }) => VNodeChild;
+}
+
+// @public
+export function assistantKitControls(kit: AssistantKit): TableAssistantSlots;
+
+// @public
+export interface AssistantSheet {
+    readonly active: Readonly<ShallowRef<boolean>>;
+    readonly keydown: (event: KeyboardEvent) => void;
+    readonly requestClose: () => void;
+}
+
 // @public (undocumented)
 export type Attrs = Readonly<Record<string, unknown>>;
+
+// @public (undocumented)
+type Attrs_2 = Readonly<Record<string, unknown>>;
 
 export { BASE_LABELS }
 
@@ -477,6 +558,9 @@ export type BatchEditBarProps<TRow> = BatchEditBarProps_2<TRow>;
 
 // @public (undocumented)
 export function batchEditBarSlotKey<TRow>(): FeatureSlotKey<BatchEditBarProps_2<TRow>>;
+
+// @public
+export type BatchEditingFactory = <TRow>(onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>, extras?: EditingOptions<TRow>) => TableFeature<TRow>;
 
 export { bodyCellsHaveRowSpan }
 
@@ -542,6 +626,36 @@ export interface BulkActionsModel {
 // @public (undocumented)
 export type BulkActionsSlots = ActionButtonSlots;
 
+export { CARD_CELL_STYLE }
+
+export { CARD_GRID_COLUMNS }
+
+export { CARD_GRID_STYLE }
+
+export { CARD_LINE_ATTRIBUTE }
+
+export { CARD_MIN_WIDTH_REM }
+
+export { cardListStyle }
+
+// @public
+export interface CardRegions<TRow> {
+    readonly actions: VNodeChild;
+    readonly attrs: Attrs;
+    readonly detail: VNodeChild;
+    readonly expand: VNodeChild;
+    readonly expanded: boolean;
+    readonly fields: VNodeChild;
+    readonly reorder: VNodeChild;
+    readonly row: TRow;
+    readonly select: VNodeChild;
+    readonly selected: boolean;
+    readonly title: VNodeChild;
+}
+
+// @public
+export const CELL_EDITOR_PROPS: (keyof EditorProps)[];
+
 // @public
 export interface CellContext<TRow, TValue = unknown> {
     // (undocumented)
@@ -552,6 +666,52 @@ export interface CellContext<TRow, TValue = unknown> {
     readonly rowIndex: number;
     // (undocumented)
     readonly value: TValue;
+}
+
+// @public
+export function cellEditorFields<TSelectRef>(props: EditorProps, inputRef: FieldRef, selectRef: TSelectRef, popup: Ref<boolean>): {
+    checkbox: () => {
+        label: string;
+        checked: boolean;
+        inputRef: FieldRef;
+        onChange: (checked: boolean) => void;
+        class: string | undefined;
+        "aria-label": string;
+    };
+    select: () => {
+        value: string;
+        onChange: (value: string) => void;
+        ref: TSelectRef;
+        options: CellEditorOption[];
+        onVisibleChange: (open: boolean) => void;
+        class: string | undefined;
+        "aria-label": string;
+    };
+    multiSelect: () => {
+        value: string[];
+        onChange: (values: readonly string[]) => void;
+        ref: TSelectRef;
+        options: CellEditorOption[];
+        onVisibleChange: (open: boolean) => void;
+        class: string | undefined;
+        "aria-label": string;
+    };
+    input: () => {
+        type: "number" | "text" | "date" | "time" | "datetime-local";
+        value: string;
+        inputRef: FieldRef;
+        onChange: (value: string) => void;
+        class: string | undefined;
+        "aria-label": string;
+    };
+};
+
+// @public
+export interface CellEditorHost {
+    readonly fieldRef: () => FieldRef;
+    readonly hostAttrs: Attrs;
+    readonly popup: ShallowRef<boolean>;
+    readonly present: ComputedRef<boolean>;
 }
 
 export { CellRange }
@@ -588,6 +748,14 @@ export { ChecklistFilterProps }
 
 export { ChecklistSlots }
 
+// @public
+export interface ChoiceEditor {
+    readonly onChoiceBlur: () => void;
+    readonly onListBlur: (event: FocusEvent) => void;
+    readonly onListChange: (value: unknown) => void;
+    readonly onOpenChange: (open: boolean) => void;
+}
+
 export { ChromeBodyRegion }
 
 export { ChromeExtraSlot }
@@ -597,6 +765,13 @@ export { ChromeGroupSlot }
 export { ChromeRowSlot }
 
 export { ChromeVirtualPadSlot }
+
+// @public
+export interface CollapsibleParts {
+    readonly content: Component;
+    readonly root: Component;
+    readonly trigger: Component;
+}
 
 export { COLUMN_GROUP_ID_SEP }
 
@@ -637,6 +812,9 @@ export interface ColumnGroup<TRow> extends Omit<ColumnGroupDef<TRow>, "children"
     // (undocumented)
     readonly children: readonly ColumnInput<TRow>[];
 }
+
+// @public
+export function columnGroupCaption(caption: VNodeChild, toggle: VNodeChild): VNodeChild;
 
 export { columnGroupHeaderCaption }
 
@@ -721,6 +899,84 @@ readonly model: ColumnMenuModel;
 readonly slots: ColumnMenuSlots;
 } & {}, PublicProps>;
 
+// @public
+export interface ColumnMenuClassNames {
+    // (undocumented)
+    readonly columnMenu?: string;
+    // (undocumented)
+    readonly columnMenuAction?: string;
+    // (undocumented)
+    readonly columnMenuAutoSize?: string;
+    // (undocumented)
+    readonly columnMenuBulk?: string;
+    // (undocumented)
+    readonly columnMenuBulkButton?: string;
+    // (undocumented)
+    readonly columnMenuButton?: string;
+    // (undocumented)
+    readonly columnMenuChoice?: string;
+    // (undocumented)
+    readonly columnMenuChoiceLabel?: string;
+    // (undocumented)
+    readonly columnMenuChoiceSelect?: string;
+    // (undocumented)
+    readonly columnMenuGrip?: string;
+    // (undocumented)
+    readonly columnMenuHeader?: string;
+    // (undocumented)
+    readonly columnMenuItem?: string;
+    // (undocumented)
+    readonly columnMenuLabel?: string;
+    // (undocumented)
+    readonly columnMenuMore?: string;
+    // (undocumented)
+    readonly columnMenuPanel?: string;
+    // (undocumented)
+    readonly columnMenuPin?: string;
+    // (undocumented)
+    readonly columnMenuReset?: string;
+    // (undocumented)
+    readonly columnMenuSearch?: string;
+    // (undocumented)
+    readonly columnMenuSeparator?: string;
+    // (undocumented)
+    readonly columnMenuSubmenu?: string;
+    // (undocumented)
+    readonly columnMenuTitle?: string;
+    // (undocumented)
+    readonly columnMenuVisibility?: string;
+    // (undocumented)
+    readonly columnRenameAnnouncer?: string;
+    // (undocumented)
+    readonly columnRenameCancel?: string;
+    // (undocumented)
+    readonly columnRenameError?: string;
+    // (undocumented)
+    readonly columnRenameForm?: string;
+    // (undocumented)
+    readonly columnRenameInput?: string;
+    // (undocumented)
+    readonly columnRenameLabel?: string;
+    // (undocumented)
+    readonly columnRenameSave?: string;
+    // (undocumented)
+    readonly headerRenameAnnouncer?: string;
+    // (undocumented)
+    readonly headerRenameButton?: string;
+    // (undocumented)
+    readonly headerRenameCancel?: string;
+    // (undocumented)
+    readonly headerRenameError?: string;
+    // (undocumented)
+    readonly headerRenameForm?: string;
+    // (undocumented)
+    readonly headerRenameInput?: string;
+    // (undocumented)
+    readonly headerRenameLabel?: string;
+    // (undocumented)
+    readonly headerRenameSave?: string;
+}
+
 // @public (undocumented)
 export interface ColumnMenuDisplayRow {
     // (undocumented)
@@ -764,7 +1020,7 @@ export type ColumnMenuModel = ReturnType<typeof useColumnMenu>;
 export function columnMenuSlotKey<TRow>(): FeatureSlotKey<ColumnMenuSlotProps<TRow>>;
 
 // @public (undocumented)
-export interface ColumnMenuSlotProps<TRow> extends Omit<ColumnMenuSlotProps_2<TRow>, "allColumns" | "layout"> {
+export interface ColumnMenuSlotProps<TRow> extends Omit<ColumnMenuSlotProps_2<TRow>, "allColumns" | "layout" | "labels"> {
     // (undocumented)
     readonly allColumns: readonly ColumnDef<TRow>[];
     // (undocumented)
@@ -773,8 +1029,10 @@ export interface ColumnMenuSlotProps<TRow> extends Omit<ColumnMenuSlotProps_2<TR
     readonly container?: HTMLElement;
     // (undocumented)
     readonly featureHost?: FeatureHostState<TRow>;
+    readonly labels: ColumnMenuSlotProps_2<TRow>["labels"] & Pick<TableLabels_2, "columnMoved">;
     // (undocumented)
     readonly layout: ColumnLayout<TRow>;
+    readonly onAnnounce?: (message: string) => void;
 }
 
 // @public (undocumented)
@@ -843,6 +1101,26 @@ readonly model: CommandPaletteModel;
 // @public (undocumented)
 export const COMMAND_PALETTE_MODEL: FeatureStateKey<CommandPaletteModel>;
 
+// @public
+export function commandDialogFrame(parts: DialogParts, props: Pick<ManagedCommandPaletteSurfaceProps, "children" | "className" | "isCurrent" | "label" | "onClose" | "open"> & {
+    readonly container?: HTMLElement;
+    readonly dir: "ltr" | "rtl";
+}, opener: CommandDialogOpener, look: {
+    readonly backdropClass: string;
+    readonly contentClass: string;
+    readonly titleClass: string;
+    readonly attrs?: Readonly<Record<string, unknown>>;
+}): VNode;
+
+// @public
+export interface CommandDialogOpener {
+    readonly capture: () => void;
+    readonly restore: (event: Event) => void;
+}
+
+// @public
+export function commandDialogOpener(props: Pick<ManagedCommandPaletteSurfaceProps, "getOpener" | "isCurrent">): CommandDialogOpener;
+
 // @public (undocumented)
 export const CommandPaletteChrome: DefineSetupFnComponent<CommandPaletteChromeProps, {}, {}, CommandPaletteChromeProps & {}, PublicProps>;
 
@@ -905,6 +1183,9 @@ export type ComposedFeature<TRow> = TableFeature<TRow>;
 // @public
 export function composeElementRefs<TElement extends Element>(...refs: readonly ElementRef<TElement>[]): ElementRef<TElement>;
 
+// @public
+export function composerInput(props: Pick<TableAssistantComposerProps, "value" | "onChange">): (event: Event) => void;
+
 // @public (undocumented)
 export const CONTEXT_MENU_CONTROL: FeatureSlotKey<ActionPresentation & {
 readonly model: ContextMenuModel;
@@ -925,6 +1206,9 @@ export type ContextMenuChromeProps = Omit<ContextMenuChromeProps_2<VNodeChild>, 
     readonly presentation: ContextMenuPresentation;
 });
 
+// @public
+export type ContextMenuFactory = RowTypedFactory<DrawnContextMenu>;
+
 // @public (undocumented)
 export interface ContextMenuModel {
     // (undocumented)
@@ -933,6 +1217,20 @@ export interface ContextMenuModel {
     readonly close: () => void;
     // (undocumented)
     readonly items: readonly ContextMenuItem[];
+}
+
+// @public (undocumented)
+interface ContextMenuOptions<TRow> {
+    // (undocumented)
+    readonly items?: (target: ContextMenuTarget<TRow>) => readonly ContextMenuItem[];
+    readonly onFilter?: (key: string) => void;
+}
+
+// @public
+export interface ContextMenuParts {
+    readonly portal: Component;
+    readonly root: Component;
+    readonly trigger: Component;
 }
 
 // @public (undocumented)
@@ -949,10 +1247,30 @@ export interface ContextMenuPresentationProps extends Omit<Parameters<ContextMen
     }[];
 }
 
+// @public
+export interface ContextMenuSession {
+    readonly draw: () => ContextMenuTicket | null;
+    readonly isLatest: () => boolean;
+    readonly open: ShallowRef<boolean>;
+}
+
 // @public (undocumented)
 export type ContextMenuSlots = ContextMenuSlots_2<VNodeChild>;
 
 export { ContextMenuSurfaceProps }
+
+// @public
+export interface ContextMenuTicket {
+    readonly at: ContextMenuSurfaceProps<VNodeChild>["at"];
+    readonly close: () => void;
+    readonly isCurrent: () => boolean;
+}
+
+// @public
+export interface ControlledCheckbox {
+    readonly reconcile: () => void;
+    readonly requestChange: (value: unknown) => void;
+}
 
 // @public
 export function createAdapterAgentApprovalFeature(render: (props: AgentApprovalProps) => VNodeChild): StaticTableFeature;
@@ -971,13 +1289,31 @@ export function createKitAssistantEntry(input: KitAssistantEntryOptions): {
     agentApproval(): StaticTableFeature;
 };
 
+// @public
+export function createKitBatchEditing(...draws: Draws): RowTypedFactory<BatchEditingFactory>;
+
+// @public
+export function createKitContextMenu(slotsOf: KitContextMenuSlots): ContextMenuFactory;
+
+// @public
+export function createKitEditing(...draws: Draws): RowTypedFactory<EditingFactory>;
+
+// @public
+export function createKitEditingFamily(editing: EditingFactory, undoRedoButtons: () => StaticTableFeature): RowTypedListFactory<EditingFamilyFactory>;
+
+// @public
+export function createKitGroupingPanel(grouping: <TRow>(extras?: GroupingExtras<TRow>) => TableFeature<TRow>, panel: Component): typeof groupingPanel;
+
+// @public
+export function createKitRowEditing(...draws: Draws): RowTypedFactory<RowEditingFactory>;
+
 export { createMenuNavigation }
 
 // @public
 export function createPaginationFooter(controls: PaginationFooterControls): DefineSetupFnComponent<PaginationFooterProps, {}, {}, PaginationFooterProps & {}, PublicProps>;
 
 // @public
-export interface DataTableClassNames {
+export interface DataTableClassNames extends ColumnMenuClassNames {
     // (undocumented)
     readonly actionButton?: string;
     // (undocumented)
@@ -1030,64 +1366,6 @@ export interface DataTableClassNames {
     readonly columnGroup?: string;
     // (undocumented)
     readonly columnGroupToggle?: string;
-    // (undocumented)
-    readonly columnMenu?: string;
-    // (undocumented)
-    readonly columnMenuAction?: string;
-    // (undocumented)
-    readonly columnMenuAutoSize?: string;
-    // (undocumented)
-    readonly columnMenuBulk?: string;
-    // (undocumented)
-    readonly columnMenuBulkButton?: string;
-    // (undocumented)
-    readonly columnMenuButton?: string;
-    // (undocumented)
-    readonly columnMenuChoice?: string;
-    // (undocumented)
-    readonly columnMenuChoiceLabel?: string;
-    // (undocumented)
-    readonly columnMenuChoiceSelect?: string;
-    // (undocumented)
-    readonly columnMenuGrip?: string;
-    // (undocumented)
-    readonly columnMenuHeader?: string;
-    // (undocumented)
-    readonly columnMenuItem?: string;
-    // (undocumented)
-    readonly columnMenuLabel?: string;
-    // (undocumented)
-    readonly columnMenuMore?: string;
-    // (undocumented)
-    readonly columnMenuPanel?: string;
-    // (undocumented)
-    readonly columnMenuPin?: string;
-    // (undocumented)
-    readonly columnMenuReset?: string;
-    // (undocumented)
-    readonly columnMenuSearch?: string;
-    // (undocumented)
-    readonly columnMenuSeparator?: string;
-    // (undocumented)
-    readonly columnMenuSubmenu?: string;
-    // (undocumented)
-    readonly columnMenuTitle?: string;
-    // (undocumented)
-    readonly columnMenuVisibility?: string;
-    // (undocumented)
-    readonly columnRenameAnnouncer?: string;
-    // (undocumented)
-    readonly columnRenameCancel?: string;
-    // (undocumented)
-    readonly columnRenameError?: string;
-    // (undocumented)
-    readonly columnRenameForm?: string;
-    // (undocumented)
-    readonly columnRenameInput?: string;
-    // (undocumented)
-    readonly columnRenameLabel?: string;
-    // (undocumented)
-    readonly columnRenameSave?: string;
     // (undocumented)
     readonly columnSelect?: string;
     // (undocumented)
@@ -1325,22 +1603,6 @@ export interface DataTableClassNames {
     // (undocumented)
     readonly headerCell?: string;
     // (undocumented)
-    readonly headerRenameAnnouncer?: string;
-    // (undocumented)
-    readonly headerRenameButton?: string;
-    // (undocumented)
-    readonly headerRenameCancel?: string;
-    // (undocumented)
-    readonly headerRenameError?: string;
-    // (undocumented)
-    readonly headerRenameForm?: string;
-    // (undocumented)
-    readonly headerRenameInput?: string;
-    // (undocumented)
-    readonly headerRenameLabel?: string;
-    // (undocumented)
-    readonly headerRenameSave?: string;
-    // (undocumented)
     readonly loading?: string;
     // (undocumented)
     readonly loadingCard?: string;
@@ -1388,6 +1650,8 @@ export interface DataTableClassNames {
     readonly retry?: string;
     // (undocumented)
     readonly root?: string;
+    // (undocumented)
+    readonly rowActionsList?: string;
     // (undocumented)
     readonly rowActionsMenu?: string;
     // (undocumented)
@@ -1529,7 +1793,7 @@ export interface DataTableProps<TRow> {
     readonly assistant?: TableAssistantProps;
     // (undocumented)
     readonly classNames?: DataTableClassNames;
-    // (undocumented)
+    // @deprecated (undocumented)
     readonly collapsibleColumnGroups?: boolean;
     // (undocumented)
     readonly columnLayout?: ColumnLayoutState;
@@ -1554,7 +1818,7 @@ export interface DataTableProps<TRow> {
     readonly error?: Error | null;
     // (undocumented)
     readonly features?: readonly FeatureListEntry<ComposedFeature<NoInfer<TRow>>>[];
-    // (undocumented)
+    // @deprecated (undocumented)
     readonly fitColumns?: boolean;
     // (undocumented)
     readonly forceMobile?: boolean;
@@ -1572,27 +1836,33 @@ export interface DataTableProps<TRow> {
     readonly maxHeight?: number | string;
     // (undocumented)
     readonly mobileBreakpoint?: number;
-    // (undocumented)
+    // @deprecated (undocumented)
     readonly multiSort?: boolean;
+    readonly onClearFilters?: () => void;
     // (undocumented)
     readonly onDensityChange?: (density: TableDensity_2) => void;
     readonly onRowClick?: (row: TRow) => void;
+    readonly onRowsChange?: (rows: readonly TRow[]) => void;
     readonly onViewChange?: TableQueryListener;
     readonly pager?: boolean;
     // (undocumented)
     readonly paginationMode?: PaginationMode;
+    readonly prefetch?: (row: TRow) => void;
     // (undocumented)
     readonly refetch?: () => void | Promise<unknown>;
     // (undocumented)
     readonly rowActionsLayout?: RowActionsLayout;
     // (undocumented)
     readonly rowKey: (row: TRow) => string;
+    readonly scrollTopGap?: number;
+    readonly scrollToTopOnChange?: boolean;
     // (undocumented)
     readonly searchable?: boolean;
     // (undocumented)
     readonly searchDebounceMs?: number;
     readonly searchPlaceholder?: string;
     readonly skeletonRows?: number;
+    readonly sortByOptions?: readonly SortByOption[];
     readonly source?: TableSource<TRow>;
     readonly stickyHeader?: boolean;
     readonly stickyTop?: number;
@@ -1638,6 +1908,8 @@ export interface DataTableSlots<TRow> {
     tableFooter?: () => VNodeChild;
     // (undocumented)
     toolbar?: () => VNodeChild;
+    toolbarEnd?: () => VNodeChild;
+    toolbarStart?: () => VNodeChild;
 }
 
 // @public (undocumented)
@@ -1682,6 +1954,8 @@ export interface DataTableSurfaceSlots<TRow> {
         readonly model: UseDataTableShellResult<TRow>["desktop"]["value"];
         readonly classNames: DataTableClassNames;
     }) => VNodeChild;
+    readonly Empty?: (props: SurfaceEmptyProps) => VNodeChild;
+    readonly Error?: (props: SurfaceErrorProps) => VNodeChild;
     // (undocumented)
     readonly Loading: (props: {
         readonly rows: number;
@@ -1694,6 +1968,7 @@ export interface DataTableSurfaceSlots<TRow> {
         readonly model: UseDataTableShellResult<TRow>["mobile"]["value"];
         readonly classNames: DataTableClassNames;
     }) => VNodeChild;
+    readonly Refreshing?: (props: SurfaceRefreshingProps) => VNodeChild;
     // (undocumented)
     readonly Search: (props: {
         readonly attrs: Attrs;
@@ -1752,6 +2027,12 @@ export interface DensityControlProps extends ViewControlPresentation {
 }
 
 // @public
+export interface DensityRadios {
+    readonly change: (value: unknown) => void;
+    readonly radioRef: (value: string, instance: Element | ComponentPublicInstance | null) => void;
+}
+
+// @public
 export function desktopRowContext<TRow>(controls: object, model: DesktopTableModel<TRow>): object;
 
 // @public (undocumented)
@@ -1799,8 +2080,23 @@ export interface DesktopTableModel<TRow> {
     readonly summary?: TableSummaryModel<TRow>;
 }
 
+// @public
+export interface DialogParts {
+    readonly backdrop: Component;
+    readonly content: Component;
+    readonly portal: Component;
+    readonly root: Component;
+    readonly title: Component;
+}
+
 // @public (undocumented)
 export type DirtyEdits = Readonly<Pick<DirtyCellState, "count" | "confirm" | "confirmRow" | "confirmAll">>;
+
+// @public (undocumented)
+type DrawnContextMenu = <TRow>(options?: boolean | ContextMenuOptions<TRow>) => TableFeature<TRow>;
+
+// @public
+type Draws = readonly FeatureRender<never, VNodeChild>[];
 
 export { DUPLICATE_ROW_ACTION_KEY }
 
@@ -1884,8 +2180,23 @@ export function editableCellSlotKey<TRow>(): FeatureSlotKey<EditableCellSlotProp
 // @public
 export function editableCustomControl<TRow>(model: EditableCellModel<TRow>): CustomCellEditorCtrl;
 
+// @public
+export interface EditHistoryHandle {
+    readonly canRedo: boolean;
+    readonly canUndo: boolean;
+    readonly clear: () => void;
+    readonly redo: () => number;
+    readonly undo: () => number;
+}
+
 // @public (undocumented)
 export function editHistoryModelKey<TRow>(): FeatureStateKey<EditHistoryState<TRow>>;
+
+// @public
+export interface EditHistoryOptions {
+    readonly depth?: number;
+    readonly onChange?: (history: EditHistoryHandle) => void;
+}
 
 // @public (undocumented)
 export const EDITING_CHROME_MODEL: FeatureStateKey<EditingChromeModel<unknown>>;
@@ -1929,12 +2240,28 @@ export interface EditingChromeModel<TRow> {
 // @public (undocumented)
 export function editingChromeModelKey<TRow>(): FeatureStateKey<EditingChromeModel<TRow>>;
 
+// @public
+export type EditingFactory = <TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>) => TableFeature<TRow>;
+
+// @public
+export type EditingFamilyFactory = <TRow>(onCellEdit: CellEditHandler<TRow>, extras?: EditingOptions<TRow>) => readonly TableFeature<TRow>[];
+
 export { editingFamilyList }
 
 // @public (undocumented)
 export function editingModelKey<TRow>(): FeatureStateKey<EditingBundle<TRow>>;
 
+// @public (undocumented)
+type EditingOptions<TRow> = Omit<TableEditingOptions<TRow>, "rows" | "columns" | "rowKey" | "onCellEdit" | "onRowEdit" | "onBatchEdit" | "rowEditing" | "batchEditing"> & {
+    readonly rowEditIcons?: RowEditIcons;
+};
+
 export { editorInputType }
+
+// @public (undocumented)
+type EditorProps = EditableCellEditorProps<unknown> & {
+    className?: string;
+};
 
 // @public (undocumented)
 export type ElementRef<TElement extends Element = HTMLElement> = (element: TElement | null) => void;
@@ -1970,6 +2297,9 @@ export interface ExportChromeProps extends ActionPresentation {
 }
 
 export { ExportHandlerState }
+
+// @public
+export function exportMessages(props: Pick<Parameters<ExportSlots["Surface"]>[0], "message" | "error">, className: string | undefined): VNodeChild[];
 
 // @public (undocumented)
 export function ExportProgressChrome(props: ExportProgressChromeProps): VNodeChild;
@@ -2079,6 +2409,7 @@ export interface FeatureMountContext<TRow = unknown> {
     readonly root: Readonly<ShallowRef<HTMLElement | null>>;
     // (undocumented)
     readonly rowInventory?: Readonly<ShallowRef<TableRowInventory<TRow>>>;
+    readonly rowSelection?: Readonly<ShallowRef<RowSelection | undefined>>;
     // (undocumented)
     readonly runtime: TableRuntime<TRow>;
     // (undocumented)
@@ -2123,6 +2454,12 @@ export interface FeatureState {
 
 export { featureStateKey }
 
+// @public
+export function fieldPartWidget(field: Component, part: FilterFieldPart): FilterWidget;
+
+// @public
+type FieldRef = (target: HTMLInputElement | HTMLTextAreaElement | null) => void;
+
 // @public (undocumented)
 export const FILL_HANDLE_CONTROL: FeatureSlotKey<FillHandleCellSlotProps<GridFocusState> & {
 readonly firstRowIndex?: number;
@@ -2147,6 +2484,9 @@ export interface FillHandleChromeProps {
     // (undocumented)
     readonly windowIndex: number;
 }
+
+// @public
+export function fillHandleDraw(handle: (attrs: Readonly<Record<string, unknown>>) => VNodeChild, className: string): FeatureRender<never, VNodeChild>;
 
 export { FillHandleSlotProps }
 
@@ -2180,6 +2520,12 @@ export interface FilterChipButtonProps {
 }
 
 // @public
+export interface FilterChipProps {
+    readonly label: string;
+    readonly remove: FilterChipButtonProps;
+}
+
+// @public
 export function FilterChipsChrome(props: ActiveFilterChipsSlotProps & {
     readonly slots: FilterChipsSlots;
     readonly classNames?: FilterChipsClassNames;
@@ -2197,6 +2543,7 @@ export interface FilterChipsClassNames {
 
 // @public (undocumented)
 export interface FilterChipsSlots {
+    readonly Chip?: (props: FilterChipProps) => VNodeChild;
     // (undocumented)
     readonly Clear: (props: FilterChipButtonProps) => VNodeChild;
     // (undocumented)
@@ -2249,7 +2596,7 @@ export interface FilterFieldDraft<TRow> {
     readonly checkbox: (key: string, label: string, checked: boolean, onChange: FilterCheckboxProps["onChange"]) => void;
     readonly checkboxGroup: () => void;
     readonly id: string;
-    readonly input: (key: string, value: string, type: FilterInputProps["type"], onChange: FilterInputProps["onChange"]) => void;
+    readonly input: (key: string, value: string, type: FilterInputProps["type"], onChange: FilterInputProps["onChange"], caption?: string, placeholder?: string) => void;
     readonly label: string;
     readonly loads: (state: FilterOptionsState) => void;
     readonly options: FilterFieldOptions<TRow>;
@@ -2368,6 +2715,9 @@ export { FilterHeaderSelectProps }
 // @public
 export type FilterHeaderSlots = FilterHeaderSlots_2<VNodeChild>;
 
+// @public
+export type FilteringFamilyFactory = <TRow>(defs: readonly FilterDef<TRow>[]) => readonly TableFeature<TRow>[];
+
 export { filteringFamilyList }
 
 // @public (undocumented)
@@ -2395,6 +2745,9 @@ export interface FilterOptionsState {
     // (undocumented)
     readonly options: readonly FilterOption[];
 }
+
+// @public
+export function filterPanelButtonClass(part: string, names: DataTableClassNames): string | undefined;
 
 // @public (undocumented)
 export interface FilterPanelButtonProps {
@@ -2444,7 +2797,7 @@ export interface FilterPanelModel<TRow> {
     // (undocumented)
     readonly anchor: HTMLElement | null;
     // (undocumented)
-    readonly chips?: readonly ActiveFilterChip[];
+    readonly chips?: readonly ActiveFilterChip_2[];
     // (undocumented)
     readonly clear: () => void;
     // (undocumented)
@@ -2518,6 +2871,9 @@ export interface FilterPanelSurfaceProps {
 }
 
 // @public
+export function filterPanelTrigger(control: Parameters<FilterPanelSlots<unknown>["Trigger"]>[0], names: DataTableClassNames, button: (attrs: Attrs, content: VNodeChild) => VNodeChild): VNodeChild;
+
+// @public
 export const FILTERS_PANEL: FeatureSlotKey<Readonly<Record<string, never>>>;
 
 // @public (undocumented)
@@ -2542,10 +2898,32 @@ export function filtersOn(engine: FilterEngine): RowTypedFactory<AdapterFiltersF
 
 // @public (undocumented)
 export interface FiltersOptions {
+    readonly extraChips?: readonly ActiveFilterChip[];
     readonly fields?: boolean;
+    readonly filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
     // (undocumented)
     readonly mode?: "popover" | "drawer";
     readonly tree?: boolean;
+}
+
+// @public
+export interface FilterSurface {
+    readonly captureKeydown: (event: KeyboardEvent) => void;
+    readonly close: FilterPanelSurfaceProps["onClose"];
+    readonly container: () => HTMLElement | undefined;
+    readonly focusPanel: () => void;
+    readonly keydown: (event: KeyboardEvent) => void;
+    readonly opened: () => boolean;
+    readonly shown: () => boolean;
+}
+
+// @public
+export interface FilterSurfacePanel {
+    readonly handled?: (event: KeyboardEvent) => boolean;
+    readonly managed?: () => boolean;
+    readonly panel: () => HTMLElement | null;
+    readonly root?: string;
+    readonly trapTab?: (event: KeyboardEvent, panel: HTMLElement) => boolean;
 }
 
 export { FilterTreeBuilderProps }
@@ -2558,9 +2936,27 @@ export function FilterTreeChrome<TRow>(props: {
     readonly controls: FilterTreeSlots<VNodeChild>;
 }): VNodeChild;
 
+// @public
+export function filterTreeControls(kit: FilterTreeKit): FilterTreeSlots<VNodeChild>;
+
+// @public
+export function filterTreeDisclosure(parts: CollapsibleParts, triggerClass: string): FilterTreeSlots<VNodeChild>["Disclosure"];
+
 export { FilterTreeDisclosureProps }
 
 export { FilterTreeInputProps }
+
+// @public
+export interface FilterTreeKit extends Pick<FilterTreeSlots<VNodeChild>, "Disclosure"> {
+    readonly button: (attrs: Attrs_2, label: string) => VNodeChild;
+    readonly input: (control: KitField & {
+        readonly type: "text" | "number" | "date";
+    }) => VNodeChild;
+    readonly label: Component;
+    readonly select: (control: KitField & {
+        readonly options: Parameters<FilterTreeSlots["Select"]>[0]["options"];
+    }) => VNodeChild;
+}
 
 // @public (undocumented)
 export type FilterTreeModel<TRow> = ReturnType<typeof useFilterTreeModel<TRow>>["value"];
@@ -2642,10 +3038,20 @@ export { flattenColumnTree }
 
 export { flattenFeatures }
 
+export { FLOATING_MENU_STYLE }
+
+export { floatMenu }
+
 // @public
 export function focusControlRef(kit: string, set: (target: {
     focus(): void;
 } | null) => void): VNodeProps["ref"];
+
+// @public
+export function focusFirstMenuItem(menu: HTMLElement): void;
+
+// @public
+export function focusMenuOnOpen(schedule: (run: () => void) => void, isCurrent?: () => boolean, whenDrawn?: (host: HTMLElement, run: () => void) => void): (instance: unknown) => void;
 
 // @public
 export interface FooterContext<TRow, TValue = unknown> {
@@ -2656,6 +3062,8 @@ export interface FooterContext<TRow, TValue = unknown> {
 }
 
 export { formatMultiDraft }
+
+export { FULL_LINE_STYLE }
 
 // @public (undocumented)
 export const FULLSCREEN_CONTROL: FeatureSlotKey<FullscreenControlProps>;
@@ -2703,6 +3111,18 @@ export function GridFocusAnnouncer(props: {
 // @public (undocumented)
 export const GROUP_ROW: RowSlotKey<GroupRowDraw>;
 
+// @public (undocumented)
+interface GroupCollapseOptions {
+    // (undocumented)
+    readonly collapsedGroupIds?: MaybeRefOrGetterOptional<readonly string[]>;
+    // (undocumented)
+    readonly defaultCollapsedGroupIds?: readonly string[];
+    // (undocumented)
+    readonly enabled?: MaybeRefOrGetter<boolean>;
+    // (undocumented)
+    readonly onCollapsedGroupIdsChange?: (ids: string[]) => void;
+}
+
 export { groupedHeaderAlign }
 
 export { groupedHeaderCellStyle }
@@ -2711,8 +3131,40 @@ export { groupedHeaderChildRule }
 
 export { groupedHeaderLabelStyle }
 
+// @public
+export function groupingAggregationItem(names: () => DataTableClassNames): GroupingPanelSlots["AggregationItem"];
+
+// @public (undocumented)
+interface GroupingExtras<TRow = unknown> extends Omit<GroupCollapseOptions, "enabled"> {
+    // (undocumented)
+    readonly groupAggregates?: (rows: readonly TRow[]) => unknown;
+    // (undocumented)
+    readonly groupFilter?: (group: GroupNode<TRow>) => boolean;
+    // (undocumented)
+    readonly groupFooters?: boolean;
+    // (undocumented)
+    readonly groupPageSize?: number;
+    // (undocumented)
+    readonly groupRowPageSize?: number;
+    // (undocumented)
+    readonly groupSort?: GroupSort<TRow>;
+    // (undocumented)
+    readonly onGroupByChange?: (keys: readonly string[]) => void;
+    // (undocumented)
+    readonly onGroupLoadMore?: (groupKey: string) => void;
+}
+
 // @public (undocumented)
 export function groupingModelKey<TRow>(): FeatureStateKey<TableGrouping<TRow>>;
+
+// @public (undocumented)
+function groupingPanel(initialGroupBy?: string | readonly string[], extras?: StaticGroupingExtras): StaticTableFeature;
+
+// @public
+function groupingPanel<TRow>(...form: NoCall): RowTypedFeature<TRow>;
+
+// @public (undocumented)
+function groupingPanel<TRow>(initialGroupBy?: string | readonly string[], extras?: GroupingExtras<TRow>): TableFeature<TRow>;
 
 // @public (undocumented)
 export function GroupingPanelChrome<TRow>(props: GroupingPanelChromeProps<TRow>): VNodeChild;
@@ -2739,6 +3191,9 @@ export type GroupingPanelProps<TRow> = GroupingPanelSlotProps<ColumnDef<TRow>>;
 
 // @public (undocumented)
 export type GroupingPanelSlots = GroupingPanelSlots_2<VNodeChild>;
+
+// @public
+export function groupingRemoveZone(names: () => DataTableClassNames): GroupingPanelSlots["RemoveZone"];
 
 // @public
 export const GroupRowChrome: (<TRow>(props: GroupRowChromeProps<TRow>) => VNodeChild) & {
@@ -2860,8 +3315,32 @@ export interface HeaderFilterOptions<TRow> extends FilterHeaderControlProps<TRow
     readonly id?: string;
 }
 
+// @public
+export interface HeaderFilterPopup {
+    readonly active: Readonly<ShallowRef<boolean>>;
+    readonly direction: ComputedRef<Direction | undefined>;
+    readonly dismiss: (event: KeyboardEvent) => void;
+    readonly open: ShallowRef<boolean>;
+    readonly readDirection: () => void;
+    readonly setTrigger: (element: HTMLElement | null) => void;
+    // (undocumented)
+    readonly trigger: Readonly<ShallowRef<HTMLElement | null>>;
+}
+
+// @public
+export interface HeaderFilterPopupOptions {
+    readonly handled?: (event: KeyboardEvent) => boolean;
+    readonly hide?: () => void;
+}
+
 // @public (undocumented)
 export function headerFilterSlotKey<TRow>(): FeatureSlotKey<VueHeaderFilterControlProps<TRow>>;
+
+// @public
+export function headerFilterTrigger(control: FilterTriggerProps, names: {
+    readonly filterHeaderButton?: string;
+    readonly filterHeaderTrigger?: string;
+}, button: (attrs: Readonly<Record<string, unknown>>, content: VNodeChild) => VNodeChild): VNodeChild;
 
 export { headerGroupRow }
 
@@ -2916,13 +3395,17 @@ export { isColumnGroupStubKey }
 
 export { isColumnGroupSummaryKey }
 
+export { isComposingKey }
+
+export { isDangerColor }
+
 // @public
 export function isElementRef(value: unknown): value is ElementRef<Element>;
 
 export { isExtraEntry }
 
 // @public
-export function keepTableControls<TControls extends object>(build: () => TControls, hostSlots: (controls: TControls) => readonly unknown[]): () => TControls;
+export function keepTableControls<TControls extends object>(build: () => TControls, hostSlots?: (controls: TControls) => readonly unknown[]): () => TControls;
 
 // @public
 export function keptAttrs<T extends object | undefined>(read: () => T): ComputedRef<T>;
@@ -2935,15 +3418,51 @@ export interface KitAssistantEntryOptions {
     approvalSlots: ApprovalReviewSlots;
     // (undocumented)
     assistantSlots: TableAssistantSlots;
-    // (undocumented)
-    defaultAccent: string;
+    defaultAccent?: string;
     // (undocumented)
     tableAssistantName: string;
     // (undocumented)
     wrapTableChrome?: (props: TableAssistantProps, chrome: () => VNodeChild) => () => VNodeChild;
 }
 
+// @public
+export interface KitCheckboxProps {
+    // (undocumented)
+    readonly checked: boolean;
+    // (undocumented)
+    readonly disabled?: boolean;
+    // (undocumented)
+    readonly indeterminate?: boolean;
+    readonly inputRef?: (element: HTMLInputElement | null) => void;
+    readonly label: string;
+    // (undocumented)
+    readonly labelVisible?: boolean;
+    // (undocumented)
+    readonly readonly?: boolean;
+}
+
+// @public
+export type KitContextMenuSlots = (names: () => Readonly<Record<string, string | undefined>>, dir: () => Direction) => ContextMenuSlots;
+
 export { KitEnvironment }
+
+// @public (undocumented)
+interface KitField {
+    // (undocumented)
+    readonly attrs: Attrs_2;
+    // (undocumented)
+    readonly onChange: (value: string) => void;
+    // (undocumented)
+    readonly value: string;
+}
+
+// @public
+export const kitFilteringFamily: <TRow>(factories: CoreFilteringFamilyFactories<TableFeature<TRow>, FilterDef<TRow>>, defs: readonly FilterDef<TRow>[]) => readonly TableFeature<TRow>[];
+
+// @public
+export const kitStandardFeatures: <TRow>(factories: CoreStandardFeatureFactories<TableFeature<TRow>, BulkAction, FilterDef<TRow>, UseSavedViewsOptions>, options?: StandardFeatureOptions<TRow>) => TableFeature<TRow>[];
+
+export { LINE_START_STYLE }
 
 // @public
 export function managedCommandPaletteSurface(render: (props: ManagedCommandPaletteSurfaceProps) => VNodeChild): CommandPaletteSurfaceSlot;
@@ -2971,7 +3490,33 @@ export interface ManagedOverlayPanelProps extends OverlayPanelProps {
 }
 
 // @public
+export interface ManagedPanel {
+    readonly close: (reason: "escape" | "outside") => void;
+    readonly dir: () => Direction | undefined;
+    readonly focus: () => void;
+    readonly keydown: (event: KeyboardEvent) => void;
+    readonly panel: Readonly<ShallowRef<HTMLElement | null>>;
+    readonly readDirection: () => void;
+    readonly setPanel: (target: unknown) => void;
+    readonly shown: () => boolean;
+}
+
+// @public
+export interface ManagedPanelOptions {
+    readonly focusSelector: () => string;
+    readonly handled?: (event: KeyboardEvent) => boolean;
+    readonly onPanel?: (panel: HTMLElement) => void;
+    readonly popupRoot?: string;
+}
+
+// @public
 export type MaybeRefOrGetterOptional<T> = T | Readonly<Ref<T | undefined>> | (() => T | undefined);
+
+// @public
+export function menuHost(instance: unknown): HTMLElement | null;
+
+// @public
+export function menuListKey(event: KeyboardEvent, activates?: (key: string) => boolean): boolean;
 
 export { MenuNavigationAction }
 
@@ -2999,6 +3544,7 @@ export interface MobileCardsModel<TRow> {
     readonly attrs: Attrs;
     // (undocumented)
     readonly bodySlots?: readonly TableBodySlot<TRow>[];
+    readonly oneCardPerLine?: boolean;
     // (undocumented)
     readonly rows: readonly TableRowModel<TRow>[];
     // (undocumented)
@@ -3161,6 +3707,25 @@ export type PivotPanelSlots = Omit<PivotPanelSlots_2<VNodeChild>, "Agg"> & {
     readonly Agg: (props: VuePivotAggProps) => VNodeChild;
 };
 
+// @public
+export interface PivotSelect {
+    readonly disabled: boolean;
+    readonly label: string;
+    readonly onChange: (value: string) => void;
+    readonly options: readonly {
+        readonly value: string;
+        readonly label: string;
+    }[];
+    readonly value: string;
+}
+
+// @public
+export function pivotSlots(button: (attrs: Attrs, label: string) => VNodeChild, select: (control: PivotSelect) => VNodeChild, surfaceClass: string): PivotPanelSlots;
+
+export { PlaceFloatingMenu }
+
+export { placeMenuAtPoint }
+
 // @public (undocumented)
 export const PRINT_CONTROL: FeatureSlotKey<ActionPresentation & {
 readonly onPrint: () => void;
@@ -3187,7 +3752,7 @@ export function provideDataTableClassNames(read: () => DataTableClassNames): voi
 export function provideFeatureState(state: FeatureState): void;
 
 // @public
-export function railCellAttrs<TRow>(model: Pick<DesktopTableModel<TRow>, "railAttrs">, rail: TableRail, header: boolean, attrs: Attrs): Record<string, unknown>;
+export function railCellAttrs<TRow>(model: Pick<DesktopTableModel<TRow>, "railAttrs">, rail: TableRail, header: boolean, attrs: Attrs, row?: Pick<TableRowModel<TRow>, "attrs">): Record<string, unknown>;
 
 // @public
 export const rangeFieldPart: FilterFieldPart;
@@ -3227,6 +3792,12 @@ export function renderPaginationFooter(props: PaginationFooterProps & {
     readonly labels: Required<TableLabels_2>;
 }, controls: PaginationFooterControls): VNode;
 
+// @public
+export function renderRequiredSlot<TProps>(slot: PlainSlotKey<TProps>, fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>, props: TProps, missing: string): VNodeChild[];
+
+// @public
+export function renderRequiredSlot<TProps>(slot: RowSlotKey<(props: NoInfer<TProps>) => VNodeChild>, fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>, props: TProps, missing: string): VNodeChild[];
+
 export { REORDER_COLUMN_WIDTH }
 
 export { resetColumnLayout }
@@ -3241,6 +3812,7 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly bodyModel?: TableBodyProjector<TRow>;
     // (undocumented)
     readonly bulkActions?: readonly BulkAction[];
+    readonly columnLayoutModel?: (context: FeatureMountContext<TRow>) => void | (() => void);
     // (undocumented)
     readonly columnSelectionCheckbox?: boolean;
     readonly defaultSelectedIds?: readonly string[];
@@ -3248,8 +3820,11 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly editingModel?: (context: FeatureMountContext<TRow>) => void | (() => void);
     // (undocumented)
     readonly enableColumnMenu?: boolean;
+    readonly extraChips?: readonly ActiveFilterChip[];
     // (undocumented)
     readonly filterEngine?: FilterEngine;
+    readonly filterFields?: boolean;
+    readonly filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
     // (undocumented)
     readonly filters?: readonly FilterDef<TRow>[];
     // (undocumented)
@@ -3269,6 +3844,7 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly rowActions?: readonly RowAction<TRow>[];
     readonly selectable?: MaybeRefOrGetter<boolean>;
     readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
+    readonly selectionByRowKey?: typeof selectionByRowKey<TRow>;
     readonly selectionGetId?: (row: TRow) => string;
     // (undocumented)
     readonly statusBar?: boolean;
@@ -3382,9 +3958,44 @@ export function rowEditActionsSlotKey<TRow>(): FeatureSlotKey<RowEditActionsProp
 
 export { RowEditIcons }
 
+// @public
+export type RowEditingFactory = <TRow>(onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>, extras?: EditingOptions<TRow>) => TableFeature<TRow>;
+
 export { RowMoveConfirmationProps }
 
+// @public
+export interface RowMoveFrame {
+    readonly draw: (content: (draw: RowMoveFrameDraw) => {
+        readonly menu: () => VNodeChild;
+        readonly dialog: () => VNodeChild;
+    }) => VNodeChild;
+    readonly setTrigger: (element: unknown) => void;
+}
+
+// @public
+export interface RowMoveFrameDraw extends Omit<RowMoveTicket, "live"> {
+    readonly onDialogClosed: (event: Event) => void;
+    readonly onMenuClosed: (event: Event) => void;
+    readonly select: (item: RowMoveMenuSlotProps["items"][number]) => void;
+}
+
 export { RowMoveMenuSlotProps }
+
+// @public
+export interface RowMoveParts {
+    readonly dialog: Component;
+    readonly menu: Component;
+}
+
+// @public
+export interface RowMoveTicket {
+    readonly confirmation: RowMoveMenuSlotProps["confirmation"];
+    readonly finish: (kind: "onConfirm" | "onCancel") => void;
+    readonly isCurrent: () => boolean;
+    // (undocumented)
+    readonly items: RowMoveMenuSlotProps["items"];
+    readonly live: boolean;
+}
 
 // @public
 export function rowPinningModelKey<TRow>(): FeatureStateKey<RowPinningState<TRow>>;
@@ -3411,6 +4022,9 @@ export interface RowReorderControlProps<TRow> extends RowReorderSlot<TRow> {
     readonly model: VueRowReorderModel<TRow>;
 }
 
+// @public
+export function rowReorderControls(kit: RowReorderKit): RowReorderControlSlots;
+
 // @public (undocumented)
 export interface RowReorderControlSlots {
     // (undocumented)
@@ -3422,6 +4036,16 @@ export interface RowReorderControlSlots {
 }
 
 export { rowReorderDropStyle }
+
+// @public
+export type RowReorderFactory = <TRow>(onRowReorder: RowReorderHandler<TRow>, options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>) => TableFeature<TRow>;
+
+// @public
+export interface RowReorderKit {
+    readonly button: (attrs: Readonly<Record<string, unknown>>, label: string) => VNodeChild;
+    readonly grip?: (attrs: Readonly<Record<string, unknown>>) => VNodeChild;
+    readonly menu: RowReorderControlSlots["Menu"];
+}
 
 // @public (undocumented)
 export function rowReorderModelKey<TRow>(): FeatureStateKey<VueRowReorderModel<TRow>>;
@@ -3462,6 +4086,16 @@ export interface RowSelection {
     toggleGroupLeaves(ids: readonly string[]): void;
 }
 
+// @public
+interface RowSelectionIds<TRow> {
+    // (undocumented)
+    readonly getId: (row: TRow) => string;
+    // (undocumented)
+    readonly rowKey: (row: TRow) => string;
+    // (undocumented)
+    readonly rows: readonly TRow[];
+}
+
 export { RowSlotKey }
 
 export { rowSlotKey }
@@ -3488,6 +4122,11 @@ export interface RowTypedFeatureList<TRow> extends Array<TableFeature<TRow>> {
 }
 
 // @public
+export type RowTypedListFactory<TFactory> =
+/** The row is the table's own when the feature is written inside it. */
+(<TRow>(...form: NoCall) => RowTypedFeatureList<TRow>) & TFactory;
+
+// @public
 export function rtlScrollbarGutter(dir: string | undefined, view: Window | null | undefined): string;
 
 // @public (undocumented)
@@ -3497,6 +4136,12 @@ export const SAVED_VIEWS_CONTROL: FeatureSlotKey<SavedViewsControlProps>;
 export const SAVED_VIEWS_MODEL: FeatureStateKey<UseSavedViewsResult>;
 
 export { SavedViewControlKey }
+
+// @public
+export function savedViewNameKeys(control: {
+    readonly onCommit: () => void;
+    readonly onCancel: () => void;
+}): (event: KeyboardEvent) => void;
 
 // @public (undocumented)
 export interface SavedViewsControlProps extends ViewControlPresentation {
@@ -3546,10 +4191,16 @@ export type SavedViewsPanelSlots = SavedViewsPanelSlots_2<VNodeChild>;
 export function scheduleTick(work: () => void | Promise<void>): void;
 
 // @public
+export function searchGlyph(className: string | undefined): VNode;
+
+// @public
 export const selectFieldPart: FilterFieldPart;
 
 // @public (undocumented)
 export const SELECTION_STATS_MODEL: FeatureStateKey<SelectionStats | null>;
+
+// @public
+function selectionByRowKey<TRow>(selection: RowSelection, input: () => RowSelectionIds<TRow>): RowSelection;
 
 // @public
 export interface SelectionCheckboxAttrs extends Attrs {
@@ -3597,6 +4248,17 @@ export { SelectionStatsSlotProps }
 // @public (undocumented)
 export type SelectionStatsSlots = SelectionStatsSlots_2<VNodeChild>;
 
+// @public
+export function shortcutsKeydown(event: KeyboardEvent, navigation: ReturnType<typeof createMenuNavigation>, close: (restore: boolean) => void, itemSelector?: string): void;
+
+// @public
+export interface ShortcutsMenu {
+    readonly draw: () => (() => boolean) | null;
+    readonly keydown: (event: KeyboardEvent) => void;
+    readonly open: ShallowRef<boolean>;
+    readonly trigger: ShallowRef<HTMLElement | null>;
+}
+
 export { showAllColumns }
 
 // @public (undocumented)
@@ -3620,6 +4282,11 @@ export type SidePanelChromeProps = ActionPresentation & {
     readonly slots?: never;
     readonly presentation: SidePanelPresentation;
 });
+
+// @public
+export function sidePanelContent(panel: {
+    readonly content: VNodeChild | (() => VNodeChild);
+}): VNodeChild;
 
 // @public (undocumented)
 export interface SidePanelControlModel extends Omit<SidePanelOptions, "open"> {
@@ -3664,6 +4331,16 @@ export interface SidePanelPanel {
     readonly label: string;
 }
 
+// @public
+export interface SidePanelParts {
+    readonly frame: (children: () => VNodeChild[]) => VNode;
+    readonly header: (title: VNodeChild) => VNode;
+    readonly single: () => VNode;
+}
+
+// @public
+export function sidePanelParts(props: SidePanelPresentationProps, classPrefix: string, button: (attrs: Readonly<Record<string, unknown>>, content: string) => VNodeChild): SidePanelParts;
+
 // @public (undocumented)
 export type SidePanelPresentation = (props: SidePanelPresentationProps) => VNodeChild;
 
@@ -3685,6 +4362,17 @@ export interface SidePanelPresentationProps extends ActionPresentation {
 
 // @public (undocumented)
 export type SidePanelSlots = SidePanelSlots_2<VNodeChild, SidePanelPanel, KeyboardEvent>;
+
+// @public
+export function skeletonLoading(props: SkeletonLoadingProps, skeletonClass: string, lineClass: string): VNodeChild;
+
+// @public
+export interface SkeletonLoadingProps {
+    readonly classNames: DataTableClassNames;
+    readonly columns: number;
+    readonly mobile: boolean;
+    readonly rows: number;
+}
 
 export { slotRender }
 
@@ -3713,7 +4401,28 @@ export { SpeechInputHandle }
 export { standardFeatureList }
 
 // @public
+export interface StandardFeatureOptions<TRow> {
+    readonly bulkActions?: readonly BulkAction[];
+    readonly filters?: readonly FilterDef<TRow>[];
+    readonly findButton?: boolean;
+    readonly grouping?: string | readonly string[];
+    readonly savedViews?: UseSavedViewsOptions;
+}
+
+// @public
+export interface StandardFeaturesFactory {
+    // (undocumented)
+    (): StaticTableFeature[];
+    <TRow>(...form: NoCall): RowTypedFeatureList<TRow>;
+    // (undocumented)
+    <TRow>(options?: StandardFeatureOptions<TRow>): TableFeature<TRow>[];
+}
+
+// @public
 export type StaticFeatureHost = Omit<TableFeatureHost<unknown>, "registerColumnMenuAction" | "registerContextMenuItems" | "columnMenuActions" | "contextMenuItems">;
+
+// @public
+type StaticGroupingExtras = Omit<GroupingExtras<unknown>, "groupSort" | "groupAggregates" | "groupFilter">;
 
 // @public (undocumented)
 export interface StaticTableFeature {
@@ -3758,6 +4467,94 @@ export type SummaryCells = Readonly<Partial<Record<string, unknown>>>;
 // @public (undocumented)
 export type SummaryRowFn<TRow> = (rows: readonly TRow[]) => Record<string, VNodeChild>;
 
+// @public
+export interface SurfaceActionProps {
+    readonly attrs: Attrs;
+    readonly label: string;
+}
+
+// @public
+export interface SurfaceEmptyProps {
+    readonly attrs: Attrs;
+    readonly clear?: SurfaceActionProps;
+    readonly message: string;
+}
+
+// @public
+export interface SurfaceErrorProps {
+    readonly attrs: Attrs;
+    readonly message: string;
+    readonly retry?: SurfaceActionProps;
+    readonly title: string;
+}
+
+// @public
+export interface SurfaceRefreshingProps {
+    readonly attrs: Attrs;
+    readonly label: string;
+}
+
+// @internal
+export const TABLE_ASSISTANT_ENTRY_PROPS: {
+    readonly assistant: {
+        readonly type: PropType<TableAssistantProps["assistant"]>;
+    };
+    readonly speech: {
+        readonly type: PropType<TableAssistantProps["speech"]>;
+    };
+    readonly open: {
+        readonly type: PropType<TableAssistantProps["open"]>;
+        readonly default: undefined;
+    };
+    readonly onOpenChange: {
+        readonly type: PropType<TableAssistantProps["onOpenChange"]>;
+    };
+    readonly presentation: {
+        readonly type: PropType<TableAssistantProps["presentation"]>;
+    };
+    readonly labels: {
+        readonly type: PropType<TableAssistantProps["labels"]>;
+    };
+    readonly accent: {
+        readonly type: PropType<TableAssistantProps["accent"]>;
+    };
+    readonly receipts: {
+        readonly type: PropType<TableAssistantProps["receipts"]>;
+        readonly default: undefined;
+    };
+    readonly className: {
+        readonly type: PropType<TableAssistantProps["className"]>;
+    };
+    readonly launcher: {
+        readonly type: PropType<TableAssistantProps["launcher"]>;
+        readonly default: undefined;
+    };
+    readonly onSettings: {
+        readonly type: PropType<TableAssistantProps["onSettings"]>;
+    };
+    readonly boundary: {
+        readonly type: PropType<TableAssistantProps["boundary"]>;
+    };
+    readonly note: {
+        readonly type: PropType<TableAssistantProps["note"]>;
+    };
+    readonly greeting: {
+        readonly type: PropType<TableAssistantProps["greeting"]>;
+    };
+    readonly avatars: {
+        readonly type: PropType<TableAssistantProps["avatars"]>;
+    };
+    readonly messageAction: {
+        readonly type: PropType<TableAssistantProps["messageAction"]>;
+    };
+    readonly approval: {
+        readonly type: PropType<TableAssistantProps["approval"]>;
+    };
+    readonly dir: {
+        readonly type: PropType<TableAssistantProps["dir"]>;
+    };
+};
+
 // @public (undocumented)
 export type TableAssistantAvatars = TableAssistantAvatars_2<VNodeChild>;
 
@@ -3776,6 +4573,8 @@ export interface TableAssistantChromeProps extends TableAssistantProps {
 }
 
 export { TableAssistantComposerProps }
+
+export { TableAssistantControlStyle }
 
 export { TableAssistantLanguageChipProps }
 
@@ -3863,10 +4662,10 @@ export interface TableCellModel<TRow> {
 }
 
 // @public
-export function tableCellProps<TRow>(cell: Pick<TableCellModel<TRow>, "key" | "attrs">, className?: string): Record<string, unknown>;
+export function tableCellProps<TRow>(cell: Pick<TableCellModel<TRow>, "key" | "attrs">, className?: string, row?: Pick<TableRowModel<TRow>, "attrs">): Record<string, unknown>;
 
 // @public (undocumented)
-export interface TableChromeClassNames extends TableSummaryClassNames {
+export interface TableChromeClassNames extends ColumnMenuClassNames, TableSummaryClassNames {
     // (undocumented)
     readonly actionsCell?: string;
     // (undocumented)
@@ -3891,64 +4690,6 @@ export interface TableChromeClassNames extends TableSummaryClassNames {
     readonly columnGroup?: string;
     // (undocumented)
     readonly columnGroupToggle?: string;
-    // (undocumented)
-    readonly columnMenu?: string;
-    // (undocumented)
-    readonly columnMenuAction?: string;
-    // (undocumented)
-    readonly columnMenuAutoSize?: string;
-    // (undocumented)
-    readonly columnMenuBulk?: string;
-    // (undocumented)
-    readonly columnMenuBulkButton?: string;
-    // (undocumented)
-    readonly columnMenuButton?: string;
-    // (undocumented)
-    readonly columnMenuChoice?: string;
-    // (undocumented)
-    readonly columnMenuChoiceLabel?: string;
-    // (undocumented)
-    readonly columnMenuChoiceSelect?: string;
-    // (undocumented)
-    readonly columnMenuGrip?: string;
-    // (undocumented)
-    readonly columnMenuHeader?: string;
-    // (undocumented)
-    readonly columnMenuItem?: string;
-    // (undocumented)
-    readonly columnMenuLabel?: string;
-    // (undocumented)
-    readonly columnMenuMore?: string;
-    // (undocumented)
-    readonly columnMenuPanel?: string;
-    // (undocumented)
-    readonly columnMenuPin?: string;
-    // (undocumented)
-    readonly columnMenuReset?: string;
-    // (undocumented)
-    readonly columnMenuSearch?: string;
-    // (undocumented)
-    readonly columnMenuSeparator?: string;
-    // (undocumented)
-    readonly columnMenuSubmenu?: string;
-    // (undocumented)
-    readonly columnMenuTitle?: string;
-    // (undocumented)
-    readonly columnMenuVisibility?: string;
-    // (undocumented)
-    readonly columnRenameAnnouncer?: string;
-    // (undocumented)
-    readonly columnRenameCancel?: string;
-    // (undocumented)
-    readonly columnRenameError?: string;
-    // (undocumented)
-    readonly columnRenameForm?: string;
-    // (undocumented)
-    readonly columnRenameInput?: string;
-    // (undocumented)
-    readonly columnRenameLabel?: string;
-    // (undocumented)
-    readonly columnRenameSave?: string;
     // (undocumented)
     readonly columnSelect?: string;
     // (undocumented)
@@ -4002,22 +4743,6 @@ export interface TableChromeClassNames extends TableSummaryClassNames {
     // (undocumented)
     readonly headerCaptionControl?: string;
     // (undocumented)
-    readonly headerRenameAnnouncer?: string;
-    // (undocumented)
-    readonly headerRenameButton?: string;
-    // (undocumented)
-    readonly headerRenameCancel?: string;
-    // (undocumented)
-    readonly headerRenameError?: string;
-    // (undocumented)
-    readonly headerRenameForm?: string;
-    // (undocumented)
-    readonly headerRenameInput?: string;
-    // (undocumented)
-    readonly headerRenameLabel?: string;
-    // (undocumented)
-    readonly headerRenameSave?: string;
-    // (undocumented)
     readonly reorderCell?: string;
     // (undocumented)
     readonly reorderHeader?: string;
@@ -4057,6 +4782,7 @@ export interface TableChromeClassNames extends TableSummaryClassNames {
 
 // @public (undocumented)
 export interface TableChromeSlots<TRow> {
+    readonly Card?: (regions: CardRegions<TRow>) => VNodeChild;
     // (undocumented)
     readonly card?: NonNullable<DataTableSlots<TRow>["card"]>;
     // (undocumented)
@@ -4119,9 +4845,7 @@ export interface TableEditingOptions<TRow> extends EditLifecycle<TRow>, EditVali
     // (undocumented)
     readonly editConflictPolicy?: EditConflictPolicy;
     // (undocumented)
-    readonly editHistory?: boolean | {
-        readonly depth?: number;
-    };
+    readonly editHistory?: boolean | EditHistoryOptions;
     // (undocumented)
     readonly featureHost?: FeatureHostState_2;
     // (undocumented)
@@ -4191,29 +4915,7 @@ export const TableFooterChrome: ((props: {
 };
 
 // @public (undocumented)
-export interface TableGrouping<TRow> {
-    // (undocumented)
-    readonly aggregates: GroupAggregatesFn<TRow> | undefined;
-    // (undocumented)
-    readonly collapseAll: () => void;
-    // (undocumented)
-    readonly collapsed: GroupCollapseState;
-    // (undocumented)
-    readonly collapseToDepth: (depth: number) => void;
-    // (undocumented)
-    readonly entries: readonly GroupedFlatEntry<TRow>[];
-    // (undocumented)
-    readonly expandAll: () => void;
-    // (undocumented)
-    readonly groupBy: readonly string[];
-    // (undocumented)
-    readonly setGroupBy: (key: GroupByInput) => void;
-    // (undocumented)
-    readonly showMore: (entry: {
-        scope: "groups" | "rows";
-        groupKey?: string;
-    }) => void;
-}
+export type TableGrouping<TRow> = GroupedTableView<TRow, GroupCollapseState>;
 
 // @public (undocumented)
 export interface TableHeaderModel<TRow> {
@@ -4294,6 +4996,7 @@ export interface TableRowViewContext {
     readonly classNames?: object;
     readonly controls?: object;
     readonly model: object;
+    readonly place?: object;
 }
 
 // @public
@@ -4354,6 +5057,16 @@ export interface TableSummaryClassNames {
 export interface TableSummaryModel<TRow> {
     // (undocumented)
     readonly cells: readonly TableSummaryCellModel<TRow>[];
+}
+
+// @public
+export interface TableSurfaceRefs {
+    readonly attach: (shell: {
+        readonly setSurface: (surface: DataTableSurface | null) => void;
+    }) => void;
+    readonly root: Readonly<ShallowRef<HTMLElement | null>>;
+    readonly rootRef: (element: HTMLElement | null) => void;
+    readonly scrollRef: (element: HTMLElement | null) => void;
 }
 
 // @public (undocumented)
@@ -4431,6 +5144,15 @@ export { UNPIN_ROW_ACTION_KEY }
 
 export { unpinAllColumns }
 
+// @public
+export function useAnchorKeydown(open: () => boolean, anchor: () => HTMLElement | null | undefined, keydown: (event: KeyboardEvent) => void): void;
+
+// @public
+export function useAssistantSheet(props: Pick<TableAssistantSheetProps, "open" | "onClose">): AssistantSheet;
+
+// @public
+export function useCellEditorHost(props: EditableCellEditorProps<unknown>, isField?: (target: EventTarget | null) => target is HTMLElement): CellEditorHost;
+
 // @public (undocumented)
 export function useChecklistModel<TRow>(input: MaybeRefOrGetter<ChecklistFilterProps<TRow>>): ComputedRef<    {
 state: {
@@ -4448,7 +5170,7 @@ setQuery: (value: string) => void;
 window: ChecklistWindow;
 ref: (value: HTMLElement | null) => void;
 onScroll: () => void;
-labels: Readonly<Pick<Required<TableLabels_2>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "sortBy" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
+labels: Readonly<Pick<Required<TableLabels_2>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "sortBy" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "columnResized" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
 classNames: ChecklistClassNames | undefined;
 }>;
 
@@ -4459,6 +5181,9 @@ export function useChecklistWindow(count: MaybeRefOrGetter<number>, enabled: May
     onScroll: () => void;
 };
 
+// @public
+export function useChoiceEditor(control: () => Pick<EditableCellEditorProps<never>, "onBlur" | "onChange">): ChoiceEditor;
+
 // @public (undocumented)
 export function useColumnMenu<TRow>(input: MaybeRefOrGetter<ColumnMenuSlotProps<TRow>>): {
     active: Readonly<ShallowRef<boolean>>;
@@ -4466,7 +5191,7 @@ export function useColumnMenu<TRow>(input: MaybeRefOrGetter<ColumnMenuSlotProps<
     labels: ColumnMenuLabels & {
     actions: string;
     reorderRow: string;
-    };
+    } & Pick<TableLabels_2, "columnMoved">;
     dir: Direction | undefined;
     classNames: Readonly<Record<string, string | undefined>> | undefined;
     container: HTMLElement | undefined;
@@ -4502,6 +5227,20 @@ export function useColumnRenameEditor(options: MaybeRefOrGetter<ColumnRenameEdit
     };
 };
 
+// @public
+export function useContextMenuFrame(parts: ContextMenuParts, props: ContextMenuSurfaceProps<VNodeChild> & {
+    readonly dir?: Direction;
+}, content: () => VNodeChild): () => VNodeChild;
+
+// @public
+export function useContextMenuSession(props: Pick<ContextMenuSurfaceProps<VNodeChild>, "at" | "onClose">): ContextMenuSession;
+
+// @public
+export function useControlledCheckbox(input: Readonly<Ref<HTMLInputElement | null>>, state: () => Omit<KitCheckboxProps, "label" | "labelVisible">, change: (checked: boolean) => void): ControlledCheckbox;
+
+// @public
+export function useControlRoot(attrs: () => Attrs, isRoot?: (target: object) => target is HTMLElement): ShallowRef<ComponentPublicInstance | undefined>;
+
 // @public (undocumented)
 export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<TRow>>): {
     source: ComputedRef<TableSource<TRow>>;
@@ -4526,6 +5265,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     sortBy: ComputedRef<string | undefined>;
     sortDir: ComputedRef<SortDirection | undefined>;
     sortByOptions: ComputedRef<SortByOption[]>;
+    toolbarSortOptions: ComputedRef<readonly SortByOption[]>;
     search: ComputedRef<string>;
     searchValue: Readonly<ShallowRef<string>>;
     isEmpty: ComputedRef<boolean>;
@@ -4535,6 +5275,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     canLoadMore: ComputedRef<boolean>;
     windowStart: ComputedRef<number>;
     statusAnnouncement: Readonly<ShallowRef<string>>;
+    announce: (message: string) => void;
     errorState: ComputedRef<TableErrorState | undefined>;
     isRefreshing: ComputedRef<boolean>;
     rowKey: (row: TRow) => string;
@@ -4602,6 +5343,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
     // (undocumented)
     readonly labels?: MaybeRefOrGetterOptional<TableLabels_2>;
+    readonly liveColumnLayout?: MaybeRefOrGetterOptional<ColumnLayout<TRow>>;
     // (undocumented)
     readonly locale?: MaybeRefOrGetterOptional<string>;
     // (undocumented)
@@ -4611,14 +5353,19 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly onClearFilters?: () => void;
     readonly onRowClick?: (row: TRow) => void;
+    readonly onRowsChange?: (rows: readonly TRow[]) => void;
     readonly pager?: MaybeRefOrGetterOptional<boolean>;
+    readonly prefetch?: (row: TRow) => void;
     // (undocumented)
     readonly rowKey: (row: TRow) => string;
+    readonly scrollTopGap?: number;
+    readonly scrollToTopOnChange?: boolean;
     // (undocumented)
     readonly searchDebounceMs?: number;
     readonly searchPlaceholder?: MaybeRefOrGetterOptional<string>;
     // (undocumented)
     readonly selection?: RowSelection;
+    readonly sortByOptions?: readonly SortByOption[];
     // (undocumented)
     readonly source: MaybeRefOrGetter<TableSource<TRow>>;
     readonly stickyHeader?: MaybeRefOrGetterOptional<boolean>;
@@ -4655,6 +5402,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
         sortBy: ComputedRef<string | undefined>;
         sortDir: ComputedRef<SortDirection | undefined>;
         sortByOptions: ComputedRef<SortByOption[]>;
+        toolbarSortOptions: ComputedRef<readonly SortByOption[]>;
         search: ComputedRef<string>;
         searchValue: Readonly<ShallowRef<string>>;
         isEmpty: ComputedRef<boolean>;
@@ -4664,6 +5412,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
         canLoadMore: ComputedRef<boolean>;
         windowStart: ComputedRef<number>;
         statusAnnouncement: Readonly<ShallowRef<string>>;
+        announce: (message: string) => void;
         errorState: ComputedRef<TableErrorState | undefined>;
         isRefreshing: ComputedRef<boolean>;
         rowKey: (row: TRow) => string;
@@ -4744,6 +5493,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
         attrs: Attrs;
         rows: readonly TableRowModel<TRow>[];
         bodySlots?: readonly TableBodySlot<TRow>[] | undefined;
+        oneCardPerLine?: boolean;
     }>;
     bodyProjection: ComputedRef<TableBodyProjection<TRow>>;
     bodyWindow: Readonly<ShallowRef<BodyWindowModel<TRow> | undefined>>;
@@ -4791,7 +5541,7 @@ export function useDataTableShell<TRow>(input: MaybeRefOrGetter<UseDataTableShel
 };
 
 // @public (undocumented)
-export interface UseDataTableShellOptions<TRow> extends Omit<UseDataTableOptions<TRow>, "source" | "selection" | "onColumnRename">, Omit<UseFrontendDataOptions<TRow>, "data" | keyof UseDataTableOptions<TRow>> {
+export interface UseDataTableShellOptions<TRow> extends Omit<UseDataTableOptions<TRow>, "source" | "selection" | "onColumnRename" | "liveColumnLayout">, Omit<UseFrontendDataOptions<TRow>, "data" | keyof UseDataTableOptions<TRow>> {
     readonly animate?: MaybeRefOrGetterOptional<boolean>;
     // (undocumented)
     readonly assistant?: MaybeRefOrGetterOptional<TableAssistantProps_2<VNodeChild>>;
@@ -4819,6 +5569,9 @@ export interface UseDataTableShellOptions<TRow> extends Omit<UseDataTableOptions
 // @public (undocumented)
 export type UseDataTableShellResult<TRow> = ReturnType<typeof useDataTableShell<TRow>>;
 
+// @public
+export function useDensityRadios(kit: string, control: () => Parameters<DensityChooserSlots["Control"]>[0]): DensityRadios;
+
 // @public (undocumented)
 export function useDesktopTableModel<TRow>(table: UseDataTableResult<TRow>, selection?: () => RowSelection | undefined, fitColumns?: () => boolean, expandLabel?: () => string | undefined): ComputedRef<DesktopTableModel<TRow>>;
 
@@ -4838,6 +5591,7 @@ export function useExternalStore<T>(input: MaybeRefOrGetter<ExternalStore<T>>, o
 export function useFeatureLifecycle<TRow>(options: {
     readonly bodyRows?: NonNullable<FeatureMountContext<TRow>["bodyRows"]>;
     readonly selection?: NonNullable<FeatureMountContext<TRow>["selection"]>;
+    readonly rowSelection?: NonNullable<FeatureMountContext<TRow>["rowSelection"]>;
     readonly scrollToRow?: NonNullable<FeatureMountContext<TRow>["scrollToRow"]>;
     readonly scrollToColumn?: NonNullable<FeatureMountContext<TRow>["scrollToColumn"]>;
     readonly bodyProjection?: NonNullable<FeatureMountContext<TRow>["bodyProjection"]>;
@@ -4871,9 +5625,14 @@ export function useFilterFieldWith<TRow>(input: MaybeRefOrGetter<FilterFieldOpti
 // @public
 export function useFilterHeaderControl<TRow>(input: MaybeRefOrGetter<FilterHeaderControlOptions<TRow>>): ComputedRef<FilterHeaderControlModel | undefined>;
 
+// @public
+export function useFilterSurface(props: FilterPanelSurfaceProps & {
+    readonly modal: boolean;
+}, own: FilterSurfacePanel): FilterSurface;
+
 // @public (undocumented)
 export function useFilterTreeModel<TRow>(input: MaybeRefOrGetter<FilterTreeBuilderProps<TRow>>): ComputedRef<    {
-labels: Readonly<Pick<Required<TableLabels_2>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "sortBy" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
+labels: Readonly<Pick<Required<TableLabels_2>, "value" | "columns" | "searchPlaceholder" | "search" | "filterTree" | "sortBy" | "clearAll" | "table" | "noData" | "noResults" | "expandRow" | "collapseRow" | "operator" | "from" | "to" | "opEqual" | "opAtLeast" | "opAtMost" | "opBetween" | "opOn" | "opOnOrAfter" | "opOnOrBefore" | "opNotEqual" | "opGreater" | "opLess" | "opContains" | "opNotContains" | "opStartsWith" | "opEndsWith" | "opEmpty" | "opNotEmpty" | "opIn" | "opNotIn" | "opBefore" | "opAfter" | "opRelative" | "relToday" | "relYesterday" | "relTomorrow" | "relThisWeek" | "relThisMonth" | "relPreviousMonth" | "relLastN" | "relNextN" | "filterAll" | "boolAny" | "boolTrue" | "boolFalse" | "applyView" | "pageSelected" | "selectAllMatching" | "allMatchingSelected" | "loading" | "loadMore" | "filters" | "removeFilter" | "filtersDone" | "filterAddCondition" | "filterAddGroup" | "filterCombinatorAnd" | "filterCombinatorOr" | "filterRemoveCondition" | "filterRemoveGroup" | "filterField" | "checklistSearch" | "checklistClear" | "checklistNoValues" | "headerFilters" | "rowsPerPage" | "actions" | "selectAll" | "selectRow" | "selectColumn" | "cancel" | "retry" | "errorTitle" | "errorMessage" | "previousPage" | "nextPage" | "goToPage" | "selectedCount" | "showing" | "pageOf" | "pinStart" | "unpin" | "resizeColumn" | "columnResized" | "hideColumn" | "renameColumn" | "columnName" | "saveColumnName" | "cancelColumnRename" | "columnNameRequired" | "columnRenamed" | "sortAscending" | "sortDescending" | "sortedBy" | "sortingCleared" | "filterColumn" | "exportCsv" | "editCell" | "undoEdit" | "redoEdit" | "sidePanel" | "contextMenu" | "commandPalette" | "print" | "density" | "closePanel" | "editRow" | "saveRow" | "approveProposal" | "rejectProposal" | "addRow" | "rowActionsMenu" | "reorderRow" | "confirmRowMoveTitle" | "confirmRowMoveDescription" | "confirmRowMove" | "pinnedSummaryRow" | "pinnedSummaryTop" | "pinnedSummaryBottom" | "rowSeparator" | "expandColumnGroup" | "collapseColumnGroup" | "selectionCount" | "selectionSum" | "selectionMin" | "selectionMax" | "groupTotal" | "groupCount" | "groupingPanel" | "groupingRemoveAggregation" | "groupingAggregationCustom" | "groupingAverage">>;
 registry: FilterTypeRegistry;
 expanded: boolean;
 setExpanded: (value: boolean) => void;
@@ -4937,10 +5696,28 @@ resetKey: number;
 }>;
 
 // @public
+export function useHeaderFilterPopup<TRow>(props: Pick<FilterHeaderControlOptions<TRow>, "def" | "dir">, options?: HeaderFilterPopupOptions): HeaderFilterPopup;
+
+// @public
+export function useHostSlots<TCard, TFooter>(slots: {
+    readonly card?: TCard;
+    readonly footer?: TFooter;
+}): {
+    readonly card: Readonly<ShallowRef<TCard | undefined>>;
+    readonly footer: Readonly<ShallowRef<TFooter | undefined>>;
+};
+
+// @public
+export function useInheritedDirection(trigger: () => HTMLElement | null | undefined, dir: () => Direction | undefined): readonly [ComputedRef<Direction | undefined>, () => void];
+
+// @public
 export function useKitLocaleLabels(environment: Readonly<Ref<KitEnvironment>>, features: () => MaybeRefOrGetter<readonly FeatureListEntry<LocalizedFeature>[] | undefined>): ComputedRef<KitEnvironment>;
 
 // @public
 export function useLocaleLabels(environment: Readonly<Ref<KitEnvironment>>): ComputedRef<KitEnvironment>;
+
+// @public
+export function useManagedPanel(control: () => ManagedOverlayPanelProps, options: ManagedPanelOptions): ManagedPanel;
 
 // @public (undocumented)
 export function useMobileCardsModel<TRow>(table: UseDataTableResult<TRow>, desktop: ComputedRef<DesktopTableModel<TRow>>): ComputedRef<MobileCardsModel<TRow>>;
@@ -4951,12 +5728,24 @@ export function useOutsideDismiss(enabled: () => boolean, document: () => Docume
 // @public
 export function useRegisteredFilterRender<TRow>(input: MaybeRefOrGetter<Pick<FilterHeaderControlOptions<TRow>, "def" | "source" | "labels" | "registry" | "className">>): ComputedRef<VNodeChild | undefined>;
 
+// @public
+export function useRowMoveFrame(parts: RowMoveParts, props: RowMoveMenuSlotProps): RowMoveFrame;
+
+// @public
+export function useRowMoveSession(props: RowMoveMenuSlotProps): () => RowMoveTicket;
+
+// @public
+interface UseSavedViewsOptions extends SavedViewsControllerOptions {
+    readonly flushViewState?: () => void;
+}
+
 // @public (undocumented)
 export interface UseSavedViewsResult {
     // (undocumented)
     readonly apply: (name: string) => void;
     // (undocumented)
     readonly defaultView: ComputedRef<SavedView | undefined>;
+    readonly error: ComputedRef<unknown>;
     // (undocumented)
     readonly move: (name: string, delta: -1 | 1) => void;
     // (undocumented)
@@ -4977,10 +5766,16 @@ export interface UseSavedViewsResult {
 export function useScopeActivity(): Readonly<ShallowRef<boolean>>;
 
 // @public
+export function useShortcutsMenu(props: TableAssistantMenuProps): ShortcutsMenu;
+
+// @public
 export function useSummaryCells<TRow>(rows: () => readonly TRow[], summaryRow: () => SummaryRowFn<TRow> | undefined): ComputedRef<SummaryCells | undefined>;
 
 // @public
 export function useTableSummaryModel<TRow>(table: UseDataTableResult<TRow>, columns: () => readonly ColumnDef<TRow>[], values: () => SummaryCells | undefined, hasFooterSlot: () => boolean): ComputedRef<TableSummaryModel<TRow> | undefined>;
+
+// @public
+export function useTableSurface(): TableSurfaceRefs;
 
 // @public
 export interface UseTableUrlStateOptions {
@@ -5038,6 +5833,7 @@ export interface VuePivotAggProps extends PivotAggProps {
 export interface VueRowReorderModel<TRow> {
     // (undocumented)
     readonly controller: RowReorderActions<TRow>;
+    readonly drawsRowAs?: (previous: VueRowReorderModel<TRow>, rowId: string, index: number) => boolean;
     // (undocumented)
     readonly enabled: boolean;
     readonly moveMenu?: RowReorderActions<TRow>["moveMenu"];
@@ -5045,6 +5841,7 @@ export interface VueRowReorderModel<TRow> {
     readonly ownsPending: (row: TRow) => boolean;
     // (undocumented)
     readonly rowAttrs: (rowId: string, index: number, row: TRow, windowStart: number) => Attrs;
+    readonly session?: object;
     // (undocumented)
     readonly snapshot: RowReorderSnapshot<TRow>;
 }

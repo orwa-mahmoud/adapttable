@@ -1225,11 +1225,20 @@ export interface TableLabels {
     collapseGroup?: string;
     collapseRow?: string;
     columnActions?: string;
+    columnMoved?: (change: {
+        column: string;
+        position: number;
+        total: number;
+    }) => string;
     columnName?: string;
     columnNameRequired?: string;
     columnRenamed?: (info: {
         previous: string;
         name: string;
+    }) => string;
+    columnResized?: (change: {
+        column: string;
+        width: number;
     }) => string;
     columns?: string;
     commandEmpty?: string;
@@ -1252,8 +1261,10 @@ export interface TableLabels {
     editCell?: string;
     editConflict?: string;
     editNothingToUndo?: string;
+    editRedoFailed?: string;
     editRedone?: (cells: number) => string;
     editRow?: string;
+    editUndoFailed?: string;
     editUndone?: (cells: number) => string;
     enterFullscreen?: string;
     errorMessage?: string;

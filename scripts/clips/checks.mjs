@@ -114,21 +114,31 @@ export function recordingProblems({ seconds, frames }) {
 
 /**
  * What is wrong with where a clip's content sits. Content past the left,
- * right or top edge of the window is cut off in every frame; a table taller
- * than the window is not a problem, the clip shows its top.
+ * right or top edge of the window is cut off in every frame. A table taller
+ * than the window is not a problem, the clip shows its top; a menu, a panel
+ * or a row the clip is about that goes past the bottom edge is one.
  *
  * @param {readonly import("./encode.mjs").Rect[]} boxes Everything the clip
  *   showed, in CSS pixels.
+ * @param {readonly import("./encode.mjs").Rect[]} whole What the clip must
+ *   show from edge to edge.
  * @param {{ width: number, height: number }} viewport
  * @returns {string[]}
  */
-export function cropProblems(boxes, viewport) {
+export function cropProblems(boxes, whole, viewport) {
+  const problems = [];
   const union = unionOf(boxes);
   const right = union.x + union.width;
   if (union.x < -1 || union.y < -1 || right > viewport.width + 1) {
-    return [
-      `the clip's content leaves the window: it spans ${String(Math.round(union.x))} to ${String(Math.round(right))} across a window ${String(viewport.width)} wide, from ${String(Math.round(union.y))} down`,
-    ];
+    problems.push(
+      `the clip's content leaves the window: it spans ${String(Math.round(union.x))} to ${String(Math.round(right))} across a window ${String(viewport.width)} wide, from ${String(Math.round(union.y))} down`
+    );
   }
-  return [];
+  const bottom = Math.max(0, ...whole.map((box) => box.y + box.height));
+  if (bottom > viewport.height + 1) {
+    problems.push(
+      `a surface is cut off at the bottom: it ends at ${String(Math.round(bottom))} in a window ${String(viewport.height)} high`
+    );
+  }
+  return problems;
 }

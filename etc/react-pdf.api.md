@@ -36,6 +36,7 @@ import { PrintPageSize } from '@adapttable/core/pdf';
 import { printStyles } from '@adapttable/core/pdf';
 import { printTable } from '@adapttable/core/pdf';
 import { ReactNode } from 'react';
+import { TableDensity } from '@adapttable/core/binding';
 import { UrlStateAdapter } from '@adapttable/core';
 
 export { buildPrintDocument }
@@ -74,6 +75,7 @@ export interface FeatureProviderProps<TRow = unknown> {
         readonly urlAdapter?: UrlStateAdapter;
         readonly urlSync?: boolean;
         readonly urlKey?: string;
+        readonly defaultDensity?: TableDensity;
     };
 }
 

@@ -46,7 +46,7 @@ export const booleanFilterWidget: FilterWidget;
 export const ChecklistFilter: (<TRow>(props: ChecklistFilterProps<TRow>, context: Pick<SetupContext, "attrs">) => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>) & {
-    props: string[];
+    props: (keyof ChecklistFilterProps<unknown>)[];
 };
 
 export { ChecklistFilterProps }

@@ -50,11 +50,15 @@ export const CROP_PAD = 12;
 /** The tallest crop, in CSS pixels. A taller table shows its top. */
 export const CROP_MAX_HEIGHT = 640;
 
-/** The part of the page every cut of a tour shows, from the table's corner. */
-export const TOUR_FRAME = Object.freeze({ width: 880, height: 496 });
+/**
+ * The part of the page a cut of a tour shows at most, from the table's corner.
+ * With its padding it has the shape of {@link TOUR_SIZE}, so every cut is
+ * brought to the tour's width by the same scale.
+ */
+export const TOUR_FRAME = Object.freeze({ width: 904, height: 672 });
 
 /** The size every cut of a tour is brought to before the cuts are joined. */
-export const TOUR_SIZE = Object.freeze({ width: 1280, height: 720 });
+export const TOUR_SIZE = Object.freeze({ width: 1280, height: 960 });
 
 /**
  * @typedef {{ x: number, y: number, width: number, height: number }} Rect
@@ -122,19 +126,21 @@ export function unionOf(boxes) {
 
 /**
  * The one rectangle a whole clip is cropped to, in CSS pixels: every box the
- * clip showed, with a little space around it, inside the window, and no
- * taller than {@link CROP_MAX_HEIGHT}.
+ * clip showed, with a little space around it, inside the window. A tall table
+ * is cut at {@link CROP_MAX_HEIGHT}; what must be shown whole never is.
  *
  * @param {readonly Rect[]} boxes What the clip showed: the crop root and
  *   every surface that opened.
  * @param {{ width: number, height: number }} viewport
- * @param {{ pad?: number, maxHeight?: number }} [options]
+ * @param {{ pad?: number, maxHeight?: number, whole?: readonly Rect[] }} [options]
+ *   `whole`: the boxes the crop holds from edge to edge, whatever `maxHeight`
+ *   says.
  * @returns {Rect}
  */
 export function cropRect(
   boxes,
   viewport,
-  { pad = CROP_PAD, maxHeight = CROP_MAX_HEIGHT } = {}
+  { pad = CROP_PAD, maxHeight = CROP_MAX_HEIGHT, whole = [] } = {}
 ) {
   const union = unionOf(boxes);
   const x = Math.max(0, Math.floor(union.x - pad));
@@ -148,7 +154,11 @@ export function cropRect(
     Math.ceil(union.y + union.height + pad)
   );
   const width = right - x;
-  const height = Math.min(bottom - y, maxHeight);
+  const needed = Math.max(
+    maxHeight,
+    ...whole.map((box) => Math.ceil(box.y + box.height + pad) - y)
+  );
+  const height = Math.min(bottom - y, needed);
   if (width <= 0 || height <= 0) {
     throw new Error(
       `The crop is outside the window: ${JSON.stringify(union)} in ${JSON.stringify(viewport)}`
@@ -158,16 +168,27 @@ export function cropRect(
 }
 
 /**
- * The part of the page a tour cut shows: a frame of one size on every
- * feature's page, from the corner of the table, so the cuts join without a
- * jump.
+ * The part of the page a tour cut shows: the table from its corner, with the
+ * surfaces that opened over it and nothing of the page under them. Every cut
+ * has the same corner and the same width, so the cuts join without a jump.
  *
  * @param {Rect} root The table's box, in CSS pixels.
+ * @param {readonly Rect[]} whole The boxes of the surfaces that opened.
  * @param {{ width: number, height: number }} viewport
  * @returns {Rect}
  */
-export function tourRect(root, viewport) {
-  return cropRect([{ x: root.x, y: root.y, ...TOUR_FRAME }], viewport, {
+export function tourRect(root, whole, viewport) {
+  const height = Math.max(
+    root.height,
+    ...whole.map((box) => box.y + box.height - root.y)
+  );
+  const frame = {
+    x: root.x,
+    y: root.y,
+    width: TOUR_FRAME.width,
+    height: Math.min(height, TOUR_FRAME.height),
+  };
+  return cropRect([frame], viewport, {
     maxHeight: TOUR_FRAME.height + 2 * CROP_PAD,
   });
 }
@@ -428,12 +449,12 @@ export function posterArgs({ frame, crop, out }) {
 }
 
 /**
- * Bring captured frames to the tour's size and to a video's range, with a
- * white edge where the crop is not 16:9.
+ * Bring captured frames to the tour's size and to a video's range: the table
+ * at the top, and white under a crop that is lower than the tour.
  */
 const TOUR_FIT =
   `scale=${String(TOUR_SIZE.width)}:${String(TOUR_SIZE.height)}:force_original_aspect_ratio=decrease:flags=lanczos:${VIDEO_RANGE},` +
-  `pad=${String(TOUR_SIZE.width)}:${String(TOUR_SIZE.height)}:(ow-iw)/2:(oh-ih)/2:color=white`;
+  `pad=${String(TOUR_SIZE.width)}:${String(TOUR_SIZE.height)}:(ow-iw)/2:0:color=white`;
 
 /**
  * The ffmpeg arguments that write one feature's cut of a tour: a few seconds

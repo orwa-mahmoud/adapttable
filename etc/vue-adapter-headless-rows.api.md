@@ -4,6 +4,7 @@
 
 ```ts
 
+import { ActiveFilterChip } from '@adapttable/core/binding';
 import { AssemblyFns } from '@adapttable/core/binding';
 import { BatchEditStoreOptions } from '@adapttable/core';
 import { BulkAction } from '@adapttable/core';
@@ -12,6 +13,7 @@ import { CellEditHandler } from '@adapttable/core';
 import { CellRange } from '@adapttable/core';
 import { CellSaveStoreOptions } from '@adapttable/core';
 import { CellSpanAppearance } from '@adapttable/core';
+import { ChipLabelResolver } from '@adapttable/core/binding';
 import { ChromeBodyRegion } from '@adapttable/core/binding';
 import { ChromeBodySlot } from '@adapttable/core/binding';
 import { ChromeExtraSlot } from '@adapttable/core/binding';
@@ -52,11 +54,9 @@ import { FilterRuntime } from '@adapttable/core/binding';
 import { FilterTypeSpec } from '@adapttable/core';
 import { FrontendEngineFactory } from '@adapttable/core';
 import { GetCellSpan } from '@adapttable/core';
-import { GroupAggregatesFn } from '@adapttable/core';
-import { GroupByInput } from '@adapttable/core';
 import { GroupCollapseState } from '@adapttable/core/binding';
-import { GroupedFlatEntry } from '@adapttable/core';
 import { GroupedHeaderAlign } from '@adapttable/core';
+import { GroupedTableView } from '@adapttable/core/binding';
 import { HeaderGroupCell } from '@adapttable/core/binding';
 import { HeaderSelectionState } from '@adapttable/core/binding';
 import { HtmlGroupedHeaderCell } from '@adapttable/core/binding';
@@ -206,6 +206,21 @@ export interface DesktopTableModel<TRow> {
 export type DirtyEdits = Readonly<Pick<DirtyCellState, "count" | "confirm" | "confirmRow" | "confirmAll">>;
 
 // @public
+interface EditHistoryHandle {
+    readonly canRedo: boolean;
+    readonly canUndo: boolean;
+    readonly clear: () => void;
+    readonly redo: () => number;
+    readonly undo: () => number;
+}
+
+// @public
+interface EditHistoryOptions {
+    readonly depth?: number;
+    readonly onChange?: (history: EditHistoryHandle) => void;
+}
+
+// @public
 export interface ExtraRow extends Omit<ExtraRow_2, "render"> {
     // (undocumented)
     readonly render?: () => VNodeChild;
@@ -242,6 +257,7 @@ export interface FeatureMountContext<TRow = unknown> {
     readonly root: Readonly<ShallowRef<HTMLElement | null>>;
     // (undocumented)
     readonly rowInventory?: Readonly<ShallowRef<TableRowInventory<TRow>>>;
+    readonly rowSelection?: Readonly<ShallowRef<RowSelection | undefined>>;
     // (undocumented)
     readonly runtime: TableRuntime<TRow>;
     // (undocumented)
@@ -345,6 +361,7 @@ export interface MobileCardsModel<TRow> {
     readonly attrs: Attrs;
     // (undocumented)
     readonly bodySlots?: readonly TableBodySlot<TRow>[];
+    readonly oneCardPerLine?: boolean;
     // (undocumented)
     readonly rows: readonly TableRowModel<TRow>[];
     // (undocumented)
@@ -379,6 +396,7 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly bodyModel?: TableBodyProjector<TRow>;
     // (undocumented)
     readonly bulkActions?: readonly BulkAction[];
+    readonly columnLayoutModel?: (context: FeatureMountContext<TRow>) => void | (() => void);
     // (undocumented)
     readonly columnSelectionCheckbox?: boolean;
     readonly defaultSelectedIds?: readonly string[];
@@ -386,8 +404,11 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly editingModel?: (context: FeatureMountContext<TRow>) => void | (() => void);
     // (undocumented)
     readonly enableColumnMenu?: boolean;
+    readonly extraChips?: readonly ActiveFilterChip[];
     // (undocumented)
     readonly filterEngine?: FilterEngine;
+    readonly filterFields?: boolean;
+    readonly filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
     // (undocumented)
     readonly filters?: readonly FilterDef<TRow>[];
     // (undocumented)
@@ -407,6 +428,7 @@ export interface ResolvedTableOptions<TRow> extends UseDataTableShellOptions<TRo
     readonly rowActions?: readonly RowAction<TRow>[];
     readonly selectable?: MaybeRefOrGetter<boolean>;
     readonly selectedIds?: MaybeRefOrGetterOptional<readonly string[]>;
+    readonly selectionByRowKey?: typeof selectionByRowKey<TRow>;
     readonly selectionGetId?: (row: TRow) => string;
     // (undocumented)
     readonly statusBar?: boolean;
@@ -488,6 +510,19 @@ export interface RowSelection {
     // (undocumented)
     toggleGroupLeaves(ids: readonly string[]): void;
 }
+
+// @public
+interface RowSelectionIds<TRow> {
+    // (undocumented)
+    readonly getId: (row: TRow) => string;
+    // (undocumented)
+    readonly rowKey: (row: TRow) => string;
+    // (undocumented)
+    readonly rows: readonly TRow[];
+}
+
+// @public
+function selectionByRowKey<TRow>(selection: RowSelection, input: () => RowSelectionIds<TRow>): RowSelection;
 
 // @public
 export interface SelectionCheckboxAttrs extends Attrs {
@@ -586,9 +621,7 @@ export interface TableEditingOptions<TRow> extends EditLifecycle<TRow>, EditVali
     // (undocumented)
     readonly editConflictPolicy?: EditConflictPolicy;
     // (undocumented)
-    readonly editHistory?: boolean | {
-        readonly depth?: number;
-    };
+    readonly editHistory?: boolean | EditHistoryOptions;
     // (undocumented)
     readonly featureHost?: FeatureHostState_2;
     // (undocumented)
@@ -642,29 +675,7 @@ export interface TableFeature<TRow> {
 export type TableFeatureHost<TRow = unknown> = LiveFeatureHost<TRow>;
 
 // @public (undocumented)
-export interface TableGrouping<TRow> {
-    // (undocumented)
-    readonly aggregates: GroupAggregatesFn<TRow> | undefined;
-    // (undocumented)
-    readonly collapseAll: () => void;
-    // (undocumented)
-    readonly collapsed: GroupCollapseState;
-    // (undocumented)
-    readonly collapseToDepth: (depth: number) => void;
-    // (undocumented)
-    readonly entries: readonly GroupedFlatEntry<TRow>[];
-    // (undocumented)
-    readonly expandAll: () => void;
-    // (undocumented)
-    readonly groupBy: readonly string[];
-    // (undocumented)
-    readonly setGroupBy: (key: GroupByInput) => void;
-    // (undocumented)
-    readonly showMore: (entry: {
-        scope: "groups" | "rows";
-        groupKey?: string;
-    }) => void;
-}
+export type TableGrouping<TRow> = GroupedTableView<TRow, GroupCollapseState>;
 
 // @public (undocumented)
 export interface TableHeaderModel<TRow> {
@@ -803,6 +814,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     sortBy: ComputedRef<string | undefined>;
     sortDir: ComputedRef<SortDirection | undefined>;
     sortByOptions: ComputedRef<SortByOption[]>;
+    toolbarSortOptions: ComputedRef<readonly SortByOption[]>;
     search: ComputedRef<string>;
     searchValue: Readonly<ShallowRef<string>>;
     isEmpty: ComputedRef<boolean>;
@@ -812,6 +824,7 @@ export function useDataTable<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<T
     canLoadMore: ComputedRef<boolean>;
     windowStart: ComputedRef<number>;
     statusAnnouncement: Readonly<ShallowRef<string>>;
+    announce: (message: string) => void;
     errorState: ComputedRef<TableErrorState | undefined>;
     isRefreshing: ComputedRef<boolean>;
     rowKey: (row: TRow) => string;
@@ -876,6 +889,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
     // (undocumented)
     readonly labels?: MaybeRefOrGetterOptional<TableLabels>;
+    readonly liveColumnLayout?: MaybeRefOrGetterOptional<ColumnLayout<TRow>>;
     // (undocumented)
     readonly locale?: MaybeRefOrGetterOptional<string>;
     // (undocumented)
@@ -885,14 +899,19 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
     readonly onClearFilters?: () => void;
     readonly onRowClick?: (row: TRow) => void;
+    readonly onRowsChange?: (rows: readonly TRow[]) => void;
     readonly pager?: MaybeRefOrGetterOptional<boolean>;
+    readonly prefetch?: (row: TRow) => void;
     // (undocumented)
     readonly rowKey: (row: TRow) => string;
+    readonly scrollTopGap?: number;
+    readonly scrollToTopOnChange?: boolean;
     // (undocumented)
     readonly searchDebounceMs?: number;
     readonly searchPlaceholder?: MaybeRefOrGetterOptional<string>;
     // (undocumented)
     readonly selection?: RowSelection;
+    readonly sortByOptions?: readonly SortByOption[];
     // (undocumented)
     readonly source: MaybeRefOrGetter<TableSource<TRow>>;
     readonly stickyHeader?: MaybeRefOrGetterOptional<boolean>;
@@ -905,7 +924,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
 export type UseDataTableResult<TRow> = ReturnType<typeof useDataTable<TRow>>;
 
 // @public (undocumented)
-export interface UseDataTableShellOptions<TRow> extends Omit<UseDataTableOptions<TRow>, "source" | "selection" | "onColumnRename">, Omit<UseFrontendDataOptions<TRow>, "data" | keyof UseDataTableOptions<TRow>> {
+export interface UseDataTableShellOptions<TRow> extends Omit<UseDataTableOptions<TRow>, "source" | "selection" | "onColumnRename" | "liveColumnLayout">, Omit<UseFrontendDataOptions<TRow>, "data" | keyof UseDataTableOptions<TRow>> {
     readonly animate?: MaybeRefOrGetterOptional<boolean>;
     // (undocumented)
     readonly assistant?: MaybeRefOrGetterOptional<TableAssistantProps<VNodeChild>>;

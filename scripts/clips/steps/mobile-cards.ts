@@ -17,7 +17,9 @@ export const mobileCards: ClipStep = {
     await stage.hold(800);
 
     await stage.step("tick a card");
-    await stage.pressOn(checkboxOf(stage, cards.first()));
+    const checkbox = checkboxOf(stage, cards.first());
+    await stage.pressOn(checkbox);
+    await expect(checkbox).toBeChecked();
     await stage.hold(700);
 
     await stage.step("search for one person");

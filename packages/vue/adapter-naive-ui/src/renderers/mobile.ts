@@ -20,8 +20,8 @@ import { naiveElement } from "./nativeElement";
  */
 export function naiveCard<TRow>(regions: CardRegions<TRow>): VNode {
   // NCard draws its `header-extra` only beside a header.
-  const header = regions.select || regions.title || regions.expand;
-  const footer = regions.reorder || regions.actions;
+  const header = [regions.select, regions.title, regions.expand].some(Boolean);
+  const footer = [regions.reorder, regions.actions].some(Boolean);
   return naiveElement(
     NCard,
     mergeVueAttrs(regions.attrs, {

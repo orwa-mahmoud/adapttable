@@ -17,6 +17,7 @@ import {
   mergeVueAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
+  TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
   useHostSlots,
@@ -36,20 +37,36 @@ import { rowActionsControlKey } from "./rowActionsSlot";
 import { nuxtSurface } from "./surface";
 import { nuxtRowCard } from "./table/cards";
 
+/** A button that shows one sign; its name comes with its attributes. */
+function glyphButton(attrs: Record<string, unknown>, glyph: string) {
+  return h(NuxtButton, { attrs }, () =>
+    h("span", { "aria-hidden": "true" }, glyph)
+  );
+}
+const disclosureButton = (attrs: Record<string, unknown>, expanded: boolean) =>
+  glyphButton(attrs, expanded ? "−" : "+");
+
+/** The button that opens and closes a column group, with its hint. */
+const groupToggle: Parameters<
+  typeof ColumnGroupToggleChrome
+>[0]["slots"]["Button"] = ({ label, expanded, className, onClick }) => {
+  const own = {
+    "data-adapttable-part": "column-group-toggle",
+    "aria-expanded": expanded,
+    "aria-label": label,
+    class: className,
+    onClick,
+  };
+  return withNuxtHint({ text: label, name: label }, (hint) =>
+    disclosureButton({ ...hint, ...own }, expanded)
+  );
+};
+
 defineOptions({ inheritAttrs: false });
-const {
-  searchable = true,
-  pager = true,
-  forceMobile = undefined,
-  urlSync = undefined,
-  multiSort = undefined,
-  fitColumns = undefined,
-  collapsibleColumnGroups = undefined,
-  scrollToTopOnChange = undefined,
-  isLoading = undefined,
-  isFetching = undefined,
-  ...props
-} = defineProps<DataTableProps<TRow>>();
+const props = withDefaults(
+  defineProps<DataTableProps<TRow>>(),
+  TABLE_PROP_DEFAULTS
+);
 const emit = defineEmits<{
   "update:columnLayout": [layout: ColumnLayoutState];
   "update:density": [density: TableDensity];
@@ -61,16 +78,6 @@ const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
     {
       ...props,
-      searchable,
-      pager,
-      forceMobile,
-      urlSync,
-      multiSort,
-      fitColumns,
-      collapsibleColumnGroups,
-      scrollToTopOnChange,
-      isLoading,
-      isFetching,
       footer: footer.value,
       confirm: props.confirm ?? defaultConfirm,
       onDensityChange: (density: TableDensity) => {
@@ -120,37 +127,14 @@ function controls(): TableChromeSlots<TRow> {
       ColumnGroupToggleChrome({
         ...control,
         slots: {
-          Button: ({ label, expanded, className, onClick }) =>
-            withNuxtHint({ text: label, name: label }, (hint) =>
-              h(
-                NuxtButton,
-                {
-                  attrs: {
-                    ...hint,
-                    "data-adapttable-part": "column-group-toggle",
-                    "aria-expanded": expanded,
-                    "aria-label": label,
-                    class: className,
-                    onClick,
-                  },
-                },
-                () => h("span", { "aria-hidden": "true" }, expanded ? "−" : "+")
-              )
-            ),
+          Button: groupToggle,
         },
       }),
     ResizeHandle: ({ attrs }) =>
       h(NuxtButton, { attrs: mergeVueAttrs({ variant: "ghost" }, attrs) }),
-    TreeToggle: ({ attrs, expanded, loading }) => {
-      const glyph = expanded ? "−" : "+";
-      return h(NuxtButton, { attrs }, () =>
-        h("span", { "aria-hidden": "true" }, loading ? "…" : glyph)
-      );
-    },
-    RowDetailToggle: ({ attrs, expanded }) =>
-      h(NuxtButton, { attrs }, () =>
-        h("span", { "aria-hidden": "true" }, expanded ? "−" : "+")
-      ),
+    TreeToggle: ({ attrs, expanded, loading }) =>
+      loading ? glyphButton(attrs, "…") : disclosureButton(attrs, expanded),
+    RowDetailToggle: ({ attrs, expanded }) => disclosureButton(attrs, expanded),
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(
         rowActionsControlKey<TRow>(),
@@ -196,7 +180,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
       :model="shell"
       :options="{
         ...props,
-        searchable,
+        searchable: props.searchable,
         classNames: names,
       }"
       :slots="nuxtSurface(tableControls())"

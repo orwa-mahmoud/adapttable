@@ -1,5 +1,4 @@
-import { isComposingKey } from "@adapttable/vue/adapter";
-import type { ColumnMenuSlots } from "@adapttable/vue/adapter";
+import { type ColumnMenuSlots, isComposingKey } from "@adapttable/vue/adapter";
 import { defineComponent, h, inject } from "vue";
 
 import ElementSelect from "../controls/ElementSelect.vue";

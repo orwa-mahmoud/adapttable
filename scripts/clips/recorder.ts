@@ -41,11 +41,21 @@ const FINAL_HOLD_MS = 600;
 /** A step that could not be played. */
 class StepFailure extends Error {
   readonly step: string;
+  /** What the page raised or logged before the step failed. */
+  readonly pageErrors: readonly string[];
 
-  constructor(step: string, cause: unknown) {
+  constructor(
+    play: PlannedPlay,
+    step: string,
+    pageErrors: readonly string[],
+    cause: unknown
+  ) {
     const reason = cause instanceof Error ? cause.message : String(cause);
-    super(`step "${step}" failed: ${reason}`, { cause });
+    super(`${play.kit.id} ${play.feature}, step "${step}" failed: ${reason}`, {
+      cause,
+    });
     this.step = step;
+    this.pageErrors = pageErrors;
   }
 }
 
@@ -54,6 +64,8 @@ interface Pass {
   readonly viewport: { readonly width: number; readonly height: number };
   /** Every box the clip showed; the first is the crop root as it opened. */
   readonly boxes: readonly Rect[];
+  /** The boxes among them that the crop never cuts. */
+  readonly whole: readonly Rect[];
   /**
    * The text the crop root and every surface that opened showed, step by
    * step. Empty for the play that is recorded, which reads none.
@@ -116,16 +128,18 @@ async function playOnce(
     await stage.hold(FINAL_HOLD_MS);
     await stage.frameRoot();
     const captured = capture ? await capture.stop() : undefined;
+    await stage.checkTable();
     return {
       viewport,
       boxes: [...stage.boxes],
+      whole: [...stage.whole],
       text: [...stage.texts].join("\n"),
       errors,
       marks: stage.marks,
       ...(captured ? { captured } : {}),
     };
   } catch (error) {
-    throw new StepFailure(stage.currentStep, error);
+    throw new StepFailure(play, stage.currentStep, errors, error);
   } finally {
     await context.close();
   }
@@ -142,8 +156,13 @@ function failed(
     kit: play.kit.id,
     feature: play.feature,
     ok: false,
+    forClip: play.clip !== null,
     ...(error instanceof StepFailure ? { failedStep: error.step } : {}),
-    problems: [...problems, reason],
+    problems: [
+      ...problems,
+      reason,
+      ...(error instanceof StepFailure ? error.pageErrors : []),
+    ],
   };
 }
 
@@ -169,7 +188,11 @@ export async function recordPlay(
     throw new Error(`No steps are written for the feature "${play.feature}"`);
   }
   const aiEndpoint = plan.ai.endpoints[worker] ?? null;
-  const base = { kit: play.kit.id, feature: play.feature };
+  const base = {
+    kit: play.kit.id,
+    feature: play.feature,
+    forClip: play.clip !== null,
+  };
   const answers = plan.ai.mode === "scripted" ? "scripted" : "recorded";
 
   let dry: Pass;
@@ -182,10 +205,11 @@ export async function recordPlay(
   const problems = [
     ...dry.errors,
     ...textProblems(dry.text),
-    ...cropProblems(dry.boxes, viewport),
+    ...cropProblems(dry.boxes, dry.whole, viewport),
   ];
   const crop = cropRect(dry.boxes, viewport, {
     maxHeight: step.maxHeight ?? CROP_MAX_HEIGHT,
+    whole: dry.whole,
   });
   if (plan.mode !== "record" || problems.length > 0) {
     return { ...base, ok: problems.length === 0, problems, crop };
@@ -216,7 +240,7 @@ export async function recordPlay(
       captured,
       viewport,
       crop,
-      tourCrop: tourRect(dry.boxes[0], viewport),
+      tourCrop: tourRect(dry.boxes[0], dry.whole, viewport),
       marks: Object.fromEntries(pass.marks),
       play,
       filesDir: plan.filesDir,

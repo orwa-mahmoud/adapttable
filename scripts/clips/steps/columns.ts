@@ -4,6 +4,9 @@ import { button, columnMenu } from "../kit";
 import { partSelector } from "../stage";
 import { BODY, type ClipStep, ENGLISH } from "./step";
 
+/** How far the column is dragged wider, in CSS pixels. */
+const WIDER_BY = 80;
+
 /** Hide a column and bring it back, then drag another one wider. */
 export const columns: ClipStep = {
   crop: BODY,
@@ -16,7 +19,8 @@ export const columns: ClipStep = {
     await stage.step("open the column menu");
     stage.mark("tour");
     await stage.click(button(stage, "Columns"));
-    await stage.show(columnMenu(stage));
+    const menu = columnMenu(stage);
+    await stage.show(menu);
 
     await stage.step("hide the Email column");
     await stage.click(
@@ -35,6 +39,7 @@ export const columns: ClipStep = {
 
     await stage.step("close the column menu");
     await stage.press("Escape", "Esc");
+    await expect(menu).toBeHidden();
     await stage.hold(300);
 
     await stage.step("drag the Person column wider");
@@ -50,7 +55,13 @@ export const columns: ClipStep = {
         page.getByRole("button", { name: "Resize column: Person", exact: true })
       )
       .first();
-    await stage.drag(handle, { x: 80, y: 0 });
+    const before = await stage.boxOf(header);
+    await stage.drag(handle, { x: WIDER_BY, y: 0 });
+    await expect
+      .poll(async () => (await stage.boxOf(header)).width, {
+        message: "the column did not get wider",
+      })
+      .toBeGreaterThan(before.width + WIDER_BY / 4);
     await stage.hold(900);
   },
 };

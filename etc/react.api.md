@@ -279,6 +279,7 @@ import { SortDirection } from '@adapttable/core';
 import { SortLevel } from '@adapttable/core';
 import { SummaryRowFn as SummaryRowFn_2 } from '@adapttable/core';
 import { TableDensity } from '@adapttable/core';
+import { TableDensity as TableDensity_2 } from '@adapttable/core/binding';
 import { TableEngine } from '@adapttable/core';
 import { TableErrorState } from '@adapttable/core';
 import { TableLabels } from '@adapttable/core';
@@ -309,7 +310,7 @@ import { UseColumnLayoutUrlStateResult } from '@adapttable/core/binding';
 import { UseDensityUrlStateResult } from '@adapttable/core/binding';
 import { UseGroupCollapseUrlStateResult } from '@adapttable/core/binding';
 import { UseRowPinningUrlStateResult } from '@adapttable/core/binding';
-import { UseSavedViewsResult } from '@adapttable/core/binding';
+import { UseSavedViewsResult as UseSavedViewsResult_2 } from '@adapttable/core/binding';
 import { UseTableDataResult } from '@adapttable/core/binding';
 import { UseTableUrlStateResult } from '@adapttable/core/binding';
 import { ValidationCheckResult } from '@adapttable/core';
@@ -369,6 +370,7 @@ export { asGesture }
 // @public
 export interface BaseDataTableProps<TRow> extends Omit<TableOptions<TRow, ReactNode>, FeatureOwnedOptionKey> {
     columns: ColumnInput<TRow>[];
+    defaultDensity?: TableDensity;
     features?: readonly FeatureListEntry<TableFeature<NoInfer<TRow>>>[];
     renderCard?: ReactMobileCardRenderer<TRow>;
 }
@@ -744,12 +746,16 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     commandPalette?: boolean | CommandPaletteOptions;
     confirmDeleteRow?: boolean;
     contextMenu?: boolean | ContextMenuOptions<TRow>;
+    defaultCollapsedGroupIds?: readonly string[];
+    defaultDensity?: TableDensity;
+    defaultExpandedIds?: readonly string[];
     defaultExpandedRowIds?: readonly string[];
     defaultSelectedIds?: readonly string[];
     densityChooser?: boolean;
     dirtyIndicators?: boolean;
     editHistory?: boolean | EditHistoryOptions;
     enableColumnMenu?: boolean;
+    expandedRowIds?: readonly string[];
     exportCsv?: boolean | ExportCsvOptions<TRow>;
     extraRows?: readonly ExtraRow[];
     featureLabels?: readonly Partial<TableLabels>[];
@@ -772,6 +778,7 @@ export interface FeatureProps<TRow> extends Pick<TableOptions<TRow, ReactNode>, 
     onDeleteRow?: (row: TRow) => unknown;
     onDirtyChange?: (dirty: DirtyEdits) => void;
     onDuplicateRow?: (row: TRow) => unknown;
+    onExpandedRowIdsChange?: (ids: string[]) => void;
     onLoadChildren?: (row: TRow) => void | Promise<void>;
     onPinnedRowIdsChange?: (next: RowPinState) => void;
     onPrint?: () => void;
@@ -814,6 +821,7 @@ export interface FeatureProviderProps<TRow = unknown> {
         readonly urlAdapter?: UrlStateAdapter;
         readonly urlSync?: boolean;
         readonly urlKey?: string;
+        readonly defaultDensity?: TableDensity_2;
     };
 }
 
@@ -1454,6 +1462,7 @@ export interface UseDataTableOptions<TRow> {
     bulkActions?: BulkAction[];
     columns: ColumnDef<TRow>[];
     columnWidths?: Readonly<Record<string, number>>;
+    defaultSelectedIds?: readonly string[];
     dir?: Direction;
     featureLabels?: readonly Partial<TableLabels>[];
     filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
@@ -1533,6 +1542,7 @@ export interface UseEditHistoryOptions<TRow> {
     columns: readonly ColumnDef<TRow>[];
     depth?: number;
     enabled: boolean;
+    getRowId?: (row: TRow) => string;
     onCellEdit?: (row: TRow, key: string, nextValue: unknown) => unknown;
 }
 
@@ -1610,6 +1620,7 @@ export interface UseGridFocusOptions<TRow> extends GridFocusControllerOptions<TR
 // @public
 export function useGroupCollapse(controlled?: {
     collapsedGroupIds?: readonly string[];
+    defaultCollapsedGroupIds?: readonly string[];
     onCollapsedGroupIdsChange?: (ids: string[]) => void;
 }): GroupCollapseState;
 
@@ -1638,6 +1649,7 @@ export function useHeaderFilterOverlay<TRow>(props: {
 }, options?: {
     nestedSelector?: string;
     pointerDismiss?: boolean;
+    afterEscape?: () => void;
 }): {
     open: boolean;
     setOpen: (open: boolean) => void;
@@ -1736,7 +1748,10 @@ export interface UseRowEditingOptions<TRow> extends Pick<RowEditStoreOptions<TRo
 }
 
 // @public
-export function useRowExpansion(defaultExpandedIds?: readonly string[]): RowExpansionState;
+export function useRowExpansion(defaultExpandedIds?: readonly string[], controlled?: {
+    expandedRowIds?: readonly string[];
+    onExpandedRowIdsChange?: (ids: string[]) => void;
+}): RowExpansionState;
 
 // @public
 export function useRowMutations<TRow>(options: UseRowMutationsOptions<TRow>): RowMutationsState<TRow>;
@@ -1778,7 +1793,10 @@ export interface UseSavedViewsOptions extends Omit<SavedViewsControllerOptions, 
     storage?: LayoutStorage;
 }
 
-export { UseSavedViewsResult }
+// @public
+export interface UseSavedViewsResult extends UseSavedViewsResult_2 {
+    readonly error?: unknown;
+}
 
 // @public
 export function useSearchInput(search: string, setSearch: (next: string) => void, debounceMs?: number): SearchInputState;
@@ -1876,6 +1894,7 @@ export interface UseTableVirtualizationOptions<TRow> {
     enabled?: boolean;
     estimateSize?: number | ((index: number) => number);
     expandable?: boolean;
+    gap?: number;
     getScrollElement?: () => Element | null;
     onEndReached?: () => void;
     overscan?: number;
@@ -1890,6 +1909,7 @@ export function useTextFilterWidget<TRow>(def: FilterDef<TRow>, source: FilterFo
 // @public
 export function useTreeExpansion(controlled?: {
     expandedIds?: readonly string[];
+    defaultExpandedIds?: readonly string[];
     onExpandedIdsChange?: (ids: string[]) => void;
 }): TreeExpansionState;
 

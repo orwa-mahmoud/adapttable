@@ -7,9 +7,9 @@ import { ElTag } from "element-plus";
 import { h } from "vue";
 
 import { elementButton } from "../controls/button";
-import { withElementHint } from "../controls/hint";
 import ElementInput from "../controls/ElementInput.vue";
 import ElementSelect from "../controls/ElementSelect.vue";
+import { withElementHint } from "../controls/hint";
 import { ElementCard } from "../presentation/ElementCard";
 import { ElementExamplesMenu } from "./ExamplesMenu";
 import { ElementAssistantSheet } from "./Sheet";

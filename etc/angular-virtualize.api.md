@@ -82,19 +82,19 @@ interface FeatureState_2 {
 }
 
 // @public
-export function injectKeyedVirtualization(options: KeyedVirtualizationOptions): Signal<KeyedVirtualization>;
+export function injectKeyedVirtualization(options: KeyedVirtualizationOptions_2): Signal<KeyedVirtualization>;
 
 // @public
-export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
+export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions_2): {
     readonly virtualization: Signal<KeyedVirtualization>;
     readonly scrollToIndex: (index: number) => void;
 };
 
 // @public
-export function injectTableVirtualization<TRow>(options: TableVirtualizationOptions<TRow>): Signal<TableVirtualization<TRow>>;
+export function injectTableVirtualization<TRow>(options: TableVirtualizationOptions_2<TRow>): Signal<TableVirtualization<TRow>>;
 
 // @public
-export function injectTableVirtualizer<TRow>(options: TableVirtualizationOptions<TRow>): {
+export function injectTableVirtualizer<TRow>(options: TableVirtualizationOptions_2<TRow>): {
     readonly virtualization: Signal<TableVirtualization<TRow>>;
     readonly scrollToIndex: (index: number) => void;
 };
@@ -103,9 +103,29 @@ export function injectTableVirtualizer<TRow>(options: TableVirtualizationOptions
 export interface KeyedVirtualizationOptions {
     readonly enabled?: Signal<boolean> | boolean;
     readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
+    readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
+    readonly indexAttribute?: Signal<string> | string;
     readonly injector?: Injector;
+    readonly itemCount?: Signal<number | undefined>;
     readonly keys: Signal<readonly string[]>;
+    readonly lastItemOf?: (index: number) => number;
+    readonly onEndReached?: () => void;
+    readonly overscan?: Signal<number> | number;
+    readonly scrollMargin?: Signal<number> | number;
+}
+
+// @public
+interface KeyedVirtualizationOptions_2 {
+    readonly enabled?: Signal<boolean> | boolean;
+    readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
+    readonly gap?: Signal<number> | number;
+    readonly getScrollElement?: () => Element | null;
+    readonly indexAttribute?: Signal<string> | string;
+    readonly injector?: Injector;
+    readonly itemCount?: Signal<number | undefined>;
+    readonly keys: Signal<readonly string[]>;
+    readonly lastItemOf?: (index: number) => number;
     readonly onEndReached?: () => void;
     readonly overscan?: Signal<number> | number;
     readonly scrollMargin?: Signal<number> | number;
@@ -122,6 +142,22 @@ export interface TableVirtualizationOptions<TRow> {
     readonly enabled?: Signal<boolean> | boolean;
     readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
     readonly expandable?: Signal<boolean> | boolean;
+    readonly gap?: Signal<number> | number;
+    readonly getScrollElement?: () => Element | null;
+    readonly injector?: Injector;
+    readonly onEndReached?: () => void;
+    readonly overscan?: Signal<number> | number;
+    readonly rowKey: (row: TRow) => string;
+    readonly rows: Signal<readonly TRow[]>;
+    readonly scrollMargin?: Signal<number> | number;
+}
+
+// @public
+interface TableVirtualizationOptions_2<TRow> {
+    readonly enabled?: Signal<boolean> | boolean;
+    readonly estimateSize?: Signal<number | ((index: number) => number)> | number | ((index: number) => number);
+    readonly expandable?: Signal<boolean> | boolean;
+    readonly gap?: Signal<number> | number;
     readonly getScrollElement?: () => Element | null;
     readonly injector?: Injector;
     readonly onEndReached?: () => void;

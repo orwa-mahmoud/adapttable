@@ -1,4 +1,6 @@
 import {
+  type RowMoveFrame,
+  type RowMoveFrameDraw,
   type RowMoveMenuSlotProps,
   useRowMoveFrame,
 } from "@adapttable/vue/adapter";
@@ -23,6 +25,98 @@ import { rekaButton } from "../controls/basic";
 import { rekaPortal } from "../controls/portal";
 import { rekaTarget } from "../controls/target";
 
+/** The menu of destinations, and the question a move can ask first. */
+function rekaMoveParts(
+  props: RowMoveMenuSlotProps,
+  dir: string | undefined,
+  frame: RowMoveFrame,
+  { confirmation, finish, select, ...draw }: RowMoveFrameDraw
+) {
+  const button = (confirm: boolean) =>
+    confirm
+      ? rekaButton(
+          {
+            "data-adapttable-part": "row-move-confirm",
+            onClick: () => finish("onConfirm"),
+          },
+          confirmation?.confirmLabel
+        )
+      : h(
+          AlertDialogCancel,
+          {
+            class: "at-reka-button",
+            "data-adapttable-part": "row-move-cancel",
+          },
+          { default: () => confirmation?.cancelLabel }
+        );
+  const menuItems = props.items.map((item) =>
+    h(
+      DropdownMenuItem,
+      {
+        key: item.id,
+        disabled: item.disabled,
+        title: item.disabledReason,
+        class: "at-reka-menu-item",
+        "data-adapttable-part": "row-move-menu-item",
+        onSelect: () => select(item),
+      },
+      { default: () => item.label }
+    )
+  );
+  const menuContent = () =>
+    h(
+      DropdownMenuContent,
+      {
+        class: "at-reka-menu",
+        "data-adapttable-part": "row-move-menu-content",
+        "aria-label": props.label,
+        sideOffset: 5,
+        onCloseAutoFocus: draw.onMenuClosed,
+      },
+      { default: () => menuItems }
+    );
+  const menuChildren = () => [
+    rekaTarget(
+      DropdownMenuTrigger,
+      {
+        ref: frame.setTrigger,
+        class: "at-reka-button",
+        "data-adapttable-part": "row-move-menu-trigger",
+        "aria-label": props.label,
+      },
+      { default: () => props.label }
+    ),
+    rekaPortal(DropdownMenuPortal, menuContent),
+  ];
+  const confirmChildren = [
+    h(AlertDialogTitle, null, { default: () => confirmation?.title }),
+    h(AlertDialogDescription, null, {
+      default: () => confirmation?.description,
+    }),
+    h("div", { class: "at-reka-dialog-actions" }, [
+      button(false),
+      button(true),
+    ]),
+  ];
+  const confirmContent = () =>
+    h(
+      AlertDialogContent,
+      {
+        dir: dir,
+        class: ["at-reka-surface", "at-reka-confirm-dialog"],
+        "data-adapttable-part": "row-move-confirmation",
+        onCloseAutoFocus: draw.onDialogClosed,
+      },
+      { default: () => confirmChildren }
+    );
+  const confirmPortal = () =>
+    rekaPortal(AlertDialogPortal, () => [
+      h(AlertDialogOverlay, { class: "at-reka-backdrop" }),
+      confirmContent(),
+    ]);
+  return { menu: menuChildren, dialog: confirmPortal };
+}
+
 export const RekaMoveMenu = defineComponent(
   (props: RowMoveMenuSlotProps) => {
     const dir = useDirection();
@@ -31,91 +125,7 @@ export const RekaMoveMenu = defineComponent(
       props
     );
     return () =>
-      frame.draw(({ confirmation, finish, select, ...draw }) => {
-        const button = (confirm: boolean) =>
-          confirm
-            ? rekaButton(
-                {
-                  "data-adapttable-part": "row-move-confirm",
-                  onClick: () => finish("onConfirm"),
-                },
-                confirmation?.confirmLabel
-              )
-            : h(
-                AlertDialogCancel,
-                {
-                  class: "at-reka-button",
-                  "data-adapttable-part": "row-move-cancel",
-                },
-                { default: () => confirmation?.cancelLabel }
-              );
-        const menuItems = props.items.map((item) =>
-          h(
-            DropdownMenuItem,
-            {
-              key: item.id,
-              disabled: item.disabled,
-              title: item.disabledReason,
-              class: "at-reka-menu-item",
-              "data-adapttable-part": "row-move-menu-item",
-              onSelect: () => select(item),
-            },
-            { default: () => item.label }
-          )
-        );
-        const menuContent = () =>
-          h(
-            DropdownMenuContent,
-            {
-              class: "at-reka-menu",
-              "data-adapttable-part": "row-move-menu-content",
-              "aria-label": props.label,
-              sideOffset: 5,
-              onCloseAutoFocus: draw.onMenuClosed,
-            },
-            { default: () => menuItems }
-          );
-        const menuChildren = () => [
-          rekaTarget(
-            DropdownMenuTrigger,
-            {
-              ref: frame.setTrigger,
-              class: "at-reka-button",
-              "data-adapttable-part": "row-move-menu-trigger",
-              "aria-label": props.label,
-            },
-            { default: () => props.label }
-          ),
-          rekaPortal(DropdownMenuPortal, menuContent),
-        ];
-        const confirmChildren = [
-          h(AlertDialogTitle, null, { default: () => confirmation?.title }),
-          h(AlertDialogDescription, null, {
-            default: () => confirmation?.description,
-          }),
-          h("div", { class: "at-reka-dialog-actions" }, [
-            button(false),
-            button(true),
-          ]),
-        ];
-        const confirmContent = () =>
-          h(
-            AlertDialogContent,
-            {
-              dir: dir.value,
-              class: ["at-reka-surface", "at-reka-confirm-dialog"],
-              "data-adapttable-part": "row-move-confirmation",
-              onCloseAutoFocus: draw.onDialogClosed,
-            },
-            { default: () => confirmChildren }
-          );
-        const confirmPortal = () =>
-          rekaPortal(AlertDialogPortal, () => [
-            h(AlertDialogOverlay, { class: "at-reka-backdrop" }),
-            confirmContent(),
-          ]);
-        return { menu: menuChildren, dialog: confirmPortal };
-      });
+      frame.draw((draw) => rekaMoveParts(props, dir.value, frame, draw));
   },
   {
     name: "RekaMoveMenu",

@@ -5,11 +5,12 @@
 ```ts
 
 import { BatchRowEdit } from '@adapttable/react';
+import { EditingOptions } from '@adapttable/react/adapter';
 import { RowTypedFactory } from '@adapttable/react';
 import { TableFeature } from '@adapttable/react';
 
 // @public
-export const batchEditing: RowTypedFactory<(<TRow>(onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown) => TableFeature<TRow>)>;
+export const batchEditing: RowTypedFactory<(<TRow>(onBatchEdit: (edits: readonly BatchRowEdit<TRow>[]) => unknown, extras?: EditingOptions<TRow>) => TableFeature<TRow>)>;
 
 // (No @packageDocumentation comment for this package)
 

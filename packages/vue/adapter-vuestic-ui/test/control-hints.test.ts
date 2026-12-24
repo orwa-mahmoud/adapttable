@@ -1,9 +1,9 @@
 import { it } from "vitest";
 
 import { controlHintTests } from "../../vue/test/kit/controlHints";
-import { vuesticColumnGroupToggle } from "../src/vuesticHierarchyControls";
 import { vuesticButton } from "../src/controls/button";
 import { withVuesticHint } from "../src/controls/hint";
+import { vuesticColumnGroupToggle } from "../src/vuesticHierarchyControls";
 
 for (const test of controlHintTests({
   columnGroupToggle: vuesticColumnGroupToggle,

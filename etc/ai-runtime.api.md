@@ -187,22 +187,7 @@ export interface AgentContextInputs {
     readonly aggregations?: AgentAggregations;
     readonly filters?: readonly AgentFilter[];
     readonly samples?: Readonly<Record<string, readonly unknown[]>>;
-    readonly view?: {
-        readonly page?: number;
-        readonly limit?: number;
-        readonly search?: string;
-        readonly sortBy?: string;
-        readonly sortDir?: "asc" | "desc";
-        readonly groupBy?: readonly string[];
-        readonly filters?: Readonly<Record<string, unknown>>;
-        readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-        readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
-        readonly hiddenColumns?: readonly string[];
-        readonly columnOrder?: readonly string[];
-        readonly viewMode?: string;
-        readonly activeRowId?: string;
-        readonly pagination?: AgentPagination;
-    };
+    readonly view?: Partial<Omit<AgentContextView, "revision" | "unknown">>;
 }
 
 // @public

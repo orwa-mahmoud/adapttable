@@ -1,3 +1,6 @@
+import { expect } from "@playwright/test";
+
+import { toggle } from "../kit";
 import { BODY, type ClipStep, ENGLISH } from "./step";
 
 /**
@@ -14,18 +17,22 @@ export const grouping: ClipStep = {
 
     await stage.step("fold the first group");
     stage.mark("tour");
-    await stage.click(first);
+    await toggle(stage, first, false);
     await stage.hold(800);
 
     await stage.step("open it again");
-    await stage.click(first);
+    await toggle(stage, first, true);
     await stage.hold(500);
 
     await stage.step("swap the grouped columns");
     const handle = stage.part("grouping-chip-handle").first();
     await stage.glide(handle);
     await handle.focus();
+    await expect(handle).toBeFocused();
+    // A fold button is named after its group, so another order names another.
+    const name = (await first.getAttribute("aria-label")) ?? "";
     await stage.press("ArrowRight", "→");
+    await expect(first).not.toHaveAttribute("aria-label", name);
     stage.mark("poster");
     await stage.hold(1400);
   },

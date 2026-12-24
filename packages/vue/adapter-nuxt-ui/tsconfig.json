@@ -8,10 +8,11 @@
     "paths": {
       "#build/ui": ["./node_modules/.nuxt-ui/ui/index.ts"],
       "#build/ui/*": ["./node_modules/.nuxt-ui/ui/*"]
-    }
+    },
+    "rootDirs": [".", "./.sfc-types"]
   },
   "include": ["src", "test", "browser", "vitest.config.ts", "tsdown.config.ts"],
-  "exclude": ["node_modules", "dist", "coverage"],
+  "exclude": ["node_modules", "dist", "coverage", ".sfc-types"],
   "vueCompilerOptions": {
     "strictTemplates": true,
     "dataAttributes": ["data-*"]

@@ -70,6 +70,7 @@
 .adapt-cdk-mobile [data-adapttable-part="card-label"] {
   min-inline-size: 0;
   font-size: 0.875em;
+  overflow-wrap: anywhere;
 }
 .adapt-cdk-mobile [data-adapttable-part="card-value"] {
   display: block;

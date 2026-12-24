@@ -1,7 +1,7 @@
 import { expect, type Locator } from "@playwright/test";
 
 import { vueChoice } from "../../../e2e/vue-choice";
-import { choose } from "../kit";
+import { choose, toggle } from "../kit";
 import type { Stage } from "../stage";
 import { BODY, type ClipStep, ENGLISH } from "./step";
 
@@ -36,8 +36,7 @@ export const pivot: ClipStep = {
     await stage.hold(1000);
 
     await stage.step("fold a group");
-    await stage.click(folds.first());
-    await expect(folds.first()).toHaveAttribute("aria-expanded", "false");
+    await toggle(stage, folds.first(), false);
     stage.mark("poster");
     await stage.hold(1100);
 

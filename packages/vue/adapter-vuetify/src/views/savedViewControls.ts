@@ -30,10 +30,35 @@ export const vuetifySavedViewsMenuSlots: SavedViewsMenuSlots = {
   ),
 };
 
-function row(
-  props: Parameters<SavedViewsPanelSlots["Row"]>[0],
-  names: DataTableClassNames
+type RowProps = Parameters<SavedViewsPanelSlots["Row"]>[0];
+
+/** One of a view's buttons, with its hint. */
+function viewControl(
+  control: RowProps["controls"][number],
+  className: string | undefined,
+  style: RowProps["layout"]["control"]
 ) {
+  const disabled = !control.onPress;
+  const own = {
+    class: className,
+    "aria-label": control.label,
+    "aria-pressed": control.pressed,
+    disabled,
+    onClick: control.onPress,
+    style,
+    color: control.danger ? "error" : undefined,
+    icon: true,
+  };
+  return h(Fragment, { key: control.key }, [
+    withVuetifyHint(
+      { text: control.label, name: control.label, disabled },
+      (hint) =>
+        h(VuetifyButton, { attrs: { ...hint, ...own }, content: control.icon })
+    ),
+  ]);
+}
+
+function row(props: RowProps, names: DataTableClassNames) {
   return h(
     VSheet,
     {
@@ -96,30 +121,7 @@ function row(
         },
         () =>
           props.controls.map((control) =>
-            h(Fragment, { key: control.key }, [
-              withVuetifyHint(
-                {
-                  text: control.label,
-                  name: control.label,
-                  disabled: !control.onPress,
-                },
-                (hint) =>
-                  h(VuetifyButton, {
-                    attrs: {
-                      ...hint,
-                      class: names.viewsDelete,
-                      "aria-label": control.label,
-                      "aria-pressed": control.pressed,
-                      disabled: !control.onPress,
-                      onClick: control.onPress,
-                      style: props.layout.control,
-                      color: control.danger ? "error" : undefined,
-                      icon: true,
-                    },
-                    content: control.icon,
-                  })
-              ),
-            ])
+            viewControl(control, names.viewsDelete, props.layout.control)
           )
       ),
     ]

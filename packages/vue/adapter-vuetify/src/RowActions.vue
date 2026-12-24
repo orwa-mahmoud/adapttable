@@ -40,7 +40,7 @@ function returnFocus(event: MouseEvent): void {
   const entry = event.currentTarget;
   scheduleTick(() => {
     const focused = trigger?.ownerDocument.activeElement;
-    if (focused === entry || focused === trigger?.ownerDocument.body)
+    if ([entry, trigger?.ownerDocument.body].some((held) => held === focused))
       trigger?.focus({ preventScroll: true });
   });
 }

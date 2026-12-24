@@ -7,7 +7,7 @@ import {
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { Alert, Empty, Spin } from "ant-design-vue";
-import { h } from "vue";
+import { h, isVNode, type VNode } from "vue";
 
 import { AntdLoadingState } from "./AntdLoadingState";
 import AntdInput from "./controls/AntdInput.vue";
@@ -15,6 +15,12 @@ import AntdSelect from "./controls/AntdSelect.vue";
 import { antdButton } from "./controls/button";
 import { antdIcon } from "./controls/icon";
 import { AntdDesktopTable } from "./presentation/AntdDesktopTable";
+
+/** The kit's quiet picture for a table without rows. */
+function emptyImage(): VNode | undefined {
+  const image: unknown = Empty.PRESENTED_IMAGE_SIMPLE;
+  return isVNode(image) ? image : undefined;
+}
 
 /** Kit-owned renderers over the binding's optional outer assembly. */
 export function antdSurfaceControls<TRow>(
@@ -80,7 +86,7 @@ export function antdSurfaceControls<TRow>(
       h("div", attrs, [
         h(
           Empty,
-          { image: Empty.PRESENTED_IMAGE_SIMPLE, description: message },
+          { image: emptyImage(), description: message },
           clear
             ? { default: () => antdButton(clear.attrs, clear.label) }
             : undefined

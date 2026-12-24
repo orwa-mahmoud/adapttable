@@ -3,9 +3,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, type VNode } from "vue";
 
 import { DataTable } from "../src";
-import { ShadcnEmpty, ShadcnError } from "../src/states";
 import { rowActions } from "../src/row-actions";
 import { selection } from "../src/selection";
+import { ShadcnEmpty, ShadcnError } from "../src/states";
 
 interface Person {
   id: string;

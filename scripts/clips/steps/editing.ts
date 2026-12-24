@@ -28,6 +28,10 @@ async function edit(
       .locator(partSelector("edit-cell-editor"))
       .filter({ visible: true })
   ).not.toHaveCount(0);
+  // Some kits draw the editor first and hand it the focus a frame later.
+  await expect(stage.page.locator("input:focus, textarea:focus")).toHaveCount(
+    1
+  );
   await stage.typeKeys(value, { replace: true });
   await stage.hold(250);
   await stage.press("Enter");
@@ -58,6 +62,7 @@ export const editing: ClipStep = {
     await stage.hold(450);
     await stage.click(undo);
     await expect(stage.demo).not.toContainText("$12,345");
+    await expect(stage.demo).not.toContainText("Ada King");
     await stage.hold(900);
   },
 };
