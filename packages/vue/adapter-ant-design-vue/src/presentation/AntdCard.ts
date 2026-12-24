@@ -7,7 +7,6 @@ import {
   defineComponent,
   h,
   mergeProps,
-  type PropType,
   shallowRef,
 } from "vue";
 
@@ -47,10 +46,7 @@ export const AntdCard = defineComponent(
   },
   {
     name: "AntdCard",
-    props: {
-      attrs: { type: Object as PropType<Attrs> },
-      bodyStyle: { type: Object as PropType<CSSProperties | undefined> },
-    },
+    props: ["attrs", "bodyStyle"],
     inheritAttrs: false,
   }
 );

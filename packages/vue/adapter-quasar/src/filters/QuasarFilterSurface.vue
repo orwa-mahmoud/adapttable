@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   type FilterPanelSurfaceProps,
-  useDataTableClassNames,
   useElementClass,
   useElementRef,
   useScopeActivity,
@@ -20,7 +19,11 @@ function rtlScrollbarGutter(dir: string | undefined): string {
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps<
-  FilterPanelSurfaceProps & { modal: boolean; part?: string }
+  FilterPanelSurfaceProps & {
+    modal: boolean;
+    part?: string;
+    backdropClassName?: string;
+  }
 >();
 const active = useScopeActivity();
 // QMenu/QDialog own their public portal, positioning, dismissal and focus.
@@ -37,7 +40,6 @@ const popoverAttrs = computed(() => ({
   dir: props.dir,
   "data-adapttable-part": props.part ?? "filters-popover",
 }));
-const names = useDataTableClassNames();
 const drawer = shallowRef<InstanceType<typeof QCard> | null>(null);
 /** QDialog draws its own backdrop beside the drawer it holds. */
 function backdrop(): HTMLElement | null {
@@ -57,7 +59,7 @@ function markBackdrop(element: HTMLElement | null): void {
   element?.setAttribute("data-adapttable-part", "filters-backdrop");
 }
 useElementRef(backdrop, () => markBackdrop);
-useElementClass(backdrop, () => names.value.filtersBackdrop);
+useElementClass(backdrop, () => props.backdropClassName);
 const close = () => {
   if (active.value && props.open) props.onClose();
 };

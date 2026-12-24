@@ -6,10 +6,11 @@ import {
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
 } from "@adapttable/react/adapter";
-import { Dialog, Text, TextField } from "@radix-ui/themes";
+import { Dialog, Text } from "@radix-ui/themes";
 
 import { keepOnComposingEscape } from "./composingEscape";
 import { usePortalContainer } from "./portalContainer";
+import { SteadyTextField } from "./SteadyTextField";
 
 /**
  * The kit's own dialog, holding core's combobox.
@@ -52,7 +53,7 @@ function Surface({
 function Input_({ inputProps }: CommandPaletteInputProps) {
   const { onChange, ref, ...rest } = inputProps;
   return (
-    <TextField.Root
+    <SteadyTextField
       {...rest}
       ref={ref}
       mb="2"

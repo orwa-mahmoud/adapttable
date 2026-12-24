@@ -363,11 +363,12 @@ describe("AdaptFilterHeaderChrome", () => {
     const { labeled, typeInto, fixture } = await mount((host) => {
       host.extra.set({ ageOp: "between", ageMin: "10", ageMax: "40" });
     });
-    const bounds = labeled("Age") as HTMLInputElement[];
-    expect(bounds).toHaveLength(2);
-    typeInto(bounds[1], "50");
+    const lower = labeled("Age From")[0] as HTMLInputElement | undefined;
+    const upper = labeled("Age To")[0] as HTMLInputElement | undefined;
+    expect(lower?.value).toBe("10");
+    typeInto(upper, "50");
     await fixture.whenStable();
-    expect(bounds[1]?.value).toBe("50");
+    expect(upper?.value).toBe("50");
   });
 
   it("pads the row, sticks cells, and hides when disabled or empty", async () => {

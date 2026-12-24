@@ -17,6 +17,8 @@ import {
   type TableAssistantProps,
   type TableRuntime,
   type TableRuntimeView,
+  type ActiveFilterChip,
+  type ChipLabelResolver,
 } from "@adapttable/core/binding";
 import { type MaybeRefOrGetter, type VNodeChild } from "vue";
 
@@ -131,6 +133,10 @@ export interface ResolvedTableOptions<TRow>
   readonly filterEngine?: FilterEngine;
   readonly filters?: readonly FilterDef<TRow>[];
   readonly filterTypes?: readonly FilterTypeSpec[];
+  /** Set by `filters()`: chips the host adds after the table's own. */
+  readonly extraChips?: readonly ActiveFilterChip[];
+  /** Set by `filters()`: labels for the chips of the table's filters. */
+  readonly filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
   readonly rowActionControls?: RowActionControlsProjector<TRow>;
   readonly undoRedoButtons?: boolean;
   readonly columnSelectionCheckbox?: boolean;

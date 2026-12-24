@@ -11,7 +11,6 @@ import {
   h,
   mergeProps,
   onBeforeUnmount,
-  type PropType,
   shallowRef,
   type VNode,
   type VNodeChild,
@@ -109,13 +108,7 @@ const VuesticButton = defineComponent(
   },
   {
     name: "VuesticButton",
-    props: {
-      attrs: { type: Object as PropType<Attrs> },
-      content: {
-        type: [String, Number, Boolean, Array, Object] as PropType<VNodeChild>,
-        default: undefined,
-      },
-    },
+    props: ["attrs", "content"],
     inheritAttrs: false,
   }
 );

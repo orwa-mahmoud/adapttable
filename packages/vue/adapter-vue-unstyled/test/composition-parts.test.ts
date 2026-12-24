@@ -273,7 +273,7 @@ describe("canonical composition parts and class targets", () => {
     const view = mountNative(render);
     // Mounted ownership refreshes the guarded callbacks before interaction.
     await tick();
-    find(view.host, `button[aria-label="${labels.renameView}"]`).click();
+    find(view.host, `button[aria-label="${labels.renameView}: Team"]`).click();
     await tick();
     const input = find<HTMLInputElement>(view.host, "input.rename");
     await write(input, "Renamed");

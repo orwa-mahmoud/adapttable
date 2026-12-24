@@ -3,7 +3,7 @@ import {
   FilterChipsChrome,
 } from "@adapttable/vue/adapter";
 import { BBadge } from "bootstrap-vue-next";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import { useClassNames } from "../classNamesContext";
 import { bvnButton } from "../controls/button";
@@ -42,14 +42,6 @@ export const BvnFilterChips = defineComponent(
   },
   {
     name: "BvnFilterChips",
-    props: {
-      chips: { type: Array as PropType<ActiveFilterChipsSlotProps["chips"]> },
-      labels: {
-        type: Object as PropType<ActiveFilterChipsSlotProps["labels"]>,
-      },
-      onClearAll: {
-        type: Function as PropType<ActiveFilterChipsSlotProps["onClearAll"]>,
-      },
-    },
+    props: ["chips", "labels", "onClearAll"],
   }
 );

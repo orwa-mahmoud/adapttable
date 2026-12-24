@@ -129,9 +129,9 @@ export function filterHeaderRowTests(
         const { labeled, fixture } = await mountRow((host) => {
           host.extra.set({ ageOp: "between", ageMin: "10", ageMax: "40" });
         });
-        const bounds = labeled("Age") as HTMLInputElement[];
-        expect(bounds).toHaveLength(2);
-        const upper = bounds[1];
+        const lower = labeled("Age From")[0] as HTMLInputElement | undefined;
+        expect(lower?.value).toBe("10");
+        const upper = labeled("Age To")[0] as HTMLInputElement | undefined;
         if (!upper) throw new Error("upper bound is not rendered");
         upper.value = "50";
         upper.dispatchEvent(new Event("input"));

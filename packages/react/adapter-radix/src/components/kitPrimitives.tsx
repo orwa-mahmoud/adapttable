@@ -20,13 +20,13 @@ import {
   Popover as RadixPopover,
   Separator,
   Text as UiText,
-  TextField,
 } from "@radix-ui/themes";
 import { forwardRef, type ReactElement, useState } from "react";
 
 import type { RadixAccentColor } from "../types";
 import { usePortalContainer } from "./portalContainer";
 import { Checkbox as UiCheckbox, NativeSelect } from "./primitives";
+import { SteadyTextField } from "./SteadyTextField";
 
 /** The kit's variant for each emphasis the binding asks of a captioned button. */
 const BUTTON_VARIANT: Readonly<
@@ -132,7 +132,7 @@ export function TextInput({
   ...rest
 }: Readonly<KitTextInputProps>): ReactElement {
   return (
-    <TextField.Root
+    <SteadyTextField
       ref={elementRef}
       size="1"
       value={value}

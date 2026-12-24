@@ -1,10 +1,4 @@
-import {
-  defineComponent,
-  h,
-  type PropType,
-  type VNode,
-  type VNodeChild,
-} from "vue";
+import { defineComponent, h, type VNode, type VNodeChild } from "vue";
 
 import {
   Tooltip,
@@ -28,7 +22,7 @@ const ShadcnHint = /* @__PURE__ */ defineComponent(
   },
   {
     name: "ShadcnHint",
-    props: { text: { type: String as PropType<string> } },
+    props: ["text"],
   }
 );
 

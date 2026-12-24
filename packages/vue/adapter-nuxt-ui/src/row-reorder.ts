@@ -1,17 +1,12 @@
-import type {
-  NoCall,
-  RowReorderHandler,
-  RowReorderOptions,
-  RowTypedFeature,
-  TableFeature,
-} from "@adapttable/vue";
 import {
   extendFeature,
   rowReorderControlKey,
+  type RowReorderFactory,
+  type RowTypedFactory,
   slotRender,
 } from "@adapttable/vue/adapter";
 import { rowReorder as bindingRowReorder } from "@adapttable/vue/features";
-import { h, type MaybeRefOrGetter } from "vue";
+import { h } from "vue";
 
 import NuxtRowReorder from "./reorder/NuxtRowReorder.vue";
 
@@ -27,17 +22,8 @@ const REORDER_DRAW = /* @__PURE__ */ slotRender(
   (props) => h(NuxtRowReorder<unknown>, { ...props })
 );
 
-/** The row is the table's own when the feature is written inside it. @public */
-export function rowReorder<TRow>(...form: NoCall): RowTypedFeature<TRow>;
-export function rowReorder<TRow>(
-  onRowReorder: RowReorderHandler<TRow>,
-  options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>
-): TableFeature<TRow>;
-export function rowReorder<TRow>(
-  onRowReorder: RowReorderHandler<TRow>,
-  options?: MaybeRefOrGetter<RowReorderOptions<TRow> | undefined>
-): TableFeature<TRow> {
-  return extendFeature(bindingRowReorder(onRowReorder, options), [
+/** Row reorder with this kit's drag handle, move buttons and move menu. @public */
+export const rowReorder = ((onRowReorder, options) =>
+  extendFeature(bindingRowReorder(onRowReorder, options), [
     REORDER_DRAW,
-  ]);
-}
+  ])) satisfies RowReorderFactory as RowTypedFactory<RowReorderFactory>;

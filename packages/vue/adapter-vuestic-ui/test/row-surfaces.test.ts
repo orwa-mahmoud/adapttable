@@ -143,7 +143,7 @@ describe("Vuestic UI prepared row surfaces", () => {
       ).toHaveLength(3);
       if (mobile) {
         expect(total.classList.contains("va-card")).toBe(true);
-        expect(note.classList.contains("va-card")).toBe(true);
+        expect(note.getAttribute("role")).toBe("listitem");
         expect(total.getAttribute("role")).toBe("listitem");
       } else {
         expect(total.tagName).toBe("TR");

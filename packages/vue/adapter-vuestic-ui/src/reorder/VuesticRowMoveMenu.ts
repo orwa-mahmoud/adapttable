@@ -2,7 +2,7 @@ import {
   type RowMoveMenuSlotProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, type PropType, useId, watch } from "vue";
+import { defineComponent, h, useId, watch } from "vue";
 import { VaSelect } from "vuestic-ui";
 
 import { vuesticButton } from "../controls/button";
@@ -119,12 +119,6 @@ export const VuesticRowMoveMenu = defineComponent(
   },
   {
     name: "VuesticRowMoveMenu",
-    props: {
-      label: { type: String as PropType<RowMoveMenuSlotProps["label"]> },
-      items: { type: Array as PropType<RowMoveMenuSlotProps["items"]> },
-      confirmation: {
-        type: Object as PropType<RowMoveMenuSlotProps["confirmation"]>,
-      },
-    },
+    props: ["label", "items", "confirmation"],
   }
 );

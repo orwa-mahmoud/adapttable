@@ -19,3 +19,4 @@ The sort, page size, page, load more, clear and filters controls carry the same 
 
 - The Clear and Done buttons of the filters popover and drawer are `filters-clear` and `filters-done` in every Angular kit.
 - The button that retries a failed load is `retry-button` in every React kit.
+- Base UI's loading table is `loading-table`, as in every kit.

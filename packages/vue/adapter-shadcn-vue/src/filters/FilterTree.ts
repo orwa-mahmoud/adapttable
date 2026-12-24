@@ -9,7 +9,6 @@ import {
   createVNode,
   defineComponent,
   h,
-  type PropType,
   type SetupContext,
   type VNodeChild,
 } from "vue";
@@ -94,27 +93,14 @@ const controls: FilterTreeSlots<VNodeChild> = {
       ]
     ),
 };
-const propNames = {
-  defs: { type: Array as PropType<FilterTreeBuilderProps<unknown>["defs"]> },
-  source: {
-    type: Object as PropType<FilterTreeBuilderProps<unknown>["source"]>,
-  },
-  labels: {
-    type: Object as PropType<FilterTreeBuilderProps<unknown>["labels"]>,
-  },
-  classNames: {
-    type: Object as PropType<FilterTreeBuilderProps<unknown>["classNames"]>,
-  },
-  registry: {
-    type: Object as PropType<FilterTreeBuilderProps<unknown>["registry"]>,
-  },
-  defaultExpanded: {
-    type: Boolean as PropType<
-      FilterTreeBuilderProps<unknown>["defaultExpanded"]
-    >,
-    default: undefined,
-  },
-};
+const propNames: (keyof FilterTreeBuilderProps<unknown>)[] = [
+  "defs",
+  "source",
+  "labels",
+  "classNames",
+  "registry",
+  "defaultExpanded",
+];
 const FilterTreePresentation = defineComponent(
   (props: FilterTreeBuilderProps<unknown>) => {
     const model = useFilterTreeModel(() => ({
@@ -126,12 +112,9 @@ const FilterTreePresentation = defineComponent(
   { name: "ShadcnFilterTree", props: propNames }
 );
 
-export const FilterTree = /* @__PURE__ */ withProps(
-  function FilterTree<TRow>(
-    props: FilterTreeBuilderProps<TRow>,
-    context: Pick<SetupContext, "attrs">
-  ) {
-    return createVNode(FilterTreePresentation, { ...context.attrs, ...props });
-  },
-  Object.keys(propNames) as (keyof FilterTreeBuilderProps<unknown>)[]
-);
+export const FilterTree = /* @__PURE__ */ withProps(function FilterTree<TRow>(
+  props: FilterTreeBuilderProps<TRow>,
+  context: Pick<SetupContext, "attrs">
+) {
+  return createVNode(FilterTreePresentation, { ...context.attrs, ...props });
+}, propNames);

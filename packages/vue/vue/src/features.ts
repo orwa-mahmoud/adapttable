@@ -54,6 +54,7 @@ export type { TreeFeatureOptions } from "./features/tree";
 export { tree } from "./features/tree";
 export type { FiltersOptions } from "./filters";
 export { filters, filterTypes } from "./filters";
+export type { HeaderFiltersOptions } from "./header-filters";
 export { headerFilters } from "./header-filters";
 export {
   type FilterControl,

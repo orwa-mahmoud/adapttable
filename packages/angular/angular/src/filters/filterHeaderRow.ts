@@ -292,18 +292,27 @@ export class AdaptFilterHeaderControlChrome<TRow> implements OnInit {
       initialRangeFilterOp(def, source.extra)
     );
     const model = headerFilterRangeModel(widget);
+    const labels = this.labels();
     const field = (
+      label: string,
       value: string,
       onChange: (next: string) => void
     ): FilterHeaderRangeProps => ({
-      label: widget.label,
+      label,
       type: widget.inputType,
       value,
       onChange,
     });
     return {
-      lower: field(widget.a, model.writeLower),
-      upper: model.showUpper ? field(widget.b, model.writeUpper) : null,
+      // Two bounds are two fields, so each says which one it is.
+      lower: field(
+        model.showUpper ? `${widget.label} ${labels.from}` : widget.label,
+        widget.a,
+        model.writeLower
+      ),
+      upper: model.showUpper
+        ? field(`${widget.label} ${labels.to}`, widget.b, model.writeUpper)
+        : null,
     };
   });
 

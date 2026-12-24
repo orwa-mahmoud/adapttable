@@ -92,9 +92,12 @@ export type {
 } from "./assistant/contracts";
 export { assistantExampleIds } from "./assistant/exampleMenuIds";
 export {
+  AGENT_APPROVAL_ENTRY_PROPS,
   createKitAssistantEntry,
   type KitAssistantEntryOptions,
+  TABLE_ASSISTANT_ENTRY_PROPS,
 } from "./assistant/kitAssistantEntry";
+export { shortcutsKeydown } from "./assistant/shortcutsKeydown";
 export type { TableAssistantChromeProps } from "./assistant/tableAssistantChrome";
 export { TableAssistantChrome } from "./assistant/tableAssistantChrome";
 export {
@@ -147,6 +150,10 @@ export type {
 export { useColumnMenu } from "./columns/useColumnMenu";
 export type { ColumnRenameEditorState } from "./columns/useColumnRenameEditor";
 export { useColumnRenameEditor } from "./columns/useColumnRenameEditor";
+export {
+  type CellEditorHost,
+  useCellEditorHost,
+} from "./editing/cellEditorHost";
 export type {
   EditableCellChromeSlots,
   EditableCellClassNames,
@@ -176,6 +183,7 @@ export type {
   ExportSlots,
 } from "./export/exportChrome";
 export { ExportChrome, ExportProgressChrome } from "./export/exportChrome";
+export { exportMessages } from "./export/exportMessages";
 export type { FeatureLifecycle } from "./featureLifecycle";
 export { useFeatureLifecycle } from "./featureLifecycle";
 export {
@@ -263,6 +271,10 @@ export type {
   FilterTriggerProps,
 } from "./filters/filterPanelChrome";
 export { FilterPanelChrome } from "./filters/filterPanelChrome";
+export {
+  filterPanelButtonClass,
+  filterPanelTrigger,
+} from "./filters/filterPanelTrigger";
 export type { FilterTreeModel } from "./filters/filterTreeChrome";
 export {
   FilterTreeChrome,
@@ -281,6 +293,7 @@ export {
   HeaderFilterChrome,
   useHeaderFilter,
 } from "./filters/headerFilterChrome";
+export { useInheritedDirection } from "./filters/inheritedDirection";
 export type { GroupRowChromeProps } from "./grouping/groupRowChrome";
 export { GroupRowChrome } from "./grouping/groupRowChrome";
 export {
@@ -349,6 +362,10 @@ export {
   tableRowView,
   type TableRowViewContext,
 } from "./layout/rowView";
+export {
+  skeletonLoading,
+  type SkeletonLoadingProps,
+} from "./layout/skeletonLoading";
 export type {
   CardRegions,
   SelectionCheckboxProps,
@@ -381,6 +398,11 @@ export {
   useTableSummaryModel,
 } from "./layout/tableSummaryModel";
 export { useFullscreen } from "./layout/useFullscreen";
+export {
+  type ManagedPanel,
+  type ManagedPanelOptions,
+  useManagedPanel,
+} from "./managedPanel";
 export type { CellRange, FindButtonControlProps } from "./navigation/contracts";
 export {
   FILL_HANDLE_CONTROL,
@@ -446,11 +468,16 @@ export type {
   GroupingPanelChromeProps,
   GroupingPanelSlots,
 } from "./specialized/groupingPanel";
+export {
+  groupingAggregationItem,
+  groupingRemoveZone,
+} from "./specialized/groupingSlots";
 export type {
   PivotPanelChromeProps,
   PivotPanelSlots,
 } from "./specialized/pivot";
 export { PivotPanelChrome } from "./specialized/pivot";
+export { type PivotSelect, pivotSlots } from "./specialized/pivotSlots";
 export type {
   RowReorderControlProps,
   RowReorderControlSlots,
@@ -710,6 +737,22 @@ export type {
   EditHistoryOptions,
   TableEditingOptions,
 } from "./editing/editingModels";
+export type {
+  BatchEditingFactory,
+  EditingFactory,
+  EditingFamilyFactory,
+  FilteringFamilyFactory,
+  RowEditingFactory,
+  RowReorderFactory,
+  RowTypedListFactory,
+  StandardFeatureOptions,
+  StandardFeaturesFactory,
+} from "./features/kitFactories";
+export {
+  kitEditingFamily,
+  kitFilteringFamily,
+  kitStandardFeatures,
+} from "./features/kitFactories";
 export type {
   ComposedFeature,
   FeatureMountContext,

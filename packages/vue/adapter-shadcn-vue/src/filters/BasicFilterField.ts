@@ -7,12 +7,7 @@ import {
   useFilterFieldWith,
   withProps,
 } from "@adapttable/vue/adapter";
-import {
-  createVNode,
-  defineComponent,
-  type PropType,
-  type SetupContext,
-} from "vue";
+import { createVNode, defineComponent, type SetupContext } from "vue";
 
 import { shadcnFilterControls } from "../filterControls";
 import { filterClassNames } from "./presentation";
@@ -24,26 +19,16 @@ export interface BasicFilterFieldProps<TRow> extends FilterFieldOptions<TRow> {
 }
 
 /** The runtime props of a basic field, for the components that wrap one. */
-export const basicFieldProps = {
-  id: { type: String as PropType<BasicFilterFieldProps<unknown>["id"]> },
-  def: { type: Object as PropType<BasicFilterFieldProps<unknown>["def"]> },
-  source: {
-    type: Object as PropType<BasicFilterFieldProps<unknown>["source"]>,
-  },
-  labels: {
-    type: Object as PropType<BasicFilterFieldProps<unknown>["labels"]>,
-  },
-  registry: {
-    type: Object as PropType<BasicFilterFieldProps<unknown>["registry"]>,
-  },
-  classNames: {
-    type: Object as PropType<BasicFilterFieldProps<unknown>["classNames"]>,
-  },
-  className: {
-    type: String as PropType<BasicFilterFieldProps<unknown>["className"]>,
-  },
-  dir: { type: String as PropType<BasicFilterFieldProps<unknown>["dir"]> },
-};
+export const basicFieldProps: (keyof BasicFilterFieldProps<unknown>)[] = [
+  "id",
+  "def",
+  "source",
+  "labels",
+  "registry",
+  "classNames",
+  "className",
+  "dir",
+];
 /** Props of a field drawn by a chosen set of field parts. */
 export interface PartsFilterFieldProps<
   TRow,
@@ -70,13 +55,7 @@ export const PartsFilterField = defineComponent(
   },
   {
     name: "ShadcnBasicFilterField",
-    props: {
-      ...basicFieldProps,
-      parts: {
-        type: Array as PropType<PartsFilterFieldProps<unknown>["parts"]>,
-        required: true,
-      },
-    },
+    props: [...basicFieldProps, "parts"],
   }
 );
 
@@ -93,5 +72,5 @@ export const BasicFilterField = /* @__PURE__ */ withProps(
       parts: FILTER_FIELD_PARTS,
     });
   },
-  Object.keys(basicFieldProps) as (keyof BasicFilterFieldProps<unknown>)[]
+  basicFieldProps
 );

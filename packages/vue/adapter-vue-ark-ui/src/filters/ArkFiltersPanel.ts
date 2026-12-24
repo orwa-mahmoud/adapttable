@@ -1,10 +1,11 @@
 import {
+  filterPanelButtonClass,
   FilterPanelChrome,
   type FilterPanelSlots,
+  filterPanelTrigger,
   filterViewKey,
   type FilterWidget,
   filterWidgetComponent,
-  funnelGlyph,
   useFeatureState,
 } from "@adapttable/vue/adapter";
 import { defineComponent, h, type PropType } from "vue";
@@ -20,52 +21,15 @@ function useArkFiltersPanel(props: {
   const widgets = props.widgets;
   const names = useArkClasses();
   const model = useFeatureState(filterViewKey<unknown>());
-  const buttonClass = (part: string) => {
-    if (part === "filters-clear") return names.value.filtersClear;
-    if (part === "filters-close") return names.value.filtersClose;
-    return names.value.filtersDone;
-  };
   const controls: FilterPanelSlots<unknown> = {
-    Trigger: (control) =>
-      arkButton(
-        {
-          ...control.attrs,
-          ref: control.triggerRef,
-          class: names.value.filtersButton,
-          onPointerdown: control.onPointerDown,
-          onClick: control.onClick,
-        },
-        [
-          funnelGlyph(
-            {
-              "data-adapttable-part": "filters-icon",
-              class: names.value.filtersIcon,
-              width: 16,
-              height: 16,
-              "aria-hidden": true,
-            },
-            { strokeWidth: 1.5 }
-          ),
-          control.label,
-          control.count
-            ? h(
-                "span",
-                {
-                  "data-adapttable-part": "filters-count",
-                  class: names.value.filtersCount,
-                },
-                String(control.count)
-              )
-            : null,
-        ]
-      ),
+    Trigger: (control) => filterPanelTrigger(control, names.value, arkButton),
     Button: (control) =>
       arkButton(
         {
           "data-adapttable-part": control.part,
           disabled: control.disabled,
           onClick: control.onClick,
-          class: buttonClass(control.part),
+          class: filterPanelButtonClass(control.part, names.value),
         },
         control.label
       ),

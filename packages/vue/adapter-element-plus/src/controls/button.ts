@@ -9,7 +9,6 @@ import {
   defineComponent,
   h,
   mergeProps,
-  type PropType,
   shallowRef,
   type VNode,
   type VNodeChild,
@@ -68,14 +67,7 @@ const ElementButton = defineComponent(
   },
   {
     name: "ElementButton",
-    props: {
-      attrs: { type: Object as PropType<Attrs> },
-      content: {
-        type: [String, Number, Boolean, Array, Object] as PropType<VNodeChild>,
-        default: undefined,
-      },
-      loading: { type: Function as PropType<(() => VNodeChild) | undefined> },
-    },
+    props: ["attrs", "content", "loading"],
     inheritAttrs: false,
   }
 );

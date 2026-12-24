@@ -9,17 +9,10 @@ import {
   type SavedViewsPanelSlots,
   type SavedViewsPanelSurfaceProps,
 } from "@adapttable/react/adapter";
-import {
-  Badge,
-  Button,
-  Card,
-  Flex,
-  IconButton,
-  Text,
-  TextField,
-} from "@radix-ui/themes";
+import { Badge, Button, Card, Flex, IconButton, Text } from "@radix-ui/themes";
 
 import { Tooltip } from "./primitives";
+import { SteadyTextField } from "./SteadyTextField";
 
 const slots: SavedViewsPanelSlots = {
   Surface: ({
@@ -69,7 +62,7 @@ const slots: SavedViewsPanelSlots = {
     onCommit,
     onCancel,
   }: SavedViewsPanelInputProps) => (
-    <TextField.Root
+    <SteadyTextField
       size="1"
       value={value}
       ref={ref}

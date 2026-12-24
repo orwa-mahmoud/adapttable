@@ -35,6 +35,10 @@ const treeFeatures = [
 `groupFooters`, group/row page sizes, `groupFilter`, `groupSort`,
 `groupAggregates` and `onGroupLoadMore`. `StaticGroupingExtras` omits the
 row-dependent filter/sort/aggregate callbacks, allowing row-independent use.
+To start with some groups closed, pass `defaultCollapsedGroupIds`; `tree()`
+takes `defaultExpandedIds` for the nodes that start open. The controlled pairs,
+`collapsedGroupIds` / `onCollapsedGroupIdsChange` and `expandedIds` /
+`onExpandedIdsChange`, also take a ref or a getter.
 Server sources must advertise grouping support and supply compatible grouped
 data/aggregate metadata; grouping does not fetch missing rows automatically.
 

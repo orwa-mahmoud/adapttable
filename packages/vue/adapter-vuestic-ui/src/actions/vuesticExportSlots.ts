@@ -1,4 +1,4 @@
-import type { ExportSlots } from "@adapttable/vue/adapter";
+import { exportMessages, type ExportSlots } from "@adapttable/vue/adapter";
 import { h } from "vue";
 import { VaButton, VaProgressBar, VaProgressCircle } from "vuestic-ui";
 
@@ -50,27 +50,7 @@ export const vuesticExportSlots = (
                 ariaLabel: props.progressLabel,
               })
             : null,
-          props.message
-            ? h(
-                "p",
-                {
-                  "data-adapttable-part": "export-progress-message",
-                  class: names.exportProgressMessage,
-                },
-                props.message
-              )
-            : null,
-          props.error
-            ? h(
-                "p",
-                {
-                  role: "alert",
-                  "data-adapttable-part": "export-progress-message",
-                  class: names.exportProgressMessage,
-                },
-                props.error
-              )
-            : null,
+          ...exportMessages(props, names.exportProgressMessage),
           h("div", { "data-adapttable-part": "export-progress-actions" }, [
             ...(
               [

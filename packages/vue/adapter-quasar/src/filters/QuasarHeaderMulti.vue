@@ -49,7 +49,7 @@ onScopeDispose(() => {
     :attrs="{
       class: className,
       'data-adapttable-part': 'filter-header-input',
-      'aria-label': `${label}: ${summary}`,
+      'aria-label': label,
       'aria-haspopup': 'dialog',
       'aria-expanded': visibility,
       dir,

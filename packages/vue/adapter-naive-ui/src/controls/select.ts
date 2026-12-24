@@ -5,7 +5,6 @@ import {
   type ComponentPublicInstance,
   defineComponent,
   h,
-  type PropType,
   shallowRef,
   useAttrs,
   useId,
@@ -127,9 +126,7 @@ const NaiveSelectControl = defineComponent(
   {
     name: "NaiveSelectControl",
     inheritAttrs: false,
-    props: {
-      control: { type: Object as PropType<NaiveSelectControl> },
-    },
+    props: ["control"],
   }
 );
 
