@@ -7,9 +7,9 @@ import { BBadge } from "bootstrap-vue-next";
 import { h } from "vue";
 
 import { bvnButton } from "../controls/button";
-import { withBvnHint } from "../controls/hint";
 import BvnInput from "../controls/BvnInput.vue";
 import BvnSelect from "../controls/BvnSelect.vue";
+import { withBvnHint } from "../controls/hint";
 import { BvnCard } from "../presentation/BvnCard";
 import { BvnExamplesMenu } from "./ExamplesMenu";
 import { BvnAssistantSheet } from "./Sheet";

@@ -1,9 +1,9 @@
 import { it } from "vitest";
 
 import { controlHintTests } from "../../vue/test/kit/controlHints";
-import { elementColumnGroupToggle } from "../src/elementHierarchyControls";
 import { elementButton } from "../src/controls/button";
 import { withElementHint } from "../src/controls/hint";
+import { elementColumnGroupToggle } from "../src/elementHierarchyControls";
 
 for (const test of controlHintTests({
   columnGroupToggle: elementColumnGroupToggle,

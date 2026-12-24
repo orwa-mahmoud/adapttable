@@ -4,9 +4,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, type VNode } from "vue";
 
 import { DataTable } from "../src";
-import { NuxtEmpty, NuxtError } from "../src/table/states";
 import { rowActions } from "../src/row-actions";
 import { selection } from "../src/selection";
+import { NuxtEmpty, NuxtError } from "../src/table/states";
 
 interface Person {
   id: string;
