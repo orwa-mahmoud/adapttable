@@ -156,7 +156,7 @@ export class AdaptSparkline {
   /** The row, when this is a column cell. */
   readonly row = input<unknown>(undefined);
   /** The column, when this is a column cell. */
-  readonly column = input<SparklineColumn<unknown> | undefined>(undefined);
+  readonly column = input<ColumnDef<unknown> | undefined>(undefined);
   /** Which mark to draw. A column's own kind wins. */
   readonly kind = input<SparklineKind>("line");
   /** SVG width. A column's own width wins. */
@@ -169,7 +169,10 @@ export class AdaptSparkline {
   readonly label = input<string | undefined>(undefined);
 
   private readonly draw = computed(
-    (): SparklineDraw<unknown> => this.column()?.[SPARKLINE_DRAW] ?? {}
+    (): SparklineDraw<unknown> =>
+      (this.column() as SparklineColumn<unknown> | undefined)?.[
+        SPARKLINE_DRAW
+      ] ?? {}
   );
 
   /** The series the host passed, or the cell value when this is a column. */
