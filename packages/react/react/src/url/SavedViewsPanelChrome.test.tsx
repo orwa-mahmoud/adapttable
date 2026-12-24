@@ -145,6 +145,32 @@ describe("SavedViewsPanelChrome — focus", () => {
     expect(screen.getByRole("textbox")).toHaveFocus();
   });
 
+  it("leaves the focus where the reader moved it when the page draws again", () => {
+    const page = () => (
+      <>
+        <input aria-label="Search" />
+        <SavedViewsPanelChrome
+          views={VIEWS}
+          slots={{ ...slots, Input: RefInput }}
+          onApply={vi.fn()}
+          onRename={vi.fn()}
+          onMove={vi.fn()}
+          onSetDefault={vi.fn()}
+          onRemove={vi.fn()}
+        />
+      </>
+    );
+    const { rerender } = render(page());
+    fireEvent.click(screen.getByRole("button", { name: "Rename view: Mine" }));
+    const search = screen.getByRole("textbox", { name: "Search" });
+    act(() => search.focus());
+
+    rerender(page());
+
+    expect(screen.getAllByRole("textbox")).toHaveLength(2);
+    expect(search).toHaveFocus();
+  });
+
   function LivePanel() {
     const [views, setViews] = useState(VIEWS);
     return (

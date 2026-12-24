@@ -162,6 +162,7 @@ export function CommandPaletteChrome(
     return () => {
       const back = opener.current;
       opener.current = null;
+      input.current = null;
       if (back instanceof HTMLElement) back.focus();
     };
   }, [open, list]);
@@ -225,11 +226,11 @@ export function CommandPaletteChrome(
             // palette opens. Several kits render their dialog through a
             // portal that mounts a tick later, so an effect on `open`
             // reaches for an input that does not exist yet and focus is
-            // left on the body.
+            // left on the body. A redraw hands the same element over again,
+            // and that one leaves the focus where the reader put it.
             ref: (element) => {
-              const arrived = element !== null && input.current !== element;
+              if (element === null || element === input.current) return;
               input.current = element;
-              if (!arrived) return;
               // The opener is captured HERE, immediately before focus
               // moves — not in an effect. The ref runs during commit and
               // the effect after it, so an effect would record the input

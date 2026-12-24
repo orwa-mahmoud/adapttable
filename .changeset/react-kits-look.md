@@ -29,4 +29,5 @@ React tables use more of their library's own components, and phone cards read at
 - Detail, group, tree and column group chevrons point the way the table reads, and turn at once for a reader who asked for less motion.
 - In Unstyled and shadcn, an Escape that drops a word being composed leaves a header's filter open.
 - **Radix**: stepping through the find matches leaves the focus on the match.
+- **Ant Design**: an open find bar leaves the focus where you moved it.
 - A group's toggle and its checkbox say which group they act on: "Collapse group: Asia", "Select all: Asia".

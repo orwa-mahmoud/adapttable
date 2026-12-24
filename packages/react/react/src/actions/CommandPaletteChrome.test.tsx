@@ -36,6 +36,17 @@ const slots: CommandPaletteSlots = {
   Empty: ({ message }) => <p data-testid="empty">{message}</p>,
 };
 
+/** A dialog with a control of its own beside the input. */
+const SurfaceWithClose: CommandPaletteSlots["Surface"] = ({
+  label,
+  children,
+}) => (
+  <div role="dialog" aria-label={label}>
+    <button type="button">Close</button>
+    {children}
+  </div>
+);
+
 const run = { print: vi.fn(), export: vi.fn(), locked: vi.fn() };
 const COMMANDS = [
   { key: "print", label: "Print", onSelect: run.print },
@@ -264,5 +275,35 @@ describe("CommandPaletteChrome", () => {
     );
 
     expect(document.activeElement).toBe(screen.getByTestId("opener"));
+  });
+
+  it("leaves the focus where the reader moved it when the page draws again", () => {
+    const palette = (open: boolean) => (
+      <>
+        <button type="button" data-testid="opener">
+          open
+        </button>
+        <CommandPaletteChrome
+          commands={COMMANDS}
+          open={open}
+          onClose={vi.fn()}
+          slots={{ ...slots, Surface: SurfaceWithClose }}
+        />
+      </>
+    );
+    const { rerender } = render(palette(false));
+    act(() => screen.getByTestId("opener").focus());
+    rerender(palette(true));
+    expect(input()).toHaveFocus();
+
+    const close = screen.getByRole("button", { name: "Close" });
+    act(() => close.focus());
+    rerender(palette(true));
+    expect(close).toHaveFocus();
+
+    rerender(palette(false));
+    expect(screen.getByTestId("opener")).toHaveFocus();
+    rerender(palette(true));
+    expect(input()).toHaveFocus();
   });
 });
