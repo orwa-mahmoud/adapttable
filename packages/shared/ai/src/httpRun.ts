@@ -357,7 +357,7 @@ async function runTurnPhases(
       hidden = recorded.hidden;
       unresolved = step.unresolved ?? unresolved;
       if (step.stop) break;
-      repairs += step.repaired ? 1 : 0;
+      repairs += Number(step.repaired);
       phaseId = step.phaseId;
       toolResults = step.toolResults;
     }

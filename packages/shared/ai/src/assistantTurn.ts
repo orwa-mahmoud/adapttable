@@ -205,6 +205,34 @@ export function recover(
   publish(s);
 }
 
+/**
+ * Put what the reader sent into the conversation.
+ *
+ * @returns The message's id; a resumed turn has none.
+ */
+function pushSent(
+  s: AssistantStoreState,
+  start: TurnStart
+): string | undefined {
+  if (start.kind !== "send") {
+    // `push` publishes; a resumed turn has nothing new to say, so it says
+    // only that it is running again.
+    publish(s);
+    return undefined;
+  }
+  s.seq += 1;
+  if (!start.keepDraft) s.draft = "";
+  const id = messageId("user", s.seq);
+  push(s, {
+    id,
+    role: "user",
+    text: start.text,
+    at: Date.now(),
+    ...(start.audio ? { transcribing: true } : {}),
+  });
+  return id;
+}
+
 export async function runTurn(
   s: AssistantStoreState,
   start: TurnStart,
@@ -228,23 +256,7 @@ export async function runTurn(
   s.error = undefined;
   s.errorCode = undefined;
   s.status = "sending";
-  let userMessageId: string | undefined;
-  if (start.kind === "send") {
-    s.seq += 1;
-    if (!start.keepDraft) s.draft = "";
-    userMessageId = messageId("user", s.seq);
-    // `push` publishes; a resumed turn has nothing new to say, so it says
-    // only that it is running again.
-    push(s, {
-      id: userMessageId,
-      role: "user",
-      text: start.text,
-      at: Date.now(),
-      ...(start.audio ? { transcribing: true } : {}),
-    });
-  } else {
-    publish(s);
-  }
+  const userMessageId = pushSent(s, start);
   // What the backend heard replaces the recording's placeholder in the
   // reader's own message, once, while the turn is still the current one.
   let heard: string | undefined;
