@@ -38,7 +38,7 @@ Render.props = renderProps;
   [data-adapttable-part="grouping-aggregations"]::before {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
   margin-inline-end: 0.5rem;
 }
 .adapttable-element-grouping [data-adapttable-part="grouping-add"] {
@@ -102,7 +102,7 @@ Render.props = renderProps;
   float: inline-start;
   padding: 0;
   font-size: 0.8125rem;
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
 }
 .adapttable-element-grouping
   [data-adapttable-part="grouping-aggregation-add"]

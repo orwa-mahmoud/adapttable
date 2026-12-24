@@ -14,6 +14,18 @@ import type { DataTableClassNames } from "../types";
 import { naiveElement } from "./nativeElement";
 
 /**
+ * NCard marks its header a heading twice over and gives neither a level. A row
+ * in a list is no section of the page, so the marks come off.
+ */
+function plainHeader({ el }: VNode): void {
+  if (!(el instanceof Element)) return;
+  for (const part of el.querySelectorAll(
+    ":scope > .n-card-header, :scope > .n-card-header > .n-card-header__main"
+  ))
+    part.setAttribute("role", "none");
+}
+
+/**
  * One row as a Naive card: the select control and the title in `header`, the
  * detail toggle in `header-extra`, the fields in the body, and reorder and the
  * row's actions in the segmented `action` footer.
@@ -28,6 +40,8 @@ export function naiveCard<TRow>(regions: CardRegions<TRow>): VNode {
       size: "small",
       segmented: { action: true },
       class: "adapttable-naive-card",
+      onVnodeMounted: plainHeader,
+      onVnodeUpdated: plainHeader,
     }),
     {
       header: header

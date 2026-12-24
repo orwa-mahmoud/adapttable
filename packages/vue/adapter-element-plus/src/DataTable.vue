@@ -230,7 +230,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 }
 
 .adapttable-element-plus th {
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
   background: var(--el-fill-color-light);
   font-weight: 600;
 }
@@ -420,7 +420,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 }
 
 .adapttable-element-plus [data-adapttable-part="group-count"] {
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
   font-size: var(--el-font-size-small);
 }
 
@@ -483,7 +483,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 }
 
 .adapttable-element-plus [data-adapttable-part="find-count"] {
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
   white-space: nowrap;
 }
 .adapttable-element-plus [data-adapttable-part="status-bar"],
@@ -586,7 +586,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
     [data-adapttable-part="column-menu-label"][data-hidden],
     [data-adapttable-part="column-menu-grip"]
   ) {
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
 }
 .adapttable-element-plus-column-panel
   :is(
@@ -610,7 +610,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
     > [data-adapttable-part="card-label"]:empty
   ) {
   display: block;
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
 }
 .adapttable-element-plus [data-adapttable-part="card-label"]:empty {
   display: none;
@@ -679,7 +679,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
 }
 .adapttable-element-plus
   :is([data-adapttable-part="empty"], [data-adapttable-part="error"]) {
@@ -712,7 +712,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   dl
   > [data-adapttable-part="card-row"]
   > [data-adapttable-part="card-label"] {
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
   font-size: max(12px, var(--el-font-size-extra-small));
   line-height: 1.5;
   font-weight: 400;

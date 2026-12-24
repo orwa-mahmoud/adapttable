@@ -179,8 +179,15 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   --adapttable-vuestic-ui-danger: var(--va-danger, #e42222);
   --adapttable-vuestic-ui-white: var(--va-text-inverted, #fff);
   --adapttable-vuestic-ui-text: var(--va-text-primary, #262824);
-  --adapttable-vuestic-ui-text-secondary: var(--va-secondary, #767c88);
-  --adapttable-vuestic-ui-text-placeholder: var(--va-secondary, #767c88);
+  /* Vuestic's secondary grey, dark enough to read as small text. */
+  --adapttable-vuestic-ui-text-secondary: color-mix(
+    in srgb,
+    var(--va-secondary, #767c88) 75%,
+    var(--adapttable-vuestic-ui-text)
+  );
+  --adapttable-vuestic-ui-text-placeholder: var(
+    --adapttable-vuestic-ui-text-secondary
+  );
   --adapttable-vuestic-ui-bg: var(--va-background-secondary, #fff);
   --adapttable-vuestic-ui-fill: var(--va-background-element, #ecf0f1);
   --adapttable-vuestic-ui-border: var(--va-background-border, #dee5f2);
