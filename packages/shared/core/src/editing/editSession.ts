@@ -8,6 +8,7 @@
 import { runBeforeLayoutChange } from "../layout/layoutChange";
 import type { RowRekeyMoves } from "../state/rowRekeys";
 import type { TableStore } from "../state/tableStore";
+import { isComposingKey } from "../utils/composingKey";
 import { devWarn } from "../utils/devWarn";
 import {
   type CellEditCommit,
@@ -295,7 +296,7 @@ export function createCellEditSession<TRow = unknown>(
       write({ active: state.get().active, draft: value });
     },
     handleKeyDown(event, navigation) {
-      if (!state.get().active) return null;
+      if (!state.get().active || isComposingKey(event)) return null;
       if (event.key === "Escape") {
         event.preventDefault();
         cancel();
