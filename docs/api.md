@@ -1361,6 +1361,7 @@ ColumnDragRowAttrs` — the column-menu reorder: which drags start, which arrow
   `ColumnDataTransfer`, `ColumnReorderKeyEvent`), a browser's or a
   framework's wrapper. `ColumnKeyAnnouncer` — the column's name, the labels and
   the live region, so an arrow key says where a column went or how wide it is.
+  The main entry names it too, for `ColumnResizeHandleOptions`.
 - `createColumnRenameEditor(options: ColumnRenameEditorOptions):
 ColumnRenameEditor` — the inline rename form. `ColumnRenameEditorSnapshot`;
   `submit()` returns a `ColumnRenameSubmit`.
@@ -1540,7 +1541,9 @@ table, guide or example reaches for, are on this entry.
 `@adapttable/core/window` holds what only a windowed body runs: the row, line
 and column arithmetic, row measuring and print observation. It is internal too,
 and ships as one file with its dependencies inside, so a binding that loads its
-window on demand keeps that code out of a plain table's first load.
+window on demand keeps that code out of a plain table's first load. It also
+names the types its functions take and return. `VirtualizeFeature` is what
+`coreVirtualize` returns.
 
 A binding also finds here what its hooks share with every other binding: the
 state shapes they return (`SelectionState`, `GridFocusState`,
@@ -1730,7 +1733,8 @@ shares, so a new binding calls them rather than re-deriving them.
   renders. `isBodyEligible`, `virtualizeIgnoredOnPage`,
   `estimateBodyItemSize`, `bodySentinelCount`, `bodyCanLoadMore`,
   `fetchNextBodyPage`, `watchBoxEnd`, `pinnedScrollRows`, `hasLoadedChildren`,
-  `bodyWindowKind` (`BodyWindowKind`, `BodyChrome`),
+  `bodyWindowKind` (`BodyWindowKind`, `BodyChrome`; `WindowableBody` is the
+  part of it that decides the window),
   `resolveBodyVirtualization`, `withSourceIndices` and `rowScrollTarget` plan
   which window is armed. `windowByDefault` (`WindowDefaultInput`,
   `WindowBinding`, `WindowLayout`, `WindowThresholds`,

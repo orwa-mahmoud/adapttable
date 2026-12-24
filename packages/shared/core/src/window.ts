@@ -10,6 +10,7 @@
  *
  * @packageDocumentation
  */
+export type { VirtualizeInput } from "./features/coreFeatures";
 export {
   type CardGrid,
   observeCardGrid,
@@ -20,6 +21,7 @@ export {
   type CardLine,
   cardLineEstimate,
   type CardLineItem,
+  type CardLineMark,
   cardLineMark,
   cardLineMeasure,
   cardLineOf,
@@ -36,10 +38,20 @@ export {
   shownItemSize,
   trimItemSizes,
 } from "./virtual/rowMeasurement";
+export type { RowPairMeasurer } from "./virtual/rowPairModel";
+export type {
+  KeyedVirtualization,
+  TableVirtualization,
+  VirtualItemMeta,
+  VirtualTableRow,
+} from "./virtual/virtualTableModel";
 export {
   asSizeEstimator,
+  type BodyWindowKind,
   bodyWindowKind,
   columnScrollTarget,
+  type ColumnViewport,
+  type ColumnWindowPlan,
   columnWindowPlan,
   coreVirtualize,
   EndReachedLatch,
@@ -50,6 +62,9 @@ export {
   resolveBodyVirtualization,
   rowWindow,
   virtualItemMeta,
+  type VirtualizeFeature,
   virtualizeIgnoredOnPage,
+  type WindowableBody,
   windowGroupedEntries,
+  type WindowVirtualizer,
 } from "./virtual/windowMath";

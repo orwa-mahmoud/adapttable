@@ -512,6 +512,7 @@ export {
 export { type SortLevel } from "./sort/compare";
 /* ── Columns ───────────────────────────────────────────────────────── */
 export { autoSizeColumns, measureColumnWidth } from "./columns/autoSizeColumns";
+export type { ColumnKeyAnnouncer } from "./columns/columnAnnouncement";
 export {
   ACTIONS_COLUMN_KEY,
   type ColumnMenuAction,

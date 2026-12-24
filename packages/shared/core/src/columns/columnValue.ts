@@ -120,7 +120,7 @@ export function hidesValue<TRow>(
  * @public
  */
 export function showsNothing<TRow>(
-  column: EmptyingColumn<TRow>,
+  column: { readonly accessor?: (row: TRow) => unknown },
   row: TRow
 ): boolean {
   return hidesValue(column, column.accessor?.(row));

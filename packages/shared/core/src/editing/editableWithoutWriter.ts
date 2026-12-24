@@ -1,27 +1,24 @@
 /** Say in development that nothing takes the edits a table's columns allow. */
 import { devWarn } from "../utils/devWarn";
 
-/** The host's handlers that take a cell's new value. */
-interface CellWriters {
-  readonly onCellEdit?: unknown;
-  readonly onRowEdit?: unknown;
-  readonly onBatchEdit?: unknown;
-  readonly onCellPaste?: unknown;
-  readonly onCellFill?: unknown;
-}
-
 /**
  * Warn when a column is `editable` and no handler takes a new value. A paste or
  * a fill handler is one: such a table opens no editor and still writes.
  *
  * @param editable - Whether a column is marked `editable`.
- * @param host - The table's composed handlers.
+ * @param host - The table's composed handlers that take a cell's new value.
  *
  * @public
  */
 export function warnEditableWithoutWriter(
   editable: boolean,
-  host: Readonly<CellWriters>
+  host: {
+    readonly onCellEdit?: unknown;
+    readonly onRowEdit?: unknown;
+    readonly onBatchEdit?: unknown;
+    readonly onCellPaste?: unknown;
+    readonly onCellFill?: unknown;
+  }
 ): void {
   devWarn(() =>
     !editable ||

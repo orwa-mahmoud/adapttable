@@ -260,10 +260,10 @@ const STAMPED = new WeakSet<Element>();
  * @public
  */
 export function cardLineMeasure(
-  measure: Measure,
+  measure: (node: Element | null) => void,
   lines: readonly CardLine[],
   items: readonly CardLineItem[]
-): Measure {
+): (node: Element | null) => void {
   const starts = new Map<string, number>();
   for (const [index, line] of lines.entries()) {
     const first = items[line.start];
@@ -296,7 +296,7 @@ export function cardLineMeasure(
  */
 export interface CardLineMark {
   /** The measure callback, for the one card of its line that is measured. */
-  readonly measure: Measure | undefined;
+  readonly measure: ((node: Element | null) => void) | undefined;
   /** The line this card begins, for `CARD_LINE_ATTRIBUTE`. */
   readonly line: number | undefined;
 }
@@ -312,7 +312,7 @@ export interface CardLineMark {
  * @public
  */
 export function cardLineMark(
-  measure: Measure | undefined,
+  measure: ((node: Element | null) => void) | undefined,
   key: string
 ): CardLineMark {
   const starts = measure && LINE_STARTS.get(measure);

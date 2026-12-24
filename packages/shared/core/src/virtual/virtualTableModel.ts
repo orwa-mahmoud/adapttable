@@ -39,7 +39,7 @@ export interface VirtualTableRow<TRow> {
   row: TRow;
   /**
    * Index in the array the virtualizer windows. When pinning is on that is
-   * the unpinned scroll list, not the page — use {@link !rowSourceIndex}
+   * the unpinned scroll list, not the page — use `rowSourceIndex`
    * for ARIA, focus and `rowClassName`.
    */
   index: number;

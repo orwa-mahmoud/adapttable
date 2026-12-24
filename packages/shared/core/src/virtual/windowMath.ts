@@ -7,11 +7,10 @@
  * does not ask it.
  */
 
-import type { CoreFeature, VirtualizeInput } from "../features/coreFeatures";
+import type { VirtualizeInput } from "../features/coreFeatures";
 import { VIRTUALIZE_LABELS } from "../labelGroups/virtualizeLabels";
 import { rowPositions } from "../rows/rowPositions";
 import type { RowPairMeasurer } from "./rowPairModel";
-import type { BodyChrome } from "./viewportState";
 import type {
   KeyedVirtualization,
   TableVirtualization,
@@ -513,6 +512,35 @@ function columnRevealOffset(
 }
 
 /**
+ * What decides which window a body arms: its entries, its pages, and whether
+ * its rows are on screen. A `BodyChrome` is one.
+ *
+ * @public
+ */
+export interface WindowableBody<TRow> {
+  /** The load failure and the pagination mode of the table's source. */
+  readonly source: {
+    readonly error: unknown;
+    readonly paginationMode: string;
+  };
+  /** Whether the body shows one page at a time. */
+  readonly isPaged: boolean;
+  /** What the body draws: `desktop`, `mobile`, or a state without rows. */
+  readonly body: string;
+  /** The grouped entries, when rows are grouped. */
+  readonly grouping: { readonly entries: readonly unknown[] } | undefined;
+  /** The tree entries, when rows are a tree. */
+  readonly tree:
+    | {
+        readonly entries: readonly {
+          readonly row: TRow;
+          readonly key: string;
+        }[];
+      }
+    | undefined;
+}
+
+/**
  * Whether the body is a real row or card list a window can apply to.
  *
  * A paged body normally needs none: the page size already bounds it.
@@ -523,7 +551,7 @@ function columnRevealOffset(
  */
 export function isBodyEligible<TRow>(
   chrome: Pick<
-    BodyChrome<TRow>,
+    WindowableBody<TRow>,
     "grouping" | "tree" | "isPaged" | "source" | "body"
   >
 ): boolean {
@@ -543,7 +571,7 @@ export function isBodyEligible<TRow>(
  */
 export function virtualizeIgnoredOnPage<TRow>(
   virtualize: boolean,
-  chrome: Pick<BodyChrome<TRow>, "grouping" | "tree" | "source">
+  chrome: Pick<WindowableBody<TRow>, "grouping" | "tree" | "source">
 ): boolean {
   const expanded = chrome.grouping !== undefined || chrome.tree !== undefined;
   return virtualize && chrome.source.paginationMode === "paged" && !expanded;
@@ -566,7 +594,7 @@ export type BodyWindowKind = "grouped" | "tree" | "flat" | "none";
 export function bodyWindowKind<TRow>(
   virtualize: boolean,
   chrome: Pick<
-    BodyChrome<TRow>,
+    WindowableBody<TRow>,
     "grouping" | "tree" | "isPaged" | "source" | "body"
   >
 ): BodyWindowKind {
@@ -665,6 +693,23 @@ export function windowGroupedEntries<TEntry>(
 }
 
 /**
+ * The neutral half of `virtualize`: its id, its options as a table reads them,
+ * and the one string it draws. A feature list takes it as any other feature.
+ *
+ * @public
+ */
+export interface VirtualizeFeature {
+  /** The feature's id. */
+  readonly id: string;
+  /** The options to merge into the table. */
+  apply?(input: unknown): {
+    readonly virtualize: boolean;
+  } & Exclude<VirtualizeInput, boolean>;
+  /** The string the feature draws, with its English default. */
+  readonly labels?: { readonly noticeVirtualizePaged?: string };
+}
+
+/**
  * Render only the rows in view.
  *
  * The factory and its notice string live with the window. A table that never
@@ -672,7 +717,9 @@ export function windowGroupedEntries<TEntry>(
  *
  * @public
  */
-export function coreVirtualize(options: VirtualizeInput = true): CoreFeature {
+export function coreVirtualize(
+  options: VirtualizeInput = true
+): VirtualizeFeature {
   const patch =
     typeof options === "boolean"
       ? { virtualize: options }

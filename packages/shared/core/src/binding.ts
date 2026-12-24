@@ -1157,9 +1157,11 @@ export {
   SummaryCellsCache,
   trimItemSizes,
   virtualItemMeta,
+  type VirtualizeFeature,
   virtualizeIgnoredOnPage,
   virtualListElement,
   watchBoxEnd,
+  type WindowableBody,
   type WindowVirtualizer,
   withSourceIndices,
 } from "./virtual/bodyWindow";
@@ -2472,7 +2474,10 @@ export {
   TEXT_OPS,
 } from "./filters/operators";
 export type { RangeOp, RangeWidgetState } from "./filters/rangeWidget";
-export type { RelativePreset } from "./filters/relativeDates";
+export type {
+  RELATIVE_PRESET_LABEL_KEYS,
+  RelativePreset,
+} from "./filters/relativeDates";
 export { RELATIVE_NAMED } from "./filters/relativeDates";
 export type { CellEdit } from "./focus/cellEdits";
 export type { CellNavigationChannelsOptions } from "./focus/cellNavigationRuntime";
