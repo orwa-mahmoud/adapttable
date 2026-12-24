@@ -162,6 +162,17 @@ export interface OverlayDismissOptions {
   readonly afterEscape?: () => void;
 }
 
+/** The overlays open in each document, the last one opened at the end. */
+const openLayers = /* @__PURE__ */ new WeakMap<Document, object[]>();
+
+function layersOf(doc: Document): object[] {
+  const known = openLayers.get(doc);
+  if (known) return known;
+  const layers: object[] = [];
+  openLayers.set(doc, layers);
+  return layers;
+}
+
 /**
  * Dismiss on a true outside press or on Escape. A press inside the selector —
  * or anywhere while a native `<select>` inside it is focused with its OS list
@@ -169,7 +180,9 @@ export interface OverlayDismissOptions {
  * so the press that opened the overlay does not close it.
  *
  * An Escape that a nested dropdown, an input method composing text, or an
- * earlier handler took is left to them.
+ * earlier handler took is left to them. One Escape closes one overlay, the
+ * last one opened, and is marked as handled, so a dialog around the table
+ * stays open.
  *
  * @param doc - The document to listen on.
  * @param insideSelector - What counts as inside.
@@ -186,6 +199,9 @@ export function watchOverlayDismiss(
   options: OverlayDismissOptions = {}
 ): () => void {
   let armed = false;
+  const layer = {};
+  const layers = layersOf(doc);
+  layers.push(layer);
   const isInside = (target: EventTarget | null): boolean => {
     if (target instanceof Element && target.closest(insideSelector)) {
       return true;
@@ -208,7 +224,7 @@ export function watchOverlayDismiss(
   };
   const onKey = (event: KeyboardEvent): void => {
     if (event.key !== "Escape" || event.defaultPrevented) return;
-    if (isComposingKey(event)) return;
+    if (layers.at(-1) !== layer || isComposingKey(event)) return;
     const nested = options.nestedSelector;
     if (
       nested !== undefined &&
@@ -217,6 +233,7 @@ export function watchOverlayDismiss(
     ) {
       return;
     }
+    event.preventDefault();
     dismiss();
     options.afterEscape?.();
   };
@@ -227,6 +244,8 @@ export function watchOverlayDismiss(
     armed = true;
   });
   return () => {
+    const at = layers.indexOf(layer);
+    if (at !== -1) layers.splice(at, 1);
     doc.removeEventListener("mousedown", onPointer);
     doc.removeEventListener("touchstart", onPointer);
     doc.removeEventListener("keydown", onKey);
