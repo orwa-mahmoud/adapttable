@@ -76,6 +76,9 @@ const slots: SavedViewsPanelSlots = {
         onChange(event.currentTarget.value);
       }}
       onKeyDown={commitOrCancelKeys(onCommit, onCancel)}
+      // Mantine's modal and drawer hear Escape first; this is how a field
+      // inside them keeps it.
+      data-mantine-stop-propagation="true"
     />
   ),
   Row: ({
