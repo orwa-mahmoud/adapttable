@@ -250,6 +250,20 @@ export interface PointerReleaseTarget {
 }
 
 /**
+ * What a click on a column header says of itself. A DOM event fits, and so
+ * does an event that wraps one.
+ *
+ * @public
+ */
+export interface GridHeaderClick {
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
+  /** What was clicked, and the header that hears it. */
+  readonly target?: EventTarget | null;
+  readonly currentTarget?: EventTarget | null;
+}
+
+/**
  * Keyboard and pointer focus over the cell grid, for one table.
  *
  * @typeParam TRow - The row type.
@@ -318,11 +332,12 @@ export interface GridFocusController<TRow> {
   /**
    * A click on a column header. Ctrl/Cmd+click selects the column anywhere,
    * extending the selection; a plain click selects it only where the header
-   * does not sort.
+   * does not sort. A click on a control in the header, or in a panel opened
+   * from it, is that control's.
    */
   readonly clickHeader: (
     col: number,
-    event: { ctrlKey?: boolean; metaKey?: boolean },
+    event: GridHeaderClick,
     sortable?: boolean
   ) => void;
   /** A pointer press on the fill handle — starts a fill drag. */
@@ -365,6 +380,8 @@ export interface GridNavSession<TRow> {
   fillTo: GridCell | null;
   pointerPreviewCancelled: boolean;
   clipboardVersion: number;
+  /** Copies and pastes the clipboard has not answered yet. */
+  clipboardPending: number;
   gestureVersion: number;
   clipboardRows: readonly TRow[];
   clipboardRowIds: readonly (string | undefined)[];
@@ -436,7 +453,7 @@ export interface GridNavigationParts<TRow> {
   clickHeader?: (
     session: GridNavSession<TRow>,
     col: number,
-    event: { ctrlKey?: boolean; metaKey?: boolean },
+    event: GridHeaderClick,
     sortable?: boolean
   ) => void;
 }
@@ -502,6 +519,7 @@ export function composeGridNavigation<TRow>(
     fillTo: null,
     pointerPreviewCancelled: false,
     clipboardVersion: 0,
+    clipboardPending: 0,
     gestureVersion: 0,
     clipboardRows: [...initial.rows],
     clipboardRowIds: initial.rows.map((row) => initial.getRowId?.(row)),
@@ -820,6 +838,13 @@ export function composeGridNavigation<TRow>(
       ) {
         session.gestureVersion++;
       }
+      // A focus move, a hover and a keystroke come here with the same rows, and
+      // reading every id each time grows with the table. The ids of rows the
+      // host changes in place matter to a paste that is under way.
+      const readsIds =
+        session.clipboardPending > 0 ||
+        next.rows !== session.options.rows ||
+        next.getRowId !== session.options.getRowId;
       const rowsChanged =
         next.enabled !== session.options.enabled ||
         (next.firstRowIndex ?? 0) !== (session.options.firstRowIndex ?? 0) ||
@@ -827,7 +852,8 @@ export function composeGridNavigation<TRow>(
         next.rows.some(
           (row, index) =>
             row !== session.clipboardRows[index] ||
-            next.getRowId?.(row) !== session.clipboardRowIds[index]
+            (readsIds &&
+              next.getRowId?.(row) !== session.clipboardRowIds[index])
         ) ||
         next.columns.length !== session.clipboardColumns.length ||
         next.columns.some((column, index) => {

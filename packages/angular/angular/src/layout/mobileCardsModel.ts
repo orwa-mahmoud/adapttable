@@ -38,6 +38,7 @@ import { type RowReorderState } from "../rows/rowReorder";
 import { type RowReorderButtonsProps } from "../rows/rowReorderHandle";
 import { type TableRowDetail } from "../tree/tableRowDetail";
 import { type TreeToggleProps } from "../tree/treeToggle";
+import { keepRecent, readRecent, recentLimit } from "./recentCache";
 import { AdaptTableSurface } from "./tableSurface";
 import { type BodyRow } from "./tableSurfaceHost";
 import { readWindowMath } from "./windowMathSlot";
@@ -363,7 +364,7 @@ export abstract class AdaptMobileCardsModel<
       this.buttonsPropsClasses = classes;
     }
     const key = `${this.rowId(row)}:${String(localIndex)}`;
-    const cached = this.buttonsPropsCache.get(key);
+    const cached = readRecent(this.buttonsPropsCache, key);
     if (cached?.reorder === reorder && cached.row === row) {
       return cached;
     }
@@ -378,7 +379,7 @@ export abstract class AdaptMobileCardsModel<
       upClassName: classes.rowReorderUp,
       downClassName: classes.rowReorderDown,
     };
-    this.buttonsPropsCache.set(key, props);
+    keepRecent(this.buttonsPropsCache, key, props, recentLimit(rowCount));
     return props;
   }
 }

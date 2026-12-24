@@ -67,6 +67,7 @@ export {
   type GridFocusController,
   type GridFocusControllerOptions,
   type GridFocusSnapshot,
+  type GridHeaderClick,
   type GridKeyEvent,
   type PointerReleaseTarget,
 } from "./gridNavigation";

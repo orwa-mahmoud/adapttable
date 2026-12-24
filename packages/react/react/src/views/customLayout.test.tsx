@@ -450,13 +450,13 @@ const scrollStub = {
   },
 };
 
-/** jsdom has no layout: a 400px box, 40px lines, 304px items. */
-function stubLayout(lineWidth: () => number) {
+/** jsdom has no layout: a 400px box, 40px lines, items 304px wide by default. */
+function stubLayout(lineWidth: () => number, itemWidth = () => 304) {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
     function (this: Element) {
       const name = this.getAttribute("data-adapttable-part");
       const widths: Readonly<Record<string, number>> = {
-        "view-item": 304,
+        "view-item": itemWidth(),
         "view-line": lineWidth(),
       };
       const width = widths[name ?? ""] ?? 960;
@@ -502,24 +502,28 @@ function stubLayout(lineWidth: () => number) {
       observe(target: Element) {
         this.entry.targets.push(target);
       }
-      unobserve() {
-        return undefined;
+      unobserve(target: Element) {
+        this.entry.targets = this.entry.targets.filter(
+          (watched) => watched !== target
+        );
       }
       disconnect() {
-        return undefined;
+        this.entry.targets = [];
       }
     }
   );
-  // Only the layout's own observer: the virtualizer's reads entries.
-  return () => {
+  // Only the layout's own observer: the virtualizer's reads entries. A browser
+  // reports a watched element that left the page as well ("gone").
+  return (resized: "view-items" | "view-item" | "gone" = "view-items") => {
+    const isPart = (target: Element, name: string) =>
+      target.isConnected &&
+      target.getAttribute("data-adapttable-part") === name;
     for (const { notify, targets } of observed) {
-      if (
-        targets.some(
-          (target) =>
-            target.getAttribute("data-adapttable-part") === "view-items"
-        )
-      )
-        notify();
+      if (!targets.some((target) => isPart(target, "view-items"))) continue;
+      const reports = targets.some((target) =>
+        resized === "gone" ? !target.isConnected : isPart(target, resized)
+      );
+      if (reports) notify();
     }
   };
 }
@@ -562,16 +566,23 @@ describe("views: a windowed host layout", () => {
       /** Items on a line, or measured from the drawn lines. */
       readonly itemsPerLine?: number | "measured";
       readonly data?: readonly Invoice[];
+      readonly rowKey?: (row: Invoice) => string;
       readonly features?: readonly TableFeature<Invoice>[];
     } = {}
   ) {
-    const { limit, itemsPerLine = 3, data = MANY, features = [] } = options;
+    const {
+      limit,
+      itemsPerLine = 3,
+      data = MANY,
+      rowKey = (row) => row.id,
+      features = [],
+    } = options;
     const perLine = itemsPerLine === "measured" ? {} : { itemsPerLine };
     return (
       <TestTable
         data={data}
         columns={COLUMNS}
-        rowKey={(row) => row.id}
+        rowKey={rowKey}
         urlSync={false}
         forceMobile={false}
         paginationMode="infinite"
@@ -622,6 +633,20 @@ describe("views: a windowed host layout", () => {
     await waitFor(() => expect(item(0)).toBeInTheDocument());
   });
 
+  it("reads the drawn rows alone when the focus moves", async () => {
+    stubLayout(() => 960);
+    const rowKey = vi.fn((row: Invoice) => row.id);
+    let latest: CustomLayoutView<Invoice> | undefined;
+    render(linesTable((view) => (latest = view), { limit: 2000, rowKey }));
+    await waitFor(() => expect(latest?.virtual?.lines).not.toHaveLength(0));
+    item(0).focus();
+    rowKey.mockClear();
+    fireEvent.keyDown(item(0), { key: "ArrowRight" });
+    await waitFor(() => expect(document.activeElement).toBe(item(1)));
+    // One key for each of the 667 lines would come on top.
+    expect(rowKey.mock.calls.length).toBeLessThan(600);
+  });
+
   it("loads the next page when the window reaches the last line", async () => {
     stubLayout(() => 960);
     const counts: number[] = [];
@@ -651,5 +676,31 @@ describe("views: a windowed host layout", () => {
     ].map((node) => node.getAttribute("data-adapttable-item-index"));
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.slice(0, 4)).toEqual(["0", "1", "2", "3"]);
+  });
+
+  it("measures the items a scroll has drawn when the host resizes them", async () => {
+    let width = 304;
+    const resize = stubLayout(
+      () => 960,
+      () => width
+    );
+    let latest: CustomLayoutView<Invoice> | undefined;
+    render(
+      linesTable((view) => (latest = view), {
+        itemsPerLine: "measured",
+        limit: 2000,
+      })
+    );
+    await waitFor(() => expect(latest?.virtual?.perLine).toBe(3));
+    act(() => latest?.virtual?.scrollToIndex(1500));
+    await waitFor(() =>
+      expect(
+        document.querySelector("[data-adapttable-item-index='0']")
+      ).toBeNull()
+    );
+    act(() => resize("gone"));
+    width = 470;
+    act(() => resize("view-item"));
+    await waitFor(() => expect(latest?.virtual?.perLine).toBe(2));
   });
 });

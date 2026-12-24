@@ -19,6 +19,7 @@ import {
   keyedWindow,
   materializeWindowRows,
   rowWindow,
+  trimItemSizes,
   virtualItemMeta,
 } from "@adapttable/core/window";
 import {
@@ -160,6 +161,7 @@ type ActiveVirtualizer = Pick<
   AngularVirtualizer<Element, Element>,
   | "getVirtualItems"
   | "getTotalSize"
+  | "itemSizeCache"
   | "measureElement"
   | "resizeItem"
   | "scrollToIndex"
@@ -228,20 +230,24 @@ export function injectTableVirtualizer<TRow>(
     const gap = (): number => readNumber(options.gap, 0);
     const expandable = (): boolean => readFlag(options.expandable, false);
     const elementMode = options.getScrollElement !== undefined;
-    // The virtualizer memoises measurements on `getItemKey`, so the key reads
-    // the host's rowKey through one stable extractor.
+    // The virtualizer keeps its measurements while `getItemKey` is the same
+    // function, so each list of rows brings its own: a sort moves every row
+    // and leaves their number as it was.
     const { rowKey } = options;
-    const getItemKey = (index: number): string => {
-      const row = options.rows()[index];
-      return row === undefined ? String(index) : rowKey(row);
-    };
+    const getItemKey = computed(() => {
+      const rows = options.rows();
+      return (index: number): string => {
+        const row = rows[index];
+        return row === undefined ? String(index) : rowKey(row);
+      };
+    });
 
     // Both injectors must run unconditionally; exactly one is enabled.
     const windowVirtualizer = injectWindowVirtualizer(() => ({
       count: options.rows().length,
       enabled: enabled() && !elementMode,
       estimateSize: estimateSize(),
-      getItemKey,
+      getItemKey: getItemKey(),
       overscan: overscan(),
       scrollMargin: scrollMargin(),
       gap: gap(),
@@ -252,7 +258,7 @@ export function injectTableVirtualizer<TRow>(
       scrollElement: options.getScrollElement?.() ?? undefined,
       initialOffset: () => scrolledOffset(options.getScrollElement),
       estimateSize: estimateSize(),
-      getItemKey,
+      getItemKey: getItemKey(),
       overscan: overscan(),
       gap: gap(),
     }));
@@ -260,6 +266,14 @@ export function injectTableVirtualizer<TRow>(
       pickVirtualizer(elementMode, elementVirtualizer, windowVirtualizer);
 
     const measureElement = measureAfterRender(activeVirtualizer);
+    effect(() => {
+      const keyAt = getItemKey();
+      trimItemSizes<number | string | bigint>(
+        activeVirtualizer().itemSizeCache,
+        options.rows().length,
+        keyAt
+      );
+    });
     const endLatch = new EndReachedLatch();
     effect(() => {
       const items = activeVirtualizer().getVirtualItems();
@@ -401,14 +415,17 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
     const indexAttribute = (): string =>
       readText(options.indexAttribute, DEFAULT_INDEX_ATTRIBUTE);
     const elementMode = options.getScrollElement !== undefined;
-    const getItemKey = (index: number): string =>
-      options.keys()[index] ?? String(index);
+    // A new list of keys measures again, as rows that changed places do.
+    const getItemKey = computed(() => {
+      const keys = options.keys();
+      return (index: number): string => keys[index] ?? String(index);
+    });
 
     const windowVirtualizer = injectWindowVirtualizer(() => ({
       count: options.keys().length,
       enabled: enabled() && !elementMode,
       estimateSize: estimateSize(),
-      getItemKey,
+      getItemKey: getItemKey(),
       overscan: overscan(),
       scrollMargin: scrollMargin(),
       gap: gap(),
@@ -420,7 +437,7 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
       scrollElement: options.getScrollElement?.() ?? undefined,
       initialOffset: () => scrolledOffset(options.getScrollElement),
       estimateSize: estimateSize(),
-      getItemKey,
+      getItemKey: getItemKey(),
       overscan: overscan(),
       gap: gap(),
       indexAttribute: indexAttribute(),
@@ -429,6 +446,14 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
       pickVirtualizer(elementMode, elementVirtualizer, windowVirtualizer);
 
     const measureElement = measureAfterRender(activeVirtualizer);
+    effect(() => {
+      const keyAt = getItemKey();
+      trimItemSizes<number | string | bigint>(
+        activeVirtualizer().itemSizeCache,
+        options.keys().length,
+        keyAt
+      );
+    });
     const endLatch = new EndReachedLatch();
     // The end of the list is counted in items: where a key stands for a line
     // of cards, a page that only fills the last line leaves the key count as

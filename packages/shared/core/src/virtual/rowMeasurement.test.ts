@@ -1,7 +1,7 @@
 /** A windowed row and its open detail are measured as one item. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { RowPairMeasureController } from "./rowMeasurement";
+import { RowPairMeasureController, trimItemSizes } from "./rowMeasurement";
 
 const observed = new Set<Element>();
 let resized: (targets: readonly Element[]) => void = (_targets) => undefined;
@@ -81,5 +81,24 @@ describe("RowPairMeasureController", () => {
     row.grow(60);
     resized([row.element]);
     expect(resizeItem).toHaveBeenLastCalledWith(0, 60);
+  });
+});
+
+describe("trimItemSizes", () => {
+  it("drops the sizes of rows that left once they are many, and keeps the rest", () => {
+    const rows = Array.from({ length: 100 }, (_, index) => index + 9900);
+    const sizes = new Map(
+      Array.from({ length: 10_000 }, (_, index) => [index, 40])
+    );
+    trimItemSizes(sizes, rows.length, (index) => rows[index]!);
+    expect([...sizes.keys()]).toEqual(rows);
+  });
+
+  it("keeps the sizes a filter only hides", () => {
+    const sizes = new Map(
+      Array.from({ length: 1000 }, (_, index) => [index, 40])
+    );
+    trimItemSizes(sizes, 1, () => 0);
+    expect(sizes.size).toBe(1000);
   });
 });

@@ -18,6 +18,7 @@ import {
   keyedWindow,
   materializeWindowRows,
   rowWindow,
+  trimItemSizes,
   VIRTUAL_OVERSCAN,
   virtualItemMeta,
 } from "@adapttable/core/binding";
@@ -159,6 +160,13 @@ export function useTableVirtualizer<TRow>({
     gap,
   });
   const virtualizer = elementMode ? elementVirtualizer : windowVirtualizer;
+  useEffect(() => {
+    trimItemSizes<number | string | bigint>(
+      virtualizer.itemSizeCache,
+      rows.length,
+      getItemKey
+    );
+  }, [virtualizer, rows, getItemKey]);
 
   const virtualItems = virtualizer.getVirtualItems();
   const active = enabled && virtualItems.length > 0;
@@ -298,6 +306,13 @@ export function useKeyedVirtualizer(
     indexAttribute,
   });
   const virtualizer = elementMode ? elementVirtualizer : windowVirtualizer;
+  useEffect(() => {
+    trimItemSizes<number | string | bigint>(
+      virtualizer.itemSizeCache,
+      keys.length,
+      getItemKey
+    );
+  }, [virtualizer, keys, getItemKey]);
   const virtualItems = virtualizer.getVirtualItems();
   const active = enabled && virtualItems.length > 0;
 
