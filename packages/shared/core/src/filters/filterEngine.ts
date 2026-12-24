@@ -11,6 +11,7 @@ import {
   applyFilterExtends,
   type FeatureHostState,
 } from "../features/currentHost";
+import { readFilterTreesWith } from "../selection/selectionBindingState";
 import { stableKey } from "../utils/stableKey";
 import { computeFilterFacets } from "./facets";
 import { defaultFilterRegistry } from "./filterBuiltins";
@@ -29,6 +30,7 @@ import {
   withFilterType,
 } from "./filterRegistry";
 import { evaluateFilterTree, prepareFilterTree } from "./filterTree";
+import { filterTreeKey } from "./filterTreeKey";
 
 /**
  * Functions the lean data hook calls only when filters are composed.
@@ -227,6 +229,7 @@ function buildRuntimeOn<TRow>(
     featureHost,
     optionCache,
   } = input;
+  readFilterTreesWith(filterTreeKey);
   const filterKey = filterSemanticKey(input);
   const materialized = materializeAutoOptions(
     resolveFilterDefs(columns, declaredFilters, locale),
