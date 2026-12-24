@@ -9,6 +9,8 @@ import {
 } from "@adapttable/angular";
 import { devWarn } from "@adapttable/core/binding";
 
+import { EDITING_VIEW } from "./featureViewKeys";
+
 type CodeName = keyof typeof FEATURE_IMPLEMENTATIONS;
 
 /** An option, and the code the table draws it with. */
@@ -62,6 +64,8 @@ export function warnMissingCode(
   for (const [code, model] of MODELS) {
     if (brought(code) && !brought(model)) warnFiledByHand(code);
   }
+  if (brought("editing") && !featureImplementation(features, EDITING_VIEW))
+    warnFiledByHand("editing");
   // These two carry what joins them to the table.
   const find = featureImplementation(
     features,

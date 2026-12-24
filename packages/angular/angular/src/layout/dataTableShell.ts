@@ -209,6 +209,7 @@ import {
   wantsDefaultWindow,
   type WindowFacts,
 } from "./defaultWindow";
+import { EDITING_VIEW } from "./featureViewKeys";
 import type { KitEnvironment } from "./kitEnvironment";
 import { lastingOptions } from "./lastingOptions";
 import { warnMissingCode } from "./missingCode";
@@ -2056,29 +2057,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       features,
       FEATURE_IMPLEMENTATIONS.editing
     );
+    const editingView = featureImplementation(features, EDITING_VIEW);
     const editing = resources.use(
       "editing",
       [
-        lasting.onCellEdit,
-        lasting.rowEditing,
-        lasting.onRowEdit,
-        lasting.batchEditing,
-        lasting.onBatchEdit,
-        lasting.dirtyIndicators,
-        lasting.onDirtyChange,
-        lasting.onEditStart,
-        lasting.onEditCancel,
-        lasting.onEditCommit,
-        lasting.validateRow,
-        lasting.applyEdit,
-        lasting.onEditRollback,
-        lasting.formatEditError,
-        lasting.onEditError,
-        lasting.rowEditIcons,
-        lasting.onValidationFail,
-        lasting.editActivation,
+        editingView,
         history,
         grouping,
+        ...(editingView?.optionValues(lasting) ?? []),
       ],
       (injector) =>
         createEditing?.<TRow>({
@@ -2120,17 +2106,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
 
     const batchBar =
-      editing === undefined
-        ? undefined
-        : computed((): BatchEditBarProps<TRow> | undefined => {
-            const current = editing();
-            if (current.batch === undefined) return undefined;
-            return {
-              batch: current.batch,
-              contested: current.conflict?.anyContested,
-              labels: table.labels(),
-            };
-          });
+      editing && editingView?.batchBar<TRow>(editing, table.labels);
     const virtualizer = featureImplementation(
       liveFeatures(),
       FEATURE_IMPLEMENTATIONS.virtualize
@@ -2261,6 +2237,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const emptyUnderHeader = filters?.keepsHeader;
     const surface = buildSurfaceBody({
+      features,
       emptyUnderHeader,
       table,
       bodyWindow,

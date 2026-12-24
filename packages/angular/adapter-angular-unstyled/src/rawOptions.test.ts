@@ -8,6 +8,7 @@ import {
   type ColumnDef,
   type ColumnLayoutState,
   createMemoryAdapter,
+  editingBundleFor,
   extendFeature,
   FEATURE_IMPLEMENTATIONS,
   type FilterDef,
@@ -25,6 +26,7 @@ import {
 } from "@adapttable/angular/adapter";
 import { feature } from "@adapttable/angular/features";
 import { columnMenu } from "@adapttable/angular-unstyled/column-menu";
+import { editing } from "@adapttable/angular-unstyled/editing";
 import { filters } from "@adapttable/angular-unstyled/filters";
 import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 import { Component, input } from "@angular/core";
@@ -242,10 +244,16 @@ describe("options that need code only feature() brings", () => {
         id: "find-in-table",
         implementations: { [FEATURE_IMPLEMENTATIONS.findInTable.id]: {} },
       },
+      {
+        id: "editing",
+        implementations: {
+          [FEATURE_IMPLEMENTATIONS.editing.id]: () => undefined,
+        },
+      },
     ]);
     const said = warn.mock.calls.map((call) => String(call[0]));
     expect(said.some((text) => text.includes("filters()"))).toBe(true);
-    for (const code of ["tree", "findInTable"]) {
+    for (const code of ["tree", "findInTable", "editing"]) {
       expect(
         said.some(
           (text) =>
@@ -310,4 +318,16 @@ it("marks what a host's own find implementation matches", async () => {
     ...element.querySelectorAll<HTMLElement>("td[data-cell-match]"),
   ];
   expect(marked.map((cell) => cell.textContent.trim())).toEqual(["Ada"]);
+});
+
+it("draws editable cells for a host's own editing implementation", async () => {
+  const { implementations: _kit, ...own } = editing<Person>(() => undefined);
+  const { element } = await mount([
+    withFeatureImplementation(
+      own,
+      FEATURE_IMPLEMENTATIONS.editing,
+      editingBundleFor
+    ),
+  ]);
+  expect(element.querySelectorAll("adapt-editable-cell")).toHaveLength(4);
 });

@@ -93,10 +93,6 @@ import {
   withSourceIndices,
 } from "@adapttable/core/binding";
 import {
-  resolveRowEditTrigger,
-  rowEditConflict,
-} from "@adapttable/core/editing";
-import {
   computed,
   DestroyRef,
   effect,
@@ -107,8 +103,10 @@ import {
   untracked,
 } from "@angular/core";
 
+import type { editedRowControls } from "../editing/editingView";
 import type { RowEditActionsProps } from "../editing/rowEditGate";
 import { rowIsDirty } from "../editing/rowEditingHelpers";
+import type { GroupHeaderSlots } from "../grouping/groupHeaders";
 import type { TableGrouping } from "../grouping/tableGrouping";
 import type { RowReorderState } from "../rows/rowReorder";
 import { frontendRowModelOf } from "../source/rowModel";
@@ -116,6 +114,7 @@ import type { TableRowDetail } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
 import type { ColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
+import { EDITING_VIEW, GROUP_HEADERS } from "./featureViewKeys";
 import { tableRuntimeFor } from "./tableRuntime";
 import type { AwaitedWindow, BodyWindow } from "./windowedBody";
 import { readColumnWindow, readWindowMath } from "./windowMathSlot";
@@ -180,60 +179,6 @@ export interface BodyCellView<TRow> {
  */
 export type BodySlot<TRow> = ChromeBodySlot<TRow, BodyRow<TRow>>;
 
-/**
- * The group header slots' props — {@link GROUP_HEADER_ROW} on desktop and
- * {@link GROUP_HEADER_CARD} on phones — keyed by entry key.
- */
-function groupHeadersFor<TRow>(options: {
-  readonly table: DataTable<TRow>;
-  readonly grouping: Signal<TableGrouping<TRow> | undefined>;
-  readonly slots: Signal<readonly BodySlot<TRow>[]>;
-  readonly columns: Signal<readonly ColumnDef<TRow>[]>;
-  readonly selection: RowSelection | undefined;
-  readonly leadingCells: Signal<number>;
-  readonly showActions: Signal<boolean>;
-}): Signal<{
-  readonly rows: ReadonlyMap<string, GroupHeaderRowSlotProps<unknown>>;
-  readonly cards: ReadonlyMap<string, GroupHeaderCardSlotProps<unknown>>;
-}> {
-  const { table } = options;
-  const getCellProps = (column: ColumnDef<TRow>) => table.cellAttrs(column);
-  return computed(() => {
-    const grouping = options.grouping();
-    const rows = new Map<string, GroupHeaderRowSlotProps<unknown>>();
-    const cards = new Map<string, GroupHeaderCardSlotProps<unknown>>();
-    if (!grouping) return { rows, cards };
-    const columns = options.columns();
-    const labels = table.labels();
-    const selection = options.selection?.state() ?? null;
-    const onToggleCollapse = (groupKey: string): void => {
-      grouping.collapsed.toggle(groupKey);
-    };
-    for (const slot of options.slots()) {
-      if (slot.kind !== "group") continue;
-      const shared = {
-        entry: slot.entry,
-        columns,
-        selection,
-        labels,
-        onToggleCollapse,
-        onShowMore: grouping.showMore,
-      };
-      rows.set(slot.key, {
-        ...shared,
-        leadingCells: options.leadingCells(),
-        showActions: options.showActions(),
-        getCellProps,
-      });
-      cards.set(slot.key, {
-        ...shared,
-        compact: false,
-      });
-    }
-    return { rows, cards };
-  });
-}
-
 /** Whether two bodies draw the same rows at the same places. */
 function sameBodyRows<TRow>(
   before: readonly BodyRow<TRow>[],
@@ -253,49 +198,6 @@ function sameBodyRows<TRow>(
 }
 
 /**
- * The {@link EDITABLE_CELL} props of every cell in the body window, keyed
- * `rowId:columnKey`. A computed map keeps each object the same between
- * change-detection passes, so a slot's props change only when editing,
- * the rows or the columns do.
- */
-function editableCellsFor<TRow>(options: {
-  readonly table: DataTable<TRow>;
-  readonly editing: Signal<EditableCellEditing<TRow>>;
-  readonly rows: Signal<readonly BodyRow<TRow>[]>;
-  readonly drawnRows: Signal<readonly TRow[]>;
-  readonly rowKey: Signal<(row: TRow) => string>;
-}): Signal<ReadonlyMap<string, EditableCellSlotProps<unknown>>> {
-  return computed(() => {
-    const { table } = options;
-    const editing = options.editing();
-    const labels = table.labels();
-    const rows = options.drawnRows();
-    const columns = table.columns();
-    const rowKey = options.rowKey();
-    const cells = new Map<string, EditableCellSlotProps<unknown>>();
-    for (const entry of options.rows()) {
-      const rowId = rowKey(entry.row);
-      for (const column of columns) {
-        const props = {
-          editing,
-          row: entry.row,
-          column,
-          rowId,
-          rowIndex: entry.index,
-          rows,
-          columns,
-          rowKey,
-          editLabel: labels.editCell,
-          undoLabel: labels.undoEdit,
-        };
-        cells.set(`${rowId}:${column.key}`, props);
-      }
-    }
-    return cells;
-  });
-}
-
-/**
  * Every window row's actions cell, keyed by row id: the row-edit controls
  * and the host's actions, with a host action that opens the row taking the
  * begin control's place.
@@ -303,40 +205,38 @@ function editableCellsFor<TRow>(options: {
 function actionsCellsFor<TRow>(options: {
   readonly table: DataTable<TRow>;
   readonly editing: Signal<EditableCellEditing<TRow>> | undefined;
+  /** What draws the row-edit controls, once an editing feature brings it. */
+  readonly controls: typeof editedRowControls | undefined;
   readonly rowActions: Signal<RowAction<TRow>[] | undefined>;
   readonly rows: Signal<readonly BodyRow<TRow>[]>;
   readonly rowKey: Signal<(row: TRow) => string>;
 }): Signal<ReadonlyMap<string, RowActionsCell<TRow>>> {
+  // An action that opens the row's form has none to open here.
+  const plain = computed((): RowActionsCell<TRow> => ({
+    rowEdit: undefined,
+    actions: (options.rowActions() ?? []).filter(
+      (action) => action.editsRow !== true
+    ),
+  }));
   return computed(() => {
+    const { controls } = options;
     const editing = options.editing?.();
-    const rowEditing = editing?.rowEditing;
-    const actions = options.rowActions();
-    const labels = options.table.labels();
     const rowKey = options.rowKey();
-    const cells = new Map<string, RowActionsCell<TRow>>();
-    for (const entry of options.rows()) {
-      const rowId = rowKey(entry.row);
-      const trigger = resolveRowEditTrigger(
-        actions,
-        rowEditing,
-        entry.row,
-        rowId
-      );
-      const rowEdit: RowEditActionsProps<TRow> | undefined = rowEditing && {
-        rowEditing,
-        row: entry.row,
-        rowId,
-        showBegin: trigger.showBegin,
-        icons: editing.rowEditIcons,
-        conflict: rowEditConflict(editing, rowId),
-        labels,
-      };
-      cells.set(rowId, {
-        rowEdit,
-        actions: trigger.actions,
-      });
-    }
-    return cells;
+    return new Map(
+      options.rows().map(({ row }) => {
+        const rowId = rowKey(row);
+        const cell =
+          editing?.rowEditing && controls
+            ? controls<TRow>(editing, {
+                actions: options.rowActions(),
+                labels: options.table.labels(),
+                row,
+                rowId,
+              })
+            : plain();
+        return [rowId, cell] as const;
+      })
+    );
   });
 }
 
@@ -532,6 +432,8 @@ export function columnWindowFor<TRow>(options: {
 }
 
 interface SurfaceBodyInput<TRow> {
+  /** The composed features: they bring what the body draws for them. */
+  readonly features: readonly AdaptTableFeature[];
   readonly table: DataTable<TRow>;
   readonly bodyWindow: Signal<{
     readonly virtualization: TableVirtualization<TRow>;
@@ -967,19 +869,20 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     () => body().flatMap((slot) => (slot.kind === "row" ? [slot.wiring] : [])),
     { equal: sameBodyRows }
   );
+  const editingView = featureImplementation(input.features, EDITING_VIEW);
   const editableCells =
-    editing === undefined
-      ? undefined
-      : editableCellsFor({
-          table,
-          editing,
-          rows: bodyRows,
-          drawnRows: input.drawnRows,
-          rowKey,
-        });
+    editing &&
+    editingView?.editableCells<TRow>({
+      table,
+      editing,
+      rows: bodyRows,
+      drawnRows: input.drawnRows,
+      rowKey,
+    });
   const actionsCells = actionsCellsFor({
     table,
     editing,
+    controls: editingView?.editedRowControls,
     rowActions: rowActionList,
     rows: bodyRows,
     rowKey,
@@ -1017,15 +920,21 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     density: density(),
     labels: labels(),
   }));
-  const groupHeaders = groupHeadersFor({
-    table,
-    grouping: grouping ?? computed(() => undefined),
-    slots: body,
-    columns: renderedColumns,
-    selection,
-    leadingCells: computed(() => renderModel().leadingCells),
-    showActions,
-  });
+  const groupHeaders =
+    (grouping &&
+      featureImplementation(
+        input.features,
+        GROUP_HEADERS
+      )?.<TRow>({
+        table,
+        grouping,
+        slots: body,
+        columns: renderedColumns,
+        selection,
+        leadingCells: computed(() => renderModel().leadingCells),
+        showActions,
+      })) ??
+    computed((): GroupHeaderSlots => ({ rows: new Map(), cards: new Map() }));
   return {
     renderModel,
     body,
@@ -1220,6 +1129,7 @@ function surfaceViewFor<TRow>(
   });
   const rowKey = computed(() => options.rowKey);
   const surface = buildSurfaceBody<TRow>({
+    features,
     table,
     bodyWindow,
     columnWindow,
