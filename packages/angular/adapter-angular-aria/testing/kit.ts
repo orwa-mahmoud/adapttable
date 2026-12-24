@@ -1,68 +1,41 @@
-import { batchEditing } from "@adapttable/angular-aria/batch-editing";
-import { bulkActions } from "@adapttable/angular-aria/bulk-actions";
-import { cellNavigation } from "@adapttable/angular-aria/cell-navigation";
-import { cellSpan } from "@adapttable/angular-aria/cell-span";
-import {
-  collapsibleColumnGroups,
-  columnGroups,
-} from "@adapttable/angular-aria/column-groups";
-import {
-  columnLayout,
-  columnLayoutFamily,
-} from "@adapttable/angular-aria/column-layout";
-import { columnMenu } from "@adapttable/angular-aria/column-menu";
-import { columnSelectionCheckbox } from "@adapttable/angular-aria/column-selection";
-import { commandPalette } from "@adapttable/angular-aria/command-palette";
-import { contextMenu } from "@adapttable/angular-aria/context-menu";
-import { densityChooser } from "@adapttable/angular-aria/density";
-import {
-  dirtyIndicators,
-  editHistory,
-  editing,
-  editingFamily,
-  rowEditing,
-  undoRedoButtons,
-} from "@adapttable/angular-aria/editing";
-import {
-  exportCsv,
-  exportPdf,
-  exportXlsx,
-} from "@adapttable/angular-aria/export";
-import { extraRows } from "@adapttable/angular-aria/extra-rows";
-import { filteringFamily } from "@adapttable/angular-aria/filtering";
-import {
-  filters,
-  filtersWith,
-  filterTypes,
-  rangeFilterWidget,
-  textFilterWidget,
-} from "@adapttable/angular-aria/filters";
-import { findInTable } from "@adapttable/angular-aria/find-in-table";
-import { fullscreen } from "@adapttable/angular-aria/fullscreen";
-import { grouping } from "@adapttable/angular-aria/grouping";
-import { groupingPanel } from "@adapttable/angular-aria/grouping-panel";
-import {
-  AdaptFilterHeaderControl,
-  AdaptFilterHeaderRow,
-  headerFilters,
-} from "@adapttable/angular-aria/header-filters";
-import { multiSort } from "@adapttable/angular-aria/multi-sort";
-import { nestedTable } from "@adapttable/angular-aria/nested-table";
-import { pinnedSummaryRows } from "@adapttable/angular-aria/pinned-summary-rows";
-import { print } from "@adapttable/angular-aria/print";
-import { resizableColumns } from "@adapttable/angular-aria/resizable-columns";
-import { rowActions } from "@adapttable/angular-aria/row-actions";
-import { rowAppearance } from "@adapttable/angular-aria/row-appearance";
-import { rowDetail } from "@adapttable/angular-aria/row-detail";
-import { rowPinning } from "@adapttable/angular-aria/row-pinning";
-import { rowReorder } from "@adapttable/angular-aria/row-reorder";
-import { savedViews } from "@adapttable/angular-aria/saved-views";
-import { selection } from "@adapttable/angular-aria/selection";
-import { selectionStats } from "@adapttable/angular-aria/selection-stats";
-import { sidePanel } from "@adapttable/angular-aria/side-panel";
-import { statusBar } from "@adapttable/angular-aria/status-bar";
-import { tree } from "@adapttable/angular-aria/tree";
-import { virtualize } from "@adapttable/angular-aria/virtualize";
+import * as batchEditingEntry from "@adapttable/angular-aria/batch-editing";
+import * as bulkActionsEntry from "@adapttable/angular-aria/bulk-actions";
+import * as cellNavigationEntry from "@adapttable/angular-aria/cell-navigation";
+import * as cellSpanEntry from "@adapttable/angular-aria/cell-span";
+import * as columnGroupsEntry from "@adapttable/angular-aria/column-groups";
+import * as columnLayoutEntry from "@adapttable/angular-aria/column-layout";
+import * as columnMenuEntry from "@adapttable/angular-aria/column-menu";
+import * as columnSelectionEntry from "@adapttable/angular-aria/column-selection";
+import * as commandPaletteEntry from "@adapttable/angular-aria/command-palette";
+import * as contextMenuEntry from "@adapttable/angular-aria/context-menu";
+import * as densityEntry from "@adapttable/angular-aria/density";
+import * as editingEntry from "@adapttable/angular-aria/editing";
+import * as exportEntry from "@adapttable/angular-aria/export";
+import * as extraRowsEntry from "@adapttable/angular-aria/extra-rows";
+import * as filteringEntry from "@adapttable/angular-aria/filtering";
+import * as filtersEntry from "@adapttable/angular-aria/filters";
+import * as findInTableEntry from "@adapttable/angular-aria/find-in-table";
+import * as fullscreenEntry from "@adapttable/angular-aria/fullscreen";
+import * as groupingEntry from "@adapttable/angular-aria/grouping";
+import * as groupingPanelEntry from "@adapttable/angular-aria/grouping-panel";
+import * as headerFiltersEntry from "@adapttable/angular-aria/header-filters";
+import * as multiSortEntry from "@adapttable/angular-aria/multi-sort";
+import * as nestedTableEntry from "@adapttable/angular-aria/nested-table";
+import * as pinnedSummaryRowsEntry from "@adapttable/angular-aria/pinned-summary-rows";
+import * as printEntry from "@adapttable/angular-aria/print";
+import * as resizableColumnsEntry from "@adapttable/angular-aria/resizable-columns";
+import * as rowActionsEntry from "@adapttable/angular-aria/row-actions";
+import * as rowAppearanceEntry from "@adapttable/angular-aria/row-appearance";
+import * as rowDetailEntry from "@adapttable/angular-aria/row-detail";
+import * as rowPinningEntry from "@adapttable/angular-aria/row-pinning";
+import * as rowReorderEntry from "@adapttable/angular-aria/row-reorder";
+import * as savedViewsEntry from "@adapttable/angular-aria/saved-views";
+import * as selectionEntry from "@adapttable/angular-aria/selection";
+import * as selectionStatsEntry from "@adapttable/angular-aria/selection-stats";
+import * as sidePanelEntry from "@adapttable/angular-aria/side-panel";
+import * as statusBarEntry from "@adapttable/angular-aria/status-bar";
+import * as treeEntry from "@adapttable/angular-aria/tree";
+import * as virtualizeEntry from "@adapttable/angular-aria/virtualize";
 
 import {
   type AngularKitUnderTest,
@@ -95,59 +68,44 @@ export const kit: AngularKitUnderTest = {
   name: "angular-aria",
   Table: AdaptDataTable,
   features: {
-    editingFamily,
-    filteringFamily,
-    columnLayoutFamily,
-    columnLayout,
-    commandPalette,
-    contextMenu,
-    dirtyIndicators,
-    filterTypes,
-    selection,
-    selectionStats,
-    sidePanel,
-    statusBar,
-    bulkActions,
-    cellSpan,
-    collapsibleColumnGroups,
-    columnGroups,
-    columnSelectionCheckbox,
-    densityChooser,
-    exportCsv,
-    exportPdf,
-    exportXlsx,
-    extraRows,
-    findInTable,
-    fullscreen,
-    groupingPanel,
-    AdaptFilterHeaderControl,
-    AdaptFilterHeaderRow,
-    headerFilters,
-    multiSort,
-    pinnedSummaryRows,
-    print,
-    resizableColumns,
-    rowAppearance,
-    rowReorder,
-    savedViews,
-    tree,
-    batchEditing,
-    cellNavigation,
-    columnMenu,
-    editHistory,
-    editing,
-    filters,
-    filtersWith,
-    textFilterWidget,
-    rangeFilterWidget,
-    grouping,
-    nestedTable,
-    rowActions,
-    rowDetail,
-    rowEditing,
-    rowPinning,
-    undoRedoButtons,
-    virtualize,
+    ...batchEditingEntry,
+    ...bulkActionsEntry,
+    ...cellNavigationEntry,
+    ...cellSpanEntry,
+    ...columnGroupsEntry,
+    ...columnLayoutEntry,
+    ...columnMenuEntry,
+    ...columnSelectionEntry,
+    ...commandPaletteEntry,
+    ...contextMenuEntry,
+    ...densityEntry,
+    ...editingEntry,
+    ...exportEntry,
+    ...extraRowsEntry,
+    ...filteringEntry,
+    ...filtersEntry,
+    ...findInTableEntry,
+    ...fullscreenEntry,
+    ...groupingEntry,
+    ...groupingPanelEntry,
+    ...headerFiltersEntry,
+    ...multiSortEntry,
+    ...nestedTableEntry,
+    ...pinnedSummaryRowsEntry,
+    ...printEntry,
+    ...resizableColumnsEntry,
+    ...rowActionsEntry,
+    ...rowAppearanceEntry,
+    ...rowDetailEntry,
+    ...rowPinningEntry,
+    ...rowReorderEntry,
+    ...savedViewsEntry,
+    ...selectionEntry,
+    ...selectionStatsEntry,
+    ...sidePanelEntry,
+    ...statusBarEntry,
+    ...treeEntry,
+    ...virtualizeEntry,
   },
   components: {
     AdaptPaginationFooter,

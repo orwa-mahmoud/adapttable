@@ -1,69 +1,42 @@
 // Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
-import { batchEditing } from "@adapttable/ngx-bootstrap/batch-editing";
-import { bulkActions } from "@adapttable/ngx-bootstrap/bulk-actions";
-import { cellNavigation } from "@adapttable/ngx-bootstrap/cell-navigation";
-import { cellSpan } from "@adapttable/ngx-bootstrap/cell-span";
-import {
-  collapsibleColumnGroups,
-  columnGroups,
-} from "@adapttable/ngx-bootstrap/column-groups";
-import {
-  columnLayout,
-  columnLayoutFamily,
-} from "@adapttable/ngx-bootstrap/column-layout";
-import { columnMenu } from "@adapttable/ngx-bootstrap/column-menu";
-import { columnSelectionCheckbox } from "@adapttable/ngx-bootstrap/column-selection";
-import { commandPalette } from "@adapttable/ngx-bootstrap/command-palette";
-import { contextMenu } from "@adapttable/ngx-bootstrap/context-menu";
-import { densityChooser } from "@adapttable/ngx-bootstrap/density";
-import {
-  dirtyIndicators,
-  editHistory,
-  editing,
-  editingFamily,
-  rowEditing,
-  undoRedoButtons,
-} from "@adapttable/ngx-bootstrap/editing";
-import {
-  exportCsv,
-  exportPdf,
-  exportXlsx,
-} from "@adapttable/ngx-bootstrap/export";
-import { extraRows } from "@adapttable/ngx-bootstrap/extra-rows";
-import { filteringFamily } from "@adapttable/ngx-bootstrap/filtering";
-import {
-  filters,
-  filtersWith,
-  filterTypes,
-  rangeFilterWidget,
-  textFilterWidget,
-} from "@adapttable/ngx-bootstrap/filters";
-import { findInTable } from "@adapttable/ngx-bootstrap/find-in-table";
-import { fullscreen } from "@adapttable/ngx-bootstrap/fullscreen";
-import { grouping } from "@adapttable/ngx-bootstrap/grouping";
-import { groupingPanel } from "@adapttable/ngx-bootstrap/grouping-panel";
-import {
-  AdaptFilterHeaderControl,
-  AdaptFilterHeaderRow,
-  headerFilters,
-} from "@adapttable/ngx-bootstrap/header-filters";
-import { multiSort } from "@adapttable/ngx-bootstrap/multi-sort";
-import { nestedTable } from "@adapttable/ngx-bootstrap/nested-table";
-import { pinnedSummaryRows } from "@adapttable/ngx-bootstrap/pinned-summary-rows";
-import { print } from "@adapttable/ngx-bootstrap/print";
-import { resizableColumns } from "@adapttable/ngx-bootstrap/resizable-columns";
-import { rowActions } from "@adapttable/ngx-bootstrap/row-actions";
-import { rowAppearance } from "@adapttable/ngx-bootstrap/row-appearance";
-import { rowDetail } from "@adapttable/ngx-bootstrap/row-detail";
-import { rowPinning } from "@adapttable/ngx-bootstrap/row-pinning";
-import { rowReorder } from "@adapttable/ngx-bootstrap/row-reorder";
-import { savedViews } from "@adapttable/ngx-bootstrap/saved-views";
-import { selection } from "@adapttable/ngx-bootstrap/selection";
-import { selectionStats } from "@adapttable/ngx-bootstrap/selection-stats";
-import { sidePanel } from "@adapttable/ngx-bootstrap/side-panel";
-import { statusBar } from "@adapttable/ngx-bootstrap/status-bar";
-import { tree } from "@adapttable/ngx-bootstrap/tree";
-import { virtualize } from "@adapttable/ngx-bootstrap/virtualize";
+import * as batchEditingEntry from "@adapttable/ngx-bootstrap/batch-editing";
+import * as bulkActionsEntry from "@adapttable/ngx-bootstrap/bulk-actions";
+import * as cellNavigationEntry from "@adapttable/ngx-bootstrap/cell-navigation";
+import * as cellSpanEntry from "@adapttable/ngx-bootstrap/cell-span";
+import * as columnGroupsEntry from "@adapttable/ngx-bootstrap/column-groups";
+import * as columnLayoutEntry from "@adapttable/ngx-bootstrap/column-layout";
+import * as columnMenuEntry from "@adapttable/ngx-bootstrap/column-menu";
+import * as columnSelectionEntry from "@adapttable/ngx-bootstrap/column-selection";
+import * as commandPaletteEntry from "@adapttable/ngx-bootstrap/command-palette";
+import * as contextMenuEntry from "@adapttable/ngx-bootstrap/context-menu";
+import * as densityEntry from "@adapttable/ngx-bootstrap/density";
+import * as editingEntry from "@adapttable/ngx-bootstrap/editing";
+import * as exportEntry from "@adapttable/ngx-bootstrap/export";
+import * as extraRowsEntry from "@adapttable/ngx-bootstrap/extra-rows";
+import * as filteringEntry from "@adapttable/ngx-bootstrap/filtering";
+import * as filtersEntry from "@adapttable/ngx-bootstrap/filters";
+import * as findInTableEntry from "@adapttable/ngx-bootstrap/find-in-table";
+import * as fullscreenEntry from "@adapttable/ngx-bootstrap/fullscreen";
+import * as groupingEntry from "@adapttable/ngx-bootstrap/grouping";
+import * as groupingPanelEntry from "@adapttable/ngx-bootstrap/grouping-panel";
+import * as headerFiltersEntry from "@adapttable/ngx-bootstrap/header-filters";
+import * as multiSortEntry from "@adapttable/ngx-bootstrap/multi-sort";
+import * as nestedTableEntry from "@adapttable/ngx-bootstrap/nested-table";
+import * as pinnedSummaryRowsEntry from "@adapttable/ngx-bootstrap/pinned-summary-rows";
+import * as printEntry from "@adapttable/ngx-bootstrap/print";
+import * as resizableColumnsEntry from "@adapttable/ngx-bootstrap/resizable-columns";
+import * as rowActionsEntry from "@adapttable/ngx-bootstrap/row-actions";
+import * as rowAppearanceEntry from "@adapttable/ngx-bootstrap/row-appearance";
+import * as rowDetailEntry from "@adapttable/ngx-bootstrap/row-detail";
+import * as rowPinningEntry from "@adapttable/ngx-bootstrap/row-pinning";
+import * as rowReorderEntry from "@adapttable/ngx-bootstrap/row-reorder";
+import * as savedViewsEntry from "@adapttable/ngx-bootstrap/saved-views";
+import * as selectionEntry from "@adapttable/ngx-bootstrap/selection";
+import * as selectionStatsEntry from "@adapttable/ngx-bootstrap/selection-stats";
+import * as sidePanelEntry from "@adapttable/ngx-bootstrap/side-panel";
+import * as statusBarEntry from "@adapttable/ngx-bootstrap/status-bar";
+import * as treeEntry from "@adapttable/ngx-bootstrap/tree";
+import * as virtualizeEntry from "@adapttable/ngx-bootstrap/virtualize";
 
 import type { AngularKitUnderTest } from "../../angular/test/kit/kit";
 import { AdaptCommandPaletteButton } from "../command-palette/palette";
@@ -94,59 +67,44 @@ export const kit: AngularKitUnderTest = {
   name: "ngx-bootstrap",
   Table: AdaptDataTable,
   features: {
-    editingFamily,
-    filteringFamily,
-    columnLayoutFamily,
-    columnLayout,
-    commandPalette,
-    contextMenu,
-    dirtyIndicators,
-    filterTypes,
-    selection,
-    selectionStats,
-    sidePanel,
-    statusBar,
-    bulkActions,
-    cellSpan,
-    collapsibleColumnGroups,
-    columnGroups,
-    columnSelectionCheckbox,
-    densityChooser,
-    exportCsv,
-    exportPdf,
-    exportXlsx,
-    extraRows,
-    findInTable,
-    fullscreen,
-    groupingPanel,
-    AdaptFilterHeaderControl,
-    AdaptFilterHeaderRow,
-    headerFilters,
-    multiSort,
-    pinnedSummaryRows,
-    print,
-    resizableColumns,
-    rowAppearance,
-    rowReorder,
-    savedViews,
-    tree,
-    batchEditing,
-    cellNavigation,
-    columnMenu,
-    editHistory,
-    editing,
-    filters,
-    filtersWith,
-    textFilterWidget,
-    rangeFilterWidget,
-    grouping,
-    nestedTable,
-    rowActions,
-    rowDetail,
-    rowEditing,
-    rowPinning,
-    undoRedoButtons,
-    virtualize,
+    ...batchEditingEntry,
+    ...bulkActionsEntry,
+    ...cellNavigationEntry,
+    ...cellSpanEntry,
+    ...columnGroupsEntry,
+    ...columnLayoutEntry,
+    ...columnMenuEntry,
+    ...columnSelectionEntry,
+    ...commandPaletteEntry,
+    ...contextMenuEntry,
+    ...densityEntry,
+    ...editingEntry,
+    ...exportEntry,
+    ...extraRowsEntry,
+    ...filteringEntry,
+    ...filtersEntry,
+    ...findInTableEntry,
+    ...fullscreenEntry,
+    ...groupingEntry,
+    ...groupingPanelEntry,
+    ...headerFiltersEntry,
+    ...multiSortEntry,
+    ...nestedTableEntry,
+    ...pinnedSummaryRowsEntry,
+    ...printEntry,
+    ...resizableColumnsEntry,
+    ...rowActionsEntry,
+    ...rowAppearanceEntry,
+    ...rowDetailEntry,
+    ...rowPinningEntry,
+    ...rowReorderEntry,
+    ...savedViewsEntry,
+    ...selectionEntry,
+    ...selectionStatsEntry,
+    ...sidePanelEntry,
+    ...statusBarEntry,
+    ...treeEntry,
+    ...virtualizeEntry,
   },
   components: {
     AdaptPaginationFooter,

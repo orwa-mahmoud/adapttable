@@ -26,11 +26,11 @@ import { fireEvent, waitFor, within } from "@testing-library/dom";
 
 import { getDirection } from "../../../shared/i18n/src/direction";
 import { locales } from "../../../shared/i18n/src/getLabels";
+import { fixtureOverlayProviders } from "../../adapter-angular-cdk/testing/overlayFixture";
 import {
   type AngularConformanceKit,
   angularTableConformanceTests,
 } from "../../angular/test/kit/conformance";
-import { fixtureOverlayProviders } from "../testing/overlayFixture";
 import { AdaptErrorState } from "./components/errorState";
 import { AdaptDataTable } from "./dataTable";
 const kit: AngularConformanceKit = {

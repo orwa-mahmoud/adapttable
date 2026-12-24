@@ -1,64 +1,41 @@
-import { batchEditing } from "@adapttable/spartan/batch-editing";
-import { bulkActions } from "@adapttable/spartan/bulk-actions";
-import { cellNavigation } from "@adapttable/spartan/cell-navigation";
-import { cellSpan } from "@adapttable/spartan/cell-span";
-import {
-  collapsibleColumnGroups,
-  columnGroups,
-} from "@adapttable/spartan/column-groups";
-import {
-  columnLayout,
-  columnLayoutFamily,
-} from "@adapttable/spartan/column-layout";
-import { columnMenu } from "@adapttable/spartan/column-menu";
-import { columnSelectionCheckbox } from "@adapttable/spartan/column-selection";
-import { commandPalette } from "@adapttable/spartan/command-palette";
-import { contextMenu } from "@adapttable/spartan/context-menu";
-import { densityChooser } from "@adapttable/spartan/density";
-import {
-  dirtyIndicators,
-  editHistory,
-  editing,
-  editingFamily,
-  rowEditing,
-  undoRedoButtons,
-} from "@adapttable/spartan/editing";
-import { exportCsv, exportPdf, exportXlsx } from "@adapttable/spartan/export";
-import { extraRows } from "@adapttable/spartan/extra-rows";
-import { filteringFamily } from "@adapttable/spartan/filtering";
-import {
-  filters,
-  filtersWith,
-  filterTypes,
-  rangeFilterWidget,
-  textFilterWidget,
-} from "@adapttable/spartan/filters";
-import { findInTable } from "@adapttable/spartan/find-in-table";
-import { fullscreen } from "@adapttable/spartan/fullscreen";
-import { grouping } from "@adapttable/spartan/grouping";
-import { groupingPanel } from "@adapttable/spartan/grouping-panel";
-import {
-  AdaptFilterHeaderControl,
-  AdaptFilterHeaderRow,
-  headerFilters,
-} from "@adapttable/spartan/header-filters";
-import { multiSort } from "@adapttable/spartan/multi-sort";
-import { nestedTable } from "@adapttable/spartan/nested-table";
-import { pinnedSummaryRows } from "@adapttable/spartan/pinned-summary-rows";
-import { print } from "@adapttable/spartan/print";
-import { resizableColumns } from "@adapttable/spartan/resizable-columns";
-import { rowActions } from "@adapttable/spartan/row-actions";
-import { rowAppearance } from "@adapttable/spartan/row-appearance";
-import { rowDetail } from "@adapttable/spartan/row-detail";
-import { rowPinning } from "@adapttable/spartan/row-pinning";
-import { rowReorder } from "@adapttable/spartan/row-reorder";
-import { savedViews } from "@adapttable/spartan/saved-views";
-import { selection } from "@adapttable/spartan/selection";
-import { selectionStats } from "@adapttable/spartan/selection-stats";
-import { sidePanel } from "@adapttable/spartan/side-panel";
-import { statusBar } from "@adapttable/spartan/status-bar";
-import { tree } from "@adapttable/spartan/tree";
-import { virtualize } from "@adapttable/spartan/virtualize";
+import * as batchEditingEntry from "@adapttable/spartan/batch-editing";
+import * as bulkActionsEntry from "@adapttable/spartan/bulk-actions";
+import * as cellNavigationEntry from "@adapttable/spartan/cell-navigation";
+import * as cellSpanEntry from "@adapttable/spartan/cell-span";
+import * as columnGroupsEntry from "@adapttable/spartan/column-groups";
+import * as columnLayoutEntry from "@adapttable/spartan/column-layout";
+import * as columnMenuEntry from "@adapttable/spartan/column-menu";
+import * as columnSelectionEntry from "@adapttable/spartan/column-selection";
+import * as commandPaletteEntry from "@adapttable/spartan/command-palette";
+import * as contextMenuEntry from "@adapttable/spartan/context-menu";
+import * as densityEntry from "@adapttable/spartan/density";
+import * as editingEntry from "@adapttable/spartan/editing";
+import * as exportEntry from "@adapttable/spartan/export";
+import * as extraRowsEntry from "@adapttable/spartan/extra-rows";
+import * as filteringEntry from "@adapttable/spartan/filtering";
+import * as filtersEntry from "@adapttable/spartan/filters";
+import * as findInTableEntry from "@adapttable/spartan/find-in-table";
+import * as fullscreenEntry from "@adapttable/spartan/fullscreen";
+import * as groupingEntry from "@adapttable/spartan/grouping";
+import * as groupingPanelEntry from "@adapttable/spartan/grouping-panel";
+import * as headerFiltersEntry from "@adapttable/spartan/header-filters";
+import * as multiSortEntry from "@adapttable/spartan/multi-sort";
+import * as nestedTableEntry from "@adapttable/spartan/nested-table";
+import * as pinnedSummaryRowsEntry from "@adapttable/spartan/pinned-summary-rows";
+import * as printEntry from "@adapttable/spartan/print";
+import * as resizableColumnsEntry from "@adapttable/spartan/resizable-columns";
+import * as rowActionsEntry from "@adapttable/spartan/row-actions";
+import * as rowAppearanceEntry from "@adapttable/spartan/row-appearance";
+import * as rowDetailEntry from "@adapttable/spartan/row-detail";
+import * as rowPinningEntry from "@adapttable/spartan/row-pinning";
+import * as rowReorderEntry from "@adapttable/spartan/row-reorder";
+import * as savedViewsEntry from "@adapttable/spartan/saved-views";
+import * as selectionEntry from "@adapttable/spartan/selection";
+import * as selectionStatsEntry from "@adapttable/spartan/selection-stats";
+import * as sidePanelEntry from "@adapttable/spartan/side-panel";
+import * as statusBarEntry from "@adapttable/spartan/status-bar";
+import * as treeEntry from "@adapttable/spartan/tree";
+import * as virtualizeEntry from "@adapttable/spartan/virtualize";
 
 import {
   type AngularKitUnderTest,
@@ -91,59 +68,44 @@ export const kit: AngularKitUnderTest = {
   name: "spartan",
   Table: AdaptDataTable,
   features: {
-    editingFamily,
-    filteringFamily,
-    columnLayoutFamily,
-    columnLayout,
-    commandPalette,
-    contextMenu,
-    dirtyIndicators,
-    filterTypes,
-    selection,
-    selectionStats,
-    sidePanel,
-    statusBar,
-    bulkActions,
-    cellSpan,
-    collapsibleColumnGroups,
-    columnGroups,
-    columnSelectionCheckbox,
-    densityChooser,
-    exportCsv,
-    exportPdf,
-    exportXlsx,
-    extraRows,
-    findInTable,
-    fullscreen,
-    groupingPanel,
-    AdaptFilterHeaderControl,
-    AdaptFilterHeaderRow,
-    headerFilters,
-    multiSort,
-    pinnedSummaryRows,
-    print,
-    resizableColumns,
-    rowAppearance,
-    rowReorder,
-    savedViews,
-    tree,
-    batchEditing,
-    cellNavigation,
-    columnMenu,
-    editHistory,
-    editing,
-    filters,
-    filtersWith,
-    textFilterWidget,
-    rangeFilterWidget,
-    grouping,
-    nestedTable,
-    rowActions,
-    rowDetail,
-    rowEditing,
-    rowPinning,
-    undoRedoButtons,
-    virtualize,
+    ...batchEditingEntry,
+    ...bulkActionsEntry,
+    ...cellNavigationEntry,
+    ...cellSpanEntry,
+    ...columnGroupsEntry,
+    ...columnLayoutEntry,
+    ...columnMenuEntry,
+    ...columnSelectionEntry,
+    ...commandPaletteEntry,
+    ...contextMenuEntry,
+    ...densityEntry,
+    ...editingEntry,
+    ...exportEntry,
+    ...extraRowsEntry,
+    ...filteringEntry,
+    ...filtersEntry,
+    ...findInTableEntry,
+    ...fullscreenEntry,
+    ...groupingEntry,
+    ...groupingPanelEntry,
+    ...headerFiltersEntry,
+    ...multiSortEntry,
+    ...nestedTableEntry,
+    ...pinnedSummaryRowsEntry,
+    ...printEntry,
+    ...resizableColumnsEntry,
+    ...rowActionsEntry,
+    ...rowAppearanceEntry,
+    ...rowDetailEntry,
+    ...rowPinningEntry,
+    ...rowReorderEntry,
+    ...savedViewsEntry,
+    ...selectionEntry,
+    ...selectionStatsEntry,
+    ...sidePanelEntry,
+    ...statusBarEntry,
+    ...treeEntry,
+    ...virtualizeEntry,
   },
   components: {
     AdaptPaginationFooter,
