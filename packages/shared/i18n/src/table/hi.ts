@@ -225,11 +225,14 @@ export const hiTable: TableLocaleLabels = {
     `${label} को समूहीकरण स्थान ${position} पर ले जाया गया`,
   groupingAggregateChanged: (label, aggregation) =>
     `${label} का समूह एकत्रीकरण ${aggregation} में बदला गया`,
-  gridRangeCopied: (cells) => `${cells} सेल कॉपी किए गए`,
+  gridRangeCopied: (cells) =>
+    cells === 1 ? "1 सेल कॉपी किया गया" : `${cells} सेल कॉपी किए गए`,
   gridRangeCopyFailed: "कॉपी विफल",
-  gridRangePasted: (cells) => `${cells} सेल चिपकाए गए`,
+  gridRangePasted: (cells) =>
+    cells === 1 ? "1 सेल चिपकाया गया" : `${cells} सेल चिपकाए गए`,
   gridRangePasteFailed: "पेस्ट विफल",
-  gridRangeFilled: (cells) => `${cells} सेल भरे गए`,
+  gridRangeFilled: (cells) =>
+    cells === 1 ? "1 सेल भरा गया" : `${cells} सेल भरे गए`,
   gridRangeFillFailed: "भरना विफल रहा",
   gridFillHandle: "चयन से भरें",
   selectionCount: "गिनती",
@@ -237,8 +240,10 @@ export const hiTable: TableLocaleLabels = {
   selectionAverage: "औसत",
   selectionMin: "न्यूनतम",
   selectionMax: "अधिकतम",
-  editUndone: (cells) => `${cells} सेल पूर्ववत किए गए`,
-  editRedone: (cells) => `${cells} सेल फिर से किए गए`,
+  editUndone: (cells) =>
+    cells === 1 ? "1 सेल पूर्ववत किया गया" : `${cells} सेल पूर्ववत किए गए`,
+  editRedone: (cells) =>
+    cells === 1 ? "1 सेल फिर से किया गया" : `${cells} सेल फिर से किए गए`,
   editNothingToUndo: "पूर्ववत करने के लिए कुछ नहीं",
   editUndoFailed: "पूर्ववत नहीं किया जा सका",
   editRedoFailed: "फिर से नहीं किया जा सका",

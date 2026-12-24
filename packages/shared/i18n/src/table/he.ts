@@ -190,7 +190,10 @@ export const heTable: TableLocaleLabels = {
   rowSeparator: "מפריד",
   expandColumnGroup: "הרחב קבוצת עמודות",
   collapseColumnGroup: "כווץ קבוצת עמודות",
-  moreGroups: (remaining) => `הצגת ${remaining} קבוצות נוספות`,
+  moreGroups: (remaining) =>
+    remaining === 1
+      ? "הצגת קבוצה אחת נוספת"
+      : `הצגת ${remaining} קבוצות נוספות`,
   moreRowsInGroup: (remaining) => `הצגת ${remaining} נוספות בקבוצה`,
   groupTotal: (label) => `סך הכול ${label}`,
   expandGroup: "הרחב קבוצה",
@@ -222,11 +225,14 @@ export const heTable: TableLocaleLabels = {
     `${label} הועבר למיקום הקיבוץ ${position}`,
   groupingAggregateChanged: (label, aggregation) =>
     `צבירת הקבוצה של ${label} שונתה ל-${aggregation}`,
-  gridRangeCopied: (cells) => `${cells} תאים הועתקו`,
+  gridRangeCopied: (cells) =>
+    cells === 1 ? "תא אחד הועתק" : `${cells} תאים הועתקו`,
   gridRangeCopyFailed: "ההעתקה נכשלה",
-  gridRangePasted: (cells) => `הודבקו ${cells} תאים`,
+  gridRangePasted: (cells) =>
+    cells === 1 ? "הודבק תא אחד" : `הודבקו ${cells} תאים`,
   gridRangePasteFailed: "ההדבקה נכשלה",
-  gridRangeFilled: (cells) => `מולאו ${cells} תאים`,
+  gridRangeFilled: (cells) =>
+    cells === 1 ? "מולא תא אחד" : `מולאו ${cells} תאים`,
   gridRangeFillFailed: "המילוי נכשל",
   gridFillHandle: "מילוי מהבחירה",
   selectionCount: "כמות",
@@ -234,8 +240,10 @@ export const heTable: TableLocaleLabels = {
   selectionAverage: "ממוצע",
   selectionMin: "מינימום",
   selectionMax: "מקסימום",
-  editUndone: (cells) => `שוחזרו ${cells} תאים`,
-  editRedone: (cells) => `בוצעו מחדש ${cells} תאים`,
+  editUndone: (cells) =>
+    cells === 1 ? "שוחזר תא אחד" : `שוחזרו ${cells} תאים`,
+  editRedone: (cells) =>
+    cells === 1 ? "בוצע מחדש תא אחד" : `בוצעו מחדש ${cells} תאים`,
   editNothingToUndo: "אין מה לבטל",
   editUndoFailed: "הביטול נכשל",
   editRedoFailed: "הביצוע מחדש נכשל",

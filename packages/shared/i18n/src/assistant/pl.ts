@@ -29,11 +29,11 @@ export const plAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "Niedostępne",
   proposalSummary: proposalSummary(
     "1 zaproponowana zmiana",
-    "{c} zaproponowanych zmian",
+    "Proponowane zmiany: {c}",
     "w {r} wierszach"
   ),
   reviewAllProposals: (count) =>
-    "Przejrzyj {c} zmian".replace("{c}", String(count)),
+    "Przejrzyj wszystkie zmiany ({c})".replace("{c}", String(count)),
   backToConversation: "Wróć do rozmowy",
   approveAllProposals: "Zatwierdź wszystko",
   approveRemainingProposals: "Zatwierdź pozostałe",
@@ -114,7 +114,7 @@ export const plAssistant: AssistantLocaleLabels = {
     `Zapytaj ponownie o ${CAPABILITY[capability] ?? capability}`,
   assistantCapabilityName: (capability) => CAPABILITY[capability],
   assistantActions: (count) =>
-    count === 1 ? "1 akcja" : `${String(count)} akcji`,
+    count === 1 ? "1 akcja" : `Akcje: ${String(count)}`,
   assistantActionsTitle: "Co zostało zmienione w tej turze",
   assistantUndoAll: "Cofnij wszystko",
   assistantExamples: "Skróty",

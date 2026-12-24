@@ -152,7 +152,7 @@ export const ruTable: TableLocaleLabels = {
   pendingRows: (count) =>
     count === 1
       ? "1 несохранённая строка"
-      : `${String(count)} несохранённых строк`,
+      : `Несохранённых строк: ${String(count)}`,
   saveAll: "Сохранить всё",
   cancelAll: "Отменить всё",
   approveProposal: "Одобрить",

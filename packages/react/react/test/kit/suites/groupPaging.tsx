@@ -63,14 +63,14 @@ export function groupPagingTests(
       it("shows one page of groups, and offers the rest", () => {
         table({ groupPageSize: 2 });
         expect(groups()).toHaveLength(2);
-        expect(screen.getByText("Show 1 more groups")).toBeInTheDocument();
+        expect(screen.getByText("Show 1 more group")).toBeInTheDocument();
       });
 
       it("reveals the next page when asked", () => {
         table({ groupPageSize: 2 });
-        fireEvent.click(screen.getByText("Show 1 more groups"));
+        fireEvent.click(screen.getByText("Show 1 more group"));
         expect(groups()).toHaveLength(3);
-        expect(screen.queryByText(/more groups/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/more group/)).not.toBeInTheDocument();
       });
 
       it("pages the rows inside each group", () => {

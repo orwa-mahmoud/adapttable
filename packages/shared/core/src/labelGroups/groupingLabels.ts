@@ -33,7 +33,8 @@ export const GROUPING_LABELS: Pick<
   | "groupingAggregateChanged"
   | "noticeGroupingUnavailable"
 > = {
-  moreGroups: (remaining) => `Show ${remaining} more groups`,
+  moreGroups: (remaining) =>
+    `Show ${remaining} more ${remaining === 1 ? "group" : "groups"}`,
   moreRowsInGroup: (remaining) => `Show ${remaining} more in this group`,
   expandGroup: "Expand group",
   collapseGroup: "Collapse group",
