@@ -22,7 +22,7 @@
           class="q-btn__content text-center col items-center q-anchor--skip justify-center row"
           ><!--[--><i
             aria-hidden="true"
-            class="q-icon"
+            class="q-icon q-mr-xs"
             style="font-size: 18px"
             data-adapttable-part="filters-icon"
             ><svg viewBox="0 0 24 24" focusable="false">
@@ -46,8 +46,12 @@
       aria-label="Data table"
       data-adapttable-part="cards"
       class="adapttable-quasar-cards"
+      style="
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+        align-items: stretch;
+      "
     >
-      <!--[-->
       <article
         class="q-card q-card--bordered q-card--flat no-shadow adapttable-quasar-card"
         data-adapttable-part="card"
@@ -55,44 +59,42 @@
         data-index="0"
         data-stagger
         role="listitem"
+        style="min-width: 0"
       >
-        <!--[--><!----><!---->
-        <dl
-          class="q-card__section q-card__section--vert adapttable-quasar-card-fields"
+        <!--[--><!---->
+        <div
+          class="q-card__section q-card__section--vert adapttable-quasar-card-body"
         >
           <!--[-->
-          <div
-            data-adapttable-part="card-row"
-            class="adapttable-quasar-card-row"
-          >
-            <dt data-adapttable-part="card-label" class="">Name</dt>
-            <dd data-column-key="name" data-adapttable-part="card-value">
-              <!--[--><!--[--><!----><!--[--><!--[--><span
-                class=""
-                data-edit-unit="cell"
-                ><button
-                  class="q-btn q-btn-item non-selectable no-outline q-btn--flat q-btn--rectangle q-btn--actionable q-focusable q-hoverable q-btn--no-uppercase"
-                  style=""
-                  tabindex="0"
-                  type="button"
-                  title="Edit cell"
-                  aria-description="Edit cell"
-                  data-adapttable-part="edit-cell-activate"
-                >
-                  <span class="q-focus-helper"></span
-                  ><span
-                    class="q-btn__content text-center col items-center q-anchor--skip justify-center row"
-                    ><!--[-->Ada<!--]--></span
-                  ></button
-                ><!----></span
-              ><!--]--><!----><!--]--><!--]--><!--]-->
-            </dd>
-          </div>
+          <dl class="">
+            <div class="" data-adapttable-part="card-row">
+              <dt class="" data-adapttable-part="card-label">Name</dt>
+              <dd data-column-key="name" data-adapttable-part="card-value">
+                <!--[--><span class="" data-edit-unit="cell" style=""
+                  ><button
+                    class="q-btn q-btn-item non-selectable no-outline q-btn--flat q-btn--rectangle q-btn--actionable q-focusable q-hoverable q-btn--no-uppercase"
+                    style=""
+                    tabindex="0"
+                    type="button"
+                    title="Edit cell"
+                    aria-description="Edit cell"
+                    data-adapttable-part="edit-cell-activate"
+                  >
+                    <span class="q-focus-helper"></span
+                    ><span
+                      class="q-btn__content text-center col items-center q-anchor--skip justify-center row"
+                      ><!--[-->Ada<!--]--></span
+                    ></button
+                  ><!----></span
+                ><!--]-->
+              </dd>
+            </div>
+          </dl>
           <!--]-->
-        </dl>
-        <!----><!----><!--]-->
+        </div>
+        <!----><!----><!----><!--]-->
       </article>
-      <!----><!--]-->
+      <!---->
     </div>
     <!--]--><!---->
   </div>

@@ -7,21 +7,7 @@
   <!---->
   <div data-adapttable-part="toolbar" class="">
     <div data-adapttable-part="search-field" class="">
-      <i
-        aria-hidden="true"
-        class="q-icon"
-        style="font-size: 20px"
-        data-adapttable-part="search-icon"
-        ><svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        >
-          <circle cx="10" cy="10" r="6"></circle>
-          <path d="m15 15 5 5"></path></svg></i
-      ><label
+      <label
         class="q-field row no-wrap items-start q-field--outlined q-input q-field--dense"
         style=""
         for="adapttable-quasar-v-0"
@@ -31,6 +17,24 @@
             class="q-field__control relative-position row no-wrap"
             tabindex="-1"
           >
+            <div
+              class="q-field__prepend q-field__marginal row no-wrap items-center"
+            >
+              <!--[--><i
+                aria-hidden="true"
+                class="q-icon"
+                data-adapttable-part="search-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <circle cx="10" cy="10" r="6"></circle>
+                  <path d="m15 15 5 5"></path></svg></i
+              ><!--]-->
+            </div>
             <div
               class="q-field__control-container col relative-position row no-wrap q-anchor--skip"
             >
@@ -328,7 +332,7 @@
           ><!--[-->Previous page<!--]--></span
         ></button
       ><!--[--><button
-        class="q-btn q-btn-item non-selectable no-outline q-btn--flat q-btn--rectangle q-btn--actionable q-focusable q-hoverable q-btn--no-uppercase"
+        class="q-btn q-btn-item non-selectable no-outline q-btn--unelevated q-btn--rectangle bg-primary text-white q-btn--actionable q-focusable q-hoverable q-btn--no-uppercase"
         style=""
         tabindex="0"
         type="button"
