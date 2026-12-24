@@ -14,11 +14,13 @@ import {
 import { ɵTAIGA_CONTROLS as TAIGA_CONTROLS } from "@adapttable/taiga-ui";
 import { NgTemplateOutlet } from "@angular/common";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
   input,
+  signal,
 } from "@angular/core";
 
 /**
@@ -35,7 +37,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
-    <ng-template [tuiPopup]="true">
+    <ng-template [tuiPopup]="layered()">
       <div
         style="position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: flex-start; justify-content: center; padding-block-start: 12vh; z-index: 1000"
       >
@@ -56,6 +58,12 @@ import {
 })
 class AdaptCommandSurface {
   readonly props = input.required<CommandPaletteSurfaceProps>();
+  /** Taiga's layer is drawn after the table, so a first drawing waits for it. */
+  protected readonly layered = signal(false);
+
+  constructor() {
+    afterNextRender(() => this.layered.set(true));
+  }
 }
 
 /** The search box. @internal */
