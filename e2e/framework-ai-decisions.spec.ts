@@ -62,7 +62,9 @@ for (const kit of AI_KITS.filter((entry) => entry.framework !== "react")) {
       await page.locator(part("assistant-close")).click();
       await expect(page.locator(part("assistant-surface"))).toHaveCount(0);
       await openAssistant(page);
-      expect(await lastReply(page)).toBe("Showing the person you chose.");
+      await expect
+        .poll(async () => lastReply(page))
+        .toBe("Showing the person you chose.");
     });
 
     test("in the assistant, a rejected change leaves the rows and an approved one lands", async ({

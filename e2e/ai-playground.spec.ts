@@ -252,7 +252,7 @@ for (const kit of AI_KITS.filter(
 
       await ask(page, "Clear the filter.");
       await expect.poll(async () => visibleTableText(page)).toContain("Jonah");
-      expect(await lastReply(page)).toBe("Filter cleared.");
+      await expect.poll(async () => lastReply(page)).toBe("Filter cleared.");
     });
 
     test("says what it does not understand instead of guessing", async ({
@@ -261,9 +261,9 @@ for (const kit of AI_KITS.filter(
       const before = await visibleTableText(page);
       await ask(page, "Delete every row and email the team about it.");
 
-      expect(await lastReply(page)).toContain(
-        "This demo understands the example requests"
-      );
+      await expect
+        .poll(async () => lastReply(page))
+        .toContain("This demo understands the example requests");
       // Nothing ran: no receipt, and the table is untouched.
       expect(await receipts(page)).toHaveLength(0);
       expect(await visibleTableText(page)).toBe(before);
@@ -392,7 +392,7 @@ for (const kit of AI_KITS.filter(
         .toBe(true);
 
       await ask(page, "Unpin Priya Nair.");
-      expect(await lastReply(page)).toBe("Unpinned that row.");
+      await expect.poll(async () => lastReply(page)).toBe("Unpinned that row.");
     });
 
     test("reset restores the dataset and the settings", async ({ page }) => {
@@ -437,9 +437,9 @@ for (const kit of AI_KITS.filter(
       await expect(page.locator("dialog.ai-conn-dialog")).toBeHidden();
 
       await ask(page, "anything at all, the mock answers everything");
-      expect(await lastReply(page)).toContain(
-        "This demo understands the example requests"
-      );
+      await expect
+        .poll(async () => lastReply(page))
+        .toContain("This demo understands the example requests");
     });
 
     test("reports a backend that cannot be reached", async ({ page }) => {
@@ -453,7 +453,7 @@ for (const kit of AI_KITS.filter(
       await page.getByRole("button", { name: "Cancel" }).click();
       await expect(page.locator("dialog.ai-conn-dialog")).toBeHidden();
       await ask(page, "Clear the filter.");
-      expect(await lastReply(page)).toBe("Filter cleared.");
+      await expect.poll(async () => lastReply(page)).toBe("Filter cleared.");
     });
 
     test("becomes a modal sheet on a narrow viewport", async ({ page }) => {
