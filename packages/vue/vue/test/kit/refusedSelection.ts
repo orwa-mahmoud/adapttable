@@ -80,7 +80,7 @@ const PLACES: readonly Place[] = [
   },
   {
     place: "group",
-    label: "Select all",
+    label: "Select all: Core",
     mobile: false,
     grouped: true,
     asked: ["1", "2"],
@@ -88,7 +88,7 @@ const PLACES: readonly Place[] = [
   },
   {
     place: "group card",
-    label: "Select all",
+    label: "Select all: Core",
     mobile: true,
     grouped: true,
     asked: ["1", "2"],

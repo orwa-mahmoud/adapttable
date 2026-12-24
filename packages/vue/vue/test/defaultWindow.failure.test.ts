@@ -43,7 +43,7 @@ describe("failed window load", () => {
       "virtualize"
     );
     const windowWarnings = warn.mock.calls
-      .map((call) => String(call[0]))
+      .map((call) => call.map(String).join(" "))
       .filter((message) => message.includes("window failed"));
     expect(windowWarnings).toHaveLength(1);
     expect(windowWarnings[0]).toContain("Error: window failed");
@@ -63,7 +63,7 @@ describe("failed window load", () => {
     expect(load).toHaveBeenCalledOnce();
     expect(
       warn.mock.calls
-        .map((call) => String(call[0]))
+        .map((call) => call.map(String).join(" "))
         .filter((message) => message.includes("window failed"))
     ).toHaveLength(1);
     second.stop();
