@@ -63,7 +63,7 @@ export function rowEditingTests(
     describe(`row editing (${kit.name})`, () => {
       const table = (extra?: Record<string, unknown>) => {
         const onRowEdit = vi.fn();
-        render(
+        const drawn = () => (
           <DataTable
             data={ROWS}
             columns={COLS}
@@ -74,7 +74,8 @@ export function rowEditingTests(
             {...extra}
           />
         );
-        return { onRowEdit };
+        const { rerender } = render(drawn());
+        return { onRowEdit, redraw: () => rerender(drawn()) };
       };
       const openFirstRow = () => {
         fireEvent.click(
@@ -237,6 +238,38 @@ export function rowEditingTests(
         );
         expect(part("row-edit-begin")).toBeNull();
       });
+
+      it.each([
+        { forceMobile: false, editHistory: false },
+        { forceMobile: true, editHistory: false },
+        { forceMobile: false, editHistory: true },
+        { forceMobile: true, editHistory: true },
+      ])(
+        "marks the field that stopped a save, phone cards $forceMobile, undo $editHistory",
+        (options) => {
+          const { onRowEdit, redraw } = table({
+            ...options,
+            columns: COLS.map((column) =>
+              column.key === "title"
+                ? {
+                    ...column,
+                    validate: (value: unknown) =>
+                      String(value).trim() === ""
+                        ? "Name the task."
+                        : undefined,
+                  }
+                : column
+            ),
+          });
+          openFirstRow();
+          fireEvent.change(editors()[0]!, { target: { value: "" } });
+          redraw();
+          fireEvent.click(part("row-edit-save")!);
+          expect(editors()[0]).toHaveAttribute("aria-invalid", "true");
+          expect(screen.getAllByText("Name the task.")).not.toHaveLength(0);
+          expect(onRowEdit).not.toHaveBeenCalled();
+        }
+      );
 
       it("keeps the same promise on a mobile card", () => {
         const { onRowEdit } = table({ forceMobile: true });

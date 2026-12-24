@@ -16,6 +16,7 @@ import { type ReactNode, useEffect, useState } from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
 import type { EditableCellEditing } from "../editing/editableCellController";
+import { featureHostOf, rememberFeatureHost } from "./featureHost";
 import { useFeatureState } from "./featureState";
 import { PublishTableRuntime, useChromeStages } from "./providers";
 import type { ChromeExtraSlotProps } from "./slotKeys";
@@ -108,17 +109,21 @@ function ChromeStageChain<TRow, TProps extends StageTableProps<TRow>>({
   const rest = (
     next: TableChrome<TRow>,
     nextProps: StageTableProps<TRow> | undefined
-  ): ReactNode => (
-    // A stage hands on the props it was given, grown: the same shape.
-    <ChromeStageChain
-      stages={stages}
-      index={index + 1}
-      chrome={next}
-      props={(nextProps ?? props) as TProps}
-    >
-      {children}
-    </ChromeStageChain>
-  );
+  ): ReactNode => {
+    // A stage hands on the props it was given, grown: the same shape, of the
+    // same table. The stages after it read that table's host off them.
+    if (nextProps) rememberFeatureHost(nextProps, featureHostOf(props));
+    return (
+      <ChromeStageChain
+        stages={stages}
+        index={index + 1}
+        chrome={next}
+        props={(nextProps ?? props) as TProps}
+      >
+        {children}
+      </ChromeStageChain>
+    );
+  };
   const run = stage?.render as
     ((props: ChromeExtraSlotProps<TRow>) => ReactNode) | undefined;
   const node: ReactNode = run ? (
