@@ -349,10 +349,6 @@ function toolbarContent<TRow>(
                 {
                   type: "button",
                   disabled: !table.sortBy.value,
-                  "aria-label":
-                    table.sortDir.value === "desc"
-                      ? labels.sortAscending
-                      : labels.sortDescending,
                   "data-adapttable-part": "sort-direction",
                   class: names.sortDirectionButton,
                   onClick: () =>
@@ -362,8 +358,8 @@ function toolbarContent<TRow>(
                     ),
                 },
                 table.sortDir.value === "desc"
-                  ? labels.sortDescending
-                  : labels.sortAscending
+                  ? labels.sortAscending
+                  : labels.sortDescending
               ),
             ]
           : null,

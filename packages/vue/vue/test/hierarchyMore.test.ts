@@ -352,6 +352,40 @@ it("safely replaces lazy loaders and ignores settlement after disposal", async (
   expect(failed).toHaveBeenCalledTimes(1);
   scope.stop();
 });
+it("follows a load through a render that hands over another loader", async () => {
+  const scope = effectScope();
+  let reject!: (reason: Error) => void;
+  const load = vi.fn(
+    () =>
+      new Promise<void>((_resolve, no) => {
+        reject = no;
+      })
+  );
+  const next = vi.fn();
+  const onLoadFailed = vi.fn();
+  const callback = shallowRef<(row: Row) => Promise<void> | void>(load);
+  const state = scope.run(() =>
+    useLazyChildren<Row>(() => ({
+      onLoadChildren: callback.value,
+      hasLoadedChildren: () => false,
+      getRowId: (row) => row.id,
+      onLoadFailed,
+    }))
+  )!;
+  const row = required(data[0]);
+  state.value.loadIfNeeded(row);
+  callback.value = next;
+  expect([...state.value.loadingIds]).toEqual([row.id]);
+  state.value.loadIfNeeded(row);
+  expect(next).not.toHaveBeenCalled();
+  reject(new Error("offline"));
+  await vi.waitFor(() => expect(state.value.loadingIds.size).toBe(0));
+  expect([...state.value.failedIds]).toEqual([row.id]);
+  expect(onLoadFailed).toHaveBeenCalledOnce();
+  state.value.loadIfNeeded(row);
+  expect(next).toHaveBeenCalledOnce();
+  scope.stop();
+});
 it("removes empty tree/detail models and supports nested fallback content", async () => {
   const features = shallowRef<readonly ComposedFeature<Row>[]>([tree<Row>()]);
   const scope = effectScope();
