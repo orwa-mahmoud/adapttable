@@ -58,13 +58,21 @@ export interface AssistantComposerProps extends Pick<
   readonly slots: TableAssistantSlots;
   readonly onSend?: () => void;
 }
+/** Whether a turn is under way, which the composer offers to stop. */
+export function assistantTakesTurn(assistant: Assistant): boolean {
+  return (
+    assistantComposerState(assistant).busy ?? assistantIsBusy(assistant.status)
+  );
+}
 function speechButton(props: AssistantComposerProps, usable: boolean) {
   const speech = props.speech;
   if (!speech?.available) return null;
   const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
   const listening = speech.state.status === "listening";
+  const label = listening ? copy.assistantVoiceStop : copy.assistantVoiceStart;
   return props.slots.Button({
-    label: listening ? copy.assistantVoiceStop : copy.assistantVoiceStart,
+    label,
+    tooltip: label,
     part: "assistant-voice",
     icon: coreIcon(assistantMicIcon(listening)),
     iconOnly: true,
@@ -78,7 +86,10 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
     const { assistant, speech, slots } = props;
     const copy = resolveFeatureLabels(props.labels, ASSISTANT_GROUPS);
     const composer = assistantComposerState(assistant);
-    const busy = composer.busy ?? assistantIsBusy(assistant.status);
+    const busy = assistantTakesTurn(assistant);
+    const sendLabel = composer.answering
+      ? copy.assistantAnswerSend
+      : copy.assistantSend;
     const usable = assistantIsUsable(assistant.status);
     const listening = speech?.state.status === "listening";
     const onSend = props.onSend ?? composer.send;
@@ -195,6 +206,7 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
             busy
               ? slots.Button({
                   label: copy.assistantStop,
+                  tooltip: copy.assistantStop,
                   part: "assistant-stop",
                   icon: coreIcon(ASSISTANT_STOP_ICON),
                   iconOnly: true,
@@ -202,9 +214,8 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
                   onClick: assistant.stop,
                 })
               : slots.Button({
-                  label: composer.answering
-                    ? copy.assistantAnswerSend
-                    : copy.assistantSend,
+                  label: sendLabel,
+                  tooltip: sendLabel,
                   part: "assistant-send",
                   icon: coreIcon(ASSISTANT_SEND_ICON),
                   iconOnly: true,

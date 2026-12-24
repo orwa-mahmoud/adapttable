@@ -459,6 +459,43 @@ describe("TableAssistantChrome", () => {
     await host.update({ assistant: view({ error: "unreachable" }) });
     expect(host.find("assistant-error")?.textContent).toBe("unreachable");
   });
+  it("hands focus to the composer when Stop or a decided proposal goes", async () => {
+    const host = mount({
+      assistant: view({ status: "streaming", busy: true }),
+    });
+    await nextTick();
+    host.find("assistant-stop")?.focus();
+    // The turn ends, by Stop or by itself: Send stands in its place, disabled.
+    await host.update({ assistant: view() });
+    await nextTick();
+    expect(document.activeElement).toBe(host.find("assistant-input"));
+
+    await host.update({ approval: pending() });
+    host.find("agent-approval-approve")?.focus();
+    expect(document.activeElement).toBe(host.find("agent-approval-approve"));
+    await host.update({ approval: undefined });
+    await nextTick();
+    expect(document.activeElement).toBe(host.find("assistant-input"));
+  });
+  it("keeps the end of the conversation in view as a proposal takes its room", async () => {
+    const host = mount();
+    await nextTick();
+    const conversation = host.find("assistant-conversation")!;
+    Object.defineProperty(conversation, "scrollHeight", { value: 900 });
+    conversation.scrollTop = 0;
+    await host.update({ approval: pending() });
+    await nextTick();
+    expect(conversation.scrollTop).toBe(900);
+  });
+  it("names its icon buttons in a hint", async () => {
+    const host = mount({ assistant: view({ draft: "Sum" }) });
+    await nextTick();
+    const send = host.find("assistant-send")!;
+    expect(send.title).toBe(send.getAttribute("aria-label"));
+    await host.update({ assistant: view({ status: "streaming", busy: true }) });
+    const stop = host.find("assistant-stop")!;
+    expect(stop.title).toBe(stop.getAttribute("aria-label"));
+  });
   it("changes floating to a narrow sheet, supports a container, closes on Escape and releases resources", async () => {
     vi.spyOn(window, "innerWidth", "get").mockReturnValue(1000);
     const onOpenChange = vi.fn();

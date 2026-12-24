@@ -39,7 +39,7 @@ import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
 import { approvalIdentity } from "./approvalIdentity";
 import { ApprovalReviewChrome } from "./approvalReviewChrome";
-import { AssistantComposer } from "./assistantComposer";
+import { AssistantComposer, assistantTakesTurn } from "./assistantComposer";
 import { AssistantMessage, speakerMark } from "./assistantMessages";
 import type {
   ApprovalReviewSlots,
@@ -538,11 +538,20 @@ function status(props: TableAssistantChromeProps) {
 function approval(props: TableAssistantChromeProps, state: ChromeState) {
   if (!props.approval) return null;
   if (props.approval.presentation === "widget")
-    return h("div", { "data-adapttable-part": "assistant-approval" }, [
-      review(props, false, () => {
-        state.reviewExpanded.value = true;
-      }),
-    ]);
+    return h(
+      "div",
+      {
+        "data-adapttable-part": "assistant-approval",
+        // Whole beside the conversation; where the window is lower than that,
+        // it scrolls, so its buttons stay off the composer and in reach.
+        style: { flex: "0 0 auto", maxHeight: "100%", overflowY: "auto" },
+      },
+      [
+        review(props, false, () => {
+          state.reviewExpanded.value = true;
+        }),
+      ]
+    );
   return h(
     "p",
     { "data-adapttable-part": "assistant-approval-elsewhere" },
@@ -598,6 +607,8 @@ function contents(
             minHeight: 0,
             display: "flex",
             flexDirection: "column",
+            // A long value in a receipt or a proposal wraps.
+            overflowWrap: "break-word",
           },
         },
         [
@@ -632,7 +643,13 @@ function contents(
               ref: state.conversation,
               "data-adapttable-part": "assistant-conversation",
               hidden: fullReview,
-              style: { overflowY: "auto", flex: "1 1 auto", minHeight: 0 },
+              style: {
+                overflowY: "auto",
+                // Never sideways, for a mark that hangs over the edge.
+                overflowX: "hidden",
+                flex: "1 1 auto",
+                minHeight: 0,
+              },
               onScroll: state.onScroll,
             },
             [
@@ -861,6 +878,44 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
         else unseen.value = true;
       },
       { flush: "post" }
+    );
+    /**
+     * Hands focus to the composer when what held it is about to go, and the
+     * reader has not moved on by then.
+     */
+    const keepFocus = (parts: string): void => {
+      const held = document.activeElement;
+      if (!element.value?.contains(held) || !held?.closest(parts)) return;
+      scheduleTick(() => {
+        const now = document.activeElement;
+        const lost =
+          now === null || now === document.body || now.matches(":disabled");
+        if (lost && active.value && props.open)
+          element.value
+            ?.querySelector<HTMLElement>(
+              '[data-adapttable-part="assistant-input"]'
+            )
+            ?.focus();
+      });
+    };
+    // Both run before the redraw, while the control that goes is still there.
+    watch(
+      () => assistantTakesTurn(props.assistant),
+      (busy) => {
+        if (!busy) keepFocus('[data-adapttable-part="assistant-stop"]');
+      }
+    );
+    watch(
+      () => approvalIdentity(props.approval),
+      () => {
+        keepFocus(
+          '[data-adapttable-part="assistant-approval"],[data-adapttable-part="assistant-approval-full"]'
+        );
+        // A proposal takes room from the conversation, whose end stays in view.
+        void nextTick(() => {
+          if (props.open && atBottom) jump();
+        });
+      }
     );
     const state: ChromeState = {
       active,
