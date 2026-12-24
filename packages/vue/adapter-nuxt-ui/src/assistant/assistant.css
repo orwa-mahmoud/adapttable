@@ -2,6 +2,17 @@
   .adapttable-nuxt-assistant-menu {
     z-index: 70;
   }
+  /* Nuxt UI gives its overlays no layer of their own: the last one opened is
+   * in front. The launcher and the window over the page do the same, so a list,
+   * a drawer or a dialog opened later covers them. */
+  body
+    > div
+    > :is(
+      [data-adapttable-part="assistant-launcher-anchor"],
+      .adapttable-nuxt-assistant-window
+    ) {
+    z-index: auto !important;
+  }
   .adapttable-nuxt-assistant-panel,
   .adapttable-nuxt-assistant-window {
     display: flex;

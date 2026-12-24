@@ -306,6 +306,14 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   display: none;
 }
 
+/*
+ * The palette's shortcut works in an open panel of a fullscreen table too, and
+ * Bootstrap draws a popover (1070) above a modal (1055).
+ */
+.modal.adapttable-bootstrap-vue-next-command-palette {
+  --bs-modal-zindex: 1075;
+}
+
 .adapttable-bootstrap-vue-next-icon {
   display: inline-flex;
   align-items: center;

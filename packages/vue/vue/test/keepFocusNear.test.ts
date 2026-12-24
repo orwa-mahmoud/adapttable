@@ -149,9 +149,9 @@ describe("focus after the pressed control is gone", () => {
       '[data-adapttable-part="batch-edit-cancel"]'
     );
     await press(root, cancel?.getAttribute("aria-label") ?? "");
-    expect(root.querySelector('[data-adapttable-part="batch-edit-bar"]')).toBe(
-      null
-    );
+    expect(
+      root.querySelector('[data-adapttable-part="batch-edit-bar"]')
+    ).toBeNull();
     expect(focused()).toBe("Columns");
   });
 

@@ -503,12 +503,12 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
     const button = (attrs: Attrs, child: VNodeChild) =>
       slots.Button({ attrs, content: child });
     const sidePanelLayout = shell.sidePanelLayout.value;
-    const body = (): VNodeChild => {
-      if (table.errorState.value) return null;
+    const body = (): VNodeChild[] => {
+      if (table.errorState.value) return [null];
       // Beside the scroll box, so a wide table never scrolls it out of sight.
       return shell.emptyUnderHeader.value
         ? [scroll(), rowlessState(props)]
-        : scroll();
+        : [scroll()];
     };
     const scroll = () =>
       h(

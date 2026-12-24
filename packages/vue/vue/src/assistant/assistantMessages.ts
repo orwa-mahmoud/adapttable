@@ -416,7 +416,10 @@ function messagePresentation(mine: boolean) {
     markColumn: mine ? "2" : "1",
     textColumn: mine ? "1" : "2",
     alignment: mine ? "end" : "start",
-    radius: mine ? "1.1em 1.1em 0.35em 1.1em" : "1.1em 1.1em 1.1em 0.35em",
+    // The corner beside the speaker's mark, on either side of the page.
+    corner: mine
+      ? { borderEndEndRadius: "0.35em" }
+      : { borderEndStartRadius: "0.35em" },
     background: mine
       ? "color-mix(in srgb, currentColor 10%, transparent)"
       : "color-mix(in srgb, var(--adapttable-assistant-accent, currentColor) 14%, transparent)",
@@ -593,7 +596,8 @@ export const AssistantMessage = /*#__PURE__*/ defineComponent(
                 justifySelf: presentation.alignment,
                 maxInlineSize: "100%",
                 padding: "0.6em 0.8em",
-                borderRadius: presentation.radius,
+                borderRadius: "1.1em",
+                ...presentation.corner,
                 background: presentation.background,
                 minWidth: 0,
                 margin: 0,

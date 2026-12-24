@@ -25,7 +25,10 @@ export const BvnCommandSurface = defineComponent(
         {
           modelValue: active.value && owner.open && owner.isCurrent(),
           title: owner.label,
-          class: owner.className,
+          class: [
+            "adapttable-bootstrap-vue-next-command-palette",
+            owner.className,
+          ],
           dir: props.dir,
           teleportTo: props.container ?? "body",
           lazy: true,
