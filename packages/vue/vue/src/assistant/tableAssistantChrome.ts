@@ -644,6 +644,8 @@ function contents(
               "data-adapttable-part": "assistant-conversation",
               hidden: fullReview,
               style: {
+                // Holds the hidden speaker names in its own scroll.
+                position: "relative",
                 overflowY: "auto",
                 // Never sideways, for a mark that hangs over the edge.
                 overflowX: "hidden",

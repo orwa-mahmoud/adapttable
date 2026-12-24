@@ -31,11 +31,11 @@
           ? 'color-mix(in srgb,currentColor 10%,transparent)'
           : 'color-mix(in srgb,var(--adapttable-assistant-accent,currentColor) 14%,transparent)'
       "
-      [style.border-radius]="
-        mine() ? '1.1em 1.1em 0.35em 1.1em' : '1.1em 1.1em 1.1em 0.35em'
-      "
+      [style.border-end-end-radius]="mine() ? '0.35em' : null"
+      [style.border-end-start-radius]="mine() ? null : '0.35em'"
       style="
         margin: 0;
+        border-radius: 1.1em;
         padding: 0.6em 0.8em;
         overflow-wrap: anywhere;
         white-space: pre-wrap;
