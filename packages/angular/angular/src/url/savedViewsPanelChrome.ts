@@ -19,6 +19,7 @@ import {
   SAVED_VIEW_LABELS,
   type SavedViewRowControlModel,
   savedViewRowControls,
+  savedViewsErrorText,
 } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
 import {
@@ -229,6 +230,14 @@ export class AdaptSavedViewsRowChrome {
       @for (row of rows(); track row.viewName) {
         <adapt-saved-views-row-chrome [row]="row" [slots]="slots()" />
       }
+      @if (errorProps(); as props) {
+        <div role="alert" data-adapttable-part="views-error">
+          <ng-container
+            [adaptControl]="slots().Empty"
+            [adaptControlProps]="props"
+          />
+        </div>
+      }
     </ng-template>
     <ng-template #footerTpl>
       @if (footerNode(); as node) {
@@ -270,6 +279,12 @@ export class AdaptSavedViewsPanelChrome {
 
   /** A note under the list. A string, or a template the host fills. */
   readonly footer = input<TemplateRef<unknown> | string>();
+
+  /**
+   * The `error` of `injectSavedViews`. While there is one, a line under the
+   * views says they could not be updated; the reason itself is never shown.
+   */
+  readonly error = input<unknown>();
 
   /** Class on the card. */
   readonly className = input<string>();
@@ -314,6 +329,12 @@ export class AdaptSavedViewsPanelChrome {
   protected readonly emptyProps = computed(() => ({
     message: this.resolved().savedViews,
   }));
+
+  /** The line that says a change to the views was not kept. */
+  protected readonly errorProps = computed(() => {
+    const message = savedViewsErrorText(this.error(), this.resolved());
+    return message === undefined ? undefined : { message };
+  });
 
   /** A host template, when the footer is one. */
   protected readonly footerNode = computed(() => {

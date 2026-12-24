@@ -324,6 +324,7 @@ const SLOTS: SavedViewsPanelSlots = {
     [onRemove]="onRemove()"
     [labels]="labels()"
     [footer]="footer()"
+    [error]="error()"
     [className]="className()"
     [slots]="slots"
   />`,
@@ -352,6 +353,12 @@ export class AdaptSavedViewsPanel {
 
   /** A note under the list. */
   readonly footer = input<TemplateRef<unknown> | string>();
+
+  /**
+   * The `error` of `injectSavedViews`. While there is one, a line under the
+   * views says they could not be updated.
+   */
+  readonly error = input<unknown>();
 
   /** Class on the card. */
   readonly className = input<string>();

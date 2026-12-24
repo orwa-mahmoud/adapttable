@@ -32,6 +32,13 @@ import { AdaptRowActions } from "./rowActionButtons";
     NgTemplateOutlet,
   ],
   templateUrl: "./desktopTable.html",
+  // No weight of its own, so a page's own rule for the button wins.
+  styles: `
+    :where([data-adapttable-part="sort-button"]) {
+      color: inherit;
+      font: inherit;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
 })

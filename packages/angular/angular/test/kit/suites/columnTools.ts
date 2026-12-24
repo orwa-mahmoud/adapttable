@@ -23,7 +23,7 @@ export function columnToolsTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { columnMenu, resizableColumns } = kit.features;
+  const { columnMenu, multiSort, resizableColumns } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     /**
      * Column tools on the each kit table: a multi-sort badge, a resize handle,
@@ -143,6 +143,28 @@ export function columnToolsTests(
     });
 
     describe(`the ${kit.name} table's column tools`, () => {
+      it("points each level of a multi-sort its own way", async () => {
+        features = [multiSort()];
+        const fixture = await mount();
+        const arrows = () =>
+          parts("sort-button").map(
+            (button) => /[▲▼]/u.exec(button.textContent)?.[0]
+          );
+        const sort = async (index: number, shiftKey: boolean) => {
+          parts("sort-button")[index]!.dispatchEvent(
+            new MouseEvent("click", { bubbles: true, shiftKey })
+          );
+          await fixture.whenStable();
+        };
+        expect(arrows()).toEqual([undefined, undefined]);
+        await sort(0, false);
+        expect(arrows()).toEqual(["▲", undefined]);
+        await sort(1, true);
+        expect(arrows()).toEqual(["▲", "▲"]);
+        await sort(1, true);
+        expect(arrows()).toEqual(["▲", "▼"]);
+      });
+
       it.each([
         { direction: "ltr" as const, widen: "ArrowRight", narrow: "ArrowLeft" },
         { direction: "rtl" as const, widen: "ArrowLeft", narrow: "ArrowRight" },

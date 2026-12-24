@@ -35,7 +35,8 @@ nz-table [data-adapttable-part="header-caption-control"] > button {
   gap: 0.25rem;
   max-inline-size: 100%;
   padding-inline: 0;
-  font-weight: 600;
+  color: inherit;
+  font: inherit;
 }
 /* Sticky cells must paint an opaque surface over the cells scrolling beneath
  * them: a pinned column's cells, the rails pinned with it, and every cell

@@ -37,6 +37,7 @@ import type { Signal } from "@angular/core";
 import type { columnLayoutFor } from "./columns/columnLayout";
 import type { editableCellController } from "./editing/editableCellController";
 import type { injectEditHistory } from "./editing/editHistory";
+import type { EDIT_HISTORY_WIRING } from "./editing/editHistoryWiring";
 import type { editingBundleFor } from "./editing/editingBundle";
 import type { injectExportCsv } from "./export/exportHandler";
 import type { injectFindInTable } from "./find/findInTable";
@@ -47,6 +48,7 @@ import type {
   injectFindShortcut,
   injectFindWindowScroll,
 } from "./find/findMarks";
+import type { FIND_WIRING } from "./find/findWiring";
 import type { GridFocus, GridFocusInjectOptions } from "./focus/gridFocus";
 import type { injectGroupCollapse } from "./grouping/groupCollapse";
 import type { groupingModel } from "./grouping/groupingModel";
@@ -75,6 +77,11 @@ export interface EditHistoryImplementation {
   readonly inject: typeof injectEditHistory;
   /** Records a batch save as one undo step. */
   readonly batchGesture: typeof asBatchGesture;
+  /**
+   * Joins the history to the table. `withFeatureImplementation` adds it to an
+   * implementation without one.
+   */
+  readonly wiring?: typeof EDIT_HISTORY_WIRING;
 }
 
 /**
@@ -95,6 +102,11 @@ export interface FindInTableImplementation {
   readonly windowScroll: typeof injectFindWindowScroll;
   /** Marks matching cells. */
   readonly markAttrs: typeof findMarkAttrs;
+  /**
+   * Joins find to the table. `withFeatureImplementation` adds it to an
+   * implementation without one.
+   */
+  readonly wiring?: typeof FIND_WIRING;
 }
 
 /**

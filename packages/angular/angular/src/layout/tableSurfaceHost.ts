@@ -545,7 +545,7 @@ interface SurfaceBodyInput<TRow> {
   readonly prefetch: () => ((row: TRow) => void) | undefined;
   readonly summaryRow: () => SummaryRowFn<TRow> | undefined;
   /**
-   * The empty view stands under the header, so the body draws nothing: pinned,
+   * The header stays over no rows, so the body draws nothing: pinned,
    * extra and total rows belong to the rows.
    */
   readonly emptyUnderHeader?: Signal<boolean>;

@@ -11,6 +11,7 @@ import {
   extendFeature,
   FEATURE_IMPLEMENTATIONS,
   type FilterDef,
+  FIND_IN_TABLE_IMPLEMENTATION,
   injectLazyChildren,
   injectTreeExpansion,
   type TreeImplementation,
@@ -237,12 +238,22 @@ describe("options that need code only feature() brings", () => {
         id: "tree",
         implementations: { [FEATURE_IMPLEMENTATIONS.tree.id]: {} },
       },
+      {
+        id: "find-in-table",
+        implementations: { [FEATURE_IMPLEMENTATIONS.findInTable.id]: {} },
+      },
     ]);
     const said = warn.mock.calls.map((call) => String(call[0]));
     expect(said.some((text) => text.includes("filters()"))).toBe(true);
-    expect(
-      said.some((text) => text.includes("withFeatureImplementation()"))
-    ).toBe(true);
+    for (const code of ["tree", "findInTable"]) {
+      expect(
+        said.some(
+          (text) =>
+            text.includes(`FEATURE_IMPLEMENTATIONS.${code} by hand`) &&
+            text.includes("withFeatureImplementation()")
+        )
+      ).toBe(true);
+    }
   });
 });
 
@@ -281,4 +292,22 @@ it("draws the rows a host's own tree implementation orders", async () => {
     '[data-adapttable-part="row"]'
   );
   expect([...rows].map((row) => row.dataset.rowId)).toEqual(["2", "1"]);
+});
+
+it("marks what a host's own find implementation matches", async () => {
+  const { wiring: _wiring, ...own } = FIND_IN_TABLE_IMPLEMENTATION;
+  const { element } = await mount(
+    [
+      withFeatureImplementation(
+        { id: "find-in-table", apply: () => ({ findInTable: true }) },
+        FEATURE_IMPLEMENTATIONS.findInTable,
+        own
+      ),
+    ],
+    "?find=Ada"
+  );
+  const marked = [
+    ...element.querySelectorAll<HTMLElement>("td[data-cell-match]"),
+  ];
+  expect(marked.map((cell) => cell.textContent.trim())).toEqual(["Ada"]);
 });

@@ -27,6 +27,12 @@
   font-weight: 600;
   background: var(--tui-background-neutral-1);
 }
+/* A heading that sorts reads as the headings beside it that do not. Naming
+ * the cell keeps this ahead of the size's own font. */
+[data-adapttable-kit="taiga-ui"] th [data-taiga-part="sort-button"] {
+  color: inherit;
+  font: inherit;
+}
 /* A selected row takes a tint of Taiga's accent over the base surface. */
 [data-adapttable-kit="taiga-ui"] tr[data-selected] > td {
   background: color-mix(
