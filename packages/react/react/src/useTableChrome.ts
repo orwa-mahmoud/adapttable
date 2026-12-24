@@ -213,11 +213,13 @@ export function useTableChrome<TRow>(
   // reorder state the feature published.
   const requestedReorder = useFeatureState(ROW_REORDER) !== undefined;
 
-  const resolvedPinnedRows = resolvePinnedRows(props.pinnedRows);
-  const pinnedRows =
-    resolvedPinnedRows.top.length > 0 || resolvedPinnedRows.bottom.length > 0
-      ? resolvedPinnedRows
+  // A kit builds its body from these: the same totals stay the same object.
+  const pinnedRows = useMemo(() => {
+    const resolved = resolvePinnedRows(props.pinnedRows);
+    return resolved.top.length > 0 || resolved.bottom.length > 0
+      ? resolved
       : undefined;
+  }, [props.pinnedRows]);
 
   const showFooter = chromeShowFooter(viewSource, props.pager);
 

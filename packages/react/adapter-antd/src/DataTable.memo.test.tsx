@@ -25,6 +25,7 @@ describe("rows antd draws", () => {
     editHistory,
     editing,
     grouping,
+    pinnedSummaryRows,
     rowPinning,
   } = kit.features;
   const ROWS: Row[] = ["Alice", "Bob", "Carla"].map((name) => ({
@@ -94,6 +95,10 @@ describe("rows antd draws", () => {
   ][] = [
     ["groups and a column menu", [grouping("name"), columnMenu()]],
     ["pinned rows", [rowPinning()]],
+    [
+      "a pinned total",
+      [pinnedSummaryRows<Row>({ bottom: [{ id: "all", name: "All" }] })],
+    ],
     ["editable cells with undo", [editing<Row>(write), editHistory()]],
     [
       "a batch of edits and a column menu",
