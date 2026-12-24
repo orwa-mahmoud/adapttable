@@ -5,10 +5,14 @@
  * It is published with the reorder model, so a table that composes no
  * reordering never loads it.
  */
-import { type FeatureStateKey, rowPositions } from "@adapttable/core/binding";
-import { computed } from "vue";
+import {
+  type FeatureStateKey,
+  rowPositions,
+  rowReorderDropCellStyle,
+} from "@adapttable/core/binding";
+import { computed, type CSSProperties, normalizeStyle } from "vue";
 
-import { mergeVueAttrs } from "../attrs";
+import { type Attrs, mergeVueAttrs } from "../attrs";
 import { pairedStateKey } from "../featureState";
 import { renderFeatureSlot } from "../features/tableFeature";
 import type { RowPartInput } from "../layout/modelChannels";
@@ -21,6 +25,24 @@ import {
   rowReorderStateKey,
 } from "./contracts";
 import type { VueRowReorderModel } from "./rowReorder";
+
+/**
+ * The drop line for the cells of the row under a dragged one. It sits on the
+ * cell because a cell with a background covers its row's.
+ */
+function cellLine(rowAttrs: Attrs): ((attrs: Attrs) => Attrs) | undefined {
+  const line = rowReorderDropCellStyle(
+    rowAttrs["data-drop"] as Parameters<typeof rowReorderDropCellStyle>[0]
+  );
+  if (!line) return undefined;
+  return (attrs) => {
+    const own = normalizeStyle(attrs.style) as CSSProperties | undefined;
+    const boxShadow = [line.boxShadow, own?.boxShadow]
+      .filter(Boolean)
+      .join(", ");
+    return { ...attrs, style: { ...own, boxShadow } };
+  };
+}
 
 function createRowReordering<TRow>(
   input: RowPartInput<TRow>
@@ -50,7 +72,7 @@ function createRowReordering<TRow>(
       return {
         ...row,
         attrs: mergeVueAttrs(row.attrs, attrs),
-        drawCell: model.cellLine?.(attrs),
+        drawCell: cellLine(attrs),
         reorder: (mobile) =>
           renderFeatureSlot(rowReorderControlKey<TRow>(), rowFills(), {
             model,

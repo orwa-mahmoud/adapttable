@@ -20,7 +20,6 @@ import {
   isRtlElement,
   ROW_LABELS,
   type RowMoveMenuSlotProps,
-  rowReorderDropCellStyle,
   rowReorderDropStyle,
   type RowReorderHandleSlotProps,
   type RowReorderMoveButtonProps,
@@ -35,10 +34,8 @@ import type {
 } from "@adapttable/vue";
 import {
   computed,
-  type CSSProperties,
   h,
   type MaybeRefOrGetter,
-  normalizeStyle,
   onScopeDispose,
   toValue,
   type VNodeChild,
@@ -70,13 +67,6 @@ export interface VueRowReorderModel<TRow> {
     row: TRow,
     windowStart: number
   ) => Attrs;
-  /**
-   * The line each cell of a row draws, from the attributes `rowAttrs` gave
-   * the row, while a dragged row would drop beside or inside it.
-   */
-  readonly cellLine?: (
-    rowAttrs: Attrs
-  ) => ((attrs: Attrs) => Attrs) | undefined;
   readonly ownsPending: (row: TRow) => boolean;
   /** The configuration the callbacks belong to. */
   readonly session?: object;
@@ -166,23 +156,6 @@ function rowMarks<TRow>(
     ? marks
     : { ...marks, style: rowReorderDropStyle(marks) };
 }
-/**
- * The drop line for the cells of the row under a dragged one. It sits on the
- * cell because a cell with a background covers its row's.
- */
-function cellLine(rowAttrs: Attrs): ((attrs: Attrs) => Attrs) | undefined {
-  const line = rowReorderDropCellStyle(
-    rowAttrs["data-drop"] as Parameters<typeof rowReorderDropCellStyle>[0]
-  );
-  if (!line) return undefined;
-  return (attrs) => {
-    const own = normalizeStyle(attrs.style) as CSSProperties | undefined;
-    const boxShadow = [line.boxShadow, own?.boxShadow]
-      .filter(Boolean)
-      .join(", ");
-    return { ...attrs, style: { ...own, boxShadow } };
-  };
-}
 export function useRowReorder<TRow>(
   input: MaybeRefOrGetter<RowReorderControllerOptions<TRow>>
 ) {
@@ -244,7 +217,6 @@ export function useRowReorder<TRow>(
         // still come only from the controller's active, owned session.
         return enabled ? actions.moveMenu(row) : source.getMoveMenu?.(row);
       },
-      cellLine,
       ownsPending: (row) =>
         isRowMovePending(current.pendingMove, row, options.value.getRowId),
       rowAttrs: (id, index, row, windowStart) => ({
