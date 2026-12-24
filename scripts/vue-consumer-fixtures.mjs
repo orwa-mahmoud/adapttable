@@ -284,13 +284,7 @@ export const VUE_CONSUMER_SPECS = [
     code: 'export { DataTable } from "PKG";',
     functionality: "Native table without optional features",
     present: ["DataTable"],
-    absent: [
-      ...writers,
-      "export-progress-surface",
-      "planCardLines",
-      "row-actions-trigger",
-      "row-actions-menu",
-    ],
+    absent: [...writers, "export-progress-surface", "planCardLines"],
   },
   ...[
     ["density", "densityChooser", "density-toggle"],

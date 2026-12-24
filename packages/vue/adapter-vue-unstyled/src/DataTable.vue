@@ -25,8 +25,8 @@ import { nativeCheckbox } from "./nativeCheckbox";
 import { nativeColumnGroupToggle } from "./nativeColumnGroupToggle";
 import { nativeHierarchyControls } from "./nativeHierarchyControls";
 import { NATIVE_GROUP_ROW } from "./nativeHierarchyControlSlots";
+import { NativeRowActions } from "./NativeRowActions";
 import { nativeSurfaceControls } from "./nativeSurfaceControls";
-import { rowActionsControlKey } from "./rowActionsSlot";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(
@@ -75,17 +75,12 @@ function controls(): TableChromeSlots<TRow> {
     ColumnGroupToggle: nativeColumnGroupToggle,
     ResizeHandle: ({ attrs }) => h("span", attrs),
     RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.rowFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: native row actions require rowActions() or rowPinning() from @adapttable/vue-unstyled."
-      ),
+      h(NativeRowActions<TRow>, {
+        controls: actions,
+        layout: props.rowActionsLayout,
+        label: table.labels.value.rowActionsMenu,
+        classNames: names.value,
+      }),
     ...nativeHierarchyControls<TRow>(),
     GroupRow: (props) =>
       renderRequiredSlot(

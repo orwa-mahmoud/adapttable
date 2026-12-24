@@ -164,10 +164,6 @@ const ROW_SLOTS: ReadonlySet<string> = new Set([
   rowReorderControlKey().id,
 ]);
 
-/** A slot a row draws itself; each kit names its own row-actions slot. */
-const drawnByRow = (slot: string): boolean =>
-  ROW_SLOTS.has(slot) || slot.endsWith("row-actions-control");
-
 /** One source, feature lifecycle and model composition shared by every Vue kit. */
 
 export function useDataTableShell<TRow>(
@@ -1029,7 +1025,7 @@ export function useDataTableShell<TRow>(
   const keepRowFills = createFillsKeeper<VNodeChild>();
   const rowFills = computed(() =>
     keepRowFills(
-      new Map([...slotFills.value].filter(([slot]) => drawnByRow(slot)))
+      new Map([...slotFills.value].filter(([slot]) => ROW_SLOTS.has(slot)))
     )
   );
   // Follows a replaced source's engine itself; the source owns the engine.
@@ -1259,8 +1255,6 @@ export function useDataTableShell<TRow>(
     renderGroupingPanel,
     groupingPanel,
     slotFills,
-    /** The fills a row draws, the same map while each of them draws the same. */
-    rowFills,
     runtime,
     handle,
     reconcile,
