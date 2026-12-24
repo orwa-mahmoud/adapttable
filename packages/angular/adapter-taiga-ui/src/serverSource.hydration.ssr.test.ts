@@ -21,7 +21,6 @@ for (const test of serverSourceHydrationTests({
   FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
   server: { renderApplication, provideServerRendering },
-  searchable: false,
   providers: () => [
     ...provideAdaptTaiga(),
     {

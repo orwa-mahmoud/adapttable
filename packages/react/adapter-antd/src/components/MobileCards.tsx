@@ -64,7 +64,7 @@ import {
   OptionalRowReorderButtons,
   OptionalTreeToggle,
 } from "./featureSlots";
-import { ADAPTTABLE_GROUP, type AdaptTableGroupRow } from "./grouping";
+import { toGroupDataRecord } from "./grouping";
 import { MobileTarget } from "./mobileTarget";
 import { RowActionButtons } from "./RowActionButtons";
 
@@ -446,40 +446,6 @@ const DETAIL: CSSProperties = { marginTop: 8 };
 /** Edit and the row's actions sit together at the line's end. */
 const AT_END: CSSProperties = { marginInlineStart: "auto" };
 
-/** A grouped-list entry as antd's group card reads it. */
-function toGroupRow<TRow>(
-  entry: Extract<
-    GroupedFlatEntry<TRow>,
-    { kind: "group" | "groupFooter" | "groupMore" }
-  >
-): AdaptTableGroupRow {
-  return {
-    [ADAPTTABLE_GROUP]: true,
-    key: entry.key,
-    label: entry.label,
-    level: entry.level,
-    footer: entry.kind === "groupFooter",
-    more:
-      entry.kind === "groupMore"
-        ? {
-            scope: entry.scope,
-            groupKey: entry.groupKey,
-            remaining: entry.remaining,
-          }
-        : undefined,
-    count:
-      (entry.kind === "group" ? entry.serverCount : undefined) ??
-      entry.leafIds.length,
-    leafIds: entry.leafIds,
-    aggregateCells:
-      entry.kind === "groupMore"
-        ? undefined
-        : (entry.aggregateCells as Partial<Record<string, ReactNode>>),
-    aggregateOps: entry.kind === "groupMore" ? undefined : entry.aggregateOps,
-    collapsed: entry.kind === "group" && entry.collapsed,
-  };
-}
-
 /** A card's place in the list: a line of its own, a line's start, or none. */
 function placeInList({ gridColumn, gridColumnStart }: CSSProperties = {}):
   CSSProperties | undefined {
@@ -552,7 +518,7 @@ function cardSlotKit<TRow>({
       // A group card's controls are touch targets, as a row card's are.
       <MobileTarget.Provider value={true}>
         <OptionalGroupHeaderCard
-          group={toGroupRow(entry)}
+          group={toGroupDataRecord(entry)}
           labels={labels}
           onToggle={() => grouping.collapsed.toggle(entry.key)}
           selection={selection ?? undefined}

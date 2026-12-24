@@ -63,9 +63,11 @@ and supply `readOnly` for views the reader cannot change.
 
 Updates appear immediately and write through in the background. A rejected
 write does not roll back the displayed list or produce a built-in save-error
-panel. A failed list load yields an empty list. Add error reporting in your
-store implementation when persistence matters. Late loads are ignored after
-a newer load or injector destruction.
+panel; the change is gone at the next load. A failed list load yields an empty
+list. In both cases, and when the browser's storage refuses a write, the `error`
+signal of `injectSavedViews()` holds the reason until a change is kept or a load
+succeeds. Show it beside a button that calls `reload()`. Late loads are ignored
+after a newer load or injector destruction.
 
 ## A management panel
 

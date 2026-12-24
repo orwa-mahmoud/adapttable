@@ -27,8 +27,6 @@ const columns = [
   {
     key: "amount",
     header: "Amount",
-    editable: true,
-    editor: "number" as const,
     aggregatable: true,
   },
 ];

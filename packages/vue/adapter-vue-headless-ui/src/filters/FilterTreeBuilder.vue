@@ -17,7 +17,14 @@ const {
   classNames = undefined,
   registry = undefined,
   ...props
-} = defineProps<FilterTreeBuilderProps<TRow>>();
+} = defineProps<{
+  defs: FilterTreeBuilderProps<TRow>["defs"];
+  source: FilterTreeBuilderProps<TRow>["source"];
+  labels?: NonNullable<FilterTreeBuilderProps<TRow>["labels"]>;
+  classNames?: NonNullable<FilterTreeBuilderProps<TRow>["classNames"]>;
+  registry?: NonNullable<FilterTreeBuilderProps<TRow>["registry"]>;
+  defaultExpanded?: boolean;
+}>();
 const model = useFilterTreeModel(() => ({
   ...props,
   defaultExpanded,

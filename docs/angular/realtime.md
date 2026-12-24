@@ -83,12 +83,15 @@ the server, while keeping the initial rows identical for hydration.
 
 ## Apply a patch without a stream
 
-`applyRowPatches`, `updateRow`, `insertRow`, `upsertRow` and `removeRow` are
-neutral helpers from `@adapttable/core`. Apply them inside `rows.update(...)`
-for a save response, timer or an existing host socket. Updates preserve
-untouched row objects and no-op patches preserve the array reference. Stable
-keys retain selection and expansion identity; an update to a missing ID is a
-no-op, while an upsert can append a missing record.
+`applyRowPatches`, `updateRow`, `insertRow`, `upsertRow`, `removeRow` and
+`rekeyRow` are neutral helpers from `@adapttable/core`. Apply them inside
+`rows.update(...)` for a save response, timer or an existing host socket.
+Updates preserve untouched row objects and no-op patches preserve the array
+reference. Stable keys retain selection and expansion identity; an update to a
+missing ID is a no-op, while an upsert can append a missing record. Give a row a
+new id with `rekeyRow`: its selection, pin, open detail, draft and undo history
+move with it, whether the rows are the table's `data` or those of a source you
+build.
 
 For changed-cell feedback, use `applyRowPatchesWithLog` to obtain `{ rows,
 events }`, call `injectChangedCellFlash({ enabled: true }).mark(events)`, and

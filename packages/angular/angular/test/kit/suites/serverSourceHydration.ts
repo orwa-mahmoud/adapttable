@@ -29,6 +29,8 @@ import {
 } from "@angular/platform-browser";
 import { expect, vi } from "vitest";
 
+import { jsdomWindow, withBrowserTypes } from "../browserRealm";
+
 /** What the shared hydration suite needs from a kit. */
 export interface HydratingKit {
   /** The kit's name, for the test titles. */
@@ -39,12 +41,6 @@ export interface HydratingKit {
   readonly FilterRow: Type<unknown>;
   /** The kit's standard features, as an app composes them. */
   readonly features: () => readonly unknown[];
-  /**
-   * Draw the search box. Default true. Taiga UI wraps the `value` setter of
-   * the window's input prototype once, and a server render in the same
-   * process leaves that property fixed, which only a test process can do.
-   */
-  readonly searchable?: boolean;
   /** Providers the kit's library needs at the application root. */
   readonly providers?: () => readonly (Provider | EnvironmentProviders)[];
   /** `@angular/platform-server`'s two functions, from the kit's own install. */
@@ -119,7 +115,6 @@ export function serverSourceHydrationTests(
         [columns]="columns"
         [rowKey]="rowKey"
         [forceMobile]="forceMobile"
-        [searchable]="searchable"
         [features]="features"
       />
     `,
@@ -139,7 +134,6 @@ export function serverSourceHydrationTests(
     readonly responseKey = signal<string | undefined>(this.first?.key);
     readonly loading = signal(false);
     readonly forceMobile = run.forceMobile;
-    readonly searchable = kit.searchable ?? true;
     readonly columns = COLUMNS;
     readonly rowKey = (row: City) => row.id;
     readonly features = kit.features();
@@ -242,16 +236,18 @@ export function serverSourceHydrationTests(
     url: string,
     App: Type<unknown> = ServerApp
   ): Promise<string> {
-    const html = await kit.server.renderApplication(
-      (context) =>
-        bootstrapApplication(
-          App,
-          {
-            providers: [...hydration(), kit.server.provideServerRendering()],
-          },
-          context
-        ),
-      { document: SHELL, url }
+    const html = await withBrowserTypes(() =>
+      kit.server.renderApplication(
+        (context) =>
+          bootstrapApplication(
+            App,
+            {
+              providers: [...hydration(), kit.server.provideServerRendering()],
+            },
+            context
+          ),
+        { document: SHELL, url }
+      )
     );
     history.replaceState(null, "", url);
     const page = new DOMParser().parseFromString(html, "text/html");
@@ -263,21 +259,6 @@ export function serverSourceHydrationTests(
     }
     document.body.replaceWith(body);
     return html;
-  }
-
-  /** The window jsdom runs the page in; server rendering replaces `Event`. */
-  function jsdomWindow(): Window & typeof globalThis {
-    const dom: unknown = Reflect.get(globalThis, "jsdom");
-    const browser: unknown =
-      typeof dom === "object" && dom !== null
-        ? Reflect.get(dom, "window")
-        : undefined;
-    if (typeof browser !== "object" || browser === null) {
-      throw new Error(
-        "The hydration suite runs in Vitest's jsdom environment."
-      );
-    }
-    return browser as Window & typeof globalThis;
   }
 
   /** Answer the viewport's media queries as a phone would. */

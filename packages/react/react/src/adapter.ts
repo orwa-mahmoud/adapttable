@@ -676,6 +676,11 @@ export {
   selectedRowStyle,
   tintedSurface,
 } from "./kit/pinnedPaint";
+export {
+  createPivotField,
+  type KitPivotFieldButtonProps,
+  type KitPivotFieldRowProps,
+} from "./kit/pivotField";
 export type {
   KitButtonProps,
   KitButtonVariant,
@@ -709,6 +714,8 @@ export {
   type KitSavedViewsLook,
 } from "./kit/savedViewsMenu";
 export {
+  type KitErrorProps,
+  type KitLoadingProps,
   type KitSkeletonShape,
   type KitTable,
   type KitTableClassNames,
@@ -832,6 +839,7 @@ export type { RowActionGlyphs, RowEditGlyphs } from "./rows/rowGlyphs";
 export {
   createRowActionIcons,
   createRowEditIcons,
+  dotsGlyph,
   pathGlyph,
 } from "./rows/rowGlyphs";
 export type { RowPinningState, RowPinSide } from "./rows/rowPinning";
@@ -1366,6 +1374,7 @@ export {
   extraUncoveredColSpans,
   FILTER_LABELS,
   filterColumnMenuRows,
+  filterOpOptions,
   fittedTableStyle,
   flattenColumnTree,
   FULL_LINE_STYLE,
@@ -1373,6 +1382,8 @@ export {
   groupedHeaderCellStyle,
   groupedHeaderChildRule,
   groupedHeaderLabelStyle,
+  headerFilterBooleanOptions,
+  type HeaderFilterOption,
   type HeaderGroupCell,
   headerGroupRow,
   headerGroupRows,
@@ -1401,6 +1412,8 @@ export {
   pinnedRowPart,
   pinnedRowSticky,
   pinnedRowStickyStyle,
+  type RelativeTokenEditor,
+  relativeTokenEditor,
   renderedRowsOf,
   resetColumnLayout,
   resolveDisabledReason,
@@ -1418,6 +1431,7 @@ export {
   tableErrorState,
   tableMinWidth,
   toggleCollapsedColumnGroup,
+  toggledItem,
   treeRowAria,
   treeTableAria,
   unpinAllColumns,

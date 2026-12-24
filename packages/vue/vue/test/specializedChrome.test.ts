@@ -296,7 +296,15 @@ describe("shared grouping Chrome controls", () => {
         })
       )
     );
-    expect(() => render(() => shell.renderGroupingPanel())).toThrow('"Chip"');
+    // The app's own handler takes the error, as it would on a page.
+    const failed = vi.fn();
+    const app = createApp({ render: () => shell.renderGroupingPanel() });
+    app.config.errorHandler = failed;
+    app.mount(document.createElement("div"));
+    cleanups.push(() => app.unmount());
+    expect(failed.mock.calls[0]?.[0]).toMatchObject({
+      message: expect.stringContaining('"Chip"'),
+    });
   });
   it("renders drag boundaries and read-only aggregations in both directions without fallback controls", async () => {
     const scope = effectScope();

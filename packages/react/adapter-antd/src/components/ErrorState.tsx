@@ -1,5 +1,5 @@
 /** Load failure, with a retry. */
-import type { TableLabels } from "@adapttable/react/adapter";
+import type { KitErrorProps } from "@adapttable/react/adapter";
 import { Alert, Button } from "antd";
 
 /** Error banner with optional retry. */
@@ -8,13 +8,7 @@ export function ErrorState({
   labels,
   onRetry,
   retrying,
-}: Readonly<{
-  error: Error;
-  labels: Required<TableLabels>;
-  onRetry?: () => void;
-  /** A retry is under way, so another cannot start. */
-  retrying?: boolean;
-}>) {
+}: Readonly<KitErrorProps>) {
   return (
     <Alert
       data-adapttable-part="error"

@@ -64,6 +64,9 @@ The NG-ZORRO equivalent imports its table from `@adapttable/ng-zorro` and
 the feature from `@adapttable/ng-zorro/row-pinning`.
 See [getting started](./getting-started.md) for installation.
 
+Compose `contextMenu()` as well, and the right-click menu of a row or a cell
+offers the same three actions.
+
 ## Which rows can be pinned
 
 The feature partitions rows available from the current source. It does not

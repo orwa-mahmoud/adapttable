@@ -1,4 +1,5 @@
 /** Loading skeleton for the table and the card list. */
+import type { KitLoadingProps } from "@adapttable/react/adapter";
 import {
   Box,
   Card,
@@ -33,12 +34,7 @@ export function LoadingState({
   columns,
   loadingLabel,
   mobile = false,
-}: Readonly<{
-  rows: number;
-  columns: number;
-  loadingLabel?: string;
-  mobile?: boolean;
-}>) {
+}: Readonly<KitLoadingProps>) {
   const columnKeys = Array.from({ length: Math.max(columns, 1) }, (_, c) => c);
   const rowKeys = Array.from({ length: rows }, (_, r) => r);
   return (

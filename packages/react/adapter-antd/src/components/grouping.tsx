@@ -101,8 +101,8 @@ function toExtraDataRecord(entry: ExtraEntry): AdaptTableExtraRow {
   };
 }
 
-/** Map a group header, footer, or more-row onto an antd dataSource record. */
-function toGroupDataRecord<TRow>(
+/** A group header, footer or more-row, as antd's row and card read it. */
+export function toGroupDataRecord<TRow>(
   entry: Exclude<GroupedFlatEntry<TRow>, ExtraEntry | { kind: "row" }>
 ): AdaptTableGroupRow {
   return {

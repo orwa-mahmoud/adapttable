@@ -12,18 +12,17 @@ import {
   type FilterDef,
   type FilterFormSource,
   filterLabel,
-  filterOpLabel,
+  filterOpOptions,
   type FilterTypeRegistry,
   type FilterWidget,
   FilterWidgetField,
   type FilterWidgetProps,
-  joinRelativeToken,
-  RELATIVE_PRESET_LABEL_KEYS,
-  RELATIVE_PRESETS,
+  headerFilterBooleanOptions,
+  relativeTokenEditor,
   resolveTableLabels,
   scalarFilterText,
-  splitRelativeToken,
   type TableLabels,
+  toggledItem,
 } from "@adapttable/react/adapter";
 import { Flex, Spinner, Text, TextField } from "@radix-ui/themes";
 import { type ReactNode, useId } from "react";
@@ -83,34 +82,25 @@ function RelativeTokenField({
   value: string;
   onValue: (next: string) => void;
 }>) {
-  const { preset, n } = splitRelativeToken(value);
-  const counted = preset === "last" || preset === "next";
+  const editor = relativeTokenEditor(value, labels);
   return (
     <>
       <NativeSelect
         size="1"
         width="8.5rem"
         aria-label={labels.opRelative}
-        value={preset}
-        options={RELATIVE_PRESETS.map((p) => ({
-          value: p,
-          label: labels[RELATIVE_PRESET_LABEL_KEYS[p]],
-        }))}
-        onValueChange={(next) => {
-          const found = RELATIVE_PRESETS.find((p) => p === next);
-          if (found) onValue(joinRelativeToken(found, n));
-        }}
+        value={editor.preset}
+        options={editor.options}
+        onValueChange={(next) => onValue(editor.writePreset(next))}
       />
-      {counted && (
+      {editor.counted && (
         <TextField.Root
           size="1"
           type="number"
           min={1}
           aria-label={labels.value}
-          value={String(n)}
-          onChange={(e) =>
-            onValue(joinRelativeToken(preset, Number(e.target.value)))
-          }
+          value={String(editor.n)}
+          onChange={(e) => onValue(editor.writeCount(e.target.value))}
           style={{ flex: "0 0 4.5rem", width: "4.5rem" }}
         />
       )}
@@ -140,10 +130,7 @@ function RangeField<TRow>({
   // followed by every range operator.
   const opOptions: SelectOption[] = [
     { value: "", label: labels.operator },
-    ...ops.map((o) => ({
-      value: o,
-      label: filterOpLabel(labels, opLabelKeys[o as keyof typeof opLabelKeys]),
-    })),
+    ...filterOpOptions(ops, opLabelKeys, labels),
   ];
   return (
     <FormField label={label} data-adapttable-part="filter-field">
@@ -227,10 +214,6 @@ function TextFilterField<TRow>({
 }>) {
   const { label, ops, opLabelKeys, op, value, needsValue, write } =
     useTextFilterWidget(def, source);
-  const opOptions: SelectOption[] = ops.map((choice) => ({
-    value: choice,
-    label: filterOpLabel(labels, opLabelKeys[choice]),
-  }));
   return (
     <FormField label={label} data-adapttable-part="filter-field">
       <Flex gap="2" align="start" wrap="wrap">
@@ -240,7 +223,7 @@ function TextFilterField<TRow>({
           aria-label={labels.operator}
           data-adapttable-part="filter-operator"
           value={op}
-          options={opOptions}
+          options={filterOpOptions(ops, opLabelKeys, labels)}
           onValueChange={(next) => {
             const found = ops.find((choice) => choice === next);
             if (found) write(found, value);
@@ -279,11 +262,7 @@ function BooleanFilterField<TRow>({
         aria-label={label}
         data-adapttable-part="filter-select"
         value={choice}
-        options={[
-          { value: "", label: labels.boolAny },
-          { value: "true", label: labels.boolTrue },
-          { value: "false", label: labels.boolFalse },
-        ]}
+        options={headerFilterBooleanOptions(labels)}
         onValueChange={(next) => {
           if (next === "" || next === "true" || next === "false") write(next);
         }}
@@ -333,12 +312,7 @@ function MultiSelectFilterField<TRow>({
   const { options, loading } = useFilterOptions(def);
   const selected = listFilterValues(source.extra[def.key]);
   const toggle = (value: string) =>
-    source.setExtra(
-      def.key,
-      selected.includes(value)
-        ? selected.filter((v) => v !== value)
-        : [...selected, value]
-    );
+    source.setExtra(def.key, toggledItem(selected, value));
   return (
     <GroupField label={filterLabel(def)} id={id}>
       {loading ? (

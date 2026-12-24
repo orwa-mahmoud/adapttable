@@ -179,11 +179,15 @@ export const ASSISTANT_LAUNCHER_MARK_STYLE: {
   readonly display: "flex";
   readonly position: "relative";
   readonly fontSize: string;
-} = {
-  display: "flex",
-  position: "relative",
-  fontSize: `calc(${LAUNCHER_SIZE} / 1.9)`,
-};
+} = /* @__PURE__ */ launcherMarkStyle();
+
+function launcherMarkStyle(): typeof ASSISTANT_LAUNCHER_MARK_STYLE {
+  return {
+    display: "flex",
+    position: "relative",
+    fontSize: `calc(${LAUNCHER_SIZE} / 1.9)`,
+  };
+}
 
 /**
  * The dot that says a change waits for an answer: on the mark's corner, so
