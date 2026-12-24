@@ -38,7 +38,7 @@ Vue tables use more of their library's own components, and phone cards read at a
 - A card's open detail stands apart from the fields, a long label wraps inside its column, and the cards of Reka UI, Ark UI, Headless UI and the native kit draw one line above their actions.
 - The cards of a tree are indented by the same step at every level in Reka UI, Ark UI and Headless UI.
 - `@adapttable/vue/adapter` gains `touchTarget`, a 44 px label around a small control.
-- The list of a select in a cell editor opens above the table in Ant Design Vue, Element Plus, Naive UI, Nuxt UI and Vuestic UI, so a short table or a pinned column no longer cuts it off. The header filter row's select does the same in all but Nuxt UI.
+- The list of a select in a cell editor opens above the table in Ant Design Vue, Element Plus, Naive UI, Nuxt UI and Vuestic UI, so a short table or a pinned column no longer cuts it off. The header filter row's select does the same. In Element Plus, Naive UI and Nuxt UI so do the lists of the filter panel, drawer and header filter, and in Element Plus their calendar: the panel's edge no longer cuts them off.
 - The buttons that remove a grouping, an aggregation, a filter chip or a saved view are 44 px targets on a phone in every kit.
 - A phone list's totals sit on a card like the rows' in Ant Design Vue, BootstrapVue Next, Element Plus, Vuestic UI and Vuetify.
 - Every kit's `/assistant` entry exports the types of its approval props, such as `ActionApprovalPolicy` and `AgentApprovalProposal`.

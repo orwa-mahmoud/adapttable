@@ -133,7 +133,7 @@ it.each([false, true])(
     const input = (await activate(view.host)) as HTMLInputElement;
     expect(input.getAttribute("role")).toBe("combobox");
     expect(document.activeElement).toBe(input);
-    await choose(view.host, "b", document);
+    await choose(view.host, "b");
     expect(view.commit).not.toHaveBeenCalled();
     if (input.getAttribute("aria-expanded") === "true")
       await key(input, "Escape");
@@ -291,7 +291,7 @@ it.each([false, true])(
       multiple ? ["a"] : "a"
     );
     const input = await activate(view.host);
-    await choose(view.host, "b", document);
+    await choose(view.host, "b");
     input.focus();
     input.click();
     await tick();

@@ -360,6 +360,7 @@ export {
   finishOverlayFocus,
   firstTabbable,
   focusControlRef,
+  inOwnPopup,
   isElementRef,
   rtlScrollbarGutter,
   trapTab,

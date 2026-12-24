@@ -198,6 +198,32 @@ export function useOutsideDismiss(
 }
 
 /**
+ * Whether a press landed in a list or a calendar that a field inside `panel`
+ * opened. Such a popup mounts away from the panel, and a press in it is not a
+ * press outside. A field names its popup with `aria-controls`.
+ *
+ * @param panel - The panel the field is in.
+ * @param target - What was pressed.
+ * @param popup - A selector for the popup's own root, when the element a field
+ *   names is only a part of it.
+ *
+ * @public
+ */
+export function inOwnPopup(
+  panel: Element | null | undefined,
+  target: EventTarget | null,
+  popup?: string
+): boolean {
+  if (!panel || !(target instanceof Node)) return false;
+  return [...panel.querySelectorAll("[aria-controls]")].some((field) => {
+    const id = field.getAttribute("aria-controls") ?? "";
+    const named = id ? field.ownerDocument.getElementById(id) : null;
+    const root = (popup && named?.closest(popup)) || named;
+    return root?.contains(target) === true;
+  });
+}
+
+/**
  * Complete a native overlay's unmount without stealing a newer focus owner:
  * focus returns to `opener` when it was inside `root` and nothing else took
  * it since.

@@ -3,6 +3,7 @@ import {
   formatMultiDraft,
   readMultiDraft,
   useElementRef,
+  useInheritedDirection,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { NSelect, type SelectInst } from "naive-ui";
@@ -42,6 +43,10 @@ export const NaiveChoiceEditor = defineComponent(
     const active = useScopeActivity();
     const container = useNaiveOverlayContainer();
     const show = shallowRef(false);
+    const [direction, readDirection] = useInheritedDirection(
+      () => (instance.value ? htmlRoot(instance.value) : null),
+      () => undefined
+    );
     const listId = `adapttable-naive-edit-options-${useId()}`;
     watch(
       active,
@@ -89,7 +94,7 @@ export const NaiveChoiceEditor = defineComponent(
         filterable: true,
         // Outside the scroll box, so a short table or a pinned cell does not
         // clip or cover the list.
-        to: container(),
+        to: container() ?? "body",
         show: active.value && show.value,
         multiple: props.multiple,
         value: props.multiple ? readMultiDraft(props.draft) : props.draft,
@@ -98,6 +103,7 @@ export const NaiveChoiceEditor = defineComponent(
         menuProps: {
           id: listId,
           role: "listbox",
+          dir: direction.value,
           "aria-multiselectable": props.multiple || undefined,
         },
         nodeProps: (option) => ({
@@ -116,7 +122,9 @@ export const NaiveChoiceEditor = defineComponent(
           props.onChange(draft);
         },
         "onUpdate:show": (value: boolean) => {
-          if (active.value) show.value = value;
+          if (!active.value) return;
+          if (value) readDirection();
+          show.value = value;
         },
         onBlur: () => {
           if (active.value) props.onBlur();
