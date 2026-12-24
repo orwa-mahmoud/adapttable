@@ -171,6 +171,7 @@ describe("genuine Nuxt grid controls", () => {
   it("opens inline editing on F2 and leaves editor arrows and clipboard keys alone", async () => {
     const commit = vi.fn();
     const { root } = mount({
+      columns: FILLED,
       features: [cellNavigation(), editing<Row>(commit)],
     });
     await nextTick();
