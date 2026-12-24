@@ -1043,7 +1043,7 @@ async function measuredRow(fixture, install, angular) {
   // Without a ceiling of its own a complete application fails too.
   const appOver =
     measured.application &&
-    !(kib(measured.application.gzipBytes) <= ceilings.appKB);
+    kib(measured.application.gzipBytes) > (ceilings.appKB ?? 0);
   const esbuildCeiling = ceilings.esbuildKB;
   const esbuildMarkers =
     measured.esbuild && esbuildCeiling
