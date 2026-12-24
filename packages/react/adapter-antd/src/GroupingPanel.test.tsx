@@ -150,6 +150,36 @@ describe("GroupingPanel (antd)", () => {
     ).toBeNull();
   });
 
+  it.each([
+    [false, "24px"],
+    [true, "44px"],
+  ])(
+    "sizes an aggregation's remove button (phone: %s) to %s",
+    (mobile, size) => {
+      const { state } = panelState();
+      state.aggregations = {
+        items: [
+          {
+            columnKey: "amount",
+            operationId: "sum",
+            editable: true,
+            origin: "declared",
+            operations: [{ id: "sum", builtIn: true }],
+          },
+        ],
+        candidates: [],
+        atDefaults: true,
+        hasDefaults: true,
+      };
+      renderAntd(<GroupingPanel {...props(state, mobile)} />);
+      expect(
+        document.querySelector(
+          '[data-adapttable-part="grouping-aggregation-remove"]'
+        )
+      ).toHaveStyle({ minWidth: size, minHeight: size });
+    }
+  );
+
   it("edits aggregations and restores declared defaults", () => {
     const { state } = panelState();
     state.aggregations = {

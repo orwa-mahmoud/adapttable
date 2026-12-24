@@ -1,14 +1,17 @@
 /** The interactive row-grouping strip, rendered with MUI controls. */
 import {
   GripIcon,
+  type GroupingPanelAggregationRemoveProps,
   type GroupingPanelChipProps,
   GroupingPanelChrome,
   type GroupingPanelChromeProps,
   type GroupingPanelDropZoneProps,
   type GroupingPanelRemoveZoneProps,
+  type GroupingPanelRestoreProps,
   type GroupingPanelSelectProps,
   type GroupingPanelSlots,
   type GroupingPanelSurfaceProps,
+  useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
   Box,
@@ -23,6 +26,9 @@ import {
 
 const TOUCH_TARGET = 44;
 
+/** The least size of an aggregation's remove button under a mouse pointer. */
+const REMOVE = { minWidth: 24, minHeight: 24 } as const;
+
 /** Closed add control: the shown placeholder plus the kit chevron. */
 function addControlWidth(label: string): string {
   return `calc(${Math.max(label.length, 1)}ch + 2.75rem)`;
@@ -35,6 +41,45 @@ function addControlWidth(label: string): string {
  */
 function dropZoneWidth(): number {
   return 12;
+}
+
+function AggregationRemove({
+  label,
+  onRemove,
+  ...rest
+}: Readonly<GroupingPanelAggregationRemoveProps>) {
+  const target = useMobileTarget() ?? REMOVE;
+  return (
+    <IconButton
+      size="small"
+      aria-label={label}
+      onClick={onRemove}
+      style={target}
+      {...rest}
+    >
+      {"\u00d7"}
+    </IconButton>
+  );
+}
+
+function AggregationRestore({
+  label,
+  disabled,
+  onRestore,
+  ...rest
+}: Readonly<GroupingPanelRestoreProps>) {
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      disabled={disabled}
+      onClick={onRestore}
+      style={useMobileTarget()}
+      {...rest}
+    >
+      {label}
+    </Button>
+  );
 }
 
 const slots: GroupingPanelSlots = {
@@ -318,11 +363,7 @@ const slots: GroupingPanelSlots = {
       )}
     </Box>
   ),
-  AggregationRemove: ({ label, onRemove, ...rest }) => (
-    <IconButton size="small" aria-label={label} onClick={onRemove} {...rest}>
-      {"\u00d7"}
-    </IconButton>
-  ),
+  AggregationRemove,
   AggregationPicker: ({ label, options, onToggle, disabled, ...rest }) => {
     const available = options.filter((option) => !option.checked);
     return (
@@ -357,17 +398,7 @@ const slots: GroupingPanelSlots = {
       </TextField>
     );
   },
-  AggregationRestore: ({ label, disabled, onRestore, ...rest }) => (
-    <Button
-      size="small"
-      variant="outlined"
-      disabled={disabled}
-      onClick={onRestore}
-      {...rest}
-    >
-      {label}
-    </Button>
-  ),
+  AggregationRestore,
 };
 
 /** Configure row grouping by drag, keyboard, or kit-native selects. @public */

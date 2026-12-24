@@ -134,6 +134,21 @@ const chips = () =>
   );
 
 describe("GroupingPanel", () => {
+  it.each([
+    [false, "24px"],
+    [true, "44px"],
+  ])(
+    "sizes an aggregation's remove button (phone: %s) to %s",
+    (mobile, size) => {
+      render(<Harness initial={["region"]} mobile={mobile} />);
+      expect(
+        document.querySelector(
+          '[data-adapttable-part="grouping-aggregation-remove"]'
+        )
+      ).toHaveStyle({ minWidth: size, minHeight: size });
+    }
+  );
+
   it("renders the shared parts with MUI controls", () => {
     render(<Harness initial={["region"]} />);
 
