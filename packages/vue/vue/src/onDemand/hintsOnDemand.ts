@@ -9,7 +9,7 @@ import {
   onMounted,
   onUpdated,
   shallowRef,
-  type VNode,
+  type VNodeChild,
   watch,
 } from "vue";
 
@@ -45,7 +45,7 @@ interface HintedControlProps {
   readonly delay: number;
   readonly hint: ControlHint;
   readonly text: string;
-  readonly draw: (attrs: HintAttrs) => VNode;
+  readonly draw: (attrs: HintAttrs) => VNodeChild;
 }
 
 /**
@@ -177,7 +177,7 @@ const HintedControl = /* @__PURE__ */ defineComponent(
 export function hintsOnDemand(
   load: () => Promise<Component>,
   delay = 0
-): (hint: ControlHint, draw: (attrs: HintAttrs) => VNode) => VNode {
+): (hint: ControlHint, draw: (attrs: HintAttrs) => VNodeChild) => VNodeChild {
   const tip = onDemand(load);
   return (hint, draw) =>
     hint.text

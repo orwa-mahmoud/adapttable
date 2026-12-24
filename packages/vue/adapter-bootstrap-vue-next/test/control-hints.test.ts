@@ -7,6 +7,7 @@ import { withBvnHint } from "../src/controls/hint";
 
 for (const test of controlHintTests({
   columnGroupToggle: bvnColumnGroupToggle,
+  nativeFirst: true,
   hinted: (hint) =>
     withBvnHint(hint, (attrs) =>
       bvnButton(

@@ -5,18 +5,23 @@ import {
 import { resolveLabels } from "@adapttable/core/locale";
 import type { ColumnGroupToggleProps } from "@adapttable/vue";
 import { expect } from "vitest";
-import { type App, createApp, h, nextTick, type VNode } from "vue";
+import { type App, createApp, h, nextTick, type VNodeChild } from "vue";
 
 /** A Vue kit as the shared control-hint suite drives it. */
 export interface VueControlHintKit {
   /** The kit's button for collapsing a column group. */
-  readonly columnGroupToggle: (props: ColumnGroupToggleProps) => VNode;
+  readonly columnGroupToggle: (props: ColumnGroupToggleProps) => VNodeChild;
   /** Draws one of the kit's buttons with the kit's hint. */
   readonly hinted: (hint: {
     readonly text: string;
     readonly name: string;
     readonly disabled?: boolean;
-  }) => VNode;
+  }) => VNodeChild;
+  /**
+   * Whether the kit's tooltip is loaded on demand, so that a control nobody
+   * has pointed at says its hint by the native `title`.
+   */
+  readonly nativeFirst?: boolean;
   /** Installs what the kit's components need on an app (a plugin). */
   readonly install?: (app: App) => void;
 }
@@ -33,7 +38,7 @@ export function controlHintTests(
 ): readonly ConformanceTest[] {
   return collectConformanceTests(({ it }) => {
     const draw = async (
-      render: () => VNode,
+      render: () => VNodeChild,
       check: (button: HTMLElement) => void
     ): Promise<void> => {
       const host = document.createElement("div");
@@ -75,7 +80,7 @@ export function controlHintTests(
             expect(button.getAttribute("aria-expanded")).toBe(
               String(!collapsed)
             );
-            expect(button.hasAttribute("title")).toBe(false);
+            expect(button.hasAttribute("title")).toBe(kit.nativeFirst === true);
           }
         ));
     }
@@ -109,10 +114,11 @@ export function controlHintTests(
       draw(
         () => kit.hinted({ text: "Apply this view", name: "Mine" }),
         (button) => {
-          expect(button.getAttribute("aria-description")).toBe(
-            "Apply this view"
-          );
-          expect(button.hasAttribute("title")).toBe(false);
+          const [says, silent] = kit.nativeFirst
+            ? ["title", "aria-description"]
+            : ["aria-description", "title"];
+          expect(button.getAttribute(says)).toBe("Apply this view");
+          expect(button.hasAttribute(silent)).toBe(false);
         }
       ));
 
