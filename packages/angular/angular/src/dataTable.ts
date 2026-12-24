@@ -180,6 +180,12 @@ export interface DataTableLeanOptions<TRow> extends DataTableOptions<TRow> {
    * of `columnLayout` or `defaultColumnLayout`.
    */
   readonly liveColumnLayout: Signal<ColumnLayout<TRow> | undefined>;
+  /**
+   * How many items the body draws, while that is not one for each loaded row:
+   * the open rows of a tree. A page that draws nothing new, such as the
+   * children of a closed row, does not load the page after it.
+   */
+  readonly drawnCount?: Signal<number | undefined>;
 }
 
 /** What the live column layout is built over. */
@@ -408,7 +414,8 @@ export function injectDataTableLean<TRow>(
   return dataTableWith(
     options,
     options.injector ?? inject(Injector),
-    () => options.liveColumnLayout
+    () => options.liveColumnLayout,
+    options.drawnCount
   );
 }
 
@@ -417,7 +424,8 @@ function dataTableWith<TRow>(
   injector: Injector,
   layoutOver: (
     parts: LayoutParts<TRow>
-  ) => Signal<ColumnLayout<TRow> | undefined>
+  ) => Signal<ColumnLayout<TRow> | undefined>,
+  drawnCount?: Signal<number | undefined>
 ): DataTable<TRow> {
   const { source, rowKey } = options;
 
@@ -605,7 +613,7 @@ function dataTableWith<TRow>(
   };
   const loadMoreSentinel = watchLoadMore(
     canLoadMore,
-    computed(() => source().rows.length),
+    computed(() => drawnCount?.() ?? source().rows.length),
     loadMore,
     injector
   );
@@ -872,7 +880,7 @@ function dataTableWith<TRow>(
 
 /**
  * Load the next rows once the load-more area comes within 200px of the
- * viewport. The observer re-arms whenever the row count moves, so a page
+ * viewport. The observer re-arms whenever more rows are drawn, so a page
  * too short to push the area away keeps loading until it fills or the rows
  * run out.
  *

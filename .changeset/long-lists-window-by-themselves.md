@@ -16,3 +16,5 @@ A long plain list draws only the rows or cards on screen, with no feature to add
 - In React, a windowed list that empties and fills again goes on following its scroll box, and windowed columns start behind a loading view.
 - A windowed table in a closed tab or another hidden place draws one screenful instead of every row, in React, Vue and Angular, and an Angular app with a windowed table on the page closes without an error.
 - In React and Angular, Tab enters a windowed custom layout wherever it is scrolled.
+- In React and Angular, an infinite list inside `maxHeight` loads a page as its own box is scrolled near the end, and a page too short for the box brings the next.
+- An infinite tree stops loading by itself when a page only adds rows under a closed one, and **Load more** asks for the next.

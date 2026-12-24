@@ -97,6 +97,7 @@ function attachViews<TRow>(
 ): {
   readonly contribution: Signal<ViewsContribution>;
   readonly body: Signal<ViewBodyOutlet | null>;
+  readonly scrollBox: Signal<HTMLElement | null>;
 } {
   return runInInjectionContext(input.injector, () => {
     const { table } = input;
@@ -396,7 +397,7 @@ function attachViews<TRow>(
         box: boxAttrs,
       };
     });
-    return { contribution, body };
+    return { contribution, body, scrollBox: box };
   });
 }
 

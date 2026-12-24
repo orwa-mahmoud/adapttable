@@ -283,6 +283,7 @@ export {
   fetchNextBodyPage,
   hasLoadedChildren,
   pinnedScrollRows,
+  watchBoxEnd,
 } from "./viewportState";
 export {
   explicitWindowChoice,

@@ -123,12 +123,16 @@ export function useVirtualChromeBody<TRow>(
     virtualize && !inScrollBox && props.virtualScrollMargin == null;
   const { scrollMargin: measuredScrollMargin, observe: observeWindowList } =
     useMeasuredWindowScrollMargin(measureWindowOffset, chrome.rootRef);
+  // The box of a body the window is off for, which draws every row in it.
+  const drawsWholeBox = inScrollBox && !virtualize;
+  const [wholeBox, setWholeBox] = useState<HTMLElement | null>(null);
   const virtualScrollRef = useCallback(
     (node: HTMLElement | null) => {
       scrollBoxRef.current = node;
+      if (drawsWholeBox) setWholeBox(node);
       observeWindowList(node);
     },
-    [observeWindowList]
+    [drawsWholeBox, observeWindowList]
   );
   const groupingArmed = Boolean(bodyChrome.grouping);
   const pinState = useFeatureState(ROW_PINNING_STATE)?.state;
@@ -176,7 +180,12 @@ export function useVirtualChromeBody<TRow>(
 
   const boxVirtual = resolvedVirtualization.enabled && inScrollBox;
   const canLoadMore = !printing && bodyCanLoadMore(bodyChrome, boxVirtual);
-  const loadMoreRef = useBodyLoadMore(bodyChrome, fetchNext, canLoadMore);
+  const loadMoreRef = useBodyLoadMore(
+    bodyChrome,
+    fetchNext,
+    canLoadMore,
+    wholeBox
+  );
 
   const pinned = chrome.columnLayout.state.pinned;
   const pinnedKeys = useMemo(

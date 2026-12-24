@@ -1474,6 +1474,7 @@ export {
   PIN_Z,
   pinnedCellStyle,
   REORDER_COLUMN_KEY,
+  watchBoxEnd,
 } from "@adapttable/core/binding";
 export {
   editorInputType,

@@ -7,7 +7,7 @@
  * virtualizer's slice — is computed here, so every binding windows the same
  * way. These pin that arithmetic down, branch by branch.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_CARD_SIZE_PX, DEFAULT_ROW_SIZE_PX } from "../constants";
 import type { ColumnMetadata } from "../contracts/columns";
@@ -43,6 +43,7 @@ import {
   rowWindow,
   SummaryCellsCache,
   virtualizeIgnoredOnPage,
+  watchBoxEnd,
   type WindowVirtualizer,
   withSourceIndices,
 } from "./bodyWindow";
@@ -547,6 +548,87 @@ describe("bodySentinelCount", () => {
         grouping: { entries: [GROUP_HEADER, groupRow(ROWS[0]!, 0)] },
       })
     ).toBe(2);
+  });
+
+  it("counts the open rows of a tree, not the children closed under them", () => {
+    expect(
+      bodySentinelCount({
+        ...UNGROUPED,
+        source: source(),
+        tree: { entries: [treeEntry(ROWS[0]!)] },
+      })
+    ).toBe(1);
+  });
+});
+
+describe("watchBoxEnd", () => {
+  let resized: (() => void)[] = [];
+  const box = (sizes: {
+    clientHeight: number;
+    scrollHeight: number;
+    scrollTop?: number;
+  }) => {
+    const target = new EventTarget() as HTMLElement;
+    return Object.assign(target, { scrollTop: 0, ...sizes });
+  };
+
+  beforeEach(() => {
+    resized = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        readonly #report: () => void;
+        constructor(report: () => void) {
+          this.#report = report;
+        }
+        observe() {
+          resized.push(this.#report);
+        }
+        disconnect() {
+          resized = resized.filter((report) => report !== this.#report);
+        }
+      }
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("asks as the end comes near, and not before", () => {
+    const list = box({ clientHeight: 400, scrollHeight: 2000 });
+    const nearEnd = vi.fn();
+    watchBoxEnd(list, nearEnd);
+    resized.forEach((report) => report());
+    list.dispatchEvent(new Event("scroll"));
+    expect(nearEnd).not.toHaveBeenCalled();
+    list.scrollTop = 1400;
+    list.dispatchEvent(new Event("scroll"));
+    expect(nearEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks once a box its rows do not fill has a size", () => {
+    const nearEnd = vi.fn();
+    watchBoxEnd(box({ clientHeight: 100, scrollHeight: 100 }), nearEnd);
+    resized.forEach((report) => report());
+    expect(nearEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks for nothing while the box is not on screen", () => {
+    const list = box({ clientHeight: 0, scrollHeight: 0 });
+    const nearEnd = vi.fn();
+    watchBoxEnd(list, nearEnd);
+    resized.forEach((report) => report());
+    list.dispatchEvent(new Event("scroll"));
+    expect(nearEnd).not.toHaveBeenCalled();
+  });
+
+  it("stops when told to", () => {
+    const list = box({ clientHeight: 100, scrollHeight: 100 });
+    const nearEnd = vi.fn();
+    watchBoxEnd(list, nearEnd)();
+    expect(resized).toEqual([]);
+    list.dispatchEvent(new Event("scroll"));
+    expect(nearEnd).not.toHaveBeenCalled();
   });
 });
 

@@ -1158,6 +1158,7 @@ export {
   virtualItemMeta,
   virtualizeIgnoredOnPage,
   virtualListElement,
+  watchBoxEnd,
   type WindowVirtualizer,
   withSourceIndices,
 } from "./virtual/bodyWindow";

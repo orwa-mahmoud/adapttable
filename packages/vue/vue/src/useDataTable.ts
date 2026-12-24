@@ -138,6 +138,12 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly onClearFilters?: () => void;
   /** Activate a row by clicking its body, Enter or Space. */
   readonly onRowClick?: (row: TRow) => void;
+  /**
+   * How many items the body draws, while that is not one for each loaded row:
+   * the open rows of a tree. A page that draws nothing new, such as the
+   * children of a closed row, does not load the page after it.
+   */
+  readonly drawnCount?: MaybeRefOrGetterOptional<number>;
   /** Called with the rows the table holds whenever they change, first load included. */
   readonly onRowsChange?: (rows: readonly TRow[]) => void;
   /** Called when the pointer enters a desktop row, to warm what a click would load. */
@@ -336,7 +342,7 @@ export function useDataTable<TRow>(
     [
       loadMoreElement,
       canLoadMore,
-      () => rows.value.length,
+      () => toValue(options.value.drawnCount) ?? rows.value.length,
       active,
       () => source.value.fetchNextPage,
       () => source.value.tableEngine,

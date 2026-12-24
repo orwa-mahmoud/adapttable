@@ -7,7 +7,7 @@
  */
 
 import { bodyCanLoadMore, resolveVirtualRows } from "@adapttable/core/binding";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
 import { useKept } from "../hooks/useKept";
@@ -49,7 +49,9 @@ export function usePlainChromeBodyData<TRow>(
   );
   const partitioned = usePinnedScrollRows(body, rowKey);
   const canLoadMore = bodyCanLoadMore(body);
-  const loadMoreRef = useBodyLoadMore(body, fetchNext, canLoadMore);
+  const bounded = props.maxHeight != null && !body.isPaged;
+  const [box, setBox] = useState<HTMLElement | null>(null);
+  const loadMoreRef = useBodyLoadMore(body, fetchNext, canLoadMore, box);
 
   return useKept({
     preparedRows,
@@ -58,7 +60,7 @@ export function usePlainChromeBodyData<TRow>(
     treeEntries: body.tree?.entries,
     loadMoreRef,
     canLoadMore,
-    virtualScrollRef: unmeasuredElementRef,
+    virtualScrollRef: bounded ? setBox : unmeasuredElementRef,
     pinnedTopRows: partitioned.top,
     pinnedBottomRows: partitioned.bottom,
     pinnedSummaryTop: chrome.pinnedRows?.top ?? NO_ROWS,

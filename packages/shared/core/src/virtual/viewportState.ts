@@ -42,15 +42,17 @@ export interface BodyChrome<TRow> {
 
 /**
  * How many items the infinite sentinel counts as rendered: grouped entries
- * when grouping renders, the source rows otherwise.
+ * when grouping renders, the open rows of a tree, the source rows otherwise.
+ * A page that draws nothing new, such as the children of a closed row, does
+ * not ask for the page after it.
  *
  * @public
  */
 export function bodySentinelCount<TRow>(
-  chrome: Pick<BodyChrome<TRow>, "grouping" | "source">
+  chrome: Pick<BodyChrome<TRow>, "grouping" | "source" | "tree">
 ): number {
-  if (chrome.grouping) return chrome.grouping.entries.length;
-  return chrome.source.rows.length;
+  const entries = chrome.grouping?.entries ?? chrome.tree?.entries;
+  return entries?.length ?? chrome.source.rows.length;
 }
 
 /**
@@ -83,6 +85,45 @@ export function fetchNextBodyPage(
   >
 ): void {
   if (source.hasNextPage && !source.isFetchingNextPage) source.fetchNextPage();
+}
+
+/** How near its end a scroll box asks for the next page, in pixels. */
+const BOX_END_DISTANCE = 200;
+
+/**
+ * Ask for the next page each time a scroll box is near its end: as it is
+ * scrolled, and as it gets its size, so a page too short to fill the box is
+ * followed by the next. A box that is not on screen has no height and asks
+ * for nothing.
+ *
+ * A marker below the box cannot do this: the box never grows, so the marker
+ * would stay in view and load every page.
+ *
+ * @param box - The element the rows scroll in.
+ * @param onNearEnd - Called while the end is near; the caller decides whether
+ *   there is a page to fetch.
+ * @returns Stops watching.
+ *
+ * @public
+ */
+export function watchBoxEnd(
+  box: HTMLElement,
+  onNearEnd: () => void
+): () => void {
+  const check = (): void => {
+    const left = box.scrollHeight - box.scrollTop - box.clientHeight;
+    if (box.clientHeight > 0 && left <= BOX_END_DISTANCE) onNearEnd();
+  };
+  box.addEventListener("scroll", check, { passive: true });
+  const observer =
+    typeof ResizeObserver === "undefined"
+      ? undefined
+      : new ResizeObserver(check);
+  observer?.observe(box);
+  return () => {
+    box.removeEventListener("scroll", check);
+    observer?.disconnect();
+  };
 }
 
 /**

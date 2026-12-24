@@ -25,6 +25,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type RefCallback,
   type RefObject,
   useCallback,
   useEffect,
@@ -60,7 +61,7 @@ interface CustomLayoutWindowProps<TRow> {
   readonly land: () => void;
   /** Called once the window has drawn a line to measure. */
   readonly onFirstLine: () => void;
-  readonly boxRef: RefObject<HTMLDivElement | null>;
+  readonly boxRef: RefCallback<HTMLDivElement>;
   readonly boxStyle: CSSProperties | undefined;
   readonly render: CustomLayoutRender<unknown>;
   readonly layoutOf: (
@@ -276,6 +277,17 @@ export function CustomLayout<TRow>({
     rows,
     windowed,
   });
+  // A table that still loads by the marker below it loads by this box
+  // instead: the marker stays in view however many rows the box holds.
+  const { virtualScrollRef } = view.tableProps;
+  const loadsByBox = inBox && view.canLoadMore;
+  const bindBox = useCallback(
+    (node: HTMLDivElement | null) => {
+      boxRef.current = node;
+      if (loadsByBox) virtualScrollRef(node);
+    },
+    [boxRef, loadsByBox, virtualScrollRef]
+  );
   const [focusIndex, setFocusIndex] = useState(0);
 
   const indexOf = useMemo(() => {
@@ -436,7 +448,7 @@ export function CustomLayout<TRow>({
           perLine,
           land: landPendingFocus,
           onFirstLine: measureLines,
-          boxRef,
+          boxRef: bindBox,
           boxStyle,
           render: mode.render,
           layoutOf,
