@@ -9,6 +9,7 @@
  * returns and wires its handlers. Nothing here renders.
  */
 import type { FeatureHostState } from "../features/currentHost";
+import { isComposingKey } from "../utils/composingKey";
 import type { BatchEditingState } from "./batchEditing";
 import {
   type CellEditCommit,
@@ -713,6 +714,7 @@ export function editableCellController<TRow>(options: {
       state.cancel();
     },
     onEditorKeyDown: (event) => {
+      if (isComposingKey(event)) return;
       // Enter / Tab would commit through the state machine, which does not
       // know about the ask. Hold them until the reader chooses; Escape still
       // throws the draft away.

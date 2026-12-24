@@ -176,7 +176,9 @@ export function useDataTable<TRow>(
     () => resolveAssembly<TRow>(options.value.assembly).groupedHeaderPlan
   );
   watch(
-    () => collapsed.value && !groupedHeaderPlan.value,
+    () =>
+      collapsed.value &&
+      options.value.assembly?.groupedHeaderPlan === undefined,
     (orphaned) => {
       if (orphaned) devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
     },
@@ -543,6 +545,10 @@ export function useDataTable<TRow>(
     canLoadMore,
     windowStart,
     statusAnnouncement: readonlyStatusAnnouncement,
+    /** Say a message in the table's live region. */
+    announce: (message: string): void => {
+      statusAnnouncement.value = message;
+    },
     errorState: computed(() => tableErrorState(source.value)),
     isRefreshing: computed(() => chromeIsRefreshing(source.value)),
     rowKey,

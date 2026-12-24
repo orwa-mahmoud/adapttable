@@ -116,6 +116,7 @@ export class AdaptFiltersForm {
         </div>
         <footer data-ng-bootstrap-part="filters-footer">
           <button
+            data-adapttable-part="filters-clear"
             class="btn btn-outline-secondary btn-sm"
             type="button"
             data-ng-bootstrap-part="filters-clear"
@@ -125,6 +126,7 @@ export class AdaptFiltersForm {
             {{ p.labels.clearAll }}
           </button>
           <button
+            data-adapttable-part="filters-done"
             class="btn btn-primary btn-sm"
             type="button"
             data-ng-bootstrap-part="filters-done"

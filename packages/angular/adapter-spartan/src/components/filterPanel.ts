@@ -128,6 +128,7 @@ export class AdaptFiltersForm {
           </div>
           <footer data-spartan-part="filters-footer">
             <button
+              data-adapttable-part="filters-clear"
               adaptHlmButton
               type="button"
               data-spartan-part="filters-clear"
@@ -137,6 +138,7 @@ export class AdaptFiltersForm {
               {{ p.labels.clearAll }}
             </button>
             <button
+              data-adapttable-part="filters-done"
               adaptHlmButton
               type="button"
               data-spartan-part="filters-done"

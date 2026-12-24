@@ -138,6 +138,7 @@ const FOCUSABLE =
           style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px"
         >
           <button
+            data-adapttable-part="filters-clear"
             tuiButton
             size="s"
             appearance="secondary"
@@ -149,6 +150,7 @@ const FOCUSABLE =
             {{ p.labels.clearAll }}
           </button>
           <button
+            data-adapttable-part="filters-done"
             tuiButton
             size="s"
             appearance="secondary"

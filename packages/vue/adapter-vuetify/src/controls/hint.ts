@@ -5,8 +5,8 @@ type HintAttrs = Record<string, unknown>;
 
 /** Where an overlay mounts: the fullscreen table, else Vuetify's own layer. */
 export function overlayAttach(): HTMLElement | false {
-  const fullscreen =
-    typeof document === "undefined" ? null : document.fullscreenElement;
+  if (typeof document === "undefined") return false;
+  const fullscreen = document.fullscreenElement;
   return fullscreen instanceof HTMLElement ? fullscreen : false;
 }
 

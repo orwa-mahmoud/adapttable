@@ -17,6 +17,6 @@ Angular tables use more of their library's own components, and phone cards read 
 - Progress bars, spinners, error alerts, filter chips, count badges, dividers, loading placeholders and tooltips are the library's own components in Material, Bootstrap, NG-ZORRO, Spartan and Taiga UI. There, a blocked row action says why in a tooltip and in the row's menu.
 - A footer total follows its column's `align`, and the pivot panel shows each zone in a titled frame with its fields and buttons on one line.
 - A checkbox shows the selection the host holds: when `onSelectionChange` leaves `selectedIds` as it was, the checkbox that was clicked goes back.
-- NG-ZORRO's column resize line takes the theme's primary colour, its column separators follow dark mode, and a selected range over a pinned cell keeps the theme's surface. A Taiga UI table paints its background inside its own box.
+- NG-ZORRO's column resize line takes the theme's primary colour, its column separators and a header filter's list of choices follow dark mode, and a selected range over a pinned cell keeps the theme's surface. A Taiga UI table paints its background inside its own box.
 
 With the new cards and the long-list window, a plain table's first load is 2.5 to 3.5 KiB gzip larger, and 4.2 KiB in an app built with the Angular CLI (87.8 → 92.0 KiB for the native kit).

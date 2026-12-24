@@ -31,6 +31,7 @@ import {
 } from "ngx-bootstrap/dropdown";
 
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
+import { keepRemovedContentInside } from "./removedContent";
 
 /** The menu's props, with the row type erased as every slot erases it. */
 
@@ -322,6 +323,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         @if (popover.open()) {
           <fieldset
             #panel
+            (click)="keepRemovedContentInside($event)"
             data-ngx-bootstrap-part="column-menu-panel"
             [attr.aria-label]="p.labels.columns"
             [attr.dir]="p.dir ?? null"
@@ -427,6 +429,7 @@ export class AdaptColumnMenu extends AdaptColumnMenuModel {
   protected readonly overlayContainer = injectBootstrapOverlayContainer();
 
   protected readonly menuOpen = signal(false);
+  protected readonly keepRemovedContentInside = keepRemovedContentInside;
   private readonly opener = viewChild<ElementRef<HTMLElement>>("trigger");
   private readonly room = injectPopoverSpace({
     origin: () => this.opener()?.nativeElement,

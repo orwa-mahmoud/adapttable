@@ -15,6 +15,7 @@ import {
   assistantUndoReason,
   assistantUndoTurnLabel,
   assistantVoicePlaceholder,
+  isRtlElement,
   PERSON_AVATAR_ICON,
   resolveFeatureLabels,
   type TableAssistantMessageView,
@@ -37,6 +38,16 @@ import { assistantIcon } from "./assistantIcon";
 import type { TableAssistantAvatars, TableAssistantSlots } from "./contracts";
 
 const ASSISTANT_GROUPS = [ASSISTANT_LABELS] as const;
+
+/** Text for a screen reader alone. */
+const SPOKEN_ONLY = {
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  overflow: "hidden",
+  clipPath: "inset(50%)",
+  whiteSpace: "nowrap",
+} as const;
 
 export function speakerMark(
   face: VNodeChild,
@@ -93,6 +104,8 @@ interface ReceiptProps {
   readonly labels?: TableLabels;
   readonly slots: TableAssistantSlots;
   readonly onUndo?: () => void;
+  /** Whether the card reads right to left, which turns its arrow round. */
+  readonly rtl?: boolean;
 }
 export const AssistantReceipt = /*#__PURE__*/ defineComponent(
   (props: ReceiptProps) => {
@@ -159,20 +172,34 @@ export const AssistantReceipt = /*#__PURE__*/ defineComponent(
                   "span",
                   {
                     "data-adapttable-part": "assistant-receipt-change",
-                    "aria-label": change,
+                    style: { position: "relative" },
                   },
                   [
-                    h(
-                      "s",
-                      { "data-adapttable-part": "assistant-receipt-before" },
-                      before
-                    ),
-                    " → ",
-                    h(
-                      "strong",
-                      { "data-adapttable-part": "assistant-receipt-after" },
-                      after
-                    ),
+                    h("span", { "aria-hidden": "true" }, [
+                      h(
+                        "s",
+                        { "data-adapttable-part": "assistant-receipt-before" },
+                        before
+                      ),
+                      " ",
+                      h(
+                        "span",
+                        {
+                          style: {
+                            display: "inline-block",
+                            transform: props.rtl ? "scaleX(-1)" : undefined,
+                          },
+                        },
+                        "→"
+                      ),
+                      " ",
+                      h(
+                        "strong",
+                        { "data-adapttable-part": "assistant-receipt-after" },
+                        after
+                      ),
+                    ]),
+                    h("span", { style: SPOKEN_ONLY }, change),
                   ]
                 )
               : null,
@@ -252,6 +279,7 @@ export const AssistantReceipt = /*#__PURE__*/ defineComponent(
       labels: { type: Object as PropType<ReceiptProps["labels"]> },
       slots: { type: Object as PropType<ReceiptProps["slots"]> },
       onUndo: { type: Function as PropType<ReceiptProps["onUndo"]> },
+      rtl: { type: Boolean },
     },
   }
 );
@@ -299,6 +327,7 @@ interface ReceiptGroupState {
   readonly card: ShallowRef<HTMLElement | null>;
   readonly headingId: ReturnType<typeof useId>;
   readonly tailInset: number | undefined;
+  readonly rtl: boolean;
   readonly undo: TableAssistantUndoView | undefined;
   readonly wholeUndo: (part: string, label: string) => VNodeChild;
   readonly blocked: () => VNodeChild;
@@ -370,6 +399,7 @@ function receiptGroup(
             receipt,
             labels: copy,
             slots: props.slots,
+            rtl: state.rtl,
             onUndo:
               receipt.undoable && props.onUndoAction
                 ? state.undoReceipt(receipt)
@@ -401,6 +431,14 @@ export const AssistantMessage = /*#__PURE__*/ defineComponent(
     const toggle = shallowRef<HTMLElement | null>(null);
     const card = shallowRef<HTMLElement | null>(null);
     const tailInset = shallowRef<number>();
+    const rtl = shallowRef(false);
+    watch(
+      [card, () => props.labels],
+      ([current]) => {
+        rtl.value = isRtlElement(current);
+      },
+      { flush: "post" }
+    );
     watch(
       [
         () => props.message,
@@ -604,6 +642,7 @@ export const AssistantMessage = /*#__PURE__*/ defineComponent(
                 card,
                 headingId,
                 tailInset: tailInset.value,
+                rtl: rtl.value,
                 undo,
                 wholeUndo,
                 blocked,

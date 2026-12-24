@@ -1,4 +1,5 @@
 import type { AgentApprovalPending } from "@adapttable/core";
+import { defaultLabels } from "@adapttable/core/binding";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createApp,
@@ -338,6 +339,51 @@ describe("TableAssistantChrome", () => {
     expect(host.find("assistant-undo-button")?.hasAttribute("disabled")).toBe(
       true
     );
+  });
+  it("says a change in words and points its arrow along the reading direction", async () => {
+    const host = mount({
+      assistant: view({
+        messages: [
+          {
+            id: "turn",
+            role: "assistant",
+            text: "done",
+            receipts: [
+              {
+                idempotencyKey: "edit",
+                status: "executed",
+                subject: {
+                  kind: "edit",
+                  row: "Ada",
+                  column: "Name",
+                  before: "Ada",
+                  after: "Grace",
+                },
+              },
+            ],
+          },
+        ],
+      }),
+    });
+    await host.click("assistant-receipts-toggle-button");
+    const change = () => host.find("assistant-receipt-change");
+    // What a screen reader reads: the text without the parts hidden from it.
+    const spoken = () => {
+      const copy = change()?.cloneNode(true) as HTMLElement;
+      for (const hidden of copy.querySelectorAll('[aria-hidden="true"]'))
+        hidden.remove();
+      return copy.textContent;
+    };
+    expect(spoken()).toBe(
+      defaultLabels.assistantReceiptChange({ before: "Ada", after: "Grace" })
+    );
+    const arrow = () =>
+      [...(change()?.querySelectorAll<HTMLElement>("*") ?? [])].find(
+        (part) => part.textContent === "→"
+      );
+    expect(arrow()?.style.transform).toBe("");
+    await host.update({ dir: "rtl", labels: { ...defaultLabels } });
+    expect(arrow()?.style.transform).toBe("scaleX(-1)");
   });
   it("keeps a single approval owner, rejects modal dismissal, and replaces stale callbacks", async () => {
     const approval = pending();

@@ -112,7 +112,7 @@
   display: none;
 }
 .adapt-ng-zorro-mobile [data-adapttable-part="card-label"] {
-  color: var(--ant-color-text-secondary, rgba(0, 0, 0, 0.45));
+  color: color-mix(in srgb, currentColor 65%, transparent);
   font-size: 12px;
 }
 .adapt-ng-zorro-mobile [data-adapttable-part="card-value"] {

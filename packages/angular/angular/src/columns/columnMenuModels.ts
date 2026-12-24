@@ -26,8 +26,16 @@ import {
   showAllColumns,
   unpinAllColumns,
 } from "@adapttable/core/binding";
-import { computed, Directive, inject, input, signal } from "@angular/core";
+import {
+  computed,
+  Directive,
+  inject,
+  Injector,
+  input,
+  signal,
+} from "@angular/core";
 
+import { keepFocusNear } from "../focus/keepFocusNear";
 import { injectColumnRenameEditor } from "./columnMenu";
 const NOOP_RENAME = (): void => undefined;
 function isChoice(item: ColumnMenuItem): item is ColumnMenuChoice {
@@ -45,6 +53,7 @@ export abstract class AdaptColumnMenuRowModel {
   protected readonly eyeOn = eyeIcon(false);
   protected readonly eyeOff = eyeIcon(true);
   private readonly table = inject(ADAPTTABLE_SLOT_TABLE);
+  private readonly injector = inject(Injector);
   protected readonly rename = injectColumnRenameEditor({
     column: computed(() => ({
       key: this.row().key,
@@ -88,6 +97,7 @@ export abstract class AdaptColumnMenuRowModel {
   }
   protected runAction(item: ColumnMenuItem): void {
     if (isChoice(item)) return;
+    keepFocusNear("column-menu-item", this.injector);
     item.run();
     if (item.id !== "rename") this.open.set(false);
   }

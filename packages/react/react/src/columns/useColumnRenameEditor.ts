@@ -1,4 +1,7 @@
-import { createColumnRenameEditor } from "@adapttable/core/binding";
+import {
+  createColumnRenameEditor,
+  isComposingKey,
+} from "@adapttable/core/binding";
 import {
   type KeyboardEvent,
   useCallback,
@@ -8,7 +11,6 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { isComposingKey } from "../editing/composition";
 import { restoreFocusSoon } from "../overlays/restoreFocus";
 
 /**

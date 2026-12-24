@@ -15,6 +15,7 @@ import {
 } from "@adapttable/core/binding";
 import { focusEditorOnMount } from "@adapttable/core/editing";
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -96,6 +97,25 @@ export class AdaptFindBarChrome {
   /** The kit's search field and buttons. */
   readonly slots = input.required<FindBarSlots>();
 
+  /** What find was opened from: focus returns there when the bar closes. */
+  private opener: Element | null = null;
+
+  private readonly takeFocus = (field: { focus: () => void } | null): void => {
+    if (field) this.opener ??= document.activeElement;
+    focusEditorOnMount(field);
+  };
+
+  constructor() {
+    afterRenderEffect(() => {
+      if (this.find().open || this.opener === null) return;
+      const opener = this.opener;
+      this.opener = null;
+      const now = document.activeElement;
+      if (now !== null && now !== document.body && now.isConnected) return;
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    });
+  }
+
   /** "3 of 12", or the host's own wording. */
   protected readonly count = computed(() => {
     const find = this.find();
@@ -110,7 +130,7 @@ export class AdaptFindBarChrome {
       label: labels.findInTable,
       placeholder: labels.findPlaceholder,
       value: find.query,
-      focusRef: focusEditorOnMount,
+      focusRef: this.takeFocus,
       onChange: find.setQuery,
       onKeyDown: (event) => {
         handleFindBarKey(event, find);

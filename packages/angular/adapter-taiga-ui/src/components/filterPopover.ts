@@ -83,6 +83,7 @@ const MIN_ROOM_BELOW = 160;
               }}
             </h3>
             <button
+              data-adapttable-part="filters-clear"
               tuiButton
               size="s"
               appearance="secondary"
@@ -104,6 +105,7 @@ const MIN_ROOM_BELOW = 160;
             style="flex: none; display: flex; justify-content: flex-end; padding-block-start: 12px"
           >
             <button
+              data-adapttable-part="filters-done"
               tuiButton
               size="s"
               appearance="primary"

@@ -1533,6 +1533,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
             [filtersOn, headerOn, filterMode, filterFields, closeHeaderFilter],
             () =>
               filtersViewFor({
+                injector: this.injector,
                 table,
                 source,
                 // The host's chip labels win over the ones the definitions
