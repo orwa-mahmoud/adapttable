@@ -91,6 +91,7 @@ import {
 import {
   createContext,
   type CSSProperties,
+  forwardRef,
   type HTMLAttributes,
   type Key,
   memo,
@@ -1521,10 +1522,16 @@ function GridBodyCell(props: Readonly<TdHTMLAttributes<HTMLTableCellElement>>) {
  * carrying the row part, and the holder it wraps them in is a `<div>` too. The
  * part name still marks the table's body, on the element antd actually renders
  * there, which is the same convention the virtual rows already follow.
+ *
+ * antd's list measures and scrolls this element through its ref, which React 18
+ * hands only to a component that forwards it.
  */
-function VirtualTbodyWrapper(props: Readonly<HTMLAttributes<HTMLDivElement>>) {
-  return <div data-adapttable-part="tbody" {...props} />;
-}
+const VirtualTbodyWrapper = forwardRef<
+  HTMLDivElement,
+  Readonly<HTMLAttributes<HTMLDivElement>>
+>(function VirtualTbodyWrapper(props, ref) {
+  return <div data-adapttable-part="tbody" {...props} ref={ref} />;
+});
 
 function theadComponent(
   theadRef: Ref<HTMLTableSectionElement | null> | undefined
