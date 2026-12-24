@@ -11,7 +11,10 @@ import {
   injectMenuAtPoint,
   type TableContextMenuOptions,
 } from "@adapttable/angular/adapter";
-import { ɵTAIGA_CONTROLS as TAIGA_CONTROLS } from "@adapttable/taiga-ui";
+import {
+  ɵAdaptTopLayer as AdaptTopLayer,
+  ɵTAIGA_CONTROLS as TAIGA_CONTROLS,
+} from "@adapttable/taiga-ui";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -73,10 +76,17 @@ export class AdaptContextMenuSeparator {
 @Component({
   selector: "adapt-context-menu-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdaptMenuKeys, AdaptPanelFocus, ...TAIGA_CONTROLS, AdaptControl],
+  imports: [
+    AdaptMenuKeys,
+    AdaptPanelFocus,
+    AdaptTopLayer,
+    ...TAIGA_CONTROLS,
+    AdaptControl,
+  ],
   template: `
     <div
       #menu
+      adaptTopLayer
       role="menu"
       tabindex="-1"
       data-adapttable-part="context-menu"
@@ -88,7 +98,7 @@ export class AdaptContextMenuSeparator {
       [style.max-height.vh]="80"
       [style.overflow]="'auto'"
       [style.min-width.px]="180"
-      style="padding: 0.25rem; border: 1px solid var(--tui-border-normal); border-radius: var(--tui-radius-m); background: var(--tui-background-elevation-2); color: var(--tui-text-primary); box-shadow: var(--tui-shadow-medium)"
+      style="inset: auto; margin: 0; padding: 0.25rem; border: 1px solid var(--tui-border-normal); border-radius: var(--tui-radius-m); background: var(--tui-background-elevation-2); color: var(--tui-text-primary); box-shadow: var(--tui-shadow-medium)"
       adaptMenuKeys
       adaptPanelFocus
       (keydown.escape)="escape($event)"

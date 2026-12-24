@@ -91,5 +91,8 @@ export { TAIGA_CONTROLS as ɵTAIGA_CONTROLS } from "./taigaControls";
 /** @internal Makes the shared labels pipe referenceable across entry points. */
 export { AdaptTaigaLabels as ɵAdaptTaigaLabels } from "./selectLabels";
 
+/** @internal Lifts the right-click menu, which has an entry of its own. */
+export { AdaptTopLayer as ɵAdaptTopLayer } from "./topLayer";
+
 /** @internal Makes native popup labels referenceable across entry points. */
 export { AdaptTaigaDropdownLabel as ɵAdaptTaigaDropdownLabel } from "./taigaDropdownLabel";
