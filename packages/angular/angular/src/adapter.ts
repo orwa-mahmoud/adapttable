@@ -216,6 +216,7 @@ export {
   type FiltersViewInput,
 } from "./filters/tableFilters";
 export { AdaptFindBarChrome, type FindBarSlots } from "./find/findBar";
+export { AdaptComposingKeys } from "./focus/composingKeys";
 export {
   AdaptColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxProps,
@@ -547,6 +548,7 @@ export {
   type IconDescriptor,
   insertExtraRows,
   insertExtrasBeforeRows,
+  isComposingKey,
   isCurrentMatchCell,
   isDangerColor,
   isExtraEntry,

@@ -8,6 +8,7 @@ import {
   AdaptColumnMenuEdgeRowModel,
   AdaptColumnMenuModel,
   AdaptColumnMenuRowModel,
+  AdaptComposingKeys,
   AdaptIcon,
   AdaptLiveRegion,
   AdaptPanelFocus,
@@ -265,6 +266,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptComposingKeys,
     AdaptPanelFocus,
     AdaptColumnMenuRow,
     AdaptColumnMenuEdgeRow,
@@ -307,6 +309,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         @if (popover.open()) {
           <div
             role="dialog"
+            adaptComposingKeys
             #panel
             adaptPanelFocus
             [attr.aria-label]="p.labels.columns"

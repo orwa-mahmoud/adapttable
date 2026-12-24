@@ -212,6 +212,30 @@ export function columnMenuTests(
         ).toEqual(["Country"]);
       });
 
+      it("stays open while Escape drops a word an input method is composing", async () => {
+        const { part, settle, open } = await mount();
+        await open();
+        const search = part<HTMLInputElement>("column-menu-search")!;
+        const escape = async (isComposing: boolean) => {
+          search.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "Escape",
+              isComposing,
+              bubbles: true,
+              cancelable: true,
+            })
+          );
+          await settle();
+        };
+        search.focus();
+        await escape(true);
+        expect(part("column-menu-search")).toBe(search);
+        await escape(false);
+        await vi.waitFor(() => {
+          expect(part("column-menu-search")).toBeNull();
+        });
+      });
+
       it("sorts from a column's submenu", async () => {
         const { part, parts, open, item, settle, element } = await mount();
         await open();

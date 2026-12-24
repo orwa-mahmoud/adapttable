@@ -4,6 +4,7 @@ import {
   type TableSource,
 } from "@adapttable/angular";
 import {
+  AdaptComposingKeys,
   AdaptIcon,
   AdaptPanelFocus,
   defaultFilterRegistry,
@@ -39,6 +40,7 @@ import { NzPopoverModule } from "ng-zorro-antd/popover";
 @Component({
   selector: "adapt-header-filter-trigger",
   imports: [
+    AdaptComposingKeys,
     AdaptPanelFocus,
     AdaptAutoFilterForm,
     AdaptIcon,
@@ -88,6 +90,7 @@ import { NzPopoverModule } from "ng-zorro-antd/popover";
           [attr.aria-label]="caption()"
           [dir]="direction()"
           [attr.data-adapttable-header-filter]="overlay.sessionId"
+          adaptComposingKeys
           data-adapttable-part="filter-header-cell"
           adaptPanelFocus
           style="min-width: 20rem; max-width: calc(100vw - 32px)"

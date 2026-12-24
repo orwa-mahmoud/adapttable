@@ -2,6 +2,7 @@
  * The filters form both overlays hold, and the slide-in filters drawer.
  */
 import {
+  AdaptComposingKeys,
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
@@ -68,7 +69,12 @@ export class AdaptFiltersForm {
 /** Material modal drawer with a real backdrop and native focus management. @internal */
 @Component({
   selector: "adapt-filter-drawer",
-  imports: [NgTemplateOutlet, MatButtonModule, AdaptMaterialDialog],
+  imports: [
+    AdaptComposingKeys,
+    NgTemplateOutlet,
+    MatButtonModule,
+    AdaptMaterialDialog,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let p = props();
     <adapt-material-dialog
@@ -83,6 +89,7 @@ export class AdaptFiltersForm {
         class="adapt-material-filters-panel"
         data-state="open"
         [attr.dir]="p.dir ?? 'ltr'"
+        adaptComposingKeys
         [attr.data-dir]="p.dir ?? 'ltr'"
         style="padding:24px;height:100%;max-height:100%;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box"
       >

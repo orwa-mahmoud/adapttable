@@ -15,6 +15,7 @@ import {
   type EditableCellActivateProps as NeutralEditableCellActivateProps,
   type EditableCellButtonProps,
   editFieldName,
+  isComposingKey,
 } from "@adapttable/core/binding";
 import {
   cellConflictAsk,
@@ -335,7 +336,7 @@ export class AdaptEditableCellGate<TRow> {
           preventDefault: () => void;
           shiftKey?: boolean;
         }) => {
-          if (editorKeyRestoresFocus(event.key)) {
+          if (editorKeyRestoresFocus(event.key) && !isComposingKey(event)) {
             this.restoreFocus.set(true);
           }
           ctrl.onEditorKeyDown(event);

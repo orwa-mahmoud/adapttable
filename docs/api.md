@@ -4128,6 +4128,9 @@ success. `keepFocusNear(part, injector)`, called before a pressed control goes
 away, hands focus to the control that takes its place in that part.
 `watchClickedOpener(document)` (`ClickedOpener`) records the button a click
 pressed, so a kit dialog or drawer hands focus back to it on close.
+`isComposingKey(event)` says whether a key belongs to an input method, so an
+overlay leaves its Enter and Escape alone, and `AdaptComposingKeys` keeps such a
+key inside a panel whose library closes on any Escape.
 See [building an Angular adapter](./angular/building-an-adapter.md).
 
 - `AdaptTableFeature.mount` receives a `FeatureMountContext`: the live runtime,

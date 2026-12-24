@@ -10,7 +10,9 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptComposingKeys,
   AdaptPanelFocus,
+  isComposingKey,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -44,6 +46,7 @@ import { OVERLAY_Z } from "./overlayPlacement";
 @Component({
   selector: "adapt-saved-views-menu",
   imports: [
+    AdaptComposingKeys,
     AdaptPanelFocus,
     NzButtonModule,
     NzCardModule,
@@ -82,6 +85,7 @@ import { OVERLAY_Z } from "./overlayPlacement";
       <ng-template #content>
         @if (popover.open()) {
           <div
+            adaptComposingKeys
             #panel
             role="dialog"
             [attr.aria-label]="l.savedViews"
@@ -216,7 +220,7 @@ export class AdaptSavedViewsMenu implements OnInit {
 
   /** Enter saves, except where it picks a word in an input method. */
   protected saveOnEnter(event: Event): void {
-    if ((event as KeyboardEvent).isComposing) return;
+    if (isComposingKey(event)) return;
     event.preventDefault();
     if (this.trimmed() !== "") this.save();
   }

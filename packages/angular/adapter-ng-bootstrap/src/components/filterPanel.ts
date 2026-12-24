@@ -2,6 +2,7 @@
  * The filters form both overlays hold, and the slide-in filters drawer.
  */
 import {
+  AdaptComposingKeys,
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
@@ -77,7 +78,7 @@ export class AdaptFiltersForm {
 /** Native ng-bootstrap offcanvas: modal backdrop, focus trap and restoration. */
 @Component({
   selector: "adapt-filter-drawer",
-  imports: [NgTemplateOutlet],
+  imports: [AdaptComposingKeys, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -87,6 +88,7 @@ export class AdaptFiltersForm {
         data-state="open"
         [attr.aria-label]="p.labels.filters"
         [attr.dir]="p.dir ?? 'ltr'"
+        adaptComposingKeys
         [attr.data-dir]="p.dir ?? 'ltr'"
       >
         <header
