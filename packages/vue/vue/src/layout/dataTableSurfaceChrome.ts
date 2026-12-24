@@ -271,43 +271,43 @@ function loadingState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
   );
 }
 
-/**
- * The desktop table with its header alone. Pinned, extra and total rows
- * belong to the rows, so they go with them.
- */
-function headerOnly<TRow>(
-  model: UseDataTableShellResult<TRow>["desktop"]["value"]
-): UseDataTableShellResult<TRow>["desktop"]["value"] {
-  return { ...model, rows: [], bodySlots: undefined, summary: undefined };
+/** What stands where the rows would: their loading state, or their absence. */
+function rowlessState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
+  return props.model.table.bodyRegion.value === "skeleton"
+    ? loadingState(props)
+    : emptyState(props);
 }
 
 function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
   const { model: shell, options, slots, content } = props;
   const { table } = shell;
   const names = options.classNames ?? NO_CLASS_NAMES;
-  const labels = table.labels.value;
-  const source = shell.source.value;
   // A host view mode replaces the body; the error state stays the kit's.
   const custom = shell.state.get(viewsModelKey()).value?.body;
   if (custom !== undefined && !table.errorState.value)
     return h(Fragment, null, [custom()]);
-  // The same table with and without rows: the header, its open filter and the
-  // focus in it stay the same elements. What takes the rows' place follows the
-  // scroll box.
-  if (shell.emptyUnderHeader.value)
-    return h(Fragment, null, [
-      slots.Desktop({
-        model: headerOnly(shell.desktop.value),
-        classNames: names,
-      }),
-    ]);
-  if (table.bodyRegion.value === "skeleton") return loadingState(props);
-  if (table.bodyRegion.value === "empty" && !table.errorState.value)
-    return emptyState(props);
-  if (!table.rows.value.length) return createCommentVNode();
+  const headerAlone = shell.emptyUnderHeader.value;
+  const region = table.bodyRegion.value;
+  if (!headerAlone) {
+    if (
+      region === "skeleton" ||
+      (region === "empty" && !table.errorState.value)
+    )
+      return rowlessState(props);
+    if (!table.rows.value.length) return createCommentVNode();
+  }
+  const desktop = () => {
+    const model = shell.desktop.value;
+    // The same table with and without rows: the header, its open filter and
+    // the focus in it stay the same elements. Pinned, extra and total rows
+    // belong to the rows, so they go with them.
+    return headerAlone
+      ? { ...model, rows: [], bodySlots: undefined, summary: undefined }
+      : model;
+  };
   const body = table.isMobile.value
     ? slots.Mobile({ model: shell.mobile.value, classNames: names })
-    : slots.Desktop({ model: shell.desktop.value, classNames: names });
+    : slots.Desktop({ model: desktop(), classNames: names });
   return h(Fragment, null, [body]);
 }
 
@@ -504,16 +504,11 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
       slots.Button({ attrs, content: child });
     const sidePanelLayout = shell.sidePanelLayout.value;
     const body = (): VNodeChild => {
-      const headerAlone = shell.emptyUnderHeader.value;
       if (table.errorState.value) return null;
-      if (!headerAlone) return scroll();
       // Beside the scroll box, so a wide table never scrolls it out of sight.
-      return [
-        scroll(),
-        table.bodyRegion.value === "skeleton"
-          ? loadingState(props)
-          : emptyState(props),
-      ];
+      return shell.emptyUnderHeader.value
+        ? [scroll(), rowlessState(props)]
+        : scroll();
     };
     const scroll = () =>
       h(
