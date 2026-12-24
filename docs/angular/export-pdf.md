@@ -104,8 +104,9 @@ All-row server exports need `onExportAll`, `request` or explicitly capped
 export controller owns busy, error and retry presentation and releases its run
 on destroy. `onAfterExport` means browser handoff, not a confirmed file save.
 
-Browser printing only sees content available to the print flow. A virtualized
-or server-paged table is not automatically a complete report. Build a full
+Browser printing takes every row the table holds, the rows a virtualized table
+keeps off screen included. A paged or server table holds the rows it has loaded,
+so it is not automatically a complete report. Build a full
 report with a declared export scope when that is the intent. Keep print/export
 controls available to keyboard and mobile users, and use localized labels and
 the correct direction in the host.
