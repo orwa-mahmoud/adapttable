@@ -224,7 +224,11 @@ export {
   type FilterWidget,
   withFilterWidgets,
 } from "./filters/filterWidgets";
-export { placeUnderTrigger } from "./filters/placeUnderTrigger";
+export {
+  type HeaderFilterTrigger,
+  injectHeaderFilterTrigger,
+} from "./filters/headerFilterTrigger";
+export { injectPanelUnderTrigger } from "./filters/placeUnderTrigger";
 export {
   type FiltersMode,
   type FiltersView,

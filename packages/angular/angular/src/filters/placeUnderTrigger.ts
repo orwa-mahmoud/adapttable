@@ -1,3 +1,5 @@
+import { afterRenderEffect, type ElementRef, type Signal } from "@angular/core";
+
 /**
  * Keep a fixed panel under the control that opened it: at the control's start
  * edge, inside the page, and no taller than what is left below.
@@ -5,10 +7,8 @@
  * @param trigger - The control that opened the panel.
  * @param panel - The panel, positioned `fixed`.
  * @returns Stops following the page's scroll and size.
- *
- * @public
  */
-export function placeUnderTrigger(
+function placeUnderTrigger(
   trigger: HTMLElement,
   panel: HTMLElement
 ): () => void {
@@ -28,4 +28,26 @@ export function placeUnderTrigger(
     window.removeEventListener("resize", place);
     window.removeEventListener("scroll", place, true);
   };
+}
+
+/**
+ * Keep a kit's native panel under its button while it is open.
+ *
+ * @param open - Whether the panel is open.
+ * @param trigger - The button.
+ * @param panel - The panel, positioned `fixed`.
+ *
+ * @public
+ */
+export function injectPanelUnderTrigger(
+  open: Signal<boolean>,
+  trigger: Signal<ElementRef<HTMLElement> | undefined>,
+  panel: Signal<ElementRef<HTMLElement> | undefined>
+): void {
+  afterRenderEffect((onCleanup) => {
+    if (!open()) return;
+    const button = trigger()?.nativeElement;
+    const drawn = panel()?.nativeElement;
+    if (button && drawn) onCleanup(placeUnderTrigger(button, drawn));
+  });
 }

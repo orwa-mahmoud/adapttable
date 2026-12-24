@@ -4,24 +4,15 @@
  * finishes, when the table asks for that.
  */
 import {
-  injectHeaderFilterOverlay,
-  type TableSource,
-} from "@adapttable/angular";
-import {
   AdaptIcon,
-  defaultFilterRegistry,
   type FilterHeaderControlProps,
-  FILTERS_ICON,
-  hasActiveHeaderFilter,
-  headerFilterLabel,
-  placeUnderTrigger,
+  injectHeaderFilterTrigger,
+  injectPanelUnderTrigger,
 } from "@adapttable/angular/adapter";
 import { AdaptAutoFilterForm } from "@adapttable/angular-aria";
 import {
-  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
-  computed,
   type ElementRef,
   input,
   viewChild,
@@ -44,32 +35,32 @@ import {
     <details
       data-adapttable-part="filter-header-trigger"
       style="position: relative; display: inline-block"
-      [attr.data-adapttable-header-filter]="overlay.sessionId"
-      [open]="overlay.open()"
-      (toggle)="overlay.setOpen($any($event.target).open)"
+      [attr.data-adapttable-header-filter]="filter.overlay.sessionId"
+      [open]="filter.overlay.open()"
+      (toggle)="filter.overlay.setOpen($any($event.target).open)"
     >
       <summary
         #trigger
         style="list-style: none; cursor: pointer; display: inline-flex; align-items: center; padding: 2px"
-        [attr.aria-label]="caption()"
+        [attr.aria-label]="filter.caption()"
         aria-haspopup="dialog"
-        [attr.data-active]="active() ? '' : null"
+        [attr.data-active]="filter.active() ? '' : null"
       >
-        <svg [adaptIcon]="icon"></svg>
+        <svg [adaptIcon]="filter.icon"></svg>
       </summary>
-      @if (overlay.open()) {
+      @if (filter.overlay.open()) {
         <div
           #panel
           role="dialog"
-          [attr.aria-label]="caption()"
+          [attr.aria-label]="filter.caption()"
           data-adapttable-part="filter-header-cell"
           style="position: fixed; z-index: 10050; width: 20rem; max-width: calc(100vw - 16px); box-sizing: border-box; overflow-y: auto; padding: 0.5rem; background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 20%, transparent)"
         >
           <adapt-auto-filter-form
             [defs]="[p.def]"
-            [source]="formSource()"
+            [source]="filter.source()"
             [labels]="p.labels"
-            [registry]="p.registry ?? registry"
+            [registry]="filter.registry()"
           />
         </div>
       }
@@ -80,36 +71,12 @@ export class AdaptHeaderFilterTrigger {
   /** The slot's props. */
   readonly props = input.required<FilterHeaderControlProps<unknown>>();
 
-  protected readonly icon = { ...FILTERS_ICON, width: 14, height: 14 };
-  protected readonly registry = defaultFilterRegistry;
-  protected readonly caption = computed(() => {
-    const { def, labels } = this.props();
-    return headerFilterLabel(def, labels);
-  });
-  protected readonly active = computed(() =>
-    hasActiveHeaderFilter(this.props())
-  );
-  /** The overlay session for this column's funnel. */
-  protected readonly overlay = injectHeaderFilterOverlay({
-    def: computed(() => this.props().def),
-    source: computed(() => this.props().source),
-    closeOnSelect: computed(() => this.props().closeOnSelect === true),
-    registry: computed(() => this.props().registry ?? defaultFilterRegistry),
-  });
+  /** The funnel's state, and its panel's. */
+  protected readonly filter = injectHeaderFilterTrigger(this.props);
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
 
   constructor() {
-    afterRenderEffect((onCleanup) => {
-      if (!this.overlay.open()) return;
-      const trigger = this.trigger()?.nativeElement;
-      const panel = this.panel()?.nativeElement;
-      if (!trigger || !panel) return;
-      onCleanup(placeUnderTrigger(trigger, panel));
-    });
+    injectPanelUnderTrigger(this.filter.overlay.open, this.trigger, this.panel);
   }
-  /** The source the form writes, still a table source at runtime. */
-  protected readonly formSource = computed(
-    () => this.overlay.source() as TableSource<never>
-  );
 }
