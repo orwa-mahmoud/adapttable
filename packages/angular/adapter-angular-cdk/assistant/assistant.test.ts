@@ -221,9 +221,11 @@ describe("native assistant", () => {
     expect(document.activeElement).toBe(part("assistant-examples-menu"));
     trigger?.click();
     await settle(fixture);
+    part("assistant-examples-item")?.focus();
     part("assistant-examples-item")?.click();
     await settle(fixture);
     expect(trigger?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(trigger);
     expect(runSuggestion).toHaveBeenCalledWith("sort");
     part("assistant-examples-menu")?.dispatchEvent(
       new KeyboardEvent("keydown", {

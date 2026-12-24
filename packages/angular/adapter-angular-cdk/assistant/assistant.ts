@@ -296,7 +296,7 @@ export class AdaptAssistantMenu {
   }
   protected select(id: string): void {
     if (this.props().disabled) return;
-    this.popover().close();
+    this.popover().closeOntoTrigger();
     this.props().onSelect(id);
   }
 }
