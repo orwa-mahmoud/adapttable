@@ -423,6 +423,26 @@ describe("AdaptTableAssistantChrome", () => {
       expectNativeList("assistant-messages", []);
     }
   );
+  it.each([
+    ["ltr", ""],
+    ["rtl", "scaleX(-1)"],
+  ])(
+    "points a receipt's arrow from the old value to the new one in %s",
+    async (dir, transform) => {
+      const fixture = TestBed.createComponent(LegacyMessagesHost);
+      const element = fixture.nativeElement as HTMLElement;
+      element.dir = dir;
+      document.body.append(element);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(
+        part("assistant-receipt-change")!.querySelector<HTMLElement>(
+          '[aria-hidden="true"]'
+        )!.style.transform
+      ).toBe(transform);
+      fixture.destroy();
+    }
+  );
   it("preserves custom selectors as semantic list-item hosts without orphaned native items", async () => {
     const fixture = TestBed.createComponent(LegacyMessagesHost);
     document.body.append(fixture.nativeElement);
