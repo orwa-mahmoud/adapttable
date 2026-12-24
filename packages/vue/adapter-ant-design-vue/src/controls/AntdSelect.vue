@@ -4,7 +4,12 @@ import { Select as AntDesignSelect } from "ant-design-vue";
 import { computed, shallowRef } from "vue";
 
 import { useComboboxNaming } from "./comboboxNaming";
-import { popupContainer, usePopupDirection } from "./popupContainer";
+import {
+  popupContainer,
+  usePopupAlign,
+  usePopupDirection,
+  usePopupKey,
+} from "./popupContainer";
 
 defineOptions({ inheritAttrs: false });
 const {
@@ -38,18 +43,24 @@ function change(value: unknown): void {
   scheduleTick(() => control.value?.$forceUpdate());
 }
 const naming = useComboboxNaming(control);
+const element = (): HTMLElement | null => {
+  const host: unknown = control.value?.$el;
+  return host instanceof HTMLElement ? host : null;
+};
 const [popupStyle, readDirection] = usePopupDirection(
-  () => {
-    const host: unknown = control.value?.$el;
-    return host instanceof HTMLElement ? host : null;
-  },
+  element,
   () => teleported
 );
 // The select owns its open state so Enter can open the list too, as Space and
 // ArrowDown already do in Ant Design Vue and as a select-only combobox should.
 const open = shallowRef(false);
+const popupAlign = usePopupAlign(element, () => teleported && open.value);
+const [popupKey, noteOpened] = usePopupKey(() => appendTo);
 function visibleChange(next: boolean): void {
-  if (next) readDirection();
+  if (next) {
+    readDirection();
+    noteOpened();
+  }
   open.value = next;
   emit("visibleChange", next);
 }
@@ -83,6 +94,7 @@ defineExpose({
 <template>
   <AntDesignSelect
     ref="control"
+    :key="popupKey"
     :placeholder="placeholder"
     v-bind="naming.rootAttrs"
     :value="props.value === '' ? undefined : props.value"
@@ -90,6 +102,7 @@ defineExpose({
     :disabled="disabled"
     :open="open"
     :get-popup-container="popupContainer(teleported, appendTo)"
+    :dropdown-align="teleported ? popupAlign : undefined"
     :dropdown-style="popupStyle"
     @keydown.capture="openOnEnter"
     @keydown="naming.onKeydown"
