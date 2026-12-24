@@ -338,14 +338,17 @@ export function useDataTable<TRow>(
     fetchNextBodyPage(source.value);
   };
   const loadMoreElement = shallowRef<Element | null>(null);
+  const drawnCount = () => toValue(options.value.drawnCount);
   watch(
     [
       loadMoreElement,
       canLoadMore,
-      () => toValue(options.value.drawnCount) ?? rows.value.length,
+      () => drawnCount() ?? rows.value.length,
       active,
-      () => source.value.fetchNextPage,
-      () => source.value.tableEngine,
+      // Another source asks anew. A body that draws fewer rows than it loads
+      // counts them instead: a source may be new with every page.
+      () => (drawnCount() === undefined ? source.value.fetchNextPage : null),
+      () => (drawnCount() === undefined ? source.value.tableEngine : null),
     ],
     ([element, enabled, , mounted], _previous, onCleanup) => {
       if (
