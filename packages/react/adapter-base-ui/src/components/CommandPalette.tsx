@@ -55,6 +55,9 @@ function Surface({
         >
           <Dialog.Popup
             aria-label={label}
+            // Core hands the focus back before a command runs; Base UI would
+            // do it a moment after, over what the command focused.
+            finalFocus={false}
             className={cx("adapttable-popup", className)}
             data-adapttable-part="command-palette"
             style={{ maxWidth: 520, width: "100%", padding: "0.75rem" }}
