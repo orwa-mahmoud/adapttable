@@ -628,7 +628,12 @@ export function useDataTableShell<TRow>(
   const filterPanel = state.get(filterViewKey<TRow>());
   useScrollReset({
     root,
-    keys: () => scrollResetKeys(source.value, filterPanel.value?.count ?? 0),
+    // The filters count by value: another value in the same filter shows other
+    // rows, and a source may hand equal values over anew.
+    keys: () => [
+      ...scrollResetKeys(source.value, filterPanel.value?.count ?? 0),
+      stableKey([source.value.extra, source.value.filterTree]),
+    ],
     enabled: () => resolved.value.scrollToTopOnChange ?? true,
     offset: () => toValue(resolved.value.stickyTop) ?? 0,
     gap: () => resolved.value.scrollTopGap ?? 8,
