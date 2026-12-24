@@ -4149,8 +4149,8 @@ End. `injectOutsidePress(root, close)` closes on a press outside `root`, and
 `closeOnEscape(event, close)` on an Escape that then goes no further.
 `injectLiveContextMenu(props)` is a kit's live context menu, and
 `injectMenuAtPoint(menu, props)` keeps a menu element the kit draws itself at
-the point it was opened. `injectPanelUnderTrigger(open, trigger, panel)` keeps a
-native panel under its button, `injectHeaderFilterTrigger(props)` returns what a
+the point it was opened. `AdaptUnderTrigger` keeps a native panel under its
+button, `AdaptNativeMoveMenu` makes a `<details>` a row's move menu, `injectHeaderFilterTrigger(props)` returns what a
 header filter funnel draws (`HeaderFilterTrigger`), and `AdaptNativeSheet` and
 `AdaptNativeExamples` make a native `<dialog>` and `<details>` the assistant's
 sheet and examples menu.

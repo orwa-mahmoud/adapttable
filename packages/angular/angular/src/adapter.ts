@@ -232,7 +232,7 @@ export {
   type HeaderFilterTrigger,
   injectHeaderFilterTrigger,
 } from "./filters/headerFilterTrigger";
-export { injectPanelUnderTrigger } from "./filters/placeUnderTrigger";
+export { AdaptUnderTrigger } from "./filters/placeUnderTrigger";
 export {
   type FiltersMode,
   type FiltersView,
@@ -356,6 +356,7 @@ export {
   type TableSurfaceView,
 } from "./layout/tableSurfaceHost";
 export { AdaptExtraRowContent } from "./rows/extraRowContent";
+export { AdaptNativeMoveMenu } from "./rows/nativeMoveMenu";
 export {
   type ActionItem,
   AdaptActionIcon,

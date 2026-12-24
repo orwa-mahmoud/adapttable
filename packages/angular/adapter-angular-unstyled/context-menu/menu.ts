@@ -22,8 +22,6 @@ import {
   viewChild,
 } from "@angular/core";
 
-const SEPARATOR_PROPS = {};
-
 /** One entry. */
 @Component({
   selector: "adapt-context-menu-item",
@@ -93,7 +91,7 @@ export class AdaptContextMenuSeparator {
         @if (row.item.separatorBefore === true) {
           <ng-container
             [adaptControl]="props().Separator"
-            [adaptControlProps]="separatorProps"
+            [adaptControlProps]="row"
           />
         }
         <ng-container [adaptControl]="props().Item" [adaptControlProps]="row" />
@@ -105,8 +103,6 @@ export class AdaptContextMenuSurface {
   /** The chrome's surface props. */
   readonly props = input.required<ContextMenuSurfaceSlotProps>();
   private readonly menu = viewChild<ElementRef<HTMLElement>>("menu");
-  /** The divider takes no fields. */
-  protected readonly separatorProps = SEPARATOR_PROPS;
 
   constructor() {
     injectMenuAtPoint(this.menu, this.props);

@@ -28,8 +28,6 @@ import {
   NgbDropdownMenu,
 } from "@ng-bootstrap/ng-bootstrap/dropdown";
 
-const SEPARATOR_PROPS = {};
-
 /** One entry. */
 @Component({
   selector: "adapt-context-menu-item",
@@ -116,7 +114,7 @@ export class AdaptContextMenuSeparator {
           @if (row.item.separatorBefore === true) {
             <ng-container
               [adaptControl]="props().Separator"
-              [adaptControlProps]="separatorProps"
+              [adaptControlProps]="row"
             />
           }
           <ng-container
@@ -134,8 +132,6 @@ export class AdaptContextMenuSurface {
   readonly props = input.required<ContextMenuSurfaceSlotProps>();
   private readonly dropdown = viewChild.required(NgbDropdown);
   private readonly keys = viewChild.required(AdaptMenuKeys);
-  /** The divider takes no fields. */
-  protected readonly separatorProps = SEPARATOR_PROPS;
 
   constructor() {
     // Opening through the dropdown is what places it: one that is open from the

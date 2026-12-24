@@ -21,8 +21,6 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { BrnPopover, BrnPopoverContent } from "@spartan-ng/brain/popover";
 import { BrnSeparator } from "@spartan-ng/brain/separator";
 
-const SEPARATOR_PROPS = {};
-
 /** One entry. */
 @Component({
   imports: [HlmButton],
@@ -106,7 +104,7 @@ export class AdaptContextMenuSeparator {
             @if (row.item.separatorBefore === true) {
               <ng-container
                 [adaptControl]="props().Separator"
-                [adaptControlProps]="separatorProps"
+                [adaptControlProps]="row"
               />
             }
             <ng-container
@@ -121,8 +119,6 @@ export class AdaptContextMenuSeparator {
 export class AdaptContextMenuSurface {
   /** The chrome's surface props. */
   readonly props = input.required<ContextMenuSurfaceSlotProps>();
-  /** The divider takes no fields. */
-  protected readonly separatorProps = SEPARATOR_PROPS;
 
   /** Escape closes the menu and goes no further. */
   protected escape(event: Event): void {

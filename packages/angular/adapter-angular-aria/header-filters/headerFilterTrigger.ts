@@ -5,18 +5,12 @@
  */
 import {
   AdaptIcon,
+  AdaptUnderTrigger,
   type FilterHeaderControlProps,
   injectHeaderFilterTrigger,
-  injectPanelUnderTrigger,
 } from "@adapttable/angular/adapter";
 import { AdaptAutoFilterForm } from "@adapttable/angular-aria";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  type ElementRef,
-  input,
-  viewChild,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 /**
  * The funnel on a column's header: opens that column's filter field under
@@ -28,7 +22,7 @@ import {
 @Component({
   host: { class: "adapt-aria" },
   selector: "adapt-header-filter-trigger",
-  imports: [AdaptAutoFilterForm, AdaptIcon],
+  imports: [AdaptAutoFilterForm, AdaptIcon, AdaptUnderTrigger],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -50,7 +44,7 @@ import {
       </summary>
       @if (filter.overlay.open()) {
         <div
-          #panel
+          [adaptUnderTrigger]="trigger"
           role="dialog"
           [attr.aria-label]="filter.caption()"
           data-adapttable-part="filter-header-cell"
@@ -73,10 +67,4 @@ export class AdaptHeaderFilterTrigger {
 
   /** The funnel's state, and its panel's. */
   protected readonly filter = injectHeaderFilterTrigger(this.props);
-  private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
-  private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
-
-  constructor() {
-    injectPanelUnderTrigger(this.filter.overlay.open, this.trigger, this.panel);
-  }
 }
