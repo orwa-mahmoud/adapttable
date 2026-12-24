@@ -19,6 +19,7 @@ import type * as columnLayoutModule from "../../../adapter-angular-unstyled/colu
 import type * as columnMenu from "../../../adapter-angular-unstyled/column-menu/index";
 import type * as columnSelectionModule from "../../../adapter-angular-unstyled/column-selection/index";
 import type * as commandPaletteModule from "../../../adapter-angular-unstyled/command-palette/index";
+import type * as contextMenuModule from "../../../adapter-angular-unstyled/context-menu/index";
 import type * as densityModule from "../../../adapter-angular-unstyled/density/index";
 import type * as editing from "../../../adapter-angular-unstyled/editing/index";
 import type * as exportModule from "../../../adapter-angular-unstyled/export/index";
@@ -56,6 +57,7 @@ export interface AngularKitFeatures {
   readonly columnLayoutFamily: typeof columnLayoutModule.columnLayoutFamily;
   readonly columnLayout: typeof columnLayoutModule.columnLayout;
   readonly commandPalette: typeof commandPaletteModule.commandPalette;
+  readonly contextMenu: typeof contextMenuModule.contextMenu;
   readonly dirtyIndicators: typeof editing.dirtyIndicators;
   readonly filterTypes: typeof filters.filterTypes;
   readonly selection: typeof selectionModule.selection;

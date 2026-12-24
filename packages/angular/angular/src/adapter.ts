@@ -18,11 +18,15 @@ export {
 } from "./actions/commandPaletteChrome";
 export {
   AdaptContextMenuChrome,
+  type ContextMenuItemSlotProps,
   type ContextMenuRow,
   type ContextMenuSlots,
+  type ContextMenuSurfaceSlotProps,
 } from "./actions/contextMenuChrome";
 export {
   AdaptCommandEmpty,
+  type CommandInputSlotProps,
+  type CommandItemSlotProps,
   commandPaletteInputValue,
 } from "./actions/kitCommandPaletteShared";
 export {
@@ -169,6 +173,10 @@ export {
   rowEditControls,
   type RowEditControlsOptions,
 } from "./editing/rowEditGate";
+export {
+  type RowEditButtonFace,
+  rowEditButtonFace,
+} from "./editing/rowEditGlyphs";
 export { rowEditingSignature, rowIsDirty } from "./editing/rowEditingHelpers";
 export { AdaptExportAnnouncer } from "./export/exportAnnouncer";
 export {
@@ -215,7 +223,11 @@ export {
   filtersViewFor,
   type FiltersViewInput,
 } from "./filters/tableFilters";
-export { AdaptFindBarChrome, type FindBarSlots } from "./find/findBar";
+export {
+  AdaptFindBarChrome,
+  FIND_GLYPH,
+  type FindBarSlots,
+} from "./find/findBar";
 export {
   AdaptColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxProps,
@@ -234,6 +246,7 @@ export {
   type GridFocusAnnouncement,
 } from "./focus/gridFocusAnnouncer";
 export { keepFocusNear } from "./focus/keepFocusNear";
+export { onOutsidePress } from "./focus/outsidePress";
 export { AdaptMenuKeys, AdaptPanelFocus } from "./focus/panelFocus";
 export { selectionStatsOf } from "./focus/selectionStats";
 export {
@@ -307,7 +320,10 @@ export { injectPopoverSpace } from "./layout/popoverSpace";
 export {
   AdaptSidePanelChrome,
   AdaptSidePanelLayout,
+  type SidePanelCloseSlotProps,
+  type SidePanelFrameSlotProps,
   type SidePanelSlots,
+  type SidePanelTabSlotProps,
 } from "./layout/sidePanelChrome";
 export { AdaptTableRegion } from "./layout/tableRegion";
 export {

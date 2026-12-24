@@ -13,6 +13,7 @@ import {
 import { columnMenu } from "@adapttable/taiga-ui/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/taiga-ui/column-selection";
 import { commandPalette } from "@adapttable/taiga-ui/command-palette";
+import { contextMenu } from "@adapttable/taiga-ui/context-menu";
 import { densityChooser } from "@adapttable/taiga-ui/density";
 import {
   dirtyIndicators,
@@ -96,6 +97,7 @@ export const kit: AngularKitUnderTest = {
     columnLayoutFamily,
     columnLayout,
     commandPalette,
+    contextMenu,
     dirtyIndicators,
     filterTypes,
     selection,

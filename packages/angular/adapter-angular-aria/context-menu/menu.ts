@@ -4,19 +4,23 @@
 import {
   AdaptContextMenuChrome,
   AdaptControl,
+  AdaptPanelFocus,
   ADAPTTABLE_CONTEXT_MENU,
+  type ContextMenuItemSlotProps,
   type ContextMenuSlots,
+  type ContextMenuSurfaceSlotProps,
   injectTableContextMenu,
+  onOutsidePress,
   placeMenuAtPoint,
   type TableContextMenuOptions,
 } from "@adapttable/angular/adapter";
 import { Menu, MenuItem } from "@angular/aria/menu";
 import {
-  afterNextRender,
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   type ElementRef,
   inject,
@@ -50,14 +54,7 @@ const SEPARATOR_PROPS = {};
 })
 export class AdaptContextMenuItem {
   /** The entry and the action that closes the menu first. */
-  readonly props = input.required<{
-    readonly item: {
-      readonly label: string;
-      readonly disabled?: boolean;
-      readonly danger?: boolean;
-    };
-    readonly onSelect: () => void;
-  }>();
+  readonly props = input.required<ContextMenuItemSlotProps>();
 }
 
 /** The divider between groups of entries. */
@@ -82,7 +79,7 @@ export class AdaptContextMenuSeparator {
   host: { class: "adapt-aria" },
   selector: "adapt-context-menu-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdaptControl, Menu],
+  imports: [AdaptPanelFocus, AdaptControl, Menu],
   template: `
     <div
       #menu
@@ -101,7 +98,8 @@ export class AdaptContextMenuSeparator {
       [style.min-width.px]="180"
       [style.background]="'canvas'"
       [style.color]="'canvastext'"
-      (keydown)="onKey($event)"
+      adaptPanelFocus
+      (keydown.escape)="escape($event)"
     >
       @for (row of props().rows; track row.item.key) {
         @if (row.item.separatorBefore === true) {
@@ -117,21 +115,7 @@ export class AdaptContextMenuSeparator {
 })
 export class AdaptContextMenuSurface {
   /** The chrome's surface props. */
-  readonly props = input.required<{
-    readonly at: { readonly x: number; readonly y: number };
-    readonly label: string;
-    readonly onClose: () => void;
-    readonly className?: string;
-    readonly rows: readonly {
-      readonly item: {
-        readonly key: string;
-        readonly separatorBefore?: boolean;
-      };
-      readonly onSelect: () => void;
-    }[];
-    readonly Item: ContextMenuSlots["Item"];
-    readonly Separator: ContextMenuSlots["Separator"];
-  }>();
+  readonly props = input.required<ContextMenuSurfaceSlotProps>();
   private readonly menu = viewChild<ElementRef<HTMLElement>>("menu");
   /** The divider takes no fields. */
   protected readonly separatorProps = SEPARATOR_PROPS;
@@ -141,35 +125,21 @@ export class AdaptContextMenuSurface {
       const menu = this.menu()?.nativeElement;
       if (menu) placeMenuAtPoint(menu, this.props().at);
     });
-    afterNextRender(() => {
-      this.entries()[0]?.focus();
-    });
-    effect((onCleanup) => {
-      const dismiss = (event: MouseEvent): void => {
-        const root = this.menu()?.nativeElement;
-        if (!root?.contains(event.target as Node)) this.props().onClose();
-      };
-      document.addEventListener("mousedown", dismiss, true);
-      onCleanup(() => {
-        document.removeEventListener("mousedown", dismiss, true);
-      });
-    });
+    inject(DestroyRef).onDestroy(
+      onOutsidePress(
+        () => this.menu()?.nativeElement,
+        () => {
+          this.props().onClose();
+        }
+      )
+    );
   }
 
-  /** Aria owns arrows and typeahead; the host owns dismissal. */
-  protected onKey(event: KeyboardEvent): void {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      this.props().onClose();
-    }
-  }
-
-  private entries(): HTMLElement[] {
-    return [
-      ...(this.menu()?.nativeElement.querySelectorAll<HTMLElement>(
-        '[role="menuitem"]'
-      ) ?? []),
-    ];
+  /** Escape closes the menu and goes no further. */
+  protected escape(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.props().onClose();
   }
 }
 

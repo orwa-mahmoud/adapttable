@@ -4,9 +4,9 @@
 import { ADAPTTABLE_FIND_STATE } from "@adapttable/angular";
 import {
   AdaptFindBarChrome,
+  FIND_GLYPH,
   type FindBarProps,
   type FindBarSlots,
-  type FindButtonKind,
   type FindButtonProps,
   type FindSearchProps,
   type ToolbarEntrySlotProps,
@@ -22,12 +22,6 @@ import {
 } from "@angular/core";
 import { NzButtonModule } from "ng-zorro-antd/button";
 import { NzInputModule } from "ng-zorro-antd/input";
-
-const FIND_GLYPH: Record<FindButtonKind, string> = {
-  previous: "↑",
-  next: "↓",
-  close: "✕",
-};
 
 /** The search box the find bar focuses when it opens. @internal */
 @Component({

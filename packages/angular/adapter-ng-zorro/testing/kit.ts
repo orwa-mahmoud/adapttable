@@ -13,6 +13,7 @@ import {
 import { columnMenu } from "@adapttable/ng-zorro/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/ng-zorro/column-selection";
 import { commandPalette } from "@adapttable/ng-zorro/command-palette";
+import { contextMenu } from "@adapttable/ng-zorro/context-menu";
 import { densityChooser } from "@adapttable/ng-zorro/density";
 import {
   dirtyIndicators,
@@ -95,6 +96,7 @@ export const kit: AngularKitUnderTest = {
     columnLayoutFamily,
     columnLayout,
     commandPalette,
+    contextMenu,
     dirtyIndicators,
     filterTypes,
     selection,

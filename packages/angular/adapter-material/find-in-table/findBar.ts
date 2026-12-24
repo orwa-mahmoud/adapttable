@@ -4,9 +4,9 @@
 import { ADAPTTABLE_FIND_STATE } from "@adapttable/angular";
 import {
   AdaptFindBarChrome,
+  FIND_GLYPH,
   type FindBarProps,
   type FindBarSlots,
-  type FindButtonKind,
   type FindButtonProps,
   type FindSearchProps,
   type ToolbarEntrySlotProps,
@@ -23,12 +23,6 @@ import {
 import { MatButtonModule } from "@angular/material/button";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
-
-const FIND_GLYPH: Record<FindButtonKind, string> = {
-  previous: "↑",
-  next: "↓",
-  close: "✕",
-};
 
 /** The search box the find bar focuses when it opens. @internal */
 @Component({

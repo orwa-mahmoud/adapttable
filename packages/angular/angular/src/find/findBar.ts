@@ -5,6 +5,7 @@
 import { type TableLabels } from "@adapttable/core";
 import {
   FIND_LABELS,
+  type FindButtonKind,
   type FindButtonProps,
   type FindInTableState,
   findMatchCountText,
@@ -27,6 +28,17 @@ import {
 import { AdaptControl } from "../control";
 
 const FIND_GROUPS = [FIND_LABELS] as const;
+
+/**
+ * The glyph of each of the find bar's buttons.
+ *
+ * @public
+ */
+export const FIND_GLYPH: Readonly<Record<FindButtonKind, string>> = {
+  previous: "↑",
+  next: "↓",
+  close: "✕",
+};
 
 /**
  * The kit's controls for `AdaptFindBarChrome`. Each is a standalone

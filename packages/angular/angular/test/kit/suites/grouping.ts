@@ -304,6 +304,33 @@ export function groupingTests(
         ]);
       });
 
+      it("closes the groups it is told from the start, and lets them open", async () => {
+        let closed: string[] = [];
+        const first = await mount([
+          grouping("team", {
+            onCollapsedGroupIdsChange: (ids) => {
+              closed = ids;
+            },
+          }),
+        ]);
+        all("group-toggle")[0]!.click();
+        await first();
+        document.body.replaceChildren();
+
+        const settle = await mount([
+          grouping("team", { defaultCollapsedGroupIds: closed }),
+        ]);
+        expect(bodyOrder()).toEqual([
+          "group:Core",
+          "group:Web",
+          "Test",
+          "Demo",
+        ]);
+        all("group-toggle")[0]!.click();
+        await settle();
+        expect(bodyOrder()).toHaveLength(7);
+      });
+
       it("closes each group with a footer carrying its subtotal", async () => {
         await mount([
           grouping<Task>("team", {
