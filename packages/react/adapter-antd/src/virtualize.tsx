@@ -32,8 +32,8 @@ function AntdChromeBody<TRow>({
   const body = usePlainChromeBodyData(chrome, props);
   const rowScroll = useAntdRowScrollHandles();
   const getRowId = chrome.getRowId;
-  // antd's own virtual `<Table>` windows flat desktop rows; it pages from
-  // its scroller, and find scrolls that scroller to an off-window match.
+  // antd's own virtual `<Table>` windows flat desktop rows and pages from its
+  // scroller. Whichever window is live, a row outside it is scrolled to.
   const grouped = useFeatureState(GROUPING_STATE) !== undefined;
   const nativeVirtual =
     chrome.body === "desktop" && !grouped && !chrome.isPaged;
@@ -42,7 +42,7 @@ function AntdChromeBody<TRow>({
     [rowScroll, getRowId]
   );
   return (
-    <RowScrollContext.Provider value={nativeVirtual ? scrollToRow : null}>
+    <RowScrollContext.Provider value={scrollToRow}>
       {children(nativeVirtual ? { ...body, canLoadMore: false } : body)}
     </RowScrollContext.Provider>
   );

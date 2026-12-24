@@ -25,7 +25,7 @@ import type { DataTableClassNames } from "../types";
 import { useClassNames } from "./classNamesContext";
 import { useMobileTarget } from "./mobileTarget";
 
-/** The least size of a chip's remove button under a mouse pointer. */
+/** The least size of a remove button under a mouse pointer. */
 const REMOVE = { minWidth: 24, minHeight: 24 } as const;
 
 /** Closed add control: the shown placeholder plus the native chevron. */
@@ -243,12 +243,14 @@ function AggregationRemove({
   ...rest
 }: Readonly<GroupingPanelAggregationRemoveProps>): ReactElement {
   const classNames = useClassNames();
+  const removeTarget = useMobileTarget() ?? REMOVE;
   return (
     <button
       type="button"
       aria-label={label}
       onClick={onRemove}
       className={classNames.groupingAggregationRemove}
+      style={removeTarget}
       {...rest}
     >
       {"\u00d7"}
@@ -312,6 +314,7 @@ function AggregationRestore({
       disabled={disabled}
       onClick={onRestore}
       className={classNames.groupingAggregationsRestore}
+      style={useMobileTarget()}
       {...rest}
     >
       {label}

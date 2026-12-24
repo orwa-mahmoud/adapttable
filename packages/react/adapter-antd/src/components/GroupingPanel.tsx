@@ -15,11 +15,55 @@ import {
 } from "@adapttable/react/adapter";
 import { Button, Card, Flex, Select, Tag, Typography } from "antd";
 
+import { useMobileTarget } from "./mobileTarget";
+
 const TOUCH_TARGET = 44;
+
+/** The least size of an aggregation's remove button under a mouse pointer. */
+const REMOVE = { minWidth: 24, minHeight: 24 } as const;
 
 /** Closed add control: the shown placeholder plus the kit chevron. */
 function addControlWidth(label: string): string {
   return `calc(${Math.max(label.length, 1)}ch + 2.75rem)`;
+}
+
+function AggregationRemove({
+  label,
+  onRemove,
+  ...rest
+}: Readonly<GroupingPanelAggregationRemoveProps>) {
+  const target = useMobileTarget() ?? REMOVE;
+  return (
+    <Button
+      type="text"
+      size="small"
+      aria-label={label}
+      onClick={onRemove}
+      style={{ ...target, padding: 0 }}
+      {...rest}
+    >
+      {"\u00d7"}
+    </Button>
+  );
+}
+
+function AggregationRestore({
+  label,
+  disabled,
+  onRestore,
+  ...rest
+}: Readonly<GroupingPanelRestoreProps>) {
+  return (
+    <Button
+      size="small"
+      disabled={disabled}
+      onClick={onRestore}
+      style={useMobileTarget()}
+      {...rest}
+    >
+      {label}
+    </Button>
+  );
 }
 
 const slots: GroupingPanelSlots = {
@@ -236,21 +280,7 @@ const slots: GroupingPanelSlots = {
       )}
     </Flex>
   ),
-  AggregationRemove: ({
-    label,
-    onRemove,
-    ...rest
-  }: GroupingPanelAggregationRemoveProps) => (
-    <Button
-      type="text"
-      size="small"
-      aria-label={label}
-      onClick={onRemove}
-      {...rest}
-    >
-      {"\u00d7"}
-    </Button>
-  ),
+  AggregationRemove,
   AggregationPicker: ({
     label,
     options,
@@ -286,16 +316,7 @@ const slots: GroupingPanelSlots = {
       />
     );
   },
-  AggregationRestore: ({
-    label,
-    disabled,
-    onRestore,
-    ...rest
-  }: GroupingPanelRestoreProps) => (
-    <Button size="small" disabled={disabled} onClick={onRestore} {...rest}>
-      {label}
-    </Button>
-  ),
+  AggregationRestore,
 };
 
 /**

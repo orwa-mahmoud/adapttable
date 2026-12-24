@@ -79,6 +79,21 @@ describe("unstyled GroupingPanel", () => {
     ).toHaveStyle({ minWidth: size, minHeight: size });
   });
 
+  it.each([
+    [false, "24px"],
+    [true, "44px"],
+  ])(
+    "sizes an aggregation's remove button (phone: %s) to %s",
+    (mobile, size) => {
+      render(<Harness initial={["team"]} mobile={mobile} />);
+      expect(
+        document.querySelector(
+          '[data-adapttable-part="grouping-aggregation-remove"]'
+        )
+      ).toHaveStyle({ minWidth: size, minHeight: size });
+    }
+  );
+
   it("renders above the table with shared part names and native controls", () => {
     renderTable(["team"]);
 

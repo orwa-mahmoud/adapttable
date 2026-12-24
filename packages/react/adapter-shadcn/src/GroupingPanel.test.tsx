@@ -27,7 +27,7 @@ const columns: ColumnDef<Row>[] = [
   },
 ];
 
-function Harness() {
+function Harness({ mobile = false }: Readonly<{ mobile?: boolean }>) {
   const urlAdapter = useMemo(() => createMemoryAdapter(""), []);
   const source = useFrontendData({
     data: [{ id: "1", team: "Core", status: "Open" }],
@@ -39,12 +39,28 @@ function Harness() {
       source={source}
       columns={columns}
       rowKey={(row) => row.id}
+      forceMobile={mobile}
       features={[groupingPanel<Row>(["team"], {})]}
     />
   );
 }
 
 describe("shadcn grouping panel", () => {
+  it.each([
+    [false, "24px"],
+    [true, "44px"],
+  ])(
+    "sizes an aggregation's remove button (phone: %s) to %s",
+    (mobile, size) => {
+      render(<Harness mobile={mobile} />);
+      expect(
+        document.querySelector(
+          '[data-adapttable-part="grouping-aggregation-remove"]'
+        )
+      ).toHaveStyle({ minWidth: size, minHeight: size });
+    }
+  );
+
   it("re-exports the native panel with shadcn mappings on every new control", () => {
     render(<Harness />);
 

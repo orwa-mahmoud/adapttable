@@ -26,11 +26,14 @@ React tables use more of their library's own components, and phone cards read at
 - A blocked row action states its reason as text in the row menu of every kit, on touch screens too. In Base UI, Chakra, Radix, MUI and Mantine a blocked button, in a row or on the selection bar, shows its reason on hover, and a screen reader reads it.
 - **Radix, Base UI and MUI**: an action with `color: "red"`, `"danger"` or `"error"` is drawn as a destructive one, in a row, in its menu and on the selection bar.
 - **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the menu, dialog or drawer around the field closes on the next one.
-- The button that removes a filter chip, takes a column out of the grouping or deletes a saved view is at least 24 px, and 44 px on a phone, and a long filter value wraps inside its chip.
+- The button that removes a filter chip, takes a column or an aggregation out of the grouping or deletes a saved view is at least 24 px, and 44 px on a phone, and a long filter value wraps inside its chip.
+- **Ant Design** 6.0 to 6.3: a filter chip's close icon has the same sizes, and Tab reaches it and Enter or Space removes the filter.
 - Detail, group, tree and column group chevrons point the way the table reads, and turn at once for a reader who asked for less motion.
 - In Unstyled and shadcn, an Escape that drops a word being composed leaves a header's filter open.
 - **Radix**: stepping through the find matches leaves the focus on the match.
 - **Ant Design**: an open find bar, and a cell whose value was refused, leave the focus where you moved it.
 - **Ant Design**: a windowed table whose first rows do not fill its box loads more until they do.
 - **Ant Design**: a table with `virtualize()` works on React 18.
+- **Ant Design**: with `virtualize()`, the last group can be scrolled to, on a desktop, in a `maxHeight` box and on a phone, a tree's phone cards are windowed too, and find brings a match in any group into view.
+- **Ant Design**: Enter, paste, fill and find act on the row you see in a table with groups, extra rows or pinned rows, `summaryRow` totals leave pinned totals out, and phone cards draw your `extraRows`.
 - A group's toggle and its checkbox say which group they act on: "Collapse group: Asia", "Select all: Asia".

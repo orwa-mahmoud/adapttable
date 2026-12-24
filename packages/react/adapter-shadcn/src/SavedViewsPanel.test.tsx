@@ -49,6 +49,7 @@ const FIELDS: Record<keyof SavedViewsPanelProps, true> = {
   onMove: true,
   onSetDefault: true,
   onRemove: true,
+  error: true,
   labels: true,
   footer: true,
   className: true,
@@ -87,7 +88,7 @@ describe("SavedViewsPanelProps", () => {
     expect(Object.keys(FIELDS).sort(byName)).toEqual(
       Object.keys(derivedFields).sort(byName)
     );
-    expect(Object.keys(FIELDS)).toHaveLength(10);
+    expect(Object.keys(FIELDS)).toHaveLength(11);
   });
 });
 
@@ -98,6 +99,18 @@ describe("SavedViewsPanel", () => {
     const apply = screen.getByRole("button", { name: "Open items" });
     expect(apply).toBeInTheDocument();
     expect(apply).toHaveClass(...shadcnClassNames.viewsItem.split(" "));
+  });
+
+  it("says a change was not kept while the views carry an error", () => {
+    const { rerender } = render(
+      <SavedViewsPanel views={VIEWS} {...handlers} error={new Error("Quota")} />
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /^Saved views could not be updated$/
+    );
+
+    rerender(<SavedViewsPanel views={VIEWS} {...handlers} />);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("merges your class map over the preset, key by key", () => {

@@ -464,6 +464,8 @@ export interface BuildColumnsOptions<TRow> {
   rowReorder?: RowReorderState<TRow>;
   /** Data-leaf indexes from the binding, excluding native synthetic rows. */
   reorderIndices?: ReadonlyMap<string, number>;
+  /** Each row's place among the rows drawn, where antd counts otherwise. */
+  rowIndices?: ReadonlyMap<string, number>;
   /** Dataset offset of the first rendered row (page / virtual window). */
   windowStart: number;
   /** Per-row body cells so `onCell` can apply col/row spans. */
@@ -718,6 +720,33 @@ function antdRecordId<TRow>(
   return getRowId(record);
 }
 
+/**
+ * A record's row number as the grid, find and the host count it: the pinned
+ * totals and the rows, without the headers, extras and spacers antd counts.
+ */
+export function drawnRowNumber<TRow>(
+  record: GroupedDataRecord<TRow>,
+  antdIndex: number,
+  rowIndices: ReadonlyMap<string, number> | undefined,
+  getRowId: (row: TRow) => string,
+  summaryTop: readonly TRow[],
+  summaryBottom: readonly TRow[]
+): number {
+  if (
+    !rowIndices ||
+    isAdaptTableExtraRow(record) ||
+    isAdaptTableGroupRow(record)
+  ) {
+    return antdIndex;
+  }
+  const top = summaryTop.indexOf(record);
+  if (top >= 0) return top;
+  const bottom = summaryBottom.indexOf(record);
+  if (bottom >= 0) return summaryTop.length + rowIndices.size + bottom;
+  const index = rowIndices.get(getRowId(record));
+  return index === undefined ? antdIndex : summaryTop.length + index;
+}
+
 export function buildColumns<TRow>({
   gridFocus,
   getHeaderCellProps,
@@ -746,6 +775,7 @@ export function buildColumns<TRow>({
   tree,
   rowReorder,
   reorderIndices,
+  rowIndices,
   windowStart,
   cellsByRow,
   pinnedSummaryTop,
@@ -775,6 +805,15 @@ export function buildColumns<TRow>({
     gridFocus,
     tree,
   };
+  const numberOf = (record: GroupedDataRecord<TRow>, antdIndex: number) =>
+    drawnRowNumber(
+      record,
+      antdIndex,
+      rowIndices,
+      getRowId,
+      pinnedSummaryTop,
+      pinnedSummaryBottom
+    );
   // Each flexible column's share, from the same rule every other kit uses.
   const flexShares = columnFlexShares({
     columns,
@@ -878,9 +917,13 @@ export function buildColumns<TRow>({
         showSorterTooltip: false,
         onCell: (record: GroupedDataRecord<TRow>, rowIndex?: number) => {
           if (isAdaptTableExtraRow(record)) {
-            if (columnIndex === 0) {
+            const colSpan = grouping?.dataColumnCount ?? columns.length;
+            if (columnIndex === 0 && record.extraKind === "spacer") {
+              return { colSpan, style: { height: record.height, padding: 0 } };
+            }
+            if (columnIndex === 0 && record.extraKind !== "spacer") {
               return {
-                colSpan: grouping?.dataColumnCount ?? columns.length,
+                colSpan,
                 "data-adapttable-part": EXTRA_ROW_PARTS[record.extraKind].cell,
                 role:
                   record.extraKind === "separator" ? "separator" : undefined,
@@ -899,7 +942,7 @@ export function buildColumns<TRow>({
             column.align,
             grouping,
             record,
-            rowIndex,
+            rowIndex === undefined ? undefined : numberOf(record, rowIndex),
             gridFocus
           );
           if (isAdaptTableGroupRow(record) || !cellsByRow) return grouped;
@@ -983,7 +1026,14 @@ export function buildColumns<TRow>({
           _value: unknown,
           record: GroupedDataRecord<TRow>,
           index: number
-        ) => renderDataCell(column, columnIndex, record, index, cellOpts),
+        ) =>
+          renderDataCell(
+            column,
+            columnIndex,
+            record,
+            numberOf(record, index),
+            cellOpts
+          ),
       };
     }
   );
