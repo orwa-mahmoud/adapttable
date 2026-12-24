@@ -1086,10 +1086,22 @@ describe("finishShellBody", () => {
     const tree = { entries: ["all"], other: 2 };
     const out = finishShellBody(
       makeShell({ grouping, tree }),
-      makeBody({ groupingEntries: ["g1"], treeEntries: ["t1"] }),
+      makeBody({
+        groupingEntries: ["g1"],
+        treeEntries: ["t1"],
+        virtualization: {
+          enabled: true,
+          rows: [],
+          paddingTop: 10,
+          paddingBottom: 20,
+          firstEntry: 7,
+        },
+      }),
       compose
     );
     const tableProps = out.tableProps as Record<string, unknown>;
+    // The entries keep their place among all of them.
+    expect(tableProps.firstEntry).toBe(7);
     expect(tableProps.grouping).toEqual({ entries: ["g1"], other: 1 });
     expect(tableProps.tree).toEqual({ entries: ["t1"], other: 2 });
     expect(out.toolbarProps).toEqual({ search: "s" });

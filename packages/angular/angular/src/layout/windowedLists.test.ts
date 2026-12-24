@@ -3,18 +3,23 @@
  * several to a line, and a print. jsdom lays nothing out, so the tests give
  * the scroll box, the rows and the cards the sizes a browser would.
  */
+import { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
 import { extraRows } from "@adapttable/angular-unstyled/extra-rows";
 import { grouping } from "@adapttable/angular-unstyled/grouping";
+import { pinnedSummaryRows } from "@adapttable/angular-unstyled/pinned-summary-rows";
 import { rowDetail } from "@adapttable/angular-unstyled/row-detail";
+import { tree } from "@adapttable/angular-unstyled/tree";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  drawn,
   drawnIds,
   LONG,
   mountWindowHost,
+  type WindowRow,
   windowRows,
 } from "../../test/defaultWindow";
 
@@ -81,6 +86,9 @@ describe("a windowed list", () => {
       );
 
       globalThis.dispatchEvent(new Event("beforeprint"));
+      // `window.print()` reads the page as soon as its listeners return.
+      expect(drawnIds(root)).toEqual(loaded);
+      expect(drawn(root).at(-1)?.textContent).toContain(loaded.at(-1));
       await fixture.whenStable();
       expect(drawnIds(root)).toEqual(loaded);
 
@@ -91,6 +99,69 @@ describe("a windowed list", () => {
       });
     }
   );
+
+  it.each([
+    {
+      list: "a tree",
+      features: [
+        tree<WindowRow>({
+          getParentId: (row) => (row.id === "1" ? "0" : undefined),
+          expandedIds: ["0"],
+        }),
+      ],
+      headers: 0,
+    },
+    { list: "groups", features: [grouping("team")], headers: 1 },
+  ])(
+    "numbers the scrolled rows of $list among all of them",
+    async ({ features, headers }) => {
+      const fixture = mountWindowHost((host) => {
+        host.maxHeight.set(200);
+        host.features.set([...features, virtualize({ estimateRowSize: 40 })]);
+      });
+      const root = fixture.nativeElement as HTMLElement;
+      await vi.waitFor(async () => {
+        await fixture.whenStable();
+        expect(drawnIds(root).length).toBeGreaterThan(0);
+      });
+      const box = root.querySelector<HTMLElement>(
+        '[data-adapttable-part="scroll-box"]'
+      )!;
+      box.scrollTop = 100 * LINE_HEIGHT;
+      box.dispatchEvent(new Event("scroll"));
+      await vi.waitFor(async () => {
+        await fixture.whenStable();
+        expect(Number(drawnIds(root)[0])).toBeGreaterThan(50);
+      });
+      for (const row of drawn(root)) {
+        const id = Number(row.dataset.rowId);
+        expect(row.getAttribute("aria-rowindex")).toBe(String(id + 1));
+        expect(row.dataset.index).toBe(String(id + headers));
+      }
+    }
+  );
+
+  it("gives a pinned total no address in the grid", async () => {
+    const total = { id: "total", team: "All" };
+    const fixture = mountWindowHost((host) => {
+      host.data.set(windowRows(3));
+      host.features.set([
+        cellNavigation(),
+        pinnedSummaryRows({ top: [total], bottom: [total] }),
+      ]);
+    });
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const summaries = root.querySelectorAll(
+      '[data-adapttable-part^="pinned-summary"]'
+    );
+    expect(summaries).toHaveLength(2);
+    for (const summary of summaries) {
+      expect(summary.textContent).toContain("All");
+      expect(summary.querySelector("[data-grid-cell]")).toBeNull();
+    }
+    expect(root.querySelectorAll('[data-grid-cell="0:0"]')).toHaveLength(1);
+  });
 
   it("starts a line after a separator and gives an open card a line of its own", async () => {
     boxHeight = 800;

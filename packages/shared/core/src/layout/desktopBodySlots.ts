@@ -60,6 +60,16 @@ export interface DesktopBodySlotsInput<TRow, TWiring, TStyle> {
   readonly paddingTop: number;
   /** Bottom virtual spacer. */
   readonly paddingBottom: number;
+  /**
+   * The place of the first grouped or tree entry given, among all of them,
+   * when a window cut them.
+   */
+  readonly firstEntry?: number;
+  /**
+   * How many rows the table holds between its summary rows, drawn or not;
+   * the rendered rows' number when omitted.
+   */
+  readonly rowCount?: number;
   /** Grouped entries, when grouping renders. */
   readonly grouping:
     { readonly entries: readonly GroupedFlatEntry<TRow>[] } | undefined;
@@ -94,7 +104,8 @@ function extraSlot<TNode, TStyle>(
     render?: () => unknown;
   },
   columnSpan: number,
-  extraFill: (key: string) => TStyle | undefined
+  extraFill: (key: string) => TStyle | undefined,
+  windowIndex?: number
 ): ChromeExtraSlot<TNode, TStyle> {
   return {
     kind: "extra",
@@ -106,6 +117,7 @@ function extraSlot<TNode, TStyle>(
         ? (slot.render as (() => TNode) | undefined)
         : undefined,
     fillStyle: extraFill(slot.key),
+    ...(windowIndex === undefined ? {} : { windowIndex }),
   };
 }
 
@@ -125,9 +137,13 @@ export function desktopBodySlots<
   input: DesktopBodySlotsInput<TRow, TWiring, TStyle>
 ): ChromeBodySlot<TRow, TWiring, TNode, TStyle>[] {
   const slots: ChromeBodySlot<TRow, TWiring, TNode, TStyle>[] = [];
-  const { getRowId, columnSpan, extraFill } = input;
+  const { getRowId, columnSpan, extraFill, firstEntry } = input;
 
-  const summaries = (rows: readonly TRow[], side: RowPinSide) => {
+  const summaries = (
+    rows: readonly TRow[],
+    side: RowPinSide,
+    rowsAbove: number
+  ) => {
     for (const entry of pinnedSummaryEntries(rows, side)) {
       slots.push({
         kind: "row",
@@ -141,6 +157,7 @@ export function desktopBodySlots<
           treeEntry: undefined,
           measure: false,
           summary: true,
+          drawnIndex: rowsAbove + entry.index,
         }),
       });
     }
@@ -180,17 +197,26 @@ export function desktopBodySlots<
       slots.push({ kind: "virtualPad", key, height, colSpan: columnSpan });
   };
 
-  summaries(input.pinnedSummaryTop, "top");
+  summaries(input.pinnedSummaryTop, "top", 0);
   pinned(input.pinnedTopRows, "top");
   pad("pad-top", input.paddingTop);
   if (input.grouping) {
-    for (const entry of input.grouping.entries) {
+    for (const [offset, entry] of input.grouping.entries.entries()) {
+      const windowed =
+        firstEntry === undefined ? {} : { windowIndex: firstEntry + offset };
       if (entry.kind === "separator" || entry.kind === "fullWidth") {
-        slots.push(extraSlot<TNode, TStyle>(entry, columnSpan, extraFill));
+        slots.push(
+          extraSlot<TNode, TStyle>(
+            entry,
+            columnSpan,
+            extraFill,
+            windowed.windowIndex
+          )
+        );
         continue;
       }
       if (isGroupEntry(entry)) {
-        slots.push({ kind: "group", key: entry.key, entry });
+        slots.push({ kind: "group", key: entry.key, entry, ...windowed });
         continue;
       }
       slots.push({
@@ -204,12 +230,13 @@ export function desktopBodySlots<
           rowPinSide: undefined,
           treeEntry: undefined,
           measure: true,
+          ...windowed,
         }),
       });
     }
   } else {
     for (const slot of input.insertExtraRows(
-      preparedBodyEntries(input.entries, input.tree),
+      preparedBodyEntries(input.entries, input.tree, firstEntry),
       input.extraRows,
       (entry) => entry.key
     )) {
@@ -235,6 +262,10 @@ export function desktopBodySlots<
   }
   pad("pad-bottom", input.paddingBottom);
   pinned(input.pinnedBottomRows, "bottom");
-  summaries(input.pinnedSummaryBottom, "bottom");
+  summaries(
+    input.pinnedSummaryBottom,
+    "bottom",
+    input.pinnedSummaryTop.length + (input.rowCount ?? input.rows.length)
+  );
   return slots;
 }

@@ -85,6 +85,7 @@ export const DESKTOP_ROW_WIRING_KEYS = [
   "editingSignature",
   "focusSignature",
   "treeColumnKey",
+  "measuredIndex",
 ] as const;
 
 /**
@@ -265,6 +266,16 @@ export interface DesktopRowWiringArgs<TRow> {
   readonly measure: boolean;
   /** Whether it is a host summary row. */
   readonly summary?: boolean;
+  /**
+   * Its place among all the entries a window counts, when that is not
+   * `index`: grouped rows are counted with their headers and footers.
+   */
+  readonly windowIndex?: number;
+  /**
+   * A summary row's place among the rows the grid counts: the summary rows
+   * above, the table's rows, then the summary rows below.
+   */
+  readonly drawnIndex?: number;
 }
 
 /**
@@ -339,6 +350,8 @@ export interface DesktopRowWiringModel<
   leads: PinLeads;
   railInsets: RailInsets;
   focusIndex: number;
+  /** The place the window measures the row at; none for one not measured. */
+  measuredIndex: number | undefined;
   pinPart: DesktopRowPinPart;
   pinSticky: ReturnType<typeof pinnedRowSticky>;
   edgeRowPin: ReturnType<typeof pinnedRowCellStyle>;
@@ -380,9 +393,10 @@ function desktopFocusIndex(
   summary: boolean,
   sourceIndex: number,
   windowStart: number,
-  summaryTopCount: number
+  summaryTopCount: number,
+  drawnIndex: number | undefined
 ): number {
-  if (summary) return sourceIndex - windowStart;
+  if (summary) return drawnIndex ?? sourceIndex - windowStart;
   return sourceIndex + summaryTopCount;
 }
 
@@ -405,6 +419,8 @@ export function desktopRowDomProps<TRow>(args: {
   readonly table: { getRowProps(row: TRow, index: number): object };
   readonly row: TRow;
   readonly focusIndex: number;
+  /** The place the window measures the row at; none for one not measured. */
+  readonly measuredIndex?: number;
   readonly gridFocus: { getRowPropsAt(index: number): object } | undefined;
   readonly onRowClick: ((row: TRow) => void) | undefined;
   readonly handleRowClick: (row: TRow) => void;
@@ -445,6 +461,10 @@ export function desktopRowDomProps<TRow>(args: {
   const editing = args.editing as EditableCellEditing<TRow> | undefined;
   return {
     ...args.table.getRowProps(args.row, args.focusIndex),
+    // The window reads a measured element's place from this attribute.
+    ...(args.measuredIndex === undefined
+      ? {}
+      : { "data-index": args.measuredIndex }),
     "aria-selected": ariaSelected,
     ...treeRowAria(args.treeEntry),
     ...args.gridFocus?.getRowPropsAt(args.focusIndex),
@@ -496,8 +516,13 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
     summary,
     sourceIndex,
     ctx.windowStart,
-    ctx.summaryTopCount
+    ctx.summaryTopCount,
+    args.drawnIndex
   );
+  const measuredIndex =
+    measure && !rowPinSide && ctx.measureElement
+      ? (args.windowIndex ?? index)
+      : undefined;
   const pinPart = summaryOrPinPart(summary, rowPinSide);
   const pinSticky = pinnedRowSticky(
     rowPinSide,
@@ -574,6 +599,7 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
     leads,
     railInsets: ctx.railInsets,
     focusIndex,
+    measuredIndex,
     pinPart,
     pinSticky,
     edgeRowPin,
@@ -592,6 +618,7 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
       table: ctx.table,
       row,
       focusIndex,
+      measuredIndex,
       gridFocus: ctx.gridFocus,
       onRowClick: ctx.onRowClick,
       handleRowClick: ctx.handleRowClick,

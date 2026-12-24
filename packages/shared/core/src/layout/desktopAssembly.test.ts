@@ -513,9 +513,40 @@ describe("desktopRowWiring", () => {
     expect(top.pinPart).toBe("pinned-summary-top");
     expect(top.rowDomProps["aria-label"]).toBe("Summary");
 
+    const below = desktopRowWiring(
+      ctx,
+      rowArgs({ summary: true, rowPinSide: "bottom", drawnIndex: 9 })
+    );
+    expect(below.focusIndex).toBe(9);
+
     const unplaced = desktopRowWiring(ctx, rowArgs({ summary: true }));
     expect(unplaced.pinPart).toBeUndefined();
     expect(unplaced.rowDomProps["data-adapttable-part"]).toBe("row");
+  });
+});
+
+describe("a measured row's place", () => {
+  const indexOf = (
+    args: Partial<DesktopRowWiringArgs<Row>>,
+    measureElement: (() => void) | undefined = vi.fn()
+  ) =>
+    desktopRowWiring(
+      makeCtx({
+        measureElement,
+        table: { getRowProps: (_, index) => ({ "data-index": index }) },
+      }),
+      rowArgs(args)
+    ).rowDomProps["data-index"];
+
+  it("is the window's own count, whatever the grid counts", () => {
+    // Two totals stand above, and the row is the sixth of the data.
+    expect(indexOf({ index: 3 })).toBe(3);
+    expect(indexOf({ index: 3, windowIndex: 8 })).toBe(8);
+  });
+
+  it("is the grid's count for a row no window measures", () => {
+    expect(indexOf({ index: 3, measure: false })).toBe(7);
+    expect(indexOf({ index: 3, rowPinSide: "top" })).toBe(7);
   });
 });
 
@@ -644,6 +675,7 @@ describe("desktopBodySlots", () => {
       treeEntry: undefined,
       measure: false,
       summary: true,
+      drawnIndex: 0,
     });
     expect(separator).toEqual({
       kind: "extra",
@@ -685,6 +717,8 @@ describe("desktopBodySlots", () => {
     expect(bottomRow?.kind === "row" && bottomRow.wiring.rowPinSide).toBe(
       "bottom"
     );
+    // The grid counts it after the total above and the three rows.
+    expect(bottomRow?.kind === "row" && bottomRow.wiring.drawnIndex).toBe(4);
   });
 
   it("finds a pinned row's place in the rendered rows", () => {
@@ -730,6 +764,58 @@ describe("desktopBodySlots", () => {
       sourceIndex: 1,
       treeEntry: entries[1],
     });
+  });
+
+  it("gives the entries a window cut their place among all of them", () => {
+    const leaf = (key: string) => ({
+      row: ROWS[0]!,
+      key,
+      level: 0,
+      hasChildren: false,
+      expanded: false,
+      path: [],
+      descendantIds: [],
+    });
+    const tree = desktopBodySlots(
+      slotsInput({ tree: { entries: [leaf("x"), leaf("y")] }, firstEntry: 40 })
+    );
+    expect(
+      tree.map((slot) => slot.kind === "row" && slot.wiring.sourceIndex)
+    ).toEqual([40, 41]);
+
+    const entries = [
+      { kind: "group", key: "g5" },
+      { kind: "separator", key: "sep" },
+      { kind: "row", key: "b", row: ROWS[1], index: 30 },
+    ] as unknown as GroupedFlatEntry<Row>[];
+    const [group, extra, row] = desktopBodySlots(
+      slotsInput({ grouping: { entries }, firstEntry: 40 })
+    );
+    expect(group).toMatchObject({ kind: "group", windowIndex: 40 });
+    expect(extra).toMatchObject({ kind: "extra", windowIndex: 41 });
+    // The grid counts the row among the rows, the window among the entries.
+    expect(row?.kind === "row" && row.wiring).toMatchObject({
+      index: 30,
+      sourceIndex: 30,
+      windowIndex: 42,
+    });
+  });
+
+  it("counts the rows a window left out before a total below", () => {
+    const slots = desktopBodySlots(
+      slotsInput({
+        pinnedSummaryTop: [ROWS[0]!],
+        pinnedSummaryBottom: [ROWS[1]!, ROWS[2]!],
+        rowCount: 500,
+      })
+    );
+    expect(
+      slots.flatMap((slot) =>
+        slot.kind === "row" && slot.wiring.summary
+          ? [slot.wiring.drawnIndex]
+          : []
+      )
+    ).toEqual([0, 501, 502]);
   });
 
   it("renders grouped entries: headers, footers, more, extras and leaves", () => {

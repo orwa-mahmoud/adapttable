@@ -292,6 +292,12 @@ describe("bodyRowEntries", () => {
     );
     expect(body.map((entry) => entry.index)).toEqual([0, 1, 2, 3]);
     expect(body[1]?.treeEntry?.level).toBe(1);
+    // The part a window draws keeps its place among them all.
+    expect(
+      bodyRowEntries(rows, { entries: entries.slice(2) }, 2).map(
+        ({ key, index }) => [key, index]
+      )
+    ).toEqual(entries.slice(2).map(({ key }, offset) => [key, 2 + offset]));
   });
 });
 

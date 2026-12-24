@@ -766,6 +766,7 @@ describe("resolveBodyVirtualization", () => {
       rows: [],
       paddingTop: 30,
       paddingBottom: 70,
+      firstEntry: 3,
       measureElement,
     });
   });
