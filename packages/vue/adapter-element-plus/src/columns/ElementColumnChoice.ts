@@ -1,3 +1,4 @@
+import { isComposingKey } from "@adapttable/vue/adapter";
 import type { ColumnMenuSlots } from "@adapttable/vue/adapter";
 import { defineComponent, h, inject } from "vue";
 
@@ -18,7 +19,7 @@ export const ElementColumnChoice = defineComponent(
       if (
         event.key === "Escape" &&
         !event.defaultPrevented &&
-        !event.isComposing &&
+        !isComposingKey(event) &&
         target instanceof Element &&
         target.getAttribute("role") === "combobox" &&
         target.getAttribute("aria-expanded") === "false"

@@ -1,6 +1,7 @@
 import {
   type DensityChooserSlots,
   elementRef,
+  isComposingKey,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
   type ViewControlButtonProps,
@@ -167,7 +168,7 @@ export function nativeSavedViewsPanelSlots(
         onKeydown: (event: KeyboardEvent): void => {
           // What stands around the field closes on the Escape after this one.
           if (event.key === "Escape") event.stopPropagation();
-          if (event.isComposing) return;
+          if (isComposingKey(event)) return;
           if (event.key === "Enter") {
             event.preventDefault();
             props.onCommit();

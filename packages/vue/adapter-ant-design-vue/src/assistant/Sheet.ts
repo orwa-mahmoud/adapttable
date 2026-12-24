@@ -1,5 +1,6 @@
 import {
   firstTabbable,
+  isComposingKey,
   type TableAssistantSheetProps,
   trapTab,
   useScopeActivity,
@@ -21,7 +22,11 @@ export const AntdAssistantSheet = defineComponent(
     const panel = shallowRef<HTMLElement | null>(null);
     const keydown = (event: KeyboardEvent) => {
       if (panel.value && trapTab(event, panel.value)) return;
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        isComposingKey(event)
+      )
         return;
       event.preventDefault();
       event.stopPropagation();

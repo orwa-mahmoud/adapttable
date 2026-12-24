@@ -1,6 +1,7 @@
 import {
   type FilterPanelSurfaceProps,
   FULLSCREEN_MODEL,
+  isComposingKey,
   rtlScrollbarGutter,
   scheduleTick,
   useFeatureState,
@@ -65,7 +66,7 @@ export const ElementFilterSurface = defineComponent(
       // Element's focus trap releases on any Escape that reaches the document,
       // including one an inner control handled or an IME composition owns, so
       // the panel keeps those Escapes inside itself.
-      if (event.defaultPrevented || event.isComposing) {
+      if (event.defaultPrevented || isComposingKey(event)) {
         event.stopPropagation();
         return;
       }

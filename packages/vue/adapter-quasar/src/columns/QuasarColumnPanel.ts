@@ -1,4 +1,5 @@
 import {
+  isComposingKey,
   type ManagedOverlayPanelProps,
   scheduleTick,
   useScopeActivity,
@@ -163,7 +164,7 @@ export const QuasarColumnPanel = defineComponent(
         if (
           event.key !== "Escape" ||
           event.defaultPrevented ||
-          event.isComposing
+          isComposingKey(event)
         )
           return;
         event.preventDefault();

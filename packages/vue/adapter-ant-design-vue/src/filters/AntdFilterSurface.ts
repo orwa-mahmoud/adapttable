@@ -1,6 +1,7 @@
 import {
   type FilterPanelSurfaceProps,
   FULLSCREEN_MODEL,
+  isComposingKey,
   rtlScrollbarGutter,
   scheduleTick,
   trapTab,
@@ -113,7 +114,7 @@ export const AntdFilterSurface = defineComponent(
       if (event.key !== "Escape") return;
       // A nested overlay or an IME composition owns its own Escape, so the
       // panel keeps those inside itself.
-      if (event.defaultPrevented || event.isComposing) {
+      if (event.defaultPrevented || isComposingKey(event)) {
         event.stopPropagation();
         return;
       }

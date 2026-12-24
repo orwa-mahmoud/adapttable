@@ -1,3 +1,4 @@
+import { isComposingKey } from "@adapttable/vue/adapter";
 /** Quasar's menu owns dismissal; its native item focus is a DOM presentation. */
 export function focusMenuItem(root: HTMLElement | null): void {
   root
@@ -9,7 +10,7 @@ export function focusMenuItem(root: HTMLElement | null): void {
 export function moveMenuFocus(event: KeyboardEvent): void {
   if (
     event.defaultPrevented ||
-    event.isComposing ||
+    isComposingKey(event) ||
     !(event.currentTarget instanceof HTMLElement)
   )
     return;

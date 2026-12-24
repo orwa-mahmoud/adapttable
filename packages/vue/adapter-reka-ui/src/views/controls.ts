@@ -1,3 +1,4 @@
+import { isComposingKey } from "@adapttable/vue/adapter";
 import type {
   SavedViewsMenuSlots,
   SavedViewsPanelSlots,
@@ -118,7 +119,7 @@ export function rekaSavedPanelSlots(
           onKeydown: (event: KeyboardEvent) => {
             // What stands around the field closes on the Escape after this one.
             if (event.key === "Escape") event.stopPropagation();
-            if (event.isComposing) return;
+            if (isComposingKey(event)) return;
             if (event.key === "Enter") {
               event.preventDefault();
               control.onCommit();

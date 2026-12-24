@@ -1,4 +1,5 @@
 import {
+  isComposingKey,
   type TableAssistantSheetProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -24,7 +25,11 @@ export const VuetifyAssistantSheet = defineComponent(
     const ownsBackdrop = () =>
       dialog.value?.globalTop === true && dialog.value.localTop === true;
     const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        isComposingKey(event)
+      )
         return;
       event.preventDefault();
       event.stopPropagation();

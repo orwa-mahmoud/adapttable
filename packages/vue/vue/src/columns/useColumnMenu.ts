@@ -17,6 +17,7 @@ import {
   createColumnDragController,
   filterColumnMenuRows,
   hideAllColumns,
+  isComposingKey,
   isRtlElement,
   nextPinSide,
   pinActionLabel,
@@ -176,7 +177,7 @@ export function useColumnMenu<TRow>(
         if (
           !active.value ||
           !current?.canMove ||
-          event.isComposing ||
+          isComposingKey(event) ||
           event.defaultPrevented
         )
           return;

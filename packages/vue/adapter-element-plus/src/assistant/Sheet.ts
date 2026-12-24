@@ -1,4 +1,5 @@
 import {
+  isComposingKey,
   type TableAssistantSheetProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -18,7 +19,11 @@ export const ElementAssistantSheet = defineComponent(
     };
     const preventDefault = (event: Event) => event.preventDefault();
     const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        isComposingKey(event)
+      )
         return;
       event.preventDefault();
       event.stopPropagation();

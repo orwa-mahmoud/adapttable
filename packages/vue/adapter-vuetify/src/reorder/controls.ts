@@ -1,3 +1,4 @@
+import { isComposingKey } from "@adapttable/vue/adapter";
 import type { RowReorderControlSlots } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
@@ -38,7 +39,7 @@ export const vuetifyReorderSlots: RowReorderControlSlots = {
         },
         onDragend: dragProps.onDragEnd,
         onKeydown: (event: KeyboardEvent) => {
-          if (!event.defaultPrevented && !event.isComposing)
+          if (!event.defaultPrevented && !isComposingKey(event))
             onKeyDown({
               key: event.key,
               currentTarget:

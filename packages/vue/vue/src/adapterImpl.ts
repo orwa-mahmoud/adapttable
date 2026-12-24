@@ -646,6 +646,7 @@ export {
   isColumnGroupRenderKey,
   isColumnGroupStubKey,
   isColumnGroupSummaryKey,
+  isComposingKey,
   isDangerColor,
   isExtraEntry,
   orderedCardEntries,

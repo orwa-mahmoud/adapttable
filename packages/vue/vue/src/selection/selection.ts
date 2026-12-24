@@ -141,12 +141,15 @@ export function useRowSelection<TRow>(
   // Host-provided ids replace the broad scope without emitting a write back.
   // Narrow synchronously so same-turn bulk actions see only those ids.
   // The ids of a rekey the host accepts are the same rows, so the scope stays.
+  // So do the same ids in a new list, which a host's redraw can hand over.
   let moved: ReadonlySet<string> | undefined;
   watch(
     controlled,
-    (ids) => {
-      const accepted =
-        moved?.size === ids?.length && ids?.every((id) => moved?.has(id));
+    (ids, previous) => {
+      const same = (known: ReadonlySet<string> | undefined): boolean =>
+        known?.size === ids?.length &&
+        ids?.every((id) => known?.has(id)) === true;
+      const accepted = same(moved) || same(previous && new Set(previous));
       moved = undefined;
       if (!accepted) scope.narrow();
     },

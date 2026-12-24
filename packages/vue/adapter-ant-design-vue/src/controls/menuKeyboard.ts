@@ -1,3 +1,4 @@
+import { isComposingKey } from "@adapttable/vue/adapter";
 const ENABLED_ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
 
 /** The enabled items that belong to this menu itself, not to a submenu. */
@@ -39,7 +40,7 @@ export function focusFirstItem(menu: HTMLElement): void {
  * key was handled.
  */
 export function handleMenuKey(event: KeyboardEvent): boolean {
-  if (event.defaultPrevented || event.isComposing) return false;
+  if (event.defaultPrevented || isComposingKey(event)) return false;
   const target = event.target;
   if (!(target instanceof Element)) return false;
   const menu = target.closest('[role="menu"]');

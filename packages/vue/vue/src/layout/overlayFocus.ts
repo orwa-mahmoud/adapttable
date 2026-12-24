@@ -1,4 +1,5 @@
 /** Focus, scrollbar and dismissal helpers the kits' own overlays share. */
+import { isComposingKey } from "@adapttable/core/binding";
 import { type VNodeProps, watch } from "vue";
 
 import type { ElementRef } from "../attrs";
@@ -120,7 +121,7 @@ export function trapTab(
   panel: HTMLElement,
   ignore?: string
 ): boolean {
-  if (event.key !== "Tab" || event.defaultPrevented || event.isComposing)
+  if (event.key !== "Tab" || event.defaultPrevented || isComposingKey(event))
     return false;
   const tabbable = tabbables(panel, ignore);
   const focused = panel.ownerDocument.activeElement;

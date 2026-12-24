@@ -93,14 +93,18 @@ const controls: FilterTreeSlots<VNodeChild> = {
       ]
     ),
 };
-const propNames: (keyof FilterTreeBuilderProps<unknown>)[] = [
-  "defs",
-  "source",
-  "labels",
-  "classNames",
-  "registry",
-  "defaultExpanded",
-];
+/** Written bare in a template, a boolean prop is true. */
+const declaredProps = {
+  defs: null,
+  source: null,
+  labels: null,
+  classNames: null,
+  registry: null,
+  defaultExpanded: { type: Boolean, default: undefined },
+} satisfies Record<keyof FilterTreeBuilderProps<unknown>, unknown>;
+const propNames = Object.keys(
+  declaredProps
+) as (keyof FilterTreeBuilderProps<unknown>)[];
 const FilterTreePresentation = defineComponent(
   (props: FilterTreeBuilderProps<unknown>) => {
     const model = useFilterTreeModel(() => ({
@@ -109,7 +113,7 @@ const FilterTreePresentation = defineComponent(
     }));
     return () => FilterTreeChrome({ model: model.value, controls });
   },
-  { name: "ShadcnFilterTree", props: propNames }
+  { name: "ShadcnFilterTree", props: declaredProps }
 );
 
 export const FilterTree = /* @__PURE__ */ withProps(function FilterTree<TRow>(
