@@ -148,7 +148,7 @@ export function cardListTests(kit: VueCardListKit): readonly ConformanceTest[] {
       expect(isTarget(sheet, boxIn(card), card)).toBe(true);
     });
 
-    it("steps a nested group's card in, and the rows' cards under it", async () => {
+    it("steps a nested group's card in, and its rows' cards with it", async () => {
       const { root } = await mount({
         features: [kit.grouping<Row>(["team", "name"])],
       });
@@ -159,7 +159,7 @@ export function cardListTests(kit: VueCardListKit): readonly ConformanceTest[] {
       expect(step(team!)).toBe("");
       expect(step(name!)).toBe("1.25rem");
       expect(step(find(root, `${part("cards")} [data-row-id="a"]`))).toBe(
-        "2.5rem"
+        "1.25rem"
       );
     });
 

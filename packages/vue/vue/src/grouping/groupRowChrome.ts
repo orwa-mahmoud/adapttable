@@ -154,6 +154,12 @@ function collapsedGroupAttr<TRow>(
   if (entry.kind !== "group") return undefined;
   return entry.collapsed ? "true" : undefined;
 }
+/** How deep a group's card stands: the button for more rows, as the heading. */
+function cardLevel<TRow>(entry: ChromeGroupSlot<TRow>["entry"]): number {
+  return entry.kind === "groupMore" && entry.scope === "rows"
+    ? entry.level - 1
+    : entry.level;
+}
 /** Shared desktop/card group chrome, including localized paging and subtotals. @public */
 export const GroupRowChrome = /* @__PURE__ */ withProps(
   function GroupRowChrome<TRow>(props: GroupRowChromeProps<TRow>): VNodeChild {
@@ -180,7 +186,7 @@ export const GroupRowChrome = /* @__PURE__ */ withProps(
         : [names.groupRow, rowClass],
       // A card steps in as a whole, as a tree's does.
       ...(mobile
-        ? { role: "listitem", style: treeCardStyle(entry.level) }
+        ? { role: "listitem", style: treeCardStyle(cardLevel(entry)) }
         : {}),
     });
     const callButton = (

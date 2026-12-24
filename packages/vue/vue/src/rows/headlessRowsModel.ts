@@ -486,12 +486,12 @@ export function projectHeadlessRows<TRow>(
     body.toggleDetail = detail?.expansion.toggle;
     return body;
   };
-  // A group's rows stand one step under it, as a node's children do.
+  // A group's rows stand as deep as its heading.
   const groupedLevels = lazily(() => {
     const levels = new Map<string, number>();
     let level = 0;
     for (const entry of grouping?.entries ?? []) {
-      if (entry.kind === "group") level = entry.level + 1;
+      if (entry.kind === "group") level = entry.level;
       else if (entry.kind === "row") levels.set(entry.key, level);
     }
     return levels;
