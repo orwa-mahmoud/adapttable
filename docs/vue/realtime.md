@@ -60,7 +60,8 @@ const { status, error } = stream;
 Use a real application endpoint in place of `/api/stock/events`. The default
 frame format is a JSON patch array, for example
 `[{"type":"update","id":"s1","changes":{"available":9}}]`. A custom `parse`
-function can adapt another protocol. Use your kit's `DataTable`; the stream
+function can adapt another protocol. `RowPatchUpdater` is the type of the
+`update` that `onPatch` receives. Use your kit's `DataTable`; the stream
 entry remains on the binding.
 
 ## Connection lifecycle

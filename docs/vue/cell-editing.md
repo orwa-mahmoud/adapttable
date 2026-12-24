@@ -71,8 +71,8 @@ Batch mode takes precedence over row mode when both are enabled. To use history
 with row or batch editing, also compose `editing(onCellEdit)` as the replay
 callback: undo/redo applies individual cell changes through that host callback.
 Without it row and batch saves are not recorded, and development warns.
-`editHistory(true | false | { depth?, onChange? })` configures recording:
-`depth` is 50 by default, and `onChange` receives an `EditHistoryHandle` on
+`editHistory(true | false | { depth?, onChange? })` configures recording; the
+object is an `EditHistoryOptions`. `depth` is 50 by default, and `onChange` receives an `EditHistoryHandle` on
 mount and whenever `canUndo` or `canRedo` changes, for buttons of your own. A
 rejected save records nothing, and an undo the host rejects stays available.
 `undoRedoButtons()` renders the table's own controls, and `dirtyIndicators()`

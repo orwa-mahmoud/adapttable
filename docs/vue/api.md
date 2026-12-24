@@ -241,6 +241,8 @@ suspension abort obsolete work. The host must check `info.signal.aborted`
 before publishing rows, totals, errors or loading state. `responseKey` attributes
 aggregate metadata to the query answered; it is not a request-generation token
 and does not prevent an obsolete same-query response from overwriting host state.
+`serializeTableQuery(query, { urlKey })` writes the query as a query string, which
+`parseTableQuery` of `@adapttable/server` reads back.
 
 The examples on this page import from `@adapttable/vue`. A kit installs the
 binding with it, and an application that imports the binding by name lists it
@@ -858,6 +860,8 @@ See the [managed panel contract](./column-menu.md#building-a-vue-kit).
 - `inOwnPopup(panel, target, popup?)` tells whether a press landed in a list or
   a calendar that a field inside `panel` opened, for a panel that closes on a
   press outside it. The field names its popup with `aria-controls`.
+- `isDangerColor(color)` tells whether an action's `color` names a destructive
+  one (`"red"`, `"danger"` or `"error"`), for the button that draws it.
 - `touchTarget(control)` draws a control smaller than a finger, such as a
   checkbox, in a 44 px label: a press anywhere in it reaches the control.
 - `useElementClass(target, className)` is a setup composable that keeps a
@@ -905,6 +909,9 @@ your kit draws every control.
 
 The table component:
 
+- `TABLE_PROP_DEFAULTS` is what a kit's table is given for each prop the app
+  leaves out. Vue reads a missing boolean as `false`; one that means "not said"
+  is `undefined` in it.
 - `useTableSurface()` holds the table's root and scroll elements. It returns
   `TableSurfaceRefs`: a ref function for each element, and `attach(shell)`, which
   hands both to the shell until the component unmounts.
