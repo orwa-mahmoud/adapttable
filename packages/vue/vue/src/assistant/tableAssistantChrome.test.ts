@@ -477,6 +477,23 @@ describe("TableAssistantChrome", () => {
     await nextTick();
     expect(document.activeElement).toBe(host.find("assistant-input"));
   });
+  it("hands focus to the composer once an example is chosen", async () => {
+    const runSuggestion = vi.fn();
+    const host = mount({
+      assistant: view({
+        suggestions: [{ id: "sum", title: "Sum" }],
+        runSuggestion,
+      }),
+    });
+    await nextTick();
+    const menu = host.find("assistant-examples-menu")!;
+    menu.focus();
+    expect(document.activeElement).toBe(menu);
+    menu.dispatchEvent(new Event("change"));
+    await nextTick();
+    expect(runSuggestion).toHaveBeenCalledExactlyOnceWith("sum");
+    expect(document.activeElement).toBe(host.find("assistant-input"));
+  });
   it("keeps the end of the conversation in view as a proposal takes its room", async () => {
     const host = mount();
     await nextTick();

@@ -24,12 +24,11 @@ type MenuItems = Parameters<TableAssistantSlots["Menu"]>[0]["items"];
 type Assistant = TableAssistantProps["assistant"];
 
 /**
- * The examples menu's items and handler stay the same values while the
- * host's suggestions and assistant do, so a kit's menu, which closes when its
- * list or handler changes, stays open across every other re-render.
+ * The examples menu's items stay the same value while the host's suggestions
+ * do, so a kit's menu, which closes when its list changes, stays open across
+ * every other re-render.
  */
 const menuItemsFor = new WeakMap<Suggestions, MenuItems>();
-const selectFor = new WeakMap<Assistant, (id: string) => void>();
 function examplesItems(suggestions: Suggestions): MenuItems {
   let items = menuItemsFor.get(suggestions);
   if (!items) {
@@ -41,22 +40,14 @@ function examplesItems(suggestions: Suggestions): MenuItems {
   }
   return items;
 }
-function examplesSelect(assistant: Assistant): (id: string) => void {
-  let select = selectFor.get(assistant);
-  if (!select) {
-    select = (id) => {
-      void assistant.runSuggestion(id);
-    };
-    selectFor.set(assistant, select);
-  }
-  return select;
-}
 export interface AssistantComposerProps extends Pick<
   TableAssistantProps,
   "assistant" | "speech" | "labels"
 > {
   readonly slots: TableAssistantSlots;
   readonly onSend?: () => void;
+  /** Runs an example; the same function while the assistant is the same. */
+  readonly onExample: (id: string) => void;
 }
 /** Whether a turn is under way, which the composer offers to stop. */
 export function assistantTakesTurn(assistant: Assistant): boolean {
@@ -150,7 +141,7 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
                   disabled: !usable || busy,
                   maxHeight: "min(22em, 50vh)",
                   items: examplesItems(assistant.suggestions),
-                  onSelect: examplesSelect(assistant),
+                  onSelect: props.onExample,
                 })
               : null,
             h(
@@ -239,5 +230,5 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
       ]
     );
   },
-  ["assistant", "speech", "labels", "slots", "onSend"]
+  ["assistant", "speech", "labels", "slots", "onSend", "onExample"]
 );
