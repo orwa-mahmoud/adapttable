@@ -90,7 +90,6 @@ import {
   treeModelKey,
 } from "./hierarchy/models";
 import { tableRowInventory } from "./hierarchy/rowInventory";
-import { type HeaderStand, nextHeaderStand } from "./layout/headerStand";
 import {
   batchEditBarSlotKey,
   COLUMN_RESIZE_MODEL,
@@ -949,21 +948,10 @@ export function useDataTableShell<TRow>(
   };
   const renameColumn = (key: string, name: string): void =>
     table.layout.value.setName(key, name);
-  // The header stands without rows while a header filter, or the search,
-  // matched nothing and while the next answer is on its way. A host view draws
-  // its own body.
-  const headerStand = computed<HeaderStand>((previous) =>
-    nextHeaderStand(previous, {
-      body: table.bodyRegion.value,
-      emptyVariant: table.emptyVariant.value,
-      headerFilters:
-        headerFilters.value !== undefined && views.value?.body === undefined,
-      isMobile: table.isMobile.value,
-      waiting: source.value.isLoading || source.value.isFetching,
-      failed: table.errorState.value !== undefined,
-    })
+  // Only a header with filters in it stands without rows.
+  const emptyUnderHeader = computed(
+    () => headerFilters.value?.headerAlone?.() ?? false
   );
-  const emptyUnderHeader = computed(() => headerStand.value.alone);
   // The host's totals describe rows; with none under the header, none is asked.
   const summaryCells = useSummaryCells(
     () => table.source.value.rows,
