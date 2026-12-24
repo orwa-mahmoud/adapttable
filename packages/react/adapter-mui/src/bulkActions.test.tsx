@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { bulkActionsTests } from "../../react/test/kit/suites/bulkActions";
 import { bulkActions } from "./bulk-actions";
-import { DataTable } from "./data-table.test-utils";
+import { DataTable, kit } from "./data-table.test-utils";
 import { DataTable as BareDataTable } from "./DataTable";
 import type { ColumnDef } from "./index";
 
@@ -60,3 +61,5 @@ describe("bulk actions (mui)", () => {
     expect(screen.getByText("Archive")).toBeInTheDocument();
   });
 });
+
+for (const test of bulkActionsTests(kit)) it(test.name, test.run);
