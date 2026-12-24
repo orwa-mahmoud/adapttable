@@ -4,12 +4,16 @@
  * palette clears what only the AND/OR builder filters.
  */
 import { slotRender } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { afterEach, expect, it } from "vitest";
 import { createApp, nextTick } from "vue";
 
+import { CONTEXT_MENU_MODEL } from "../src/actions/contracts";
 import type { ColumnMenuSlotProps } from "../src/columns/columnMenuContracts";
+import { contextMenu } from "../src/context-menu";
 import { columnMenu } from "../src/features/columnMenu";
 import { extendFeature, type TableFeature } from "../src/features/tableFeature";
+import { filters, filterViewKey } from "../src/filters";
 import { groupingPanel } from "../src/specialized/groupingPanel";
 import {
   useDataTableShell,
@@ -20,6 +24,7 @@ interface Row {
   readonly id: string;
   readonly team: string;
 }
+const labels = resolveLabels({});
 const stops: (() => void)[] = [];
 afterEach(() => stops.splice(0).forEach((stop) => stop()));
 
@@ -91,4 +96,21 @@ it("groups by a column from the column menu", async () => {
   menu?.groupingPanel?.add("team");
   await nextTick();
   expect(shell.source.value.groupBy).toEqual(["team"]);
+});
+
+it("opens the filters from a header's right click", async () => {
+  const { host, shell } = mount([
+    filters<Row>([{ key: "team", type: "text" }]),
+    contextMenu<Row>(),
+  ]);
+  await nextTick();
+  host.firstElementChild?.dispatchEvent(
+    new MouseEvent("contextmenu", { bubbles: true, cancelable: true })
+  );
+  await nextTick();
+  const entry = shell.state
+    .get(CONTEXT_MENU_MODEL)
+    .value?.items.find((item) => item.label === labels.filterColumn);
+  entry?.onSelect();
+  expect(shell.state.get(filterViewKey<Row>()).value?.open).toBe(true);
 });
