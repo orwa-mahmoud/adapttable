@@ -13,7 +13,7 @@ describe("PressArea", () => {
       )
     ).toBe(
       '<span style="position:relative;display:inline-flex"><svg></svg>' +
-        '<span aria-hidden="true" style="position:absolute;' +
+        '<span aria-hidden="true" style="position:absolute;z-index:1;' +
         'inset:min(0px, calc((100% - 24px) / 2))"></span></span>'
     );
   });
