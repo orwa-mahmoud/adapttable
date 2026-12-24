@@ -21,8 +21,10 @@ import {
   type HeaderFilterOptions,
 } from "@adapttable/core/binding";
 
+import { tableExport } from "./export/tableExport";
 import { withFeatureCode } from "./featureCode";
 import { filtersViewFor } from "./filters/filtersModel";
+import { TABLE_EXPORT } from "./layout/featureViewKeys";
 
 export type { FilterPanelOptions, HeaderFilterOptions };
 
@@ -38,9 +40,13 @@ export function coreExportCsv<TRow>(
   options: boolean | { readonly writer?: ExportWriter } = true
 ): CoreFeature<TRow> {
   return withFeatureCode(
-    neutralExportCsv<TRow>(options),
-    FEATURE_IMPLEMENTATIONS.exportCsv,
-    injectExportCsv
+    withFeatureCode(
+      neutralExportCsv<TRow>(options),
+      FEATURE_IMPLEMENTATIONS.exportCsv,
+      injectExportCsv
+    ),
+    TABLE_EXPORT,
+    tableExport
   );
 }
 

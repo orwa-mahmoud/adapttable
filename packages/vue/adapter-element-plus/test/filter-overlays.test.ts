@@ -236,6 +236,7 @@ describe("Element Plus filter overlays", () => {
     mount(() =>
       h(ElementFilterSurface, {
         open: true,
+        dir: "ltr",
         modal: false,
         anchor,
         label: "Filter records",

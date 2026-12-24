@@ -24,6 +24,7 @@ export const rows: readonly Row[] = [
   { id: "grace", name: "Grace", active: false, amount: 3 },
 ];
 const cleanups = new Set<() => void>();
+let mountedApps = 0;
 const scrollDescriptor = Object.getOwnPropertyDescriptor(
   Element.prototype,
   "scrollTo"
@@ -75,6 +76,10 @@ export function mount(
       },
     })
   );
+  // Apps on one page need ids of their own, or a field of one names a list of
+  // another that is still closing.
+  mountedApps += 1;
+  app.config.idPrefix = `app-${String(mountedApps)}`;
   app.mount(host);
   const stop = () => {
     app.unmount();

@@ -1,6 +1,8 @@
 import { h, type VNode } from "vue";
 import { VaPopover } from "vuestic-ui";
 
+import { LAYER_CLASS } from "../overlays/layer";
+
 type HintAttrs = Record<string, unknown>;
 
 /** Where the hint mounts: the fullscreen table, else Vuestic UI's own layer. */
@@ -38,6 +40,7 @@ export function withVuesticHint(
       role: "none",
       ariaLabel: "",
       trigger: "hover",
+      contentClass: LAYER_CLASS,
       teleport: hintContainer(),
     },
     {

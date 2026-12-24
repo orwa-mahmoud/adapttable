@@ -6,6 +6,7 @@ import {
 import { computed, defineComponent, h, shallowRef } from "vue";
 import { VaDateInput } from "vuestic-ui";
 
+import { LAYER_CLASS } from "../overlays/layer";
 import { useNativeAttrs } from "./nativeAttrs";
 
 /** The attributes `VaDateInput` takes itself; the rest name its native field. */
@@ -142,6 +143,7 @@ export const VuesticDateInput = defineComponent(
             manualInput: true,
             disabled: props.disabled === true,
             isOpen: open.value,
+            contentClass: LAYER_CLASS,
             ...(teleport === undefined ? {} : { teleport }),
             "onUpdate:isOpen": openChange,
             "onUpdate:modelValue": change,

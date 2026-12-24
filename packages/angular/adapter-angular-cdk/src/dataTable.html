@@ -249,56 +249,58 @@
           />
         }
       } @else {
-        <ng-template #emptyState>
-          @if (emptyView(); as template) {
-            <ng-container
-              [ngTemplateOutlet]="template"
-              [ngTemplateOutletContext]="{
-                $implicit: noResults(),
-                clear: v.table.clearSearchAndFilters,
-              }"
-            />
-          } @else {
-            <output data-adapttable-part="empty">
-              {{
-                noResults()
-                  ? v.table.labels().noResults
-                  : v.table.labels().noData
-              }}
-              @if (noResults()) {
-                <button
-                  cdkMonitorElementFocus
-                  data-adapttable-cdk-control
-                  type="button"
-                  data-adapttable-part="empty-clear"
-                  (click)="v.table.clearSearchAndFilters()"
-                >
-                  {{ v.table.labels().clearAll }}
-                </button>
-              }
-            </output>
-          }
-        </ng-template>
-        <ng-template #loadingState>
-          @if (loadingView(); as template) {
-            <ng-container [ngTemplateOutlet]="template" />
-          } @else {
-            <adapt-table-skeleton
-              [rows]="skeletonRows() ?? v.table.source().limit"
-              [columns]="v.table.columns().length"
-              [variant]="v.table.isMobile() ? 'cards' : 'table'"
-              [labels]="v.table.labels()"
-              [hasActions]="v.showActions()"
-              [hasHeader]="!emptyUnderHeader()"
-            />
-          }
-        </ng-template>
-        @switch (drawnRegion()) {
+        @if (v.table.bodyRegion() === "desktop" || emptyUnderHeader()) {
+          <adapt-desktop-table
+            #desktopSurface
+            [view]="v"
+            [rowKey]="rowKey()"
+            [maxHeight]="maxHeight()"
+          />
+        }
+        @switch (v.table.bodyRegion()) {
           @case ("skeleton") {
-            <ng-container [ngTemplateOutlet]="loadingState" />
+            @if (loadingView(); as template) {
+              <ng-container [ngTemplateOutlet]="template" />
+            } @else {
+              <adapt-table-skeleton
+                [rows]="skeletonRows() ?? v.table.source().limit"
+                [columns]="v.table.columns().length"
+                [variant]="v.table.isMobile() ? 'cards' : 'table'"
+                [labels]="v.table.labels()"
+                [hasActions]="v.showActions()"
+                [hasHeader]="!emptyUnderHeader()"
+              />
+            }
           }
           @case ("empty") {
-            <ng-container [ngTemplateOutlet]="emptyState" />
+            @if (emptyView(); as template) {
+              <ng-container
+                [ngTemplateOutlet]="template"
+                [ngTemplateOutletContext]="{
+                  $implicit: noResults(),
+                  clear: v.table.clearSearchAndFilters,
+                }"
+              />
+            } @else {
+              <output data-adapttable-part="empty">
+                {{
+                  noResults()
+                    ? v.table.labels().noResults
+                    : v.table.labels().noData
+                }}
+                @if (noResults()) {
+                  <button
+                    cdkMonitorElementFocus
+                    data-adapttable-cdk-control
+                    type="button"
+                    data-adapttable-part="empty-clear"
+                    (click)="v.table.clearSearchAndFilters()"
+                  >
+                    {{ v.table.labels().clearAll }}
+                  </button>
+                }
+              </output>
+            }
           }
           @case ("mobile") {
             <adapt-mobile-cards
@@ -308,21 +310,6 @@
               [maxHeight]="maxHeight()"
             />
           }
-          @case ("desktop") {
-            <adapt-desktop-table
-              #desktopSurface
-              [view]="v"
-              [rowKey]="rowKey()"
-              [maxHeight]="maxHeight()"
-            />
-          }
-        }
-        @if (emptyUnderHeader()) {
-          <ng-container
-            [ngTemplateOutlet]="
-              v.table.bodyRegion() === 'skeleton' ? loadingState : emptyState
-            "
-          />
         }
       }
     </adapt-table-region>

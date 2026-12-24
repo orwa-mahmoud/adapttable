@@ -761,7 +761,7 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
   `getSearchInputProps`.
 - `useTableChrome<TRow>(props): TableChrome<TRow>` (`@adapttable/react/adapter`) — shared adapter
   orchestration: layout, confirm, chips, body region (`emptyVariant`,
-  `emptyUnderHeader`, `isRefreshing`), `clearFilters`, footer.
+  `isRefreshing`), `clearFilters`, footer.
 - `useVirtualChromeBodyData(chrome, props): ChromeBodyData<TRow>`
   (`@adapttable/react/adapter`) — body
   data-flow wiring: window virtualization + the infinite-scroll sentinel.

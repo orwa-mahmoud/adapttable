@@ -91,7 +91,6 @@ export function shellTableProps<TRow>(
     fitColumns: props.fitColumns,
     stickyHeader: props.stickyHeader,
     stickyTop: props.stickyTop,
-    emptyUnderHeader: chrome.emptyUnderHeader,
     headerFilters:
       resolveFilterMode(props.filtersMode, props.headerFilters) === "header",
     closeHeaderFilterOnSelect: props.closeHeaderFilterOnSelect === true,

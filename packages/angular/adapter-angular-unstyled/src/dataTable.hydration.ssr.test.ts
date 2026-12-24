@@ -14,6 +14,7 @@ import { createRequire } from "node:module";
 
 import type { ColumnDef } from "@adapttable/angular";
 import { standardFeatures } from "@adapttable/angular-unstyled/preset";
+import { rowActions } from "@adapttable/angular-unstyled/row-actions";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
 import {
   afterNextRender,
@@ -108,6 +109,34 @@ class LongApp {
   readonly cities = MANY;
   readonly columns = COLUMNS;
   readonly rowKey = (row: City) => row.id;
+}
+
+/** A table whose row actions sit behind a menu button. */
+@Component({
+  selector: "app-root",
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="cities"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [forceMobile]="false"
+      [features]="features"
+    />
+  `,
+})
+class MenuApp {
+  readonly cities = CITIES;
+  readonly columns = COLUMNS;
+  readonly rowKey = (row: City) => row.id;
+  readonly features = [
+    rowActions<City>(
+      [{ key: "visit", label: "Visit", onClick: () => undefined }],
+      {
+        layout: "menu",
+      }
+    ),
+  ];
 }
 
 /**
@@ -298,6 +327,25 @@ describe("the unstyled Angular table hydrating over its server render", () => {
     expect(console.error).not.toHaveBeenCalled();
     expect(first).toHaveLength(server.length);
     expect(first!.every((row, index) => row === server[index])).toBe(true);
+    app.destroy();
+  });
+
+  it("draws the items of a row menu opened before the table hydrated", async () => {
+    await loadServerPage("/cities", MenuApp);
+    const menu = document.querySelector<HTMLDetailsElement>(
+      '[data-adapttable-part="row-actions-menu"]'
+    )!;
+    menu.open = true;
+    // Its toggle event is over before the application starts.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(menu.textContent).not.toContain("Visit");
+
+    const app = await bootstrapApplication(MenuApp, { providers: hydration() });
+    await app.whenStable();
+    await vi.waitFor(() => {
+      expect(menu.isConnected).toBe(true);
+      expect(menu.textContent).toContain("Visit");
+    });
     app.destroy();
   });
 });

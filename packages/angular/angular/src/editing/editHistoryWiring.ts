@@ -1,12 +1,15 @@
 /**
  * What joins an edit history to a table: its inputs from the table's options,
- * and the save callbacks that record. `editHistory()` brings it with the
+ * the save callbacks that record, and the undo and redo buttons' state. `editHistory()` brings it with the
  * history, so a table without one never loads it.
  */
+import type { TableLabels } from "@adapttable/core";
+import { undoRedoToolbarProps } from "@adapttable/core/binding";
 import { computed, type Injector, type Signal } from "@angular/core";
 
 import type { DataTable } from "../dataTable";
 import type { EditHistoryImplementation } from "../featureImplementations";
+import type { UndoRedoToolbar } from "../layout/toolbarState";
 import type {
   BatchEditHandler,
   CellEditHandler,
@@ -87,5 +90,21 @@ function recordedOptions<TRow>(
   };
 }
 
+/** What the toolbar's undo and redo buttons read, when the host asked for them. */
+function toolbarFor<TRow>(
+  history: TableHistory<TRow>,
+  wanted: boolean,
+  labels: Signal<Required<TableLabels>>
+): Signal<UndoRedoToolbar> {
+  return computed(() => ({
+    ...undoRedoToolbarProps(wanted, history().history, labels()),
+    labels: labels(),
+  }));
+}
+
 /** Joins an edit history to a table. */
-export const EDIT_HISTORY_WIRING = { historyFor, recordedOptions } as const;
+export const EDIT_HISTORY_WIRING = {
+  historyFor,
+  recordedOptions,
+  toolbarFor,
+} as const;

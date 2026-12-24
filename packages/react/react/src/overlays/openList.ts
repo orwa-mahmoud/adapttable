@@ -4,13 +4,12 @@
  * an Escape pressed in it, or in its field, closes the list alone.
  */
 
-/** An open list, or the field that opened it, as the kits mark them. */
-const OPEN_LIST = [
-  '[role="listbox"]',
-  '[role="combobox"][aria-expanded="true"]',
-  // Mantine names the state in a data attribute.
-  '[aria-haspopup="listbox"][data-expanded]',
-].join(",");
+/**
+ * An open list, or the field that opened it, as the kits mark them. Mantine
+ * names the state in a data attribute.
+ */
+const OPEN_LIST =
+  '[role="listbox"],[role="combobox"][aria-expanded="true"],[aria-haspopup="listbox"][data-expanded]';
 
 /**
  * Whether a key pressed on `target` belongs to an open list. Ask in the

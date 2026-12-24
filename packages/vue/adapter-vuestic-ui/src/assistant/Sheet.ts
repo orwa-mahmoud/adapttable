@@ -1,6 +1,7 @@
 import {
   firstTabbable,
   type TableAssistantSheetProps,
+  useFullscreenContainer,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { defineComponent, h, shallowRef, watch } from "vue";
@@ -16,6 +17,7 @@ import { VuesticDialog } from "../overlays/VuesticDialog";
 export const VuesticAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
     const active = useScopeActivity();
+    const container = useFullscreenContainer();
     const requestClose = () => {
       if (active.value && props.open) props.onClose();
     };
@@ -57,6 +59,7 @@ export const VuesticAssistantSheet = defineComponent(
           sheet: true,
           innerDialog: true,
           dir: props.dir,
+          container: container(),
           // Relative to the overlay, which excludes a classic scrollbar or a
           // reserved gutter; 100vw does not.
           width: "min(28rem, 100%)",
