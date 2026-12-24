@@ -2,6 +2,7 @@
 import { expect, test } from "@playwright/test";
 
 import { builtAdapters, featuresOf, pathOf } from "../apps/showcase/matrix.mjs";
+import { getLabels } from "../packages/shared/i18n/src/catalog";
 
 const presentations = [
   {
@@ -92,8 +93,9 @@ for (const kit of builtAdapters("angular")) {
             .allTextContents();
           expect(names).toHaveLength(6);
           expect(new Set(names).size).toBe(names.length);
-          expect(names.join(" ")).toContain("Planned / Sum Budget");
-          expect(names.join(" ")).toContain("Active / Sum Budget");
+          const { selectionSum } = getLabels(presentation.locale);
+          expect(names.join(" ")).toContain(`Planned / ${selectionSum} Budget`);
+          expect(names.join(" ")).toContain(`Active / ${selectionSum} Budget`);
         }
         expect(
           await page.evaluate(
