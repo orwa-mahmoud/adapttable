@@ -14,9 +14,12 @@ it("draws a hint above the panel or window its control stands in", async () => {
   const { root } = mount(() =>
     withVuesticHint({ text: "Close" }, (attrs) => h("button", attrs, "×"))
   );
-  await vi.waitFor(() => node(root, ".va-dropdown"));
-  node(root, ".va-dropdown").dispatchEvent(new MouseEvent("mouseenter"));
-  const hint = await vi.waitFor(() => node(document, '[role="tooltip"]'));
+  // The element around the button hears the pointer, once the hint is set up.
+  const trigger = node(root, "button").parentElement;
+  const hint = await vi.waitFor(() => {
+    trigger?.dispatchEvent(new MouseEvent("mouseenter"));
+    return node(document, '[role="tooltip"]');
+  });
   expect(hint.textContent).toContain("Close");
   expect(layered(hint)?.contains(LAYER_CLASS)).toBe(true);
 });
