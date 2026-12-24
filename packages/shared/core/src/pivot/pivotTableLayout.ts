@@ -8,6 +8,7 @@
  * becomes the footer — is decided here once.
  */
 import type { DisplayValue } from "../display";
+import { aggregationNames } from "../labelGroups/aggregationNames";
 import { PIVOT_LABELS } from "../labelGroups/pivotLabels";
 import { resolveFeatureLabels } from "../labelGroups/tableLabels";
 import type { TableLabels } from "../types";
@@ -200,13 +201,14 @@ export function pivotTableLayout(
 ): PivotTableLayout {
   const fields = options.fields ?? [];
   const labels = resolveFeatureLabels(options.labels, PIVOT_GROUPS);
+  const aggregations = aggregationNames(labels);
   const grandTotal = result.rows.find((row) => row.kind === "grandTotal");
   return {
     rowHeaderLabel: labels.pivotRows,
     leafColumns: result.columnLeaves.map((leaf, index) => ({
       key: pivotLeafColumnKey(index),
       index,
-      header: measureLabel(leaf.measure, fields),
+      header: measureLabel(leaf.measure, fields, aggregations),
       group: pivotLeafGroup(leaf, labels.pivotTotal),
       leaf,
     })),

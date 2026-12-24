@@ -179,15 +179,18 @@ describe("specialized opt-in data entries", () => {
       "المجموع",
       "المجموع",
     ]);
-    const flat = pivotTableModel(
-      pivot([{ team: "A", score: 4 }], {
-        rows: ["team"],
-        columns: [],
-        measures: [{ key: "score", agg: "sum" }],
-        grandTotals: false,
-      })
-    );
-    expect(flat.columns[1]?.mobileLabel).toBe("sum score");
+    const single = pivot([{ team: "A", score: 4 }], {
+      rows: ["team"],
+      columns: [],
+      measures: [{ key: "score", agg: "sum" }],
+      grandTotals: false,
+    });
+    const flat = pivotTableModel(single);
+    expect(flat.columns[1]?.mobileLabel).toBe("Sum score");
+    const arabic = pivotTableModel(single, {
+      labels: { selectionSum: "المجموع" },
+    });
+    expect(arabic.columns[1]?.header).toBe("المجموع score");
   });
   it.each(["line", "bar", "area"] as const)(
     "draws accessible %s sparklines from finite numbers",

@@ -3,7 +3,6 @@ import { getLabels } from "@adapttable/i18n/catalog";
 import { aggregate } from "@adapttable/vue";
 import { buildFormulaColumns, formulaDisplay } from "@adapttable/vue/formula";
 import {
-  measureLabel,
   pivot,
   pivotLeafColumnKey,
   pivotRowCaption,
@@ -176,20 +175,12 @@ const model = computed(() => {
         : regionLabel(caption, props.locale);
     },
   });
-  const aggregationLabels: Readonly<Record<string, string>> = {
-    sum: labels.value.selectionSum,
-    avg: labels.value.groupingAverage,
-    count: labels.value.selectionCount,
-    min: labels.value.selectionMin,
-    max: labels.value.selectionMax,
-  };
-  // Only ColumnDef captions change. Pivot paths, row/leaf keys and URL config stay canonical.
-  const captions = new Map(
+  // Only the header groups change. Pivot paths, row/leaf keys and URL config stay canonical.
+  const groups = new Map(
     result.columnLeaves.map((leaf, index) => {
       return [
         pivotLeafColumnKey(index),
         {
-          header: measureLabel(leaf.measure, fields.value, aggregationLabels),
           group: leaf.total
             ? [labels.value.pivotTotal]
             : leaf.path.map((caption, depth) => {
@@ -212,7 +203,7 @@ const model = computed(() => {
     ...table,
     columns: table.columns.map((column) => ({
       ...column,
-      ...captions.get(column.key),
+      ...groups.get(column.key),
     })),
   };
 });

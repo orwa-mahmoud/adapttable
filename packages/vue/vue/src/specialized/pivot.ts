@@ -8,6 +8,7 @@ import {
   type TableLabels,
 } from "@adapttable/core";
 import {
+  aggregationNames,
   PIVOT_AGGREGATIONS,
   PIVOT_LABELS,
   PIVOT_ROW_INDENT,
@@ -67,13 +68,7 @@ export const PivotPanelChrome = /* @__PURE__ */ withProps(
   function PivotPanelChrome(props: PivotPanelChromeProps): VNodeChild {
     const { fields, config, onChange, slots, className } = props;
     const labels = resolveFeatureLabels(props.labels, PIVOT_GROUPS);
-    const aggregationLabels = {
-      sum: labels.selectionSum,
-      avg: labels.groupingAverage,
-      count: labels.selectionCount,
-      min: labels.selectionMin,
-      max: labels.selectionMax,
-    };
+    const aggregationLabels = aggregationNames(labels);
     for (const key of ["Surface", "Zone", "Field", "Add", "Agg"] as const)
       if (typeof slots[key] !== "function")
         throw new Error(

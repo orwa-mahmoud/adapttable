@@ -880,6 +880,7 @@ export type {
   RowGroupRef,
 } from "./grouping/groupRows";
 export { ACTION_LABELS, type ActionStrings } from "./labelGroups/actionLabels";
+export { aggregationNames } from "./labelGroups/aggregationNames";
 export {
   ASSISTANT_LABELS,
   type AssistantStrings,

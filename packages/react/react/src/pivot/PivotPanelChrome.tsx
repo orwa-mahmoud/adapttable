@@ -18,6 +18,7 @@
 
 import type { AggregateName } from "@adapttable/core";
 import {
+  aggregationNames,
   PIVOT_AGGREGATIONS,
   PIVOT_LABELS,
   type PivotAggProps as NeutralPivotAggProps,
@@ -121,13 +122,7 @@ export function PivotPanelChrome({
 }: Readonly<PivotPanelChromeProps>) {
   const labels = resolveFeatureLabels(labelsProp, PIVOT_GROUPS);
   const { Surface, Zone, Field, Add, Agg } = slots;
-  const aggregationLabels = {
-    sum: labels.selectionSum,
-    avg: labels.groupingAverage,
-    count: labels.selectionCount,
-    min: labels.selectionMin,
-    max: labels.selectionMax,
-  };
+  const aggregationLabels = aggregationNames(labels);
 
   return (
     <Surface className={className} data-adapttable-part="pivot-panel">

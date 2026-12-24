@@ -95,8 +95,8 @@ for (const kit of builtAdapters("vue")) {
           const names = await captions.allTextContents();
           expect(names).toHaveLength(6);
           expect(new Set(names).size).toBe(names.length);
-          expect(names.join(" ")).toContain("Planned / sum Budget");
-          expect(names.join(" ")).toContain("Active / sum Budget");
+          expect(names.join(" ")).toContain("Planned / Sum Budget");
+          expect(names.join(" ")).toContain("Active / Sum Budget");
         }
         expect(
           await page.evaluate(

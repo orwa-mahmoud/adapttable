@@ -82,7 +82,8 @@ measure column carries its `PivotColumnLeaf` in `column.meta.pivotLeaf`, so a
 host can find the measure and the column path behind any cell.
 
 Options are all optional: `fields` captions the measures (the same list the
-panel takes), `labels` localizes the grand-total captions, `rowHeader` names the
+panel takes), `labels` localizes the aggregation names ("Sum Amount") and the grand-total
+captions, `rowHeader` names the
 corner cell — pass your row dimensions' captions, or take the localized "Rows" —
 and `indent` is the pixels per nesting level down the side.
 
