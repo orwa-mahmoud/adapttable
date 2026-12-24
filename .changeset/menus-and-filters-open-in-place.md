@@ -31,6 +31,9 @@ Menus and filter panels open in place and read clearly.
 - Column menus, saved views and row menus stay inside the page in MUI, ng-bootstrap and ngx-bootstrap.
 - A header filter opens over its own column in Unstyled, Vue Unstyled and Headless UI, and on a solid surface in Base UI. Chakra keeps the filter button on the caption's line, and Vuestic UI's header buttons read as the header.
 - In Unstyled and shadcn, the row move menu and the multiple choice of a header's filter row open above the table, so a short scroll box does not clip them, and close on a press outside. The move menu closes once a destination is chosen, and a press outside its question keeps the row where it is.
+- In Mantine, MUI, Ant Design, Radix, Unstyled and shadcn, the command palette opens above an open filters panel, Columns menu or header filter.
+- **Chakra**: menus, filters, dialogs and tooltips show while the table is fullscreen. **Radix**: in a fullscreen table they open above the sticky header and the assistant.
+- **Base UI**: a header filter and an action's tooltip open above pinned columns and the sticky header.
 - The filter drawer's title and buttons sit on one line in Element Plus, NG-ZORRO, Taiga UI and ngx-bootstrap.
 - A filter with nothing chosen says so in MUI, Mantine and Ant Design.
 - A saved view's name starts at the row's edge and keeps its line on a narrow panel, with the delete buttons in one column.

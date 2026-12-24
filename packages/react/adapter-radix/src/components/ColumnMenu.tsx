@@ -11,6 +11,7 @@ import {
   type KitPopoverProps,
   type KitSelectProps,
   mergeRefs,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
 import {
   Button as UiButton,
@@ -145,7 +146,10 @@ export function panelPopover(
   };
 }
 
-const PANEL_SCROLL: CSSProperties = { overflowY: "auto", zIndex: 10050 };
+const PANEL_SCROLL: CSSProperties = {
+  overflowY: "auto",
+  zIndex: OVERLAY_LAYER.panel,
+};
 
 /** A choice among a column's actions, captioned above its select. */
 function Select({
@@ -235,7 +239,7 @@ export function ColumnMenu<TRow>({
 }: Readonly<ColumnMenuProps<TRow>>): ReactElement {
   const outer = usePortalContainer();
   return (
-    <PortalContainerProvider value={container ?? outer}>
+    <PortalContainerProvider value={outer ?? container}>
       <Menu {...props} />
     </PortalContainerProvider>
   );

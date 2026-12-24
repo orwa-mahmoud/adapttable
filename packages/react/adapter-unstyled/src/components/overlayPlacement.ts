@@ -1,6 +1,3 @@
-/** Above sticky thead (`PIN_Z.header = 4`) and the showcase nav (`z-index: 40`). */
-export const OVERLAY_Z = 10050;
-
 /** Breathing room kept between an overlay and the viewport edge, in px. */
 export const VIEWPORT_GUTTER = 8;
 

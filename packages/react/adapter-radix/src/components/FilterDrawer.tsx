@@ -1,5 +1,9 @@
 /** The filters drawer — the backdrop-ed alternative to the popover. */
-import type { Direction, TableLabels } from "@adapttable/react/adapter";
+import {
+  type Direction,
+  OVERLAY_LAYER,
+  type TableLabels,
+} from "@adapttable/react/adapter";
 import { Button, Dialog, Flex } from "@radix-ui/themes";
 import { type ReactNode } from "react";
 
@@ -53,7 +57,7 @@ export function FilterDrawer({
   const enter = "340ms cubic-bezier(.32,.72,0,1)";
   const exit = "240ms cubic-bezier(.4,0,1,1)";
   const drawerCss = `
-.rt-DialogOverlay:has(.${drawerClass}){z-index:10050}
+.rt-DialogOverlay:has(.${drawerClass}){z-index:${OVERLAY_LAYER.panel}}
 .${drawerClass}{position:fixed;inset-block:0;inset-inline-end:0;inset-inline-start:auto;margin:0;width:min(var(--container-1),100vw);max-width:none;height:100dvh;max-height:100dvh;border-radius:0;display:flex;flex-direction:column;box-shadow:var(--shadow-6)}
 @media(prefers-reduced-motion:no-preference){
 .${drawerClass}[data-state="open"]{animation:${drawerClass}-in ${enter}}

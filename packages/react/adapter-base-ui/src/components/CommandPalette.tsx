@@ -5,6 +5,7 @@ import {
   type CommandPaletteItemProps,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
 import { Dialog } from "@base-ui/react/dialog";
 import type { CSSProperties } from "react";
@@ -22,6 +23,9 @@ const VIEWPORT: CSSProperties = {
   justifyContent: "center",
   padding: "12vh 1rem 1rem",
 };
+
+/** The shortcut opens the palette over an open card too: its scrim covers it. */
+const BACKDROP: CSSProperties = { zIndex: OVERLAY_LAYER.panel };
 
 /**
  * The kit's own dialog, holding core's combobox.
@@ -48,7 +52,10 @@ function Surface({
       }}
     >
       <Dialog.Portal container={portalContainer}>
-        <Dialog.Backdrop className="adapttable-drawer-backdrop" />
+        <Dialog.Backdrop
+          className="adapttable-drawer-backdrop"
+          style={BACKDROP}
+        />
         <Dialog.Viewport
           className="adapttable-popup-positioner"
           style={VIEWPORT}

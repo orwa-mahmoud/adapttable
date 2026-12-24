@@ -1,5 +1,9 @@
 import { usePointerDismiss } from "@adapttable/react";
-import type { Direction, TableLabels } from "@adapttable/react/adapter";
+import {
+  type Direction,
+  OVERLAY_LAYER,
+  type TableLabels,
+} from "@adapttable/react/adapter";
 import { Box, Button, Paper, Popper, Stack, Typography } from "@mui/material";
 import { type ReactNode, useCallback, useRef } from "react";
 
@@ -112,7 +116,7 @@ export function FilterPopover({
         { name: "computeStyles", options: { adaptive: false } },
         FIT_BELOW_TRIGGER,
       ]}
-      style={{ zIndex: 10050 }}
+      style={{ zIndex: OVERLAY_LAYER.panel }}
     >
       <Paper
         role="dialog"

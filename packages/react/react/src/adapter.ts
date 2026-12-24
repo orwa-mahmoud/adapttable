@@ -665,6 +665,11 @@ export {
   POINTER_TARGET,
   useMobileTarget,
 } from "./kit/mobileTarget";
+export { OVERLAY_LAYER } from "./kit/overlayLayer";
+export {
+  PortalContainerProvider,
+  usePortalContainer,
+} from "./kit/portalContainer";
 export { PressArea } from "./kit/pressArea";
 export {
   createPageButtons,
