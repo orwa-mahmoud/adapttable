@@ -5,14 +5,8 @@
 
 import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
 
-const CONTROLS = [
-  "a[href]",
-  "button:not(:disabled)",
-  "input:not(:disabled)",
-  "select:not(:disabled)",
-  "textarea:not(:disabled)",
-  '[tabindex]:not([tabindex="-1"])',
-].join(",");
+const CONTROLS =
+  'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])';
 
 /** Where focus may land when the group itself is gone. */
 const AROUND = '[role="dialog"],[data-adapttable-part="root"]';
