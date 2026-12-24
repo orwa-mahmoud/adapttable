@@ -991,49 +991,38 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       );
     });
     const printView = inject(ChangeDetectorRef);
-    // A print that starts before the window's code arrives holds every row.
     afterRenderEffect((cleanup) => {
-      if (
-        this.awaitedWindow() !== "screenful" ||
-        this.appliedWindow() !== undefined
-      )
-        return;
       const owner = this.root()?.nativeElement.ownerDocument.defaultView;
       if (!owner) return;
-      cleanup(
-        observeAwaitedPrint(owner, (printing) => {
-          this.nativePrinting.set(printing);
-          printView.detectChanges();
-        })
-      );
-    });
-    afterRenderEffect((cleanup) => {
-      const declarations = this.composedFeatures();
-      const observePrint = (
-        featureImplementation(
-          declarations,
-          FEATURE_IMPLEMENTATIONS.virtualize
-        ) as WindowPrint | undefined
-      )?.observePrint;
-      const owner = this.root()?.nativeElement.ownerDocument.defaultView;
-      if (!owner || !observePrint) return;
-      const features = featureOptionsOf(declarations);
-      if (features.virtualize !== true && features.virtualizeColumns !== true)
+      const setPrinting = (printing: boolean): void => {
+        this.nativePrinting.set(printing);
+        printView.detectChanges();
+      };
+      // A print that starts before the window's code arrives holds every row.
+      if (
+        this.awaitedWindow() === "screenful" &&
+        this.appliedWindow() === undefined
+      ) {
+        cleanup(observeAwaitedPrint(owner, setPrinting));
         return;
-      cleanup(
-        observePrint(
-          owner,
-          () =>
-            this.layoutScrollBox() ??
-            this.mobileCards()?.scrollElement() ??
-            this.desktopTable()?.scrollElement() ??
-            null,
-          (printing) => {
-            this.nativePrinting.set(printing);
-            printView.detectChanges();
-          }
-        )
+      }
+      const options = this.composedOptions();
+      if (options.virtualize !== true && options.virtualizeColumns !== true)
+        return;
+      const virtualizer = featureImplementation(
+        this.composedFeatures(),
+        FEATURE_IMPLEMENTATIONS.virtualize
+      ) as WindowPrint | undefined;
+      const stop = virtualizer?.observePrint?.(
+        owner,
+        () =>
+          this.layoutScrollBox() ??
+          this.mobileCards()?.scrollElement() ??
+          this.desktopTable()?.scrollElement() ??
+          null,
+        setPrinting
       );
+      if (stop) cleanup(stop);
     });
     // Only the library locale's language is fetched, and only when neither
     // the kit nor the host supplies labels.
