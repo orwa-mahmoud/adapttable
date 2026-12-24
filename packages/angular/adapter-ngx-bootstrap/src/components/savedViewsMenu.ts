@@ -198,7 +198,8 @@ export class AdaptSavedViewsMenu implements OnInit {
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly menuOpen = signal(false);
-  protected readonly keepRemovedContentInside = keepRemovedContentInside;
+  protected readonly keepRemovedContentInside: (event: MouseEvent) => void =
+    keepRemovedContentInside;
   private readonly dropdown = viewChild(BsDropdownDirective);
   protected readonly popover = {
     open: this.menuOpen.asReadonly(),
