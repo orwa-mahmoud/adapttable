@@ -661,7 +661,14 @@ function Body({
         // Never sideways. A bubble's tail sits outside the bubble, and a
         // panel that scrolls to reveal half an em of it is a panel the reader
         // has to drag straight before they can read the conversation.
-        style={{ height: "100%", overflowY: "auto", overflowX: "hidden" }}
+        // Positioned, so the hidden speaker names scroll with their messages
+        // and give nothing around the conversation a scroll of its own.
+        style={{
+          position: "relative",
+          height: "100%",
+          overflowY: "auto",
+          overflowX: "hidden",
+        }}
       >
         {/* One list, one renderer. The opening line is the assistant's first
             message, not a screen shown instead of the conversation — held
@@ -703,8 +710,13 @@ function Body({
       {review && !expanded && mine ? (
         <div
           data-adapttable-part="assistant-approval"
+          // Whole beside the conversation; where the window is lower than
+          // that, it scrolls, so its buttons stay clear of the composer.
           style={{
             flex: "0 0 auto",
+            boxSizing: "border-box",
+            maxHeight: "100%",
+            overflowY: "auto",
             borderBlockStart: "1px solid",
             borderColor: "inherit",
             padding: "0.5em 0",

@@ -100,6 +100,20 @@ describe("while a turn is running", () => {
   });
 });
 
+describe("a long conversation", () => {
+  it("scrolls its hidden speaker names with it, not the surface around it", () => {
+    mount({
+      assistant: view({
+        messages: [{ id: "m1", role: "assistant", text: "Sorted." }],
+      }),
+    });
+    // What an absolutely positioned name is laid out against.
+    let around = part("assistant-message-speaker")!.parentElement;
+    while (around && !around.style.position) around = around.parentElement;
+    expect(around).toBe(part("assistant-conversation"));
+  });
+});
+
 describe("what a turn did, when the reader asks for it", () => {
   const oneAction = {
     messages: [
@@ -1448,6 +1462,15 @@ describe("reviewing a write inside the conversation", () => {
     reject: () => undefined,
     decideAt: () => undefined,
     ...patch,
+  });
+
+  it("scrolls a proposal taller than the panel within its own height", () => {
+    mount({ approval: pending() });
+    expect(part("assistant-approval")).toHaveStyle({
+      boxSizing: "border-box",
+      maxHeight: "100%",
+      overflowY: "auto",
+    });
   });
 
   it("draws the review in the panel, not somewhere the reader has to find", () => {
