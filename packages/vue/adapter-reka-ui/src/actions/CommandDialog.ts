@@ -1,4 +1,8 @@
-import type { ManagedCommandPaletteSurfaceProps } from "@adapttable/vue/adapter";
+import {
+  commandDialogFrame,
+  commandDialogOpener,
+  type ManagedCommandPaletteSurfaceProps,
+} from "@adapttable/vue/adapter";
 import {
   ConfigProvider,
   DialogContent,
@@ -17,58 +21,23 @@ type Props = ManagedCommandPaletteSurfaceProps & {
 /** Dialog owns dismissal and focus; Chrome supplies the original opener and lifetime. */
 export const RekaCommandDialog = defineComponent(
   (props: Props) => {
-    let opener: HTMLElement | null = null;
-    const content = () =>
-      h(
-        DialogContent,
-        {
-          dir: props.dir,
-          class: ["at-reka-surface", "at-reka-command-dialog", props.className],
-          "data-adapttable-part": "command-palette",
-          "aria-describedby": undefined,
-          onOpenAutoFocus: () => {
-            const current = document.activeElement;
-            opener =
-              props.getOpener() ??
-              (current instanceof HTMLElement ? current : null);
-          },
-          onCloseAutoFocus: (event: Event) => {
-            event.preventDefault();
-            if (props.isCurrent() && opener?.isConnected) opener.focus();
-          },
-        },
-        {
-          default: () => [
-            h(
-              DialogTitle,
-              { class: "at-reka-visually-hidden" },
-              { default: () => props.label }
-            ),
-            props.children,
-          ],
-        }
-      );
-    const portal = () =>
-      h(
-        DialogPortal,
-        { to: props.container ?? "body" },
-        {
-          default: () => [
-            h(DialogOverlay, { class: "at-reka-backdrop" }),
-            content(),
-          ],
-        }
-      );
+    const opener = commandDialogOpener(props);
     const dialog = () =>
-      h(
-        DialogRoot,
+      commandDialogFrame(
         {
-          open: props.open,
-          "onUpdate:open": (open: boolean) => {
-            if (!open && props.isCurrent()) props.onClose();
-          },
+          backdrop: DialogOverlay,
+          content: DialogContent,
+          portal: DialogPortal,
+          root: DialogRoot,
+          title: DialogTitle,
         },
-        { default: portal }
+        props,
+        opener,
+        {
+          backdropClass: "at-reka-backdrop",
+          contentClass: "at-reka-surface at-reka-command-dialog",
+          titleClass: "at-reka-visually-hidden",
+        }
       );
     return () => h(ConfigProvider, { dir: props.dir }, { default: dialog });
   },
