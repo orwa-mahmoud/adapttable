@@ -80,6 +80,7 @@ import {
   type TreeToggleSlots,
 } from "../tree/TreeToggle";
 import { useMobileTarget } from "./mobileTarget";
+import { PressArea } from "./pressArea";
 import type { KitPrimitivesOf, KitTriggerProps } from "./primitives";
 import { mergeRefs } from "./refs";
 
@@ -319,7 +320,9 @@ function treeSlots(kit: KitPrimitivesOf<"IconButton">): TreeToggleSlots {
         aria-busy={loading ? true : undefined}
         onClick={onClick}
       >
-        <ExpandChevron open={expanded} />
+        <PressArea>
+          <ExpandChevron open={expanded} />
+        </PressArea>
       </IconButton>
     );
   }
@@ -377,7 +380,9 @@ export function createColumnGroupToggle(
         className={className}
         onClick={onClick}
       >
-        <ExpandChevron open={expanded} />
+        <PressArea>
+          <ExpandChevron open={expanded} />
+        </PressArea>
       </IconButton>
     ),
   };

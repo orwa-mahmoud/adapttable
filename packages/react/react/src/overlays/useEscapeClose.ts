@@ -14,13 +14,16 @@
  * That also means an inner control cannot stop it by the usual route — a
  * bubble-phase `stopPropagation` happens far too late — so controls that own
  * Escape are named explicitly by `ignoreWithin`. Cancelling a column rename
- * closes the editor; the Escape after it closes the menu.
+ * closes the editor; the Escape after it closes the menu. A list a kit opened
+ * inside the overlay owns the key too, while it is open. The key that closes
+ * the overlay goes no further, so a dialog around the table stays open.
  */
 
 import { shouldEscapeClose } from "@adapttable/core/binding";
 import { useEffect } from "react";
 
 import { useLatest } from "../hooks/useLatest";
+import { inOpenList } from "./openList";
 
 /** Tuning for {@link useEscapeClose}. @public */
 export interface EscapeCloseOptions {
@@ -55,7 +58,11 @@ export function useEscapeClose(
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent): void => {
-      if (shouldEscapeClose(event, ignoreRef.current)) closeRef.current();
+      if (!shouldEscapeClose(event, ignoreRef.current)) return;
+      if (inOpenList(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeRef.current();
     };
     document.addEventListener("keydown", onKey, true);
     return () => {

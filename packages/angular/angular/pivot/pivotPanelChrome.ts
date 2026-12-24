@@ -39,9 +39,13 @@ import {
   setMeasureAgg,
 } from "@adapttable/core/pivot";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  EnvironmentInjector,
+  inject,
+  type Injector,
   input,
   type TemplateRef,
   type Type,
@@ -72,6 +76,45 @@ const PIVOT_GROUPS = [PIVOT_LABELS] as const;
 
 /** Resolved labels, so a child does not resolve them again. */
 type Labels = ReturnType<typeof resolveFeatureLabels<typeof PIVOT_GROUPS>>;
+
+const FIELD = '[data-adapttable-part="pivot-field"]';
+const ZONE = '[data-adapttable-part="pivot-zone"]';
+const USABLE =
+  "button:not(:disabled),select:not(:disabled),input:not(:disabled)";
+
+/**
+ * Keep focus on the field a button of it moves, or where a removed one stood.
+ * Call it as the button is pressed, before the configuration changes.
+ *
+ * @param step - How far the field moves in its zone; 0 when it is removed.
+ * @param injector - An injector that outlives the field.
+ */
+function followField(step: -1 | 0 | 1, injector: Injector): void {
+  const pressed = document.activeElement;
+  const field = pressed?.closest(FIELD);
+  const zone = field?.closest(ZONE);
+  if (!pressed || !field || !zone) return;
+  const index = [...zone.querySelectorAll(FIELD)].indexOf(field) + step;
+  const button = [...field.querySelectorAll("button")].findIndex(
+    (candidate) => candidate === pressed
+  );
+  afterNextRender(
+    () => {
+      const held = document.activeElement;
+      if (held !== null && held !== document.body && held !== pressed) return;
+      const fields = zone.querySelectorAll(FIELD);
+      const next = fields[index] ?? fields[index - 1];
+      const buttons = [...(next?.querySelectorAll("button") ?? [])];
+      // At the end of its zone the field moves the other way only: that button
+      // takes over, never the one that removes the field.
+      const usable = [buttons[button], buttons[button - step], ...buttons].find(
+        (candidate) => candidate?.disabled === false
+      );
+      (usable ?? zone.querySelector<HTMLElement>(USABLE))?.focus();
+    },
+    { injector }
+  );
+}
 
 /**
  * One field row: its move and remove controls, and the aggregation chooser
@@ -112,6 +155,7 @@ export class AdaptPivotFieldChrome {
   /** The kit's field and aggregation controls. */
   readonly slots = input.required<PivotPanelSlots>();
 
+  private readonly injector = inject(EnvironmentInjector);
   private readonly aggTpl = viewChild<TemplateRef<unknown>>("agg");
 
   /** Props for the aggregation chooser. Read only for a measure. */
@@ -132,19 +176,22 @@ export class AdaptPivotFieldChrome {
     const config = this.config();
     const change = this.onChange();
     const labels = this.labels();
+    const move = (step: -1 | 1) => () => {
+      followField(step, this.injector);
+      change(moveField(config, zone, entry.index, step));
+    };
     return {
       label: entry.label,
       "data-adapttable-part": "pivot-field" as const,
       moveUpLabel: labels.pivotMoveUp,
       moveDownLabel: labels.pivotMoveDown,
       removeLabel: labels.pivotRemove,
-      onMoveUp: entry.canMoveUp
-        ? () => change(moveField(config, zone, entry.index, -1))
-        : undefined,
-      onMoveDown: entry.canMoveDown
-        ? () => change(moveField(config, zone, entry.index, 1))
-        : undefined,
-      onRemove: () => change(removeField(config, zone, entry.index)),
+      onMoveUp: entry.canMoveUp ? move(-1) : undefined,
+      onMoveDown: entry.canMoveDown ? move(1) : undefined,
+      onRemove: () => {
+        followField(0, this.injector);
+        change(removeField(config, zone, entry.index));
+      },
       aggregation: entry.aggregation === undefined ? undefined : this.aggTpl(),
     };
   });

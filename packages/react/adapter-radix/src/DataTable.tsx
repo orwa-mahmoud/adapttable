@@ -146,6 +146,7 @@ const NO_DATA: CSSProperties = {
 };
 
 const kit: KitTable = {
+  windowsLongLists: true,
   Frame,
   toolbar: (props) => <Toolbar {...props} />,
   body: (view, headerOffset, props) => (

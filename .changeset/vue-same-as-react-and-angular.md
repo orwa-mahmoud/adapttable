@@ -31,6 +31,7 @@ Vue tables answer as the React and Angular ones do.
 - `useFilter`, `useSort`, `useSearch`, `usePagination` and `useViews` hold a value from the moment it is set, so one handler can set it, read it and change it again.
 - A sparkline column keeps the header given in its `column` options.
 - A live feed the app closes reports `closed`, and opens again when its address or `enabled` changes.
+- A select or multiple choice filter whose options do not load says so where the filter is, with the words of `labels.errorMessage`. `classNames.filterOptionsError` styles the line.
 - A relative date filter offers its days by name, with a number box for "last" and "next" days. The two bounds of a range filter are named From and To, in the header row too, a text filter shows its `placeholder`, and the empty choice of a select filter reads All.
 - A narrow table gives up the columns that set `responsivePriority`, highest number first; the cards keep every field.
 - `batchEditing()` outlines a changed cell, in a high-contrast theme too, and there the grouping panel keeps its frame.
@@ -39,6 +40,7 @@ Vue tables answer as the React and Angular ones do.
 - Focus stays in the table when a filter chip, a grouping chip, a saved view, a condition of the AND/OR builder, a pivot field, the selection bar or the batch bar goes away. It returns to the row when its editing ends, and to where the reader was once a change of the assistant is decided.
 - `getView().neutralTable` shows a search, filter, sort or page change as soon as the action returns, together with the rows of the same view.
 - A pivot field keeps the focus as its buttons move it, so pressing one again moves the same field on.
+- A row or batch save that ends while `KeepAlive` has put the table away counts: the table comes back with the edit closed and its undo recorded, or with the draft and the error when the host refused.
 - `useTableVirtualization` rests while `KeepAlive` has put its component away, and asks for no more rows.
 - In row and batch editing each open field is named by its column, such as "Edit cell: Price".
 - The command palette keeps the active command in view, and a screen reader hears when nothing matches.

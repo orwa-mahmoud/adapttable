@@ -238,10 +238,14 @@ export interface KitErrorProps {
  */
 export interface KitTable {
   /**
-   * The kit's own library windows long lists, so the table never adds a row
-   * window by itself.
+   * The kit's table and cards can draw some of the rows: the ones in
+   * `tableProps.rowEntries`, with `paddingTop` and `paddingBottom` around them
+   * and the scroll and measuring refs attached. The tables that
+   * `createDesktopTable` and `createMobileCards` build do. A long plain list
+   * is then windowed without `virtualize()`. Left out, every row is drawn
+   * until the table composes `virtualize()`.
    */
-  readonly windowsItself?: boolean;
+  readonly windowsLongLists?: boolean;
   /**
    * Whether the kit's own scroller loads the next rows of this table, so the
    * page draws no load-more control below it.
@@ -255,7 +259,9 @@ export interface KitTable {
   /** The kit's toolbar. */
   readonly toolbar: <TRow>(props: KitToolbarProps<TRow>) => ReactNode;
   /**
-   * The desktop table or the mobile cards, per `view.chrome.body`.
+   * The desktop table or the mobile cards, per `view.chrome.body`. Under a
+   * header that stays while there are no rows it is `"desktop"`; a kit with
+   * `emptyInTable` is told `"empty"` or `"skeleton"` there.
    *
    * @param view - The finished shell.
    * @param headerOffset - How far a sticky header sits below the toolbar.
@@ -416,6 +422,16 @@ function builtInBodyOf<TRow>(
   return bodyUnderHeader(kit, view, headerOffset, props);
 }
 
+/**
+ * The view of a header that stays over no rows, for a kit that draws what
+ * `chrome.body` names: its desktop table.
+ */
+function asDesktop<TRow>(
+  view: DataTableShellResult<TRow>
+): DataTableShellResult<TRow> {
+  return { ...view, chrome: { ...view.chrome, body: "desktop" } };
+}
+
 /** The header with the rows, or with what stands in for them. */
 function bodyUnderHeader<TRow>(
   kit: KitTable,
@@ -423,7 +439,7 @@ function bodyUnderHeader<TRow>(
   headerOffset: number,
   props: KitTableProps<TRow>
 ): ReactNode {
-  const { body } = view.chrome;
+  const { body, emptyUnderHeader = false } = view.chrome;
   let drawn: ReturnType<typeof loadingUnderHeader<TRow>> = {
     view,
     props,
@@ -434,11 +450,16 @@ function bodyUnderHeader<TRow>(
   } else if (body === "empty" && kit.emptyInTable !== true) {
     drawn = { view, props, below: emptyOf(kit, view, props) };
   }
+  // A kit with `emptyInTable` reads why its table has no rows.
+  const shown =
+    emptyUnderHeader && kit.emptyInTable !== true
+      ? asDesktop(drawn.view)
+      : drawn.view;
   // One shape with and without rows: the header, its open filter and the
   // focus in it stay the same elements while the rows come and go.
   return (
     <>
-      {kit.body(drawn.view, headerOffset, drawn.props)}
+      {kit.body(shown, headerOffset, drawn.props)}
       {drawn.below}
     </>
   );
@@ -523,7 +544,7 @@ export function TableComposition<TRow>({
   );
   const { Frame } = kit;
   return (
-    <DataTableShellView shell={shell} windowsItself={kit.windowsItself}>
+    <DataTableShellView shell={shell} windowsLongLists={kit.windowsLongLists}>
       {(view) => {
         const { chrome, labels, source } = view;
         return (

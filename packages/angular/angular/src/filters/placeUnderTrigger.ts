@@ -8,7 +8,8 @@ import {
 
 /**
  * Keep a fixed panel under the control that opened it: at the control's start
- * edge, inside the page, and no taller than what is left below.
+ * edge, inside the page, and no taller than what is left below. The panel goes
+ * to the browser's top layer, where no pinned or sticky cell covers it.
  *
  * @param trigger - The control that opened the panel.
  * @param panel - The panel, positioned `fixed`.
@@ -27,6 +28,12 @@ function placeUnderTrigger(
     panel.style.top = `${String(origin.bottom + 4)}px`;
     panel.style.maxHeight = `${String(Math.max(80, window.innerHeight - origin.bottom - 12))}px`;
   };
+  // Without the top layer the panel's own z-index keeps it above the table.
+  if (typeof panel.showPopover === "function") {
+    panel.setAttribute("popover", "manual");
+    Object.assign(panel.style, { margin: "0", right: "auto", bottom: "auto" });
+    panel.showPopover();
+  }
   place();
   window.addEventListener("resize", place);
   window.addEventListener("scroll", place, true);

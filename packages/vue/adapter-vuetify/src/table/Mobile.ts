@@ -7,7 +7,7 @@ import {
   type TableChromeSlots,
   withProps,
 } from "@adapttable/vue/adapter";
-import { h, type VNode, type VNodeChild } from "vue";
+import { cloneVNode, h, isVNode, type VNode, type VNodeChild } from "vue";
 import {
   VCard,
   VCardActions,
@@ -16,6 +16,13 @@ import {
 } from "vuetify/components/VCard";
 
 import { VuetifySurface } from "./VuetifySurface";
+
+/** The labelled fields under the name this kit gives their list. */
+function namedFields(fields: VNodeChild): VNodeChild {
+  return isVNode(fields) && fields.type === "dl"
+    ? cloneVNode(fields, { "data-adapttable-part": "card-fields" })
+    : fields;
+}
 
 /**
  * One row as a Vuetify card: the select control, the title and the detail
@@ -53,7 +60,7 @@ export function vuetifyCard<TRow>(regions: CardRegions<TRow>): VNode {
         h(
           VCardText,
           { class: "adapttable-vuetify-card-body" },
-          { default: () => regions.fields }
+          { default: () => namedFields(regions.fields) }
         ),
         footer
           ? h(

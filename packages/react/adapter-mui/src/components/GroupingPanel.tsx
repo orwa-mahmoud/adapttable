@@ -12,6 +12,7 @@ import {
   type GroupingPanelSlots,
   type GroupingPanelSurfaceProps,
   useMobileTarget,
+  PressArea,
 } from "@adapttable/react/adapter";
 import {
   Box,
@@ -25,9 +26,6 @@ import {
 } from "@mui/material";
 
 const TOUCH_TARGET = 44;
-
-/** The least size of an aggregation's remove button under a mouse pointer. */
-const REMOVE = { minWidth: 24, minHeight: 24 } as const;
 
 /** Closed add control: the shown placeholder plus the kit chevron. */
 function addControlWidth(label: string): string {
@@ -48,16 +46,15 @@ function AggregationRemove({
   onRemove,
   ...rest
 }: Readonly<GroupingPanelAggregationRemoveProps>) {
-  const target = useMobileTarget() ?? REMOVE;
   return (
     <IconButton
       size="small"
       aria-label={label}
       onClick={onRemove}
-      style={target}
+      style={useMobileTarget()}
       {...rest}
     >
-      {"\u00d7"}
+      <PressArea>{"\u00d7"}</PressArea>
     </IconButton>
   );
 }

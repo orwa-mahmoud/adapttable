@@ -1,4 +1,12 @@
-import type { CSSProperties, MouseEvent, ReactElement, ReactNode } from "react";
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+  useLayoutEffect,
+} from "react";
+
+import { useRowFocus } from "../overlays/keepFocusNear";
 
 const FRAME: CSSProperties = { display: "grid", minWidth: 0 };
 
@@ -66,19 +74,28 @@ function holdOpeningPress(event: MouseEvent<HTMLElement>): void {
 /**
  * The cell's geometry while an editor replaces its display.
  *
- * @param props - The idle display, and the editor with its messages.
+ * @param props - The idle display, the editor with its messages, and whether
+ *   it is a field of a row's form, whose focus stays in the row at the end.
  * @returns The two layers in one grid cell.
  */
 export function EditingCellFrame(
-  props: Readonly<{ display: ReactNode; children: ReactNode }>
+  props: Readonly<{
+    display: ReactNode;
+    children: ReactNode;
+    inRowForm?: boolean;
+  }>
 ): ReactElement {
+  const layer = useRowFocus<HTMLSpanElement>(props.inRowForm === true);
+  useLayoutEffect(() => {
+    mountLayer(layer.current);
+  }, [layer]);
   return (
     <span style={FRAME}>
       <span aria-hidden="true" style={HOLD}>
         {props.display}
       </span>
       <span
-        ref={mountLayer}
+        ref={layer}
         style={LAYER}
         onMouseDownCapture={holdOpeningPress}
         onClickCapture={holdOpeningPress}

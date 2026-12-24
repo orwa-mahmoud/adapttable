@@ -20,6 +20,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  type ElementRef,
   inject,
   Injector,
   input,
@@ -202,6 +203,7 @@ export class AdaptSavedViewsMenu implements OnInit {
   private readonly injector = inject(Injector);
   protected readonly menuOpen = signal(false);
   private readonly dropdown = viewChild(NgbDropdown);
+  private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly popover = {
     open: this.menuOpen.asReadonly(),
     toggle: (): void => this.dropdown()?.toggle(),
@@ -220,6 +222,8 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected apply(name: string): void {
     this.views()?.apply(name);
     this.popover.close();
+    // The pressed view goes away with the panel.
+    this.trigger()?.nativeElement.focus();
   }
 
   protected remove(name: string): void {

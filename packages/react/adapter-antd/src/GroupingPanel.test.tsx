@@ -7,6 +7,7 @@ import {
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectPressArea } from "../../react/test/kit/pressArea";
 import { GroupingPanel } from "./components/GroupingPanel";
 import { renderAntd } from "./test-utils";
 
@@ -150,35 +151,53 @@ describe("GroupingPanel (antd)", () => {
     ).toBeNull();
   });
 
-  it.each([
-    [false, "24px"],
-    [true, "44px"],
-  ])(
-    "sizes an aggregation's remove button (phone: %s) to %s",
-    (mobile, size) => {
-      const { state } = panelState();
-      state.aggregations = {
-        items: [
-          {
-            columnKey: "amount",
-            operationId: "sum",
-            editable: true,
-            origin: "declared",
-            operations: [{ id: "sum", builtIn: true }],
-          },
-        ],
-        candidates: [],
-        atDefaults: true,
-        hasDefaults: true,
-      };
-      renderAntd(<GroupingPanel {...props(state, mobile)} />);
-      expect(
-        document.querySelector(
-          '[data-adapttable-part="grouping-aggregation-remove"]'
-        )
-      ).toHaveStyle({ minWidth: size, minHeight: size });
-    }
-  );
+  it("removes an aggregation from a 24 px press area", () => {
+    const { state } = panelState();
+    state.aggregations = {
+      items: [
+        {
+          columnKey: "amount",
+          operationId: "sum",
+          editable: true,
+          origin: "declared",
+          operations: [{ id: "sum", builtIn: true }],
+        },
+      ],
+      candidates: [],
+      atDefaults: true,
+      hasDefaults: true,
+    };
+    renderAntd(<GroupingPanel {...props(state, false)} />);
+    expectPressArea(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    );
+  });
+
+  it("removes an aggregation from a 44 px button on a phone", () => {
+    const { state } = panelState();
+    state.aggregations = {
+      items: [
+        {
+          columnKey: "amount",
+          operationId: "sum",
+          editable: true,
+          origin: "declared",
+          operations: [{ id: "sum", builtIn: true }],
+        },
+      ],
+      candidates: [],
+      atDefaults: true,
+      hasDefaults: true,
+    };
+    renderAntd(<GroupingPanel {...props(state, true)} />);
+    expect(
+      document.querySelector(
+        '[data-adapttable-part="grouping-aggregation-remove"]'
+      )
+    ).toHaveStyle({ minWidth: "44px", minHeight: "44px" });
+  });
 
   it("edits aggregations and restores declared defaults", () => {
     const { state } = panelState();

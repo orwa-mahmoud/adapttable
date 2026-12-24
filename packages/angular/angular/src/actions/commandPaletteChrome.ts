@@ -40,6 +40,7 @@ import {
 
 import { AdaptAttrs } from "../attrs";
 import { AdaptControl } from "../control";
+import { AdaptComposingKeys } from "../focus/composingKeys";
 import { onBrowser } from "../hooks/platform";
 
 const ACTION_GROUPS = [ACTION_LABELS] as const;
@@ -89,7 +90,7 @@ function focusablesIn(root: HTMLElement | undefined): HTMLElement[] {
 @Component({
   selector: "adapt-command-palette-chrome",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdaptAttrs, AdaptControl],
+  imports: [AdaptAttrs, AdaptComposingKeys, AdaptControl],
   host: { style: "display: contents" },
   templateUrl: "./commandPaletteChrome.html",
 })

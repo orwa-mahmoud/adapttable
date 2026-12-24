@@ -3,6 +3,7 @@ import {
   GROUP_ROW,
   GroupRowChrome,
   slotRender,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import {
   grouping as bindingGrouping,
@@ -24,7 +25,10 @@ export const grouping = (<TRow>(
       GroupRowChrome({
         ...props,
         slots: {
-          Checkbox: shadcnSelectionCheckbox,
+          Checkbox: (control) =>
+            props.mobile
+              ? touchTarget(shadcnSelectionCheckbox(control))
+              : shadcnSelectionCheckbox(control),
           Button: ({ attrs, content, expanded }) => {
             let body = content;
             if (expanded !== undefined) {

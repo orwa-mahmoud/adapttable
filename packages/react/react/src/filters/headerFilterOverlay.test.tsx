@@ -270,6 +270,36 @@ describe("usePointerDismiss", () => {
   });
 });
 
+describe("usePointerDismiss around an open list", () => {
+  it("leaves Escape to a list that is gone by the time the document hears it", () => {
+    const dismiss = vi.fn();
+    function Probe() {
+      const [open, setOpen] = useState(true);
+      usePointerDismiss(true, dismiss, "[data-session]");
+      return (
+        <div data-session="1">
+          <input
+            aria-label="field"
+            role="combobox"
+            aria-controls="choices"
+            aria-expanded={open}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setOpen(false);
+            }}
+          />
+        </div>
+      );
+    }
+    render(<Probe />);
+    const field = screen.getByRole("combobox", { name: "field" });
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(field).toHaveAttribute("aria-expanded", "false");
+    expect(dismiss).not.toHaveBeenCalled();
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(dismiss).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("useHeaderFilterOverlay", () => {
   const extra: ExtraFilters = {};
   const source: FilterFormSource<{ id: string }> = {

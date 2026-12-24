@@ -38,21 +38,16 @@ import { TAIGA_CONTROLS } from "../taigaControls";
   styles: `
     .tree-chevron {
       display: inline-flex;
+      position: relative;
+    }
+    /* A 24px target around the glyph; the button keeps its own box. */
+    .tree-chevron::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc((100% - 24px) / 2));
     }
     .tree-chevron:dir(rtl) {
       transform: scaleX(-1);
-    }
-    /* A 24px target that takes the room of a 1.5em one. */
-    button[data-adapttable-part="tree-toggle"] {
-      min-width: 24px;
-      min-height: 24px;
-      margin: calc((1.5em - max(1.5em, 24px)) / 2);
-    }
-    /* In a card the chevron takes a whole fingertip. */
-    :host-context([data-adapttable-part="card"]) button {
-      min-width: 44px;
-      min-height: 44px;
-      margin: 0;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,6 +66,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
       [attr.data-loading]="p.loading ? '' : null"
       [attr.aria-busy]="p.loading ? true : null"
       style="
+        overflow: visible;
         display: inline-flex;
         align-items: center;
         justify-content: center;

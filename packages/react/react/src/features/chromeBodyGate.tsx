@@ -2,9 +2,10 @@
  * Mount the chrome-body hooks in-tree, never in the parent shell.
  *
  * The virtualize feature fills `CHROME_BODY` with a child that calls
- * TanStack. Any other table mounts a body that never imports it and that asks
- * for the window once its rows are many. First paint already knows which child
- * to mount — features are static — so SSR and hydration see the same tree.
+ * TanStack. Any other table mounts a body that never imports it; for a kit
+ * that says it draws a window of the rows, that body asks for the window once
+ * the rows are many. First paint already knows which child to mount — features
+ * are static — so SSR and hydration see the same tree.
  */
 
 import type { EditHistoryState, GroupingPanelState } from "@adapttable/core";
@@ -50,13 +51,13 @@ import {
 export function ChromeBodyGate<TRow>({
   chrome,
   props,
-  windowsItself = false,
+  windowsLongLists = false,
   children,
 }: {
   readonly chrome: TableChrome<TRow>;
   readonly props: ComposedTableProps<TRow>;
-  /** The kit draws its rows through a window of its own library. */
-  readonly windowsItself?: boolean;
+  /** The kit draws a window of the rows; see `KitTable.windowsLongLists`. */
+  readonly windowsLongLists?: boolean;
   readonly children: (body: ChromeBodyData<TRow>) => ReactNode;
 }): ReactNode {
   const filled = useFeatureSlotFilled(CHROME_BODY);
@@ -68,7 +69,7 @@ export function ChromeBodyGate<TRow>({
     } satisfies ChromeBodySlotProps<TRow>;
     return <FeatureSlot slot={CHROME_BODY} props={slotProps} />;
   }
-  const Body = windowsItself ? PlainChromeBody : AutoWindowBody;
+  const Body = windowsLongLists ? AutoWindowBody : PlainChromeBody;
   return (
     <Body chrome={chrome} props={props}>
       {children}
@@ -114,12 +115,12 @@ function withGroupingPanel<TRow>(
  */
 export function DataTableShellView<TRow>({
   shell,
-  windowsItself,
+  windowsLongLists,
   children,
 }: {
   readonly shell: DataTableShellResult<TRow>;
-  /** The kit draws its rows through a window of its own library. */
-  readonly windowsItself?: boolean;
+  /** The kit draws a window of the rows; see `KitTable.windowsLongLists`. */
+  readonly windowsLongLists?: boolean;
   readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
 }): ReactNode {
   return (
@@ -130,7 +131,7 @@ export function DataTableShellView<TRow>({
             shell={shell}
             chrome={chrome}
             chromeProps={chromeProps}
-            windowsItself={windowsItself}
+            windowsLongLists={windowsLongLists}
           >
             {children}
           </StagedShell>
@@ -148,13 +149,13 @@ function StagedShell<TRow>({
   shell,
   chrome,
   chromeProps,
-  windowsItself,
+  windowsLongLists,
   children,
 }: {
   readonly shell: DataTableShellResult<TRow>;
   readonly chrome: TableChrome<TRow>;
   readonly chromeProps: DataTableShellResult<TRow>["chromeProps"];
-  readonly windowsItself: boolean | undefined;
+  readonly windowsLongLists: boolean | undefined;
   readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
 }): ReactNode {
   const editing = useFeatureState(EDITING_STATE);
@@ -204,7 +205,7 @@ function StagedShell<TRow>({
     <ChromeBodyGate
       chrome={chrome}
       props={withExtras.chromeProps}
-      windowsItself={windowsItself}
+      windowsLongLists={windowsLongLists}
     >
       {(body) => afterBody(finishDataTableShell(withExtras, body))}
     </ChromeBodyGate>

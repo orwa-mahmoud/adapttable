@@ -3,6 +3,8 @@
  * removed, a view that is deleted, a bar that clears itself.
  */
 
+import { type RefObject, useLayoutEffect, useRef } from "react";
+
 const CONTROLS = [
   "a[href]",
   "button:not(:disabled)",
@@ -65,6 +67,87 @@ export function keepFocusInPlace(part: string): void {
       .querySelectorAll(own)
       [at]?.querySelectorAll<HTMLElement>(CONTROLS) ?? []),
   ]);
+}
+
+/** What a row offers once its editors are gone, best first. */
+const ROW_CONTROLS = [
+  '[data-adapttable-part="row-edit-begin"]',
+  '[data-adapttable-part="action-button"]',
+  '[data-adapttable-part="row-actions-trigger"]',
+  CONTROLS,
+];
+
+/**
+ * Keep the focus in the row when a part of its form goes away with the focus
+ * in it, on a key, a press or once a save is done: focus goes to the row's Edit
+ * button, else to another control of the row.
+ *
+ * @param active - Whether the element is part of a row's form.
+ * @returns The ref of that element.
+ */
+export function useRowFocus<TElement extends HTMLElement>(
+  active = true
+): RefObject<TElement | null> {
+  const ref = useRef<TElement | null>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!active || !element) return undefined;
+    // This cleanup runs before the element leaves the page, so the focus is
+    // still where it was.
+    return () => {
+      const row = element.closest("[data-row-id]");
+      if (!row || !element.contains(document.activeElement)) return;
+      refocusOnceLost(() =>
+        ROW_CONTROLS.flatMap((controls) => [
+          ...row.querySelectorAll<HTMLElement>(controls),
+        ])
+      );
+    };
+  }, [active]);
+  return ref;
+}
+
+/**
+ * Keep the focus on a field whose button moves it one place, so pressing the
+ * button again moves the same field on. Call it as the button is pressed. At
+ * the end of its list the field moves the other way only, and that button
+ * takes the focus.
+ *
+ * @param part - The part name of the field.
+ * @param list - The part name of the list it moves in.
+ * @param step - Which way it moves; the button for the other way is drawn on
+ *   that side.
+ */
+export function keepFocusOnMoved(
+  part: string,
+  list: string,
+  step: -1 | 1
+): void {
+  const own = `[data-adapttable-part="${part}"]`;
+  const pressed = document.activeElement;
+  const field = pressed?.closest(own);
+  const around = field?.closest(`[data-adapttable-part="${list}"]`);
+  if (!pressed || !field || !around) return;
+  const buttonsOf = (of: Element | undefined) => [
+    ...(of?.querySelectorAll<HTMLButtonElement>("button") ?? []),
+  ];
+  const place = [...around.querySelectorAll(own)].indexOf(field) + step;
+  const count = buttonsOf(field).length;
+  const at = buttonsOf(field).findIndex((button) => button === pressed);
+  requestAnimationFrame(() => {
+    const now = document.activeElement;
+    if (now !== null && now !== document.body && now !== pressed) return;
+    // The field may be drawn anew in its new place.
+    const buttons = buttonsOf(around.querySelectorAll(own)[place]);
+    // A button that is left out, rather than disabled, moves the others up.
+    const same = buttons.length < count ? undefined : buttons[at];
+    const other =
+      buttons[buttons.length < count && step === -1 ? at : at - step];
+    const next = [same, other, ...buttons].find(
+      (button) => button?.disabled === false
+    );
+    if (next !== now) next?.focus();
+  });
 }
 
 /**

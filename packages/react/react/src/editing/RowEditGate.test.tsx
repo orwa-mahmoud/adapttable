@@ -930,3 +930,86 @@ describe("BatchEditBar", () => {
     expect(part("batch-edit-count")).toHaveTextContent("2 unsaved rows");
   });
 });
+
+/** The next frame, by which the focus has settled. */
+const nextFrame = () =>
+  act(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      })
+  );
+
+describe("where the focus goes when the editing ends", () => {
+  function EditedRow() {
+    const rowEditing = useRowEditing<Task>({ enabled: true, columns: COLUMNS });
+    return (
+      <div data-row-id="1">
+        {rowEditing.isEditing("1") ? (
+          <RowEditCell
+            rowEditing={rowEditing}
+            column={COLUMNS[0]!}
+            display="Ship"
+            editLabel="Edit cell"
+            takesFocus
+            renderEditor={editorFor}
+          />
+        ) : (
+          "Ship"
+        )}
+        <RowEditActionsChrome
+          slots={rowEditTestSlots}
+          rowEditing={rowEditing}
+          row={TASK}
+          rowId="1"
+        />
+      </div>
+    );
+  }
+
+  it.each(["row-edit-cancel", "row-edit-save"])(
+    "stays in the row after %s",
+    async (name) => {
+      render(<EditedRow />);
+      fireEvent.click(part("row-edit-begin")!);
+      act(() => part(name)!.focus());
+      fireEvent.click(part(name)!);
+      await nextFrame();
+      expect(part("row-edit-begin")).toHaveFocus();
+    }
+  );
+
+  it("stays in the row when Escape in a field ends the edit", async () => {
+    render(<EditedRow />);
+    fireEvent.click(part("row-edit-begin")!);
+    const field = screen.getByLabelText("field");
+    act(() => field.focus());
+    fireEvent.keyDown(field, { key: "Escape" });
+    await nextFrame();
+    expect(part("row-edit-begin")).toHaveFocus();
+  });
+
+  it("stays in the table when a batch is dropped", async () => {
+    function Batch() {
+      const batch = useBatchEditing<Task>({ enabled: true, columns: COLUMNS });
+      return (
+        <div data-adapttable-part="root">
+          <button
+            type="button"
+            onClick={() => batch.setDraft(TASK, "1", "title", "Ship it")}
+          >
+            Draft
+          </button>
+          <BatchEditBarChrome slots={batchEditTestSlots} batch={batch} />
+        </div>
+      );
+    }
+    render(<Batch />);
+    fireEvent.click(screen.getByRole("button", { name: "Draft" }));
+    act(() => part("batch-edit-cancel")!.focus());
+    fireEvent.click(part("batch-edit-cancel")!);
+    await nextFrame();
+    expect(part("batch-edit-bar")).toBeNull();
+    expect(screen.getByRole("button", { name: "Draft" })).toHaveFocus();
+  });
+});

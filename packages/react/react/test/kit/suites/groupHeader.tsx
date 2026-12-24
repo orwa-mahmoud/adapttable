@@ -165,6 +165,17 @@ export function groupHeaderTests(
         ).toHaveTextContent("agg");
       });
 
+      it("keeps the count on one line, unless its own style says so", () => {
+        renderRow({ entry: makeGroupEntry() });
+        const count = screen.getByText(labels.groupCount(LEAF_IDS.length));
+        expect(count.parentElement).toHaveStyle({
+          display: "contents",
+          whiteSpace: "nowrap",
+        });
+        expect(count.style.whiteSpace).toBe("");
+        expect(count.style.flexShrink).toBe("");
+      });
+
       it("calls onToggleCollapse with the group key", () => {
         const { onToggleCollapse } = renderRow();
         fireEvent.click(

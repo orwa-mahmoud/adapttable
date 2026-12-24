@@ -411,8 +411,16 @@
   background: var(--adapttable-ark-ui-accent-soft);
   border-color: #c7aff4;
 }
-.adapttable-ark-ui [data-adapttable-part="card"] {
-  margin: 12px;
+/* The list keeps the gutter at its start, so a tree's indent is the whole
+   margin of its cards there, as in every kit. */
+.adapttable-ark-ui [data-adapttable-part="cards"] {
+  column-gap: 12px;
+  padding-inline-start: 12px;
+}
+.adapttable-ark-ui [data-adapttable-part="card"],
+.adapttable-ark-ui :where([data-adapttable-part="cards"]) > [data-row-id] {
+  margin-block: 12px;
+  margin-inline: 0 12px;
   padding: 16px;
   border: 1px solid var(--adapttable-ark-ui-border);
   border-radius: 10px;
@@ -422,11 +430,16 @@
 .adapttable-ark-ui
   [data-adapttable-part="cards"]
   > :not([data-adapttable-part="card"]) {
-  margin-inline: 12px;
+  margin-inline: 0 12px;
 }
 .adapttable-ark-ui
   [data-adapttable-part="cards"]
-  > [data-adapttable-part="summary-card"] {
+  > :is(
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="group-card"],
+    [data-adapttable-part="group-footer-card"],
+    [data-adapttable-part="group-more-card"]
+  ) {
   margin-block: 12px;
   padding: 16px;
   border: 1px solid var(--adapttable-ark-ui-border);
@@ -998,21 +1011,35 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
 }
-.adapttable-ark-ui [data-adapttable-part="card"][data-selected] {
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.adapttable-ark-ui
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* The detail stands apart from what is above it. */
+.adapttable-ark-ui [data-adapttable-part="card-detail"] {
+  margin-block-start: 0.75rem;
+}
+.adapttable-ark-ui [data-adapttable-part="card"][data-selected],
+.adapttable-ark-ui
+  :where([data-adapttable-part="cards"])
+  > [data-row-id][data-selected] {
   outline: 2px solid var(--adapttable-ark-ui-accent);
   outline-offset: -2px;
 }
 
 .adapttable-ark-ui
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   [data-adapttable-part="action-button"],
 .adapttable-ark-ui
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   [data-adapttable-part="row-actions-trigger"] {
   min-inline-size: 44px;
   min-block-size: 44px;
@@ -1020,7 +1047,7 @@
 
 /* Editing and hierarchy actions remain comfortable in embedded phone cards. */
 .adapttable-ark-ui
-  :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])
+  [data-adapttable-part="cards"]
   :is(
     [data-adapttable-part="row-edit-begin"],
     [data-adapttable-part="row-edit-save"],

@@ -481,6 +481,27 @@ describe("AdaptTableAssistantChrome", () => {
     await settle(fixture);
     expect(fixture.componentInstance.open()).toBe(true);
   });
+  it.each([{ isComposing: true }, { keyCode: 229 }])(
+    "leaves an input method the Escape that ends its word (%o)",
+    async (composing) => {
+      const fixture = await mounted();
+      const heard = vi.fn();
+      document.addEventListener("keydown", heard);
+      part("assistant-input")?.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+          ...composing,
+        })
+      );
+      document.removeEventListener("keydown", heard);
+      await settle(fixture);
+      expect(fixture.componentInstance.open()).toBe(true);
+      // A kit's own dialog around the conversation hears nothing either.
+      expect(heard).not.toHaveBeenCalled();
+    }
+  );
   it("preserves nested-overlay Escape and non-Escape keys", async () => {
     const fixture = await mounted();
     const target = part("assistant-input");

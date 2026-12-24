@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { builtAdapters, pathOf } from "../apps/showcase/matrix.mjs";
+import { builtAdapters } from "../apps/showcase/matrix.mjs";
 import { ANGULAR_KITS } from "./angular-kit";
 import { configureFeatureLab } from "./feature-lab";
 
@@ -46,7 +46,7 @@ const TABLES: readonly ServerTable[] = [
     name: `vue/${kit.key}`,
     async open(page: Page) {
       await page.goto(
-        `/vue/${pathOf(kit)}/?mode=backend&filters=header&locale=en`
+        `/vue-all-options/?kit=${kit.key}&mode=backend&filters=header&locale=en`
       );
       return page.locator("body");
     },
@@ -94,6 +94,7 @@ for (const table of TABLES) {
       .click();
     const field = page
       .locator('[data-adapttable-part="filter-header-cell"]')
+      .filter({ visible: true })
       .last()
       .getByRole("textbox")
       .first();

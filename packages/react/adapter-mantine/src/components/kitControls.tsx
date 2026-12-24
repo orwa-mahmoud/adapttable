@@ -21,8 +21,8 @@ import {
   type FilterHeaderControlProps,
   hasActiveHeaderFilter,
   headerFilterLabel,
-  isComposingKey,
   type KitButtonProps,
+  type KitIconButtonProps,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
   type TableSource,
@@ -38,7 +38,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -50,6 +50,7 @@ import {
   Select,
   TextInput,
   TooltipIconButton,
+  unclipped,
 } from "./primitives";
 
 export type {
@@ -69,6 +70,10 @@ export type { FilterHeaderControlProps };
 
 const Button = /* @__PURE__ */ button("xs");
 const IconButton = /* @__PURE__ */ iconButton("sm");
+/** A tree's or a column group's chevron, its press area whole. */
+const ToggleButton = ({ style, ...rest }: Readonly<KitIconButtonProps>) => (
+  <IconButton {...rest} style={unclipped(style)} />
+);
 /** A whole touch target for the cards' move-up and move-down. */
 const TouchIconButton = /* @__PURE__ */ iconButton("xl");
 
@@ -120,15 +125,9 @@ export const FilterHeaderRow = /* @__PURE__ */ createFilterHeaderRow(headerKit);
 export const FilterHeaderControl =
   /* @__PURE__ */ createFilterHeaderControl(headerKit);
 
-/**
- * Keep an Escape that drops a composed word from the popover, which closes on
- * every Escape it sees.
- */
-function stopComposingEscape(event: KeyboardEvent): void {
-  if (event.key === "Escape" && isComposingKey(event)) {
-    event.stopPropagation();
-  }
-}
+/** Mantine's own lists, which open in portals; this field's panel is no list. */
+const NESTED_LISTS =
+  ".mantine-Popover-dropdown:not([data-adapttable-header-filter]),.mantine-Combobox-dropdown";
 
 /** Funnel on the column header — the same field the Filters panel draws. */
 export function FilterHeaderTrigger<TRow>(
@@ -141,20 +140,19 @@ export function FilterHeaderTrigger<TRow>(
   const { setOpen, source, sessionProps, resetKey } = useHeaderFilterOverlay(
     props,
     {
-      nestedSelector: ".mantine-Popover-dropdown,.mantine-Combobox-dropdown",
+      nestedSelector: NESTED_LISTS,
       afterEscape: () => triggerRef.current?.focus(),
     }
   );
   return (
-    <span
-      {...sessionProps}
-      style={{ display: "inline-flex" }}
-      onKeyDownCapture={stopComposingEscape}
-    >
+    <span {...sessionProps} style={{ display: "inline-flex" }}>
       <MantinePopover
         key={resetKey}
         onChange={setOpen}
         closeOnClickOutside={false}
+        // The binding's session answers Escape: it leaves the key to an open
+        // list in the field, and to an input method.
+        closeOnEscape={false}
         trapFocus
         position="bottom-start"
         shadow="md"
@@ -225,14 +223,18 @@ export const AgentApproval = /* @__PURE__ */ createAgentApproval({ Button });
  *
  * @public
  */
-export const TreeToggle = /* @__PURE__ */ createTreeToggle({ IconButton });
+export const TreeToggle = /* @__PURE__ */ createTreeToggle({
+  IconButton: ToggleButton,
+});
 
 /**
  * A tree row's first cell: indentation, toggle and content.
  *
  * @public
  */
-export const TreeCell = /* @__PURE__ */ createTreeCell({ IconButton });
+export const TreeCell = /* @__PURE__ */ createTreeCell({
+  IconButton: ToggleButton,
+});
 
 /**
  * The control that collapses a grouped column header.
@@ -240,7 +242,7 @@ export const TreeCell = /* @__PURE__ */ createTreeCell({ IconButton });
  * @public
  */
 export const ColumnGroupToggle = /* @__PURE__ */ createColumnGroupToggle({
-  IconButton,
+  IconButton: ToggleButton,
 });
 
 /**

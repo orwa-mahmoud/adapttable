@@ -5,6 +5,8 @@ import {
 import { expect } from "vitest";
 import { type App, type Component, createApp, h, nextTick } from "vue";
 
+import { declared, find, part } from "./harness";
+
 /** A Vue kit as the shared suite for a phone list's totals drives it. */
 export interface VueSummaryCardKit {
   /** The kit's `DataTable`. */
@@ -13,24 +15,6 @@ export interface VueSummaryCardKit {
   readonly css: string;
   /** Installs what the kit's components need on an app (a plugin). */
   readonly install?: (app: App) => void;
-}
-
-const part = (name: string) => `[data-adapttable-part="${name}"]`;
-
-function find(root: ParentNode, selector: string): HTMLElement {
-  const found = root.querySelector<HTMLElement>(selector);
-  if (!found) throw new Error(`Missing ${selector}`);
-  return found;
-}
-
-/** What the stylesheet's plain rules declare for an element, last one first. */
-function declared(sheet: CSSStyleSheet, element: Element, name: string) {
-  return [...sheet.cssRules]
-    .filter((rule): rule is CSSStyleRule => "selectorText" in rule)
-    .filter((rule) => element.matches(rule.selectorText))
-    .map((rule) => rule.style.getPropertyValue(name))
-    .filter(Boolean)
-    .at(-1);
 }
 
 /**

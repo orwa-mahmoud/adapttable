@@ -91,25 +91,12 @@ export function LinkButton({
   );
 }
 
-/** The least side of a glyph button, in pixels. */
-const POINTER = 24;
-
-/**
- * The margin that gives back what a glyph button of this size grew to reach
- * the least side, so it takes the room it would have without it.
- */
-const givenBack = (size: string): string =>
-  `calc((${size} - max(${size}, ${String(POINTER)}px)) / 2)`;
-
 const ICON_BUTTON: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
   width: "1.5em",
   height: "1.5em",
-  minWidth: POINTER,
-  minHeight: POINTER,
-  margin: givenBack("1.5em"),
   flexShrink: 0,
   padding: 0,
   border: "none",
@@ -156,8 +143,6 @@ export function iconButtonOf(base: CSSProperties) {
         disabled={disabled === true || busy === true}
         style={{
           ...(variant === "outlined" ? OUTLINED_ICON_BUTTON : base),
-          // A button given a size of its own takes all of its room.
-          ...(style?.minWidth === undefined ? undefined : { margin: 0 }),
           ...style,
         }}
         {...rest}
@@ -172,10 +157,7 @@ export const IconButton = /* @__PURE__ */ iconButtonOf(ICON_BUTTON);
 /** A column group's toggle: a glyph button set off from the caption. */
 export const GroupToggleButton = /* @__PURE__ */ iconButtonOf({
   ...ICON_BUTTON,
-  margin: undefined,
-  marginBlock: givenBack("1.5em"),
-  marginInlineStart: givenBack("1.5em"),
-  marginInlineEnd: `calc(0.25em + ${givenBack("1.5em")})`,
+  marginInlineEnd: "0.25em",
 });
 
 /** The style of a row's reorder controls: a larger glyph button. */
@@ -183,7 +165,6 @@ export const REORDER_BUTTON: CSSProperties = {
   ...ICON_BUTTON,
   width: "1.75em",
   height: "1.75em",
-  margin: givenBack("1.75em"),
   cursor: "grab",
 };
 

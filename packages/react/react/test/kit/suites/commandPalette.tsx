@@ -3,7 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { type ColumnDef } from "@adapttable/react";
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -103,6 +103,44 @@ export function commandPaletteTests(
         fireEvent.keyDown(input(), { key: "Escape" });
 
         expect(palette()).toBeNull();
+      });
+
+      it("leaves the focus where the command put it", async () => {
+        render(
+          <>
+            <button type="button">Opener</button>
+            <input aria-label="Note" />
+            <DataTable
+              data={ROWS}
+              columns={COLS}
+              rowKey={(r) => r.id}
+              urlSync={false}
+              commandPalette={{
+                commands: [
+                  {
+                    key: "note",
+                    label: "Write a note",
+                    onSelect: () => screen.getByLabelText("Note").focus(),
+                  },
+                ],
+              }}
+            />
+          </>
+        );
+        screen.getByRole("button", { name: "Opener" }).focus();
+        fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+        fireEvent.change(input(), { target: { value: "Write a note" } });
+        fireEvent.keyDown(input(), { key: "Enter" });
+        // A dialog library hands the focus back a moment after it closes.
+        await act(
+          () =>
+            new Promise((resolve) => {
+              setTimeout(resolve, 50);
+            })
+        );
+
+        expect(palette()).toBeNull();
+        expect(screen.getByLabelText("Note")).toHaveFocus();
       });
 
       it("moves the highlight and greys out a command it cannot run", () => {

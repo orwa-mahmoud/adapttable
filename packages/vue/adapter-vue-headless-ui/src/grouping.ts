@@ -3,6 +3,7 @@ import {
   GROUP_ROW,
   GroupRowChrome,
   slotRender,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import {
   grouping as bindingGrouping,
@@ -23,7 +24,10 @@ export const grouping = (<TRow>(
       GroupRowChrome({
         ...props,
         slots: {
-          Checkbox: headlessSelectionCheckbox,
+          Checkbox: (control) =>
+            props.mobile
+              ? touchTarget(headlessSelectionCheckbox(control))
+              : headlessSelectionCheckbox(control),
           Button: ({ attrs, content, expanded }) => {
             let caption = content;
             if (expanded !== undefined)

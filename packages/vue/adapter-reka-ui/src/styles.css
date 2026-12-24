@@ -366,8 +366,16 @@
   background: var(--at-reka-accent-soft);
   border-color: #c7aff4;
 }
-.at-reka [data-adapttable-part="card"] {
-  margin: 12px;
+/* The list keeps the gutter at its start, so a tree's indent is the whole
+   margin of its cards there, as in every kit. */
+.at-reka [data-adapttable-part="cards"] {
+  column-gap: 12px;
+  padding-inline-start: 12px;
+}
+.at-reka [data-adapttable-part="card"],
+.at-reka :where([data-adapttable-part="cards"]) > [data-row-id] {
+  margin-block: 12px;
+  margin-inline: 0 12px;
   padding: 16px;
   border: 1px solid var(--at-reka-border);
   border-radius: 10px;
@@ -375,11 +383,16 @@
 /* What stands between the cards keeps their gutter; a pinned total is a card
    of its own. */
 .at-reka [data-adapttable-part="cards"] > :not([data-adapttable-part="card"]) {
-  margin-inline: 12px;
+  margin-inline: 0 12px;
 }
 .at-reka
   [data-adapttable-part="cards"]
-  > [data-adapttable-part="summary-card"] {
+  > :is(
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="group-card"],
+    [data-adapttable-part="group-footer-card"],
+    [data-adapttable-part="group-more-card"]
+  ) {
   margin-block: 12px;
   padding: 16px;
   border: 1px solid var(--at-reka-border);
@@ -941,19 +954,31 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
 }
-.at-reka [data-adapttable-part="card"][data-selected] {
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.at-reka
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* The detail stands apart from what is above it. */
+.at-reka [data-adapttable-part="card-detail"] {
+  margin-block-start: 0.75rem;
+}
+.at-reka [data-adapttable-part="card"][data-selected],
+.at-reka :where([data-adapttable-part="cards"]) > [data-row-id][data-selected] {
   outline: 2px solid var(--at-reka-accent);
   outline-offset: -2px;
 }
 
-.at-reka [data-adapttable-part="card"] [data-adapttable-part="action-button"],
+.at-reka [data-adapttable-part="cards"] [data-adapttable-part="action-button"],
 .at-reka
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   [data-adapttable-part="row-actions-trigger"] {
   min-inline-size: 44px;
   min-block-size: 44px;
@@ -961,7 +986,7 @@
 
 /* Editing and hierarchy actions remain comfortable in embedded phone cards. */
 .at-reka
-  :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])
+  [data-adapttable-part="cards"]
   :is(
     [data-adapttable-part="row-edit-begin"],
     [data-adapttable-part="row-edit-save"],

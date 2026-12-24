@@ -2,6 +2,7 @@ import {
   extendFeature,
   GroupRowChrome,
   slotRender,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import {
   grouping as bindingGrouping,
@@ -30,7 +31,10 @@ export const grouping = (<TRow>(
                 : h("span", { "aria-hidden": "true" }, icon),
             ]);
           },
-          Checkbox: ({ attrs }) => nativeCheckbox(attrs),
+          Checkbox: ({ attrs }) =>
+            props.mobile
+              ? touchTarget(nativeCheckbox(attrs))
+              : nativeCheckbox(attrs),
         },
       })
     ),

@@ -33,6 +33,8 @@ function Surface({
       // Core owns the focus trap and moves focus into the search box;
       // Mantine's own trap would take it straight back to the surface.
       trapFocus={false}
+      // Core answers Escape too, and leaves it to an input method.
+      closeOnEscape={false}
     >
       <Modal.Overlay />
       <Modal.Content

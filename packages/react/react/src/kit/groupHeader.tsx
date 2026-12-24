@@ -185,8 +185,11 @@ export interface KitGroupHeader {
 
 const AT_END: CSSProperties = { marginInlineStart: "auto" };
 
-/** The count stays on one line beside a label that wraps. */
-const COUNT: CSSProperties = { whiteSpace: "nowrap", flexShrink: 0 };
+/**
+ * The count stays on one line beside a label that wraps. It inherits that, so
+ * a kit's or a host's own style of the count wins.
+ */
+const COUNT: CSSProperties = { display: "contents", whiteSpace: "nowrap" };
 
 /** On a card a long label or subtotal wraps inside it. */
 const IN_CARD: CSSProperties = { maxWidth: "100%", overflowWrap: "anywhere" };
@@ -281,9 +284,11 @@ export function createGroupHeader(kit: KitGroupHeader): {
         <Text kind="label" data-adapttable-part={parts.label}>
           {label}
         </Text>
-        <Text kind="count" data-adapttable-part="group-count" style={COUNT}>
-          {plain ? null : labels.groupCount(groupLeafCount(entry))}
-        </Text>
+        <span style={COUNT}>
+          <Text kind="count" data-adapttable-part="group-count">
+            {plain ? null : labels.groupCount(groupLeafCount(entry))}
+          </Text>
+        </span>
       </>
     );
   }
