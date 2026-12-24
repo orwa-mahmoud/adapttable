@@ -1,3 +1,4 @@
+import { ElForm } from "element-plus";
 import { describe, expect, it, vi } from "vitest";
 import { h, nextTick, shallowRef } from "vue";
 
@@ -56,6 +57,28 @@ describe("Element Plus date input", () => {
       expect(field(root).value).toBe("");
     }
   );
+
+  it("stays with the table's own state inside a disabled form", async () => {
+    const disabled = shallowRef<boolean | undefined>(undefined);
+    const { root } = mount(() =>
+      h(
+        ElForm,
+        { disabled: true },
+        {
+          default: () =>
+            h(ElementDateInput, {
+              value: "2024-03-05",
+              disabled: disabled.value,
+            }),
+        }
+      )
+    );
+    await settle();
+    expect(field(root).disabled).toBe(false);
+    disabled.value = true;
+    await settle();
+    expect(field(root).disabled).toBe(true);
+  });
 
   it("hands a typed day back as plain YYYY-MM-DD text", async () => {
     const change = vi.fn();
