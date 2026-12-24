@@ -1,7 +1,8 @@
-import { resolvePinnedRows } from "@adapttable/core";
+import { resolveFilterMode, resolvePinnedRows } from "@adapttable/core";
 import {
   applyFeatureNoticesAttribute,
   chromeBodyRegion,
+  chromeEmptyUnderHeader,
   chromeEmptyVariant,
   chromeFeatureNotices,
   chromeIsRefreshing,
@@ -180,6 +181,13 @@ export function useTableChrome<TRow>(
     extra: source.extra,
     search: source.search,
   });
+  const emptyUnderHeader = chromeEmptyUnderHeader({
+    body,
+    emptyVariant,
+    headerFilters:
+      resolveFilterMode(props.filtersMode, props.headerFilters) === "header",
+    isMobile,
+  });
   const isRefreshing = chromeIsRefreshing(source);
 
   // `onClearFilters` is a notification: the chrome performs the clear
@@ -214,12 +222,14 @@ export function useTableChrome<TRow>(
   const requestedReorder = useFeatureState(ROW_REORDER) !== undefined;
 
   // A kit builds its body from these: the same totals stay the same object.
+  // They frame rows, so a header without rows draws none.
   const pinnedRows = useMemo(() => {
+    if (emptyUnderHeader) return undefined;
     const resolved = resolvePinnedRows(props.pinnedRows);
     return resolved.top.length > 0 || resolved.bottom.length > 0
       ? resolved
       : undefined;
-  }, [props.pinnedRows]);
+  }, [props.pinnedRows, emptyUnderHeader]);
 
   const showFooter = chromeShowFooter(viewSource, props.pager);
 
@@ -300,6 +310,7 @@ export function useTableChrome<TRow>(
     body,
     errorState,
     emptyVariant,
+    emptyUnderHeader,
     isRefreshing,
     clearFilters,
     clearSearchAndFilters,

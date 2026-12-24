@@ -75,6 +75,13 @@ export interface TableChrome<TRow> {
    */
   emptyVariant: "noData" | "noResults";
   /**
+   * The empty view stands under the table's header instead of replacing the
+   * table: the columns' filters are in the header and one of them, or the
+   * search, matched nothing. `body` is `"empty"` then too; a kit draws its
+   * desktop table without rows, with the empty view in their place.
+   */
+  emptyUnderHeader?: boolean;
+  /**
    * A background refresh is in flight (`isFetching` without `isLoading`):
    * rows on screen are potentially stale. Adapters show a subtle,
    * non-blocking indicator (thin progress bar / `aria-busy`).

@@ -1887,7 +1887,11 @@ function AntdViewBody<TRow>({
     props as Partial<{ assembly: RenderModelAssembly<TRow> }>
   ).assembly;
   const insertExtraRows = featureAssembly?.insertExtraRows;
-  const { extraRows, getCellSpan } = props;
+  const { getCellSpan } = props;
+  // antd draws the empty view in the place of the rows. The host's extra rows
+  // and totals describe rows, so neither is asked while there are none.
+  const { emptyUnderHeader = false } = c;
+  const extraRows = emptyUnderHeader ? undefined : props.extraRows;
   // antd draws every row again whenever its table renders, so what the table
   // is given is built once per input and stays the same object in between.
   const {
@@ -2153,8 +2157,11 @@ function AntdViewBody<TRow>({
     Boolean(rowReorder)
   );
   const summary = useMemo(
-    () => buildSummary(summaryRow, tableColumns, leadingCells, hasRowActions),
-    [summaryRow, tableColumns, leadingCells, hasRowActions]
+    () =>
+      emptyUnderHeader
+        ? undefined
+        : buildSummary(summaryRow, tableColumns, leadingCells, hasRowActions),
+    [emptyUnderHeader, summaryRow, tableColumns, leadingCells, hasRowActions]
   );
   const stickyOffset = inScrollBox ? 0 : headerOffset;
   const sticky = useMemo<StickyHeader | undefined>(
@@ -2170,11 +2177,13 @@ function AntdViewBody<TRow>({
   const emptyNode = useMemo(
     () =>
       emptySlot ?? (
-        <EmptyState
-          variant={emptyVariant}
-          labels={labels}
-          onClearFilters={clearSearchAndFilters}
-        />
+        <output>
+          <EmptyState
+            variant={emptyVariant}
+            labels={labels}
+            onClearFilters={clearSearchAndFilters}
+          />
+        </output>
       ),
     [emptySlot, emptyVariant, labels, clearSearchAndFilters]
   );
@@ -2182,7 +2191,7 @@ function AntdViewBody<TRow>({
   // through antd's own native virtual `<Table>` when grouping is off, and when
   // grouping is armed `grouping.entries` already carries the window.
   return (
-    <div className={c.body === "desktop" ? props.classNames?.table : undefined}>
+    <div className={c.body === "mobile" ? undefined : props.classNames?.table}>
       <AntdCardWindow<TRow>
         rows={source.rows}
         rowKey={getRowId}
@@ -2317,6 +2326,7 @@ function antdToolbar<TRow>(props: KitToolbarProps<TRow>): ReactNode {
 
 const ANTD_KIT: KitTable = {
   windowsItself: true,
+  emptyInTable: true,
   loadsItself: <TRow,>(
     view: DataTableShellResult<TRow>,
     props: KitTableProps<TRow>
