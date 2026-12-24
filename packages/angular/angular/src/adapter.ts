@@ -171,6 +171,10 @@ export {
   rowEditControls,
   type RowEditControlsOptions,
 } from "./editing/rowEditGate";
+export {
+  type RowEditButtonFace,
+  rowEditButtonFace,
+} from "./editing/rowEditGlyphs";
 export { rowEditingSignature, rowIsDirty } from "./editing/rowEditingHelpers";
 export { AdaptExportAnnouncer } from "./export/exportAnnouncer";
 export {
