@@ -80,14 +80,9 @@ function dropOrder<TRow>(
   columns: readonly ColumnMetadata<TRow>[]
 ): readonly ColumnMetadata<TRow>[] {
   return columns
-    .map((column, index) => ({ column, index }))
-    .filter((entry) => entry.column.responsivePriority !== undefined)
-    .sort((a, b) => {
-      const byPriority =
-        (b.column.responsivePriority ?? 0) - (a.column.responsivePriority ?? 0);
-      return byPriority === 0 ? b.index - a.index : byPriority;
-    })
-    .map((entry) => entry.column);
+    .filter((column) => column.responsivePriority !== undefined)
+    .reverse()
+    .sort((a, b) => (b.responsivePriority ?? 0) - (a.responsivePriority ?? 0));
 }
 
 /**
@@ -106,23 +101,20 @@ export function responsiveColumns<TCol extends ColumnMetadata<never>>({
 }: ResponsiveFit<TCol>): ResponsiveColumns<TCol> {
   // Nothing measured yet: render the declared columns.
   if (available === undefined) return { columns, dropped: [] };
-  const droppable = dropOrder(columns);
-  if (droppable.length === 0) return { columns, dropped: [] };
-
   let width =
     columns.reduce((sum, column) => sum + budgetWidth(column, widths), 0) +
     extra;
   const dropped: string[] = [];
-  for (const column of droppable) {
+  for (const column of dropOrder(columns)) {
     if (width <= available) break;
     width -= budgetWidth(column, widths);
     dropped.push(column.key);
   }
-
-  if (dropped.length === 0) return { columns, dropped: [] };
-  const gone = new Set(dropped);
   return {
-    columns: columns.filter((column) => !gone.has(column.key)),
+    columns:
+      dropped.length === 0
+        ? columns
+        : columns.filter((column) => !dropped.includes(column.key)),
     dropped,
   };
 }

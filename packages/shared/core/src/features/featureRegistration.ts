@@ -10,6 +10,8 @@
 import type { FeatureHostState } from "./currentHost";
 import { LiveFeatureHost } from "./liveFeatureHost";
 
+export { invokeCleanups } from "./cleanups";
+
 /**
  * Live engine a neutral plugin registers against. Registration only: what
  * a feature acquires belongs in its `mount`.
@@ -157,26 +159,4 @@ export function projectFeatureHosts<TRow>(
     combined.contextMenuItems.push(...part.contextMenuItems);
   }
   return combined;
-}
-
-/**
- * Run every cleanup. A failure is recorded and the rest still run.
- *
- * @param cleanups - The cleanups, in the order the binding chose.
- * @returns The failures, in the order they were thrown.
- *
- * @public
- */
-export function invokeCleanups(
-  cleanups: readonly (() => void)[]
-): readonly unknown[] {
-  const failures: unknown[] = [];
-  for (const cleanup of cleanups) {
-    try {
-      cleanup();
-    } catch (error) {
-      failures.push(error);
-    }
-  }
-  return failures;
 }
