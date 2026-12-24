@@ -527,6 +527,9 @@ function editorDraft(editor: CellEditor, text: string): string | undefined {
   if (typeof editor !== "object" || editor.type === "custom") return text;
   if (editor.type === "select") return choiceNamed(editor.options, trimmed);
   if (text.includes(MULTI_SEPARATOR)) return text;
+  // One choice whose own name holds a comma is that choice, not a list.
+  const single = choiceNamed(editor.options, trimmed);
+  if (single !== undefined) return single;
   const chosen = trimmed
     .split(",")
     .map((part) => choiceNamed(editor.options, part.trim()));
