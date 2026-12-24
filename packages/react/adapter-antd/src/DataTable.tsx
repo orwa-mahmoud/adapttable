@@ -2313,6 +2313,7 @@ function AntdSkeleton({
       bordered={look.bordered}
       hasActions={shape.actions}
       mobile={shape.mobile}
+      inTable={shape.inTable}
     />
   );
 }
