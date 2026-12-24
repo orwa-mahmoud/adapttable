@@ -109,6 +109,20 @@ function openOn(target: HTMLElement): void {
 }
 
 describe("context menu (unstyled Angular)", () => {
+  it("pins a column from its header and lets it go", async () => {
+    const fixture = await mount();
+    const choose = async (label: string) => {
+      openOn(part("header-cell")!);
+      await fixture.whenStable();
+      item(label)!.click();
+      await fixture.whenStable();
+    };
+    await choose("Pin to start");
+    expect(part("header-cell")?.style.position).toBe("sticky");
+    await choose("Unpin");
+    expect(part("header-cell")?.style.position).not.toBe("sticky");
+  });
+
   it("opens on a header, walks, and sorts", async () => {
     const fixture = await mount();
     expect(part("context-menu")).toBeNull();
