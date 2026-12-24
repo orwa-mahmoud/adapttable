@@ -1243,7 +1243,7 @@ const WORKING_KEYFRAMES = `
   40% { opacity: 1; transform: translateY(-0.15em); }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-adapttable-part="assistant-working-dot"] { animation: none; opacity: 0.55; }
+  [data-adapttable-part="assistant-working-dot"] { animation: none !important; opacity: 0.55; }
 }
 `;
 
