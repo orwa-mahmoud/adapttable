@@ -202,8 +202,8 @@ export class AdaptFilterPopover {
       ? anchor.ownerDocument.querySelector(selector)
       : anchor.parentElement;
     const window = container?.querySelector("popover-container");
-    window?.setAttribute("role", "dialog");
-    window?.setAttribute("aria-label", this.props().labels.filters);
+    // The card inside is the dialog; the library's own box only places it.
+    window?.setAttribute("role", "presentation");
   }
 
   protected readonly keepRemovedContentInside: (event: MouseEvent) => void =
