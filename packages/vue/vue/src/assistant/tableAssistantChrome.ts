@@ -153,6 +153,8 @@ const ApprovalModalContent = /*#__PURE__*/ defineComponent(
           ref: root,
           tabindex: -1,
           "data-adapttable-part": "assistant-approval-modal-content",
+          // A sheet need not scroll by itself.
+          style: { maxHeight: "100%", overflowY: "auto" },
           onKeydown: (event: KeyboardEvent) => {
             if (
               event.key !== "Escape" ||
@@ -580,6 +582,8 @@ function contents(
         gap: "0.5em",
         minHeight: 0,
         height: "100%",
+        // A long value or an address in an error wraps.
+        overflowWrap: "break-word",
       },
       onKeydown: (event: KeyboardEvent) => {
         if (!state.active.value) return;
@@ -607,8 +611,6 @@ function contents(
             minHeight: 0,
             display: "flex",
             flexDirection: "column",
-            // A long value in a receipt or a proposal wraps.
-            overflowWrap: "break-word",
           },
         },
         [
@@ -667,11 +669,17 @@ function contents(
             ]
           ),
           !fullReview && state.unseen.value
-            ? button(
-                props,
-                copy.assistantNewMessages,
-                "assistant-jump-latest",
-                state.jump
+            ? h(
+                "div",
+                { style: { display: "flex", justifyContent: "center" } },
+                [
+                  button(
+                    props,
+                    copy.assistantNewMessages,
+                    "assistant-jump-latest",
+                    state.jump
+                  ),
+                ]
               )
             : null,
           !fullReview ? approval(props, state) : null,
