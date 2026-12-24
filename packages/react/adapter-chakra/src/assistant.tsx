@@ -23,7 +23,6 @@ import {
   Drawer,
   IconButton,
   Menu,
-  Portal,
   Text,
   Textarea,
 } from "@chakra-ui/react";
@@ -338,7 +337,7 @@ function AssistantMenu({
           mid-exit can leave that end unfired, stranding the menu over the
           conversation. */}
       {open ? (
-        <Portal>
+        <KitPortal>
           <Menu.Positioner>
             <Menu.Content maxH={maxHeight} overflowY="auto">
               {items.map((item) => (
@@ -366,7 +365,7 @@ function AssistantMenu({
               ))}
             </Menu.Content>
           </Menu.Positioner>
-        </Portal>
+        </KitPortal>
       ) : null}
     </Menu.Root>
   );
