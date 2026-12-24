@@ -186,7 +186,7 @@ export function statusChromeTests(
         expect(part("root")?.getAttribute("data-refreshing")).toBe("");
       });
 
-      it("renders a footer under the pager and a panel beside the body", async () => {
+      it("renders a footer between the rows and the pager, and a panel beside the body", async () => {
         const fixture = await mount();
         const host = fixture.componentInstance;
         host.rows.set(CITIES);
@@ -198,6 +198,10 @@ export function statusChromeTests(
         await fixture.whenStable();
 
         expect(part("table-footer")?.textContent).toContain("Under the table");
+        expect(
+          part("table-footer")!.compareDocumentPosition(part("footer")!) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
         expect(part("table-region")).not.toBeNull();
         expect(part("table-region")?.style.flexDirection).toBe("row-reverse");
         expect(part("table-region-main")?.textContent).toContain("Amman");

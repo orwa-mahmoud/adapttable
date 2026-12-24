@@ -697,7 +697,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * @internal
    */
   protected readonly view = signal<TableView<TRow> | undefined>(undefined);
-  /** A host template rendered under the pager. */
+  /** A host template rendered between the rows and the pager. */
   readonly tableFooter = contentChild<TemplateRef<unknown>>("tableFooter");
   /**
    * A host template drawn in the middle of the toolbar: after search and the
