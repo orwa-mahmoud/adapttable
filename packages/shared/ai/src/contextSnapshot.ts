@@ -308,23 +308,8 @@ export function buildContract(
 
 /** What the table's view state looks like, with nothing forbidden in it. */
 export function buildView(
-  view: {
-    readonly revision: number;
-    readonly page?: number;
-    readonly limit?: number;
-    readonly search?: string;
-    readonly sortBy?: string;
-    readonly sortDir?: "asc" | "desc";
-    readonly groupBy?: readonly string[];
-    readonly filters?: Readonly<Record<string, unknown>>;
-    readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-    readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
-    readonly hiddenColumns?: readonly string[];
-    readonly columnOrder?: readonly string[];
-    readonly viewMode?: string;
-    readonly activeRowId?: string;
-    readonly pagination?: AgentPagination;
-  },
+  view: Pick<AgentContextView, "revision"> &
+    Partial<Omit<AgentContextView, "revision" | "unknown">>,
   filters: readonly AgentFilter[]
 ): AgentContextView {
   // Absence is a fact, not a default. A host that publishes no page is not a

@@ -16,7 +16,6 @@
  *
  * @packageDocumentation
  */
-import type { RowPinState } from "@adapttable/core/binding";
 
 import {
   type AgentContextOptions,
@@ -36,7 +35,6 @@ import {
   type ContextColumn,
 } from "./contextSnapshot";
 import { jsonBytes } from "./jsonBytes";
-import type { AgentPagination } from "./pagination";
 import type {
   AgentAggregations,
   AgentFilter,
@@ -116,25 +114,7 @@ export interface AgentContextInputs {
    */
   readonly samples?: Readonly<Record<string, readonly unknown[]>>;
   /** Live view state the session's manifest does not carry. */
-  readonly view?: {
-    readonly page?: number;
-    readonly limit?: number;
-    readonly search?: string;
-    readonly sortBy?: string;
-    readonly sortDir?: "asc" | "desc";
-    readonly groupBy?: readonly string[];
-    readonly filters?: Readonly<Record<string, unknown>>;
-    readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-    readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
-    readonly hiddenColumns?: readonly string[];
-    readonly columnOrder?: readonly string[];
-    /** The view mode shown, when the table composes `views`. */
-    readonly viewMode?: string;
-    /** The active row's id in a custom layout, when one is set. */
-    readonly activeRowId?: string;
-    /** Overrides the session's own pagination, for a host that knows better. */
-    readonly pagination?: AgentPagination;
-  };
+  readonly view?: Partial<Omit<AgentContextView, "revision" | "unknown">>;
 }
 
 /**
