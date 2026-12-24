@@ -195,21 +195,23 @@ export class Stage {
 
   /**
    * Hide what the page shows after the demo, in its place: a table that gets
-   * shorter would otherwise pull the page's own text into the picture. What
-   * takes no room, such as the place a kit draws its popups in, stays.
+   * shorter would otherwise pull the page's own text into the picture. A layer
+   * over the page, such as the one a kit draws its popups in, stays.
    */
   async hideRest(): Promise<void> {
     await this.demo.evaluate((demo) => {
-      const { body } = document;
+      const inFlow = (element: Element): element is HTMLElement =>
+        element instanceof HTMLElement &&
+        element.offsetHeight > 0 &&
+        !["fixed", "absolute"].includes(getComputedStyle(element).position);
       for (
         let element: Element | null = demo;
-        element?.parentElement && element.parentElement !== body;
+        element?.parentElement && element.parentElement !== document.body;
         element = element.parentElement
       ) {
         let next = element.nextElementSibling;
         while (next) {
-          if (next instanceof HTMLElement && next.offsetHeight > 0)
-            next.style.visibility = "hidden";
+          if (inFlow(next)) next.style.visibility = "hidden";
           next = next.nextElementSibling;
         }
       }
