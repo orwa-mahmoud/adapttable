@@ -3889,7 +3889,8 @@ same model, each kit's pixels.
   table is in, and hands `kit.Frame` the finished regions as
   `KitTableFrameProps`: `announcers`, `toolbar`, `bars`, `main`, `loadMore`,
   `footers` and `overlays`, in reading order.
-- **A header that stays without rows** (`chrome.emptyUnderHeader`): a header
+- **A header that stays without rows** (`view.chrome.emptyUnderHeader`, which
+  `headerFilters()` sets on the view `kit.body` is handed): a header
   filter matches no row, or its rows are on their way. `TableComposition` calls
   `kit.body` without rows and draws `kit.empty` below it. While rows load, a kit
   with `loadingLine: (width) => …`, one placeholder line for a cell, has
@@ -3947,6 +3948,10 @@ AdaptTable unifies the model, never the pixels:
 - Invisible chrome — live regions, announcers, layout structure — ships with
   the binding and is used as is: `TableStatusAnnouncer`, `GridFocusAnnouncer`,
   `RowReorderAnnouncer`.
+- React passes the events of a portal on to the cell, row or header it was
+  rendered in. The binding's own handlers leave them to the popup; a handler of
+  your own on such an element asks `isFromPopup(event.currentTarget,
+event.target)` first.
 - When a kit's overlay or portal misbehaves inside the filter popover, the fix
   belongs in that adapter — `disablePortal`, `getPopupContainer`, or the kit's
   native select — never in the slot contract.
@@ -4534,7 +4539,9 @@ _accurate_. `columnText(column, row)` resolves it in this order:
 5. the key's data path
 
 The first that yields one of those wins, a `Date` as the day a reader sees;
-nothing yields `""`. JSX and a `Cell` are never read, so a column that draws
+nothing yields `""`. In a column without a `Cell`, an accessor that returns
+`null`, `undefined` or an empty text yields `""` too, so a cell the table shows
+empty is empty in find, copy and exports. JSX and a `Cell` are never read, so a column that draws
 them sets `formatValue` to say what it shows.
 
 ## Computed columns
@@ -15408,8 +15415,11 @@ function Orders({ rows }: { rows: Order[] }) {
 `assistant.error` carries the last failure. When a request was refused, timed out,
 could not reach the backend or got an answer that cannot be read, `assistant.errorCode` is
 `request-failed`: the panel shows a sentence from its labels, and the browser
-console holds the full error. A message written by your own transport or backend
-is shown as it is.
+console holds the full error. `undo-failed` is the code when an undo was
+refused. A message written by your own transport or backend is shown as it is.
+
+When a connection breaks or the turn is stopped after the assistant changed the
+table, the panel shows what it did beside the failure, with its undo.
 
 Each receipt says what actually happened — `executed`, `staged`, `partial`,
 `awaiting-approval`, `rejected`, `stale`, `failed` or `cancelled`. A staged write
@@ -19797,7 +19807,8 @@ Options of the `grouping` feature from `@adapttable/<kit>/grouping` (`GroupingEx
 
 #### `tree(options)`
 
-Options of the `tree` feature from `@adapttable/<kit>/tree`.
+Options of the `tree` feature from `@adapttable/<kit>/tree`. Their type in React
+and Vue is `TreeFeatureOptions`, on the binding's `/features` entry.
 
 | Option                | Type                                          | Default      | Description                                                |
 | --------------------- | --------------------------------------------- | ------------ | ---------------------------------------------------------- |
@@ -20364,7 +20375,7 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
   `getSearchInputProps`.
 - `useTableChrome<TRow>(props): TableChrome<TRow>` (`@adapttable/react/adapter`) — shared adapter
   orchestration: layout, confirm, chips, body region (`emptyVariant`,
-  `emptyUnderHeader`, `isRefreshing`), `clearFilters`, footer.
+  `isRefreshing`), `clearFilters`, footer.
 - `useVirtualChromeBodyData(chrome, props): ChromeBodyData<TRow>`
   (`@adapttable/react/adapter`) — body
   data-flow wiring: window virtualization + the infinite-scroll sentinel.
@@ -20559,6 +20570,9 @@ remember)` reads a group's rows once and again only when they or a value the
   opens an independent table and a nested one. `LifecycleHarness` is the
   runner's `expect`. `LifecycleDeclaration` is one feature the driver mounts.
   `LifecycleObservation` is what the driver can see after a reconcile.
+- `savedViewConformanceTests(driver, harness)` — a binding's saved views on a
+  filter and folded groups too long for the URL. `SavedViewDriver` opens a
+  `SavedViewTable` for a `SavedViewScenario`; `SavedViewState` is what it shows.
 
 ### Table options and runtime contracts
 
@@ -21075,6 +21089,12 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   (`SavedViewRenameSnapshot`) — a saved view's row controls.
 - `savedViewsErrorText(error, labels): string | undefined` — the line a
   saved-views menu shows while the views carry an `error`.
+- `forwardUrlAdapter(adapter, given)` — says that a binding's own URL adapter
+  forwards to the host's, so a saved view finds the table on either;
+  `givenUrlAdapter(adapter)` is the one it forwards to, or itself.
+- `showsNothing(column, row): boolean` — whether a column's accessor leaves the
+  cell of a row empty. `cellsDrawnOutside(columns)` says that the host draws
+  these columns' cells in a slot or a template, so their accessors empty none.
 - `exportProgressView` (`ExportProgressView`), `exportProgressHeading` and
   `focusExportTrigger` — the export progress panel.
 - `statusBarItems(input: StatusBarItemsInput)` and `selectionStatParts` —
@@ -21086,8 +21106,9 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
 - `stickyToolbarStyle` (`StickyToolbarStyle`), `stickyHeaderOffset` and
   `measuredToolbarHeight` — the sticky toolbar rule. `shouldEscapeClose`
   and `isElementShowing` — the Escape-close rule. `isComposingKey` — whether a
-  key belongs to an input method composing a word. `restoreFocusSoon` and
-  `focusWasDropped` — restore-focus timing. `watchClickedOpener`
+  key belongs to an input method composing a word. `isFromPopup` — whether an
+  event belongs to a popup opened from the element that hears it.
+  `restoreFocusSoon` and `focusWasDropped` — restore-focus timing. `watchClickedOpener`
   (`ClickedOpener`) — the button a click pressed, so an overlay that opens
   with focus on the document can return focus there. `resolveDensity`,
   `requestDensityChange` and `DEFAULT_DENSITY` — density.
@@ -22601,8 +22622,9 @@ the caption is `labels.print`. See
 as a string for anything that cannot render JSX. It resolves
 `formatValue` → `exportValue` → `accessor` when that yields a primitive or a
 `Date` → `sortValue` → the key's data path, and never returns `undefined`. A
-column whose accessor draws nothing still reads its data path; give it a
-`formatValue` to say something else. See [columns](./columns.md).
+cell whose accessor returns `null`, `undefined` or an empty text, and that no
+renderer such as `Cell` draws, reads as `""`; give the column a `formatValue` to
+say something else. See [columns](./columns.md).
 
 **Odds and ends.** `ComputedColumnSpec` is the declaration
 [`computedColumn`](./columns.md) takes. `TableQueryKeyOptions` options the cache-key
@@ -22682,6 +22704,7 @@ options those factories set.
 | `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
 | `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins and widths of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                                  |
 | `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
+| `RowDetailFeatureOptions`      | What `rowDetail` and `nestedTable` take in React and Vue: which panels start open, and `expandedRowIds` with `onExpandedRowIdsChange` for an app that holds the open rows.                                                           |
 | `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
 | `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                                                                  |
 | `StaticExportCsvOptions`       | The export options that say nothing about the row: everything but `onBeforeExport`, `onAfterExport`, `request` and `fetchAll`. `exportCsv` with only these returns a `StaticTableFeature`.                                           |
@@ -23011,9 +23034,10 @@ callback; call neither during render),
 itself when a new question arrives, such as a move that needs confirming),
 `createRowActionIcons(glyphs)` with `RowActionGlyphs` and
 `createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
-control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`
-and `dotsGlyph(Frame, ...centers)` (a glyph of paths, or of dots, in the kit's
-own SVG frame),
+control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`,
+`dotsGlyph(Frame, ...centers)` and `verticalDotsGlyph(Frame)` (a glyph of
+paths, of dots, or of the three dots of a "more" button, in the kit's own SVG
+frame),
 `filtersFormOf(Tree, Fields, widgets)` with `FiltersFormTreeProps` and
 `FiltersFormFieldsProps` (the filters panel's body, from the kit's condition
 builder and its simple fields),
@@ -23022,8 +23046,13 @@ builder and its simple fields),
 with `HeaderFilterOption` and `RelativeTokenEditor` (what a filter field's
 operator, yes/no and relative-date selects offer and store),
 `toggledItem(items, item)` (a list with an item added or taken out),
+`loadingLineWidth(column)` (the width of a placeholder line, the first column's
+the longest) and `LoadingStatus` (says to a screen reader that rows are loading,
+for placeholder rows inside a table),
 `isComposingKey(event)` (whether a key belongs to an input method, in Safari
 too),
+`isFromPopup(element, target)` (whether an event that reached an element comes
+from a dialog, menu or list opened there, drawn inside it or through a portal),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
 context menu drawn in an element with no menu keyboard of its own),
 `placeMenuAtPoint(menu, at)` (opens a menu at the pointer, moved back inside the
@@ -23063,7 +23092,9 @@ factory per feature control returns the component the kit exports:
 and `createFilterHeaderControl`. `createRowReorderHandle` and `createRowReorderButtons` take
 either the primitives the shared keyboard move menu draws with or the kit's
 own `MoveMenu`; `createFilterHeaderRow` and `createFilterHeaderControl` take a `KitFilterHeader`: the primitives, with either a popover for the shared multiple choice or the kit's own `Multi`. `MobileTarget` is the context a mobile card list sets, and `useMobileTarget`
-returns the 44 px touch-target style inside it.
+returns the 44 px touch-target style inside it; `POINTER_TARGET` is the 24 px style of a small button outside it. `OVERLAY_LAYER` holds the z-index of what a kit floats: `panel`, `list` and `modal`. `PortalContainerProvider` and `usePortalContainer` hand overlays the element to open in while the table is fullscreen. `PressArea` goes around a small
+button's glyph and lets a press within 24 px of it count, without a style on the
+button; a button that clips its overflow clips the area too.
 
 `TableComposition` draws one table from a kit's pieces: it builds the
 announcers, the toolbar with its saved-views and columns menus, the bars
@@ -23168,7 +23199,8 @@ regions (`KitCardRegions`: tree, select, expand, the fields or the host's
 card, reorder, row editor, actions, detail) and the field grid. A
 `KitMobileCards` gives the kit's `CardFrame`, `FieldLabel` and `FieldValue`
 (`KitCardTextProps`), card `Select` (`KitCardSelectProps`), `RowActions`,
-`SummaryCard` (fields as `KitSummaryField`) and where it goes, a `useLook`
+`SummaryCard` (`KitSummaryCardProps`: the `totals` laid out as a card's
+fields are, and the `fields` as `KitSummaryField`) and where it goes, a `useLook`
 hook returning `KitCardsLook`, the card element's props and the list
 elements; the component takes `KitMobileCardsProps`.
 
@@ -23791,6 +23823,12 @@ room below an open origin, updating on resize and scroll; it does not position
 or draw the overlay. `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE` and
 `PlaceFloatingMenu` place a kit's menus, and `injectTableHostDisplay()` is the
 `display` of a part that may sit on a native table element.
+A kit's card list takes `cardListStyle(tree)`, `CARD_GRID_STYLE`,
+`CARD_GRID_COLUMNS`, `CARD_MIN_WIDTH_REM`, `CARD_CELL_STYLE`, `FULL_LINE_STYLE`,
+`LINE_START_STYLE` and `CARD_LINE_ATTRIBUTE` from the same entry: as many equal
+cards on a line as its width allows. `isDangerColor(color)` says whether an
+action's colour names a destructive one, and `headerFilterLabel(def, labels)` is
+the accessible name of a column's filter button.
 `AdaptFilterHeaderRowModel` and `AdaptFilterHeaderControlModel` hold the inputs of
 a kit's filter header row and of one compact header filter; the kit gives them its
 `FilterHeaderSlots` and a template over `AdaptFilterHeaderChrome` or
@@ -24285,7 +24323,8 @@ groups)` builds that layout; the layout features file it under
   `PivotTableModelOptions.renderRowHeader` can return text, a template or a
   standalone component receiving the cell context, including the pivot row's
   key for fold controls. The unstyled kit uses the same renderer; exports and
-  grand-total captions remain text.
+  grand-total captions remain text. For a table of your own, `pivotLeafColumns`
+  gives those leaf columns as `PivotLeafColumn`s.
   `AdaptPivotPanelChrome` lays out the three zones; `PivotPanelSlots` names
   the kit's surface, zone, field, add control and aggregation chooser.
   `injectPivotUrlState` (`PivotUrlStateOptions`) keeps the configuration and
@@ -24467,7 +24506,8 @@ groups)` builds that layout; the layout features file it under
   when its injection context is destroyed, and reconnects as `reconnect`
   says. The entry also carries `injectChangedCellFlash` and core's
   `openRowPatchStream`, `parseRowPatchFrame`, `isStreamLive`,
-  `isStreamSettled` and the patch and socket types.
+  `isStreamSettled` and the patch and socket types; `RowPatchUpdater` is the
+  type of the updater `onPatch` receives.
 
 ## The Angular native kit
 
@@ -24896,6 +24936,7 @@ These runtime helpers come from `@adapttable/vue/adapter`.
 | `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH`, `PIN_PATH`                                                                                                    | The filter funnel and the pin every Vue kit draws: the `svg` for a kit that draws it itself, the path for a kit icon that takes one.                                                                                                                                              |
 | `trapTab`, `firstTabbable`, `finishOverlayFocus`, `focusControlRef`, `useOutsideDismiss`, `rtlScrollbarGutter`, `isElementRef`, `eventHandlers`         | Focus, dismissal and scrollbar helpers for a kit whose own overlays need them: a Tab trap for a modal panel, focus handed back to the opener, a press outside a panel, the right-to-left scrollbar gutter, and readers for a control's ref and listeners.                         |
 | `CardRegions`, `FilterChipProps`, `SurfaceActionProps`, `SurfaceEmptyProps`, `SurfaceErrorProps`, `SurfaceRefreshingProps`                              | What the optional card, chip, empty, error and refreshing slots receive. See the [Vue control contract](./vue/api.md#adapter-shell-and-structural-chrome).                                                                                                                        |
+| `sortGlyph`, `touchTarget`, `inOwnPopup`, `TABLE_PROP_DEFAULTS`                                                                                         | The arrow after a sortable heading, a 44 px label around a small control, whether a press landed in a popup a panel's own field opened, and what a kit's table is given for the props the app leaves out.                                                                         |
 | `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE`, `PlaceFloatingMenu`, `assistantButtonStyle`, `TableAssistantControlStyle`, `columnGroupCaption` | Menu placement, the assistant's launcher shape, and a group caption with its toggle beside it.                                                                                                                                                                                    |
 | `keepTableControls`, `NO_CLASS_NAMES`                                                                                                                   | One controls object while the host's slots stay the same, and one shared empty class-name set, so rows keep their props across redraws of the table.                                                                                                                              |
 | `TableChromeSlots`, `SortButtonProps`, `SelectionCheckboxProps`                                                                                         | Typed adapter-control contracts; missing controls throw rather than rendering a native fallback.                                                                                                                                                                                  |
@@ -25285,6 +25326,10 @@ use Vue render nodes over neutral models and load no AI runtime.
 `@adapttable/vue-unstyled/assistant` exports native `TableAssistant` and
 `AgentApproval` components, the `TableAssistantProps` / `AgentApprovalProps`
 types, and `tableAssistant()` / `agentApproval()` feature factories.
+Every Vue kit's `/assistant` entry also exports the approval types those take:
+`AgentApprovalPending`, `AgentApprovalProposal`, `AgentApprovalOperation`,
+`AgentApprovalDecision`, `ApprovalPresentation` and `ActionApprovalPolicy`, with
+`TableLabels`.
 Pass `DataTableProps.assistant` only with a registered assistant feature;
 `DataTableClassNames.agentApproval` and `.agentApprovalButton` style the native
 table approval strip. The shell exposes `renderAgentApproval(classNames?)` and
@@ -30307,6 +30352,8 @@ instead of following future updates.
 This complete component assumes your application implements `POST /api/people`:
 it accepts a `TableQuery` and returns `{ rows, total }`. The server must apply
 the query to the complete matching dataset, not merely the returned page.
+To send the query as a query string instead, `serializeTableQuery(query, { urlKey })`
+writes one that `parseTableQuery` of `@adapttable/server` reads back.
 
 ```ts
 import { Component, signal } from "@angular/core";
@@ -35920,7 +35967,10 @@ injector destruction.
 ## A management panel
 
 The kit's `/saved-views` entry also exports `AdaptSavedViewsPanel`. Connect
-it to an `injectSavedViews()` controller in a component injection context:
+it to an `injectSavedViews()` controller in a component injection context. The
+controller saves and applies through the URL backend given by
+`ADAPTTABLE_URL_ADAPTER`, as the tables do, unless its options name a
+`urlAdapter`:
 
 ```ts
 import { Component } from "@angular/core";
@@ -37240,8 +37290,8 @@ permissions to a voice turn as to a typed one.
 `send()` returns a promise, `busy` identifies an in-flight turn and `stop()`
 requests cancellation. Awaiting approval is still busy work that can be
 stopped. `error` and `errorCode` describe failed turns, and a request that got no
-usable answer has the code `request-failed`; receipts report actual
-table outcomes. Suggestions are filtered against capabilities the table
+usable answer has the code `request-failed`, a refused undo `undo-failed`; receipts
+report actual table outcomes. Suggestions are filtered against capabilities the table
 currently offers. `clear()` refuses while a turn is in flight.
 
 For a panel outside the table, wire approval and view bridge values from the
@@ -41135,8 +41185,8 @@ from your selected adapter so its own kit renders the controls. See
 `FilterHeaderControl` renders one compact search, select, boolean, range or
 multi-choice control. `FilterHeaderRow` places those controls in a second
 header row under the columns you supply. Import either from the native root
-or `/header-filters`. The existing `headerFilters()` feature keeps its funnel
-buttons and popovers.
+or `/header-filters`. The existing `headerFilters()` feature, whose
+options are `HeaderFiltersOptions`, keeps its funnel buttons and popovers.
 
 `FilterHeaderControlOptions<TRow>` extends `FilterHeaderControlProps<TRow>`
 with an optional `menuClassName` for multi-choice menus. The row accepts
@@ -41882,8 +41932,8 @@ Batch mode takes precedence over row mode when both are enabled. To use history
 with row or batch editing, also compose `editing(onCellEdit)` as the replay
 callback: undo/redo applies individual cell changes through that host callback.
 Without it row and batch saves are not recorded, and development warns.
-`editHistory(true | false | { depth?, onChange? })` configures recording:
-`depth` is 50 by default, and `onChange` receives an `EditHistoryHandle` on
+`editHistory(true | false | { depth?, onChange? })` configures recording; the
+object is an `EditHistoryOptions`. `depth` is 50 by default, and `onChange` receives an `EditHistoryHandle` on
 mount and whenever `canUndo` or `canRedo` changes, for buttons of your own. A
 rejected save records nothing, and an undo the host rejects stays available.
 `undoRedoButtons()` renders the table's own controls, and `dirtyIndicators()`
@@ -42794,6 +42844,8 @@ suspension abort obsolete work. The host must check `info.signal.aborted`
 before publishing rows, totals, errors or loading state. `responseKey` attributes
 aggregate metadata to the query answered; it is not a request-generation token
 and does not prevent an obsolete same-query response from overwriting host state.
+`serializeTableQuery(query, { urlKey })` writes the query as a query string, which
+`parseTableQuery` of `@adapttable/server` reads back.
 
 The examples on this page import from `@adapttable/vue`. A kit installs the
 binding with it, and an application that imports the binding by name lists it
@@ -43150,7 +43202,9 @@ styles the panel without importing the table component.
 
 `filterOperator` styles native operator selects, and `filterCheckboxGroup`
 styles the multi-select group wrapper. `filterCheckbox` applies to each option's
-label; its input retains its own accessible name. `undoButton` and `redoButton`
+label; its input retains its own accessible name. `filterOptionsError` styles
+the line a filter shows when its choices did not load; it reads
+`labels.errorMessage` and carries the `filter-options-error` part. `undoButton` and `redoButton`
 style the history controls.
 
 The table is unthemed. Attribute fallthrough applies ordinary host attributes
@@ -43406,6 +43460,11 @@ See the [managed panel contract](./column-menu.md#building-a-vue-kit).
   guessing is performed.
 - `composeElementRefs(...refs)` returns one `ElementRef` and releases the previous
   target with `null` before publishing a replacement to all refs.
+- `inOwnPopup(panel, target, popup?)` tells whether a press landed in a list or
+  a calendar that a field inside `panel` opened, for a panel that closes on a
+  press outside it. The field names its popup with `aria-controls`.
+- `isDangerColor(color)` tells whether an action's `color` names a destructive
+  one (`"red"`, `"danger"` or `"error"`), for the button that draws it.
 - `touchTarget(control)` draws a control smaller than a finger, such as a
   checkbox, in a 44 px label: a press anywhere in it reaches the control.
 - `useElementClass(target, className)` is a setup composable that keeps a
@@ -43434,6 +43493,10 @@ your kit draws every control.
   the edit and the commit when focus leaves.
 - `useInheritedDirection(trigger, dir)` returns a popup's direction, given or
   read from its trigger.
+- `useFullscreenContainer()` reads the table's element while the table is in
+  fullscreen, where a popup has to mount to be seen. `usePopupLayer()` reads the
+  same as a `PopupLayer`, for a list or a calendar that leaves its field, and
+  `usePopupDirection(field, away)` gives such a popup its field's direction.
 - `skeletonLoading(props, skeletonClass, lineClass)` draws the loading table or
   cards for `SkeletonLoadingProps`. With `underHeader` it draws rows alone.
 - `pivotSlots(button, select, surfaceClass)` builds the pivot panel's slots
@@ -43453,6 +43516,9 @@ your kit draws every control.
 
 The table component:
 
+- `TABLE_PROP_DEFAULTS` is what a kit's table is given for each prop the app
+  leaves out. Vue reads a missing boolean as `false`; one that means "not said"
+  is `undefined` in it.
 - `useTableSurface()` holds the table's root and scroll elements. It returns
   `TableSurfaceRefs`: a ref function for each element, and `attach(shell)`, which
   hands both to the shell until the component unmounts.
@@ -43609,8 +43675,8 @@ while composing the feature, including server setup, rather than being an alias
 for Vue's `onMounted`.
 
 `feature(id, patch?, setup?)` creates a declaration, with the code the patch's
-options run on: `feature("mine", { selectable: true })` selects rows. For an
-object written without it the table loads that code after its first draw; a
+options run on: `feature("mine", { selectable: true })` selects rows. An object
+written without it brings no code, so compose `selection()` with it; a
 development warning says so. `extendFeature(base, renders)` appends typed render fills. `normalizeFeatures(features)` validates
 IDs/callbacks and resolves duplicates before application: the last declaration
 wins, with a development warning. `featureOptionsOf(features)` merges patches;
@@ -43947,7 +44013,8 @@ Enter sends the draft or answers the active question. Shift+Enter creates a
 newline, and IME composition is preserved. The composer reflects disconnected,
 busy, awaiting-user, approval, detached, and error states. When a request got no
 usable answer, `errorCode` is `request-failed`: the panel shows a sentence from
-its labels, `error` holds the message and the console the full error. Escape closes the
+its labels, `error` holds the message and the console the full error. A refused undo
+has the code `undo-failed`. Escape closes the
 conversation; focus returns to the launcher. A floating window becomes a modal
 sheet below the neutral minimum width, and RTL is forwarded to modal surfaces.
 Within a full approval, Escape first returns to the conversation. The native
@@ -45176,7 +45243,8 @@ const { status, error } = stream;
 Use a real application endpoint in place of `/api/stock/events`. The default
 frame format is a JSON patch array, for example
 `[{"type":"update","id":"s1","changes":{"available":9}}]`. A custom `parse`
-function can adapt another protocol. Use your kit's `DataTable`; the stream
+function can adapt another protocol. `RowPatchUpdater` is the type of the
+`update` that `onPatch` receives. Use your kit's `DataTable`; the stream
 entry remains on the binding.
 
 ## Connection lifecycle
