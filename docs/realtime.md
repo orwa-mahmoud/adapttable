@@ -77,14 +77,15 @@ Patches stored or sent as id-changing updates read as rekeys with
 stream already applies its frames that way (`STREAMED_ROW_PATCHES`), and it
 accepts `{ type: "rekey", id, changes }` frames.
 
-Hand the rekeyed array back as `data` and everything the table keeps by row
-id moves with the row in the same change, in React, Vue and Angular alike: a
+Hand the rekeyed array back as `data`, or as the rows of a source you build
+(`useFrontendData`, `useServerData`), and everything the table keeps by row id
+moves with the row in the same change, in React, Vue and Angular alike: a
 selected row stays selected (a host that holds `selectedIds` hears
-`onSelectionChange` with the new id), a pinned row keeps its side and place,
-an open detail or tree node stays open, a focused cell keeps the keyboard
-focus, and an open editor keeps its draft,
-its dirty mark, its validation and save errors and any conflict question. A
-copy of the array, or new rows that are not a patch of the old, move nothing.
+`onSelectionChange` with the new id), a pinned row keeps its side and place, an
+open detail or tree node stays open, a focused cell keeps the keyboard focus,
+undo and redo still reach the row, and an open editor keeps its draft, its dirty
+mark, its validation and save errors and any conflict question. A copy of the
+array, or new rows that are not a patch of the old, move nothing.
 
 ## Incremental re-evaluation
 
@@ -160,6 +161,7 @@ A frame is one patch, or an array of them, as JSON — the same shapes
   { "type": "insert", "row": { "id": "9", "name": "Ada" }, "at": 0 },
   { "type": "update", "id": "3", "changes": { "status": "active" } },
   { "type": "upsert", "row": { "id": "4", "name": "Bo" } },
+  { "type": "rekey", "id": "draft-7", "changes": { "id": "INV-1042" } },
   { "type": "remove", "id": "7" }
 ]
 ```
@@ -185,7 +187,10 @@ down either.
 | `open`         | Receiving.                                                 |
 | `reconnecting` | Dropped; a retry is scheduled.                             |
 | `error`        | Gave up — retries spent, or no socket in this environment. |
-| `closed`       | You closed it. Final.                                      |
+| `closed`       | You called `close()`.                                      |
+
+A closed stream stays closed until the address, the transport or `enabled`
+changes. To pause and resume, use `enabled`.
 
 A dropped **WebSocket** is reopened here, after `reconnect.delayMs`
 (1000 ms by default) and at most `reconnect.maxAttempts` times (unlimited
@@ -203,12 +208,12 @@ useRowPatchStream({
 });
 ```
 
-An authenticated connection, a wrapper, or a test double is
-`createWebSocket` / `createEventSource`; `protocols` passes WebSocket
-subprotocols. `onPatches` receives each frame's parsed patches before they
-are applied. `parseRowPatchFrame` is the default parser, exported for reuse
-in a custom `parse`. `openRowPatchStream` from `@adapttable/core/stream` is
-the same connector without React — frames in, status out.
+An authenticated connection, a wrapper, or a test double is `createWebSocket` /
+`createEventSource`; `protocols` passes WebSocket subprotocols. `onPatches`
+receives each frame's parsed patches, right after `onPatch` got the updater for
+them. `parseRowPatchFrame` is the default parser, exported for reuse in a custom
+`parse`. `openRowPatchStream` from `@adapttable/core/stream` is the same
+connector without React — frames in, status out.
 
 `enabled: false` keeps everything idle — nothing is opened, nothing retries.
 The table never owns your rows. `onPatch` hands you an updater, so it drops

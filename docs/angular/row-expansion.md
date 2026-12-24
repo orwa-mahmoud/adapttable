@@ -1,8 +1,8 @@
 # Angular row expansion
 
-`rowDetail(renderer, { defaultExpandedRowIds? })` adds a disclosure before each
-row and renders content beneath an expanded row. The renderer is an Angular
-standalone component or `TemplateRef<RowDetailContext<TRow>>`.
+`rowDetail(renderer, options?)` adds a disclosure before each row and renders
+content beneath an expanded row. The renderer is an Angular standalone component
+or `TemplateRef<RowDetailContext<TRow>>`.
 
 ```ts
 import { Component, input } from "@angular/core";
@@ -69,8 +69,70 @@ avoids that ordering issue.
 Several rows may be open at once. Expansion is keyed by stable row ID, so a
 row can leave the page and return with its panel still open during that
 table's lifetime. It is separate from tree expansion and group collapse and
-is not written into URL state or saved views. The optional `defaultExpandedRowIds` list seeds
-the initial open set; it is not a controlled input.
+is not written into URL state or saved views.
+
+`RowDetailFeatureOptions` say which rows are open:
+
+| Option                   | Type                             | Description                                                                            |
+| ------------------------ | -------------------------------- | -------------------------------------------------------------------------------------- |
+| `defaultExpandedRowIds`  | `readonly string[]`              | Rows whose panel starts open. The table holds the state from there.                    |
+| `expandedRowIds`         | `MaybeSignal<readonly string[]>` | The open rows, held by your component. Pass a signal, and set it to `[]` to close all. |
+| `onExpandedRowIdsChange` | `(ids: string[]) => void`        | Told the next open ids whenever a panel opens or closes.                               |
+
+To hold the open rows yourself, pass the signal and write each change back:
+
+```ts
+import { Component, input, signal } from "@angular/core";
+import type { ColumnDef } from "@adapttable/angular";
+import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { rowDetail } from "@adapttable/angular-unstyled/row-detail";
+
+interface Person {
+  id: string;
+  name: string;
+  bio: string;
+}
+
+@Component({
+  selector: "app-person-bio",
+  template: `<p>{{ row().bio }}</p>`,
+})
+export class PersonBio {
+  readonly row = input.required<Person>();
+}
+
+@Component({
+  selector: "app-held-panels",
+  imports: [AdaptDataTable],
+  template: `
+    <button type="button" (click)="openRows.set([])">Close all</button>
+    <adapt-data-table
+      [data]="rows"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [features]="features"
+    />
+  `,
+})
+export class HeldPanels {
+  readonly rows: Person[] = [
+    { id: "ada", name: "Ada", bio: "Works on the analytical engine." },
+    { id: "bo", name: "Bo", bio: "Keeps the machines running." },
+  ];
+  readonly columns: ColumnDef<Person>[] = [{ key: "name" }];
+  readonly rowKey = (row: Person) => row.id;
+  readonly openRows = signal<readonly string[]>(["ada"]);
+  readonly features = [
+    rowDetail<Person>(PersonBio, {
+      expandedRowIds: this.openRows,
+      onExpandedRowIdsChange: (ids) => this.openRows.set(ids),
+    }),
+  ];
+}
+```
+
+With `expandedRowIds` set, a toggle only asks: a panel opens or closes when the
+signal changes.
 
 On collapse, the detail content is removed. A detail component should own
 and clean up its subscriptions or requests with its Angular lifecycle. The

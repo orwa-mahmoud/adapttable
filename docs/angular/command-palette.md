@@ -117,9 +117,11 @@ entry point.
 `contextMenu({ items })` receives a discriminated target: `header`, `row` or
 `cell`. Headers identify a column; row and cell targets carry the row and stable
 row ID. Narrow the target before reading row fields. The built-in menu offers
-applicable sort, filter, visibility, copy and pin operations. Cut requires the
-host's `cellNavigation({ onCut })` callback; a context-menu operation cannot manufacture write
-permission.
+applicable sort, filter, visibility, copy and column pin operations. With
+`rowPinning()` composed, a row's or a cell's menu also offers Pin to top, Pin to
+bottom and Unpin, each only where it applies. Cut requires the host's
+`cellNavigation({ onCut })` callback; a context-menu operation cannot
+manufacture write permission.
 
 The menu closes before `onSelect` runs. For an asynchronous command, manage
 busy/error feedback in the host and catch rejections there; the command callback

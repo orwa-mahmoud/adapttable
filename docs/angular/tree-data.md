@@ -69,7 +69,9 @@ filtering to return the hierarchy your application intends to show.
 
 `treeColumn` defaults to the first shown column. Only that cell gets the
 indent and disclosure; leaves use an equal-width spacer. Without
-`expandedIds`, the tree starts folded and keeps its open set internally;
+`expandedIds`, the tree keeps its open set internally. It starts folded, or with
+the nodes in `defaultExpandedIds` open:
+`tree({ getChildren, defaultExpandedIds: ["ada"] })`.
 `onExpandedIdsChange` can observe changes without taking control.
 
 `TreeFeatureOptions.expandedIds` accepts `MaybeSignal<readonly string[]>`:
