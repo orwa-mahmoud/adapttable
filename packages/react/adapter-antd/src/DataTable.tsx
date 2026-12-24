@@ -1010,7 +1010,7 @@ function AntdCardWindow<TRow>({
     paddingBottom,
     measureElement,
   });
-  if (!filled) return children(whole);
+  if (!filled) return <>{children(whole)}</>;
   const slotProps: KeyedWindowSlotProps = {
     keys,
     cards,

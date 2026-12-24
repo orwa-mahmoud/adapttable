@@ -93,7 +93,9 @@ function AntdRowWindow({
     () => entries?.map((entry) => entry.key) ?? [],
     [entries]
   );
-  if (!filled) return children({ window: undefined, printing: false });
+  if (!filled) {
+    return <>{children({ window: undefined, printing: false })}</>;
+  }
   const slotProps: KeyedWindowSlotProps = {
     keys,
     enabled,
