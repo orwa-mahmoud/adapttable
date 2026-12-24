@@ -14,3 +14,4 @@ A long plain list draws only the rows or cards on screen, with no feature to add
 - A long Vue table draws its first screenful while that code loads, keeps the reader's place and focus when the window takes over, and still prints every row. A windowed Vuetify table in a height-limited box stops when the wheel does.
 - Scrolling a windowed Angular table takes 7.7 ms of script instead of 9.8 for a step over 1,000 rows of 10 columns, at 4× CPU slowdown.
 - In React, a windowed list that empties and fills again goes on following its scroll box, and windowed columns start behind a loading view.
+- A windowed table in a closed tab or another hidden place draws one screenful instead of every row, in React, Vue and Angular, and an Angular app with a windowed table on the page closes without an error.

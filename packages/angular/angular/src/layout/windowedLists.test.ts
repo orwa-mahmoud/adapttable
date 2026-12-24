@@ -28,9 +28,9 @@ const LIST_WIDTH = 1000;
 let boxHeight = 200;
 
 function heightOf(element: Element): number {
-  const name = element.getAttribute("data-adapttable-part");
-  if (name === "scroll-box") return boxHeight;
-  return name === null ? 0 : LINE_HEIGHT;
+  if (element instanceof HTMLElement && element.style.maxHeight !== "")
+    return boxHeight;
+  return element.hasAttribute("data-adapttable-part") ? LINE_HEIGHT : 0;
 }
 
 beforeEach(() => {

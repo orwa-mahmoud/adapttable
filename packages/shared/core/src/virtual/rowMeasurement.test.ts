@@ -1,7 +1,11 @@
 /** A windowed row and its open detail are measured as one item. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { RowPairMeasureController, trimItemSizes } from "./rowMeasurement";
+import {
+  RowPairMeasureController,
+  shownItemSize,
+  trimItemSizes,
+} from "./rowMeasurement";
 
 const observed = new Set<Element>();
 let resized: (targets: readonly Element[]) => void = (_targets) => undefined;
@@ -100,5 +104,35 @@ describe("trimItemSizes", () => {
     );
     trimItemSizes(sizes, 1, () => 0);
     expect(sizes.size).toBe(1000);
+  });
+});
+
+describe("shownItemSize", () => {
+  const sizes = new Map([["b", 72]]);
+  const virtualizer = {
+    indexFromElement: (element: Element) =>
+      Number(element.getAttribute("data-index")),
+    itemSizeCache: sizes,
+    options: {
+      getItemKey: (index: number) => "abc"[index]!,
+      estimateSize: () => 40,
+    },
+  };
+  function item(index: number, listHeight: number): Element {
+    const list = document.createElement("ul");
+    vi.spyOn(list, "offsetHeight", "get").mockReturnValue(listHeight);
+    const element = list.appendChild(document.createElement("li"));
+    element.setAttribute("data-index", String(index));
+    return element;
+  }
+
+  it("records what a shown item measures, also nothing", () => {
+    expect(shownItemSize(56, item(0, 400), virtualizer)).toBe(56);
+    expect(shownItemSize(0, item(0, 400), virtualizer)).toBe(0);
+  });
+
+  it("keeps an item's size, or its estimate, while its list is not shown", () => {
+    expect(shownItemSize(0, item(1, 0), virtualizer)).toBe(72);
+    expect(shownItemSize(0, item(0, 0), virtualizer)).toBe(40);
   });
 });

@@ -317,8 +317,6 @@ describe("a key Safari's input method has already taken", () => {
         onSelect: vi.fn(),
       } as unknown as Parameters<typeof useShortcutsMenu>[0]);
       popup = useHeaderFilterPopup({ def: { key: "name", type: "text" } });
-      menu.open.value = true;
-      popup.open.value = true;
       const shortcuts = menu;
       const filter = popup;
       return () => [
@@ -332,6 +330,9 @@ describe("a key Safari's input method has already taken", () => {
         }),
       ];
     });
+    // A table that is just mounted opens nothing by itself.
+    menu!.open.value = true;
+    popup!.open.value = true;
     for (const field of [".sheet", ".menu", ".filter"])
       press("Escape", part(host, field));
     expect(onClose).not.toHaveBeenCalled();

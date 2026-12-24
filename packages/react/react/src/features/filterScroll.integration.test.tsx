@@ -2,6 +2,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
+import { useFrontendData } from "../source/useFrontendData";
 import {
   type DataTableShellResult,
   useDataTableShell,
@@ -53,6 +54,41 @@ function mount(scrollToTopOnChange?: boolean) {
   return () => latest!;
 }
 
+const OWN_FEATURES = [
+  filters<Row>([{ key: "team", type: "text", label: "Team" }]),
+];
+
+/** A table over a source whose filter tree the host holds. */
+function OwnTree({ value }: Readonly<{ value: unknown }>) {
+  const source = useFrontendData<Row>({
+    data: ROWS,
+    columns,
+    getRowId: (row) => row.id,
+    urlSync: false,
+  });
+  const props = applyTableFeatures({
+    features: OWN_FEATURES,
+    source: {
+      ...source,
+      filterTree: {
+        combinator: "and" as const,
+        conditions: [{ key: "team", op: "eq", value }],
+      },
+    },
+    columns,
+    rowKey: (row: Row) => row.id,
+    urlSync: false,
+    forceMobile: false,
+  });
+  return (
+    <FeatureProviders props={props}>
+      <DataTableShellView<Row> shell={useDataTableShell(props, () => null)}>
+        {(view) => <div ref={view.rootRef} data-testid="root" />}
+      </DataTableShellView>
+    </FeatureProviders>
+  );
+}
+
 const filterByTeam = (view: () => DataTableShellResult<Row>, team = "Core") =>
   act(async () => {
     view().source.setExtra("team", team);
@@ -83,20 +119,22 @@ describe("a filter set on the first page", () => {
     expect(scrollBy).toHaveBeenCalledTimes(2);
   });
 
-  it("never writes out a filter tree's own values", async () => {
+  it("never writes out the values of the host's own filter tree", async () => {
     const scrollBy = vi.spyOn(window, "scrollBy").mockReturnValue(undefined);
-    const view = mount();
     const loop: Record<string, unknown> = {};
     loop.self = loop;
+    const { rerender, getByTestId } = render(<OwnTree value="Core" />);
+    vi.spyOn(getByTestId("root"), "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, -400, 800, 900)
+    );
     const filterBy = (value: unknown) =>
       act(async () => {
-        view().source.setFilterTree?.({
-          combinator: "and",
-          conditions: [{ key: "team", op: "eq", value }],
-        });
+        rerender(<OwnTree value={value} />);
         await Promise.resolve();
       });
     await filterBy(loop);
+    await filterBy(10n);
+    expect(scrollBy).toHaveBeenCalledTimes(2);
     await filterBy(10n);
     expect(scrollBy).toHaveBeenCalledTimes(2);
   });

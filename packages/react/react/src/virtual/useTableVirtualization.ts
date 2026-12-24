@@ -14,6 +14,7 @@ import {
 import {
   asSizeEstimator,
   DEFAULT_ROW_SIZE_PX,
+  shownItemSize,
   EndReachedLatch,
   keyedWindow,
   materializeWindowRows,
@@ -22,7 +23,11 @@ import {
   VIRTUAL_OVERSCAN,
   virtualItemMeta,
 } from "@adapttable/core/binding";
-import { useVirtualizer, useWindowVirtualizer } from "@tanstack/react-virtual";
+import {
+  measureElement,
+  useVirtualizer,
+  useWindowVirtualizer,
+} from "@tanstack/react-virtual";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useLatest } from "../hooks/useLatest";
@@ -30,6 +35,10 @@ import { useRowPairMeasurer } from "./measureRowPair";
 
 /** The attribute a measured element states its index in, by default. */
 const DEFAULT_INDEX_ATTRIBUTE = "data-index";
+
+/** Measures an item, unless its list is not shown; see core's `shownItemSize`. */
+const measureDrawn: typeof measureElement = (element, entry, instance) =>
+  shownItemSize(measureElement(element, entry, instance), element, instance);
 
 export type {
   KeyedVirtualization,
@@ -140,6 +149,7 @@ export function useTableVirtualizer<TRow>({
   // Row refs measure during React commits; let React batch those updates.
   const windowVirtualizer = useWindowVirtualizer({
     useFlushSync: false,
+    measureElement: measureDrawn,
     count: rows.length,
     enabled: enabled && !elementMode,
     estimateSize: asSizeEstimator(estimateSize),
@@ -150,6 +160,7 @@ export function useTableVirtualizer<TRow>({
   });
   const elementVirtualizer = useVirtualizer({
     useFlushSync: false,
+    measureElement: measureDrawn,
     count: rows.length,
     enabled: enabled && elementMode,
     getScrollElement: getScrollElement ?? (() => null),
@@ -284,6 +295,7 @@ export function useKeyedVirtualizer(
   // Row refs measure during React commits; let React batch those updates.
   const windowVirtualizer = useWindowVirtualizer({
     useFlushSync: false,
+    measureElement: measureDrawn,
     count: keys.length,
     enabled: enabled && !elementMode,
     estimateSize: sizeOf,
@@ -295,6 +307,7 @@ export function useKeyedVirtualizer(
   });
   const elementVirtualizer = useVirtualizer({
     useFlushSync: false,
+    measureElement: measureDrawn,
     count: keys.length,
     enabled: enabled && elementMode,
     getScrollElement: getScrollElement ?? (() => null),

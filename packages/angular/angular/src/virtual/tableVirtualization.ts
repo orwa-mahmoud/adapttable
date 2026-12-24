@@ -15,6 +15,7 @@ import {
 } from "@adapttable/core/binding";
 import {
   asSizeEstimator,
+  shownItemSize,
   EndReachedLatch,
   keyedWindow,
   materializeWindowRows,
@@ -28,6 +29,7 @@ import {
   computed,
   DestroyRef,
   effect,
+  EnvironmentInjector,
   inject,
   Injector,
   isSignal,
@@ -38,10 +40,15 @@ import {
   type AngularVirtualizer,
   injectVirtualizer,
   injectWindowVirtualizer,
+  measureElement,
 } from "@tanstack/angular-virtual";
 
 import { ensureAngularWindowMath } from "../layout/installWindowMath";
 import { injectRowPairMeasurer } from "./measureRowPair";
+
+/** Measures an item, unless its list is not shown; see core's `shownItemSize`. */
+const measureDrawn: typeof measureElement = (element, entry, instance) =>
+  shownItemSize(measureElement(element, entry, instance), element, instance);
 
 /** Measure after child cells and styles have rendered, once per attached row. */
 function measureAfterRender(
@@ -49,11 +56,13 @@ function measureAfterRender(
 ): (node: Element | null) => void {
   const injector = inject(Injector);
   const lifetime = inject(DestroyRef);
+  // An app that closes ends its injector first and removes its rows after.
+  const app = inject(EnvironmentInjector).get(DestroyRef);
   const pending = new Set<Element | null>();
   let scheduled = false;
   lifetime.onDestroy(() => pending.clear());
   return (node) => {
-    if (lifetime.destroyed) return;
+    if (lifetime.destroyed || app.destroyed) return;
     pending.add(node);
     if (scheduled) return;
     scheduled = true;
@@ -251,6 +260,7 @@ export function injectTableVirtualizer<TRow>(
       overscan: overscan(),
       scrollMargin: scrollMargin(),
       gap: gap(),
+      measureElement: measureDrawn,
     }));
     const elementVirtualizer = injectVirtualizer(() => ({
       count: options.rows().length,
@@ -261,6 +271,7 @@ export function injectTableVirtualizer<TRow>(
       getItemKey: getItemKey(),
       overscan: overscan(),
       gap: gap(),
+      measureElement: measureDrawn,
     }));
     const activeVirtualizer = (): ActiveVirtualizer =>
       pickVirtualizer(elementMode, elementVirtualizer, windowVirtualizer);
@@ -429,6 +440,7 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
       overscan: overscan(),
       scrollMargin: scrollMargin(),
       gap: gap(),
+      measureElement: measureDrawn,
       indexAttribute: indexAttribute(),
     }));
     const elementVirtualizer = injectVirtualizer(() => ({
@@ -440,6 +452,7 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
       getItemKey: getItemKey(),
       overscan: overscan(),
       gap: gap(),
+      measureElement: measureDrawn,
       indexAttribute: indexAttribute(),
     }));
     const activeVirtualizer = (): ActiveVirtualizer =>

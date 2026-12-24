@@ -3,9 +3,10 @@
  * one shared seam of the table body window, the keyed window and the headless
  * row window.
  */
-import { trimItemSizes } from "@adapttable/core/window";
+import { shownItemSize, trimItemSizes } from "@adapttable/core/window";
 import {
   elementScroll,
+  measureElement,
   observeElementOffset,
   observeElementRect,
   observeWindowOffset,
@@ -14,6 +15,10 @@ import {
   windowScroll,
 } from "@tanstack/virtual-core";
 import { type Ref, watch, watchEffect } from "vue";
+
+/** Measures an item, unless its list is not shown; see core's `shownItemSize`. */
+const measureDrawn: typeof measureElement = (element, entry, instance) =>
+  shownItemSize(measureElement(element, entry, instance), element, instance);
 
 /** What {@link useVirtualizerPair} keeps in step. */
 export interface VirtualizerPairInput {
@@ -53,6 +58,7 @@ export function useVirtualizerPair(input: VirtualizerPairInput): {
     ...input.settings(),
     enabled: input.enabled(),
     onChange: input.onChange,
+    measureElement: measureDrawn,
   });
   const elementVirtualizer = new Virtualizer<HTMLElement, Element>({
     ...common(),
