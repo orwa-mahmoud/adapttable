@@ -16,3 +16,4 @@ Features of an Angular table work together the way they do on their own.
 - In the Taiga UI kit, a multi-select cell saves its choices when the reader leaves it.
 - `#tableFooter` draws between the rows and the pager.
 - The pivot panel names each aggregation in the table's language.
+- Enter saves a view under the name typed, and a view marked `readOnly` cannot be deleted.
