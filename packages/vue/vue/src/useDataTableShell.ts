@@ -969,9 +969,23 @@ export function useDataTableShell<TRow>(
     () => table.source.value.rows,
     () => (emptyUnderHeader.value ? undefined : resolved.value.summaryRow)
   );
+  // The body is cut anew with each step of a scroll, its headers seldom are:
+  // they stay one list until a header is another one.
+  const drawnHeaders = computed<readonly TableHeaderModel<TRow>[]>(
+    (previous) => {
+      const next = windowedBody.value.desktop.headers;
+      return previous?.length === next.length &&
+        next.every((header, index) => header === previous[index])
+        ? previous
+        : next;
+    }
+  );
+  const summaryColumns = computed(() =>
+    drawnHeaders.value.map((header) => header.column)
+  );
   const desktopSummary = useTableSummaryModel(
     table,
-    () => windowedBody.value.desktop.headers.map((header) => header.column),
+    () => summaryColumns.value,
     () => summaryCells.value,
     () => resolved.value.footer !== undefined
   );
@@ -980,6 +994,58 @@ export function useDataTableShell<TRow>(
     () => table.columns.value,
     () => summaryCells.value,
     () => resolved.value.footer !== undefined
+  );
+  const headers = computed(() =>
+    drawnHeaders.value.map((header) => {
+      const resizeAttrs = resize.value?.attrs(
+        header.key,
+        `${table.labels.value.resizeColumn}: ${header.context.label}`
+      );
+      const model: TableHeaderModel<TRow> = {
+        ...header,
+        attrs: mergeVueAttrs(
+          mergeVueAttrs(
+            resizeAttrs ? { style: { position: "relative" } } : {},
+            header.attrs
+          ),
+          toVueAttrs({
+            ...groupingPanel.value?.state.headerDragProps(header.key),
+          })
+        ),
+        rename:
+          resolved.value.enableColumnMenu &&
+          header.column.renameable &&
+          table.canRenameColumns.value
+            ? (
+                children: VNodeChild,
+                classNames?: Readonly<Record<string, string | undefined>>
+              ) =>
+                renderFeatureSlot(COLUMN_HEADER_RENAME, slotFills.value, {
+                  columnKey: header.key,
+                  name: header.context.label,
+                  labels: table.labels.value,
+                  onRenameColumn: renameColumn,
+                  children,
+                  classNames,
+                })
+            : undefined,
+
+        filter: headerFilters.value?.controls.has(header.key)
+          ? (className?: string) => {
+              const props = headerFilters.value?.controls.get(header.key);
+              return props
+                ? renderFeatureSlot(
+                    headerFilterSlotKey<TRow>(),
+                    slotFills.value,
+                    { ...props, className }
+                  )
+                : null;
+            }
+          : undefined,
+        resizeAttrs,
+      };
+      return navigation.value?.header(model) ?? model;
+    })
   );
   const desktop = computed(() =>
     decoratedBody(
@@ -990,56 +1056,7 @@ export function useDataTableShell<TRow>(
           windowedBody.value.desktop.attrs,
           gridFocus.value?.getGridProps() ?? {}
         ),
-        headers: windowedBody.value.desktop.headers.map((header) => {
-          const resizeAttrs = resize.value?.attrs(
-            header.key,
-            `${table.labels.value.resizeColumn}: ${header.context.label}`
-          );
-          const model: TableHeaderModel<TRow> = {
-            ...header,
-            attrs: mergeVueAttrs(
-              mergeVueAttrs(
-                resizeAttrs ? { style: { position: "relative" } } : {},
-                header.attrs
-              ),
-              toVueAttrs({
-                ...groupingPanel.value?.state.headerDragProps(header.key),
-              })
-            ),
-            rename:
-              resolved.value.enableColumnMenu &&
-              header.column.renameable &&
-              table.canRenameColumns.value
-                ? (
-                    children: VNodeChild,
-                    classNames?: Readonly<Record<string, string | undefined>>
-                  ) =>
-                    renderFeatureSlot(COLUMN_HEADER_RENAME, slotFills.value, {
-                      columnKey: header.key,
-                      name: header.context.label,
-                      labels: table.labels.value,
-                      onRenameColumn: renameColumn,
-                      children,
-                      classNames,
-                    })
-                : undefined,
-
-            filter: headerFilters.value?.controls.has(header.key)
-              ? (className?: string) => {
-                  const props = headerFilters.value?.controls.get(header.key);
-                  return props
-                    ? renderFeatureSlot(
-                        headerFilterSlotKey<TRow>(),
-                        slotFills.value,
-                        { ...props, className }
-                      )
-                    : null;
-                }
-              : undefined,
-            resizeAttrs,
-          };
-          return navigation.value?.header(model) ?? model;
-        }),
+        headers: headers.value,
       },
       "row"
     )
