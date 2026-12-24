@@ -20,18 +20,21 @@ const SCREENS = {
   phone: { width: 390, height: 844 },
 } as const;
 
+/** A select a kit draws itself: Headless UI's is a button that opens a list. */
+const FIELD = ':is([role="combobox"], [aria-haspopup="listbox"]):not(select)';
+
 /**
  * The choices that cannot be pressed at their middle, because something cuts
  * them off or stands before them. A choice its own list has scrolled away is
  * in reach.
  */
 const outOfReach = (choices: Locator) =>
-  choices.evaluateAll((options) => {
+  choices.evaluateAll((options, field) => {
     /** Whether the option's own list, which may scroll, has it in view. */
     const inOwnList = (option: Element, y: number): boolean => {
       for (let at = option.parentElement; at; at = at.parentElement) {
         // The panel around the fields is no list of choices.
-        if (at.querySelector('[role="combobox"]')) return true;
+        if (at.querySelector(field)) return true;
         if (getComputedStyle(at).overflowY === "visible") continue;
         const { top, bottom } = at.getBoundingClientRect();
         if (y < top || y > bottom) return false;
@@ -55,7 +58,7 @@ const outOfReach = (choices: Locator) =>
       .map((option) => option.textContent.trim());
     open.remove();
     return missed;
-  });
+  }, FIELD);
 
 for (const kit of KITS)
   for (const [screen, viewport] of Object.entries(SCREENS))
@@ -75,7 +78,10 @@ for (const kit of KITS)
         .filter({ visible: true })
         .last();
       await expect(form).toBeVisible();
-      const fields = form.locator('[role="combobox"]:not(select)');
+      const fields = form.locator(FIELD);
+      await expect(
+        fields.or(form.locator("select")).filter({ visible: true }).first()
+      ).toBeVisible();
       test.skip((await fields.count()) === 0, "The kit has native selects");
 
       // The last field and the one before it, whose list has a field below.

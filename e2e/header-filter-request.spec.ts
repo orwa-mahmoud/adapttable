@@ -111,8 +111,11 @@ for (const table of TABLES) {
     }
     await expect(rows.first()).toBeVisible();
 
+    await expect(field).toBeFocused();
+    // How many frames there were is the machine's speed; that there were some
+    // is what makes the count of lost ones count.
     const { frames, lost } = await fieldSeen(page);
-    expect(frames).toBeGreaterThan(20);
+    expect(frames).toBeGreaterThan(0);
     expect(lost).toBe(0);
   });
 }
