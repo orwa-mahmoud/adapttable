@@ -25,11 +25,11 @@ export interface RowClickProps {
  * control, or a popup a cell opened.
  */
 const CONTROLS =
-  "button,a,input,select,textarea,label,summary," +
-  "[contenteditable]:not([contenteditable='false'])," +
-  "[role='button'],[role='checkbox'],[role='switch'],[role='combobox']," +
-  "[role='option'],[role='menuitem']," +
-  "dialog,[role='dialog'],[role='alertdialog'],[role='menu'],[role='listbox']";
+  "button,a,input,select,textarea,label,summary,dialog," +
+  "[contenteditable]:not([contenteditable=false])," +
+  "[role=button],[role=checkbox],[role=switch],[role=combobox]," +
+  "[role=option],[role=menuitem],[role=menu],[role=listbox]," +
+  "[role=dialog],[role=alertdialog]";
 
 /**
  * True when the event started on an interactive child (button, link, input,
@@ -183,18 +183,12 @@ export function rowClickProps<TRow>(
       }
       // Alt+Left is Back and Cmd+Down is the end of the page: the browser's.
       if (event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (!event.key.startsWith("Arrow")) return;
+      const next = arrowRowStop(event.currentTarget, event.key);
+      // Up and Down never scroll the page from a row, at either end too.
+      if (next || event.key === "ArrowDown" || event.key === "ArrowUp")
         event.preventDefault();
-        const next = arrowRowStop(event.currentTarget, event.key);
-        if (next) focusRowStop(event.currentTarget, next);
-        return;
-      }
-      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-        const next = arrowRowStop(event.currentTarget, event.key);
-        if (!next) return;
-        event.preventDefault();
-        focusRowStop(event.currentTarget, next);
-      }
+      if (next) focusRowStop(event.currentTarget, next);
     },
     style: { cursor: "pointer" },
   };
