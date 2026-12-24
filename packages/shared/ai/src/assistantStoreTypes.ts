@@ -222,8 +222,9 @@ export interface TableAssistantSnapshot {
   /** The last failure, cleared by the next successful turn. */
   readonly error: string | undefined;
   /**
-   * The machine code behind `error`, when a turn ended with work pending or
-   * its request failed (`request-failed`).
+   * The machine code behind `error`, when a turn ended with work pending,
+   * its request failed (`request-failed`) or its undo was refused
+   * (`undo-failed`).
    *
    * The message beside it is written for whoever is debugging the turn; a
    * surface with labels turns this into a sentence for the reader instead.

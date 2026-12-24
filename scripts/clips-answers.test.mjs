@@ -297,6 +297,21 @@ describe("checking an answer before it is saved", () => {
       () => checkAnswer('{"text":"Hello SomeUser."}', context),
       /contains "someuser"/
     );
+    // An escape of the JSON hides nothing.
+    assert.throws(
+      () => checkAnswer(String.raw`{"text":"In \/Users\/someone"}`, context),
+      /home folder/
+    );
+    assert.throws(
+      () => checkAnswer(String.raw`{"text":"Hello \u0073omeuser."}`, context),
+      /contains "someuser"/
+    );
+    assert.throws(
+      () => checkAnswer('{"text":"Sent to ada@company.test."}', context),
+      /ada@company\.test/
+    );
+    const demo = '{"text":"Sent to ada@example.com."}';
+    assert.deepEqual(checkAnswer(demo, context), JSON.parse(demo));
     // An empty word forbids nothing.
     assert.equal(
       checkAnswer('{"text":"Done."}', { system: SYSTEM, forbidden: [""] }).text,
@@ -463,8 +478,10 @@ describe("asking the Claude CLI", () => {
       PATH: "/usr/bin",
       HOME: "/home/x",
       ANTHROPIC_API_KEY: "sk-secret",
+      ANTHROPIC_AUTH_TOKEN: "secret",
     });
     assert.equal("ANTHROPIC_API_KEY" in env, false);
+    assert.equal("ANTHROPIC_AUTH_TOKEN" in env, false);
     assert.equal(env.PATH, "/usr/bin");
     assert.equal(env.CLAUDE_CODE_DISABLE_CLAUDE_MDS, "1");
     assert.equal(env.CLAUDE_CODE_DISABLE_AUTO_MEMORY, "1");

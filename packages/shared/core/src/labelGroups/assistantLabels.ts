@@ -107,6 +107,8 @@ const ASSISTANT_UNRESOLVED: Readonly<Record<string, string>> = {
   "not-run": "That did not run.",
   "request-failed":
     "The assistant could not answer. Try again, or ask in a different way.",
+  "undo-failed":
+    "That was not undone. The table may have changed since. Check it, and change it back yourself.",
 };
 
 /**

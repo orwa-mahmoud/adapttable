@@ -97,6 +97,8 @@ export const ptAssistant: AssistantLocaleLabels = {
         "not-run": "Isso não foi executado.",
         "request-failed":
           "O assistente não conseguiu responder. Tente novamente ou peça de outra forma.",
+        "undo-failed":
+          "Isso não foi desfeito. A tabela pode ter mudado desde então; verifique-a e restaure manualmente.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

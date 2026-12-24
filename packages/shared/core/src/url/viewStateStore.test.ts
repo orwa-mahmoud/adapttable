@@ -648,3 +648,59 @@ describe("createUrlSliceStore", () => {
     expect(setSearch).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("createTableViewStore — a filter the URL has no room for", () => {
+  const people = Array.from({ length: 900 }, (_, i) => `person-${i}`);
+  const filtered = (search = "") => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const mounted = tableStore(search, { arrayExtraKeys: ["person"] });
+    mounted.store.subscribe(vi.fn());
+    mounted.store.setExtra("person", people);
+    return { ...mounted, warn };
+  };
+
+  it.each(["", "q=ada&atv=1", "f_person=person-1&atv=1"])(
+    "stays on screen over the URL %j, with a development warning",
+    (search) => {
+      const { store, warn } = filtered(search);
+      expect(store.getSnapshot().extra.person).toEqual(people);
+      expect(store.getSnapshot()).toBe(store.getSnapshot());
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining("no room in the URL")
+      );
+    }
+  );
+
+  it("outlives another table's change and one of the table's own slices", () => {
+    const { adapter, store } = filtered();
+    adapter.setSearch(`${adapter.getSearch()}&other.q=ada`);
+    adapter.setSearch(`${adapter.getSearch()}&colHide=email`);
+    expect(store.getSnapshot().extra.person).toEqual(people);
+  });
+
+  it("is never left out of a link that holds the changes after it", () => {
+    const { adapter, store } = filtered("f_person=person-1&atv=1");
+    store.setSort("name", "asc");
+    expect(store.getSnapshot()).toMatchObject({ sortBy: "name" });
+    expect(store.getSnapshot().extra.person).toEqual(people);
+    expect(adapter.getSearch()).not.toContain("sortBy");
+
+    store.setExtra("person", ["person-2"]);
+    const params = new URLSearchParams(adapter.getSearch());
+    expect(params.get("f_person")).toBe("person-2");
+    expect(params.get("sortBy")).toBe("name");
+  });
+
+  it("gives way to a URL that says something else", () => {
+    const { adapter, store } = filtered();
+    adapter.setSearch("f_person=person-3");
+    expect(store.getSnapshot().extra.person).toEqual(["person-3"]);
+  });
+});
+
+it("reads a filter named like a key every object has as its own", () => {
+  const { store } = tableStore("f_constructor=&f_toString=x");
+  expect(Object.entries(store.getSnapshot().extra)).toEqual([
+    ["toString", "x"],
+  ]);
+});

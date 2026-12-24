@@ -290,8 +290,61 @@ describe("an undo that cannot be finished", () => {
       revision: 2,
       idempotencyKey: "undo",
     });
+    const report = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
     await store.undoTurn();
+    report.mockRestore();
     expect(store.getState().error).toBe("the undo did not finish");
+    expect(store.getState().errorCode).toBe("undo-failed");
+  });
+
+  it("has a sentence for the session's refusal, and gives the host the whole of it", async () => {
+    const table = movingTable();
+    const { store } = pagingStore(table);
+    await store.send("page 4");
+    const error = {
+      code: "revision-mismatch",
+      message: "expected revision 3, table is at 4",
+    };
+    vi.spyOn(table.session, "execute").mockResolvedValue({
+      ok: false,
+      revision: 4,
+      idempotencyKey: "undo",
+      error,
+    });
+    const report = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    await store.undoTurn();
+    expect(store.getState()).toMatchObject({
+      error: error.message,
+      errorCode: "undo-failed",
+    });
+    expect(report).toHaveBeenCalledExactlyOnceWith(
+      expect.any(String),
+      expect.objectContaining({
+        cause: { ok: false, revision: 4, idempotencyKey: "undo", error },
+      })
+    );
+    report.mockRestore();
+  });
+
+  it("shows what the host's own callback says when it refuses the undo", async () => {
+    const table = movingTable();
+    const { store } = pagingStore(table);
+    await store.send("page 4");
+    vi.spyOn(table.session, "execute").mockResolvedValue({
+      ok: false,
+      revision: 2,
+      idempotencyKey: "undo",
+      error: { code: "apply-failed", message: "This page is locked." },
+    });
+    await store.undoTurn();
+    expect(store.getState()).toMatchObject({
+      error: "This page is locked.",
+      errorCode: undefined,
+    });
   });
 
   it("leaves the reader's own page alone when an action's undo comes late", async () => {

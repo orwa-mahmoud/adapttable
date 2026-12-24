@@ -98,6 +98,8 @@ export const deAssistant: AssistantLocaleLabels = {
         "not-run": "Das wurde nicht ausgeführt.",
         "request-failed":
           "Der Assistent konnte nicht antworten. Versuchen Sie es erneut oder fragen Sie anders.",
+        "undo-failed":
+          "Das wurde nicht rückgängig gemacht. Die Tabelle hat sich vielleicht seitdem geändert. Prüfen Sie sie und machen Sie es selbst rückgängig.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

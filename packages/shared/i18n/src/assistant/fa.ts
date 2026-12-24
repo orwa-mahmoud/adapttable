@@ -93,6 +93,8 @@ export const faAssistant: AssistantLocaleLabels = {
         "not-run": "این اجرا نشد.",
         "request-failed":
           "دستیار نتوانست پاسخ دهد. دوباره تلاش کنید یا آن را به شکل دیگری بخواهید.",
+        "undo-failed":
+          "این بازگردانده نشد. شاید جدول از آن زمان تغییر کرده باشد؛ آن را بررسی کنید و خودتان برگردانید.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

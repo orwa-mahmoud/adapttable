@@ -11,6 +11,8 @@ const TECHNICAL = Symbol.for("adapttable.ai.technical-error");
 
 /** The code a surface turns into the sentence for a failed request. */
 export const REQUEST_FAILED = "request-failed";
+/** The code a surface turns into the sentence for an undo that did not run. */
+export const UNDO_FAILED = "undo-failed";
 
 function word<T>(error: T, byTransport: boolean): T {
   if (error instanceof Error) {
