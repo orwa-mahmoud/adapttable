@@ -40,6 +40,7 @@ React tables use more of their library's own components, and phone cards read at
 - On a phone, a group's checkbox, its **Show more** button and the row move menu's button are 44 px targets in every kit, and so are Unstyled's group toggle and cell editors. A value that opens an editor is 44 px tall on a card. A long group name wraps inside its card, and its count stays on one line.
 - The totals card of a phone lists its columns as the rows' cards do, the label beside its value, in every kit, and a long total wraps.
 - **MUI**: in a right-to-left table, the space beside a phone card's checkbox and expand button is on their inner side, also without MUI's own right-to-left plugin.
+- **Ant Design**: with two tables on a page, a press on one table's header filter button closes the filter open in the other.
 - **Ant Design**: a phone card shows a long title whole instead of cutting it to one line.
 - **MUI, Chakra, Radix and Base UI**: a screen reader counts a group's card among the cards of the list.
 - The assistant's examples menu marks the entry the arrow keys are on in **Base UI**, and follows the dark part of the page it opens from in **Chakra**.
