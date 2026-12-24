@@ -3,6 +3,8 @@ import {
   DUPLICATE_ROW_ACTION_KEY,
   PIN_BOTTOM_ACTION_KEY,
   PIN_TOP_ACTION_KEY,
+  rowActionIcon,
+  rowEditIcon,
   UNPIN_ROW_ACTION_KEY,
 } from "@adapttable/react/adapter";
 import type { ReactNode } from "react";
@@ -125,16 +127,13 @@ export const CancelRowIcon = (p: IconProps) => (
 export function iconForRowAction(
   action: Readonly<{ key: string; icon?: unknown }>
 ): ReactNode | undefined {
-  return (
-    (action.icon as ReactNode | undefined) ??
-    {
-      [DUPLICATE_ROW_ACTION_KEY]: <DuplicateRowIcon />,
-      [DELETE_ROW_ACTION_KEY]: <DeleteRowIcon />,
-      [PIN_TOP_ACTION_KEY]: <PinTopIcon />,
-      [PIN_BOTTOM_ACTION_KEY]: <PinBottomIcon />,
-      [UNPIN_ROW_ACTION_KEY]: <UnpinRowIcon />,
-    }[action.key]
-  );
+  return rowActionIcon(action, {
+    [DUPLICATE_ROW_ACTION_KEY]: <DuplicateRowIcon />,
+    [DELETE_ROW_ACTION_KEY]: <DeleteRowIcon />,
+    [PIN_TOP_ACTION_KEY]: <PinTopIcon />,
+    [PIN_BOTTOM_ACTION_KEY]: <PinBottomIcon />,
+    [UNPIN_ROW_ACTION_KEY]: <UnpinRowIcon />,
+  });
 }
 
 /**
@@ -145,12 +144,9 @@ export function iconForRowAction(
  * choose, by part.
  */
 export function iconForRowEditPart(part: string, icon?: unknown): ReactNode {
-  return icon === false
-    ? undefined
-    : ((icon as ReactNode | undefined) ??
-        {
-          "row-edit-begin": <EditRowIcon />,
-          "row-edit-save": <SaveRowIcon />,
-          "row-edit-cancel": <CancelRowIcon />,
-        }[part]);
+  return rowEditIcon(part, icon, {
+    "row-edit-begin": <EditRowIcon />,
+    "row-edit-save": <SaveRowIcon />,
+    "row-edit-cancel": <CancelRowIcon />,
+  });
 }
