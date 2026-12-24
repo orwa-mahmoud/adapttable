@@ -5,7 +5,7 @@
  * reports itself visible, as a browser does. The rows must load by the box's
  * own scrolling, a page at a time.
  */
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -71,7 +71,7 @@ function Table(incoming: Readonly<KitTableProps<Row>>): ReactNode {
 function show(props: Partial<KitTableProps<Row>>): void {
   render(
     <Table
-      {...({
+      {...{
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row: Row) => row.id,
@@ -80,7 +80,7 @@ function show(props: Partial<KitTableProps<Row>>): void {
         paginationMode: "infinite",
         defaults: { limit: PAGE },
         ...props,
-      } as KitTableProps<Row>)}
+      }}
     />
   );
 }
@@ -187,6 +187,11 @@ it("loads by the marker while the page scrolls", async () => {
   show({ data: ROWS.slice(0, 60) });
   await settle();
   expect(loaded()).toBe(60);
+});
+
+it("loads a host layout's rows past the count a table windows from", async () => {
+  show({ maxHeight: BOX_HEIGHT, forceMobile: true, features: [lines] });
+  await waitFor(() => expect(loaded()).toBe(ROWS.length));
 });
 
 it("stops when a page only adds rows under a closed one", async () => {

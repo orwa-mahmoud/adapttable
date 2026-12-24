@@ -838,7 +838,7 @@ export interface TableLabels {
    */
   assistantUndoBlocked?: (code: string) => string | undefined;
   /**
-   * Why a turn stopped with work still pending.
+   * Why a turn stopped with work still pending, or got no answer.
    *
    * Returns `undefined` for a code this language has no sentence for, and the
    * panel falls back to the runtime's own message — which is honest, if

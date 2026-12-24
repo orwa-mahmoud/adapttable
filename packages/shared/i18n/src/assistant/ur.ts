@@ -90,6 +90,10 @@ export const urAssistant: AssistantLocaleLabels = {
         "interrupt-unsupported": "معاون نے وہ مانگا جو یہ ٹیبل نہیں کر سکتا۔",
         "output-denied": "اس کے کچھ حصے کو چلنے کی اجازت نہ تھی۔",
         "not-run": "یہ نہیں چلا۔",
+        "request-failed":
+          "معاون جواب نہ دے سکا۔ دوبارہ کوشش کریں یا کسی اور انداز میں پوچھیں۔",
+        "undo-failed":
+          "یہ واپس نہیں ہوا۔ ممکن ہے ٹیبل تب سے بدل گیا ہو؛ اسے دیکھیں اور خود واپس کریں۔",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

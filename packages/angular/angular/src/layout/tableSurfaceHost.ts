@@ -545,7 +545,7 @@ interface SurfaceBodyInput<TRow> {
   readonly prefetch: () => ((row: TRow) => void) | undefined;
   readonly summaryRow: () => SummaryRowFn<TRow> | undefined;
   /**
-   * The empty view stands under the header, so the body draws nothing: pinned,
+   * The header stays over no rows, so the body draws nothing: pinned,
    * extra and total rows belong to the rows.
    */
   readonly emptyUnderHeader?: Signal<boolean>;
@@ -814,6 +814,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       insertExtrasBeforeRows,
       paddingTop: window.virtualization.paddingTop,
       paddingBottom: window.virtualization.paddingBottom,
+      firstEntry: window.virtualization.firstEntry,
       grouping: entries === undefined ? undefined : { entries },
       entries: rowEntries,
       tree:
@@ -828,6 +829,12 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
         const rowFocusIndex = args.summary === true ? -1 : focusIndex++;
         const rowWindowed = setSize !== undefined && args.summary !== true;
         const position = start + args.sourceIndex;
+        // The window reads a measured row's place from this attribute: grouped
+        // rows are counted with their headers, and pinned rows are not.
+        const measured =
+          args.measure &&
+          args.rowPinSide === undefined &&
+          window.measureElement !== undefined;
         return {
           ...args,
           rowAttrs: withRef(
@@ -847,6 +854,13 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
                             { enabled: false, windowed: true },
                             position
                           )
+                        : {}),
+                      ...(measured
+                        ? { "data-index": args.windowIndex ?? args.index }
+                        : {}),
+                      // A total is the host's figure: the grid does not count it.
+                      ...(args.summary === true
+                        ? { "aria-rowindex": undefined }
                         : {}),
                       ...treeRowAria(
                         args.summary === true ? undefined : args.treeEntry

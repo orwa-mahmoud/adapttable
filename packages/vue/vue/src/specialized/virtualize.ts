@@ -459,6 +459,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       return lines[line]?.start === index ? line : undefined;
     };
     const rowCount = gridRowCount(context.source.value);
+    const firstRow = context.table.windowStart.value;
     // Only the surface on screen is cut to the window: the other one is not
     // drawn, and building it would build every card beside every row.
     const cards = mobile.value;
@@ -467,6 +468,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       : windowedDesktop(body.value.desktop, {
           window,
           rowCount,
+          firstRow,
           measure: (index, detail, key) =>
             refs.ref("desktop", key, index, detail ? "detail" : "row"),
           sections: desktopSections.value,
@@ -476,6 +478,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
       ? windowedCards(body.value.mobile, {
           window,
           rowCount,
+          firstRow,
           measure: (index, _detail, key) => {
             const line = lineStart(index);
             return line === undefined

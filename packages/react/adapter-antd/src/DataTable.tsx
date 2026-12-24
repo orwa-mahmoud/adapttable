@@ -6,7 +6,9 @@ import {
   type UseDataTableResult,
 } from "@adapttable/react";
 import {
+  type AssemblyFns,
   bodyCellsHaveRowSpan,
+  type CardLineItem,
   COLUMN_HEADER_RENAME,
   columnsHaveFooter,
   type ConfirmHandler,
@@ -19,15 +21,11 @@ import {
   FeatureProviders,
   FeatureSlot,
   type GridFocusState,
-  type GroupByInput,
-  type GroupCollapseState,
-  type GroupedFlatEntry,
   GROUPING_STATE,
   type GroupingState,
   isBodyEligible,
   isExtraEntry,
   KEYED_WINDOW,
-  type KeyedVirtualization,
   type KeyedWindow,
   type KeyedWindowSlotProps,
   type KitSkeletonShape,
@@ -114,10 +112,15 @@ import {
   useAntdRowScroll,
   useAntdRowScrollHandles,
 } from "./antdRowScroll";
-import { useAntdScrollBox } from "./antdScrollBox";
+import {
+  useAntdBodyBox,
+  useAntdDrawnBox,
+  useAntdScrollBox,
+} from "./antdScrollBox";
 import {
   ANTD_ACTIONS_COLUMN_WIDTH,
   buildColumns,
+  drawnRowNumber,
   logicalAlign,
 } from "./columns";
 import { ErrorState } from "./components/ErrorState";
@@ -125,6 +128,7 @@ import { OptionalExpandToggle } from "./components/featureSlots";
 import {
   ADAPTTABLE_EXTRA,
   buildGroupedDataSource,
+  buildWindowedDataSource,
   type GroupedDataRecord,
   groupedRowKey,
   GroupSelectionCheckbox,
@@ -148,12 +152,13 @@ const SILENT_TABLE_LOADING = { spinning: false, "aria-live": "off" };
  * get a stable class and skip the host callback (they are not leaf rows).
  */
 function buildRowClassName<TRow>(
-  rowClassName: (row: TRow, index: number) => string | undefined
+  rowClassName: (row: TRow, index: number) => string | undefined,
+  numberOf: (record: GroupedDataRecord<TRow>, antdIndex: number) => number
 ): (record: GroupedDataRecord<TRow>, index: number) => string {
   return (record, index) => {
     if (isAdaptTableExtraRow(record)) return "adapttable-extra-row";
     if (isAdaptTableGroupRow(record)) return "adapttable-group-row";
-    return rowClassName(record, index) ?? "";
+    return rowClassName(record, numberOf(record, index)) ?? "";
   };
 }
 
@@ -287,6 +292,8 @@ function resolveScroll(
  * `data-row-pin`, and the section marker tests query via `part(...)`.
  */
 type AntdRowHtmlAttrs = HTMLAttributes<HTMLElement> & {
+  /** Measures the row for a window; antd hands it on to the row's element. */
+  ref?: (node: Element | null) => void;
   "data-row-pin"?: RowPinSide;
   "data-adapttable-part"?: string;
   "data-row-id"?: string;
@@ -314,6 +321,9 @@ function antdExtraOrGroupRowAttrs<TRow>(
   record: GroupedDataRecord<TRow>
 ): AntdRowHtmlAttrs | undefined {
   if (isAdaptTableExtraRow(record)) {
+    if (record.extraKind === "spacer") {
+      return { "aria-hidden": true, "data-adapttable-part": "virtual-spacer" };
+    }
     return {
       "data-adapttable-part": EXTRA_ROW_PARTS[record.extraKind].row,
       role: record.extraKind === "separator" ? "separator" : undefined,
@@ -354,7 +364,11 @@ function antdSummaryRowAttrs(
 
 function antdOnRow<TRow>(options: {
   record: GroupedDataRecord<TRow>;
+  /** antd's own count, which takes in every record. */
+  antdIndex: number | undefined;
+  /** The row's number among the rows drawn. */
   rowIndex: number | undefined;
+  rowWindow: GroupRowWindow | undefined;
   reorderIndices: ReadonlyMap<string, number> | undefined;
   getRowId: (row: TRow) => string;
   rowPinning: RowPinningState<TRow> | undefined;
@@ -379,7 +393,9 @@ function antdOnRow<TRow>(options: {
 }): AntdRowHtmlAttrs {
   const {
     record,
+    antdIndex,
     rowIndex,
+    rowWindow,
     reorderIndices,
     getRowId,
     rowPinning,
@@ -399,8 +415,13 @@ function antdOnRow<TRow>(options: {
     selectedRowKeys,
     treeById,
   } = options;
+  const windowed = windowedRowAttrs(
+    rowWindow,
+    antdIndex,
+    pinnedSummaryTop.length
+  );
   const extraOrGroup = antdExtraOrGroupRowAttrs(record);
-  if (extraOrGroup) return extraOrGroup;
+  if (extraOrGroup) return { ...extraOrGroup, ...windowed };
   const row = record as TRow;
   const topIndex = pinnedSummaryTop.indexOf(row);
   const bottomIndex = pinnedSummaryBottom.indexOf(row);
@@ -468,7 +489,8 @@ function antdOnRow<TRow>(options: {
     ...treeRowAria(treeById?.get(id)),
     // The rest of core's row identity, which the other kits spread: the row's
     // index, and whether it is selected when rows are selectable.
-    "data-index": rowIndex,
+    "data-index": antdIndex,
+    ...windowed,
     "aria-selected":
       selectedRowKeys === undefined ? undefined : selectedRowKeys.has(id),
     "data-selected": selectedRowKeys?.has(id) ? "" : undefined,
@@ -498,6 +520,8 @@ function antdPinnedDataSource<TRow>(
   pinnedRows: { top?: readonly TRow[]; bottom?: readonly TRow[] } | undefined
 ): {
   dataSource: readonly GroupedDataRecord<TRow>[];
+  /** The rows between the pinned ones. */
+  scrollRows: readonly TRow[];
   pinnedTopRows: readonly TRow[];
   pinnedBottomRows: readonly TRow[];
   pinnedSummaryTop: readonly TRow[];
@@ -508,6 +532,7 @@ function antdPinnedDataSource<TRow>(
   if (grouping || treeEntries || !rowPinning) {
     return {
       dataSource: [...summaryTop, ...dataSourceBase, ...summaryBottom],
+      scrollRows: rows,
       pinnedTopRows: [],
       pinnedBottomRows: [],
       pinnedSummaryTop: summaryTop,
@@ -523,11 +548,26 @@ function antdPinnedDataSource<TRow>(
       ...parts.bottom,
       ...summaryBottom,
     ],
+    scrollRows: parts.scroll,
     pinnedTopRows: parts.top,
     pinnedBottomRows: parts.bottom,
     pinnedSummaryTop: summaryTop,
     pinnedSummaryBottom: summaryBottom,
   };
+}
+
+/** A grouped table's records: every entry, or the run its window draws. */
+function groupedRecords<TRow>(
+  { entries }: GroupingState<TRow>,
+  rowWindow: GroupRowWindow | undefined
+): readonly GroupedDataRecord<TRow>[] {
+  if (!rowWindow) return buildGroupedDataSource(entries);
+  const { first, count, paddingTop, paddingBottom } = rowWindow;
+  return buildWindowedDataSource(
+    entries.slice(first, first + count),
+    paddingTop,
+    paddingBottom
+  );
 }
 
 /** Splice host extras into a flat antd dataSource. Grouping already did this. */
@@ -738,22 +778,21 @@ function buildExpandable<TRow>(
  * injects its expand/selection columns at the START of the grid, so the row
  * first pads with one empty cell per injected column, then renders a cell per
  * visible column (keys absent from the result stay empty, logical alignment
- * preserved for RTL), then pads for the trailing actions column.
+ * preserved for RTL), then pads for the trailing actions column. The totals
+ * are over the table's rows: what antd holds is only what it draws, with the
+ * pinned totals among it.
  */
 function buildSummary<TRow>(
   summaryRow:
     ((rows: readonly TRow[]) => Partial<Record<string, ReactNode>>) | undefined,
+  rows: readonly TRow[],
   columns: readonly ColumnDef<TRow>[],
   leadingCells: number,
   hasActions: boolean
 ): TableProps<GroupedDataRecord<TRow>>["summary"] {
   if (!summaryRow && !columnsHaveFooter(columns)) return undefined;
-  return function SummaryCells(pageData) {
-    const leafRows = pageData.filter(
-      (record): record is TRow =>
-        !isAdaptTableGroupRow(record) && !isAdaptTableExtraRow(record)
-    );
-    const cells = summaryRow?.(leafRows) ?? {};
+  return function SummaryCells() {
+    const cells = summaryRow?.(rows) ?? {};
     return (
       <Table.Summary.Row>
         {Array.from({ length: leadingCells }, (_, i) => (
@@ -808,17 +847,13 @@ function resolveSize(
   return (density ?? "comfortable") === "compact" ? "small" : "middle";
 }
 
-/**
- * Windowing props for the mobile card list. Desktop rows window through antd's
- * own native virtual `<Table>`, so this is gated to the card body and never
- * touches that path. Without `maxHeight` the cards flow in the page and the
- * page-level sentinel stays the load-more trigger. With `maxHeight` the list
- * itself is the scroll box and loads as it nears its end, matching every
- * other kit.
- */
 /** What the mobile card list needs to draw itself, windowed or whole. */
 interface CardWindow<TRow> {
   rowEntries: readonly VirtualTableRow<TRow>[] | undefined;
+  grouping: GroupingState<TRow> | undefined;
+  tree: TreeState<TRow> | undefined;
+  /** The place of the first entry drawn, among all of them. */
+  firstEntry?: number;
   paddingTop: number;
   paddingBottom: number;
   measureElement?: (node: Element | null) => void;
@@ -847,172 +882,303 @@ function useScrollBox(
   return [boxRef, attach];
 }
 
+/** Joins row ids into one comparable string; no id holds it. */
+const ROW_ID_SEPARATOR = "\u0000";
+
+/** The lists a card window reads: groups, a tree, or plain rows. */
+interface CardLists<TRow> {
+  readonly rows: readonly TRow[];
+  readonly grouping: GroupingState<TRow> | undefined;
+  readonly tree: TreeState<TRow> | undefined;
+}
+
 /**
- * Window the mobile card list, when a window is on offer.
+ * The card list's entries as the window counts their lines. Whatever is not a
+ * card takes a whole line, and so does a card whose detail is open; the card
+ * after an extra row begins one. A tree draws one card to a line.
+ */
+function cardLineItems<TRow>(
+  { rows, grouping, tree }: CardLists<TRow>,
+  rowKey: (row: TRow) => string,
+  openIds: ReadonlySet<string> | undefined,
+  afterExtra: ReadonlySet<string>
+): readonly CardLineItem[] {
+  const isOpen = (id: string) => openIds?.has(id) === true;
+  if (grouping) {
+    return grouping.entries.map((entry) => ({
+      key: entry.key,
+      full: entry.kind !== "row" || isOpen(rowKey(entry.row)),
+    }));
+  }
+  if (tree) return tree.entries.map(({ key }) => ({ key, full: true }));
+  return rows.map((row) => {
+    const key = rowKey(row);
+    return { key, full: isOpen(key), startsLine: afterExtra.has(key) };
+  });
+}
+
+/**
+ * Window the mobile card list, when a window is on offer: the groups, the
+ * tree's open rows or the plain rows, whichever the list draws.
  *
- * Same seam as the grouped list: the TanStack hooks arrive with `virtualize`
- * and nowhere else, so a plain antd table renders every card and never
- * downloads them.
+ * Desktop rows never take this path. Without `maxHeight` the cards flow in the
+ * page and the page-level sentinel stays the load-more trigger. With
+ * `maxHeight` the list itself is the scroll box and loads as it nears its end,
+ * matching every other kit.
+ *
+ * The TanStack hooks arrive with `virtualize` and nowhere else, so a plain
+ * antd table renders every card and never downloads them.
  */
 function AntdCardWindow<TRow>({
   rows,
+  grouping,
+  tree,
+  rowIndices,
   rowKey,
+  openIds,
   scrollTarget,
   attachBox,
   props,
-  virtualize,
-  isPaged,
-  error,
-  body,
+  printing,
+  enabled,
   children,
-}: Readonly<{
-  rows: readonly TRow[];
-  rowKey: (row: TRow) => string;
-  /** Where the window keeps find's scroll while it windows. */
-  scrollTarget: AntdRowScroll["cards"];
-  /** The table's shared scroll callback, which loads pages for a box. */
-  attachBox: (node: HTMLElement | null) => void;
-  props: Readonly<ComposedProps<TRow>>;
-  /** The resolved decision: antd's own virtual Table owns the desktop path. */
-  virtualize: boolean;
-  isPaged: boolean;
-  error: Error | null;
-  body: string;
-  children: (window: CardWindow<TRow>) => ReactNode;
-}>): ReactNode {
+}: Readonly<
+  CardLists<TRow> & {
+    /** Each row's place among all the rows, when pinned ones are apart. */
+    rowIndices: ReadonlyMap<string, number> | undefined;
+    rowKey: (row: TRow) => string;
+    /** The rows whose detail is open. */
+    openIds: ReadonlySet<string> | undefined;
+    /** Where the window keeps find's scroll while it windows. */
+    scrollTarget: AntdRowScroll["cards"];
+    /** The table's shared scroll callback, which loads pages for a box. */
+    attachBox: (node: HTMLElement | null) => void;
+    props: Readonly<ComposedProps<TRow>>;
+    /** The page is being printed, so every card is drawn. */
+    printing: boolean;
+    /** Whether the table draws cards a window can apply to. */
+    enabled: boolean;
+    children: (window: CardWindow<TRow>) => ReactNode;
+  }
+>): ReactNode {
   const filled = useFeatureSlotFilled(KEYED_WINDOW);
   const listStyle = mobileCardListStyle(props.maxHeight);
   const inBox = props.maxHeight != null;
   const [scrollRef, listRef] = useScrollBox(inBox ? attachBox : undefined);
-  // The window measures a new list of keys from the start.
-  const keys = useMemo(() => rows.map((row) => rowKey(row)), [rows, rowKey]);
-  const finish = (window: KeyedWindow) => (
-    <>
-      {cardsFor(window)}
-      <KeyedScrollRegistration
-        targetRef={scrollTarget}
-        keys={keys}
-        keyed={window}
-      />
-    </>
+  // The rows that follow an extra row, as one string: a host's inline
+  // `extraRows` is a new array on every render.
+  const afterExtra = (props.extraRows ?? [])
+    .flatMap((extra) => extra.beforeRowId ?? [])
+    .join(ROW_ID_SEPARATOR);
+  // The window measures a new list of entries from the start.
+  const cards = useMemo(
+    () =>
+      filled
+        ? cardLineItems(
+            { rows, grouping, tree },
+            rowKey,
+            openIds,
+            new Set(afterExtra.split(ROW_ID_SEPARATOR))
+          )
+        : [],
+    [afterExtra, filled, grouping, openIds, rowKey, rows, tree]
   );
-  const cardsFor = (window: KeyedVirtualization) =>
-    children({
-      rowEntries: window.enabled
-        ? window.indices.map((index) => ({
-            row: rows[index]!,
-            index,
-            key: rowKey(rows[index]!),
-          }))
-        : undefined,
-      paddingTop: window.paddingTop,
-      paddingBottom: window.paddingBottom,
-      measureElement: window.measureElement,
-      listRef,
-      listStyle,
-    });
+  const keys = useMemo(() => cards.map((card) => card.key), [cards]);
+  const whole: CardWindow<TRow> = {
+    rowEntries: undefined,
+    grouping,
+    tree,
+    paddingTop: 0,
+    paddingBottom: 0,
+    listRef,
+    listStyle,
+  };
+  const windowed = ({
+    indices,
+    paddingTop,
+    paddingBottom,
+    measureElement,
+  }: KeyedWindow): CardWindow<TRow> => ({
+    ...whole,
+    ...(grouping || tree
+      ? {
+          grouping: grouping && {
+            ...grouping,
+            entries: windowGroupedEntries(grouping.entries, indices),
+          },
+          tree: tree && {
+            ...tree,
+            entries: grouping
+              ? tree.entries
+              : windowGroupedEntries(tree.entries, indices),
+          },
+        }
+      : {
+          rowEntries: indices.flatMap((index) => {
+            const row = rows[index];
+            if (row === undefined) return [];
+            const key = rowKey(row);
+            return [{ row, index: rowIndices?.get(key) ?? index, key }];
+          }),
+        }),
+    firstEntry: indices[0],
+    paddingTop,
+    paddingBottom,
+    measureElement,
+  });
+  if (!filled) return children(whole);
   const slotProps: KeyedWindowSlotProps = {
     keys,
-    enabled: virtualize && !isPaged && !error && body === "mobile",
+    cards,
+    enabled,
     estimateSize: props.estimateCardSize ?? DEFAULT_CARD_SIZE_PX,
     overscan: props.virtualOverscan,
     scrollMargin: props.virtualScrollMargin,
     getScrollElement: inBox ? () => scrollRef.current : undefined,
     listRoot: scrollRef,
-    children: finish,
+    children: (window) => (
+      <>
+        {children(
+          enabled && window.enabled && !printing ? windowed(window) : whole
+        )}
+        <KeyedScrollRegistration
+          targetRef={scrollTarget}
+          keys={keys}
+          keyed={window}
+        />
+      </>
+    ),
   };
-  return filled ? (
-    <FeatureSlot slot={KEYED_WINDOW} props={slotProps} />
-  ) : (
-    finish({
-      enabled: false,
-      indices: rows.map((_, index) => index),
-      paddingTop: 0,
-      paddingBottom: 0,
-    })
-  );
+  return <FeatureSlot slot={KEYED_WINDOW} props={slotProps} />;
 }
 
-/** Row-grouping bundle from `useTableChrome` (opt-in when `groupBy` is set). */
-interface GroupingBundle<TRow> {
-  groupBy: readonly string[];
-  /** Reveal the next page of groups, or of one group's rows. */
-  showMore: (entry: { scope: "groups" | "rows"; groupKey?: string }) => void;
-  collapsed: GroupCollapseState;
-  entries: readonly GroupedFlatEntry<TRow>[];
-  setGroupBy: (key: GroupByInput) => void;
+/** The run of a grouped table's entries that is drawn. */
+interface GroupRowWindow extends Pick<
+  KeyedWindow,
+  "paddingTop" | "paddingBottom" | "measureElement"
+> {
+  /** The first entry drawn, among all of them. */
+  readonly first: number;
+  /** How many are drawn from there. */
+  readonly count: number;
 }
 
+/** The height a grouped table's row is taken to have until it is measured. */
+const GROUPED_ROW_SIZE_PX = 56;
+
+/** How much of the table is drawn now. */
+interface DrawnPart {
+  /** The grouped entries in the window, when a grouped table is windowed. */
+  readonly window: KeyedWindow | undefined;
+  /** The page is being printed, so every row is drawn. */
+  readonly printing: boolean;
+}
+
+/** Everything, on the screen. */
+const WHOLE: DrawnPart = { window: undefined, printing: false };
+
 /**
- * Window grouped flat entries when virtualization is eligible. Grouping stays
- * dormant when chrome does not supply a bundle (no effective `groupBy`).
- */
-/**
- * Window the flat group/leaf list, when a window is on offer.
+ * Window a grouped desktop table's entries, when a window is on offer, and
+ * follow the page's printing for every body.
  *
- * antd renders through its own `<Table>`, so it cannot take the shared
- * `CHROME_BODY`; it asks `KEYED_WINDOW` instead, which only `virtualize`
- * fills. Nothing here reaches TanStack: a table that never imported the
- * feature gets every index and renders the whole list.
+ * antd renders through its own `<Table>`, and its virtual mode cannot hold
+ * group headers, so the entries are windowed through `KEYED_WINDOW`, which only
+ * `virtualize` fills. Nothing here reaches TanStack: a table that never
+ * imported the feature renders the whole list.
  */
 function AntdGroupingWindow<TRow>({
   grouping,
-  scrollTarget,
+  rowScroll,
   props,
   chrome,
   children,
 }: Readonly<{
-  grouping: GroupingBundle<TRow> | undefined;
-  /** Where the window keeps find's scroll while it windows. */
-  scrollTarget: AntdRowScroll["groups"];
+  grouping: GroupingState<TRow> | undefined;
+  rowScroll: AntdRowScroll;
   props: Readonly<ComposedProps<TRow>>;
   /** The table's chrome, for whether its body can take a window. */
   chrome: ReturnType<typeof useTableChrome<TRow>>;
-  children: (grouping: GroupingBundle<TRow> | undefined) => ReactNode;
+  children: (drawn: DrawnPart) => ReactNode;
 }>): ReactNode {
   const filled = useFeatureSlotFilled(KEYED_WINDOW);
+  const drawnBox = useAntdDrawnBox(rowScroll.table, chrome.rootRef);
+  const bodyBox = useAntdBodyBox(rowScroll.table);
   const entries = grouping?.entries;
   // The window measures a new list of keys from the start.
   const keys = useMemo(
     () => entries?.map((entry) => entry.key) ?? [],
     [entries]
   );
+  if (!filled) return children(WHOLE);
   // A grouped page is eligible like any long list: its headers and footers
   // outgrow the page size.
-  const eligible =
+  const enabled =
+    props.virtualize === true &&
+    chrome.body === "desktop" &&
     grouping !== undefined &&
     isBodyEligible({ ...chrome, grouping, tree: undefined });
-  const finish = (window: KeyedWindow) => (
-    <>
-      {children(
-        grouping && {
-          ...grouping,
-          entries: windowGroupedEntries(grouping.entries, window.indices),
-        }
-      )}
-      <KeyedScrollRegistration
-        targetRef={scrollTarget}
-        keys={keys}
-        keyed={window}
-      />
-    </>
-  );
   const slotProps: KeyedWindowSlotProps = {
     keys,
-    enabled: Boolean(props.virtualize) && eligible,
-    estimateSize: chrome.isMobile
-      ? (props.estimateCardSize ?? DEFAULT_CARD_SIZE_PX)
-      : 56,
+    enabled,
+    estimateSize: props.estimateRowSize ?? GROUPED_ROW_SIZE_PX,
     overscan: props.virtualOverscan,
     scrollMargin: props.virtualScrollMargin,
+    getScrollElement: props.maxHeight == null ? undefined : bodyBox,
     listRoot: chrome.rootRef,
-    children: finish,
+    printBox: props.virtualize === true ? drawnBox : undefined,
+    children: ({ printing = false, ...window }) => (
+      <>
+        {children({
+          window: enabled && window.enabled && !printing ? window : undefined,
+          printing,
+        })}
+        <KeyedScrollRegistration
+          targetRef={rowScroll.groups}
+          keys={keys}
+          keyed={window}
+        />
+      </>
+    ),
   };
-  return filled ? (
-    <FeatureSlot slot={KEYED_WINDOW} props={slotProps} />
-  ) : (
-    children(grouping)
+  return <FeatureSlot slot={KEYED_WINDOW} props={slotProps} />;
+}
+
+/** The window as one object for as long as it draws the same entries. */
+function useGroupRowWindow(
+  window: KeyedWindow | undefined
+): GroupRowWindow | undefined {
+  const windowed = window !== undefined;
+  const first = window?.indices[0] ?? 0;
+  const count = window?.indices.length ?? 0;
+  const paddingTop = window?.paddingTop ?? 0;
+  const paddingBottom = window?.paddingBottom ?? 0;
+  const measureElement = window?.measureElement;
+  return useMemo(
+    () =>
+      windowed
+        ? { first, count, paddingTop, paddingBottom, measureElement }
+        : undefined,
+    [windowed, first, count, paddingTop, paddingBottom, measureElement]
   );
+}
+
+/**
+ * What a windowed entry's row carries: its place among all the entries, and
+ * the callback that measures it there.
+ */
+function windowedRowAttrs(
+  rowWindow: GroupRowWindow | undefined,
+  antdIndex: number | undefined,
+  pinnedAbove: number
+): AntdRowHtmlAttrs | undefined {
+  if (!rowWindow || antdIndex === undefined) return undefined;
+  const spacers = rowWindow.paddingTop > 0 ? 1 : 0;
+  const drawn = antdIndex - pinnedAbove - spacers;
+  if (drawn < 0 || drawn >= rowWindow.count) return undefined;
+  return {
+    ref: rowWindow.measureElement,
+    "data-index": rowWindow.first + drawn,
+  };
 }
 
 /** Where a sticky header stops, from the top of what scrolls. */
@@ -1034,7 +1200,6 @@ interface DataTableBodyRegionProps<TRow> {
   getRowId: (row: TRow) => string;
   labels: Required<TableLabels>;
   emptyNode: ReactNode;
-  grouping: GroupingBundle<TRow> | undefined;
   tree: TreeState<TRow> | undefined;
   detailRender: ((row: TRow) => ReactNode) | undefined;
   detailExpansion: RowExpansionState | undefined;
@@ -1067,6 +1232,11 @@ interface DataTableBodyRegionProps<TRow> {
   hasPinned: boolean;
   rowReorder: RowReorderState<TRow> | undefined;
   reorderIndices: ReadonlyMap<string, number> | undefined;
+  rowIndices: ReadonlyMap<string, number> | undefined;
+  rowWindow: GroupRowWindow | undefined;
+  grouped: boolean;
+  /** What the extra rows feature splices rows with. */
+  assembly: Partial<AssemblyFns<TRow>> | undefined;
   windowStart: number;
   /** Rows in the whole dataset, for the cards' `aria-setsize`. */
   cardSetSize: number;
@@ -1096,7 +1266,6 @@ type DesktopTableBodyProps<TRow> = Readonly<{
   size: AntdTableSize;
   bordered: boolean;
   virtualize: boolean;
-  grouping: GroupingBundle<TRow> | undefined;
   sticky: StickyHeader | undefined;
   rowSelection: TableProps<GroupedDataRecord<TRow>>["rowSelection"];
   expandable: TableProps<GroupedDataRecord<TRow>>["expandable"];
@@ -1115,6 +1284,10 @@ type DesktopTableBodyProps<TRow> = Readonly<{
   emptyNode: ReactNode;
   rowReorder: RowReorderState<TRow> | undefined;
   reorderIndices: ReadonlyMap<string, number> | undefined;
+  /** Each row's place among the rows drawn, where antd counts otherwise. */
+  rowIndices: ReadonlyMap<string, number> | undefined;
+  /** The part of a grouped table that is drawn, when it is windowed. */
+  rowWindow: GroupRowWindow | undefined;
   windowStart: number;
   rowPinning: RowPinningState<TRow> | undefined;
   pinnedSummaryTop: readonly TRow[];
@@ -1135,7 +1308,6 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
   size,
   bordered,
   virtualize,
-  grouping,
   sticky,
   rowSelection,
   expandable,
@@ -1154,6 +1326,8 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
   emptyNode,
   rowReorder,
   reorderIndices,
+  rowIndices,
+  rowWindow,
   windowStart,
   rowPinning,
   pinnedSummaryTop,
@@ -1192,11 +1366,6 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
   // every focus move, and rebuilding `components` would remount antd's table and
   // throw away the focus this just placed.
   const pinArmed = rowPinning !== undefined;
-  // antd's own virtualizer replaces the body grid with divs — the rows it
-  // draws are `<div>`s, not `<tr>`s — so the body wrapper has to be a `<div>`
-  // there. A `<tbody>` in that position is invalid twice over: inside antd's
-  // holder div, and around the row divs it receives.
-  const virtualBody = virtualize && !grouping;
   // Cell navigation claims `role="grid"`. With a sticky header antd splits
   // that into two `<table>`s, so the role and its keyboard handlers live on a
   // wrapper around BOTH tables and each inner table is a `rowgroup`. Otherwise
@@ -1205,7 +1374,7 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
   const gridProps = getGridProps?.();
   const isAccessibleGrid = gridProps?.role === "grid";
   const hover = rowReorder?.hover;
-  const followsDrop = hover !== undefined && !virtualBody;
+  const followsDrop = hover !== undefined && !virtualize;
   const rowDropFollow = useMemo<RowDropFollow | undefined>(
     () =>
       followsDrop && hover && reorderIndices
@@ -1216,7 +1385,7 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
         : undefined,
     [followsDrop, hover, reorderIndices]
   );
-  useVirtualDropRedraw(virtualBody ? hover : undefined);
+  useVirtualDropRedraw(virtualize ? hover : undefined);
   // Core decides what a table says of itself: the grid role and handlers only
   // with cell navigation, but a windowed table's `aria-rowcount` regardless.
   // It travels by context, so rows loaded on the way remount nothing. When the
@@ -1239,7 +1408,11 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
         row: TheadRow,
       },
       body: {
-        wrapper: virtualBody ? VirtualTbodyWrapper : TbodyWrapper,
+        // antd's own virtualizer replaces the body grid with divs — the rows
+        // it draws are `<div>`s, not `<tr>`s — so the body wrapper has to be a
+        // `<div>` there. A `<tbody>` in that position is invalid twice over:
+        // inside antd's holder div, and around the row divs it receives.
+        wrapper: virtualize ? VirtualTbodyWrapper : TbodyWrapper,
         // A body row follows a reorder drag's drop edge on its own; antd's
         // virtual body draws its own rows, so there the table redraws.
         ...(followsDrop ? { row: DropTargetRow } : {}),
@@ -1250,12 +1423,21 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
         ...(isAccessibleGrid ? { cell: GridBodyCell } : {}),
       },
     };
-  }, [followsDrop, isAccessibleGrid, pinArmed, theadRef, virtualBody]);
+  }, [followsDrop, isAccessibleGrid, pinArmed, theadRef, virtualize]);
 
   // One lookup per row, however many rows are selected.
   const selectedRowKeys = rowSelection?.selectedRowKeys
     ? new Set(rowSelection.selectedRowKeys)
     : undefined;
+  const numberOf = (record: GroupedDataRecord<TRow>, antdIndex: number) =>
+    drawnRowNumber(
+      record,
+      antdIndex,
+      rowIndices,
+      getRowId,
+      pinnedSummaryTop,
+      pinnedSummaryBottom
+    );
   const table = (
     <Table<GroupedDataRecord<TRow>>
       ref={partsRef}
@@ -1272,19 +1454,24 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
       }}
       size={size}
       bordered={bordered}
-      virtual={virtualize && !grouping}
+      virtual={virtualize}
       sticky={sticky}
       rowSelection={rowSelection}
       expandable={expandable}
       summary={summary}
       pagination={false}
       loading={SILENT_TABLE_LOADING}
-      rowClassName={rowClassName ? buildRowClassName(rowClassName) : undefined}
+      rowClassName={
+        rowClassName ? buildRowClassName(rowClassName, numberOf) : undefined
+      }
       onChange={handleChange as TableProps<GroupedDataRecord<TRow>>["onChange"]}
-      onRow={(record, rowIndex) =>
+      onRow={(record, antdIndex) =>
         antdOnRow({
           record,
-          rowIndex,
+          antdIndex,
+          rowIndex:
+            antdIndex === undefined ? undefined : numberOf(record, antdIndex),
+          rowWindow,
           reorderIndices,
           getRowId,
           rowPinning,
@@ -1305,12 +1492,7 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
           treeById,
         })
       }
-      scroll={resolveScroll(
-        virtualize && !grouping,
-        hasPinned,
-        maxHeight,
-        minWidth
-      )}
+      scroll={resolveScroll(virtualize, hasPinned, maxHeight, minWidth)}
       locale={{ emptyText: emptyNode }}
     />
   );
@@ -1437,13 +1619,13 @@ function useVirtualDropRedraw(
 
 /**
  * antd's body row, following the drop edge a drag hovers on it, so a drag
- * redraws the rows it crosses instead of the whole table.
+ * redraws the rows it crosses instead of the whole table. A window measures
+ * the row through its ref.
  */
-function DropTargetRow(
-  props: Readonly<
-    HTMLAttributes<HTMLTableRowElement> & { "data-row-id"?: string }
-  >
-) {
+const DropTargetRow = forwardRef<
+  HTMLTableRowElement,
+  Readonly<HTMLAttributes<HTMLTableRowElement> & { "data-row-id"?: string }>
+>(function DropTargetRow(props, ref) {
   const follow = useContext(RowDropContext);
   const id = props["data-row-id"];
   const index = id === undefined ? undefined : follow?.indices.get(id);
@@ -1461,8 +1643,8 @@ function DropTargetRow(
     drop === (props as Record<string, unknown>)["data-drop"]
       ? props
       : withRowDropTarget(props, drop);
-  return <tr {...rowProps} />;
-}
+  return <tr {...rowProps} ref={ref} />;
+});
 
 function GridBodyCell(props: Readonly<TdHTMLAttributes<HTMLTableCellElement>>) {
   return <td {...props} role="gridcell" />;
@@ -1542,7 +1724,6 @@ function DataTableBodyRegion<TRow>(
     getRowId,
     labels,
     emptyNode,
-    grouping,
     tree,
     detailRender,
     detailExpansion,
@@ -1573,6 +1754,10 @@ function DataTableBodyRegion<TRow>(
     hasPinned,
     rowReorder,
     reorderIndices,
+    rowIndices,
+    rowWindow,
+    grouped,
+    assembly,
     windowStart,
     cardSetSize,
     rowPinning,
@@ -1605,8 +1790,7 @@ function DataTableBodyRegion<TRow>(
         compact={(density ?? "comfortable") === "compact"}
         expansion={detailExpansion}
         editing={editing}
-        grouping={grouping}
-        tree={tree}
+        assembly={assembly}
         renderRowDetail={detailRender}
         renderCard={renderCard}
         summaryRow={summaryRow}
@@ -1633,7 +1817,6 @@ function DataTableBodyRegion<TRow>(
       size={size}
       bordered={bordered}
       virtualize={virtualize}
-      grouping={grouping}
       sticky={sticky}
       rowSelection={rowSelection}
       expandable={expandable}
@@ -1651,13 +1834,15 @@ function DataTableBodyRegion<TRow>(
       emptyNode={emptyNode}
       rowReorder={rowReorder}
       reorderIndices={reorderIndices}
+      rowIndices={rowIndices}
+      rowWindow={rowWindow}
       windowStart={windowStart}
       rowPinning={rowPinning}
       pinnedSummaryTop={pinnedSummaryTop}
       pinnedSummaryBottom={pinnedSummaryBottom}
       pinRowSticky={pinRowSticky}
       labels={labels}
-      treeEntries={grouping ? undefined : tree?.entries}
+      treeEntries={grouped ? undefined : tree?.entries}
     />
   );
 }
@@ -1805,16 +1990,18 @@ function AntdBody<TRow>({
   return (
     <AntdGroupingWindow<TRow>
       grouping={grouping}
-      scrollTarget={rowScroll.groups}
+      rowScroll={rowScroll}
       props={props}
       chrome={view.chrome}
     >
-      {(grouping) => (
+      {({ window, printing }) => (
         <AntdViewBody<TRow>
           view={view}
           headerOffset={headerOffset}
           props={props}
           grouping={grouping}
+          groupWindow={window}
+          printing={printing}
           rowScroll={rowScroll}
         />
       )}
@@ -1827,17 +2014,23 @@ function AntdViewBody<TRow>({
   headerOffset,
   props,
   grouping,
+  groupWindow,
+  printing,
   rowScroll,
 }: Readonly<{
   view: DataTableShellResult<TRow>;
   headerOffset: number;
   props: Readonly<ComposedProps<TRow>>;
-  grouping: GroupingBundle<TRow> | undefined;
+  /** Every group and row the table holds, when it is grouped. */
+  grouping: GroupingState<TRow> | undefined;
+  /** Which of them the desktop table draws, when it is windowed. */
+  groupWindow: KeyedWindow | undefined;
+  /** The page is being printed, so every row is drawn. */
+  printing: boolean;
   rowScroll: AntdRowScroll;
 }>) {
   const c = view.chrome;
-  const grouped = useFeatureState(GROUPING_STATE) as
-    GroupingState<TRow> | undefined;
+  const rowWindow = useGroupRowWindow(groupWindow);
   const tree = useFeatureState(TREE_STATE) as TreeState<TRow> | undefined;
   const chromeProps = view.chromeProps;
   const gridFocus = view.gridFocus;
@@ -1854,14 +2047,15 @@ function AntdViewBody<TRow>({
   const rowActions = view.tableProps.rowActions;
   const rowReorder = view.tableProps.rowReorder;
   const hasRowActions = rowActions !== undefined;
-  const virtualBody = antdVirtualBody(props, c, grouped);
+  const virtualBody = antdVirtualBody(props, c, grouping);
   const inScrollBox =
     props.maxHeight != null || (virtualBody && c.body === "desktop");
   const resolvedTableLabel = table.getTableProps()["aria-label"];
   const treeEntries = tree?.entries;
   useAntdScrollBox({
     table: rowScroll.table,
-    kind: desktopBoxOf(c, virtualBody, props.maxHeight),
+    // A print opens the box, whose end then says nothing.
+    kind: printing ? undefined : desktopBoxOf(c, virtualBody, props.maxHeight),
     attach: view.tableProps.virtualScrollRef,
     hasNextPage: source.hasNextPage && !source.error,
     loadNext: () => {
@@ -1869,18 +2063,14 @@ function AntdViewBody<TRow>({
     },
     rowCount: treeEntries?.length ?? source.rows.length,
   });
-  const reorderIndices = useMemo(
+  const drawnRows = useMemo(
     () =>
-      rowReorder
-        ? new Map(
-            renderedRowsOf({
-              source: { rows: source.rows },
-              grouping: grouped,
-              tree: treeEntries && { entries: treeEntries },
-            }).map((row, index) => [getRowId(row), index])
-          )
-        : undefined,
-    [rowReorder, source.rows, grouped, treeEntries, getRowId]
+      renderedRowsOf({
+        source: { rows: source.rows },
+        grouping,
+        tree: treeEntries && { entries: treeEntries },
+      }),
+    [source.rows, grouping, treeEntries]
   );
   const { rowPinning, editing, expansion, renderRowDetail } = view.tableProps;
   const featureAssembly = (
@@ -1892,10 +2082,27 @@ function AntdViewBody<TRow>({
   // and totals describe rows, so neither is asked while there are none.
   const { emptyUnderHeader = false } = c;
   const extraRows = emptyUnderHeader ? undefined : props.extraRows;
+  // antd counts every record: group headers, extra rows and spacers too, and
+  // pinned rows where they stand. The grid, find, a drag and the host count
+  // the rows alone.
+  const countsApart =
+    grouping !== undefined ||
+    rowReorder !== undefined ||
+    rowPinning !== undefined ||
+    (extraRows?.length ?? 0) > 0;
+  const rowIndices = useMemo(
+    () =>
+      countsApart
+        ? new Map(drawnRows.map((row, index) => [getRowId(row), index]))
+        : undefined,
+    [countsApart, drawnRows, getRowId]
+  );
+  const reorderIndices = rowReorder ? rowIndices : undefined;
   // antd draws every row again whenever its table renders, so what the table
   // is given is built once per input and stays the same object in between.
   const {
     dataSource,
+    scrollRows,
     pinnedTopRows,
     pinnedBottomRows,
     pinnedSummaryTop,
@@ -1908,7 +2115,7 @@ function AntdViewBody<TRow>({
       source.rows,
       getRowId,
       grouping
-        ? buildGroupedDataSource(grouping.entries)
+        ? groupedRecords(grouping, rowWindow)
         : (treeEntries?.map((entry) => entry.row) ?? source.rows),
       c.pinnedRows
     );
@@ -1924,6 +2131,7 @@ function AntdViewBody<TRow>({
     };
   }, [
     grouping,
+    rowWindow,
     treeEntries,
     rowPinning,
     source.rows,
@@ -1947,7 +2155,7 @@ function AntdViewBody<TRow>({
         pinnedSummaryBottom,
         getCellSpan,
         pinOffset,
-        grouping: grouped,
+        grouping,
         // Features that replace an assembly heavy — cell spanning, extra rows —
         // write it onto the props the feature pass returns. antd assembles its
         // own table, so it reads that here the way the shared shell does.
@@ -1965,7 +2173,7 @@ function AntdViewBody<TRow>({
       pinnedSummaryBottom,
       getCellSpan,
       pinOffset,
-      grouped,
+      grouping,
       featureAssembly,
     ]
   );
@@ -2053,6 +2261,7 @@ function AntdViewBody<TRow>({
         onToggleColumnGroup: toggleColumnGroup,
         rowReorder,
         reorderIndices,
+        rowIndices,
         windowStart,
         cellsByRow,
         pinnedSummaryTop,
@@ -2095,6 +2304,7 @@ function AntdViewBody<TRow>({
       toggleColumnGroup,
       rowReorder,
       reorderIndices,
+      rowIndices,
       windowStart,
       cellsByRow,
       pinnedSummaryTop,
@@ -2160,8 +2370,21 @@ function AntdViewBody<TRow>({
     () =>
       emptyUnderHeader
         ? undefined
-        : buildSummary(summaryRow, tableColumns, leadingCells, hasRowActions),
-    [emptyUnderHeader, summaryRow, tableColumns, leadingCells, hasRowActions]
+        : buildSummary(
+            summaryRow,
+            editingRows,
+            tableColumns,
+            leadingCells,
+            hasRowActions
+          ),
+    [
+      emptyUnderHeader,
+      summaryRow,
+      editingRows,
+      tableColumns,
+      leadingCells,
+      hasRowActions,
+    ]
   );
   const stickyOffset = inScrollBox ? 0 : headerOffset;
   const sticky = useMemo<StickyHeader | undefined>(
@@ -2187,21 +2410,26 @@ function AntdViewBody<TRow>({
       ),
     [emptySlot, emptyVariant, labels, clearSearchAndFilters]
   );
-  // Window the MOBILE card list through the seam — desktop rows still window
-  // through antd's own native virtual `<Table>` when grouping is off, and when
-  // grouping is armed `grouping.entries` already carries the window.
+  // The cards are windowed here. Desktop rows are not: antd's own virtual
+  // `<Table>` windows flat ones, and `groupWindow` the grouped ones.
   return (
     <div className={c.body === "mobile" ? undefined : props.classNames?.table}>
       <AntdCardWindow<TRow>
-        rows={source.rows}
+        rows={scrollRows}
+        grouping={grouping}
+        tree={tree}
+        rowIndices={rowIndices}
         rowKey={getRowId}
+        openIds={renderRowDetail ? expansion?.expandedIds : undefined}
         scrollTarget={rowScroll.cards}
         attachBox={view.tableProps.virtualScrollRef}
         props={props}
-        virtualize={virtualBody}
-        isPaged={c.isPaged}
-        error={source.error}
-        body={c.body}
+        printing={printing}
+        enabled={
+          props.virtualize === true &&
+          c.body === "mobile" &&
+          isBodyEligible({ ...c, grouping, tree })
+        }
       >
         {(cardWindow) => (
           <DataTableBodyRegion
@@ -2218,7 +2446,6 @@ function AntdViewBody<TRow>({
             getRowId={getRowId}
             labels={labels}
             emptyNode={emptyNode}
-            grouping={grouping}
             tree={tree}
             detailRender={renderRowDetail}
             detailExpansion={expansion}
@@ -2237,8 +2464,10 @@ function AntdViewBody<TRow>({
             renderCard={props.renderCard}
             size={size}
             bordered={bordered}
-            virtualize={virtualBody}
-            maxHeight={props.maxHeight}
+            // antd's virtual table sizes itself from the rows it has measured,
+            // so a print takes its plain one, at its full height.
+            virtualize={virtualBody && !printing}
+            maxHeight={virtualBody && printing ? undefined : props.maxHeight}
             sticky={sticky}
             dataSource={dataSource}
             rowSelection={rowSelection}
@@ -2249,6 +2478,10 @@ function AntdViewBody<TRow>({
             hasPinned={hasPinned}
             rowReorder={rowReorder}
             reorderIndices={reorderIndices}
+            rowIndices={rowIndices}
+            rowWindow={rowWindow}
+            grouped={grouping !== undefined}
+            assembly={featureAssembly}
             windowStart={windowStart}
             cardSetSize={cardSetSize}
             rowPinning={rowPinning}
@@ -2313,6 +2546,7 @@ function AntdSkeleton({
       bordered={look.bordered}
       hasActions={shape.actions}
       mobile={shape.mobile}
+      inTable={shape.inTable}
     />
   );
 }

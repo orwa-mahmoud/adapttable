@@ -51,13 +51,18 @@ export interface AdaptTableGroupRow {
 /** Marker field on synthetic antd dataSource rows that represent an extra slot. */
 export const ADAPTTABLE_EXTRA = "__adapttableExtra" as const;
 
-/** Synthetic dataSource record for a separator or full-width extra row. */
+/**
+ * Synthetic dataSource record for a separator, a full-width extra row, or the
+ * space of the entries outside a window.
+ */
 export interface AdaptTableExtraRow {
   [ADAPTTABLE_EXTRA]: true;
   /** Stable key for the entry. */
   key: string;
-  /** Whether the extra row is a separator or spans the full width. */
-  extraKind: "separator" | "fullWidth";
+  /** Whether the row is a separator, spans the full width or only holds space. */
+  extraKind: "separator" | "fullWidth" | "spacer";
+  /** A spacer's height, in pixels. */
+  height?: number;
   /** Renders the row's content. */
   render?: () => ReactNode;
 }
@@ -99,6 +104,16 @@ function toExtraDataRecord(entry: ExtraEntry): AdaptTableExtraRow {
         ? (entry.render as () => ReactNode)
         : undefined,
   };
+}
+
+/** The space of the entries on one side of the window; none when it is empty. */
+function spacerRecords(
+  side: "top" | "bottom",
+  height: number
+): AdaptTableExtraRow[] {
+  if (height <= 0) return [];
+  const key = `adapttable-spacer-${side}`;
+  return [{ [ADAPTTABLE_EXTRA]: true, key, extraKind: "spacer", height }];
 }
 
 /** A group header, footer or more-row, as antd's row and card read it. */
@@ -153,6 +168,22 @@ export function buildGroupedDataSource<TRow>(
     records.push(toGroupDataRecord(entry));
   }
   return records;
+}
+
+/**
+ * The records of the entries in a window, between the space of those above it
+ * and the space of those below.
+ */
+export function buildWindowedDataSource<TRow>(
+  entries: readonly GroupedFlatEntry<TRow>[],
+  paddingTop: number,
+  paddingBottom: number
+): GroupedDataRecord<TRow>[] {
+  return [
+    ...spacerRecords("top", paddingTop),
+    ...buildGroupedDataSource(entries),
+    ...spacerRecords("bottom", paddingBottom),
+  ];
 }
 
 /** Stable rowKey for grouped or plain records. */

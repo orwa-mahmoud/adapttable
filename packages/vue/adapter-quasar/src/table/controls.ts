@@ -1,6 +1,7 @@
 import {
   ColumnGroupToggleChrome,
   type TableChromeSlots,
+  sortGlyph,
 } from "@adapttable/vue/adapter";
 import { QSpinner } from "quasar";
 import { h } from "vue";
@@ -25,8 +26,12 @@ export function quasarTableControls<TRow>(): Pick<
     h("span", { "aria-hidden": "true" }, expanded ? "−" : "+");
   return {
     Card: quasarCard<TRow>,
-    SortButton: ({ attrs, content }) =>
-      h(QuasarButton, { attrs }, { default: () => content }),
+    SortButton: ({ attrs, content, context }) =>
+      h(
+        QuasarButton,
+        { attrs },
+        { default: () => [content, sortGlyph(context.sortDir)] }
+      ),
     SelectionCheckbox: (control) =>
       h(QuasarCheckbox, {
         control: { ...control, onChange: control.onToggle },

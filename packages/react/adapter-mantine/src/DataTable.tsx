@@ -18,7 +18,7 @@ import { ErrorState } from "./components/ErrorState";
 import { FullscreenPortals } from "./components/FullscreenPortals";
 import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
-import { TableSkeleton } from "./components/TableSkeleton";
+import { loadingLine, TableSkeleton } from "./components/TableSkeleton";
 import { Toolbar } from "./components/Toolbar";
 import { useMantineLibrary } from "./libraryEnvironment";
 import { SURFACE } from "./surface";
@@ -162,6 +162,7 @@ const kit: KitTable = {
       mobile={shape.mobile}
     />
   ),
+  loadingLine,
   empty: (labels, onClear) =>
     onClear ? (
       <EmptyState

@@ -43,7 +43,6 @@ Vue tables answer as the React and Angular ones do.
 - The command palette keeps the active command in view, and a screen reader hears when nothing matches.
 - The assistant's receipt says each change in words to a screen reader, and its arrow points the way the table reads.
 - `useSavedViews()` returns `error`: why the last change was not kept, or the list did not load.
-- `SavedViewsPanel` takes the `error` of `useSavedViews()` and says under the views that they could not be updated.
 - A column layout or editing feature added to or taken from `features` applies at once.
 - A windowed table counts the real height of the rows it drew first, in Naive UI and Nuxt UI too.
 - A tree branch that is loading keeps its spinner, and a failed load closes it, when the app passes a new `onLoadChildren` meanwhile.
@@ -63,4 +62,4 @@ Vue tables answer as the React and Angular ones do.
 - `useTableData` filters its rows by the `filters` it is given without an `engine` option, and a checklist counts only the rows an advanced filter keeps.
 - `@adapttable/vue/adapter` gains `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH` and `PIN_PATH`.
 - The `multiSort`, `fitColumns` and `collapsibleColumnGroups` table props are deprecated in favour of the features of the same name.
-- The Saved views menu says "Saved views could not be updated", in all 20 languages, when a view could not be saved or deleted; `labels.savedViewsError` changes the words and `classNames.viewsError` styles the line.
+- The Saved views menu says "Saved views could not be updated", in all 20 languages, when a view could not be saved or deleted; `labels.savedViewsError` changes the words and `classNames.viewsError` styles the line. `SavedViewsPanel` shows the same line when it is given the `error` of `useSavedViews()`.

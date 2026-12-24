@@ -92,6 +92,10 @@ export const ruAssistant: AssistantLocaleLabels = {
           "Ассистент запросил то, чего эта таблица не умеет.",
         "output-denied": "Часть этого не была разрешена.",
         "not-run": "Это не выполнялось.",
+        "request-failed":
+          "Ассистент не смог ответить. Попробуйте ещё раз или сформулируйте запрос иначе.",
+        "undo-failed":
+          "Это не отменено. Возможно, таблица с тех пор изменилась; проверьте её и верните всё вручную.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

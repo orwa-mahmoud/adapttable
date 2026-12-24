@@ -15,6 +15,7 @@ import {
   GROUP_HEADER_ROW,
   groupedHeaderCellStyle,
   groupedHeaderLabelStyle,
+  headerSortDir,
   isCurrentMatchCell,
   isMatchedCell,
   isSelectedCell,
@@ -122,6 +123,12 @@ export abstract class AdaptDesktopTableModel<
   protected sortIndex(column: { key: string }): number | undefined {
     const index = this.view().table.sortButtonAttrs(column)["data-sort-index"];
     return typeof index === "number" ? index : undefined;
+  }
+  /** Which way the column sorts, at any level of a multi-sort. */
+  protected sortDirection(column: { key: string }): "asc" | "desc" | undefined {
+    const source = this.view().table.source();
+    const { sortBy, sortDir } = source;
+    return headerSortDir({ sortBy, sortDir, source }, column.key);
   }
   protected columnName(column: { key: string; header?: unknown }): string {
     const override = this.view().table.layout().state.names?.[column.key];

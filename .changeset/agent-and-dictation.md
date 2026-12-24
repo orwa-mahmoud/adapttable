@@ -1,5 +1,7 @@
 ---
 "@adapttable/ai": patch
+"@adapttable/core": patch
+"@adapttable/i18n": patch
 ---
 
 - A table with `tableAgent()` is about 4.9 KiB smaller (gzip): 40.0 to 35.1 KiB in React and 35.0 in Vue.
@@ -8,4 +10,5 @@
 - The assistant finds an operator, a column or a choice by name in a browser set to Turkish.
 - Dictation restarted right after it was stopped keeps listening, and Stop and a removed table both release the microphone.
 - Stop pressed while the browser asks for the microphone is kept: nothing is recorded once the reader allows it.
-- In Vue, an assistant that makes several changes in one answer, such as a filter and then a sort, makes all of them. Before, only the first took effect.
+- In Vue, the assistant makes every change of an answer, such as a filter and then a sort, and saves every row it edits or deletes in one step. A capability of your own can make several changes in a row.
+- When a request is refused or cannot reach the backend, the assistant says it could not answer and what to try, in all 20 languages. `assistant.errorCode` is `request-failed`, `assistant.error` holds the message, and the console the full error. A message written by your own transport or backend is shown as it is.

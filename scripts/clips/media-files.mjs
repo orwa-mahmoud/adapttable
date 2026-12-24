@@ -195,6 +195,22 @@ export function folderProblems(local, recorded) {
 }
 
 /**
+ * Files nobody approved: in the folder, in no record of the clips, and not
+ * live. A recording that failed half way leaves such a file, which the
+ * approval page does not show.
+ *
+ * @param {LiveManifest} local
+ * @param {readonly string[]} recorded The paths the record of the clips
+ *   names.
+ * @param {LiveManifest | null} live What the origin serves.
+ * @returns {string[]}
+ */
+export function unapprovedFiles(local, recorded, live) {
+  const known = new Set([...recorded, ...Object.keys(live?.files ?? {})]);
+  return Object.keys(local.files).filter((path) => !known.has(path));
+}
+
+/**
  * The GIFs over the size guide.
  *
  * @param {LiveManifest} local

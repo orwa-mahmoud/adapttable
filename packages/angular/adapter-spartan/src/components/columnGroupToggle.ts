@@ -36,6 +36,11 @@ import { HlmButton } from "../helm/controls";
     .column-group-chevron:dir(rtl) {
       transform: scaleX(-1);
     }
+    /* A 24px target that takes the room of a 1.5em one. Helm sets the height. */
+    button[data-adapttable-part="column-group-toggle"] {
+      min-width: 24px;
+      margin-inline: calc((1.5em - max(1.5em, 24px)) / 2);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },

@@ -88,6 +88,8 @@ export const zhTWAssistant: AssistantLocaleLabels = {
         "interrupt-unsupported": "助理請求了此表格無法完成的操作。",
         "output-denied": "其中一部分不被允許執行。",
         "not-run": "未執行。",
+        "request-failed": "助理無法回覆。請再試一次，或換個方式提問。",
+        "undo-failed": "未能復原。表格可能已在此後變更，請檢查後自行還原。",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

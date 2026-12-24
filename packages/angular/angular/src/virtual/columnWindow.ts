@@ -21,6 +21,7 @@ import {
   signal,
 } from "@angular/core";
 
+import { onBrowser } from "../hooks/platform";
 import { readWindowMath } from "../layout/windowMathSlot";
 
 /**
@@ -83,7 +84,8 @@ export function injectColumnWindow<TRow>(
   );
   effect(
     (onCleanup) => {
-      if (!readMaybe(options.enabled)) return;
+      // A server's element has no width to read.
+      if (!onBrowser(injector) || !readMaybe(options.enabled)) return;
       const element = options.getScrollElement();
       if (!element) return;
       const readViewport = readWindowMath()?.readColumnViewport;

@@ -17,6 +17,7 @@ import {
   MAX_FILE_BYTES,
   MAX_FILES,
   parseLiveManifest,
+  unapprovedFiles,
   wranglerConfig,
 } from "./clips/media-files.mjs";
 import { clipsDir, filesDir, REPO_ROOT, workDir } from "./clips/paths.mjs";
@@ -212,6 +213,19 @@ describe("a folder that can be published", () => {
     assert.match(problems[0], /a Worker holds/);
     delete files["vue/kit/clip-v0.gif"];
     assert.deepEqual(folderProblems(list(files), []), []);
+  });
+
+  it("names a file a failed recording left, and none that is recorded or live", () => {
+    const left = "vue/element-plus/tree-v1.jpg";
+    const local = list({ ...good.files, [left]: entry("poster") });
+    assert.deepEqual(unapprovedFiles(local, [VIDEO, GIF], null), [
+      POSTER,
+      left,
+    ]);
+    assert.deepEqual(
+      unapprovedFiles(local, [VIDEO, GIF], list({ [POSTER]: entry("poster") })),
+      [left]
+    );
   });
 
   it("lists the GIFs over the size guide, largest first", () => {

@@ -31,9 +31,11 @@ import {
   groupRowParts,
   resolveMobileLabel,
 } from "../display";
+import type { GroupHeaderRowSlotProps } from "../features/slotKeys";
 import { GroupToggleSpacer } from "../grouping/GroupToggleSpacer";
 import type { SelectionState } from "../selection/useSelection";
 import type { KitDesktopCellProps, KitDesktopRowProps } from "./desktopTable";
+import { measuredRowProps } from "./measuredRow";
 import type { KitCheckboxProps, KitDataAttributes } from "./primitives";
 
 /**
@@ -74,6 +76,8 @@ export interface KitGroupRowProps<TRow> extends KitGroupHeaderProps<TRow> {
   readonly showActions: boolean;
   /** A column's cell attributes. */
   readonly getCellProps: (column: ColumnDef<TRow>) => Record<string, unknown>;
+  /** Where the window measures the row, while one does. */
+  readonly measured?: GroupHeaderRowSlotProps["measured"];
 }
 
 /**
@@ -277,6 +281,7 @@ export function createGroupHeader(kit: KitGroupHeader): {
           entry.kind === "group" && entry.collapsed ? "true" : undefined
         }
         style={look.row}
+        {...measuredRowProps(props.measured)}
       >
         <Cell
           kind="data"

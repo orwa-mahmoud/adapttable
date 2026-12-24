@@ -72,27 +72,29 @@ function loadingLineWidth(column: number, total: number): string {
           data-taiga-part="loading-table"
           data-adapttable-part="loading-table"
         >
-          <thead>
-            <tr
-              data-taiga-part="loading-header-row"
-              data-adapttable-part="loading-header-row"
-            >
-              @for (column of columnKeys(); track column) {
-                <th
-                  data-taiga-part="loading-header-cell"
-                  data-adapttable-part="loading-header-cell"
-                >
-                  <span
-                    data-taiga-part="loading-line"
-                    data-adapttable-part="loading-line"
-                    [tuiSkeleton]="true"
-                    style="display: block; block-size: 1rem"
-                    [style.width]="lineWidth(column)"
-                  ></span>
-                </th>
-              }
-            </tr>
-          </thead>
+          @if (hasHeader()) {
+            <thead>
+              <tr
+                data-taiga-part="loading-header-row"
+                data-adapttable-part="loading-header-row"
+              >
+                @for (column of columnKeys(); track column) {
+                  <th
+                    data-taiga-part="loading-header-cell"
+                    data-adapttable-part="loading-header-cell"
+                  >
+                    <span
+                      data-taiga-part="loading-line"
+                      data-adapttable-part="loading-line"
+                      [tuiSkeleton]="true"
+                      style="display: block; block-size: 1rem"
+                      [style.width]="lineWidth(column)"
+                    ></span>
+                  </th>
+                }
+              </tr>
+            </thead>
+          }
           <tbody>
             @for (row of rowKeys(); track row) {
               <tr
@@ -156,6 +158,8 @@ export class AdaptTableSkeleton {
   readonly variant = input.required<"table" | "cards">();
   /** Labels, for the visually hidden loading sentence. */
   readonly labels = input.required<Required<TableLabels>>();
+  /** Whether the skeleton draws a header row; not under the table's own. */
+  readonly hasHeader = input(true);
   /** Whether the actions column is drawn, so the skeleton matches it. */
   readonly hasActions = input(false);
 

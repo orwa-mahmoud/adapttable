@@ -17,6 +17,7 @@ import {
   useHostSlots,
   useTableSurface,
   withKitEnvironment,
+  sortGlyph,
 } from "@adapttable/vue/adapter";
 import { getCurrentInstance } from "vue";
 
@@ -80,7 +81,9 @@ const names = keptAttrs(() => ({
 provideClassNames(() => names.value);
 function controls(): TableChromeSlots<TRow> {
   return {
-    SortButton: ({ attrs, content }) => vuesticButton(attrs, content),
+    SortButton: ({ attrs, content, context }) =>
+      // One flat list: Vuestic's button cannot read an empty nested one.
+      vuesticButton(attrs, [content, sortGlyph(context.sortDir)].flat()),
     SelectionCheckbox: vuesticSelectionCheckbox,
     Card: vuesticCard,
     ColumnGroupToggle: vuesticColumnGroupToggle,

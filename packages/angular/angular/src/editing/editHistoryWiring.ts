@@ -1,0 +1,91 @@
+/**
+ * What joins an edit history to a table: its inputs from the table's options,
+ * and the save callbacks that record. `editHistory()` brings it with the
+ * history, so a table without one never loads it.
+ */
+import { computed, type Injector, type Signal } from "@angular/core";
+
+import type { DataTable } from "../dataTable";
+import type { EditHistoryImplementation } from "../featureImplementations";
+import type {
+  BatchEditHandler,
+  CellEditHandler,
+  RowEditHandler,
+} from "./editing";
+import type { EditHistoryOptions, injectEditHistory } from "./editHistory";
+
+type Options = Readonly<Record<string, unknown>>;
+
+/** The history one table holds. */
+type TableHistory<TRow> = ReturnType<typeof injectEditHistory<TRow>>;
+
+/**
+ * The table's history, while the options ask for one.
+ *
+ * @param implementation - The composed history.
+ * @param options - The options that outlast a declaration.
+ * @param live - Reads the options as they are now.
+ * @param table - The table whose edits are recorded.
+ * @param injector - The injector the history lives in.
+ * @returns The history, or `undefined` while it is off.
+ */
+function historyFor<TRow>(
+  implementation: EditHistoryImplementation,
+  options: Options,
+  live: Signal<Options>,
+  table: DataTable<TRow>,
+  injector: Injector
+): TableHistory<TRow> | undefined {
+  if (options.editHistory === undefined || options.editHistory === false)
+    return undefined;
+  return implementation.inject<TRow>(
+    computed(() => ({
+      editHistory: live().editHistory as
+        boolean | EditHistoryOptions | undefined,
+      columns: table.allColumns(),
+      getRowId: table.rowKey,
+      onCellEdit: options.onCellEdit as CellEditHandler<TRow> | undefined,
+    })),
+    { injector }
+  );
+}
+
+/**
+ * The editing options whose saves record inline, row and batch writes as
+ * their respective core gestures.
+ *
+ * @param implementation - The composed history.
+ * @param options - The options that outlast a declaration.
+ * @param history - The table's history.
+ * @param rowKey - A row's id.
+ * @returns The options to edit with.
+ */
+function recordedOptions<TRow>(
+  implementation: EditHistoryImplementation,
+  options: Options,
+  history: TableHistory<TRow>,
+  rowKey: (row: TRow) => string
+): Options {
+  // An undo goes back through the cell channel: without one there is nothing
+  // to record for.
+  if (!options.onCellEdit) return options;
+  const onRowEdit = options.onRowEdit as RowEditHandler<TRow> | undefined;
+  return {
+    ...options,
+    onCellEdit: history().onCellEdit,
+    onRowEdit:
+      onRowEdit &&
+      ((row: TRow, patch: Parameters<RowEditHandler<TRow>>[1]) =>
+        implementation.batchGesture<TRow>(
+          () => onRowEdit(row, patch),
+          history().history.record
+        )?.([{ row, rowId: rowKey(row), patch }])),
+    onBatchEdit: implementation.batchGesture(
+      options.onBatchEdit as BatchEditHandler<TRow> | undefined,
+      history().history.record
+    ),
+  };
+}
+
+/** Joins an edit history to a table. */
+export const EDIT_HISTORY_WIRING = { historyFor, recordedOptions } as const;

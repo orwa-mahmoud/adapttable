@@ -8,8 +8,10 @@
 
 import { sourceCapabilities } from "@adapttable/core";
 import {
+  BUILT_IN_VIEW_MODES,
   estimateBodyItemSize,
   firstWindow,
+  pinnedScrollRows,
   VIRTUAL_OVERSCAN,
   windowByDefault,
 } from "@adapttable/core/binding";
@@ -36,7 +38,6 @@ import {
   type BodyChrome,
   type ChromeBodyData,
   useBodyChrome,
-  usePinnedScrollRows,
 } from "./chromeBodyShared";
 import { RowScrollContext } from "./rowScroll";
 import { usePlainChromeBodyData } from "./usePlainChromeBodyData";
@@ -61,6 +62,14 @@ function useMountedInBrowser(): boolean {
   return fromTheStart;
 }
 
+/** Whether a host's own layout is drawn in the place of the rows. */
+function hostDrawsRows<TRow>({ views }: TableChrome<TRow>): boolean {
+  return (
+    views !== undefined &&
+    !BUILT_IN_VIEW_MODES.some((mode) => mode === views.mode)
+  );
+}
+
 /** Whether the table should window its rows without being asked. */
 function windowsByItself<TRow>(
   chrome: BodyChrome<TRow>,
@@ -68,6 +77,8 @@ function windowsByItself<TRow>(
 ): boolean {
   const { body, source } = chrome;
   if (body !== "desktop" && body !== "mobile") return false;
+  // A host's layout draws every row, so nothing would be windowed by it.
+  if (hostDrawsRows(chrome)) return false;
   // A cell that spans rows is drawn by its first row, which a window may cut.
   if (
     props.getCellSpan !== undefined ||
@@ -116,12 +127,12 @@ function useFirstScreenful<TRow>(
   plain: ChromeBodyData<TRow>,
   cut: boolean
 ): ChromeBodyData<TRow> {
-  const { scroll } = usePinnedScrollRows(chrome, props.rowKey);
-  const pinned = useFeatureState(ROW_PINNING_STATE)?.state !== undefined;
+  const pinState = useFeatureState(ROW_PINNING_STATE)?.state;
   const { rowKey } = props;
   const sourceRows = chrome.source.rows;
   return useMemo(() => {
     if (!cut) return plain;
+    const { scroll } = pinnedScrollRows(sourceRows, pinState, rowKey);
     const first = firstWindow({
       count: scroll.length,
       estimate: estimateBodyItemSize(chrome, props, scroll),
@@ -131,7 +142,7 @@ function useFirstScreenful<TRow>(
       row,
       index,
       key: rowKey(row),
-      sourceIndex: pinned ? sourceRows.indexOf(row) : index,
+      sourceIndex: pinState ? sourceRows.indexOf(row) : index,
     }));
     return {
       ...plain,
@@ -144,7 +155,7 @@ function useFirstScreenful<TRow>(
         paddingBottom: first.paddingBottom,
       },
     };
-  }, [chrome, cut, pinned, plain, props, rowKey, scroll, sourceRows]);
+  }, [chrome, cut, pinState, plain, props, rowKey, sourceRows]);
 }
 
 interface BodyRowsProps<TRow> {

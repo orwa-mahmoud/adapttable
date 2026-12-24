@@ -61,7 +61,9 @@ interface CustomLayoutWindowProps<TRow> {
   readonly land: () => void;
   /** Called once the window has drawn a line to measure. */
   readonly onFirstLine: () => void;
-  readonly boxRef: RefCallback<HTMLDivElement>;
+  readonly boxRef: RefObject<HTMLDivElement | null>;
+  /** Handed the box when its scrolling loads the next page. */
+  readonly loadBox: RefCallback<HTMLDivElement> | undefined;
   readonly boxStyle: CSSProperties | undefined;
   readonly render: CustomLayoutRender<unknown>;
   readonly layoutOf: (
@@ -91,10 +93,18 @@ function CustomLayoutWindow<TRow>({
   land,
   onFirstLine,
   boxRef,
+  loadBox,
   boxStyle,
   render,
   layoutOf,
 }: CustomLayoutWindowProps<TRow>): ReactNode {
+  const bindBox = useCallback(
+    (node: HTMLDivElement | null) => {
+      boxRef.current = node;
+      loadBox?.(node);
+    },
+    [boxRef, loadBox]
+  );
   useLayoutEffect(() => {
     windowRef.current = lines;
     return () => {
@@ -124,7 +134,7 @@ function CustomLayoutWindow<TRow>({
       lines.scrollToIndex?.(lineOfIndex(index, perLine)),
   };
   return (
-    <div data-adapttable-part="view-body" ref={boxRef} style={boxStyle}>
+    <div data-adapttable-part="view-body" ref={bindBox} style={boxStyle}>
       {render(layoutOf(virtual, lines.indices))}
     </div>
   );
@@ -280,14 +290,7 @@ export function CustomLayout<TRow>({
   // A table that still loads by the marker below it loads by this box
   // instead: the marker stays in view however many rows the box holds.
   const { virtualScrollRef } = view.tableProps;
-  const loadsByBox = inBox && view.canLoadMore;
-  const bindBox = useCallback(
-    (node: HTMLDivElement | null) => {
-      boxRef.current = node;
-      if (loadsByBox) virtualScrollRef(node);
-    },
-    [boxRef, loadsByBox, virtualScrollRef]
-  );
+  const loadBox = inBox && view.canLoadMore ? virtualScrollRef : undefined;
   const [focusIndex, setFocusIndex] = useState(0);
 
   const indexOf = useMemo(() => {
@@ -448,7 +451,8 @@ export function CustomLayout<TRow>({
           perLine,
           land: landPendingFocus,
           onFirstLine: measureLines,
-          boxRef: bindBox,
+          boxRef,
+          loadBox,
           boxStyle,
           render: mode.render,
           layoutOf,

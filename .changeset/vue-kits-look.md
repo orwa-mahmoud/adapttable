@@ -20,6 +20,8 @@ Vue tables use more of their library's own components, and phone cards read at a
 - **Cards** open with the select control, the row's title (its first column with `mobileLabel: ""`) and the detail toggle, list one field to a line with the label beside its value, and end with reordering, editing and the row's actions. The nine styled kits draw them with the library's own card. A selected card takes the primary border, a long value wraps, and every control is a 44 px target. A kit of your own without a `Card` slot gets the same card.
 - **Library components**: filter chips, the empty table, a failed load, the refresh line and icon-button hints. In Ant Design Vue, Element Plus, Vuestic UI, Vuetify and Quasar, date filters and date cells open the library's date picker; values stay `YYYY-MM-DD` text. Vuetify and Quasar open filters in their own dialog drawer, and Nuxt UI draws export progress with its progress bar.
 - **Editing**: a cell editor takes the whole width of its cell, and an editable value that wraps starts at the line's start.
+- **Sorting**: a sorted column's header shows an arrow for its direction, and every other sortable column a faint one, in all kits. A header of your own reads that direction from `sortDir` with a single sort too.
+- **The assistant** waits as its reply will come: beside its own face, with three moving dots that hold still when the reader's system asks for less motion.
 - **Selects** with nothing chosen say what they are for in the pivot, grouping and sort controls, and Ark UI and Headless UI selects show their arrow. On a phone the sort line keeps its label, choice and direction readable.
 - **Row reordering**: the drag column is as narrow as its grip, its header keeps its name for screen readers without drawing it, and every kit's grip shows six dots.
 - **Pivot**: a measure's name, aggregation and buttons share one line, each zone has a single frame that suits dark mode, and the grand total row keeps its label when the row headers have a custom renderer.
@@ -28,7 +30,7 @@ Vue tables use more of their library's own components, and phone cards read at a
 - `classNames.filterHeaderButton` and `filterHeaderTrigger` reach the header filter button in Vuetify.
 - `classNames.filtersBackdrop` reaches the filter drawer's backdrop in Quasar, which carries the `filters-backdrop` part.
 - A multiple choice in the header's filter row is named with its column and what is chosen, such as "Status: Active".
-- For a kit of your own, `@adapttable/vue/adapter` gains the parts the kits share: `useManagedPanel`, `useCellEditorHost`, `useInheritedDirection`, `skeletonLoading`, `pivotSlots` and the factory types, listed on the API page.
+- For a kit of your own, `@adapttable/vue/adapter` gains the parts the kits share: `useManagedPanel`, `useCellEditorHost`, `useInheritedDirection`, `skeletonLoading`, `sortGlyph`, `pivotSlots` and the factory types, listed on the API page.
 - **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the panel, dialog or menu around the field closes on the next one.
 - The list of a select in a cell editor opens above the table in Ant Design Vue, Element Plus, Naive UI, Nuxt UI and Vuestic UI, so a short table or a pinned column no longer cuts it off. The header filter row's select does the same in all but Nuxt UI.
 - The buttons that remove a grouping, an aggregation, a filter chip or a saved view are 44 px targets on a phone in every kit.
@@ -42,5 +44,3 @@ Vue tables use more of their library's own components, and phone cards read at a
 - With `headerFilters()`, the filter panel keeps the AND/OR builder and leaves the fields to the headers; phone cards keep the fields in the panel. `filters(defs, { fields: true })` keeps them in both.
 
 A plain table's first load is 2.8 to 3.2 KiB gzip larger in Vuetify, Quasar, Naive UI, Nuxt UI and shadcn-vue, and 0.7 to 1.9 KiB in the other eight kits.
-
-- **The assistant** waits as its reply will come: beside its own face, with three moving dots that hold still when the reader's system asks for less motion.

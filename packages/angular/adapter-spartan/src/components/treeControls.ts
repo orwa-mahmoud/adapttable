@@ -41,10 +41,16 @@ import { HlmButton } from "../helm/controls";
     .tree-chevron:dir(rtl) {
       transform: scaleX(-1);
     }
+    /* A 24px target that takes the room of a 1.5em one. Helm sets the height. */
+    button[data-adapttable-part="tree-toggle"] {
+      min-width: 24px;
+      margin-inline: calc((1.5em - max(1.5em, 24px)) / 2);
+    }
     /* In a card the chevron takes a whole fingertip. */
     :host-context([data-adapttable-part="card"]) button {
       min-width: 44px;
       min-height: 44px;
+      margin: 0;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

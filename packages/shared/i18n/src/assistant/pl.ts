@@ -93,6 +93,10 @@ export const plAssistant: AssistantLocaleLabels = {
           "Asystent poprosił o coś, czego ta tabela nie potrafi zrobić.",
         "output-denied": "Część tego nie została wykonana.",
         "not-run": "To nie zostało uruchomione.",
+        "request-failed":
+          "Asystent nie mógł odpowiedzieć. Spróbuj ponownie lub zapytaj inaczej.",
+        "undo-failed":
+          "Tego nie cofnięto. Tabela mogła się od tego czasu zmienić; sprawdź ją i przywróć ręcznie.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

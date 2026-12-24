@@ -91,6 +91,10 @@ export const jaAssistant: AssistantLocaleLabels = {
         "interrupt-unsupported": "このテーブルにできないことを要求しました。",
         "output-denied": "その一部は実行を許可されませんでした。",
         "not-run": "実行されませんでした。",
+        "request-failed":
+          "アシスタントが回答できませんでした。もう一度試すか、別の言い方で依頼してください。",
+        "undo-failed":
+          "元に戻せませんでした。その後テーブルが変わった可能性があります。確認して、手動で戻してください。",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

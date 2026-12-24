@@ -51,6 +51,7 @@ import {
 import {
   type ComponentType,
   type CSSProperties,
+  forwardRef,
   memo,
   type ReactNode,
   useContext,
@@ -71,25 +72,31 @@ import { RowActionButtons } from "./RowActionButtons";
 /**
  * Stable list elements. An inline host is a new component every render,
  * which remounts the cards. A spacer stays a plain item, and the summary
- * already draws its own item, so it is not wrapped again.
+ * already draws its own item, so it is not wrapped again. The window measures
+ * a card through its ref, which React 18 hands only to a component that
+ * forwards it.
  */
-function AntdMobileCardHost(props: {
-  readonly children?: ReactNode;
-  readonly style?: CSSProperties;
-  readonly "data-passthrough"?: string;
-  readonly "data-adapttable-part"?: string;
-}) {
+const AntdMobileCardHost = forwardRef<
+  HTMLLIElement,
+  {
+    readonly children?: ReactNode;
+    readonly style?: CSSProperties;
+    readonly "data-passthrough"?: string;
+    readonly "data-adapttable-part"?: string;
+  }
+>(function AntdMobileCardHost(props, ref) {
   if (props["data-passthrough"] != null) return <>{props.children}</>;
   if (props["data-adapttable-part"] === "virtual-spacer") {
     return (
       <li
         aria-hidden
+        data-adapttable-part="virtual-spacer"
         style={{ height: props.style?.height, ...FULL_LINE_STYLE }}
       />
     );
   }
-  return <li {...props} />;
-}
+  return <li {...props} ref={ref} />;
+});
 
 /**
  * The label beside its value, as in the other kits' cards: the label takes
@@ -469,7 +476,6 @@ interface CardSlotInputs<TRow> {
   readonly table: UseDataTableResult<TRow>;
   readonly CardItem: ComponentType<CardItemProps<TRow>>;
   readonly cardClassName?: string;
-  readonly measureElement?: (node: Element | null) => void;
   readonly prefetch?: (row: TRow) => void;
 }
 
@@ -478,7 +484,6 @@ function cardSlotKit<TRow>({
   table,
   CardItem,
   cardClassName,
-  measureElement,
   prefetch,
 }: CardSlotInputs<TRow>): MobileCardSlotKit<TRow> {
   const { columns, selection, labels } = table;
@@ -524,7 +529,7 @@ function cardSlotKit<TRow>({
     extraCell: (part, content) => (
       <div data-adapttable-part={part}>{content}</div>
     ),
-    groupProps: { ref: measureElement, "data-adapttable-part": undefined },
+    groupProps: { "data-adapttable-part": undefined },
     groupCard: (entry, grouping) => (
       // A group card's controls are touch targets, as a row card's are.
       <MobileTarget.Provider value={true}>
@@ -632,6 +637,8 @@ export function MobileCards<TRow>(
      * `undefined` to render every source row (the non-windowed default).
      */
     rowEntries?: readonly VirtualTableRow<TRow>[];
+    /** The place of the first grouped or tree entry, among all of them. */
+    firstEntry?: number;
     /** Spacer height (px) reserving the rows scrolled off the top. */
     paddingTop?: number;
     /** Spacer height (px) reserving the rows still below the window. */
@@ -665,7 +672,6 @@ export function MobileCards<TRow>(
     summaryRow,
     paddingTop = 0,
     paddingBottom = 0,
-    measureElement,
     listRef,
     listStyle,
   } = props;
@@ -682,7 +688,7 @@ export function MobileCards<TRow>(
 
   const cards = mobileCardSlots(
     props,
-    cardSlotKit({ table, CardItem, cardClassName, measureElement, prefetch })
+    cardSlotKit({ table, CardItem, cardClassName, prefetch })
   );
   if (summaryRow) {
     cards.push({

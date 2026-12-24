@@ -88,14 +88,15 @@
         </ng-template>
         <ng-template #captionBody>
           @if (column.sortable) {
+            @let direction = sortDirection(column);
             <ng-template #sortCaption>
               <span [adaptHeader]="column"></span>
               @if (sortIndex(column); as index) {
                 <span data-adapttable-part="sort-index">{{ index }}</span>
               }
-              @if (v.table.sortBy() === column.key) {
+              @if (direction) {
                 <span aria-hidden="true">{{
-                  v.table.sortDir() === "desc" ? "▼" : "▲"
+                  direction === "desc" ? "▼" : "▲"
                 }}</span>
               }
             </ng-template>
@@ -107,8 +108,8 @@
                 attrs: v.table.sortButtonAttrs(column),
                 content: sortCaption,
                 sortIndex: sortIndex(column),
-                active: v.table.sortBy() === column.key,
-                descending: v.table.sortDir() === 'desc',
+                active: direction !== undefined,
+                descending: direction === 'desc',
               }"
             />
           } @else {
@@ -435,12 +436,14 @@
                   attrs: painted(
                     shiftedPin(
                       spanned(
-                        v.markedCellAttrs(
-                          column,
-                          entry.index,
-                          v.columnIndex().get(column.key)!,
-                          summary ? undefined : entry.id
-                        ),
+                        summary
+                          ? v.table.cellAttrs(column)
+                          : v.markedCellAttrs(
+                              column,
+                              entry.index,
+                              v.columnIndex().get(column.key)!,
+                              entry.id
+                            ),
                         cell
                       )
                     ),

@@ -1685,7 +1685,7 @@ shares, so a new binding calls them rather than re-deriving them.
   finish the shell.
 - **Table chrome state.** `chromeBodyRegion` (`ChromeBodyRegion`),
   `chromeEmptyVariant`, `chromeEmptyUnderHeader` (whether the header stays
-  over the empty view, for the filters in it), `chromeIsRefreshing`,
+  over a "no results" view, for the filters in it), `chromeIsRefreshing`,
   `chromeShowFooter`,
   `clearChromeFilters`, `clearSearchAndFilters` (the no-results view's clear,
   which takes the search too), `selectionObserverIds`, `rowReorderEnablement`,
@@ -2563,7 +2563,7 @@ from your kit and pass `fields`, `config` and `onChange`. It is
 
 **`SavedViewsPanel`** is each adapter's pre-wired management panel — import it
 from your kit and pass the views plus the five handlers. shadcn's names its own
-`SavedViewsPanelProps`: the views, the five handlers, `labels`, `footer`,
+`SavedViewsPanelProps`: the views, the five handlers, `error`, `labels`, `footer`,
 `className`, and a `classNames` map merged per key over the shadcn preset. It
 is the panel's whole contract, with no slot type to fill in — the kit has
 already filled them.
@@ -2580,8 +2580,9 @@ session only. See [saved views](./saved-views.md).
 
 **The saved-views management panel.** `SavedViewsPanelChrome` from
 `@adapttable/react/adapter` is a titled card listing every saved view;
-`SavedViewsPanelChromeProps` takes the views, the five handlers, and an
-optional `footer` rendered inside the card under the list. Applying a view is
+`SavedViewsPanelChromeProps` takes the views, the five handlers, an optional
+`error` (the one of `useSavedViews`, told in one line under the list) and an
+optional `footer` rendered inside the card. Applying a view is
 clicking its name; rename, move, set-default and delete are an icon cluster
 described by `SavedViewRowControl`, keyed by `SavedViewControlKey`.
 `SavedViewsPanelSlots` names the four kit-supplied pieces —
@@ -3470,8 +3471,10 @@ pager renderers) and props shaped as `KitTableProps`, which adds
 and the host's `tableFooter`) to the shell's props; its toolbar receives
 `KitToolbarProps`, whose `loadsMore` says the table loads its next page as it
 scrolls. The frame receives the table's `density`, and the skeleton renderer a
-`KitSkeletonShape`: whether the body will be cards and whether rows have
-actions. `KitLoadingProps` and `KitErrorProps` are what a kit's own placeholder
+`KitSkeletonShape`: whether the body will be cards, whether rows have
+actions, and `inTable` when the placeholder is rows inside the kit's own table.
+`loadingLine` draws one placeholder line for the rows of a table whose header
+stays while they load. `KitLoadingProps` and `KitErrorProps` are what a kit's own placeholder
 and load-failure components take.
 
 A kit's desktop table and mobile cards draw each optional control with
@@ -4261,7 +4264,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`,
   and what the table draws for filters under `filtersView`. The built-in
   factories file these, and `withFeatureImplementation` adds the matching
-  function to an implementation of your own. `feature(id, patch)` files the
+  function to an implementation of your own, and what joins `findInTable` and
+  `editHistory` to the table. `feature(id, patch)` files the
   code of the options its patch sets: the filters' view for `filters` and
   `headerFilters`, and the column layout for `resizableColumns`,
   `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`.
@@ -4820,7 +4824,8 @@ groups)` builds that layout; the layout features file it under
   and `injectSavedViews` (`SavedViewsOptions`, returning `SavedViewsState`)
   the saved views over the table's URL. `AdaptSavedViewsPanelChrome`
   (`SavedViewsPanelSlots`) is the management panel for that list — rename,
-  reorder, choose the default and delete — and `AdaptSavedViewGlyph` draws
+  reorder, choose the default and delete, with one line under the views while
+  its `error` is set — and `AdaptSavedViewGlyph` draws
   each row's control. `urlAdapterFor` resolves the one URL
   adapter a table and its features share.
 - `fromStore(store, options)` turns any core store, an `ExternalStore`, into a

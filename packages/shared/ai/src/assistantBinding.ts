@@ -403,9 +403,10 @@ export interface TableAssistantState {
   /** The last failure, cleared by the next successful turn. */
   readonly error: string | undefined;
   /**
-   * The machine code behind `error`, when a turn ended with work
-   * pending. A surface with labels turns it into a sentence for the reader;
-   * the message beside it is written for whoever is debugging the turn.
+   * The machine code behind `error`, when a turn ended with work pending,
+   * its request failed (`request-failed`) or its undo was refused
+   * (`undo-failed`). A surface with labels turns it into a sentence for the
+   * reader; the message beside it is written for whoever is debugging the turn.
    */
   readonly errorCode: string | undefined;
 }

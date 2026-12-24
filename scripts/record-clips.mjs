@@ -44,7 +44,12 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 import { READY_LINE } from "./clip-ai-server.mjs";
-import { aiModeFor, ANSWERS_PATH, readAnswers } from "./clips/answers.mjs";
+import {
+  aiModeFor,
+  ANSWERS_PATH,
+  answersText,
+  readAnswers,
+} from "./clips/answers.mjs";
 import { CLAUDE, FFMPEG, findTool } from "./clips/binaries.mjs";
 import {
   MANIFEST_PATH,
@@ -96,6 +101,18 @@ const AI_SERVER = fileURLToPath(
   new URL("./clip-ai-server.mjs", import.meta.url)
 );
 
+/** The signals that ask a run to stop. */
+const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"];
+
+/** Somebody stopped the run: nothing after it is played or written. */
+class RunStopped extends Error {
+  constructor(signal) {
+    super(
+      `The run was stopped (${signal}). Go on with: node scripts/record-clips.mjs --only-missing`
+    );
+  }
+}
+
 /** Whether the Claude CLI is installed and signed in on the developer's laptop. */
 function claudeSignedIn() {
   let claude;
@@ -112,13 +129,16 @@ function claudeSignedIn() {
 }
 
 /**
- * Start one AI backend and wait until it listens.
+ * Start one AI backend and wait until it listens. It has a channel to this
+ * process and ends when the channel closes, so none is left on its port
+ * however this process ends.
  *
  * @param {"replay" | "record"} mode
  * @param {number} port
+ * @param {string} [answers] The file of saved answers it reads or writes.
  * @returns {Promise<{ endpoint: string, stop: () => void }>}
  */
-function startAiServer(mode, port) {
+function startAiServer(mode, port, answers = ANSWERS_PATH) {
   const origins = ["localhost", "127.0.0.1"].flatMap((host) => [
     "--origin",
     `http://${host}:${String(SHOWCASE_PORT)}`,
@@ -132,9 +152,11 @@ function startAiServer(mode, port) {
       mode,
       "--port",
       String(port),
+      "--answers",
+      answers,
       ...origins,
     ],
-    { cwd: REPO_ROOT, stdio: ["ignore", "pipe", "inherit"] }
+    { cwd: REPO_ROOT, stdio: ["ignore", "pipe", "inherit", "ipc"] }
   );
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -198,9 +220,12 @@ function readResult(directory, kit, feature) {
 /**
  * Run Playwright over one plan.
  *
+ * A run that is asked to stop ends Playwright first: it closes its browsers
+ * and the server of the showcase for an interrupt, and for no other signal.
+ *
  * @param {object} plan What `clips/types.ts` calls a `RecordPlan`.
  * @param {{ workers: number, headed: boolean }} options
- * @returns {number} Playwright's exit code.
+ * @returns {Promise<void>} Rejects when it could not run or was stopped.
  */
 function runPlaywright(plan, { workers, headed }) {
   mkdirSync(plan.workDir, { recursive: true });
@@ -213,7 +238,7 @@ function runPlaywright(plan, { workers, headed }) {
     );
   }
   const cli = createRequire(import.meta.url).resolve("@playwright/test/cli");
-  const run = spawnSync(
+  const child = spawn(
     process.execPath,
     [
       cli,
@@ -235,8 +260,27 @@ function runPlaywright(plan, { workers, headed }) {
       },
     }
   );
-  if (run.error) throw run.error;
-  return run.status ?? 1;
+  return new Promise((resolve, reject) => {
+    let stoppedBy;
+    // A terminal sends its interrupt to Playwright too, which takes two
+    // within a second for one.
+    const stop = (signal) => {
+      stoppedBy = signal;
+      child.kill("SIGINT");
+    };
+    const settle = (settled) => {
+      for (const signal of STOP_SIGNALS) process.off(signal, stop);
+      settled();
+    };
+    for (const signal of STOP_SIGNALS) process.on(signal, stop);
+    child.on("error", (error) => settle(() => reject(error)));
+    // A page that failed is in its own result, whatever the exit code.
+    child.on("close", () =>
+      settle(() =>
+        stoppedBy === undefined ? resolve() : reject(new RunStopped(stoppedBy))
+      )
+    );
+  });
 }
 
 /** What each play of a plan reported. */
@@ -245,36 +289,44 @@ const resultsOf = (plan) =>
 
 /**
  * Have a model answer the AI clip's questions once, and save the answers.
+ * They are kept in the working folder until all are there: half a set would
+ * be replayed as if it were whole.
  *
  * @param {object} base The plan's fixed part.
  * @param {object} play One AI page to ask the questions on.
  * @param {boolean} headed
  */
 async function recordAnswers(base, play, headed) {
-  rmSync(ANSWERS_PATH, { force: true });
-  const server = await startAiServer("record", AI_PORT);
+  const workDir = trialDir(base.workDir, "answers");
+  const draft = join(workDir, "ai-answers.json");
+  mkdirSync(workDir, { recursive: true });
+  rmSync(draft, { force: true });
+  const server = await startAiServer("record", AI_PORT, draft);
   let results;
   try {
     const plan = {
       ...base,
-      workDir: trialDir(base.workDir, "answers"),
+      workDir,
       mode: "answers",
       ai: { mode: "record", endpoints: [server.endpoint] },
       plays: [{ ...play, clip: null, tourSeconds: null }],
     };
-    runPlaywright(plan, { workers: 1, headed });
+    await runPlaywright(plan, { workers: 1, headed });
     results = resultsOf(plan);
   } finally {
     server.stop();
   }
   const [result] = results;
-  if (!result.ok || !readAnswers()) {
-    // Half a set of answers would be replayed as if it were whole.
-    rmSync(ANSWERS_PATH, { force: true });
+  const answers = readAnswers(draft);
+  if (!result.ok || !answers) {
     throw new Error(
       `The model's answers were not saved:\n${result.problems.join("\n")}`
     );
   }
+  writeFileSync(
+    ANSWERS_PATH,
+    await formatLikeRepo(ANSWERS_PATH, answersText(answers))
+  );
   console.log(
     `\nSaved answers, to read before they are committed (${ANSWERS_PATH}):\n`
   );
@@ -315,6 +367,7 @@ async function prepareAi(options, base, plays) {
     }
   } catch (error) {
     stop();
+    if (error instanceof RunStopped) throw error;
     console.error(error);
     return {
       ai: { mode: "scripted", endpoints: [] },
@@ -461,7 +514,7 @@ async function playAll(options, base, plays) {
     console.log(
       `${options.dryRun ? "Playing" : "Recording"} ${String(played.length)} pages with ${String(options.workers)} workers.`
     );
-    runPlaywright(plan, options);
+    await runPlaywright(plan, options);
     return [...resultsOf(plan), ...lost];
   } finally {
     backends.stop();

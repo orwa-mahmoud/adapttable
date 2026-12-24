@@ -15,7 +15,7 @@ import {
   gridRowAttributes,
 } from "@adapttable/core/binding";
 
-import type { ElementRef } from "../attrs";
+import type { Attrs, ElementRef } from "../attrs";
 import type {
   DesktopTableModel,
   MobileCardsModel,
@@ -97,7 +97,17 @@ interface WindowedRow<TRow> {
   readonly row: ElementRef<Element> | undefined;
   readonly detail: ElementRef<Element> | undefined;
   readonly line: number | undefined;
+  readonly aria: Attrs | undefined;
   readonly wiring: TableRowModel<TRow>;
+}
+
+/** Whether a row states the same place as before. */
+function sameAria(before: Attrs | undefined, after: Attrs | undefined) {
+  const next = Object.entries(after ?? {});
+  return (
+    Object.keys(before ?? {}).length === next.length &&
+    next.every(([name, value]) => before?.[name] === value)
+  );
 }
 /**
  * The rows one surface's window made, by the row each came from. A row a
@@ -148,6 +158,7 @@ export function windowBodySlots<TRow>(
     line?: number
   ): TableRowModel<TRow> => {
     const known = kept.get(base);
+    const aria = rowAria?.(base);
     // The refs are compared too: an owner that left and came back hands out
     // new ones for the same key and index.
     if (
@@ -155,7 +166,8 @@ export function windowBodySlots<TRow>(
       known.stamp === stamp &&
       known.row === row &&
       known.detail === detail &&
-      known.line === line
+      known.line === line &&
+      sameAria(known.aria, aria)
     )
       return known.wiring;
     // The row's own getters stay getters, so what it reads lazily is still
@@ -173,7 +185,7 @@ export function windowBodySlots<TRow>(
         ...Object.getOwnPropertyDescriptors(base),
         attrs: lazy(() => ({
           ...base.attrs,
-          ...rowAria?.(base),
+          ...aria,
           // A card inside a line of cards keeps its index and is not measured.
           ...(index >= 0 ? { "data-index": index } : {}),
           ...(row ? { ref: row } : {}),
@@ -188,7 +200,7 @@ export function windowBodySlots<TRow>(
           : {}),
       }
     ) as TableRowModel<TRow>;
-    kept.set(base, { index, stamp, row, detail, line, wiring });
+    kept.set(base, { index, stamp, row, detail, line, aria, wiring });
     return wiring;
   };
   const describePinned = (slot: TableBodySlot<TRow>): TableBodySlot<TRow> => {
@@ -277,6 +289,12 @@ export interface WindowCut<TRow> {
   readonly window: KeyedVirtualization;
   /** The dataset's row count, for the positions the drawn rows state. */
   readonly rowCount: number;
+  /**
+   * Where the drawn page starts in the dataset. With it the rows state their
+   * place in the order they are drawn, which groups, a tree and pinned rows
+   * set; without it, their place in the data.
+   */
+  readonly firstRow?: number;
   /** The measuring ref of one drawn entry. */
   readonly measure: (
     index: number,
@@ -291,6 +309,28 @@ export interface WindowCut<TRow> {
   readonly lineOf?: (index: number) => number | undefined;
 }
 
+/** Each body's rows by their place in the order they are drawn. */
+const PLACES = new WeakMap<object, ReadonlyMap<string, number>>();
+
+/** A row's place in the dataset, as the reader meets it. */
+function placeReader<TRow>(
+  slots: readonly TableBodySlot<TRow>[],
+  firstRow: number | undefined
+): (row: TableRowModel<TRow>) => number {
+  if (firstRow === undefined) return (row) => row.index;
+  return (row) => {
+    // Read only for a drawn row: a body that is not cut asks for none.
+    let places = PLACES.get(slots);
+    if (!places) {
+      const rows = slotRows(slots).filter((drawn) => !drawn.summary);
+      places = new Map(rows.map((drawn, place) => [drawn.key, place]));
+      PLACES.set(slots, places);
+    }
+    const place = places.get(row.key);
+    return place === undefined ? row.index : firstRow + place;
+  };
+}
+
 /**
  * The desktop rows cut to a window.
  *
@@ -302,13 +342,15 @@ export function windowedDesktop<TRow>(
   cut: WindowCut<TRow>
 ): DesktopTableModel<TRow> {
   const { window, rowCount } = cut;
+  const placeOf = placeReader(desktop.bodySlots ?? [], cut.firstRow);
   const bodySlots = windowBodySlots(
     desktop.bodySlots ?? [],
     window,
     desktop.columnCount,
     cut.measure,
     cut.sections,
-    (row) => gridRowAttributes({ enabled: false, windowed: true }, row.index),
+    (row) =>
+      gridRowAttributes({ enabled: false, windowed: true }, placeOf(row)),
     cut.kept
   );
   return {
@@ -333,13 +375,14 @@ export function windowedCards<TRow>(
   cut: WindowCut<TRow>
 ): MobileCardsModel<TRow> {
   const { window, rowCount } = cut;
+  const placeOf = placeReader(mobile.bodySlots ?? [], cut.firstRow);
   const bodySlots = windowBodySlots(
     mobile.bodySlots ?? [],
     window,
     1,
     cut.measure,
     cut.sections,
-    (row) => cardPositionAttributes(rowCount, row.index, true),
+    (row) => cardPositionAttributes(rowCount, placeOf(row), true),
     cut.kept,
     rowCount,
     cut.lineOf

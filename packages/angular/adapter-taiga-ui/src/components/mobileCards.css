@@ -25,7 +25,7 @@
 .adapt-taiga-mobile .adapt-taiga-card-title {
   flex: 1 1 auto;
   min-inline-size: 0;
-  font: var(--tui-font-text-m);
+  font: var(--tui-typography-body-m);
   font-weight: 600;
 }
 .adapt-taiga-mobile
@@ -80,13 +80,13 @@
 }
 .adapt-taiga-mobile [data-adapttable-part="card-label"] {
   color: var(--tui-text-secondary);
-  font: var(--tui-font-text-s);
+  font: var(--tui-typography-body-s);
 }
 .adapt-taiga-mobile [data-adapttable-part="card-value"] {
   display: block;
   min-inline-size: 0;
   margin: 0;
-  font: var(--tui-font-text-m);
+  font: var(--tui-typography-body-m);
   text-align: start;
   white-space: normal;
   overflow-wrap: anywhere;

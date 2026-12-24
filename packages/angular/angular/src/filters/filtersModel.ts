@@ -24,6 +24,7 @@ import {
 } from "@angular/core";
 
 import { keepFocusNear } from "../focus/focusNear";
+import { keptHeader } from "./keptHeader";
 
 /** Where the Filters button's panel opens. @public */
 export type FiltersMode = "popover" | "drawer";
@@ -60,6 +61,11 @@ export interface FiltersView {
   readonly headerProps: Signal<
     ReadonlyMap<string, FilterHeaderControlProps<unknown>>
   >;
+  /**
+   * Whether the header, with the filters it holds, stands over no rows. Not
+   * given when header funnels are off.
+   */
+  readonly keepsHeader?: Signal<boolean>;
 }
 
 /** What the wiring reads from the table. @public */
@@ -163,6 +169,7 @@ export function filtersViewFor<TRow>(
       labels: table.labels(),
     })),
     header: input.header,
+    keepsHeader: input.header ? keptHeader(table) : undefined,
     headerProps: computed(() => {
       const byColumn = new Map<string, FilterHeaderControlProps<unknown>>();
       const { defs, registry } = runtime();

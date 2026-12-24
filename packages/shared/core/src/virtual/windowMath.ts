@@ -35,6 +35,7 @@ export function resolveBodyVirtualization<TRow>(
     rows: [],
     paddingTop: keyed.paddingTop,
     paddingBottom: keyed.paddingBottom,
+    firstEntry: keyed.indices[0] ?? 0,
     measureElement: keyed.measureElement,
   };
 }

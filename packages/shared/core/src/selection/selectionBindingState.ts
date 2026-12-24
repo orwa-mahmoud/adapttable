@@ -8,7 +8,7 @@ import {
   type FilterTreeSnapshot,
   filterTreeSnapshot,
 } from "../filters/filterTreeSnapshot";
-import { stableKey } from "../utils/stableKey";
+import { byCodeUnit, stableKey } from "../utils/stableKey";
 import type { HeaderSelectionState } from "./selectionState";
 
 /**
@@ -106,12 +106,57 @@ function identityToken<T>(
   return `#${id}`;
 }
 
-/** An operand as text: a plain value by its type and value, any other by identity. */
-function operandToken(value: unknown): string {
+/** Which objects are read by what they hold, by their exact prototype. */
+function contentKind(value: object): "array" | "object" | undefined {
+  const prototype: unknown = Object.getPrototypeOf(value);
+  if (Array.isArray(value))
+    return prototype === Array.prototype ? "array" : undefined;
+  return prototype === null || prototype === Object.prototype
+    ? "object"
+    : undefined;
+}
+
+/**
+ * A date by its time, and an array or a plain object by its own properties, so
+ * one a host builds again on each render is the same operand. Nothing for any
+ * other object. No getter is run: an object that has one counts by identity.
+ */
+function contentToken(
+  value: object,
+  holders: readonly object[]
+): string | undefined {
+  try {
+    if (Object.getPrototypeOf(value) === Date.prototype)
+      return `date:${String(Date.prototype.getTime.call(value))}`;
+    const kind = contentKind(value);
+    if (!kind || holders.includes(value)) return undefined;
+    const within = [...holders, value];
+    const properties: [string, string][] = [];
+    for (const key of Reflect.ownKeys(value)) {
+      const property = Object.getOwnPropertyDescriptor(value, key);
+      if (typeof key === "symbol" || !property || !("value" in property))
+        return undefined;
+      properties.push([key, operandToken(property.value, within)]);
+    }
+    properties.sort(([a], [b]) => byCodeUnit(a, b));
+    return `${kind}:${JSON.stringify(properties)}`;
+  } catch {
+    // A proxy may reject inspection. Its identity is still a valid operand.
+    return undefined;
+  }
+}
+
+/**
+ * An operand as text: a plain value by its type and value, a date, an array or
+ * a plain object by its content, any other by identity.
+ *
+ * @param holders - The objects this value is read inside of.
+ */
+function operandToken(value: unknown, holders: readonly object[] = []): string {
   if (typeof value === "symbol") return identityToken(symbolIds, value);
   if (typeof value === "function") return identityToken(objectIds, value);
   if (typeof value === "object" && value !== null)
-    return identityToken(objectIds, value);
+    return contentToken(value, holders) ?? identityToken(objectIds, value);
   return `${typeof value}:${Object.is(value, -0) ? "-0" : String(value)}`;
 }
 
@@ -125,7 +170,7 @@ function snapshotKey(snapshot: FilterTreeSnapshot): unknown[] {
             node.key,
             node.op,
             node.operand.kind === "array"
-              ? node.operand.values.map(operandToken)
+              ? node.operand.values.map((item) => operandToken(item))
               : operandToken(node.operand.value),
           ]
     ),
@@ -140,8 +185,9 @@ function snapshotKey(snapshot: FilterTreeSnapshot): unknown[] {
  * that scrolls back to its top when its filters change reads them this way too.
  *
  * The filter tree is read through its snapshot: an equivalent tree gives the
- * same key, and an operand that is not a plain value (an object, a class
- * instance, a symbol) counts by identity and is never read or serialized.
+ * same key. A date counts by its time, and an array or a plain object by what
+ * it holds, so a host may build them on each render. Any other operand (a class
+ * instance, a function, an object with a getter) counts by identity.
  *
  * @param source - The table's current query.
  * @returns A string that changes exactly when the result set does.

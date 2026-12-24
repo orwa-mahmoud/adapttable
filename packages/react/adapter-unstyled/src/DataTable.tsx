@@ -21,7 +21,7 @@ import { ErrorState } from "./components/ErrorState";
 import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
 import { PortalContainerProvider } from "./components/portalContainer";
-import { LoadingState } from "./components/TableSkeleton";
+import { LoadingLine, LoadingState } from "./components/TableSkeleton";
 import { Toolbar } from "./components/Toolbar";
 import { cx } from "./cx";
 import type { DataTableProps } from "./types";
@@ -206,6 +206,7 @@ const kit: KitTable = {
   skeleton: (rows, columns, labels, shape) => (
     <Skeleton rows={rows} columns={columns} labels={labels} shape={shape} />
   ),
+  loadingLine: (width) => <LoadingLine width={width} />,
   empty: (labels, onClear) => <Empty labels={labels} onClear={onClear} />,
   error: (state, labels) => <Failure state={state} labels={labels} />,
   footer,

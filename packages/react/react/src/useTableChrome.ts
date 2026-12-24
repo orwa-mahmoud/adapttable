@@ -2,7 +2,6 @@ import { resolveFilterMode, resolvePinnedRows } from "@adapttable/core";
 import {
   applyFeatureNoticesAttribute,
   chromeBodyRegion,
-  chromeEmptyUnderHeader,
   chromeEmptyVariant,
   chromeFeatureNotices,
   chromeIsRefreshing,
@@ -19,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { baseActiveFilterCount } from "./chrome/baseFilterCount";
 import type { TableChrome } from "./chrome/tableChromeContract";
+import { useHeaderStays } from "./chrome/useHeaderStays";
 import type { ColumnDef } from "./columnDef";
 import { flattenColumns } from "./columns/flattenColumnTree";
 import {
@@ -181,12 +181,13 @@ export function useTableChrome<TRow>(
     extra: source.extra,
     search: source.search,
   });
-  const emptyUnderHeader = chromeEmptyUnderHeader({
+  const emptyUnderHeader = useHeaderStays({
     body,
     emptyVariant,
     headerFilters:
       resolveFilterMode(props.filtersMode, props.headerFilters) === "header",
     isMobile,
+    failed: errorState !== undefined,
   });
   const isRefreshing = chromeIsRefreshing(source);
 

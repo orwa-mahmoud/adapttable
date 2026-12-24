@@ -911,6 +911,7 @@ export interface ShellBodyInput<TRef> {
     readonly rows: readonly unknown[];
     readonly paddingTop: number;
     readonly paddingBottom: number;
+    readonly firstEntry?: number;
     readonly measureElement?: unknown;
     readonly measureRowPair?: unknown;
   };
@@ -970,6 +971,7 @@ export function finishShellBody<
       rowWindowed: body.virtualization.enabled,
       paddingTop: body.virtualization.paddingTop,
       paddingBottom: body.virtualization.paddingBottom,
+      firstEntry: body.virtualization.firstEntry,
       measureElement: body.virtualization.measureElement,
       measureRowPair: body.virtualization.measureRowPair,
       columnWindow: body.columnWindow ?? shell.tableProps.columnWindow,

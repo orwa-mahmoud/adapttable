@@ -89,6 +89,9 @@ export const heAssistant: AssistantLocaleLabels = {
         "interrupt-unsupported": "העוזר ביקש משהו שהטבלה הזו לא יכולה לעשות.",
         "output-denied": "חלק מזה לא הורשה לרוץ.",
         "not-run": "זה לא רץ.",
+        "request-failed": "העוזר לא הצליח להשיב. נסו שוב או בקשו בדרך אחרת.",
+        "undo-failed":
+          "זה לא בוטל. ייתכן שהטבלה השתנתה מאז; בדקו אותה והחזירו את השינוי בעצמכם.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

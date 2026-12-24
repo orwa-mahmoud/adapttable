@@ -227,6 +227,11 @@ export interface SharedTableRenderProps<TRow> {
   paddingTop?: number;
   /** Spacer height below the virtual window. */
   paddingBottom?: number;
+  /**
+   * The place of the first grouped or tree entry given, among all of them,
+   * when the virtual window cut them.
+   */
+  firstEntry?: number;
   /** Ref callback that lets the virtualizer measure a row element. */
   measureElement?: (element: Element | null) => void;
   /**
@@ -248,10 +253,20 @@ export interface SharedTableRenderProps<TRow> {
    */
   fitColumns?: boolean;
   /**
-   * No row matched and the header stays for the filters in it: the table draws
-   * neither extra rows nor column totals, which belong to the rows.
+   * There are no rows and the header stays for the filters in it: the table
+   * draws neither extra rows nor column totals, which belong to the rows.
    */
   emptyUnderHeader?: boolean;
+  /**
+   * Placeholder rows to draw in the table's own columns: the header stays for
+   * the filters in it while the rows are on their way.
+   */
+  loadingRows?: {
+    /** How many rows to draw. */
+    readonly count: number;
+    /** One cell's placeholder line, at a width of the cell's. */
+    readonly line: (width: string) => ReactNode;
+  };
   /**
    * Compact per-column filter row under the header. Desktop only.
    * Driven by `filterDefs` and the source extra bag.

@@ -197,7 +197,6 @@ select[data-adapttable-cdk-control][data-adapttable-part="edit-cell-editor"] {
   border: 0;
   padding: 0;
   background: transparent;
-  font-weight: 600;
   text-align: inherit;
 }
 .adapt-cdk-surface {

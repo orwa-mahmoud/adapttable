@@ -70,7 +70,7 @@ import {
 } from "../columns/reactColumnResize";
 import { type EditableCellEditing } from "../editing/editableCellController";
 import { useFeatureState } from "../features/featureState";
-import { TREE_STATE } from "../features/stateKeys";
+import { GROUPING_STATE, TREE_STATE } from "../features/stateKeys";
 import type { GridFocusState } from "../focus/useGridFocus";
 import { useKept } from "../hooks/useKept";
 import { useLatest } from "../hooks/useLatest";
@@ -305,6 +305,8 @@ export interface DesktopRowWiring<TRow> {
   railInsets: RailInsets;
   /** Index focus and ARIA address this row by — the source index. */
   focusIndex: number;
+  /** The place the window measures the row at; none for one not measured. */
+  measuredIndex?: number;
   /** Part name for a pinned row. */
   pinPart:
     ReturnType<typeof pinnedRowPart> | ReturnType<typeof pinnedSummaryPart>;
@@ -712,6 +714,7 @@ export function useDesktopTableAssembly<TRow>(
     rowEntries,
     paddingTop = 0,
     paddingBottom = 0,
+    firstEntry,
     measureElement,
     measureRowPair,
     stickyHeader = false,
@@ -748,6 +751,15 @@ export function useDesktopTableAssembly<TRow>(
   const summaryRow = emptyUnderHeader ? undefined : props.summaryRow;
   // A window draws some of a tree's rows; the grid states how many there are.
   const everyNode = useFeatureState(TREE_STATE)?.entries;
+  const everyGrouped = useFeatureState(GROUPING_STATE)?.entries;
+  // The totals below follow every row, the ones outside the window too.
+  const totalsBelow = pinnedSummaryBottom.length > 0;
+  const rowCount = useMemo(() => {
+    if (!totalsBelow) return undefined;
+    const grouped = grouping && (everyGrouped ?? grouping.entries);
+    if (grouped) return grouped.filter(({ kind }) => kind === "row").length;
+    return tree && (everyNode ?? tree.entries).length;
+  }, [everyGrouped, everyNode, grouping, totalsBelow, tree]);
   const assemblyFns = resolveAssembly(assembly);
   const {
     ref: overflowRef,
@@ -984,6 +996,8 @@ export function useDesktopTableAssembly<TRow>(
     insertExtrasBeforeRows: assemblyFns.insertExtrasBeforeRows,
     paddingTop,
     paddingBottom,
+    firstEntry,
+    rowCount,
     grouping,
     entries,
     tree,

@@ -4,6 +4,9 @@ import {
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   ChevronDown,
   ChevronRight,
   GripVertical,
@@ -40,9 +43,19 @@ export function shadcnTableControls<TRow>(): TableChromeSlots<TRow> {
       class: expanded ? "size-4" : "size-4 rtl:rotate-180",
       "aria-hidden": true,
     });
+  const sortIcon = (direction: "asc" | "desc" | undefined) => {
+    const sorted = direction === "asc" ? ArrowUp : ArrowDown;
+    return h(direction ? sorted : ArrowUpDown, {
+      class: direction ? "ms-1 size-3.5" : "ms-1 size-3.5 opacity-50",
+      "aria-hidden": true,
+    });
+  };
   return {
-    SortButton: ({ attrs, content }) =>
-      shadcnAction({ variant: "ghost", ...attrs }, content),
+    SortButton: ({ attrs, content, context }) =>
+      shadcnAction({ variant: "ghost", ...attrs }, [
+        content,
+        sortIcon(context.sortDir),
+      ]),
     SelectionCheckbox: shadcnSelectionCheckbox,
     Card: shadcnCard<TRow>,
     ResizeHandle: ({ attrs }) =>

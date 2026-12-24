@@ -28,6 +28,11 @@ const srOnly = {
 /** The first column holds the row's title, so its bar is the longest. */
 const lineWidth = (column: number) => (column === 0 ? "70%" : "55%");
 
+/** One placeholder line, in a cell of the skeleton or of the table itself. */
+export const loadingLine = (width: string) => (
+  <Skeleton variant="text" width={width} />
+);
+
 /** Skeleton loading placeholder. */
 export function LoadingState({
   rows,
@@ -75,9 +80,7 @@ export function LoadingState({
             {rowKeys.map((r) => (
               <TableRow key={r}>
                 {columnKeys.map((c) => (
-                  <TableCell key={c}>
-                    <Skeleton variant="text" width={lineWidth(c)} />
-                  </TableCell>
+                  <TableCell key={c}>{loadingLine(lineWidth(c))}</TableCell>
                 ))}
               </TableRow>
             ))}

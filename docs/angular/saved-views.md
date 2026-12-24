@@ -92,6 +92,7 @@ import { AdaptSavedViewsPanel } from "@adapttable/angular-unstyled/saved-views";
       [onMove]="move"
       [onSetDefault]="views.setDefault"
       [onRemove]="views.remove"
+      [error]="views.error()"
     />
   `,
 })
@@ -109,6 +110,9 @@ This standalone controller must use the same backend and namespace as the
 table whose state it manages. Two controller instances do not become a
 shared live list merely by using the same storage key; call `reload()` after
 an external change or make one controller the owner of a custom interface.
+
+While `error` is set, the panel shows and announces the menu's line,
+`labels.savedViewsError`, under the views.
 
 The panel focuses its rename input. Enter commits and Escape cancels. It
 shows read-only/default labels and disables unavailable management actions.

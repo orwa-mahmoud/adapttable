@@ -27,7 +27,6 @@ import {
   lastCardLineItem,
   materializeWindowRows,
   measureRowDetailAsPair,
-  observeTablePrint,
   planCardLines,
   resolveBodyVirtualization,
   rowScrollTarget,
@@ -38,13 +37,11 @@ import {
 import {
   type RefObject,
   useCallback,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import { flushSync } from "react-dom";
 
 import { drawnColumns } from "../chrome/drawnColumns";
 import type { TableChrome } from "../chrome/tableChromeContract";
@@ -61,6 +58,7 @@ import {
   useFetchNextPage,
   usePinnedScrollRows,
 } from "./chromeBodyShared";
+import { useNativePrint } from "./nativePrint";
 import { useCardGrid } from "./useCardGrid";
 import { useColumnWindow } from "./useColumnWindow";
 import {
@@ -110,14 +108,11 @@ export function useVirtualChromeBody<TRow>(
   useLayoutEffect(() => {
     if (scrollBox) scrollBoxRef.current = scrollBox;
   }, [scrollBox]);
-  const [printing, setPrinting] = useState(false);
-  useEffect(() => {
-    const owner = chrome.rootRef.current?.ownerDocument.defaultView;
-    if (!owner || (!virtualize && props.virtualizeColumns !== true)) return;
-    return observeTablePrint(owner, getScrollBox, (next) => {
-      flushSync(() => setPrinting(next));
-    });
-  }, [chrome.rootRef, getScrollBox, props.virtualizeColumns, virtualize]);
+  const printing = useNativePrint(
+    virtualize || props.virtualizeColumns === true,
+    chrome.rootRef,
+    getScrollBox
+  );
   const inScrollBox = props.maxHeight != null;
   const measureWindowOffset =
     virtualize && !inScrollBox && props.virtualScrollMargin == null;
@@ -268,7 +263,7 @@ function useCardLineItems<TRow>(
   const expandedIds = useFeatureState(ROW_DETAIL_STATE)?.expansion.expandedIds;
   // The rows that follow an extra row, as one string: a host's inline
   // `extraRows` is a new array on every render too.
-  const afterExtra = (props.extraRows ?? [])
+  const afterExtra = ((cards ? props.extraRows : undefined) ?? [])
     .flatMap((extra) => extra.beforeRowId ?? [])
     .join(ROW_ID_SEPARATOR);
   return useMemo(() => {

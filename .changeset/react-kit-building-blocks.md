@@ -10,6 +10,7 @@ For a kit of your own: `createDesktopTable` takes an optional `HeaderCaption` th
 - `createRowActionIcons` and `createRowEditIcons`, on `@adapttable/react/adapter`, pick a row control's glyph: the host's own first, then your kit's. `pathGlyph` draws a glyph of paths in your kit's own SVG frame, and `dotsGlyph` one of dots.
 - `createPivotField(Row, Button)`, on `@adapttable/react/adapter`, builds the pivot panel's field from your kit's row and compact button.
 - `filtersFormOf(Tree, Fields, widgets)`, on `@adapttable/react/adapter`, builds the body of a filters panel from your kit's condition builder and fields.
+- `KitTable.loadingLine` draws one placeholder line of your kit, for the rows a table shows under a header that stays while a filter's rows load. A kit whose library draws an empty table itself sets `emptyInTable`, and its skeleton is told `inTable`.
 - `tableRenderModel` accepts any `table` that has `columns`, `labels` and `selection`.
 - `useHeaderFilterOverlay` takes `afterEscape`, which runs once Escape has closed the overlay.
 - `@adapttable/react/adapter` has `useLatest` and `useEventCallback`, for a handler or an effect that reads the last committed render, and `useOpenForQuestion`, for a panel that opens when there is something to ask.

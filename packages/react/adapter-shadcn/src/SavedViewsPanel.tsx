@@ -34,6 +34,11 @@ export interface SavedViewsPanelProps {
   readonly onSetDefault: (name: string) => void;
   /** Delete one. */
   readonly onRemove: (name: string) => void;
+  /**
+   * The `error` of `useSavedViews`. While there is one, a line under the views
+   * says they could not be updated; the reason itself is never shown.
+   */
+  readonly error?: unknown;
   /** Labels; falls back to the built-in English. */
   readonly labels?: TableLabels;
   /** Anything of yours that belongs inside the card, under the list. */

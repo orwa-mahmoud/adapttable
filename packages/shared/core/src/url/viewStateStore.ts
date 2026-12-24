@@ -69,11 +69,7 @@ import {
   writeSortLevels,
 } from "./serialize";
 import type { UrlStateAdapter } from "./urlStateAdapter";
-import {
-  parseTableUrlState,
-  proposeTableUrlState,
-  updateTableUrlState,
-} from "./urlStateCodec";
+import { parseTableUrlState, proposeTableUrlState } from "./urlStateCodec";
 
 /* ── Shared plumbing ───────────────────────────────────────────────── */
 
@@ -110,6 +106,13 @@ export interface ViewStateSubscription<TSnapshot> {
   readonly getServerSnapshot: () => TSnapshot;
   /** Listen for changes. Returns the unsubscribe. */
   readonly subscribe: (listener: () => void) => () => void;
+}
+
+/** Say in development that a change is on screen and not in the URL. */
+function warnNoRoom(ns: string): void {
+  devWarn(
+    `a table's state has no room in the URL (namespace "${ns || "(bare)"}"): the last change stays on screen, but a reload, a shared link or a saved view will not have it.`
+  );
 }
 
 function namespaceOf(urlKey: string | undefined): string {
@@ -177,7 +180,8 @@ function extraFromParams(
     if (!key.startsWith(prefix)) return;
     const bare = key.slice(prefix.length);
     extra ??= {};
-    extra[bare] = parsed[bare] ?? "";
+    // A link may name a key every object has, such as `constructor`.
+    extra[bare] = Object.hasOwn(parsed, bare) ? parsed[bare] : "";
   });
   return extra;
 }
@@ -391,13 +395,24 @@ export function createTableViewStore(
     search: initialSearch,
     overrides: initialOverrides,
   };
+  /**
+   * What the URL holds while it has no room for the state on screen. That
+   * state stands until the URL reads as something else, or takes a change.
+   */
+  let kept:
+    { readonly overrides: ViewOverrides; readonly key: string } | undefined;
   let pulling = false;
   /** New extra keys read the filter params differently: read the URL again. */
   let rereadUrl = false;
 
+  /** Whether the URL still reads as it did when it had no room. */
+  const stillKept = (read: ViewOverrides): boolean =>
+    kept !== undefined && stableKey(read) === kept.key;
+
   /** What the store holds after reading `search`; infinite keeps its pages. */
   const heldAfterRead = (search: string): ViewOverrides => {
     const read = overridesOf(search, configured);
+    if (stillKept(read)) return store.read(VIEW_OVERRIDES);
     if (pagesInUrl(configured)) return read;
     return keepLoadedPages(store.read(VIEW_OVERRIDES), read);
   };
@@ -407,6 +422,7 @@ export function createTableViewStore(
     if (!rereadUrl && search === synced.search) return;
     rereadUrl = false;
     const overrides = heldAfterRead(search);
+    if (!stillKept(overridesOf(search, configured))) kept = undefined;
     synced = { search, overrides };
     pulling = true;
     try {
@@ -421,13 +437,22 @@ export function createTableViewStore(
   const push = (): void => {
     if (pulling) return;
     const after = store.read(VIEW_OVERRIDES);
-    const before = synced.overrides;
+    // A change the URL had no room for is still to be written with this one.
+    const before = kept?.overrides ?? synced.overrides;
     const written = store.read(VIEW_WRITTEN);
-    adapter.setSearch(
-      updateTableUrlState(adapter.getSearch(), ns, (params) =>
-        writeOverrides(params, before, after, written, ns, configured)
-      )
+    const { search, accepted } = proposeTableUrlState(
+      adapter.getSearch(),
+      ns,
+      (params) => writeOverrides(params, before, after, written, ns, configured)
     );
+    if (accepted) {
+      kept = undefined;
+    } else {
+      const overrides = overridesOf(search, configured);
+      kept = { overrides, key: stableKey(overrides) };
+      warnNoRoom(ns);
+    }
+    adapter.setSearch(search);
     synced = { search: adapter.getSearch(), overrides: after };
   };
   store.slice(VIEW_OVERRIDES).subscribe(push);
@@ -639,9 +664,7 @@ export function createUrlSliceStore<T, TConfig extends object>(
     );
     if (!accepted) {
       unwritten = { value, over: client(search, version) };
-      devWarn(
-        `a table's state has no room in the URL (namespace "${ns || "(bare)"}"): the last change stays on screen, but a reload or a shared link will not have it.`
-      );
+      warnNoRoom(ns);
     }
     adapter.setSearch(search);
     if (!accepted) notify();

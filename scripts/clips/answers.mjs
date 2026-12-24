@@ -15,6 +15,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { textProblems } from "./checks.mjs";
+
 /** The saved answers, committed as text. */
 export const ANSWERS_PATH = fileURLToPath(
   new URL("./ai-answers.json", import.meta.url)
@@ -250,9 +252,6 @@ export function capabilityKeys(system) {
 /** The two tools the example backend answers besides the capabilities. */
 const BACKEND_TOOLS = ["describe", "read"];
 
-/** A path into somebody's home folder. */
-const HOME_PATH = /\/Users\/|\/home\/|[A-Za-z]:\\Users\\/;
-
 /** The JSON object a model wrote, or an error that says what it wrote. */
 function parseDocument(raw) {
   if (raw.includes("```")) {
@@ -290,12 +289,27 @@ function checkCall(call, known, raw) {
   }
 }
 
-/** Refuse text that names the account or the computer that recorded it. */
-function checkPrivate(raw, forbidden) {
-  if (HOME_PATH.test(raw)) {
-    throw new Error("The answer contains a path into a home folder");
+/** Every key and every text of a document, one to a line. */
+function wordsOf(value) {
+  if (typeof value === "string") return value;
+  if (!value || typeof value !== "object") return "";
+  return Object.entries(value)
+    .flatMap(([key, held]) => [key, wordsOf(held)])
+    .join("\n");
+}
+
+/**
+ * Refuse text a clip must not show, and text that names the account or the
+ * computer that recorded it. The document is read as its words, where no
+ * escape of the JSON hides one, and as it is written, which is what is saved.
+ */
+function checkPrivate(raw, body, forbidden) {
+  const words = wordsOf(body);
+  const [problem] = textProblems(words);
+  if (problem !== undefined) {
+    throw new Error(`The answer must not be saved: ${problem}`);
   }
-  const lower = raw.toLowerCase();
+  const lower = `${raw}\n${words}`.toLowerCase();
   const word = forbidden.find(
     (entry) => entry !== "" && lower.includes(entry.toLowerCase())
   );
@@ -324,7 +338,7 @@ export function checkAnswer(raw, { system, forbidden = [] }) {
   const known = capabilityKeys(system);
   const calls = Array.isArray(body.toolCalls) ? body.toolCalls : [];
   for (const call of calls) checkCall(call, known, raw);
-  checkPrivate(raw, forbidden);
+  checkPrivate(raw, body, forbidden);
   return body;
 }
 
@@ -469,9 +483,9 @@ export function claudeArgs({ systemFile, model }) {
 }
 
 /**
- * The environment the Claude CLI is started in. An API key in the
+ * The environment the Claude CLI is started in. An API key or a token in the
  * environment would be used, and billed, in place of the signed-in account,
- * so none is passed on; and no instruction or memory file is read.
+ * so neither is passed on; and no instruction or memory file is read.
  *
  * @param {NodeJS.ProcessEnv} env
  * @returns {NodeJS.ProcessEnv}
@@ -479,6 +493,7 @@ export function claudeArgs({ systemFile, model }) {
 export function cliEnvironment(env) {
   const rest = { ...env };
   delete rest.ANTHROPIC_API_KEY;
+  delete rest.ANTHROPIC_AUTH_TOKEN;
   return {
     ...rest,
     CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1",

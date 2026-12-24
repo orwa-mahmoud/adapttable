@@ -22,6 +22,7 @@ import {
   useHostSlots,
   useTableSurface,
   withKitEnvironment,
+  sortGlyph,
 } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
 import { computed, h } from "vue";
@@ -81,7 +82,8 @@ const options = computed(() => ({
 }));
 function controls(): TableChromeSlots<TRow> {
   return {
-    SortButton: ({ attrs, content }) => rekaButton(attrs, content),
+    SortButton: ({ attrs, content, context }) =>
+      rekaButton(attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: (control) =>
       shell.table.isMobile.value
         ? h(

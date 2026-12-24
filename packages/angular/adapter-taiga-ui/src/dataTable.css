@@ -2,7 +2,7 @@
   --adapt-cell-pad: 0.75rem;
   color: var(--tui-text-primary);
   background: var(--tui-background-base);
-  font: var(--tui-font-text-m);
+  font: var(--tui-typography-body-m);
   min-inline-size: 0;
   max-inline-size: 100%;
 }
@@ -26,6 +26,12 @@
 [data-adapttable-kit="taiga-ui"] th {
   font-weight: 600;
   background: var(--tui-background-neutral-1);
+}
+/* A heading that sorts reads as the headings beside it that do not. Naming
+ * the cell keeps this ahead of the size's own font. */
+[data-adapttable-kit="taiga-ui"] th [data-taiga-part="sort-button"] {
+  color: inherit;
+  font: inherit;
 }
 /* A selected row takes a tint of Taiga's accent over the base surface. */
 [data-adapttable-kit="taiga-ui"] tr[data-selected] > td {

@@ -5152,8 +5152,7 @@
   border: 0;
   color: inherit;
   background: transparent;
-  font-size: inherit;
-  font-weight: 600;
+  font: inherit;
   padding: 0;
 }
 

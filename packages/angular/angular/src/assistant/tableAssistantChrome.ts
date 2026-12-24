@@ -425,11 +425,13 @@ export class AdaptTableAssistantChrome {
     effect(() => {
       if (!this.review()) this.expanded.set(false);
     });
+    // Read alone: a turn's other changes must not cancel the pending focus.
+    const isOpen = computed(() => this.props().open);
     let wasOpen: boolean | undefined;
     let previousSurface: HTMLElement | undefined;
     let restorePending = false;
     afterRenderEffect((onCleanup) => {
-      const open = this.props().open;
+      const open = isOpen();
       const surface = this.surface()?.nativeElement;
       const anchor = this.launcherAnchor()?.nativeElement;
       if (open) restorePending = false;

@@ -617,8 +617,13 @@ export function createSavedViewsController(
       ? pending.then(() => store.list())
       : Promise.resolve().then(() => store.list());
     void listed.then(
-      (remote) => {
-        if (current === ticket) show(migrateAll(remote, migrate));
+      (reply: unknown) => {
+        if (current !== ticket) return;
+        if (Array.isArray(reply)) {
+          show(migrateAll(reply.filter(isSavedView), migrate));
+        } else {
+          show([], new TypeError("The saved views store answered no list."));
+        }
       },
       (error: unknown) => {
         // A store that cannot be reached leaves the list empty: the table

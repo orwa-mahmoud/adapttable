@@ -76,8 +76,10 @@ fields beside the builder.
 
 When a search or filter hides every row, the header stays with the open
 overlay, its field and the focus, and the empty view with its "Clear all"
-stands below it, in the place of the rows. A table with no data at all shows
-the empty view alone.
+stands below it, in the place of the rows. The header stays too while a source
+loads the rows of a changed filter, with the loading view, or your `#loading`
+template, below it. A first load, and a table with no data at all, show their
+view alone.
 
 ## A compact row in a custom table
 

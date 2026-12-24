@@ -68,7 +68,8 @@ for a stable comparable value. Use primitives accepted by `SortableValue`.
 
 `multiSort()` from your kit's `/multi-sort` entry makes Shift-click add a
 column to the existing chain. Each member cycles ascending, descending and
-removed. Headers show sort priority. A normal single-column sort replaces
+removed. Each header shows its place in the chain and the arrow of its own
+direction. A normal single-column sort replaces
 the chain.
 
 With a prebuilt source, `source().setSort("amount", "desc")` sets a single

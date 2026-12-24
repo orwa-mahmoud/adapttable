@@ -91,6 +91,10 @@ export const koAssistant: AssistantLocaleLabels = {
         "interrupt-unsupported": "이 테이블이 할 수 없는 것을 요청했습니다.",
         "output-denied": "그중 일부는 실행이 허용되지 않았습니다.",
         "not-run": "실행되지 않았습니다.",
+        "request-failed":
+          "어시스턴트가 답변하지 못했습니다. 다시 시도하거나 다른 방식으로 요청해 주세요.",
+        "undo-failed":
+          "실행 취소되지 않았습니다. 그 사이 테이블이 바뀌었을 수 있으니 확인한 뒤 직접 되돌려 주세요.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>
