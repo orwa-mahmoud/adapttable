@@ -7,7 +7,7 @@
  * abandoned without changing anything.
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, forwardRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -80,6 +80,23 @@ const slots: SavedViewsPanelSlots = {
   ),
 };
 
+/** The rename field as a kit that hands its ref over writes it. */
+const RefInput = forwardRef<
+  HTMLInputElement,
+  Omit<Parameters<SavedViewsPanelSlots["Input"]>[0], "ref">
+>(function RefInput({ label, value, onChange }, ref) {
+  return (
+    <input
+      ref={ref}
+      aria-label={label}
+      value={value}
+      onChange={(event) => {
+        onChange(event.target.value);
+      }}
+    />
+  );
+});
+
 function renderPanel(
   over: Partial<Parameters<typeof SavedViewsPanelChrome>[0]> = {}
 ) {
@@ -121,6 +138,13 @@ const settle = () =>
   );
 
 describe("SavedViewsPanelChrome — focus", () => {
+  it("draws a rename field written with forwardRef, and focuses it", () => {
+    renderPanel({ slots: { ...slots, Input: RefInput } });
+    fireEvent.click(screen.getByRole("button", { name: "Rename view: Mine" }));
+    expect(screen.getByRole("textbox")).toHaveValue("Mine");
+    expect(screen.getByRole("textbox")).toHaveFocus();
+  });
+
   function LivePanel() {
     const [views, setViews] = useState(VIEWS);
     return (
