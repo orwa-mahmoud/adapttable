@@ -5,6 +5,7 @@ import {
   h,
   nextTick,
   shallowRef,
+  type VNodeChild,
 } from "vue";
 
 /** What every shared suite needs of a Vue kit to draw its table. */
@@ -39,19 +40,24 @@ export async function settle(): Promise<void> {
 /** Mounts a kit's table without a URL of its own, on a desktop by default. */
 export async function mountTable(
   kit: VueKitTable,
-  props: Props
+  props: Props,
+  slots: Readonly<Record<string, () => VNodeChild>> = {}
 ): Promise<MountedTable> {
   const current = shallowRef<Props>(props);
   const root = document.createElement("div");
   document.body.append(root);
   const app = createApp({
     render: () =>
-      h(kit.DataTable, {
-        rowKey: (row: { id: string }) => row.id,
-        urlSync: false,
-        forceMobile: false,
-        ...current.value,
-      }),
+      h(
+        kit.DataTable,
+        {
+          rowKey: (row: { id: string }) => row.id,
+          urlSync: false,
+          forceMobile: false,
+          ...current.value,
+        },
+        slots
+      ),
   });
   kit.install?.(app);
   app.mount(root);
