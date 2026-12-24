@@ -53,6 +53,8 @@ export class AdaptTableSkeleton {
   readonly variant = input.required<"table" | "cards">();
   /** Labels, for the visually hidden loading sentence. */
   readonly labels = input.required<Required<TableLabels>>();
+  /** Whether the skeleton draws a header row; not under the table's own. */
+  readonly hasHeader = input(true);
   /** Whether the actions column is drawn, so the skeleton matches it. */
   readonly hasActions = input(false);
 

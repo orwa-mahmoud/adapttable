@@ -176,6 +176,8 @@ export function emptyUnderHeaderTests(
         await set({ data: [], loading: true });
         expect(all("loading")).toHaveLength(1);
         expect(all("empty")).toHaveLength(0);
+        expect(all("loading-row").length).toBeGreaterThan(0);
+        expect(all("loading-header-row")).toHaveLength(0);
         expectKept();
 
         await type(field, "");

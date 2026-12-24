@@ -306,6 +306,7 @@
               [variant]="v.table.isMobile() ? 'cards' : 'table'"
               [labels]="v.table.labels()"
               [hasActions]="v.showActions()"
+              [hasHeader]="!emptyUnderHeader()"
             />
           }
         </ng-template>

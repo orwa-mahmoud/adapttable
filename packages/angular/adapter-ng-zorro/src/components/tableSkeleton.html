@@ -10,24 +10,26 @@
       [nzShowPagination]="false"
       [nzTemplateMode]="true"
     >
-      <!-- The table's own classes, as on the real table: NG-ZORRO then
-           leaves the head where the server drew it. -->
-      <thead class="ant-table-thead">
-        <tr data-adapttable-part="loading-header-row">
-          @for (column of columnKeys(); track column) {
-            <th scope="col" data-adapttable-part="loading-header-cell">
-              <nz-skeleton-element
-                data-adapttable-part="loading-line"
-                nzType="input"
-                nzSize="small"
-                [nzActive]="true"
-                [nzBlock]="true"
-                [style.width]="lineWidth(column)"
-              ></nz-skeleton-element>
-            </th>
-          }
-        </tr>
-      </thead>
+      @if (hasHeader()) {
+        <!-- The table's own classes, as on the real table: NG-ZORRO then
+             leaves the head where the server drew it. -->
+        <thead class="ant-table-thead">
+          <tr data-adapttable-part="loading-header-row">
+            @for (column of columnKeys(); track column) {
+              <th scope="col" data-adapttable-part="loading-header-cell">
+                <nz-skeleton-element
+                  data-adapttable-part="loading-line"
+                  nzType="input"
+                  nzSize="small"
+                  [nzActive]="true"
+                  [nzBlock]="true"
+                  [style.width]="lineWidth(column)"
+                ></nz-skeleton-element>
+              </th>
+            }
+          </tr>
+        </thead>
+      }
       <tbody class="ant-table-tbody">
         @for (row of rowKeys(); track row) {
           <tr data-adapttable-part="loading-row">
