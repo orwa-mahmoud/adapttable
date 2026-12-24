@@ -1,5 +1,8 @@
 /** Optional factories adapt shared controllers; the shell projects their models. */
-import { selectionStats as computeSelectionStats } from "@adapttable/core";
+import {
+  selectionStats as computeSelectionStats,
+  type TableSource,
+} from "@adapttable/core";
 import {
   cellNavigationChannels,
   COLUMN_SELECT,
@@ -31,6 +34,16 @@ import {
 import { GridFocusAnnouncer } from "./navigationChrome";
 import { useFindInTable } from "./useFindInTable";
 import { useGridFocus } from "./useGridFocus";
+/**
+ * How many rows the grid spans. A page of a longer list counts the whole list.
+ * Otherwise the last row is the last one drawn: the rows of a closed group or
+ * branch have no place in the grid.
+ */
+function reachableRows<TRow>(source: TableSource<TRow>, drawn: number): number {
+  return source.total > source.rows.length
+    ? Math.max(source.total, drawn)
+    : drawn;
+}
 function useNavigationMount<TRow>(context: FeatureMountContext<TRow>): void {
   const history = context.state.get(editHistoryModelKey<TRow>());
   const editing = context.state.get(editingModelKey<TRow>());
@@ -47,8 +60,8 @@ function useNavigationMount<TRow>(context: FeatureMountContext<TRow>): void {
         rows: rows.value,
         columns: table.columns.value,
         columnsWindowed: host.virtualizeColumns === true,
-        rowCount: Math.max(
-          context.source.value.total,
+        rowCount: reachableRows(
+          context.source.value,
           table.windowStart.value + rows.value.length
         ),
         firstRowIndex: table.windowStart.value,

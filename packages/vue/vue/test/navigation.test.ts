@@ -17,6 +17,7 @@ import {
 } from "vue";
 
 import { extendFeature } from "../src/features/tableFeature";
+import { tree } from "../src/features/tree";
 import { DesktopTableChrome } from "../src/layout/tableChrome";
 import { FILL_HANDLE_CONTROL, FIND_BUTTON } from "../src/navigation/contracts";
 import {
@@ -177,6 +178,7 @@ function mounted(overrides: Partial<UseDataTableShellOptions<Row>> = {}) {
                   SortButton: (control) =>
                     h("button", control.attrs, [control.content]),
                   SelectionCheckbox: (control) => h("input", control.attrs),
+                  TreeToggle: (control) => h("button", control.attrs),
                 },
               }),
               shell.renderNavigationAfter(),
@@ -273,6 +275,44 @@ it("projects row focus, column selection, statistics and range callbacks", async
   await nextTick();
   focus.selectColumn(1);
   expect(view.shell.gridFocus.value).toBeUndefined();
+});
+it("counts the rows a reader can reach when a branch is closed", async () => {
+  const view = mounted({
+    data: [...rows, { id: "h", name: "Hedy", score: 20 }],
+    features: [
+      extendFeature(cellNavigation(), draws),
+      tree<Row>({
+        getParentId: (row) => (row.id === "g" ? "a" : undefined),
+      }),
+    ],
+  });
+  await nextTick();
+  const grid = element(view.root, '[role="grid"]');
+  expect(grid.getAttribute("aria-rowcount")).toBe("2");
+  const first = element(view.root, '[data-grid-cell="0:0"]');
+  first.focus();
+  await key(first, "End", { ctrlKey: true });
+  expect(document.activeElement).toBe(
+    element(view.root, '[data-grid-cell="1:1"]')
+  );
+  view.shell.tree.value?.expansion.toggle("a");
+  await nextTick();
+  expect(grid.getAttribute("aria-rowcount")).toBe("3");
+});
+it("counts the whole list while a page of it is drawn", async () => {
+  const view = mounted({
+    data: Array.from({ length: 60 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${index}`,
+      score: index,
+    })),
+    features: [extendFeature(cellNavigation(), draws)],
+  });
+  await nextTick();
+  expect(view.root.querySelectorAll("tbody tr").length).toBeLessThan(60);
+  expect(
+    element(view.root, '[role="grid"]').getAttribute("aria-rowcount")
+  ).toBe("60");
 });
 it("uses the actual projected span cells and ignores summary rows", async () => {
   const view = mounted();
