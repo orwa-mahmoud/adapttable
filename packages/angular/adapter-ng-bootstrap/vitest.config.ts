@@ -20,6 +20,10 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: /^kit-under-test\/(.+)$/,
+        replacement: path.resolve(packageDir, "$1/index.ts"),
+      },
+      {
         find: /^@adapttable\/angular$/,
         replacement: path.resolve(packageDir, "../angular/src/index.ts"),
       },
