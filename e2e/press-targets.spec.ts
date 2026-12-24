@@ -85,8 +85,8 @@ for (const kit of KITS) {
   }
 }
 
-/** A finger's target, in pixels. */
-const FINGER = 44;
+/** A finger's target, in pixels, less what a fraction of a pixel rounds away. */
+const FINGER = 44 - 0.01;
 
 /** What a press on a checkbox may hit: its label, or the box alone. */
 const targetOf = (checkbox: Locator) =>
