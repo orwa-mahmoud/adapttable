@@ -15,19 +15,14 @@ import {
   reportedCellRange,
 } from "@adapttable/core/binding";
 import { beginCellEdit } from "@adapttable/core/editing";
-import {
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-} from "react";
+import { type ReactNode, useCallback, useContext, useEffect } from "react";
 
 import { drawnColumns } from "../chrome/drawnColumns";
 import type { EditableCellEditing } from "../editing/editableCellController";
 import { useFindFocus } from "../find/useFindInTable";
 import { GridFocusAnnouncer } from "../focus/GridFocusAnnouncer";
 import { type GridFocusState, useGridFocus } from "../focus/useGridFocus";
+import { useLatest } from "../hooks/useLatest";
 import { RowScrollContext } from "../virtual/rowScroll";
 import { GRID_FOCUS_ANNOUNCER_RENDER } from "./areaRegions";
 import { useDrawnSource } from "./drawnRows";
@@ -139,19 +134,17 @@ function LiveCellNav<TRow>({
     gridFocus.selectRange,
     { find, trackFocus: gridFocus.trackFocus }
   );
-  const reportRange = useRef(hostProps.onCellRangeChange);
-  reportRange.current = hostProps.onCellRangeChange;
+  const reportRange = useLatest(hostProps.onCellRangeChange);
   const wired = hostProps.onCellRangeChange !== undefined;
   // A lone focused cell is not a selection, so it reports `null`, and the
   // host hears only when the reported rectangle changes.
   const range = reportedCellRange(gridFocus.range);
   const rangeKey = cellRangeKey(range);
-  const latestRange = useRef(range);
-  latestRange.current = range;
+  const latestRange = useLatest(range);
   useEffect(() => {
     if (!wired) return;
     reportRange.current?.(latestRange.current);
-  }, [wired, rangeKey]);
+  }, [wired, rangeKey, reportRange, latestRange]);
   return children(gridFocus);
 }
 

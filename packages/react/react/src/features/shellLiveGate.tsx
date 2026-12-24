@@ -26,6 +26,7 @@ import type { DataTableShellResult } from "../useDataTableShell";
 import { useDrawnSource } from "./drawnRows";
 import type { LiveStageProps, ShellLive } from "./liveStage";
 import {
+  type TableRuntimeReader,
   useCurrentTableRuntimeReader,
   useLiveStages,
   usePublishTableRuntime,
@@ -193,21 +194,30 @@ function PublishLiveOperations<TRow>({
   const input = liveShellOperations(shell, live);
   publishShellOverlay(shell.chrome, input);
   const prior = useCurrentTableRuntimeReader<TRow>();
-  // Layered over the chrome's view on first read, never during render.
+  usePublishTableRuntime(withLiveOperations(prior, input));
+  return children(finishShellLive(shell, live));
+}
+
+/**
+ * The chrome's reader with the live operations over its view. The view is
+ * layered on its first read, never during render.
+ */
+function withLiveOperations<TRow>(
+  prior: TableRuntimeReader<TRow>,
+  input: ShellOperationInput<TRow>
+): TableRuntimeReader<TRow> {
   let projected: TableRuntimeView<TRow> | undefined | null = null;
-  const view = (): TableRuntimeView<TRow> | undefined => {
-    if (projected === null) {
-      const current = prior.view?.();
-      projected = current ? withShellOperations(current, input) : undefined;
-    }
-    return projected;
-  };
-  usePublishTableRuntime<TRow>({
+  return {
     rows: () => prior.rows(),
     labels: () => prior.labels(),
-    view,
-  });
-  return children(finishShellLive(shell, live));
+    view: () => {
+      if (projected === null) {
+        const current = prior.view?.();
+        projected = current ? withShellOperations(current, input) : undefined;
+      }
+      return projected;
+    },
+  };
 }
 
 /** Armed shell operations from the controllers this gate just ran. */

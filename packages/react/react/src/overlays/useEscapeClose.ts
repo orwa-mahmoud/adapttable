@@ -18,7 +18,9 @@
  */
 
 import { shouldEscapeClose } from "@adapttable/core/binding";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+
+import { useLatest } from "../hooks/useLatest";
 
 /** Tuning for {@link useEscapeClose}. @public */
 export interface EscapeCloseOptions {
@@ -46,11 +48,9 @@ export function useEscapeClose(
 ): void {
   // Held in refs so an inline arrow or object at the call site does not
   // resubscribe the listener on every render.
-  const closeRef = useRef(close);
-  closeRef.current = close;
+  const closeRef = useLatest(close);
   const ignoreWithin = options.ignoreWithin;
-  const ignoreRef = useRef(ignoreWithin);
-  ignoreRef.current = ignoreWithin;
+  const ignoreRef = useLatest(ignoreWithin);
 
   useEffect(() => {
     if (!open) return;
@@ -63,5 +63,5 @@ export function useEscapeClose(
     return () => {
       document.removeEventListener("keydown", onKey, true);
     };
-  }, [open]);
+  }, [open, closeRef, ignoreRef]);
 }

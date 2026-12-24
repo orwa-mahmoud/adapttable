@@ -45,6 +45,7 @@ import {
   ApprovalReviewChrome,
   type ApprovalReviewSlots,
 } from "../editing/ApprovalReviewChrome";
+import { useLatest } from "../hooks/useLatest";
 import { AssistantComposer } from "./AssistantComposer";
 import { CloseIcon, SettingsIcon, SuggestionIcon } from "./assistantIcons";
 import {
@@ -604,7 +605,12 @@ function Body({
   readonly approval?: AgentApprovalPending | null;
   readonly receipts?: boolean;
 }): ReactElement {
-  const scroll = useConversationScroll(assistant.messages.length);
+  const {
+    ref: conversationRef,
+    onScroll,
+    hasUnseen,
+    jumpToLatest,
+  } = useConversationScroll(assistant.messages.length);
   const [expanded, setExpanded] = useState(false);
   // Omitted leaves the built-in greeting; an empty string is a host asking
   // for silence, which is a value and has to travel as one.
@@ -614,9 +620,7 @@ function Body({
   // modal is named here, never given a second set of controls.
   const mine = approval?.presentation === "widget" ? approval : null;
   const review = approvalReview(mine, labels);
-  useEffect(() => {
-    if (!review) setExpanded(false);
-  }, [review]);
+  if (!review && expanded) setExpanded(false);
   const Button = slots.Button;
   // A write waiting on the reader parks the transcript's own indicators; the
   // approval is what is happening, and two things claiming to be are one too
@@ -647,8 +651,8 @@ function Body({
         />
       ) : null}
       <div
-        ref={scroll.ref}
-        onScroll={scroll.onScroll}
+        ref={conversationRef}
+        onScroll={onScroll}
         data-adapttable-part="assistant-conversation"
         hidden={showingFullList}
         // Never sideways. A bubble's tail sits outside the bubble, and a
@@ -724,7 +728,7 @@ function Body({
           }
         </p>
       ) : null}
-      {scroll.hasUnseen ? (
+      {hasUnseen ? (
         <span
           style={{
             position: "absolute",
@@ -739,7 +743,7 @@ function Body({
             }
             part="assistant-jump-latest"
             variant="secondary"
-            onClick={scroll.jumpToLatest}
+            onClick={jumpToLatest}
           />
         </span>
       ) : null}
@@ -807,6 +811,35 @@ function openSurface({
 }
 
 /**
+ * Close the panel. Dictation stops with it, however it was closed, and with
+ * the table.
+ */
+function useClosing(
+  open: boolean,
+  onOpenChange: TableAssistantChromeProps["onOpenChange"],
+  speech: TableAssistantChromeProps["speech"]
+): () => void {
+  const speechRef = useLatest(speech);
+  const voiceWasOpen = useRef(open);
+  const close = useCallback(() => {
+    speechRef.current?.stop();
+    voiceWasOpen.current = false;
+    onOpenChange(false);
+  }, [onOpenChange, speechRef]);
+  useEffect(() => {
+    if (voiceWasOpen.current && !open) speechRef.current?.stop();
+    voiceWasOpen.current = open;
+  }, [open, speechRef]);
+  useEffect(
+    () => () => {
+      speechRef.current?.stop();
+    },
+    [speechRef]
+  );
+  return close;
+}
+
+/**
  * The assistant panel.
  *
  * @param props - See {@link TableAssistantChromeProps}.
@@ -859,24 +892,7 @@ export function TableAssistantChrome({
     : {};
   const Button = slots.Button;
 
-  const speechRef = useRef(speech);
-  speechRef.current = speech;
-  const voiceWasOpen = useRef(open);
-  const close = useCallback(() => {
-    speechRef.current?.stop();
-    voiceWasOpen.current = false;
-    onOpenChange(false);
-  }, [onOpenChange]);
-  useEffect(() => {
-    if (voiceWasOpen.current && !open) speechRef.current?.stop();
-    voiceWasOpen.current = open;
-  }, [open]);
-  useEffect(
-    () => () => {
-      speechRef.current?.stop();
-    },
-    []
-  );
+  const close = useClosing(open, onOpenChange, speech);
 
   // Opening puts the reader where they were going. The launcher leaves the
   // document when the panel takes its place, so without this a keyboard

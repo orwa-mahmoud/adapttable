@@ -853,6 +853,18 @@ interface CardWindow<TRow> {
   listStyle: ReturnType<typeof mobileCardListStyle>;
 }
 
+/** The box a card list scrolls in, and the callback that takes it. */
+function useScrollBox(): readonly [
+  box: { readonly current: HTMLElement | null },
+  attach: (node: HTMLElement | null) => void,
+] {
+  const boxRef = useRef<HTMLElement | null>(null);
+  const attach = useCallback((node: HTMLElement | null) => {
+    boxRef.current = node;
+  }, []);
+  return [boxRef, attach];
+}
+
 /**
  * Window the mobile card list, when a window is on offer.
  *
@@ -884,10 +896,7 @@ function AntdCardWindow<TRow>({
   children: (window: CardWindow<TRow>) => ReactNode;
 }>): ReactNode {
   const filled = useFeatureSlotFilled(KEYED_WINDOW);
-  const scrollRef = useRef<HTMLElement | null>(null);
-  const listRef = useCallback((node: HTMLElement | null) => {
-    scrollRef.current = node;
-  }, []);
+  const [scrollRef, listRef] = useScrollBox();
   const listStyle = mobileCardListStyle(props.maxHeight);
   const inBox = props.maxHeight != null;
   const keys = rows.map((row) => rowKey(row));
@@ -895,7 +904,7 @@ function AntdCardWindow<TRow>({
     <>
       {cardsFor(window)}
       <KeyedScrollRegistration
-        target={scrollTarget}
+        targetRef={scrollTarget}
         keys={keys}
         keyed={window}
       />
@@ -991,7 +1000,7 @@ function AntdGroupingWindow<TRow>({
         }
       )}
       <KeyedScrollRegistration
-        target={scrollTarget}
+        targetRef={scrollTarget}
         keys={keys}
         keyed={window}
       />
@@ -1752,6 +1761,7 @@ function AntdFrame({
     [fullscreenContainer]
   );
   useMountStagger(rootRef, [rowCount, mobile], { enabled: animate });
+  const loadMoreRef = loadMore?.ref;
   return (
     <div ref={rootRef} {...rootProps} data-adapttable-part="root">
       <style>{PINNED_ROW_CSS + DROP_LINE_CSS}</style>
@@ -1775,7 +1785,7 @@ function AntdFrame({
           {footers}
           {loadMore && (
             <Flex
-              ref={loadMore.ref}
+              ref={loadMoreRef}
               data-adapttable-part="load-more"
               justify="center"
             >

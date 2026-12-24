@@ -24,10 +24,12 @@ import {
   headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
+  useLatest,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import { Menu } from "@base-ui/react/menu";
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { Button as UiButton, IconButton as UiIconButton, Text } from "../ui";
@@ -223,13 +225,9 @@ function RowMoveMenu({
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
   const portalContainer = usePortalContainer();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOpenForQuestion(confirmation);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const confirmationRef = useRef(confirmation);
-  confirmationRef.current = confirmation;
-  useEffect(() => {
-    if (confirmation) setOpen(true);
-  }, [confirmation]);
+  const confirmationRef = useLatest(confirmation);
 
   const restoreTriggerFocus = () => {
     queueMicrotask(() => restoreFocusSoon(triggerRef.current));
@@ -243,11 +241,13 @@ function RowMoveMenu({
     <span data-adapttable-part="row-move-menu">
       <Menu.Root
         open={open}
-        onOpenChange={rowMoveMenuOpenChange({
-          setOpen,
-          confirming: () => confirmationRef.current,
-          restoreTriggerFocus,
-        })}
+        onOpenChange={(...change) =>
+          rowMoveMenuOpenChange({
+            setOpen,
+            confirming: () => confirmationRef.current,
+            restoreTriggerFocus,
+          })(...change)
+        }
       >
         <Menu.Trigger
           render={

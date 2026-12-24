@@ -103,11 +103,10 @@ export function AgentApprovalChrome({
   const open = review !== null;
   const reject = mine?.reject;
 
+  if (!open && expanded) setExpanded(false);
+
   useEffect(() => {
-    if (!open) {
-      setExpanded(false);
-      return;
-    }
+    if (!open) return;
     const root = regionRef.current;
     if (!root) return;
     const first = root.querySelector<HTMLElement>(

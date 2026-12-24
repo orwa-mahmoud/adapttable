@@ -114,6 +114,7 @@ export function ChecklistChrome<TRow>({
   const labels = resolveFeatureLabels(labelOverrides, FILTER_GROUPS);
   const state = useChecklistFilter(def, source);
   const window = useChecklistWindow(state.visible.length, state.virtualize);
+  const { ref: listRef } = window;
   if (!state.available) return null;
   const Search = slots.Search;
   const Button = slots.Button;
@@ -147,7 +148,7 @@ export function ChecklistChrome<TRow>({
         <Button label={labels.checklistClear} onClick={state.clear} />
       </div>
       <div
-        ref={window.ref}
+        ref={listRef}
         data-adapttable-part="filter-checklist-list"
         data-virtualized={state.virtualize ? "true" : "false"}
         className={

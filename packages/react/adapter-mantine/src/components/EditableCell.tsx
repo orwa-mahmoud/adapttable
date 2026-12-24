@@ -39,12 +39,13 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
+  const { focusRef } = ctrl;
   const refused = error !== undefined;
   return (
     <>
       <MantineCheckbox
         error={refused}
-        ref={ctrl.focusRef}
+        ref={focusRef}
         data-adapttable-part="edit-cell-editor"
         aria-label={label}
         checked={checked}
@@ -72,11 +73,12 @@ function MultiSelect({
   error,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
+  const { focusRef } = ctrl;
   return (
     <MantineMultiSelect
       error={error}
       {...aria}
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
       {...useFieldSize()}
@@ -96,11 +98,12 @@ function Select({
   error,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
+  const { focusRef } = ctrl;
   return (
     <MantineSelect
       error={error}
       {...aria}
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
       {...useFieldSize()}
@@ -122,11 +125,12 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
+  const { focusRef } = ctrl;
   return (
     <TextInput
       error={error}
       {...aria}
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
       {...useFieldSize()}

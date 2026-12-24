@@ -131,6 +131,9 @@ function syncEngine<TRow>(
  * published when React commits it, which is the same moment the screen
  * changes. `tableId` and `defaults` are read once.
  *
+ * The React Compiler leaves this hook as it is: staging a change is a write
+ * the render makes to the engine, so it has to run on every render.
+ *
  * @public
  */
 export function useTableEngine<TRow>(

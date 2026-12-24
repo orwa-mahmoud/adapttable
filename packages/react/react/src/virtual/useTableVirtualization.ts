@@ -24,6 +24,7 @@ import {
 import { useVirtualizer, useWindowVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useLatest } from "../hooks/useLatest";
 import { useRowPairMeasurer } from "./measureRowPair";
 
 /** The attribute a measured element states its index in, by default. */
@@ -97,6 +98,10 @@ export function useTableVirtualization<TRow>(
 /**
  * {@link useTableVirtualization}, plus the virtualizer's own scroll — what the
  * table's body needs to bring an unrendered row into the window.
+ *
+ * The React Compiler leaves this hook and {@link useKeyedVirtualizer} as they
+ * are: TanStack Virtual's virtualizer changes in place, so what it returns
+ * cannot be kept.
  */
 export function useTableVirtualizer<TRow>({
   rows,
@@ -299,8 +304,7 @@ export function useKeyedVirtualizer(
   // The end of the list is counted in items: where a key stands for a line of
   // cards, a page that only fills the last line leaves the key count as it
   // was, and a count of keys would never ask for the next page.
-  const lastItemOfRef = useRef(lastItemOf);
-  lastItemOfRef.current = lastItemOf;
+  const lastItemOfRef = useLatest(lastItemOf);
   const endCount = itemCount ?? keys.length;
   const [endLatch] = useState(() => new EndReachedLatch());
   useEffect(() => {
@@ -312,7 +316,15 @@ export function useKeyedVirtualizer(
     if (endLatch.check(active, endCount, last)) {
       onEndReached?.();
     }
-  }, [active, endLatch, onEndReached, endCount, itemCount, virtualItems]);
+  }, [
+    active,
+    endLatch,
+    onEndReached,
+    endCount,
+    itemCount,
+    virtualItems,
+    lastItemOfRef,
+  ]);
 
   const scrollToIndex = useCallback(
     (index: number) => {

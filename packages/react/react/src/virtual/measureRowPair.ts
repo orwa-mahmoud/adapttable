@@ -18,7 +18,9 @@ import {
   RowPairMeasureController,
   type RowPairMeasurer,
 } from "@adapttable/core/binding";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { useLatest } from "../hooks/useLatest";
 
 /**
  * What a virtualizer must offer for a pair to be measurable.
@@ -52,8 +54,7 @@ export function useRowPairMeasurer(
 ): RowPairMeasurer {
   // One controller for the table's life: the pairs it tracks outlive a
   // virtualizer swap (page to box scrolling), which reads through the ref.
-  const latest = useRef(virtualizer);
-  latest.current = virtualizer;
+  const latest = useLatest(virtualizer);
   const [controller] = useState(
     () =>
       new RowPairMeasureController((index, size) =>

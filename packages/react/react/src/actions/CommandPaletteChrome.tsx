@@ -111,6 +111,11 @@ function focusablesIn(root: HTMLElement | null): HTMLElement[] {
   ];
 }
 
+/** Keep what holds the focus, unless something is kept already. */
+function rememberFocused(kept: { current: Element | null }): void {
+  kept.current ??= document.activeElement;
+}
+
 /**
  * Renders the command palette, or nothing when it is closed.
  *
@@ -230,7 +235,7 @@ export function CommandPaletteChrome(
               // the effect after it, so an effect would record the input
               // this line is about to focus and close would restore focus
               // to a node that no longer exists.
-              opener.current ??= document.activeElement;
+              rememberFocused(opener);
               element.focus();
             },
             role: "combobox",

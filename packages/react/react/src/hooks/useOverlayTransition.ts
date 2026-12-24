@@ -57,39 +57,37 @@ export function useOverlayTransition(
   exitMs: number = OVERLAY_MOTION.exitMs
 ): OverlayTransition {
   const reducedMotion = usePrefersReducedMotion();
-  const [rendered, setRendered] = useState(open);
-  const [state, setState] = useState<"open" | "closed">(
-    open && reducedMotion ? "open" : "closed"
-  );
+  const [arrived, setArrived] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setArrived(false);
+    setLeaving(!open);
+  }
 
   useEffect(() => {
+    if (reducedMotion) return;
     if (open) {
-      setRendered(true);
-      if (reducedMotion) {
-        setState("open");
-        return;
-      }
       // Two frames, not one: the first lets the browser paint the closed
       // state, the second changes it. A single frame can be coalesced into
       // the same paint, and then the panel simply appears.
       let second = 0;
       const first = requestAnimationFrame(() => {
-        second = requestAnimationFrame(() => setState("open"));
+        second = requestAnimationFrame(() => setArrived(true));
       });
       return () => {
         cancelAnimationFrame(first);
         cancelAnimationFrame(second);
       };
     }
-
-    setState("closed");
-    if (reducedMotion) {
-      setRendered(false);
-      return;
-    }
-    const timer = setTimeout(() => setRendered(false), exitMs);
+    if (!leaving) return;
+    const timer = setTimeout(() => setLeaving(false), exitMs);
     return () => clearTimeout(timer);
-  }, [open, reducedMotion, exitMs]);
+  }, [open, leaving, reducedMotion, exitMs]);
 
-  return useKept({ rendered, state });
+  return useKept<OverlayTransition>({
+    rendered: open || (leaving && !reducedMotion),
+    state: open && (arrived || reducedMotion) ? "open" : "closed",
+  });
 }
