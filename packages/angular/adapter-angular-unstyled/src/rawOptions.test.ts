@@ -9,12 +9,24 @@ import {
   type ColumnLayoutState,
   createMemoryAdapter,
   extendFeature,
+  FEATURE_IMPLEMENTATIONS,
+  type FilterDef,
+  type TreeImplementation,
+  withFeatureImplementation,
 } from "@adapttable/angular";
-import { slotRender, TOOLBAR_EXTRAS } from "@adapttable/angular/adapter";
+import {
+  FILTER_HEADER,
+  type FilterHeaderControlProps,
+  slotRender,
+  TOOLBAR_EXTRAS,
+} from "@adapttable/angular/adapter";
 import { feature } from "@adapttable/angular/features";
+import { columnMenu } from "@adapttable/angular-unstyled/column-menu";
+import { filters } from "@adapttable/angular-unstyled/filters";
+import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AdaptFullscreenButton } from "./components/toolbarExtras";
 import { AdaptDataTable } from "./dataTable";
@@ -33,6 +45,15 @@ const PEOPLE: Person[] = [
 class Panel {
   readonly row = input.required<Person>();
 }
+
+@Component({
+  template: `<span data-host-funnel>{{ props().def.key }}</span>`,
+})
+class HostFunnel {
+  readonly props = input.required<FilterHeaderControlProps<unknown>>();
+}
+
+const DEFS: FilterDef<Person>[] = [{ key: "name", type: "text" }];
 
 @Component({
   imports: [AdaptDataTable],
@@ -86,8 +107,83 @@ afterEach(() => {
   Reflect.deleteProperty(document, "fullscreenEnabled");
 });
 
-describe("table options set without their factory", () => {
-  it("resizes a column with resizableColumns", async () => {
+/** The two ways a host sets options without a factory. */
+const WAYS: [string, (options: object, id?: string) => AdaptTableFeature][] = [
+  ["feature()", (options, id = "mine") => feature(id, { ...options })],
+  [
+    "a feature object",
+    (options, id = "mine") => ({ id, apply: () => ({ ...options }) }),
+  ],
+];
+
+describe.each(WAYS)("table options set with %s", (_name, set) => {
+  it("resizes a column beside a layout feature", async () => {
+    const { part, host, settle } = await mount([
+      columnMenu(),
+      set({ resizableColumns: true }),
+    ]);
+    part("resize-handle")!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })
+    );
+    await settle();
+    expect(host.layouts.at(-1)?.widths.name).toBeGreaterThan(0);
+  });
+
+  it("reads the density from the address", async () => {
+    const { part } = await mount(
+      [set({ densityChooser: true })],
+      "density=compact"
+    );
+    expect(part("root")?.dataset.density).toBe("compact");
+  });
+
+  it("gives a host's button the fullscreen toggle", async () => {
+    Object.defineProperty(document, "fullscreenEnabled", {
+      configurable: true,
+      value: true,
+    });
+    const { part } = await mount([
+      extendFeature(set({ fullscreen: true }), [
+        slotRender(TOOLBAR_EXTRAS, () => AdaptFullscreenButton),
+      ]),
+    ]);
+    expect(part("fullscreen-toggle")).not.toBeNull();
+  });
+
+  it("draws the Filters button beside a filters feature", async () => {
+    const { part } = await mount([
+      headerFilters(),
+      set({ filters: DEFS, filtersMode: "drawer" }),
+    ]);
+    expect(part("filters-button")).not.toBeNull();
+  });
+
+  it("draws a host's header filters beside a filters feature", async () => {
+    const { element } = await mount([
+      filters(DEFS),
+      extendFeature(set({ headerFilters: true }), [
+        slotRender(FILTER_HEADER, () => HostFunnel),
+      ]),
+    ]);
+    expect(element.querySelector("[data-host-funnel]")?.textContent).toBe(
+      "name"
+    );
+  });
+
+  it("opens a row's detail", async () => {
+    const { element } = await mount([
+      set(
+        { renderRowDetail: Panel, defaultExpandedRowIds: ["1"] },
+        "row-detail"
+      ),
+    ]);
+    const panels = [...element.querySelectorAll("[data-panel]")];
+    expect(panels.map((panel) => panel.textContent)).toEqual(["About Ada"]);
+  });
+});
+
+describe("options that need code only feature() brings", () => {
+  it("resizes a column without another layout feature", async () => {
     const { part, host, settle } = await mount([
       feature("mine", { resizableColumns: true }),
     ]);
@@ -98,61 +194,25 @@ describe("table options set without their factory", () => {
     expect(host.layouts.at(-1)?.widths.name).toBeGreaterThan(0);
   });
 
-  it("reads the density from the address with densityChooser", async () => {
-    const { part } = await mount(
-      [feature("mine", { densityChooser: true })],
-      "density=compact"
-    );
-    expect(part("root")?.dataset.density).toBe("compact");
-  });
-
-  it("gives a host's button the toggle with fullscreen", async () => {
-    Object.defineProperty(document, "fullscreenEnabled", {
-      configurable: true,
-      value: true,
-    });
+  it("draws the Filters button without a filters feature", async () => {
     const { part } = await mount([
-      extendFeature(feature("mine", { fullscreen: true }), [
-        slotRender(TOOLBAR_EXTRAS, () => AdaptFullscreenButton),
-      ]),
-    ]);
-    expect(part("fullscreen-toggle")).not.toBeNull();
-  });
-
-  it("draws the Filters button with filters", async () => {
-    const { part } = await mount([
-      feature("mine", {
-        filters: [{ key: "name", type: "text" }],
-        filtersMode: "drawer",
-      }),
+      feature("mine", { filters: DEFS, filtersMode: "drawer" }),
     ]);
     expect(part("filters-button")).not.toBeNull();
   });
 
-  it.each([
-    [
-      "feature()",
-      feature("row-detail", {
-        renderRowDetail: Panel,
-        defaultExpandedRowIds: ["1"],
-      }),
-    ],
-    [
-      "a feature object",
-      {
-        id: "row-detail",
-        apply: () => ({
-          renderRowDetail: Panel,
-          defaultExpandedRowIds: ["1"],
-        }),
-      },
-    ],
-  ] satisfies [string, AdaptTableFeature][])(
-    "opens a row's detail declared with %s",
-    async (_name, detail) => {
-      const { element } = await mount([detail]);
-      const panels = [...element.querySelectorAll("[data-panel]")];
-      expect(panels.map((panel) => panel.textContent)).toEqual(["About Ada"]);
-    }
-  );
+  it("names the feature to compose when an object leaves the code out", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await mount([
+      { id: "mine", apply: () => ({ filters: DEFS }) },
+      withFeatureImplementation(
+        { id: "tree" },
+        FEATURE_IMPLEMENTATIONS.tree,
+        {} as TreeImplementation
+      ),
+    ]);
+    const said = warn.mock.calls.map((call) => String(call[0]));
+    expect(said.some((text) => text.includes("filters()"))).toBe(true);
+    expect(said.some((text) => text.includes("tree()"))).toBe(true);
+  });
 });

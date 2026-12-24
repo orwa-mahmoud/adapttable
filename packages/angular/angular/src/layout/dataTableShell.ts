@@ -217,6 +217,7 @@ import {
 } from "./defaultWindow";
 import type { KitEnvironment } from "./kitEnvironment";
 import { lastingOptions } from "./lastingOptions";
+import { warnMissingCode } from "./missingCode";
 import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
@@ -1314,6 +1315,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       computed(() => featureOptionsOf(liveFeatures()))
     );
     const featureOptions = liveOptions();
+    if (ngDevMode) warnMissingCode(features, featureOptions);
     const lasting = lastingOptions(
       featureOptions,
       liveOptions,
