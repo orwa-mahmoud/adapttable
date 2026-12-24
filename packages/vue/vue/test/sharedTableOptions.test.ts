@@ -1,10 +1,15 @@
+import { ACTIVE_FILTER_CHIPS, slotRender } from "@adapttable/core/binding";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
+import { FILTERS_PANEL } from "../src/features/toolbarEntries";
+import { extendFeature } from "../src/features/tableFeature";
+import { filters, type FiltersOptions } from "../src/filters";
 import {
   DataTableSurfaceChrome,
   type DataTableSurfaceSlots,
 } from "../src/layout/dataTableSurfaceChrome";
+import { filterViewKey } from "../src/layout/modelChannels";
 import type {
   DataTableProps,
   DataTableSlots,
@@ -75,6 +80,12 @@ async function mount(
   return { host, shell };
 }
 
+const teamFilter = (options?: FiltersOptions) =>
+  extendFeature(filters<Row>([{ key: "team", type: "text" }], options), [
+    slotRender(FILTERS_PANEL, () => null),
+    slotRender(ACTIVE_FILTER_CHIPS, () => null),
+  ]);
+
 it("tells the app which rows it holds, from the first load on", async () => {
   const onRowsChange = vi.fn();
   const { shell } = await mount({ onRowsChange });
@@ -106,4 +117,26 @@ it("offers the app's own sort choices on a desktop table too", async () => {
   expect(none.host.querySelector('[data-adapttable-part="sort-select"]')).toBe(
     null
   );
+});
+
+it("draws the app's chips and chip labels with the filter chips", async () => {
+  const onRemove = vi.fn();
+  const { shell } = await mount({
+    features: [
+      teamFilter({
+        filterLabels: { team: (value) => `Squad ${String(value)}` },
+        extraChips: [{ key: "mine", label: "Only mine", onRemove }],
+      }),
+    ],
+  });
+  shell.source.value.setExtra("team", "Web");
+  await nextTick();
+  const model = shell.state.get(filterViewKey<Row>()).value;
+  expect(model?.chips?.map((chip) => chip.label)).toEqual([
+    "Squad Web",
+    "Only mine",
+  ]);
+  expect(model?.count).toBe(2);
+  model?.chips?.[1]?.onRemove();
+  expect(onRemove).toHaveBeenCalledOnce();
 });
