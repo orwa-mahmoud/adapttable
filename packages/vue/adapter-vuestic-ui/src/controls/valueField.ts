@@ -1,6 +1,6 @@
 import { h, type VNode } from "vue";
 
-import { VuesticDateInput } from "./VuesticDateInput";
+import { VuesticDateField } from "./VuesticDateField";
 import VuesticInput from "./VuesticInput.vue";
 
 /** What a filter or an editor hands the field that holds its value. */
@@ -28,5 +28,5 @@ export function vuesticValueField(
 ): VNode {
   const { type, ...field } = props;
   if (type !== "date") return h(VuesticInput, props);
-  return h(VuesticDateInput, { ...field, ...date });
+  return h(VuesticDateField, { ...field, ...date });
 }

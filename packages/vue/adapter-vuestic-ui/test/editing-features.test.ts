@@ -108,6 +108,13 @@ async function activate(root: HTMLElement) {
     ].join(", ")
   );
 }
+/** Opens a date editor and waits for the kit's picker in it. */
+async function activateDate(root: HTMLElement) {
+  await activate(root);
+  return vi.waitFor(() =>
+    target<HTMLInputElement>(root, ".va-date-input input")
+  );
+}
 async function input(element: HTMLInputElement, value: string) {
   element.value = value;
   element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -154,7 +161,7 @@ describe("Vuestic UI editing feature", () => {
       [editing<Row>(vi.fn())],
       [{ key: "name", editable: true, editor: "date" }]
     );
-    const editor = await activate(root);
+    const editor = await activateDate(root);
     expect(editor.closest(".va-date-input")).not.toBeNull();
     expect(editor.getAttribute("type")).not.toBe("date");
   });
@@ -313,7 +320,7 @@ describe("Vuestic UI editing feature", () => {
       [editing<Row>(save)],
       [{ key: "name", editable: true, editor: "date" }]
     );
-    const editor = (await activate(root)) as HTMLInputElement;
+    const editor = await activateDate(root);
     editor.value = "2024-04-09";
     editor.dispatchEvent(new Event("change", { bubbles: true }));
     await settle();
