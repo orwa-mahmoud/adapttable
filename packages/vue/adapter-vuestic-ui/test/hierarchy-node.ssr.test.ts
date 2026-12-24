@@ -90,7 +90,7 @@ describe("Vuestic UI hierarchy Node SSR", () => {
     );
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("Collapse localized: Core");
-    expect(html).toContain('aria-label="Select all localized"');
+    expect(html).toContain('aria-label="Select all localized: Core"');
     expect(html).toMatch(
       /<div[^>]*class="[^"]*va-checkbox[^"]*"[^>]*data-adapttable-part="group-select"/
     );

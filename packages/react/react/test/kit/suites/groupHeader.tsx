@@ -215,7 +215,7 @@ export function groupHeaderTests(
           </Frame>
         );
         const checkbox = screen.getByRole("checkbox", {
-          name: labels.selectAll,
+          name: `${labels.selectAll}: Core`,
         });
         expect(checkbox).not.toBeChecked();
         expect(checkbox).not.toBePartiallyChecked();
@@ -239,7 +239,9 @@ export function groupHeaderTests(
           </Frame>
         );
         expect(
-          screen.getAllByRole("checkbox", { name: labels.selectAll })[1]
+          screen.getAllByRole("checkbox", {
+            name: `${labels.selectAll}: Core`,
+          })[1]
         ).toBeChecked();
 
         const some = makeSelection(["1"]);
@@ -259,7 +261,9 @@ export function groupHeaderTests(
           </Frame>
         );
         expect(
-          screen.getAllByRole("checkbox", { name: labels.selectAll })[2]
+          screen.getAllByRole("checkbox", {
+            name: `${labels.selectAll}: Core`,
+          })[2]
         ).toBePartiallyChecked();
       });
     });
@@ -290,7 +294,7 @@ export function groupHeaderTests(
         );
         expect(onToggleCollapse).toHaveBeenCalledWith(GROUP_KEY);
         fireEvent.click(
-          screen.getByRole("checkbox", { name: labels.selectAll })
+          screen.getByRole("checkbox", { name: `${labels.selectAll}: Core` })
         );
         expect(selection.toggleGroupLeaves).toHaveBeenCalledWith(LEAF_IDS);
       });

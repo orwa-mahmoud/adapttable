@@ -139,7 +139,9 @@ describe("GroupHeaderRow (mui)", () => {
   it("reflects tri-state selection and toggles group leaves", () => {
     const selection = makeSelection(["1"]);
     renderRow({ selection });
-    const checkbox = screen.getByRole("checkbox", { name: labels.selectAll });
+    const checkbox = screen.getByRole("checkbox", {
+      name: `${labels.selectAll}: Core`,
+    });
     expect(checkbox).toBePartiallyChecked();
     fireEvent.click(checkbox);
     expect(selection.toggleGroupLeaves).toHaveBeenCalledWith(LEAF_IDS);
@@ -147,7 +149,7 @@ describe("GroupHeaderRow (mui)", () => {
     const all = makeSelection(LEAF_IDS);
     renderRow({ selection: all });
     expect(
-      screen.getAllByRole("checkbox", { name: labels.selectAll })[1]
+      screen.getAllByRole("checkbox", { name: `${labels.selectAll}: Core` })[1]
     ).toBeChecked();
   });
 });
@@ -173,7 +175,9 @@ describe("GroupHeaderCard (mui)", () => {
       screen.getByRole("button", { name: `${labels.expandGroup}: Core` })
     );
     expect(onToggleCollapse).toHaveBeenCalledWith(GROUP_KEY);
-    fireEvent.click(screen.getByRole("checkbox", { name: labels.selectAll }));
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: `${labels.selectAll}: Core` })
+    );
     expect(selection.toggleGroupLeaves).toHaveBeenCalledWith(LEAF_IDS);
   });
 });

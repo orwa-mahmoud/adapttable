@@ -31,7 +31,7 @@ React tables use more of their library's own components, and phone cards read at
 - **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the menu, dialog or drawer around the field closes on the next one.
 - The number of selected rows is announced as it changes in every kit.
 - Group and detail chevrons turn without an animation in Ant Design, Mantine, MUI and Unstyled for a reader who asked for less motion.
-- A group's toggle says which group it opens or closes: "Collapse group: Asia".
+- A group's toggle and its checkbox say which group they act on: "Collapse group: Asia", "Select all: Asia".
 - The density button is named with its value, "Density: Compact".
 - The Columns and Saved views buttons tell a screen reader that they open a dialog. A column's eye and pin say their state once, in their name.
 - The command palette scrolls the highlighted command into view and says when no command matches.

@@ -11,7 +11,7 @@
 "@adapttable/taiga-ui": patch
 ---
 
-The controls of an Angular table say more to a screen reader. A group's toggle names its group ("Collapse group: Asia"), the density button says the density in use ("Density: Compact"), and the eye and pin of the Columns menu state each column once.
+The controls of an Angular table say more to a screen reader. A group's toggle and its checkbox name their group ("Collapse group: Asia", "Select all: Asia"), the density button says the density in use ("Density: Compact"), and the eye and pin of the Columns menu state each column once.
 
 - Each field of a row form names its column ("Edit cell: Price"), and the phone's sort direction button shows the words it is named by.
 - The keyboard stays in the table when the control it pressed is gone: a removed filter or grouping chip, a deleted or renamed view, the selection bar's Clear all, a column action, a row action and the find bar's close.

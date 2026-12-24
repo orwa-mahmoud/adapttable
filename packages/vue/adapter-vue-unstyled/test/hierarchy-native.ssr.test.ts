@@ -101,7 +101,7 @@ describe("native optional rendering without browser globals", () => {
     );
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("Collapse localized: Core");
-    expect(html).toContain('aria-label="Select all localized"');
+    expect(html).toContain('aria-label="Select all localized: Core"');
     expect(html).toContain('data-adapttable-part="group-select"');
   });
 });
