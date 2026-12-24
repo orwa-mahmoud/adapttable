@@ -41,6 +41,7 @@ import {
   type TableRuntimeView,
   withRowPinActions,
   scrollResetKeys,
+  devWarn,
 } from "@adapttable/core/binding";
 import { type EditingBundle, isCellEditable } from "@adapttable/core/editing";
 import {
@@ -162,6 +163,9 @@ export type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./shell/shellContract";
+/** Warned when a column is editable and nothing takes its edits. */
+const EDITABLE_WITHOUT_WRITER =
+  "columns declare `editable` but no edit handler is composed, so cells cannot be edited. Add editing(handler) to features.";
 /**
  * Whether two navigation cell lists draw the same: each cell's own fields are
  * the same, its attributes have the same entries, and it has a fill handle in
@@ -573,6 +577,17 @@ export function useDataTableShell<TRow>(
         })
       : [];
   const editing = state.get(editingModelKey<TRow>());
+  watch(
+    () =>
+      table.allColumns.value.some((column) => column.editable) &&
+      !resolved.value.onCellEdit &&
+      !resolved.value.onRowEdit &&
+      !resolved.value.onBatchEdit,
+    (unwritten) => {
+      if (unwritten) devWarn(EDITABLE_WITHOUT_WRITER);
+    },
+    { immediate: true }
+  );
   const drawnEditing = state.get(editingDrawnKey<TRow>());
   const editingChrome = state.get(editingChromeModelKey<TRow>());
   const approval = state.get(AGENT_APPROVAL_STATE);
