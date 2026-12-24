@@ -208,17 +208,20 @@ on a phone. See [mobile cards](./mobile.md).
 The inner table never writes the URL (`urlSync: false`), and its sort,
 page and filters are local to that mount. Which rows are expanded is not
 URL state either: `defaultExpandedRowIds` sets the first render, and the
-reader's toggles live in memory. The parent keeps its own URL state and
+reader's toggles live in memory unless your app holds them with
+`expandedRowIds` and `onExpandedRowIdsChange`. The parent keeps its own URL state and
 Saved Views as usual.
 
 ## Options
 
-`nestedTable(nested, { defaultExpandedRowIds? })`:
+`nestedTable(nested, { defaultExpandedRowIds?, expandedRowIds?, onExpandedRowIdsChange? })`:
 
-| Argument                | Type                   | Default | Description                                                   |
-| ----------------------- | ---------------------- | ------- | ------------------------------------------------------------- |
-| `nested`                | `NestedTableFor<TRow>` | —       | `(row) => NestedTable \| undefined` — the row's nested table. |
-| `defaultExpandedRowIds` | `readonly string[]`    | —       | Row ids that start open. Later toggles own the set.           |
+| Argument                 | Type                      | Default | Description                                                                       |
+| ------------------------ | ------------------------- | ------- | --------------------------------------------------------------------------------- |
+| `nested`                 | `NestedTableFor<TRow>`    | —       | `(row) => NestedTable \| undefined` — the row's nested table.                     |
+| `defaultExpandedRowIds`  | `readonly string[]`       | —       | Row ids that start open. Later toggles own the set.                               |
+| `expandedRowIds`         | `readonly string[]`       | —       | The open rows, when your app holds them.                                          |
+| `onExpandedRowIdsChange` | `(ids: string[]) => void` | —       | Told the open rows after each change; pair it with `expandedRowIds` to hold them. |
 
 `NestedTable`:
 
