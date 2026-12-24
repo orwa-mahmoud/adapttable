@@ -5273,6 +5273,7 @@
   gap: 0.25rem;
   max-inline-size: 100%;
   white-space: normal;
+  overflow-wrap: anywhere;
   text-align: start;
 }
 
@@ -5280,12 +5281,16 @@
    it under the smallest target a pointer can hit. */
 
 .adapttable-ng-bootstrap [data-adapttable-part="chip-remove"].btn-close {
+  flex: none;
   font-size: 1rem;
 }
 
-@media (pointer: coarse) {
+@media (max-width: 767.98px), (pointer: coarse) {
   .adapttable-ng-bootstrap [data-adapttable-part="chip-remove"].btn-close {
     padding: 0.875rem;
+  }
+  .adapttable-ng-bootstrap [data-adapttable-part="chip-remove"].btn {
+    min-block-size: 44px;
   }
 }
 
