@@ -5,7 +5,6 @@ import {
   computed,
   defineComponent,
   h,
-  type PropType,
   shallowRef,
   type VNode,
 } from "vue";
@@ -92,28 +91,14 @@ export const AntdDateInput = defineComponent(
   {
     name: "AntdDateInput",
     inheritAttrs: false,
-    props: {
-      value: { type: String, required: true },
-      disabled: { type: Boolean, default: false },
-      teleported: { type: Boolean, default: false },
-      appendTo: {
-        type: [String, Object] as PropType<HTMLElement | string | undefined>,
-        default: undefined,
-      },
-      inputRef: {
-        type: Function as PropType<
-          ((element: HTMLInputElement | null) => void) | undefined
-        >,
-        default: undefined,
-      },
-      onChange: {
-        type: Function as PropType<((value: string) => void) | undefined>,
-        default: undefined,
-      },
-      onOpenChange: {
-        type: Function as PropType<((open: boolean) => void) | undefined>,
-        default: undefined,
-      },
-    },
+    props: [
+      "value",
+      "disabled",
+      "teleported",
+      "appendTo",
+      "inputRef",
+      "onChange",
+      "onOpenChange",
+    ],
   }
 );

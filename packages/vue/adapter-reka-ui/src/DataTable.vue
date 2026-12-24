@@ -15,27 +15,22 @@ import {
   GROUP_ROW,
   keepTableControls,
   keptAttrs,
-  renderFeatureSlot,
+  renderRequiredSlot,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
-import {
-  computed,
-  h,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
+import { computed, h } from "vue";
 
 import { provideRekaClasses } from "./context";
 import { rekaButton } from "./controls/basic";
 import { rekaSelectionCheckbox } from "./controls/checkbox";
 import { provideRekaPortalContainer } from "./controls/portal";
 import { useRekaLibrary } from "./libraryEnvironment";
-import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
+import { rowActionsControlKey } from "./rowActionsSlot";
 import { rekaSurfaceControls } from "./surfaceControls";
 import {
   rekaColumnGroupToggle,
@@ -63,12 +58,7 @@ const emit = defineEmits<{
   "update:density": [density: TableDensity];
 }>();
 const content = defineSlots<DataTableSlots<TRow>>();
-const card = shallowRef(content.card);
-const footer = shallowRef(content.footer);
-onBeforeUpdate(() => {
-  card.value = content.card;
-  footer.value = content.footer;
-});
+const { card, footer } = useHostSlots(content);
 const kit = useRekaLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
@@ -139,12 +129,8 @@ function controls(): TableChromeSlots<TRow> {
         : rekaSelectionCheckbox(control),
     ColumnGroupToggle: rekaColumnGroupToggle,
     ResizeHandle: rekaResizeHandle,
-    RowActions: ({ controls: actions }) => {
-      if (!shell.slotFills.value.get(ROW_ACTIONS_CONTROL.id)?.length)
-        throw new Error(
-          "AdaptTable: Reka UI row actions require rowActions() or rowPinning() from @adapttable/reka-ui."
-        );
-      return renderFeatureSlot(
+    RowActions: ({ controls: actions }) =>
+      renderRequiredSlot(
         rowActionsControlKey<TRow>(),
         shell.slotFills.value,
         {
@@ -152,17 +138,17 @@ function controls(): TableChromeSlots<TRow> {
           layout: props.rowActionsLayout,
           label: shell.table.labels.value.rowActionsMenu,
           classNames: names.value,
-        }
-      );
-    },
+        },
+        "AdaptTable: Reka UI row actions require rowActions() or rowPinning() from @adapttable/reka-ui."
+      ),
     ...rekaHierarchyControls<TRow>(),
-    GroupRow: (control) => {
-      if (!shell.slotFills.value.get(GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable: Reka group rows require grouping() from @adapttable/reka-ui/grouping."
-        );
-      return renderFeatureSlot(GROUP_ROW, shell.slotFills.value, control);
-    },
+    GroupRow: (control) =>
+      renderRequiredSlot(
+        GROUP_ROW,
+        shell.slotFills.value,
+        control,
+        "AdaptTable: Reka group rows require grouping() from @adapttable/reka-ui/grouping."
+      ),
     card: card.value,
     cell: content.cell,
     header: content.header,
@@ -171,30 +157,9 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
-const rootElement = shallowRef<HTMLElement | null>(null);
-const scrollElement = shallowRef<HTMLElement | null>(null);
-const surface = {
-  rootElement: () => rootElement.value,
-  scrollElement: () => scrollElement.value,
-};
-watch([rootElement, scrollElement], () => shell.setSurface(surface), {
-  immediate: true,
-  flush: "sync",
-});
-onBeforeUnmount(() => shell.setSurface(null));
-const rootRef = (element: HTMLElement | null) => {
-  rootElement.value = element;
-};
-const scrollRef = (element: HTMLElement | null) => {
-  scrollElement.value = element;
-};
+const tableControls = keepTableControls(controls);
+const { attach, rootRef, scrollRef } = useTableSurface();
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
 </script>
 

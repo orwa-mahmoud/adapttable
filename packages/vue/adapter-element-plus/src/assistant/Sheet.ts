@@ -1,7 +1,6 @@
 import {
-  isComposingKey,
   type TableAssistantSheetProps,
-  useScopeActivity,
+  useAssistantSheet,
 } from "@adapttable/vue/adapter";
 import { ElDrawer } from "element-plus";
 import { defineComponent, h } from "vue";
@@ -13,22 +12,8 @@ import { defineComponent, h } from "vue";
  */
 export const ElementAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
-    const active = useScopeActivity();
-    const requestClose = () => {
-      if (active.value && props.open) props.onClose();
-    };
+    const { active, requestClose, keydown } = useAssistantSheet(props);
     const preventDefault = (event: Event) => event.preventDefault();
-    const keydown = (event: KeyboardEvent) => {
-      if (
-        event.key !== "Escape" ||
-        event.defaultPrevented ||
-        isComposingKey(event)
-      )
-        return;
-      event.preventDefault();
-      event.stopPropagation();
-      requestClose();
-    };
     return () => {
       if (!active.value) return null;
       return h(

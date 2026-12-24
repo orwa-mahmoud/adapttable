@@ -1,35 +1,21 @@
 import {
   type RowMoveMenuSlotProps,
   scheduleTick,
-  useScopeActivity,
+  useRowMoveSession,
 } from "@adapttable/vue/adapter";
 import { Modal, Select } from "ant-design-vue";
-import { defineComponent, h, shallowRef, useId, watch } from "vue";
+import { defineComponent, h, shallowRef, useId } from "vue";
 
 import { antdButton } from "../controls/button";
 import { popupContainer } from "../controls/popupContainer";
 /** The shared controller owns target selection and pending confirmation. */
 export const AntdRowMoveMenu = defineComponent(
   (props: RowMoveMenuSlotProps) => {
-    const active = useScopeActivity();
-    let lifetime = 0;
-    watch(active, () => lifetime++, { flush: "sync" });
+    const begin = useRowMoveSession(props);
     const trigger = shallowRef<{ $forceUpdate(): void }>();
     const description = `adapttable-row-move-${useId()}`;
     return () => {
-      const live = active.value;
-      const ticket = lifetime;
-      const items = props.items;
-      const owner = props.confirmation;
-      const isCurrent = () => live && active.value && ticket === lifetime;
-      const finish = (kind: "onConfirm" | "onCancel") => {
-        if (!isCurrent() || !owner) return;
-        if (
-          props.confirmation?.onConfirm === owner.onConfirm &&
-          props.confirmation.onCancel === owner.onCancel
-        )
-          owner[kind]();
-      };
+      const { live, items, confirmation: owner, isCurrent, finish } = begin();
       return h("span", { "data-adapttable-part": "row-move-menu" }, [
         h(Select, {
           ref: trigger,
@@ -65,7 +51,7 @@ export const AntdRowMoveMenu = defineComponent(
           ? h(
               Modal,
               {
-                open: active.value,
+                open: live,
                 title: owner.title,
                 closable: false,
                 destroyOnClose: true,

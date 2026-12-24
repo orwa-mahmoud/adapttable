@@ -1,11 +1,5 @@
 import { Popover } from "ant-design-vue";
-import {
-  type CSSProperties,
-  defineComponent,
-  h,
-  type PropType,
-  type VNodeChild,
-} from "vue";
+import { type CSSProperties, defineComponent, h, type VNodeChild } from "vue";
 
 const containerKeys = new WeakMap<Element, number>();
 let nextContainerKey = 0;
@@ -88,18 +82,15 @@ export const AntdAnchoredPopover = defineComponent(
       ),
   {
     name: "AntdAnchoredPopover",
-    props: {
-      open: { type: Boolean, default: false },
-      anchor: { type: Object as PropType<HTMLElement | null | undefined> },
-      container: { type: Object as PropType<HTMLElement | undefined> },
-      placement: {
-        type: String as PropType<"bottomLeft" | "bottomRight">,
-        required: true,
-      },
-      overlayClass: { type: String },
-      overlayStyle: { type: Object as PropType<CSSProperties> },
-      afterOpen: { type: Function as PropType<() => void> },
-    },
+    props: [
+      "open",
+      "anchor",
+      "container",
+      "placement",
+      "overlayClass",
+      "overlayStyle",
+      "afterOpen",
+    ],
   }
 );
 

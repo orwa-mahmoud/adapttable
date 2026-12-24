@@ -14,26 +14,20 @@ import {
   keepTableControls,
   keptAttrs,
   provideDataTableClassNames,
-  renderFeatureSlot,
+  renderRequiredSlot,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
-import {
-  h,
-  mergeProps,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  useAttrs,
-  watch,
-} from "vue";
+import { h, mergeProps, useAttrs } from "vue";
 
 import { naiveClassNames } from "./classNames";
 import { provideNaiveOverlayContainer } from "./controls/overlayContainer";
 import { naiveTableControls } from "./controls/table";
 import { useNaiveLibrary } from "./libraryEnvironment";
-import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
+import { rowActionsControlKey } from "./rowActionsSlot";
 import { naiveSurfaceControls } from "./surface";
 import { naiveDirection, useNaiveTableStyle } from "./theme";
 import type { DataTableProps, DataTableSlots } from "./types";
@@ -58,12 +52,7 @@ const emit = defineEmits<{
 }>();
 const attrs = useAttrs();
 const slots = defineSlots<DataTableSlots<TRow>>();
-const card = shallowRef(slots.card);
-const footer = shallowRef(slots.footer);
-onBeforeUpdate(() => {
-  card.value = slots.card;
-  footer.value = slots.footer;
-});
+const { card, footer } = useHostSlots(slots);
 const names = keptAttrs(() => naiveClassNames(props.classNames));
 provideDataTableClassNames(() => names.value);
 const kit = useNaiveLibrary(() => props.features);
@@ -95,29 +84,15 @@ const shell = useDataTableShell<TRow>(() =>
 );
 const fullscreen = shell.state.get(FULLSCREEN_MODEL);
 provideNaiveOverlayContainer(() => fullscreen.value?.container);
-const root = shallowRef<HTMLElement | null>(null);
-const scroll = shallowRef<HTMLElement | null>(null);
-watch(
-  [root, scroll],
-  () =>
-    shell.setSurface({
-      rootElement: () => root.value,
-      scrollElement: () => scroll.value,
-    }),
-  { immediate: true, flush: "sync" }
-);
-onBeforeUnmount(() => shell.setSurface(null));
+const { attach, rootRef, scrollRef } = useTableSurface();
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
 const style = useNaiveTableStyle();
 function controls(): TableChromeSlots<TRow> {
   return {
     ...naiveTableControls<TRow>(),
-    RowActions: ({ controls: actions }) => {
-      if (!shell.slotFills.value.get(ROW_ACTIONS_CONTROL.id)?.length)
-        throw new Error(
-          "AdaptTable: Naive UI row actions require rowActions() or rowPinning() from @adapttable/naive-ui."
-        );
-      return renderFeatureSlot(
+    RowActions: ({ controls: actions }) =>
+      renderRequiredSlot(
         rowActionsControlKey<TRow>(),
         shell.slotFills.value,
         {
@@ -126,16 +101,16 @@ function controls(): TableChromeSlots<TRow> {
           label: shell.table.labels.value.rowActionsMenu,
           dir: shell.table.dir.value,
           classNames: names.value,
-        }
-      );
-    },
-    GroupRow: (group) => {
-      if (!shell.slotFills.value.get(GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable Naive UI: grouped rows require the kit grouping contribution."
-        );
-      return renderFeatureSlot(GROUP_ROW, shell.slotFills.value, group);
-    },
+        },
+        "AdaptTable: Naive UI row actions require rowActions() or rowPinning() from @adapttable/naive-ui."
+      ),
+    GroupRow: (group) =>
+      renderRequiredSlot(
+        GROUP_ROW,
+        shell.slotFills.value,
+        group,
+        "AdaptTable Naive UI: grouped rows require the kit grouping contribution."
+      ),
     card: card.value,
     cell: slots.cell,
     header: slots.header,
@@ -144,13 +119,7 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
+const tableControls = keepTableControls(controls);
 const Render = () =>
   naiveDirection(shell.table.dir.value, () =>
     h(DataTableSurfaceChrome<TRow>, {
@@ -172,12 +141,8 @@ const Render = () =>
       },
       slots: naiveSurfaceControls(tableControls(), shell.density.value),
       content: slots,
-      rootRef: (element: HTMLElement | null) => {
-        root.value = element;
-      },
-      scrollRef: (element: HTMLElement | null) => {
-        scroll.value = element;
-      },
+      rootRef,
+      scrollRef,
     })
   );
 </script>

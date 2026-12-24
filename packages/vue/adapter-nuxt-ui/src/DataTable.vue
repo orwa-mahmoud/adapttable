@@ -16,13 +16,15 @@ import {
   keptAttrs,
   mergeVueAttrs,
   provideDataTableClassNames,
-  renderFeatureSlot,
+  renderRequiredSlot,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import UApp from "@nuxt/ui/components/App.vue";
-import { h, onBeforeUnmount, onBeforeUpdate, shallowRef, watch } from "vue";
+import { h } from "vue";
 
 import { withNuxtHint } from "./controls/hint";
 import NuxtButton from "./controls/NuxtButton.vue";
@@ -30,7 +32,7 @@ import { provideNuxtPortalContainer } from "./controls/portalContext";
 import { nuxtSelection } from "./controls/selection";
 import { provideNuxtDensity } from "./densityContext";
 import { useNuxtLibrary } from "./libraryEnvironment";
-import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
+import { rowActionsControlKey } from "./rowActionsSlot";
 import { nuxtSurface } from "./surface";
 import { nuxtRowCard } from "./table/cards";
 
@@ -53,12 +55,7 @@ const emit = defineEmits<{
   "update:density": [density: TableDensity];
 }>();
 const slots = defineSlots<DataTableSlots<TRow>>();
-const cardSlot = shallowRef(slots.card);
-const footerSlot = shallowRef(slots.footer);
-onBeforeUpdate(() => {
-  footerSlot.value = slots.footer;
-  cardSlot.value = slots.card;
-});
+const { card, footer } = useHostSlots(slots);
 const kit = useNuxtLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
@@ -74,7 +71,7 @@ const shell = useDataTableShell<TRow>(() =>
       scrollToTopOnChange,
       isLoading,
       isFetching,
-      footer: footerSlot.value,
+      footer: footer.value,
       confirm: props.confirm ?? defaultConfirm,
       onDensityChange: (density: TableDensity) => {
         props.onDensityChange?.(density);
@@ -154,12 +151,8 @@ function controls(): TableChromeSlots<TRow> {
       h(NuxtButton, { attrs }, () =>
         h("span", { "aria-hidden": "true" }, expanded ? "−" : "+")
       ),
-    RowActions: ({ controls: actions }) => {
-      if (!shell.slotFills.value.get(ROW_ACTIONS_CONTROL.id)?.length)
-        throw new Error(
-          "AdaptTable: Nuxt UI row actions require rowActions() or rowPinning() from @adapttable/nuxt-ui."
-        );
-      return renderFeatureSlot(
+    RowActions: ({ controls: actions }) =>
+      renderRequiredSlot(
         rowActionsControlKey<TRow>(),
         shell.slotFills.value,
         {
@@ -167,17 +160,17 @@ function controls(): TableChromeSlots<TRow> {
           layout: props.rowActionsLayout,
           label: shell.table.labels.value.rowActionsMenu,
           classNames: names.value,
-        }
-      );
-    },
-    GroupRow: (control) => {
-      if (!shell.slotFills.value.get(GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable: Nuxt UI grouping rows require the Nuxt UI grouping feature."
-        );
-      return renderFeatureSlot(GROUP_ROW, shell.slotFills.value, control);
-    },
-    card: cardSlot.value,
+        },
+        "AdaptTable: Nuxt UI row actions require rowActions() or rowPinning() from @adapttable/nuxt-ui."
+      ),
+    GroupRow: (control) =>
+      renderRequiredSlot(
+        GROUP_ROW,
+        shell.slotFills.value,
+        control,
+        "AdaptTable: Nuxt UI grouping rows require the Nuxt UI grouping feature."
+      ),
+    card: card.value,
     cell: slots.cell,
     header: slots.header,
     headerActions: slots.headerActions,
@@ -185,31 +178,10 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
-const root = shallowRef<HTMLElement | null>(null);
-const scroll = shallowRef<HTMLElement | null>(null);
-const surface = {
-  rootElement: () => root.value,
-  scrollElement: () => scroll.value,
-};
-watch([root, scroll], () => shell.setSurface(surface), {
-  immediate: true,
-  flush: "sync",
-});
-onBeforeUnmount(() => shell.setSurface(null));
+const tableControls = keepTableControls(controls);
+const { attach, rootRef, scrollRef } = useTableSurface();
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
-function rootRef(element: HTMLElement | null): void {
-  root.value = element;
-}
-function scrollRef(element: HTMLElement | null): void {
-  scroll.value = element;
-}
 </script>
 
 <template>

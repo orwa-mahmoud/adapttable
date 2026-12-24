@@ -14,19 +14,21 @@ import {
   keepTableControls,
   keptAttrs,
   provideDataTableClassNames,
-  renderFeatureSlot,
+  renderRequiredSlot,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
-import { h, onBeforeUnmount, onBeforeUpdate, shallowRef, watch } from "vue";
+import { h } from "vue";
 
 import { resolveShadcnClassNames } from "./classNames";
 import { shadcnSelectionCheckbox } from "./controls";
 import { provideShadcnPortalContainer } from "./lib/portal";
 import { useShadcnLibrary } from "./libraryEnvironment";
-import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rows/slot";
+import { rowActionsControlKey } from "./rows/slot";
 import { shadcnSurfaceControls } from "./surfaceControls";
 import { shadcnTableControls } from "./tableControls";
 
@@ -49,12 +51,7 @@ const emit = defineEmits<{
   "update:density": [density: TableDensity];
 }>();
 const slots = defineSlots<DataTableSlots<TRow>>();
-const card = shallowRef(slots.card);
-const footer = shallowRef(slots.footer);
-onBeforeUpdate(() => {
-  card.value = slots.card;
-  footer.value = slots.footer;
-});
+const { card, footer } = useHostSlots(slots);
 const kit = useShadcnLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
@@ -106,12 +103,8 @@ function controls(): TableChromeSlots<TRow> {
             [shadcnSelectionCheckbox(control)]
           )
         : shadcnSelectionCheckbox(control),
-    RowActions: ({ controls }) => {
-      if (!shell.slotFills.value.get(ROW_ACTIONS_CONTROL.id)?.length)
-        throw new Error(
-          "AdaptTable: shadcn-vue row actions require the kit rowActions feature."
-        );
-      return renderFeatureSlot(
+    RowActions: ({ controls }) =>
+      renderRequiredSlot(
         rowActionsControlKey<TRow>(),
         shell.slotFills.value,
         {
@@ -119,16 +112,16 @@ function controls(): TableChromeSlots<TRow> {
           layout: props.rowActionsLayout,
           label: shell.table.labels.value.rowActionsMenu,
           classNames: names.value,
-        }
-      );
-    },
-    GroupRow: (group) => {
-      if (!shell.slotFills.value.get(GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable: shadcn-vue grouping rows require the kit grouping feature."
-        );
-      return renderFeatureSlot(GROUP_ROW, shell.slotFills.value, group);
-    },
+        },
+        "AdaptTable: shadcn-vue row actions require the kit rowActions feature."
+      ),
+    GroupRow: (group) =>
+      renderRequiredSlot(
+        GROUP_ROW,
+        shell.slotFills.value,
+        group,
+        "AdaptTable: shadcn-vue grouping rows require the kit grouping feature."
+      ),
     card: card.value,
     cell: slots.cell,
     header: slots.header,
@@ -137,30 +130,9 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
-const root = shallowRef<HTMLElement | null>(null);
-const scroll = shallowRef<HTMLElement | null>(null);
-const surface = {
-  rootElement: () => root.value,
-  scrollElement: () => scroll.value,
-};
-watch([root, scroll], () => shell.setSurface(surface), {
-  immediate: true,
-  flush: "sync",
-});
-onBeforeUnmount(() => shell.setSurface(null));
-const setRoot = (element: HTMLElement | null): void => {
-  root.value = element;
-};
-const setScroll = (element: HTMLElement | null): void => {
-  scroll.value = element;
-};
+const tableControls = keepTableControls(controls);
+const { attach, rootRef, scrollRef } = useTableSurface();
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
 </script>
 
@@ -176,8 +148,8 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
       }"
       :slots="shadcnSurfaceControls(tableControls())"
       :content="slots"
-      :root-ref="setRoot"
-      :scroll-ref="setScroll"
+      :root-ref="rootRef"
+      :scroll-ref="scrollRef"
     />
   </ConfigProvider>
 </template>

@@ -10,18 +10,14 @@ import {
   DataTableSurfaceChrome,
   keepTableControls,
   keptAttrs,
-  renderFeatureSlot,
+  renderRequiredSlot,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
-import {
-  getCurrentInstance,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
+import { getCurrentInstance } from "vue";
 
 import { provideClassNames } from "./classNamesContext";
 import { elementButton } from "./controls/button";
@@ -35,7 +31,7 @@ import { ELEMENT_GROUP_ROW } from "./elementHierarchyControlSlots";
 import { elementSurfaceControls } from "./elementSurfaceControls";
 import { useElementPlusLibrary } from "./libraryEnvironment";
 import { elementCard } from "./presentation/ElementMobileCards";
-import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
+import { rowActionsControlKey } from "./rowActionsSlot";
 
 defineOptions({ inheritAttrs: false });
 const {
@@ -56,20 +52,14 @@ const emit = defineEmits<{
   "update:density": [density: TableDensity];
 }>();
 const slots = defineSlots<DataTableSlots<TRow>>();
-const cardSlot = shallowRef(slots.card);
-const footerSlot = shallowRef(slots.footer);
-onBeforeUpdate(() => {
-  cardSlot.value = slots.card;
-  footerSlot.value = slots.footer;
-});
-const rootElement = shallowRef<HTMLElement | null>(null);
-const scrollElement = shallowRef<HTMLElement | null>(null);
+const { card, footer } = useHostSlots(slots);
+const { root, attach, rootRef, scrollRef } = useTableSurface();
 const appContext = getCurrentInstance()?.appContext;
 const kit = useElementPlusLibrary(() => props.features);
 const confirmRequest = useElementConfirm(() => ({
   active: shell.active.value,
   appContext,
-  container: rootElement.value ?? undefined,
+  container: root.value ?? undefined,
   dir: props.dir ?? kit.value.dir,
 }));
 const shell = useDataTableShell<TRow>(() =>
@@ -86,7 +76,7 @@ const shell = useDataTableShell<TRow>(() =>
       scrollToTopOnChange,
       isLoading,
       isFetching,
-      footer: footerSlot.value,
+      footer: footer.value,
       confirm: props.confirm ?? confirmRequest,
       onDensityChange: (density: TableDensity) => {
         props.onDensityChange?.(density);
@@ -113,12 +103,8 @@ function controls(): TableChromeSlots<TRow> {
     Card: elementCard,
     ColumnGroupToggle: elementColumnGroupToggle,
     ResizeHandle: ({ attrs }) => elementButton(attrs, null),
-    RowActions: ({ controls: actions }) => {
-      if (!shell.slotFills.value.get(ROW_ACTIONS_CONTROL.id)?.length)
-        throw new Error(
-          "AdaptTable: Element Plus row actions require rowActions() or rowPinning() from @adapttable/element-plus."
-        );
-      return renderFeatureSlot(
+    RowActions: ({ controls: actions }) =>
+      renderRequiredSlot(
         rowActionsControlKey<TRow>(),
         shell.slotFills.value,
         {
@@ -126,18 +112,18 @@ function controls(): TableChromeSlots<TRow> {
           layout: props.rowActionsLayout,
           label: table.labels.value.rowActionsMenu,
           classNames: names.value,
-        }
-      );
-    },
+        },
+        "AdaptTable: Element Plus row actions require rowActions() or rowPinning() from @adapttable/element-plus."
+      ),
     ...elementHierarchyControls<TRow>(),
-    GroupRow: (props) => {
-      if (!shell.slotFills.value.get(ELEMENT_GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable: Element Plus grouping rows require grouping() from @adapttable/element-plus/grouping."
-        );
-      return renderFeatureSlot(ELEMENT_GROUP_ROW, shell.slotFills.value, props);
-    },
-    card: cardSlot.value,
+    GroupRow: (props) =>
+      renderRequiredSlot(
+        ELEMENT_GROUP_ROW,
+        shell.slotFills.value,
+        props,
+        "AdaptTable: Element Plus grouping rows require grouping() from @adapttable/element-plus/grouping."
+      ),
+    card: card.value,
     cell: slots.cell,
     header: slots.header,
     headerActions: slots.headerActions,
@@ -145,32 +131,10 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
+const tableControls = keepTableControls(controls);
 
-const surface = {
-  rootElement: () => rootElement.value,
-  scrollElement: () => scrollElement.value,
-};
-watch([rootElement, scrollElement], () => shell.setSurface(surface), {
-  immediate: true,
-  flush: "sync",
-});
-onBeforeUnmount(() => {
-  shell.setSurface(null);
-});
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
-function setRootElement(element: HTMLElement | null): void {
-  rootElement.value = element;
-}
-function setScrollElement(element: HTMLElement | null): void {
-  scrollElement.value = element;
-}
 </script>
 
 <template>
@@ -184,8 +148,8 @@ function setScrollElement(element: HTMLElement | null): void {
     }"
     :slots="elementSurfaceControls(tableControls())"
     :content="slots"
-    :root-ref="setRootElement"
-    :scroll-ref="setScrollElement"
+    :root-ref="rootRef"
+    :scroll-ref="scrollRef"
   />
 </template>
 

@@ -1,8 +1,8 @@
 import {
   type RowMoveMenuSlotProps,
-  useScopeActivity,
+  useRowMoveSession,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, useId, watch } from "vue";
+import { defineComponent, h, useId } from "vue";
 import { VaSelect } from "vuestic-ui";
 
 import { vuesticButton } from "../controls/button";
@@ -13,9 +13,7 @@ import { VuesticDialog } from "../overlays/VuesticDialog";
 /** The shared controller owns target selection and pending confirmation. */
 export const VuesticRowMoveMenu = defineComponent(
   (props: RowMoveMenuSlotProps) => {
-    const active = useScopeActivity();
-    let lifetime = 0;
-    watch(active, () => lifetime++, { flush: "sync" });
+    const begin = useRowMoveSession(props);
     const description = `adapttable-row-move-${useId()}`;
     let names: ReadonlyMap<string, string | undefined> = new Map();
     const select = useSelectControl({
@@ -36,19 +34,7 @@ export const VuesticRowMoveMenu = defineComponent(
       },
     });
     return () => {
-      const live = active.value;
-      const ticket = lifetime;
-      const items = props.items;
-      const owner = props.confirmation;
-      const isCurrent = () => live && active.value && ticket === lifetime;
-      const finish = (kind: "onConfirm" | "onCancel") => {
-        if (!isCurrent() || !owner) return;
-        if (
-          props.confirmation?.onConfirm === owner.onConfirm &&
-          props.confirmation.onCancel === owner.onCancel
-        )
-          owner[kind]();
-      };
+      const { live, items, confirmation: owner, isCurrent, finish } = begin();
       names = new Map(items.map((item) => [item.label, item.disabledReason]));
       /** Vuestic UI's select props and listeners, which its types only partly declare. */
       const bindings: Record<string, unknown> = {
@@ -82,7 +68,7 @@ export const VuesticRowMoveMenu = defineComponent(
           ? h(
               VuesticDialog,
               {
-                open: active.value,
+                open: live,
                 title: owner.title,
                 part: "row-move-confirmation",
                 width: "min(28rem, calc(100vw - 2rem))",

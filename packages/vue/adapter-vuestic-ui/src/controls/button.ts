@@ -2,16 +2,13 @@ import type { Attrs } from "@adapttable/vue";
 import {
   eventHandlers,
   isDangerColor,
-  isElementRef,
-  useElementRef,
+  useControlRoot,
 } from "@adapttable/vue/adapter";
 import {
-  type ComponentPublicInstance,
   defineComponent,
   h,
   mergeProps,
   onBeforeUnmount,
-  shallowRef,
   type VNode,
   type VNodeChild,
 } from "vue";
@@ -49,7 +46,10 @@ const VuesticButton = defineComponent(
     },
     { attrs }
   ) => {
-    const control = shallowRef<ComponentPublicInstance>();
+    const control = useControlRoot(
+      () => props.attrs,
+      (target) => target instanceof HTMLButtonElement
+    );
     // Vuestic UI puts listeners on the native button itself, where they would
     // still run for a button that has left the page; an unmounted button's
     // listeners are retired, as Vue retires an unmounted component's events.
@@ -63,14 +63,6 @@ const VuesticButton = defineComponent(
         if (retired) return;
         for (const handler of eventHandlers<Event>(handlers)) handler(event);
       };
-    useElementRef(
-      () => {
-        const target: unknown = control.value?.$el;
-        if (target == null) return null;
-        return target instanceof HTMLButtonElement ? target : null;
-      },
-      () => (isElementRef(props.attrs.ref) ? props.attrs.ref : undefined)
-    );
     return () => {
       const incoming = mergeProps(props.attrs, attrs);
       const nativeAttrs = Object.fromEntries(

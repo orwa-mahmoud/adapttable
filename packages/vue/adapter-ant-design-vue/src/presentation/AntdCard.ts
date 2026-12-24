@@ -1,14 +1,7 @@
 import type { Attrs } from "@adapttable/vue";
-import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
+import { useControlRoot } from "@adapttable/vue/adapter";
 import { Card } from "ant-design-vue";
-import {
-  type ComponentPublicInstance,
-  type CSSProperties,
-  defineComponent,
-  h,
-  mergeProps,
-  shallowRef,
-} from "vue";
+import { type CSSProperties, defineComponent, h, mergeProps } from "vue";
 
 /** The actual Ant Design Vue card root remains the semantic row and measurement target. */
 export const AntdCard = defineComponent(
@@ -16,15 +9,7 @@ export const AntdCard = defineComponent(
     props: { readonly attrs: Attrs; readonly bodyStyle?: CSSProperties },
     { slots, attrs }
   ) => {
-    const control = shallowRef<ComponentPublicInstance>();
-    useElementRef(
-      () => {
-        const target: unknown = control.value?.$el;
-        if (target == null) return null;
-        return target instanceof HTMLElement ? target : null;
-      },
-      () => (isElementRef(props.attrs.ref) ? props.attrs.ref : undefined)
-    );
+    const control = useControlRoot(() => props.attrs);
     return () => {
       const incoming = mergeProps(props.attrs, attrs);
       const nativeAttrs = Object.fromEntries(

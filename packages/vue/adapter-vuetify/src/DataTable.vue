@@ -14,12 +14,14 @@ import {
   defaultConfirm,
   keepTableControls,
   keptAttrs,
-  renderFeatureSlot,
+  renderRequiredSlot,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
-import { h, onBeforeUnmount, onBeforeUpdate, shallowRef, watch } from "vue";
+import { h } from "vue";
 import { VIcon } from "vuetify/components/VIcon";
 import { VLocaleProvider } from "vuetify/components/VLocaleProvider";
 
@@ -29,7 +31,7 @@ import { VUETIFY_GROUP_ROW } from "./groupRowSlot";
 import { useVuetifyLibrary } from "./libraryEnvironment";
 import LoadingState from "./LoadingState.vue";
 import { pagerControls } from "./pagination";
-import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
+import { rowActionsControlKey } from "./rowActionsSlot";
 import { VuetifyDesktop } from "./table/Desktop";
 import { VuetifyMobile } from "./table/Mobile";
 import { VuetifyEmpty, VuetifyError, VuetifyRefreshing } from "./table/states";
@@ -54,12 +56,7 @@ const emit = defineEmits<{
   "update:density": [density: TableDensity];
 }>();
 const slots = defineSlots<DataTableSlots<TRow>>();
-const card = shallowRef(slots.card);
-const footer = shallowRef(slots.footer);
-onBeforeUpdate(() => {
-  card.value = slots.card;
-  footer.value = slots.footer;
-});
+const { card, footer } = useHostSlots(slots);
 const kit = useVuetifyLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
   withKitEnvironment(
@@ -90,28 +87,15 @@ const shell = useDataTableShell<TRow>(() =>
 const { table } = shell;
 const names = keptAttrs(() => props.classNames ?? {});
 provideClassNames(() => names.value);
-const rootElement = shallowRef<HTMLElement | null>(null);
-const scrollElement = shallowRef<HTMLElement | null>(null);
-const surface = {
-  rootElement: () => rootElement.value,
-  scrollElement: () => scrollElement.value,
-};
-watch([rootElement, scrollElement], () => shell.setSurface(surface), {
-  immediate: true,
-  flush: "sync",
-});
-onBeforeUnmount(() => shell.setSurface(null));
+const { attach, rootRef, scrollRef } = useTableSurface();
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
 
 function controls(): TableChromeSlots<TRow> {
   return {
     ...vuetifyTableControls<TRow>(),
-    RowActions: ({ controls: actions }) => {
-      if (!shell.slotFills.value.get(ROW_ACTIONS_CONTROL.id)?.length)
-        throw new Error(
-          "AdaptTable: Vuetify row actions require rowActions() or rowPinning() from @adapttable/vuetify."
-        );
-      return renderFeatureSlot(
+    RowActions: ({ controls: actions }) =>
+      renderRequiredSlot(
         rowActionsControlKey<TRow>(),
         shell.slotFills.value,
         {
@@ -119,16 +103,16 @@ function controls(): TableChromeSlots<TRow> {
           layout: props.rowActionsLayout,
           label: table.labels.value.rowActionsMenu,
           classNames: names.value,
-        }
-      );
-    },
-    GroupRow: (group) => {
-      if (!shell.slotFills.value.get(VUETIFY_GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable: Vuetify grouping rows require grouping() from @adapttable/vuetify/grouping."
-        );
-      return renderFeatureSlot(VUETIFY_GROUP_ROW, shell.slotFills.value, group);
-    },
+        },
+        "AdaptTable: Vuetify row actions require rowActions() or rowPinning() from @adapttable/vuetify."
+      ),
+    GroupRow: (group) =>
+      renderRequiredSlot(
+        VUETIFY_GROUP_ROW,
+        shell.slotFills.value,
+        group,
+        "AdaptTable: Vuetify grouping rows require grouping() from @adapttable/vuetify/grouping."
+      ),
     card: card.value,
     cell: slots.cell,
     header: slots.header,
@@ -137,13 +121,7 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
+const tableControls = keepTableControls(controls);
 function surfaceControls(): DataTableSurfaceSlots<TRow> {
   return {
     Search: ({ attrs, value, onChange, classNames }) =>
@@ -189,12 +167,6 @@ function surfaceControls(): DataTableSurfaceSlots<TRow> {
       }),
   };
 }
-function setRootElement(element: HTMLElement | null): void {
-  rootElement.value = element;
-}
-function setScrollElement(element: HTMLElement | null): void {
-  scrollElement.value = element;
-}
 </script>
 
 <template>
@@ -210,8 +182,8 @@ function setScrollElement(element: HTMLElement | null): void {
       }"
       :slots="surfaceControls()"
       :content="slots"
-      :root-ref="setRootElement"
-      :scroll-ref="setScrollElement"
+      :root-ref="rootRef"
+      :scroll-ref="scrollRef"
     />
   </VLocaleProvider>
 </template>

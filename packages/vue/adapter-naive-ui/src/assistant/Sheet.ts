@@ -1,7 +1,6 @@
 import {
-  isComposingKey,
   type TableAssistantSheetProps,
-  useScopeActivity,
+  useAssistantSheet,
 } from "@adapttable/vue/adapter";
 import { NDrawer, NDrawerContent } from "naive-ui";
 import { defineComponent, h } from "vue";
@@ -13,21 +12,7 @@ import { defineComponent, h } from "vue";
  */
 export const NaiveAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
-    const active = useScopeActivity();
-    const requestClose = () => {
-      if (active.value && props.open) props.onClose();
-    };
-    const keydown = (event: KeyboardEvent) => {
-      if (
-        event.key !== "Escape" ||
-        event.defaultPrevented ||
-        isComposingKey(event)
-      )
-        return;
-      event.preventDefault();
-      event.stopPropagation();
-      requestClose();
-    };
+    const { active, requestClose, keydown } = useAssistantSheet(props);
     return () => {
       if (!active.value) return null;
       return h(

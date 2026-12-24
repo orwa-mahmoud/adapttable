@@ -11,11 +11,13 @@ import {
   defaultConfirm,
   keepTableControls,
   keptAttrs,
-  renderFeatureSlot,
+  renderRequiredSlot,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
 } from "@adapttable/vue/adapter";
-import { h, onBeforeUnmount, onBeforeUpdate, shallowRef, watch } from "vue";
+import { h } from "vue";
 
 import { provideClassNames } from "./classNamesContext";
 import { nativeCheckbox } from "./nativeCheckbox";
@@ -44,12 +46,7 @@ const emit = defineEmits<{
   "update:density": [density: TableDensity];
 }>();
 const slots = defineSlots<DataTableSlots<TRow>>();
-const cardSlot = shallowRef(slots.card);
-const footerSlot = shallowRef(slots.footer);
-onBeforeUpdate(() => {
-  cardSlot.value = slots.card;
-  footerSlot.value = slots.footer;
-});
+const { card, footer } = useHostSlots(slots);
 const shell = useDataTableShell<TRow>(() => ({
   ...props,
   searchable,
@@ -62,7 +59,7 @@ const shell = useDataTableShell<TRow>(() => ({
   scrollToTopOnChange,
   isLoading,
   isFetching,
-  footer: footerSlot.value,
+  footer: footer.value,
   confirm: props.confirm ?? defaultConfirm,
   onDensityChange: (density) => {
     props.onDensityChange?.(density);
@@ -103,14 +100,14 @@ function controls(): TableChromeSlots<TRow> {
         classNames: names.value,
       }),
     ...nativeHierarchyControls<TRow>(),
-    GroupRow: (props) => {
-      if (!shell.slotFills.value.get(NATIVE_GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable: native grouping rows require grouping() from @adapttable/vue-unstyled/grouping."
-        );
-      return renderFeatureSlot(NATIVE_GROUP_ROW, shell.slotFills.value, props);
-    },
-    card: cardSlot.value,
+    GroupRow: (props) =>
+      renderRequiredSlot(
+        NATIVE_GROUP_ROW,
+        shell.slotFills.value,
+        props,
+        "AdaptTable: native grouping rows require grouping() from @adapttable/vue-unstyled/grouping."
+      ),
+    card: card.value,
     cell: slots.cell,
     header: slots.header,
     headerActions: slots.headerActions,
@@ -118,33 +115,10 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
-const rootElement = shallowRef<HTMLElement | null>(null);
-const scrollElement = shallowRef<HTMLElement | null>(null);
-const surface = {
-  rootElement: () => rootElement.value,
-  scrollElement: () => scrollElement.value,
-};
-watch([rootElement, scrollElement], () => shell.setSurface(surface), {
-  immediate: true,
-  flush: "sync",
-});
-onBeforeUnmount(() => {
-  shell.setSurface(null);
-});
+const tableControls = keepTableControls(controls);
+const { attach, rootRef, scrollRef } = useTableSurface();
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
-function setRootElement(element: HTMLElement | null): void {
-  rootElement.value = element;
-}
-function setScrollElement(element: HTMLElement | null): void {
-  scrollElement.value = element;
-}
 </script>
 
 <template>
@@ -159,8 +133,8 @@ function setScrollElement(element: HTMLElement | null): void {
     }"
     :slots="nativeSurfaceControls(tableControls())"
     :content="slots"
-    :root-ref="setRootElement"
-    :scroll-ref="setScrollElement"
+    :root-ref="rootRef"
+    :scroll-ref="scrollRef"
   />
 </template>
 

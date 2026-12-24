@@ -4,11 +4,9 @@ import {
   type FilterHeaderControlOptions,
   type FilterHeaderSlots,
   FULLSCREEN_MODEL,
-  isComposingKey,
   useFeatureState,
   useFilterHeaderControl,
-  useInheritedDirection,
-  useScopeActivity,
+  useHeaderFilterPopup,
 } from "@adapttable/vue/adapter";
 import { ElPopover, ElSpace, type PopoverInstance } from "element-plus";
 import { h, shallowRef } from "vue";
@@ -23,30 +21,12 @@ defineOptions({ name: "ElementFilterHeaderControl" });
 const { closeOnSelect = undefined, ...props } =
   defineProps<FilterHeaderControlOptions<TRow>>();
 const model = useFilterHeaderControl(() => ({ ...props, closeOnSelect }));
-const active = useScopeActivity();
 const fullscreen = useFeatureState(FULLSCREEN_MODEL);
 const popover = shallowRef<PopoverInstance>();
-const trigger = shallowRef<HTMLElement | null>(null);
-const setTrigger = (element: HTMLElement | null) => {
-  trigger.value = element;
-};
-const [popupDirection, readInheritedDirection] = useInheritedDirection(
-  () => trigger.value,
-  () => props.dir
-);
-const dismiss = (event: KeyboardEvent) => {
-  if (
-    event.key !== "Escape" ||
-    event.defaultPrevented ||
-    isComposingKey(event) ||
-    trigger.value?.getAttribute("aria-expanded") !== "true"
-  )
-    return;
-  event.preventDefault();
-  event.stopPropagation();
-  popover.value?.hide();
-  if (active.value && trigger.value?.isConnected) trigger.value.focus();
-};
+const { setTrigger, direction, readDirection, dismiss } =
+  useHeaderFilterPopup<TRow>(props, {
+    hide: () => popover.value?.hide(),
+  });
 const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
   control.options.map((option) =>
     h(ElementCheckbox, {
@@ -109,10 +89,9 @@ const controls: FilterHeaderSlots = {
         hideAfter: 0,
         teleported: true,
         appendTo: fullscreen.value?.container ?? "body",
-        placement:
-          popupDirection.value === "rtl" ? "bottom-end" : "bottom-start",
-        popperStyle: { direction: popupDirection.value },
-        onBeforeEnter: readInheritedDirection,
+        placement: direction.value === "rtl" ? "bottom-end" : "bottom-start",
+        popperStyle: { direction: direction.value },
+        onBeforeEnter: readDirection,
         width: "auto",
       },
       {
@@ -135,7 +114,7 @@ const controls: FilterHeaderSlots = {
               direction: "vertical",
               alignment: "start",
               role: "group",
-              dir: popupDirection.value,
+              dir: direction.value,
               "data-adapttable-part": "filter-header-menu",
               class: control.menuClassName,
               "aria-label": control.label,

@@ -2,16 +2,9 @@ import {
   type ContextMenuSurfaceProps,
   isComposingKey,
   scheduleTick,
-  useScopeActivity,
+  useContextMenuSession,
 } from "@adapttable/vue/adapter";
-import {
-  defineComponent,
-  h,
-  onScopeDispose,
-  shallowRef,
-  type VNodeChild,
-  watch,
-} from "vue";
+import { defineComponent, h, type VNodeChild } from "vue";
 import { VaDropdownContent } from "vuestic-ui";
 
 import { vuesticMenuList } from "../controls/menu";
@@ -30,42 +23,12 @@ export const VuesticContextSurface = defineComponent(
       readonly dir?: "ltr" | "rtl";
     }
   ) => {
-    const active = useScopeActivity();
-    let live = true;
-    let generation = 0;
-    onScopeDispose(() => {
-      live = false;
-      generation++;
-    });
-    const open = shallowRef(true);
-    let latest: () => boolean = () => false;
-    const focusMenu = focusOnOpen(scheduleTick, () => latest());
-    watch(
-      [active, () => props.at],
-      () => {
-        generation++;
-        open.value = true;
-      },
-      { flush: "sync", immediate: true }
-    );
+    const session = useContextMenuSession(props);
+    const focusMenu = focusOnOpen(scheduleTick, session.isLatest);
     return () => {
-      if (!active.value) return null;
-      const at = props.at;
-      const ticket = generation;
-      const onClose = props.onClose;
-      const isCurrent = () =>
-        live &&
-        active.value &&
-        ticket === generation &&
-        props.at === at &&
-        props.onClose === onClose;
-      latest = isCurrent;
-      const close = () => {
-        if (!isCurrent()) return;
-        onClose();
-        // A rejected controlled close keeps the same session open.
-        open.value = true;
-      };
+      const ticket = session.draw();
+      if (!ticket) return null;
+      const { at, isCurrent, close } = ticket;
       const menuKeydown = (event: KeyboardEvent) => {
         if (isCurrent() && handleMenuKey(event)) return;
         const menu = event.currentTarget;
@@ -87,7 +50,7 @@ export const VuesticContextSurface = defineComponent(
       return h(
         VuesticAnchoredPopover,
         {
-          open: open.value,
+          open: session.open.value,
           anchor: undefined,
           point: { x: at.x, y: at.y },
           container:

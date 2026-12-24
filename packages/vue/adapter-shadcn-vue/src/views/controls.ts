@@ -1,6 +1,6 @@
 import {
   type DataTableClassNames,
-  isComposingKey,
+  savedViewNameKeys,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
 } from "@adapttable/vue/adapter";
@@ -134,19 +134,7 @@ export function shadcnSavedPanelSlots(
           ref: control.ref,
           class: names().viewsInput,
           "aria-label": control.label,
-          onKeydown: (event: KeyboardEvent) => {
-            // What stands around the field closes on the Escape after this one.
-            if (event.key === "Escape") event.stopPropagation();
-            if (isComposingKey(event)) return;
-            if (event.key === "Enter") {
-              event.preventDefault();
-              control.onCommit();
-            }
-            if (event.key === "Escape") {
-              event.preventDefault();
-              control.onCancel();
-            }
-          },
+          onKeydown: savedViewNameKeys(control),
         },
       }),
     Empty: ({ message }) => h("p", message),

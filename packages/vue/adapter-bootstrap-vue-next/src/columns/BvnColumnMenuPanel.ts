@@ -1,6 +1,6 @@
 import {
+  anchoredPanelStyle,
   type ManagedOverlayPanelProps,
-  rtlScrollbarGutter,
   scheduleTick,
   useManagedPanel,
   useOutsideDismiss,
@@ -47,9 +47,8 @@ export const BvnColumnMenuPanel = defineComponent(
           container: control.container ?? undefined,
           placement: dir === "rtl" ? "bottom-end" : "bottom-start",
           overlayStyle: {
-            width: "min(28rem, calc(100vw - 1rem))",
+            ...anchoredPanelStyle(dir, control.anchor),
             direction: dir,
-            translate: `${rtlScrollbarGutter(dir, props.control.anchor?.ownerDocument.defaultView)} 0`,
           },
           afterOpen: () => {
             if (managed.panel.value) presentPopoverContent(managed.panel.value);

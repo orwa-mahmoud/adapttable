@@ -1,7 +1,6 @@
 import {
-  isComposingKey,
   type TableAssistantSheetProps,
-  useScopeActivity,
+  useAssistantSheet,
 } from "@adapttable/vue/adapter";
 import { QCard, QDialog } from "quasar";
 import { defineComponent, h } from "vue";
@@ -13,22 +12,7 @@ import { defineComponent, h } from "vue";
  */
 export const QuasarAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
-    const active = useScopeActivity();
-    const requestClose = () => {
-      if (active.value && props.open) props.onClose();
-    };
-    const keydown = (event: KeyboardEvent) => {
-      if (
-        event.key !== "Escape" ||
-        event.defaultPrevented ||
-        isComposingKey(event)
-      )
-        return;
-      // Quasar's own Escape handling reads the window; the sheet owns this one.
-      event.preventDefault();
-      event.stopPropagation();
-      requestClose();
-    };
+    const { active, requestClose, keydown } = useAssistantSheet(props);
     return () => {
       if (!active.value) return null;
       return h(
