@@ -28,6 +28,7 @@ Vue tables answer as the React and Angular ones do.
 - The command palette keeps the active command in view, and a screen reader hears when nothing matches.
 - The assistant's receipt says each change in words to a screen reader, and its arrow points the way the table reads.
 - `useSavedViews()` returns `error`: why the last change was not kept, or the list did not load.
+- A column layout or editing feature added to or taken from `features` applies at once.
 - With `dirtyIndicators()`, the row or card of a changed cell carries `data-dirty` until its save resolves, and a changed cell flashes in windowed, grouped, tree, pinned-row, spanned and detail-row tables too.
 - A composed feature that cannot run says so: the root lists the active kinds in `data-adapttable-notices`, and the status strip prints each notice when `statusBar()` or `selectionStats()` is composed.
 - `statusBar()` shows the row range before anything is selected. A group row's checkbox is announced with `labels.selectAll`. A sparkline's line is 1.25 wide over a 25% fill.

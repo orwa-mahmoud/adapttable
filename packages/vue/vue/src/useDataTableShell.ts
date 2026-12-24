@@ -1453,7 +1453,18 @@ export function useDataTableShell<TRow>(
     },
     { immediate: true, flush: "sync" }
   );
-  watch([declarations, frame], reconcile, { immediate: true, flush: "sync" });
+  watch(
+    [
+      declarations,
+      frame,
+      // A model is one of the resolved options, which can take a feature's
+      // change after the declarations have.
+      () => resolved.value.columnLayoutModel,
+      () => resolved.value.editingModel,
+    ],
+    reconcile,
+    { immediate: true, flush: "sync" }
+  );
   const surface = shallowRef<DataTableSurface | null>(null);
   const handle: DataTableHandle<TRow> = {
     runtime,
