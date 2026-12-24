@@ -421,6 +421,8 @@ Factories: `feature` (ad-hoc) · `rowReorder` · `rowPinning` · `cellSpan` (`Ce
 `groupingPanel`.
 
 Kit `/pivot` re-exports `PivotPanel` plus the `@adapttable/react/pivot` engine.
+Unstyled and shadcn also export `DataTableClassNames` there, the type of the
+panel's `classNames`.
 
 ## ColumnDef
 
@@ -3090,7 +3092,7 @@ options those factories set.
 | `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
 | `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins and widths of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                                  |
 | `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
-| `RowDetailFeatureOptions`      | What `rowDetail` and `nestedTable` take in React and Vue: which panels start open, and `expandedRowIds` with `onExpandedRowIdsChange` for an app that holds the open rows.                                                           |
+| `RowDetailFeatureOptions`      | What `rowDetail` and `nestedTable` take in React and Vue, from the same `/features` entry: which panels start open, and `expandedRowIds` with `onExpandedRowIdsChange` for an app that holds the open rows.                          |
 | `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
 | `StaticGroupingExtras`         | The subset that says nothing about the row — paging, collapse state, footers — so `grouping(key, thoseOnly)` stays row-independent.                                                                                                  |
 | `StaticExportCsvOptions`       | The export options that say nothing about the row: everything but `onBeforeExport`, `onAfterExport`, `request` and `fetchAll`. `exportCsv` with only these returns a `StaticTableFeature`.                                           |
