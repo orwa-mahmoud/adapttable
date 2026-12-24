@@ -2,8 +2,8 @@ import { ACTIVE_FILTER_CHIPS, slotRender } from "@adapttable/core/binding";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp, nextTick, shallowRef } from "vue";
 
-import { FILTERS_PANEL } from "../src/features/toolbarEntries";
 import { extendFeature } from "../src/features/tableFeature";
+import { FILTERS_PANEL } from "../src/features/toolbarEntries";
 import { filters } from "../src/filters";
 import {
   type ResolvedTableOptions,

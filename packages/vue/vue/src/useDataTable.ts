@@ -3,10 +3,10 @@ import {
   autoSizeColumns,
   type Direction,
   pageSizeOptions,
+  type SortByOption,
   type TableLabels,
   type TableSource,
   visibleColumns,
-  type SortByOption,
 } from "@adapttable/core";
 import {
   applyColumnNames,
@@ -55,9 +55,9 @@ import {
   tableAttributes,
   tableErrorState,
   type TableStatusSignature,
+  toolbarSortOptions,
   warnDuplicateColumnKeys,
   warnUnappliedColumnLayout,
-  toolbarSortOptions,
 } from "@adapttable/core/binding";
 import {
   computed,

@@ -32,5 +32,6 @@ Vue tables use more of their library's own components, and phone cards read at a
 - In Quasar, Vuetify and Headless UI, the dialog that asks before a row changes group has its question as its description, so a screen reader reads it.
 - The column menu's sort and pin buttons and the fullscreen button say what a press does, and carry `data-active` while they apply.
 - The page scrolls back to the table's top when the search, sort, filters or page change while that top is out of view. `scrollTopGap` sets the space above it, and `scrollToTopOnChange={false}` turns it off.
+- With `headerFilters()`, the filter panel keeps the AND/OR builder and leaves the fields to the headers; phone cards keep the fields in the panel. `filters(defs, { fields: true })` keeps them in both.
 
 A plain table's first load is 2.8 to 3.2 KiB gzip larger in Vuetify, Quasar, Naive UI, Nuxt UI and shadcn-vue, and 0.7 to 1.9 KiB in the other eight kits.

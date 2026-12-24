@@ -93,7 +93,7 @@ it("groups by a column from the column menu", async () => {
             },
           } as never),
       })),
-    } as TableFeature<Row>,
+    },
   ]);
   shell.renderToolbarExtras({});
   expect(menu?.groupingPanel?.groupBy).toEqual([]);

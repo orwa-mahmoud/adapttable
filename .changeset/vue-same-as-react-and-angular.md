@@ -42,6 +42,7 @@ Vue tables answer as the React and Angular ones do.
 - `sortByOptions` sets the choices of the sort select, on desktop tables too.
 - `filters(defs, { extraChips, filterLabels })` adds chips of your own and names the filter chips.
 - `headerFilters({ closeOnSelect: true })` closes a column's filter once a choice is made.
+- The `toolbarStart` and `toolbarEnd` slots draw at the two ends of the toolbar.
 - With `dirtyIndicators()`, the row or card of a changed cell carries `data-dirty` until its save resolves, and a changed cell flashes in windowed, grouped, tree, pinned-row, spanned and detail-row tables too.
 - A composed feature that cannot run says so: the root lists the active kinds in `data-adapttable-notices`, and the status strip prints each notice when `statusBar()` or `selectionStats()` is composed.
 - `statusBar()` shows the row range before anything is selected. A group row's checkbox is announced with `labels.selectAll`. A sparkline's line is 1.25 wide over a 25% fill.
