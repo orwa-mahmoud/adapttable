@@ -89,6 +89,7 @@ export const zhAssistant: AssistantLocaleLabels = {
         "output-denied": "其中一部分不被允许执行。",
         "not-run": "未执行。",
         "request-failed": "助手无法回答。请重试，或换个方式提问。",
+        "undo-failed": "未能撤销。表格可能已在此后发生变化，请检查后自行还原。",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

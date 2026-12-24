@@ -28,6 +28,7 @@
  * @packageDocumentation
  */
 import type { AgentContextView } from "./contextSnapshot";
+import { technical } from "./technicalError";
 import type { AgentSession, ExecuteResult } from "./types";
 
 /** One capability call that puts part of the view back. @public */
@@ -313,10 +314,12 @@ export async function runUndo(
   // and that must not retire the action beside it.
   const blocked = undoBlocked(session, undo, view);
   if (blocked) {
-    throw new Error(
-      blocked.code === "table-moved"
-        ? `the table moved to revision ${String(blocked.now)} after this turn settled at ${String(blocked.settledAt)}`
-        : "this turn cannot be put back"
+    throw technical(
+      new Error(
+        blocked.code === "table-moved"
+          ? `the table moved to revision ${String(blocked.now)} after this turn settled at ${String(blocked.settledAt)}`
+          : "this turn cannot be put back"
+      )
     );
   }
   const results: ExecuteResult[] = [];

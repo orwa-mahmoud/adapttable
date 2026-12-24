@@ -93,6 +93,8 @@ export const trAssistant: AssistantLocaleLabels = {
         "not-run": "Bu çalışmadı.",
         "request-failed":
           "Asistan yanıt veremedi. Tekrar deneyin veya başka bir şekilde sorun.",
+        "undo-failed":
+          "Bu geri alınmadı. Tablo o zamandan beri değişmiş olabilir; kontrol edip kendiniz geri alın.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

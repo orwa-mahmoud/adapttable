@@ -96,6 +96,8 @@ export const itAssistant: AssistantLocaleLabels = {
         "not-run": "Non è stato eseguito.",
         "request-failed":
           "L’assistente non è riuscito a rispondere. Riprova o chiedilo in un altro modo.",
+        "undo-failed":
+          "Non è stato annullato. La tabella potrebbe essere cambiata da allora. Controllala e annulla a mano.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

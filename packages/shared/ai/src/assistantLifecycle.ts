@@ -10,17 +10,21 @@ import { errorMessage } from "./errorMessage";
 import { isTechnical, REQUEST_FAILED } from "./technicalError";
 
 /**
- * Keep why a request failed.
+ * Keep why a request, or an undo, failed.
  *
  * `error` always holds the failure's own message. One a transport worded also
  * gets the code a panel has a sentence for, and since the panel then no longer
  * shows the cause, the console does, in full.
  */
-export function noteFailure(s: AssistantStoreState, cause: unknown): void {
+export function noteFailure(
+  s: AssistantStoreState,
+  cause: unknown,
+  code = REQUEST_FAILED
+): void {
   const internal = isTechnical(cause);
   s.error = errorMessage(cause);
-  s.errorCode = internal ? REQUEST_FAILED : undefined;
-  if (internal) console.error("[adapttable] assistant: request failed", cause);
+  s.errorCode = internal ? code : undefined;
+  if (internal) console.error(`[adapttable] assistant: ${code}`, cause);
 }
 
 /**

@@ -725,6 +725,7 @@ it("every locale says why a turn stopped, without naming the machinery", () => {
       "output-denied",
       "not-run",
       "request-failed",
+      "undo-failed",
     ]) {
       const said = labels.assistantUnresolved(code);
       expect(said, `${tag}.${code}`).toBeTypeOf("string");

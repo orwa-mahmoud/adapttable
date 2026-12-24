@@ -94,6 +94,8 @@ export const idAssistant: AssistantLocaleLabels = {
         "not-run": "Itu tidak dijalankan.",
         "request-failed":
           "Asisten tidak dapat menjawab. Coba lagi atau minta dengan cara lain.",
+        "undo-failed":
+          "Itu tidak diurungkan. Tabel mungkin sudah berubah; periksa dan kembalikan sendiri.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

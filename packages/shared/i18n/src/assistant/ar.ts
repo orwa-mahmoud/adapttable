@@ -92,6 +92,8 @@ export const arAssistant: AssistantLocaleLabels = {
         "not-run": "لم يُنفَّذ هذا.",
         "request-failed":
           "لم يتمكن المساعد من الرد. حاول مرة أخرى أو اطلب ذلك بطريقة مختلفة.",
+        "undo-failed":
+          "لم يتم التراجع عن ذلك. ربما تغيّر الجدول منذ ذلك الحين؛ تحقق منه وأعد التغيير بنفسك.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

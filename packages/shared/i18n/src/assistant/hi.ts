@@ -93,6 +93,8 @@ export const hiAssistant: AssistantLocaleLabels = {
         "not-run": "यह नहीं चला।",
         "request-failed":
           "सहायक उत्तर नहीं दे सका। फिर से प्रयास करें या इसे दूसरे तरीके से पूछें।",
+        "undo-failed":
+          "यह पूर्ववत नहीं हुआ। हो सकता है तालिका तब से बदल गई हो; उसे जाँचें और स्वयं वापस बदलें।",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>
