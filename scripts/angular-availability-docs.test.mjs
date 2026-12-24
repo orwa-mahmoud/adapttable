@@ -20,7 +20,11 @@ describe("published Angular kit documentation", () => {
       ]) {
         const text = source(file);
         assert.doesNotMatch(text, staleAvailability, file);
-        assert.match(text, /available on npm/i, file);
+        assert.match(
+          text,
+          /(?:npm install|pnpm add|ng add) [^\n]*@adapttable\//,
+          file
+        );
         assert.doesNotMatch(text, /@adapttable\/[\w-]+@0\.1\.0\b/, file);
       }
     });

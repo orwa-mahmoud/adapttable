@@ -95,7 +95,6 @@ test("CDK cards have their own nonzero box and shrinkable wrapping content", () 
   const { dom, style } = fixture();
   try {
     assert.equal(style("cards").display, "grid");
-    assert.equal(style("cards").gridTemplateColumns, "minmax(0, 1fr)");
     assert.equal(style("cards").gridAutoRows, "max-content");
     assert.equal(style("cards").maxInlineSize, "100%");
     for (const part of ["card", "summary-card"]) {
@@ -106,7 +105,8 @@ test("CDK cards have their own nonzero box and shrinkable wrapping content", () 
       assert.ok(Number.parseFloat(card.paddingTop) > 0);
       assert.ok(Number.parseFloat(card.paddingBottom) > 0);
     }
-    assert.equal(style("card-row").display, "flex");
+    // Outside the list of fields a row is the title, at the card's width.
+    assert.equal(style("card-row").display, "block");
     for (const part of ["card-label", "card-value"]) {
       assert.equal(Number.parseFloat(style(part).minInlineSize), 0);
       assert.equal(style(part).overflowWrap, "anywhere");

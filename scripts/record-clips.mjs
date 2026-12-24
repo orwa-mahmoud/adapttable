@@ -468,24 +468,15 @@ async function playAll(options, base, plays) {
   }
 }
 
-async function main() {
-  const options = parseRecordArgs(process.argv.slice(2));
-  if (options.help) {
-    console.log(USAGE);
-    return;
-  }
-  const directory = clipsDir();
-  const directories = {
-    filesDir: filesDir(directory),
-    workDir: workDir(directory),
-  };
+/** What a run plays and which tours it joins, or nothing left to do. */
+async function planRun(options, directories) {
   let manifest = readManifest();
   let clips = selectClips({ kits: options.kits, features: options.features });
   if (options.onlyMissing) {
     ({ clips, manifest } = leftOver(clips, manifest, directories));
     if (!options.dryRun) await saveManifest(manifest);
     console.log(`${String(clips.length)} clips are missing.`);
-    if (clips.length === 0) return;
+    if (clips.length === 0) return undefined;
   }
   const plays = plannedPlays(
     clips,
@@ -498,6 +489,52 @@ async function main() {
   const tours = options.dryRun
     ? []
     : plannedTours(plays, manifest, options.only, clips);
+  return { manifest, plays, tours };
+}
+
+/** Keep what was recorded, write the page to look at, and name what failed. */
+async function finishRun(directory, manifest, results) {
+  const recorded = results.filter(
+    (result) => result.ok && result.version !== undefined
+  );
+  const next = withResults(manifest, recorded);
+  await saveManifest(next);
+  mkdirSync(directory, { recursive: true });
+  const page = join(directory, "index.html");
+  writeFileSync(
+    page,
+    approvalPage({
+      manifest: next,
+      kits: clipKits(),
+      features: allClipFeatures(),
+      filesFolder: "files",
+    })
+  );
+  console.log(`\n${reportText(sizeReport(next))}`);
+  console.log(
+    `\n${String(recorded.length)} clips written. Look at them: ${page}`
+  );
+  if (printFailures(results) === 0) return;
+  console.log(
+    "\nRecord them again: node scripts/record-clips.mjs --only-missing"
+  );
+  process.exitCode = 1;
+}
+
+async function main() {
+  const options = parseRecordArgs(process.argv.slice(2));
+  if (options.help) {
+    console.log(USAGE);
+    return;
+  }
+  const directory = clipsDir();
+  const directories = {
+    filesDir: filesDir(directory),
+    workDir: workDir(directory),
+  };
+  const run = await planRun(options, directories);
+  if (!run) return;
+  const { manifest, plays, tours } = run;
 
   // Found before a page is played, so a missing ffmpeg costs no recording.
   if (!options.dryRun) findTool(FFMPEG);
@@ -515,40 +552,12 @@ async function main() {
     writeResult(base.workDir, pendingResult(kit, TOUR, true));
   }
   const results = plays.length > 0 ? await playAll(options, base, plays) : [];
-
   if (options.dryRun) {
     printDryRun(results);
     return;
   }
-
-  const all = [...results, ...(await joinTours(tours, results, directories))];
-  const recorded = all.filter(
-    (result) => result.ok && result.version !== undefined
-  );
-  const next = withResults(manifest, recorded);
-  await saveManifest(next);
-  mkdirSync(directory, { recursive: true });
-  const page = join(directory, "index.html");
-  writeFileSync(
-    page,
-    approvalPage({
-      manifest: next,
-      kits: clipKits(),
-      features: allClipFeatures(),
-      filesFolder: "files",
-    })
-  );
-
-  console.log(`\n${reportText(sizeReport(next))}`);
-  console.log(
-    `\n${String(recorded.length)} clips written. Look at them: ${page}`
-  );
-  if (printFailures(all) > 0) {
-    console.log(
-      "\nRecord them again: node scripts/record-clips.mjs --only-missing"
-    );
-    process.exitCode = 1;
-  }
+  const joined = await joinTours(tours, results, directories);
+  await finishRun(directory, manifest, [...results, ...joined]);
 }
 
 main().catch((error) => {

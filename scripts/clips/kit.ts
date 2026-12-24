@@ -68,7 +68,7 @@ export const headerCheckbox = (stage: Stage): Locator =>
 
 /** A name that starts with these words, whatever a count adds after them. */
 const startsWith = (words: string): RegExp =>
-  new RegExp(`^${words.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)}`);
+  new RegExp("^" + words.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`));
 
 /**
  * The surface the Filters button opens, whatever the kit draws it with. Some

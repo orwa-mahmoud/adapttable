@@ -55,8 +55,10 @@ describe("site addresses", () => {
       "vue/quasar.md",
       "vue/reka-ui.md",
       "vue/shadcn-vue.md",
+      "vue/vue-unstyled.md",
       "vue/vuestic-ui.md",
       "vue/vuetify.md",
+      "vue/migrating-to-0-13.md",
       "vue/features.md",
       "vue/sorting.md",
       "vue/pagination.md",
@@ -122,7 +124,7 @@ describe("site addresses", () => {
     assert.equal(docsRoute("data-tiers"), "/data-tiers/");
     assert.equal(docsRoute("custom-table-source"), "/custom-table-source/");
     assert.equal(docsRoute("concepts", "angular"), "/concepts/");
-    assert.equal(ANGULAR_DOCS.length, 60);
+    assert.equal(ANGULAR_DOCS.length, 63);
     assert.ok(ANGULAR_DOCS.includes("angular/migrating-to-0-5.md"));
     for (const kit of [
       "material",
