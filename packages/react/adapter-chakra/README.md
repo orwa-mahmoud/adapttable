@@ -23,6 +23,12 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { DataTable, useFrontendData, type ColumnDef } from "@adapttable/chakra";
 
+interface Person {
+  id: string;
+  name: string;
+  city: string;
+}
+
 const columns: ColumnDef<Person>[] = [
   { key: "name", sortable: true },
   { key: "city" },

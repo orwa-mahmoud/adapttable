@@ -196,7 +196,7 @@ https://github.com/user-attachments/assets/a6433115-2185-478c-8ee6-ddd64bc1e0f9
 ## Documentation
 
 - [Core concepts](https://adapttable.orwamahmoud.com/concepts/) · [Customization](https://adapttable.orwamahmoud.com/react/customization/) · [Comparison](https://adapttable.orwamahmoud.com/react/comparison/) · [Limitations](https://adapttable.orwamahmoud.com/limitations/)
-- [Versioning](https://adapttable.orwamahmoud.com/versioning/) · [Migrate from v3](https://adapttable.orwamahmoud.com/react/migrate-from-v3/) · [Migrate from v2](https://adapttable.orwamahmoud.com/react/migrate-from-v2/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+- [Versioning](https://adapttable.orwamahmoud.com/versioning/) · [Migrate from v4](https://adapttable.orwamahmoud.com/react/migrate-from-v4/) · [Migrate from v3](https://adapttable.orwamahmoud.com/react/migrate-from-v3/) · [Migrate from v2](https://adapttable.orwamahmoud.com/react/migrate-from-v2/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
 - Documentation for language models is available as an [index](https://adapttable.orwamahmoud.com/llms.txt) or [full text](https://adapttable.orwamahmoud.com/llms-full.txt).
 
 ## Contributing
