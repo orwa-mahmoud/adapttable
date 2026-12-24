@@ -14,3 +14,4 @@ For a kit of your own: `createDesktopTable` takes an optional `HeaderCaption` th
 - `useHeaderFilterOverlay` takes `afterEscape`, which runs once Escape has closed the overlay.
 - `@adapttable/react/adapter` has `useLatest` and `useEventCallback`, for a handler or an effect that reads the last committed render, and `useOpenForQuestion`, for a panel that opens when there is something to ask.
 - `isComposingKey(event)`, on `@adapttable/react/adapter`, tells a key that belongs to an input method, in Safari too.
+- `KitTable` and `DataTableShellView` take `windowsLongLists`, for a kit whose table draws a window of the rows: a long plain list then windows without `virtualize()`. A kit that leaves it out is handed every row, as before.

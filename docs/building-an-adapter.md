@@ -144,6 +144,7 @@ function Frame({
 }
 
 const kit: KitTable = {
+  windowsLongLists: true,
   Frame,
   toolbar: (props) => <Toolbar {...props} />,
   body: (view) =>
@@ -436,8 +437,14 @@ same model, each kit's pixels.
   row (`chrome.emptyUnderHeader`) it calls `kit.body` without rows and draws
   `kit.empty` below it; a kit whose library shows an empty table itself sets
   `emptyInTable: true` and draws that view inside its table.
+- **`windowsLongLists: true`** says the kit's table and cards can draw some of
+  the rows: the ones in `tableProps.rowEntries`, with `paddingTop` and
+  `paddingBottom` around them and the scroll and measuring refs attached. What
+  `createDesktopTable` and `createMobileCards` build does. A long plain list
+  then [windows without `virtualize()`](./virtualization.md#how-it-works).
+  Without it, a table draws every row until it composes that feature.
 - **By hand, two components.** `DataTableContent` does the rendering inside
-  the providers.
+  the providers. `DataTableShellView` takes `windowsLongLists` as a prop.
 - **`useDataTableShell(props, renderAutoForm)`** resolves the tier
   (`source`, else `data`), builds the declarative-filter
   runtime, wires the chrome, and returns the `tableProps` and `toolbarProps`
