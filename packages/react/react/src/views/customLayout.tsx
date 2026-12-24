@@ -154,14 +154,6 @@ function CustomLayoutWindow<TRow>({
   );
 }
 
-function drawLayoutWindow<TRow>(
-  props: Omit<CustomLayoutWindowProps<TRow>, "lines">
-): (lines: KeyedWindow) => ReactNode {
-  return function renderLayoutWindow(lines) {
-    return <CustomLayoutWindow {...props} lines={lines} />;
-  };
-}
-
 /**
  * The drawn layout's elements: how many items a line holds, and where a
  * keyboard move lands. A layout effect measures; handlers and effects read
@@ -464,19 +456,22 @@ export function CustomLayout<TRow>({
         lastItemOf: (line) => Math.min((line + 1) * perLine, rows.length) - 1,
         listRoot: boxRef,
         printBox: () => (inBox ? boxRef.current : null),
-        children: drawLayoutWindow({
-          windowRef,
-          keys,
-          rows,
-          perLine,
-          land: landPendingFocus,
-          onFirstLine: measureLines,
-          boxRef,
-          loadBox,
-          boxStyle,
-          render: mode.render,
-          layoutOf,
-        }),
+        children: (lines) => (
+          <CustomLayoutWindow
+            lines={lines}
+            windowRef={windowRef}
+            keys={keys}
+            rows={rows}
+            perLine={perLine}
+            land={landPendingFocus}
+            onFirstLine={measureLines}
+            boxRef={boxRef}
+            loadBox={loadBox}
+            boxStyle={boxStyle}
+            render={mode.render}
+            layoutOf={layoutOf}
+          />
+        ),
       }}
     />
   );
