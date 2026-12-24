@@ -132,7 +132,9 @@ function createRowEditor<TRow>(input: RowPartInput<TRow>): RowEditor<TRow> {
       rowTargets.delete(rowId);
     }
   });
-  const view = (row: TableRowModel<TRow>): EditingBundle<TRow> | undefined => {
+  const viewOf = (
+    row: TableRowModel<TRow>
+  ): EditingBundle<TRow> | undefined => {
     rowTargets.set(row.key, row.row);
     return bundleFor(row.key);
   };
@@ -170,12 +172,12 @@ function createRowEditor<TRow>(input: RowPartInput<TRow>): RowEditor<TRow> {
         }
       : cell;
   return {
-    view,
+    view: viewOf,
     decorate: (row) =>
       withRowFields(
         row,
         // A row's view is replaced only when that row's own edits change.
-        view(row)?.dirty?.isRowDirty(row.key)
+        viewOf(row)?.dirty?.isRowDirty(row.key)
           ? { attrs: { ...row.attrs, "data-dirty": "" } }
           : {},
         {

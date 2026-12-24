@@ -789,8 +789,8 @@ export function useDataTableShell<TRow>(
   // comes with the editing bundle.
   const editingOn = computed(() => editing.value !== undefined);
   const rowEditFactory = computed(() => editingChrome.value?.row);
-  const decorateRow = (source: TableRowModel<TRow>): TableRowModel<TRow> => {
-    let original = source;
+  const decorateRow = (wiring: TableRowModel<TRow>): TableRowModel<TRow> => {
+    let original = wiring;
     const ownsRow =
       original.detail || rowActionControls.value
         ? rowControlOwner(original.row)
@@ -812,7 +812,7 @@ export function useDataTableShell<TRow>(
       });
     }
     if (reorderOn.value && !original.summary)
-      original = rowReordering.value?.decorate(source, original) ?? original;
+      original = rowReordering.value?.decorate(wiring, original) ?? original;
     const projector = rowActionControls.value;
     const rowEditing =
       !original.summary && rowEditControlsVisible.value
