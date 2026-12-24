@@ -124,3 +124,13 @@ export function descriptionOf(control: HTMLElement): string {
   if (described !== "") return described;
   return control.getAttribute("aria-description") ?? control.title;
 }
+
+/** What the stylesheet's plain rules declare for an element, last one first. */
+export function declared(sheet: CSSStyleSheet, element: Element, name: string) {
+  return [...sheet.cssRules]
+    .filter((rule): rule is CSSStyleRule => "selectorText" in rule)
+    .filter((rule) => element.matches(rule.selectorText))
+    .map((rule) => rule.style.getPropertyValue(name))
+    .filter(Boolean)
+    .at(-1);
+}

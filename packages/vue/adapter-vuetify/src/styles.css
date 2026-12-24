@@ -541,6 +541,7 @@
 .adapttable-vuetify-cards
   > [data-adapttable-part="summary-card"]
   [data-adapttable-part="card-label"] {
+  overflow-wrap: anywhere;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.8125rem;
   line-height: 1.5;
@@ -580,13 +581,22 @@
   padding: 0 1rem 1rem;
 }
 /* The totals and a row that takes the whole line of the list sit on Vuetify's
- * surface; the totals take the border of the rows' cards. */
-.adapttable-vuetify-cards > [data-adapttable-part="summary-card"] {
+ * surface; the totals and the groups take the border of the rows' cards. */
+.adapttable-vuetify-cards
+  > :is(
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="group-card"],
+    [data-adapttable-part="group-footer-card"],
+    [data-adapttable-part="group-more-card"]
+  ) {
   border: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .adapttable-vuetify-cards
   > :is(
     [data-adapttable-part="summary-card"],
+    [data-adapttable-part="group-card"],
+    [data-adapttable-part="group-footer-card"],
+    [data-adapttable-part="group-more-card"],
     [data-adapttable-part="full-width-row"],
     [data-adapttable-part="separator-row"]
   ) {
@@ -609,9 +619,8 @@
 
 /* Every control in a card is a 44 px touch target, whatever the viewport:
    the list shows on tablets and in narrow panes too. */
-.adapttable-vuetify-card .v-btn,
-.adapttable-vuetify [data-adapttable-part="group-card"] .v-btn,
-.adapttable-vuetify-card
+.adapttable-vuetify-cards .v-btn,
+.adapttable-vuetify-cards
   :is(
     [data-adapttable-part="action-button"],
     [data-adapttable-part="row-actions-trigger"],
@@ -622,11 +631,9 @@
     [data-adapttable-part="row-reorder-down"],
     [data-adapttable-part="expand-button"],
     [data-adapttable-part="tree-toggle"],
+    [data-adapttable-part="group-toggle"],
     [data-adapttable-part="edit-cell-activate"]
-  ),
-.adapttable-vuetify
-  [data-adapttable-part="group-card"]
-  [data-adapttable-part="group-toggle"] {
+  ) {
   min-inline-size: 44px;
   min-block-size: 44px;
   flex-shrink: 0;
@@ -643,11 +650,11 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.adapttable-vuetify-card .v-selection-control__input {
+.adapttable-vuetify-cards .v-selection-control__input {
   width: 44px;
   height: 44px;
 }
-.adapttable-vuetify-card .v-selection-control__input input {
+.adapttable-vuetify-cards .v-selection-control__input input {
   width: 100%;
   height: 100%;
 }

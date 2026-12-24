@@ -18,6 +18,7 @@ import {
   useHostSlots,
   useTableSurface,
   sortGlyph,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
@@ -59,20 +60,7 @@ function controls(): TableChromeSlots<TRow> {
       h("button", attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: (control) =>
       shell.table.isMobile.value
-        ? h(
-            "label",
-            {
-              style: {
-                display: "inline-flex",
-                minWidth: "44px",
-                minHeight: "44px",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              },
-            },
-            [nativeCheckbox(control.attrs)]
-          )
+        ? touchTarget(nativeCheckbox(control.attrs))
         : nativeCheckbox(control.attrs),
     ColumnGroupToggle: nativeColumnGroupToggle,
     ResizeHandle: ({ attrs }) => h("span", attrs),
@@ -273,27 +261,30 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
 }
-.adapttable-vue-unstyled [data-adapttable-part="card"][data-selected] {
+/* The detail stands apart from what is above it. */
+.adapttable-vue-unstyled [data-adapttable-part="card-detail"] {
+  margin-block-start: 0.75rem;
+}
+.adapttable-vue-unstyled [data-adapttable-part="card"][data-selected],
+.adapttable-vue-unstyled
+  :where([data-adapttable-part="cards"])
+  > [data-row-id][data-selected] {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
 
 .adapttable-vue-unstyled
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   [data-adapttable-part="action-button"],
 .adapttable-vue-unstyled
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   [data-adapttable-part="row-actions-trigger"] {
   min-inline-size: 44px;
   min-block-size: 44px;
 }
 .adapttable-vue-unstyled
-  :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])
+  [data-adapttable-part="cards"]
   :is(
     [data-adapttable-part="row-edit-begin"],
     [data-adapttable-part="row-edit-save"],

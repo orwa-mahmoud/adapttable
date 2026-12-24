@@ -34,8 +34,9 @@ export const shadcnClassNames: DataTableClassNames = {
   card: "min-w-0 gap-3 border-border py-4 data-[selected]:border-primary data-[selected]:ring-1 data-[selected]:ring-primary",
   cardFields: "m-0 grid gap-2",
   cardRow: "grid grid-cols-[minmax(6rem,2fr)_3fr] items-baseline gap-x-3",
-  cardLabel: "text-[0.8125rem] text-muted-foreground",
+  cardLabel: "min-w-0 break-words text-[0.8125rem] text-muted-foreground",
   cardValue: "m-0 min-w-0 break-words",
+  cardDetail: "mt-3",
   cardActions: "ms-auto flex flex-wrap items-center gap-2",
   footer:
     "flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground",

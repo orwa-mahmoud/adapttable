@@ -22,8 +22,9 @@ import {
   useHostSlots,
   useTableSurface,
   sortGlyph,
+  touchTarget,
 } from "@adapttable/vue/adapter";
-import { computed, h } from "vue";
+import { computed } from "vue";
 
 import { provideHeadlessClasses } from "./context";
 import { headlessButton } from "./controls/basic";
@@ -79,20 +80,7 @@ function controls(): TableChromeSlots<TRow> {
       headlessButton(attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: (control) =>
       shell.table.isMobile.value
-        ? h(
-            "label",
-            {
-              style: {
-                display: "inline-flex",
-                minWidth: "44px",
-                minHeight: "44px",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              },
-            },
-            [headlessSelectionCheckbox(control)]
-          )
+        ? touchTarget(headlessSelectionCheckbox(control))
         : headlessSelectionCheckbox(control),
     ColumnGroupToggle: headlessColumnGroupToggle,
     ResizeHandle: headlessResizeHandle,

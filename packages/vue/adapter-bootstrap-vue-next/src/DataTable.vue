@@ -278,7 +278,10 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   padding: 0.75rem;
 }
 
-.adapttable-bootstrap-vue-next [data-adapttable-part="card"] {
+.adapttable-bootstrap-vue-next [data-adapttable-part="card"],
+.adapttable-bootstrap-vue-next
+  :where([data-adapttable-part="cards"])
+  > [data-row-id] {
   padding: 1rem;
   border: 1px solid var(--bs-border-color);
   border-radius: var(--bs-border-radius);
@@ -378,7 +381,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   overflow: visible;
 }
 
-.adapttable-bootstrap-vue-next-mobile-card[data-adapttable-part="card"] {
+.adapttable-bootstrap-vue-next-mobile-card[data-row-id] {
   padding: 0;
 }
 
@@ -795,8 +798,15 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   padding-block: 0.125rem;
 }
 
+/* The detail stands apart from what is above it. */
+.adapttable-bootstrap-vue-next [data-adapttable-part="card-detail"] {
+  margin-block-start: 0.75rem;
+}
 /* A selected card takes the primary border on the card itself. */
-.adapttable-bootstrap-vue-next [data-adapttable-part="card"][data-selected] {
+.adapttable-bootstrap-vue-next [data-adapttable-part="card"][data-selected],
+.adapttable-bootstrap-vue-next
+  :where([data-adapttable-part="cards"])
+  > [data-row-id][data-selected] {
   border-color: var(--bs-primary);
   box-shadow: 0 0 0 1px var(--bs-primary);
 }
@@ -817,7 +827,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 
 /* Every control in a card is a 44 px target, whatever the viewport. */
 .adapttable-bootstrap-vue-next
-  :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])
+  [data-adapttable-part="cards"]
   :is(
     .btn,
     [data-adapttable-part="action-button"],
@@ -834,7 +844,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   min-inline-size: 44px;
   min-block-size: 44px;
 }
-.adapttable-bootstrap-vue-next [data-adapttable-part="card"] .form-check {
+.adapttable-bootstrap-vue-next [data-adapttable-part="cards"] .form-check {
   position: relative;
   min-width: 44px;
   min-height: 44px;
@@ -843,7 +853,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 /* The checkbox's own label covers that target, so a press anywhere in it
  * toggles the box. */
 .adapttable-bootstrap-vue-next
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   .form-check
   > .form-check-label {
   position: absolute;
@@ -852,7 +862,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 }
 /* The box stays above its label, so a press on the box reaches the box. */
 .adapttable-bootstrap-vue-next
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   .form-check
   > .form-check-input {
   position: relative;

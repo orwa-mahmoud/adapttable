@@ -375,7 +375,8 @@
   background: var(--at-headless-accent-soft);
   border-color: #c7aff4;
 }
-.at-headless [data-adapttable-part="card"] {
+.at-headless [data-adapttable-part="card"],
+.at-headless :where([data-adapttable-part="cards"]) > [data-row-id] {
   margin: 12px;
   padding: 16px;
   border: 1px solid var(--at-headless-border);
@@ -390,7 +391,12 @@
 }
 .at-headless
   [data-adapttable-part="cards"]
-  > [data-adapttable-part="summary-card"] {
+  > :is(
+    [data-adapttable-part="summary-card"],
+    [data-adapttable-part="group-card"],
+    [data-adapttable-part="group-footer-card"],
+    [data-adapttable-part="group-more-card"]
+  ) {
   margin-block: 12px;
   padding: 16px;
   border: 1px solid var(--at-headless-border);
@@ -952,21 +958,24 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
-    color-mix(in srgb, currentColor 15%, transparent);
 }
-.at-headless [data-adapttable-part="card"][data-selected] {
+/* The detail stands apart from what is above it. */
+.at-headless [data-adapttable-part="card-detail"] {
+  margin-block-start: 0.75rem;
+}
+.at-headless [data-adapttable-part="card"][data-selected],
+.at-headless
+  :where([data-adapttable-part="cards"])
+  > [data-row-id][data-selected] {
   outline: 2px solid var(--at-headless-accent);
   outline-offset: -2px;
 }
 
 .at-headless
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   [data-adapttable-part="action-button"],
 .at-headless
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   [data-adapttable-part="row-actions-trigger"] {
   min-inline-size: 44px;
   min-block-size: 44px;
@@ -974,7 +983,7 @@
 
 /* Editing and hierarchy actions remain comfortable in embedded phone cards. */
 .at-headless
-  :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])
+  [data-adapttable-part="cards"]
   :is(
     [data-adapttable-part="row-edit-begin"],
     [data-adapttable-part="row-edit-save"],

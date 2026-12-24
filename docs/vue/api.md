@@ -853,6 +853,8 @@ See the [managed panel contract](./column-menu.md#building-a-vue-kit).
   guessing is performed.
 - `composeElementRefs(...refs)` returns one `ElementRef` and releases the previous
   target with `null` before publishing a replacement to all refs.
+- `touchTarget(control)` draws a control smaller than a finger, such as a
+  checkbox, in a 44 px label: a press anywhere in it reaches the control.
 - `useElementClass(target, className)` is a setup composable that keeps a
   host's class on a native element a UI library draws inside its own wrapper.
   Supply getters for the element and the class; the class leaves the element

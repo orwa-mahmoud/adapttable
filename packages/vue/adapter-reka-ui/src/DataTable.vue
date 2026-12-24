@@ -23,9 +23,10 @@ import {
   useTableSurface,
   withKitEnvironment,
   sortGlyph,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
-import { computed, h } from "vue";
+import { computed } from "vue";
 
 import { provideRekaClasses } from "./context";
 import { rekaButton } from "./controls/basic";
@@ -86,20 +87,7 @@ function controls(): TableChromeSlots<TRow> {
       rekaButton(attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: (control) =>
       shell.table.isMobile.value
-        ? h(
-            "label",
-            {
-              style: {
-                display: "inline-flex",
-                minWidth: "44px",
-                minHeight: "44px",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              },
-            },
-            [rekaSelectionCheckbox(control)]
-          )
+        ? touchTarget(rekaSelectionCheckbox(control))
         : rekaSelectionCheckbox(control),
     ColumnGroupToggle: rekaColumnGroupToggle,
     ResizeHandle: rekaResizeHandle,
