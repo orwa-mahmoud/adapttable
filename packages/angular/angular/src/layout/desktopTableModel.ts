@@ -1,7 +1,6 @@
 import { type Attrs } from "@adapttable/angular";
 import { type TableLabels } from "@adapttable/core";
 import {
-  type AssemblyFns,
   COLUMN_GROUP_TOGGLE,
   COLUMN_SELECT,
   columnGroupHeaderCaption,
@@ -36,6 +35,7 @@ import {
 } from "@angular/core";
 
 import { type ColumnGroupToggleProps } from "../columns/columnGroupToggle";
+import { injectColumnResize } from "../columns/columnResize";
 import { columnSelectLabel } from "../focus/columnSelectCheckbox";
 import { type RowReorderState } from "../rows/rowReorder";
 import { type RowReorderHandleProps } from "../rows/rowReorderHandle";
@@ -136,21 +136,17 @@ export abstract class AdaptDesktopTableModel<
     header?: unknown;
   }): Attrs | undefined {
     const table = this.view().table;
-    const { resizableColumns, assembly } = table.featureOptions;
-    if (resizableColumns !== true) return undefined;
+    if (table.featureOptions.resizableColumns !== true) return undefined;
     const name = this.columnName(column);
-    const labels = table.labels();
-    // The handle's code comes with `resizableColumns()`.
-    const handle = (
-      assembly as Partial<AssemblyFns<TRow>> | undefined
-    )?.columnResizeHandleProps?.(
-      column.key,
-      table.layout().setWidth,
-      `${labels.resizeColumn}: ${name}`,
-      { announce: { column: name, labels, say: table.announce } }
-    );
     // An attribute record copies the handle's own properties.
-    return handle && { ...handle };
+    return {
+      ...injectColumnResize(
+        column.key,
+        table.layout().setWidth,
+        `${table.labels().resizeColumn}: ${name}`,
+        { column: name, labels: table.labels(), say: table.announce }
+      ),
+    };
   }
   protected readonly headerPlan = computed(() => {
     const view = this.view();

@@ -29,7 +29,6 @@ import {
 } from "@adapttable/core";
 import {
   type ColumnMenuOptions,
-  columnResizeHandleProps,
   coreBulkActions,
   coreCellSpan,
   coreCollapsibleColumnGroups,
@@ -168,15 +167,6 @@ const OPTION_CODE: Readonly<
   resizableColumns: layoutFeature,
 };
 
-/** A patch that resizes columns, with the handle the table draws for it. */
-function withResizeHandle(patch: FeaturePatch): FeaturePatch {
-  if (patch.resizableColumns !== true) return patch;
-  return {
-    ...patch,
-    assembly: { columnResizeHandleProps, ...(patch.assembly as object) },
-  };
-}
-
 /**
  * A host plugin or an ad-hoc patch, on the same surface as the built-ins.
  *
@@ -196,7 +186,7 @@ export function feature(
   patch: FeaturePatch = {},
   setup?: AdaptTableFeature["setup"]
 ): AdaptTableFeature {
-  let base: AdaptTableFeature = coreFeature(id, withResizeHandle(patch));
+  let base: AdaptTableFeature = coreFeature(id, patch);
   for (const [option, withCode] of Object.entries(OPTION_CODE)) {
     if (patch[option]) base = withCode(base);
   }
