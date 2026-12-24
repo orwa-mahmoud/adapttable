@@ -27,6 +27,7 @@ Vue tables answer as the React and Angular ones do.
 - "All matching" stays selected when a row gets a new id and when the app hands the same selected ids in a new list, and selecting it is said to a screen reader.
 - A boolean cell saves on the tick, and focus goes back to its cell.
 - A custom layout counts its items per line again when the host resizes the items, so the arrow keys keep to the lines on screen.
+- `useFilter`, `useSort`, `useSearch`, `usePagination` and `useViews` hold a value from the moment it is set, so one handler can set it, read it and change it again.
 - A sparkline column keeps the header given in its `column` options.
 - A live feed the app closes reports `closed`, and opens again when its address or `enabled` changes.
 - A relative date filter offers its days by name, with a number box for "last" and "next" days. The two bounds of a range filter are named From and To, in the header row too, a text filter shows its `placeholder`, and the empty choice of a select filter reads All.

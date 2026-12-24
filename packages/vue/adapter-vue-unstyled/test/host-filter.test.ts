@@ -76,6 +76,33 @@ function rowIds(): string[] {
 }
 
 describe("a host-drawn filter", () => {
+  it("adds to a choice twice in one handler", async () => {
+    let status: ReturnType<typeof useFilter> | undefined;
+    mount(() => {
+      const link = useTableLink<Invoice>();
+      status = useFilter(link, "status");
+      return () =>
+        h(DataTable<Invoice>, {
+          data: ROWS,
+          columns: COLUMNS,
+          rowKey: (row) => row.id,
+          urlSync: false,
+          features: [
+            filters([{ ...STATUS, type: "multiSelect" }]),
+            link.feature,
+          ],
+        });
+    });
+    await until(() => status?.ready === true);
+    for (const choice of ["paid", "unpaid"]) {
+      const chosen = status?.value;
+      status!.value = [...(Array.isArray(chosen) ? chosen : []), choice];
+    }
+    expect(status?.value).toEqual(["paid", "unpaid"]);
+    await nextTick();
+    expect(rowIds()).toEqual(["1", "2"]);
+  });
+
   it("narrows the rows, writes the URL and follows a removed chip", async () => {
     const adapter = memorySearch();
     mount(() => {

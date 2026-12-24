@@ -114,6 +114,28 @@ describe("a host-drawn sort control", () => {
     await until(() => rowIds().join() === "1,3,2");
     expect(sort?.direction).toBe("asc");
   });
+
+  it("reads and changes in one handler what it has just set", async () => {
+    let sort: ReturnType<typeof useSort> | undefined;
+    mount(() => {
+      const link = useTableLink<Invoice>();
+      sort = useSort(link);
+      return () =>
+        h(DataTable<Invoice>, {
+          data: ROWS,
+          columns: COLUMNS,
+          rowKey: (row) => row.id,
+          urlSync: false,
+          features: [link.feature],
+        });
+    });
+    await until(() => sort?.ready === true);
+    sort!.value = "amount";
+    expect(sort?.value).toBe("amount");
+    sort!.toggleDirection();
+    expect(sort?.direction).toBe("desc");
+    await until(() => rowIds().join() === "1,3,2");
+  });
 });
 
 describe("a host-drawn search box", () => {
