@@ -173,35 +173,39 @@ export class AdaptRowEditActionsChrome<TRow> {
 
   protected readonly beginProps = computed(() => {
     const { editLabel, begin } = this.controls();
-    return this.button("row-edit-begin", editLabel, this.icons()?.begin, begin);
+    return this.button(
+      { part: "row-edit-begin", label: editLabel, icon: this.icons()?.begin },
+      begin
+    );
   });
 
   protected readonly saveProps = computed(() => {
     const { saveLabel, save } = this.controls();
-    return this.button("row-edit-save", saveLabel, this.icons()?.save, save);
+    return this.button(
+      { part: "row-edit-save", label: saveLabel, icon: this.icons()?.save },
+      save
+    );
   });
 
   protected readonly cancelProps = computed(() => {
     const { cancelLabel, cancel } = this.controls();
     return this.button(
-      "row-edit-cancel",
-      cancelLabel,
-      this.icons()?.cancel,
+      {
+        part: "row-edit-cancel",
+        label: cancelLabel,
+        icon: this.icons()?.cancel,
+      },
       cancel
     );
   });
 
   /** One control. Its press is not also a press on the row. */
   private button(
-    part: RowEditButtonProps["part"],
-    label: string,
-    icon: RowEditButtonProps["icon"],
+    control: Pick<RowEditButtonProps, "part" | "label" | "icon">,
     press: () => void
   ): RowEditButtonSlotProps {
     const props: RowEditButtonProps = {
-      label,
-      part,
-      icon,
+      ...control,
       className: this.buttonClassName(),
       onClick: (event: { stopPropagation: () => void }) => {
         event.stopPropagation();
