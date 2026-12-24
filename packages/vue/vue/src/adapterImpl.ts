@@ -711,6 +711,22 @@ export type {
   TableEditingOptions,
 } from "./editing/editingModels";
 export type {
+  BatchEditingFactory,
+  EditingFactory,
+  EditingFamilyFactory,
+  FilteringFamilyFactory,
+  RowEditingFactory,
+  RowReorderFactory,
+  RowTypedListFactory,
+  StandardFeatureOptions,
+  StandardFeaturesFactory,
+} from "./features/kitFactories";
+export {
+  kitEditingFamily,
+  kitFilteringFamily,
+  kitStandardFeatures,
+} from "./features/kitFactories";
+export type {
   ComposedFeature,
   FeatureMountContext,
   FeatureSlotDrawer,
