@@ -56,7 +56,8 @@ export function withFindMarks(
 }
 
 /** The live find state, for a control drawn somewhere else in the table. */
-export const FindStateContext = createContext<FindInTableState | null>(null);
+export const FindStateContext =
+  /* @__PURE__ */ createContext<FindInTableState | null>(null);
 
 /**
  * The find state a toolbar control reads, or `null` outside a table that

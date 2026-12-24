@@ -38,7 +38,7 @@ import type {
 } from "../shell/shellContract";
 import { fillSlot, type Slot } from "../state/slots";
 import { useDataTableShell } from "../useDataTableShell";
-import { LoadingStatus } from "./loadingStatus";
+import { KEPT_HEADER, type KeptHeaderProps, skeletonOf } from "./keptHeader";
 import {
   ANNOUNCERS_AREA,
   BARS_AREA,
@@ -331,127 +331,35 @@ function bodyOf<TRow>(
   return node;
 }
 
-/** The host's skeleton, or the kit's in the shape of this table. */
-function skeletonOf<TRow>(
-  kit: KitTable,
-  view: DataTableShellResult<TRow>,
-  props: KitTableProps<TRow>,
-  inTable = false
-): ReactNode {
-  return (
-    props.slots?.skeleton ??
-    kit.skeleton(
-      props.skeletonRows ?? view.source.limit,
-      view.table.columns.length,
-      view.labels,
-      {
-        mobile: view.chrome.isMobile,
-        actions: (view.tableProps.rowActions?.length ?? 0) > 0,
-        ...(inTable ? { inTable } : undefined),
-      }
-    )
-  );
-}
-
-/**
- * The table under a header that stays while its rows load: the kit's
- * placeholder in the table's own columns, or the host's skeleton.
- */
-function loadingUnderHeader<TRow>(
-  kit: KitTable,
-  view: DataTableShellResult<TRow>,
-  props: KitTableProps<TRow>
-): {
-  readonly view: DataTableShellResult<TRow>;
-  readonly props: KitTableProps<TRow>;
-  readonly below: ReactNode;
-} {
-  if (kit.emptyInTable === true) {
-    const skeleton = skeletonOf(kit, view, props, true);
-    const slots = { ...props.slots, empty: skeleton, noResults: skeleton };
-    return { view, props: { ...props, slots }, below: undefined };
-  }
-  const line = kit.loadingLine;
-  if (line === undefined || props.slots?.skeleton != null) {
-    return { view, props, below: skeletonOf(kit, view, props) };
-  }
-  const loadingRows = { count: props.skeletonRows ?? view.source.limit, line };
-  return {
-    view: { ...view, tableProps: { ...view.tableProps, loadingRows } },
-    props,
-    below: <LoadingStatus label={view.labels.loading} />,
-  };
-}
-
-/** The host's view for a table without rows, or the kit's. */
-function emptyOf<TRow>(
-  kit: KitTable,
-  view: DataTableShellResult<TRow>,
-  { slots }: KitTableProps<TRow>
-): ReactNode {
-  const { chrome, labels } = view;
-  const noResults = chrome.emptyVariant === "noResults";
-  return (
-    (noResults ? slots?.noResults : undefined) ??
-    slots?.empty ??
-    kit.empty(labels, noResults ? chrome.clearSearchAndFilters : undefined)
-  );
-}
-
 function builtInBodyOf<TRow>(
   kit: KitTable,
   view: DataTableShellResult<TRow>,
   headerOffset: number,
   props: KitTableProps<TRow>
 ): ReactNode {
-  const { body, emptyUnderHeader = false } = view.chrome;
-  if (!emptyUnderHeader) {
-    if (body === "skeleton") return skeletonOf(kit, view, props);
-    if (body === "empty") return emptyOf(kit, view, props);
+  const { chrome, labels } = view;
+  const { slots } = props;
+  let body: ReactNode;
+  if (chrome.body === "skeleton") {
+    body = skeletonOf(kit, view, props);
+  } else if (chrome.body === "empty") {
+    const noResults = chrome.emptyVariant === "noResults";
+    body =
+      (noResults ? slots?.noResults : undefined) ??
+      slots?.empty ??
+      kit.empty(labels, noResults ? chrome.clearSearchAndFilters : undefined);
+  } else {
+    body = kit.body(view, headerOffset, props);
   }
-  return bodyUnderHeader(kit, view, headerOffset, props);
-}
-
-/**
- * The view of a header that stays over no rows, for a kit that draws what
- * `chrome.body` names: its desktop table.
- */
-function asDesktop<TRow>(
-  view: DataTableShellResult<TRow>
-): DataTableShellResult<TRow> {
-  return { ...view, chrome: { ...view.chrome, body: "desktop" } };
-}
-
-/** The header with the rows, or with what stands in for them. */
-function bodyUnderHeader<TRow>(
-  kit: KitTable,
-  view: DataTableShellResult<TRow>,
-  headerOffset: number,
-  props: KitTableProps<TRow>
-): ReactNode {
-  const { body, emptyUnderHeader = false } = view.chrome;
-  let drawn: ReturnType<typeof loadingUnderHeader<TRow>> = {
-    view,
-    props,
-    below: undefined,
-  };
-  if (body === "skeleton") {
-    drawn = loadingUnderHeader(kit, view, props);
-  } else if (body === "empty" && kit.emptyInTable !== true) {
-    drawn = { view, props, below: emptyOf(kit, view, props) };
-  }
-  // A kit with `emptyInTable` reads why its table has no rows.
-  const shown =
-    emptyUnderHeader && kit.emptyInTable !== true
-      ? asDesktop(drawn.view)
-      : drawn.view;
-  // One shape with and without rows: the header, its open filter and the
-  // focus in it stay the same elements while the rows come and go.
+  // Filters in the header keep it over a table without rows.
   return (
-    <>
-      {kit.body(shown, headerOffset, drawn.props)}
-      {drawn.below}
-    </>
+    <FeatureSlot
+      slot={KEPT_HEADER}
+      props={
+        { kit, view, props, headerOffset, body } satisfies KeptHeaderProps<TRow>
+      }
+      fallback={body}
+    />
   );
 }
 

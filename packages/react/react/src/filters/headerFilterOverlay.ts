@@ -62,7 +62,7 @@ export interface HeaderFilterSessionProps {
  * @public
  */
 export const HeaderFilterOpenContext =
-  createContext<HeaderFilterOpenHost | null>(null);
+  /* @__PURE__ */ createContext<HeaderFilterOpenHost | null>(null);
 
 /**
  * Hold header-filter open state above kit headers that remount on writes.

@@ -77,8 +77,8 @@ export interface TableChrome<TRow> {
   /**
    * The table's header stays while there are no rows under it: the columns'
    * filters are in the header, and one of them, or the search, matched nothing
-   * or has its rows on the way. `body` is `"empty"` or `"skeleton"` then; a kit
-   * draws its desktop table without rows, with that view in their place.
+   * or has its rows on the way. `headerFilters()` says so to the kit's body; a
+   * kit draws its desktop table without rows then.
    */
   emptyUnderHeader?: boolean;
   /**

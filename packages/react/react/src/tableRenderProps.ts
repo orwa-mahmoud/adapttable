@@ -39,13 +39,18 @@ import {
   chromeRenderModel,
   SummaryCellsCache,
 } from "@adapttable/core/binding";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ComponentType, type ReactNode, useMemo, useState } from "react";
 
 import type { ColumnDef } from "./columnDef";
 import type { PinOffset } from "./columns/useColumnLayout";
 import type { EditableCellEditing } from "./editing/editableCellController";
 import type { GridFocusState } from "./focus/useGridFocus";
 import type { GroupCollapseState } from "./grouping/useGroupCollapse";
+import type {
+  KitDesktopCellProps,
+  KitDesktopRowProps,
+} from "./kit/desktopTable";
+import type { DesktopTableAssembly } from "./layout/desktopTableAssembly";
 import { paintCells } from "./paintText";
 import type { ReactMobileCardRenderer } from "./rows/mobileCard";
 import type { RowPinningState } from "./rows/rowPinning";
@@ -261,12 +266,11 @@ export interface SharedTableRenderProps<TRow> {
    * Placeholder rows to draw in the table's own columns: the header stays for
    * the filters in it while the rows are on their way.
    */
-  loadingRows?: {
-    /** How many rows to draw. */
-    readonly count: number;
-    /** One cell's placeholder line, at a width of the cell's. */
-    readonly line: (width: string) => ReactNode;
-  };
+  loadingRows?: (
+    Row: ComponentType<KitDesktopRowProps>,
+    Cell: ComponentType<KitDesktopCellProps>,
+    assembly: DesktopTableAssembly<TRow>
+  ) => ReactNode;
   /**
    * Compact per-column filter row under the header. Desktop only.
    * Driven by `filterDefs` and the source extra bag.

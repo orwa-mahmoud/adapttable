@@ -42,6 +42,7 @@ import {
   type pinnedRowPart,
   type pinnedRowSticky,
   type RailInsets,
+  renderedRowsOf,
   REORDER_COLUMN_WIDTH,
   resolveAssembly,
   treeTableAria,
@@ -69,8 +70,7 @@ import {
   toReactColumnResizeHandleProps,
 } from "../columns/reactColumnResize";
 import { type EditableCellEditing } from "../editing/editableCellController";
-import { useFeatureState } from "../features/featureState";
-import { GROUPING_STATE, TREE_STATE } from "../features/stateKeys";
+import { useEveryEntry } from "../features/drawnRows";
 import type { GridFocusState } from "../focus/useGridFocus";
 import { useKept } from "../hooks/useKept";
 import { useLatest } from "../hooks/useLatest";
@@ -706,7 +706,8 @@ export function useDesktopTableAssembly<TRow>(
     rowStyle,
     rowHeight,
     renderRowDetail,
-    emptyUnderHeader = false,
+    emptyUnderHeader,
+    summaryRow,
     expansion,
     editing,
     grouping,
@@ -739,6 +740,7 @@ export function useDesktopTableAssembly<TRow>(
     fitColumns,
     tree,
     getCellSpan,
+    extraRows,
     headerFilters,
     filterDefs,
     rowActionsLayout,
@@ -746,20 +748,24 @@ export function useDesktopTableAssembly<TRow>(
     renderRowActions,
     assembly,
   } = props;
-  // The host's extra rows and totals describe rows; with none, neither is asked.
-  const extraRows = emptyUnderHeader ? undefined : props.extraRows;
-  const summaryRow = emptyUnderHeader ? undefined : props.summaryRow;
   // A window draws some of a tree's rows; the grid states how many there are.
-  const everyNode = useFeatureState(TREE_STATE)?.entries;
-  const everyGrouped = useFeatureState(GROUPING_STATE)?.entries;
+  const { grouping: everyGroup, tree: everyNode } = useEveryEntry<TRow>({
+    grouping,
+    tree,
+  });
   // The totals below follow every row, the ones outside the window too.
   const totalsBelow = pinnedSummaryBottom.length > 0;
-  const rowCount = useMemo(() => {
-    if (!totalsBelow) return undefined;
-    const grouped = grouping && (everyGrouped ?? grouping.entries);
-    if (grouped) return grouped.filter(({ kind }) => kind === "row").length;
-    return tree && (everyNode ?? tree.entries).length;
-  }, [everyGrouped, everyNode, grouping, totalsBelow, tree]);
+  const rowCount = useMemo(
+    () =>
+      totalsBelow
+        ? renderedRowsOf({
+            source: { rows },
+            grouping: everyGroup,
+            tree: everyNode,
+          }).length
+        : undefined,
+    [everyGroup, everyNode, rows, totalsBelow]
+  );
   const assemblyFns = resolveAssembly(assembly);
   const {
     ref: overflowRef,
@@ -1110,10 +1116,10 @@ export function useDesktopTableAssembly<TRow>(
     tableStyle: resolvedTableStyle,
     tableProps: table.getTableProps(),
     gridProps:
-      tree && !grouping
+      everyNode && !grouping
         ? {
             ...gridFocus?.getGridProps(),
-            ...treeTableAria(everyNode?.length ?? tree.entries.length),
+            ...treeTableAria(everyNode.entries.length),
           }
         : gridFocus?.getGridProps(),
     callbacks: {

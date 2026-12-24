@@ -26,8 +26,13 @@ import {
 import { type ReactNode, useMemo } from "react";
 
 import { FeatureStateScope, useFeatureState } from "../features/featureState";
-import { type FeatureProviderProps, slotRender } from "../features/providers";
 import {
+  type FeatureProviderProps,
+  slotRender,
+  useFeatureSlotFilled,
+} from "../features/providers";
+import {
+  CHROME_BODY,
   type ChromeExtraDraw,
   type ChromeExtraSlotProps,
   VIEW_BODY,
@@ -123,7 +128,15 @@ function ViewsStage<TRow>({
     [modes, state]
   );
   const next = useMemo(() => ({ ...chrome, views }), [chrome, views]);
-  return children(next, props);
+  // A host's layout draws every row, so the table windows none by itself.
+  const hostDraws = options.modes?.some(({ key }) => key === state?.mode);
+  const windowed = useFeatureSlotFilled(CHROME_BODY);
+  const whole = hostDraws === true && !windowed;
+  const drawn = useMemo(
+    () => (whole ? { ...props, virtualize: false } : props),
+    [props, whole]
+  );
+  return children(next, drawn);
 }
 
 function ViewBody<TRow>({
