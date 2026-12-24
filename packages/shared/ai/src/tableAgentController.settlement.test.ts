@@ -858,3 +858,43 @@ it("does not traverse 100,000 row payloads during engine-backed delivery", async
     enumerations: 0,
   });
 });
+
+it("writes every cell of a bulk edit when the table takes each one a moment later", async () => {
+  const h = harness("server", [
+    { id: "1", a: "A", b: "B", c: "C" },
+    { id: "2", a: "A", b: "B", c: "C" },
+  ]);
+  const edited = vi.fn((edits: readonly { rowKey: string; value: unknown }[]) =>
+    // A binding that batches: the host has answered, the rows arrive after.
+    queueMicrotask(() =>
+      h.setRows(
+        h.state().rows.map((row) => {
+          const edit = edits.find((entry) => entry.rowKey === idOf(row));
+          return edit ? { ...(row as object), a: edit.value } : row;
+        })
+      )
+    )
+  );
+  h.settlement.mockImplementation((capture) =>
+    Promise.resolve().then(() => capture())
+  );
+  h.options.current = {
+    ...h.options.current,
+    writePolicy: "allow",
+    commit: "immediate",
+    columns: { a: { type: "string", writable: true } },
+    apply: { editCells: edited },
+  };
+  h.controller.sync();
+  const revision = h.revision();
+  const result = await h.run("edit.cells", {
+    edits: ["1", "2"].map((rowKey) => ({ rowKey, column: "a", value: "new" })),
+  });
+  expect(result).toMatchObject({
+    ok: true,
+    revision: revision + 2,
+    result: { applied: true },
+  });
+  expect(edited).toHaveBeenCalledTimes(2);
+  expect(h.state().rows).toMatchObject([{ a: "new" }, { a: "new" }]);
+});

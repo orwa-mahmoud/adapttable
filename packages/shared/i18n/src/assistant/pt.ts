@@ -95,6 +95,8 @@ export const ptAssistant: AssistantLocaleLabels = {
           "O assistente pediu algo que esta tabela não faz.",
         "output-denied": "Parte disso não teve permissão para executar.",
         "not-run": "Isso não foi executado.",
+        "request-failed":
+          "O assistente não conseguiu responder. Tente novamente ou peça de outra forma.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

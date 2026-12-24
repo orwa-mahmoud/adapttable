@@ -100,7 +100,10 @@ export async function runOneUndo(
       viewNow(s) ?? undefined
     );
     const failed = results.find((result) => !result.ok);
-    if (failed) s.error = failed.error?.message ?? "the undo did not finish";
+    if (failed) {
+      s.error = failed.error?.message ?? "the undo did not finish";
+      s.errorCode = undefined;
+    }
   } catch (cause) {
     s.error = cause instanceof Error ? cause.message : String(cause);
     s.errorCode = undefined;

@@ -455,3 +455,8 @@
   box-sizing: content-box;
   align-items: center;
 }
+
+/* A sortable header reads as the plain ones beside it. */
+.adapttable-naive th .n-button[data-adapttable-part="sort-button"] {
+  font-weight: inherit;
+}

@@ -540,7 +540,9 @@ function PanelNotice({
     const said =
       assistant.errorCode === undefined
         ? undefined
-        : labels?.assistantUnresolved?.(assistant.errorCode);
+        : resolveFeatureLabels(labels, ASSISTANT_GROUPS).assistantUnresolved(
+            assistant.errorCode
+          );
     return (
       <p data-adapttable-part="assistant-error" role="alert">
         {said ?? assistant.error}

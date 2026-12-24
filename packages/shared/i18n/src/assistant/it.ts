@@ -94,6 +94,8 @@ export const itAssistant: AssistantLocaleLabels = {
           "L’assistente ha chiesto qualcosa che questa tabella non sa fare.",
         "output-denied": "Una parte non è stata autorizzata a eseguire.",
         "not-run": "Non è stato eseguito.",
+        "request-failed":
+          "L’assistente non è riuscito a rispondere. Riprova o chiedilo in un altro modo.",
       }) as Record<string, string>
     )[code],
   assistantUndoBlocked: (code) =>

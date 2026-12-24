@@ -85,10 +85,12 @@ function Orders({ rows }: { rows: Order[] }) {
 }
 ```
 
-`assistant.error` carries the last failure and each receipt says what
-actually happened — `executed`, `staged`, `partial`, `awaiting-approval`,
-`rejected`, `stale`, `failed` or `cancelled`. A staged write is not a saved one, and the
-panel says so rather than reporting success.
+`assistant.error` carries the last failure. When the backend refused the request
+or could not be reached, `assistant.errorCode` is `request-failed`: the panel
+shows a sentence from its labels, and the browser console holds the full error.
+Each receipt says what actually happened — `executed`, `staged`, `partial`,
+`awaiting-approval`, `rejected`, `stale`, `failed` or `cancelled`. A staged write
+is not a saved one, and the panel says so rather than reporting success.
 
 **2. Your own agent, our executor.** You already have a model call and a reply
 to parse. Map whatever it produced onto a capability key and arguments, and

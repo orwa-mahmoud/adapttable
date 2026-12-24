@@ -174,6 +174,8 @@ export async function settleCapabilityRun(
   ledger.seal();
   const waiting = ledger.drain();
   if (waiting) await waiting;
+  const delivery = ledger.delivered();
+  if (delivery) await delivery;
   return payload;
 }
 

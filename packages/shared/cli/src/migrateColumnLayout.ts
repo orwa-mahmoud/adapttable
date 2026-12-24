@@ -130,7 +130,8 @@ const PROPS_OBJECT = new RegExp(
 
 const TEMPLATE_URL = /\btemplateUrl\s*:\s*(["'`])([^"'`]+)\1/g;
 
-const SCRIPT_SETUP = /<script\b[^>]*\ssetup\b/i;
+/** The attribute may follow others, whose values may hold a bracket. */
+const SCRIPT_SETUP = /<script\b(?:[^>"']|"[^"]*"|'[^']*')*?\ssetup\b/i;
 
 /** The tags the Vue and Angular kits draw a table with. */
 const TABLE_TAGS =
@@ -335,6 +336,20 @@ function namedArrayAt(
 }
 
 /**
+ * Whether what is written there can call a function the file imports. Of the
+ * templates, only the one of a `<script setup>` component can.
+ */
+function callsImports(
+  { file }: Host,
+  writtenIn: Expression["writtenIn"]
+): boolean {
+  return (
+    writtenIn === "script" ||
+    (writtenIn === "vue" && SCRIPT_SETUP.test(file.source))
+  );
+}
+
+/**
  * Where the array a table's features are written in opens, past its bracket;
  * `undefined` when they are not one array of this file.
  */
@@ -343,9 +358,8 @@ function featuresArrayAt(
   { at, text, writtenIn }: Expression
 ): number | undefined {
   const inline = arrayAt(text, 0);
-  // An Angular template cannot call an imported function.
   if (inline !== undefined)
-    return writtenIn === "angular" ? undefined : at + inline;
+    return callsImports(host, writtenIn) ? at + inline : undefined;
   const [, name, property] = NAME_PATH.exec(text) ?? [];
   if (name === undefined) return undefined;
   if (property === undefined) return namedArrayAt(host, name, writtenIn);
@@ -543,6 +557,8 @@ function leftTable(
 
 const NOT_ONE_ARRAY =
   "its features are not written as one array the command can find in this file";
+const IN_TEMPLATE =
+  "its features are written in a template that cannot call this file's imports";
 const TWO_KITS = "this file imports tables from more than one kit";
 
 /**
@@ -604,7 +620,7 @@ function readTables(
 type Verdict =
   | { readonly kind: "composed" }
   | { readonly kind: "add"; readonly at: number }
-  | { readonly kind: "left" };
+  | { readonly kind: "left"; readonly reason: string };
 
 /** Whether a table needs the feature, and the array that would gain it. */
 function verdictOn(
@@ -621,8 +637,13 @@ function verdictOn(
       : { kind: "add", at };
   }
   // A layout feature anywhere in the file is its only table's.
-  const written = `${code}\n${features?.text ?? ""}`;
-  return { kind: alone && host.layoutCall.test(written) ? "composed" : "left" };
+  if (alone && host.layoutCall.test(`${code}\n${features?.text ?? ""}`))
+    return { kind: "composed" };
+  if (!features || arrayAt(features.text, 0) === undefined)
+    return { kind: "left", reason: NOT_ONE_ARRAY };
+  return appliesLayout(host, features.text)
+    ? { kind: "composed" }
+    : { kind: "left", reason: IN_TEMPLATE };
 }
 
 /**
@@ -670,7 +691,7 @@ export function migrateColumnLayoutFile(
       arrays.add(verdict.at);
       continue;
     }
-    const reason = verdict.kind === "left" ? NOT_ONE_ARRAY : TWO_KITS;
+    const reason = verdict.kind === "left" ? verdict.reason : TWO_KITS;
     issues.push(
       leftTable(source, table.markup, table.layoutAt, feature.entry, reason)
     );
