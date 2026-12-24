@@ -2,7 +2,6 @@ import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
   type PaginationFooterControls,
-  statesOnDemand,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
@@ -15,12 +14,7 @@ import type { NuxtLeadingSlot } from "./controls/types";
 import { NuxtMobileCards } from "./table/cards";
 import { nuxtLoading } from "./table/loading";
 import { NuxtDesktopTable } from "./table/renderers";
-
-/** Nuxt UI's empty state, alert and progress, loaded with the first of them. */
-const states = /* @__PURE__ */ statesOnDemand(
-  () => import("./table/states").then((part) => part.nuxtStates),
-  ({ attrs, content }) => h(NuxtButton, { attrs }, () => content)
-);
+import { NuxtEmpty, NuxtError, NuxtRefreshing } from "./table/states";
 
 export function nuxtSurface<TRow>(
   table: TableChromeSlots<TRow>
@@ -74,7 +68,9 @@ export function nuxtSurface<TRow>(
     },
     ...pagerControls,
     Loading: nuxtLoading,
-    ...states,
+    Empty: NuxtEmpty,
+    Error: NuxtError,
+    Refreshing: NuxtRefreshing,
     Desktop: (props) => h(NuxtDesktopTable<TRow>, { ...props, slots: table }),
     Mobile: (props) => h(NuxtMobileCards<TRow>, { ...props, slots: table }),
   };
