@@ -2,7 +2,6 @@
  * Resolve a cell value from a neutral column. Never reads React renderers.
  */
 
-import { showsNothing } from "../columns/columnValue";
 import type { ColumnMetadata, SortableValue } from "../contracts/columns";
 import { resolveLocaleTag } from "../utils/localeTag";
 import { getPath, pathReader } from "../utils/path";
@@ -22,9 +21,8 @@ function asSortable(value: unknown): SortableValue {
 
 /**
  * The value the engine and AI use for a cell. Order: `formatValue`,
- * `exportValue`, `sortValue`, then the key / i18n data path. What an accessor
- * draws is never read as a value, but a cell it leaves empty has none: the
- * answer is `null` unless `formatValue` or `exportValue` states one.
+ * `exportValue`, `sortValue`, then the key / i18n data path. A React
+ * accessor or Cell is never consulted.
  *
  * @public
  */
@@ -33,22 +31,11 @@ export function cellValue<TRow>(
   column: ColumnMetadata<TRow>,
   locale?: string
 ): unknown {
-  const stated = column.formatValue ?? column.exportValue;
-  return !stated && showsNothing(column, row)
-    ? null
-    : heldValue(row, column, locale);
-}
-
-/** The value a column holds for a row, whether or not its cell shows it. */
-function heldValue<TRow>(
-  row: TRow,
-  column: ColumnMetadata<TRow>,
-  locale: string | undefined
-): unknown {
   if (column.formatValue) return column.formatValue(row);
   if (column.exportValue) return column.exportValue(row);
   if (column.sortValue) return column.sortValue(row);
-  return getPath(row, resolveColumnPath(column, locale));
+  const path = resolveColumnPath(column, locale);
+  return getPath(row, path);
 }
 
 /**
@@ -62,7 +49,7 @@ export function cellSortValue<TRow>(
   locale?: string
 ): SortableValue {
   if (column.sortValue) return column.sortValue(row);
-  return asSortable(heldValue(row, column, locale));
+  return asSortable(cellValue(row, column, locale));
 }
 
 /**
@@ -72,16 +59,6 @@ export function cellSortValue<TRow>(
 export function cellValueReader<TRow>(
   column: ColumnMetadata<TRow>,
   locale?: string
-): (row: TRow) => unknown {
-  const read = heldValueReader(column, locale);
-  if (column.formatValue || column.exportValue || !column.accessor) return read;
-  return (row) => (showsNothing(column, row) ? null : read(row));
-}
-
-/** {@link heldValue}, prepared once. */
-function heldValueReader<TRow>(
-  column: ColumnMetadata<TRow>,
-  locale: string | undefined
 ): (row: TRow) => unknown {
   const { formatValue, exportValue, sortValue } = column;
   if (formatValue) return (row) => formatValue.call(column, row);
@@ -101,7 +78,7 @@ export function cellSortReader<TRow>(
 ): (row: TRow) => SortableValue {
   const { sortValue } = column;
   if (sortValue) return (row) => sortValue.call(column, row);
-  const read = heldValueReader(column, locale);
+  const read = cellValueReader(column, locale);
   return (row) => asSortable(read(row));
 }
 

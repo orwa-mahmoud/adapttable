@@ -1234,6 +1234,25 @@ describe("rows read and resolved from the runtime view", () => {
     expect(resolved).toEqual({ rowKey: "2", scope: "page", position: 2 });
   });
 
+  it("reads nothing of a cell its column leaves empty, unless it states one", async () => {
+    const { table } = neutralTable([
+      { key: "name", accessor: () => ({ drawn: true }) },
+      { key: "salary", accessor: () => "" },
+      { key: "team", accessor: () => null, exportValue: (row) => row.team },
+    ]);
+    const { session } = probed({}, bareView({ neutralTable: table }));
+
+    const window = valueOf(
+      await callApply(session, "readRows", { offset: 0, limit: 1 })
+    ) as RowWindow;
+
+    expect(window.rows[0]?.cells).toEqual({
+      name: "Ada",
+      salary: null,
+      team: "Core",
+    });
+  });
+
   it("resolves a key or a position in the rendered order", async () => {
     const { session } = probed({}, wiredView());
 
@@ -1804,7 +1823,6 @@ describe("readerResolver", () => {
 
     expect(resolve.cellValue("1", "name")).toBe("Ada");
     expect(resolve.cellValue("1", "salary")).toBeUndefined();
-    expect(table.cellValue(ADA, "salary")).toBeNull();
   });
 
   it("reads every column as readable when the host restricts none", () => {
