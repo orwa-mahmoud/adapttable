@@ -29,6 +29,7 @@ import {
   TextArea,
 } from "@radix-ui/themes";
 
+import { keepOnComposingEscape } from "./components/composingEscape";
 import { usePortalContainer } from "./components/portalContainer";
 import { NativeSelect } from "./components/primitives";
 
@@ -194,6 +195,7 @@ function AssistantSheet({
       }}
     >
       <Dialog.Content
+        onEscapeKeyDown={keepOnComposingEscape}
         container={portalContainer}
         aria-label={label}
         dir={dir}

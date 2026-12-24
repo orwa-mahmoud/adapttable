@@ -91,6 +91,9 @@ export function FilterPopover({
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || isComposingKey(event)) return;
+      // A layer over the card has answered already.
+      if (event.defaultPrevented) return;
+      event.preventDefault();
       onCloseRef.current();
       rootRef.current?.querySelector("button")?.focus();
     };

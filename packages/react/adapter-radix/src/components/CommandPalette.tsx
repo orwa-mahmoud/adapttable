@@ -37,6 +37,9 @@ function Surface({
     >
       <Dialog.Content
         onEscapeKeyDown={keepOnComposingEscape}
+        // Core hands the focus back before a command runs; Radix would do it
+        // a moment after, over what the command focused.
+        onCloseAutoFocus={(event) => event.preventDefault()}
         container={portalContainer}
         aria-label={label}
         className={className}

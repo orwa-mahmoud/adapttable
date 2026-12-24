@@ -36,7 +36,9 @@ function Surface({ label, children, className }: CommandPaletteSurfaceProps) {
         aria-label={label}
         className={className}
         data-adapttable-part="command-palette"
-        style={{ maxWidth: 520, width: "100%" }}
+        // A press on its padding keeps the focus, and so Escape, in it.
+        tabIndex={-1}
+        style={{ maxWidth: 520, width: "100%", outline: "none" }}
       >
         {children}
       </div>

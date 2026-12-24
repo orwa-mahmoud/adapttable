@@ -747,6 +747,25 @@ describe("Escape", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it.each([{ isComposing: true }, { keyCode: 229 }])(
+    "stays open for the Escape that ends an input method's word",
+    async (composing) => {
+      const { onOpenChange } = mount();
+      // Where a kit's sheet listens.
+      const sheet = vi.fn();
+      document.addEventListener("keydown", sheet, true);
+      fireEvent.keyDown(part("assistant-input")!, {
+        key: "Escape",
+        ...composing,
+      });
+      document.removeEventListener("keydown", sheet, true);
+      await Promise.resolve();
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(sheet).not.toHaveBeenCalled();
+    }
+  );
+
   it("still closes when nothing inside handled the key", async () => {
     const { onOpenChange } = mount();
     fireEvent.keyDown(part("assistant-input")!, { key: "Escape" });

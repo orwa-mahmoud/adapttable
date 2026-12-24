@@ -21,6 +21,7 @@ import {
 } from "react";
 
 import { LiveRegion } from "../a11y/LiveRegion";
+import { refocusOnceLost } from "../overlays/keepFocusNear";
 import { ApprovalReviewChrome } from "./ApprovalReviewChrome";
 
 // The contracts a surface is handed now live in core, where an adapter can
@@ -93,6 +94,7 @@ export function AgentApprovalChrome({
   slots,
 }: Readonly<AgentApprovalChromeProps>): ReactElement | null {
   const regionRef = useRef<HTMLElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const [expanded, setExpanded] = useState(false);
   // Only this surface's approvals. A write reviewed in the assistant window
   // must not also grow a set of buttons above the table.
@@ -104,6 +106,19 @@ export function AgentApprovalChrome({
   const reject = mine?.reject;
 
   if (!open && expanded) setExpanded(false);
+
+  // Taken before the strip takes the focus, and handed back once the change is
+  // decided, unless the reader has gone elsewhere since.
+  useEffect(() => {
+    if (!open) return undefined;
+    const held = document.activeElement;
+    if (held instanceof HTMLElement && !regionRef.current?.contains(held))
+      opener.current = held;
+    return () => {
+      const back = opener.current;
+      if (back) refocusOnceLost(() => [back]);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;

@@ -314,9 +314,10 @@ the press is cancelled. Mouse and pen presses never open the menu by holding.
 
 - **Keyboard.** In the palette, focus moves to the search input on open. The
   arrow keys move the highlighted entry (wrapping), Home and End jump to the
-  ends, Enter runs it and Escape closes. Tab stays inside the dialog. Clicking
-  outside closes it. Focus returns to the element that had it before the
-  palette opened. The context menu is the kit's own menu primitive, which
+  ends, Enter runs it and Escape closes the palette alone, not a panel under
+  it. Tab stays inside the dialog. Clicking outside closes it. Focus returns to
+  the element that had it before the palette opened, before the command runs, so
+  a command can move it on. The context menu is the kit's own menu primitive, which
   handles arrow keys, typeahead and Escape; closing returns focus to the
   header, row or cell it opened from.
 - **Screen readers.** The palette is a dialog named `labels.commandPalette`
