@@ -681,21 +681,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   );
   /**
    * Whether the empty or the loading view stands under a header that stays.
+   * The template draws the desktop table for both, so the header, its open
+   * filter and the focus in it stay the same elements.
    *
    * @internal
    */
   protected readonly emptyUnderHeader = computed(
     () => this.view()?.emptyUnderHeader?.() ?? false
-  );
-  /**
-   * The body region the template draws. A table that keeps its header over no
-   * rows stays the desktop table, so the header, its open filter and the
-   * focus in it stay the same elements.
-   *
-   * @internal
-   */
-  protected readonly drawnRegion = computed(() =>
-    this.emptyUnderHeader() ? "desktop" : this.view()?.table.bodyRegion()
   );
 
   /** The Columns menu's slot. @internal */
