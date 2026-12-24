@@ -419,6 +419,36 @@ describe("useHeaderFilterOverlay", () => {
     expect(screen.getByRole("button", { name: "first" })).toHaveFocus();
   });
 
+  it("tells an Escape to the table whose overlay it closed, not to the next one", async () => {
+    render(
+      <>
+        <HeaderFilterOpenProvider>
+          <Funnel name="here" />
+        </HeaderFilterOpenProvider>
+        <HeaderFilterOpenProvider>
+          <Funnel name="there" />
+        </HeaderFilterOpenProvider>
+        <input aria-label="elsewhere" />
+      </>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "here" }));
+    fireEvent.click(screen.getByRole("button", { name: "there" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: "there field" })).toBeNull();
+    expect(screen.getByRole("textbox", { name: "here field" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "there" })).toHaveFocus();
+
+    // A press on the page closes the other one and keeps the focus it took.
+    const elsewhere = screen.getByRole("textbox", { name: "elsewhere" });
+    act(() => elsewhere.focus());
+    fireEvent.mouseDown(elsewhere);
+    expect(screen.queryByRole("textbox", { name: "here field" })).toBeNull();
+    expect(elsewhere).toHaveFocus();
+  });
+
   it("leaves focus in a field of the page outside the overlay", () => {
     render(
       <>

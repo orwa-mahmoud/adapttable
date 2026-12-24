@@ -264,6 +264,23 @@ describe("watchOverlayDismiss", () => {
     stopFirst();
   });
 
+  it("tells only the overlay it closed, also when two count the same as inside", () => {
+    mount();
+    const stays = vi.fn();
+    const closed = vi.fn();
+    const stopFirst = watchOverlayDismiss(document, selector, vi.fn(), {
+      afterEscape: stays,
+    });
+    // The second one stops watching as it closes.
+    const stopLast = watchOverlayDismiss(document, selector, () => stopLast(), {
+      afterEscape: closed,
+    });
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(stays).not.toHaveBeenCalled();
+    stopFirst();
+  });
+
   it("treats what contains says is inside as inside", async () => {
     const { outside } = mount();
     const dismiss = vi.fn();

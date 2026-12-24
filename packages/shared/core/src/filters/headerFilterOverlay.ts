@@ -162,19 +162,13 @@ export interface OverlayDismissOptions {
   readonly afterEscape?: () => void;
 }
 
-/** An open overlay: what counts as inside it, and what follows its Escape. */
-interface OverlayLayer {
-  readonly inside: string;
-  readonly afterEscape: () => void;
-}
-
 /** The overlays open in each document, the last one opened at the end. */
-const openLayers = /* @__PURE__ */ new WeakMap<Document, OverlayLayer[]>();
+const openLayers = /* @__PURE__ */ new WeakMap<Document, object[]>();
 
-function layersOf(doc: Document): OverlayLayer[] {
+function layersOf(doc: Document): object[] {
   const known = openLayers.get(doc);
   if (known) return known;
-  const layers: OverlayLayer[] = [];
+  const layers: object[] = [];
   openLayers.set(doc, layers);
   return layers;
 }
@@ -205,10 +199,7 @@ export function watchOverlayDismiss(
   options: OverlayDismissOptions = {}
 ): () => void {
   let armed = false;
-  const layer: OverlayLayer = {
-    inside: insideSelector,
-    afterEscape: () => options.afterEscape?.(),
-  };
+  const layer = {};
   const layers = layersOf(doc);
   layers.push(layer);
   const isInside = (target: EventTarget | null): boolean => {
@@ -244,10 +235,7 @@ export function watchOverlayDismiss(
     }
     event.preventDefault();
     dismiss();
-    // A header drawn twice opens its overlay twice, and one Escape closes
-    // both: each copy is told, so the one that held the focus hands it on.
-    for (const open of [...layers])
-      if (open.inside === insideSelector) open.afterEscape();
+    options.afterEscape?.();
   };
   doc.addEventListener("mousedown", onPointer);
   doc.addEventListener("touchstart", onPointer);
