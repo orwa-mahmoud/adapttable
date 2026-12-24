@@ -36,6 +36,8 @@ Menus and filter panels open in place and read clearly.
 - In Mantine, MUI, Ant Design, Radix, Unstyled and shadcn, the command palette opens above an open filters panel, Columns menu or header filter.
 - **Chakra**: menus, filters, dialogs and tooltips show while the table is fullscreen. **Radix**: in a fullscreen table they open above the sticky header and the assistant.
 - **Base UI**: a header filter and an action's tooltip open above pinned columns and the sticky header.
+- In Angular, the command palette opens above the menu, card or drawer it was opened from in Unstyled, Angular Aria, Taiga UI and both Bootstrap kits, an approval dialog above the assistant, and a select's list above the filter drawer in Taiga UI.
+- **Taiga UI and ngx-bootstrap**: menus open while the table is fullscreen.
 - The filter drawer's title and buttons sit on one line in Element Plus, NG-ZORRO, Taiga UI and ngx-bootstrap.
 - A filter with nothing chosen says so in MUI, Mantine and Ant Design.
 - A saved view's name starts at the row's edge and keeps its line on a narrow panel, with the delete buttons in one column.
