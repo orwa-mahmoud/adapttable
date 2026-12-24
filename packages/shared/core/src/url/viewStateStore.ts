@@ -400,15 +400,14 @@ export function createTableViewStore(
    * What the URL holds while it has no room for the state on screen. That
    * state stands until the URL reads as something else, or takes a change.
    */
-  let kept:
-    { readonly overrides: ViewOverrides; readonly key: string } | undefined;
+  let kept: ViewOverrides | undefined;
   let pulling = false;
   /** New extra keys read the filter params differently: read the URL again. */
   let rereadUrl = false;
 
   /** Whether the URL still reads as it did when it had no room. */
   const stillKept = (read: ViewOverrides): boolean =>
-    kept !== undefined && stableKey(read) === kept.key;
+    kept !== undefined && stableKey(read) === stableKey(kept);
 
   /** What the store holds after reading `search`; infinite keeps its pages. */
   const heldAfterRead = (search: string): ViewOverrides => {
@@ -418,12 +417,8 @@ export function createTableViewStore(
     return keepLoadedPages(store.read(VIEW_OVERRIDES), read);
   };
 
-  const pull = (): void => {
-    const search = adapter.getSearch();
-    if (!rereadUrl && search === synced.search) return;
-    rereadUrl = false;
-    const overrides = heldAfterRead(search);
-    if (!stillKept(overridesOf(search, configured))) kept = undefined;
+  /** Show what the URL, or a saved view, hands back. */
+  const show = (search: string, overrides: ViewOverrides): void => {
     synced = { search, overrides };
     pulling = true;
     try {
@@ -433,26 +428,30 @@ export function createTableViewStore(
     }
   };
 
+  const pull = (): void => {
+    const search = adapter.getSearch();
+    if (!rereadUrl && search === synced.search) return;
+    rereadUrl = false;
+    const overrides = heldAfterRead(search);
+    if (!stillKept(overridesOf(search, configured))) kept = undefined;
+    show(search, overrides);
+  };
+
   // A change made through the store goes to the URL; one the URL made is
   // already there.
   const push = (): void => {
     if (pulling) return;
     const after = store.read(VIEW_OVERRIDES);
     // A change the URL had no room for is still to be written with this one.
-    const before = kept?.overrides ?? synced.overrides;
+    const before = kept ?? synced.overrides;
     const written = store.read(VIEW_WRITTEN);
     const { search, accepted } = proposeTableUrlState(
       adapter.getSearch(),
       ns,
       (params) => writeOverrides(params, before, after, written, ns, configured)
     );
-    if (accepted) {
-      kept = undefined;
-    } else {
-      const overrides = overridesOf(search, configured);
-      kept = { overrides, key: stableKey(overrides) };
-      warnNoRoom(ns);
-    }
+    kept = accepted ? undefined : overridesOf(search, configured);
+    if (kept) warnNoRoom(ns);
     adapter.setSearch(search);
     synced = { search: adapter.getSearch(), overrides: after };
   };
@@ -470,23 +469,15 @@ export function createTableViewStore(
       return true;
     },
     take(params, search) {
-      const inUrl = overridesOf(search, configured);
       const whole = overridesFromParams(params, ns, configured);
-      const key = stableKey(inUrl);
-      if (stableKey(whole) === key) {
-        if (!kept) return;
+      const inUrl = overridesOf(search, configured);
+      if (stableKey(whole) !== stableKey(inUrl)) {
+        kept = inUrl;
+        show(adapter.getSearch(), whole);
+      } else if (kept) {
         kept = undefined;
         rereadUrl = true;
         pull();
-        return;
-      }
-      kept = { overrides: inUrl, key };
-      synced = { search: adapter.getSearch(), overrides: whole };
-      pulling = true;
-      try {
-        store.dispatch(replaceOverrides(whole));
-      } finally {
-        pulling = false;
       }
     },
   };
