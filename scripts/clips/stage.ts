@@ -198,19 +198,25 @@ export class Stage {
     await expect(this.root).toBeVisible();
     await this.checkTable();
     await this.page.evaluate(() => document.fonts.ready.then(() => undefined));
-    // The site's navigation is sticky: the root sits just below it, and the
-    // page stays where it is for the whole clip.
+    await this.place();
+    const pointer = await this.page.evaluate(
+      () => window.adapttableClipPointer !== undefined
+    );
+    if (!pointer) throw new Error("The clip pointer is not on the page");
+    await this.frameRoot();
+  }
+
+  /**
+   * Put the root just below the site's navigation, which is sticky. The page
+   * stays there for the whole clip.
+   */
+  async place(): Promise<void> {
     await this.root.evaluate((element, top) => {
       window.scrollBy({
         top: element.getBoundingClientRect().top - top,
         behavior: "instant",
       });
     }, ROOT_TOP);
-    const pointer = await this.page.evaluate(
-      () => window.adapttableClipPointer !== undefined
-    );
-    if (!pointer) throw new Error("The clip pointer is not on the page");
-    await this.frameRoot();
   }
 
   /** Check that the table holds entries with text in them, and no error. */

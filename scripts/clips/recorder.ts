@@ -119,6 +119,9 @@ async function playOnce(
     await page.goto(`${play.page}?${step.query}`);
     await stage.ready();
     await step.prepare?.(stage);
+    // Preparing may have moved the page, and what stands above the root may
+    // have taken its size only now.
+    await stage.place();
     await stage.resetPointer();
     const capture =
       framesDir === null

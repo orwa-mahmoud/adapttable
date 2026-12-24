@@ -5,10 +5,11 @@ import { partSelector, type Stage } from "../stage";
 import { type ClipStep, ENGLISH } from "./step";
 
 /**
- * The window of the AI clip. The assistant floats over the page at a fixed
- * place, so the clip is the window below the site's navigation, 16:10.
+ * The window of the AI clip. The assistant floats at the window's bottom end,
+ * so the window is as low as lets it stand over the end of the table: the
+ * rows and the salaries it changes stay in view beside it.
  */
-const VIEWPORT = { width: 1200, height: 813 };
+const VIEWPORT = { width: 1200, height: 660 };
 
 /** The person whose salary the clip changes, and what it becomes. */
 const PERSON = "Priya Nair";
@@ -41,7 +42,7 @@ async function ask(stage: Stage, text: string): Promise<void> {
  * the change it proposes.
  */
 export const ai: ClipStep = {
-  crop: ".ai-demo",
+  crop: ".ai-demo__stage",
   query: ENGLISH,
   viewport: VIEWPORT,
   maxHeight: VIEWPORT.height,
