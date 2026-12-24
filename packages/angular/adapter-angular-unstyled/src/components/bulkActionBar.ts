@@ -33,7 +33,9 @@ import {
     @let s = p.selection;
     @if (s.selectedCount > 0) {
       <div data-adapttable-part="bulk-bar">
-        <output>{{ p.labels.selectedCount(s.selectedCount) }}</output>
+        <output>{{
+          p.labels.selectedCount(s.allMatching ? p.total : s.selectedCount)
+        }}</output>
         @if (banner()) {
           <div data-adapttable-part="select-all-banner">
             <span role="status" data-adapttable-part="select-all-text">{{

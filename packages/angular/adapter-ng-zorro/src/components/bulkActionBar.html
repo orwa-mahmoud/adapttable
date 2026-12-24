@@ -9,7 +9,9 @@
     style="padding: 8px 12px"
     data-adapttable-part="bulk-bar"
   >
-    <output nz-typography>{{ p.labels.selectedCount(s.selectedCount) }}</output>
+    <output nz-typography>{{
+      p.labels.selectedCount(s.allMatching ? p.total : s.selectedCount)
+    }}</output>
     @if (banner()) {
       <div
         nz-flex

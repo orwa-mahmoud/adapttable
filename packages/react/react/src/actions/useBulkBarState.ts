@@ -71,7 +71,8 @@ export function useBulkBarState({
     onClick: model.command === "clear" ? clear : selection.selectAllMatching,
   });
   return useKept({
-    selectedCount,
+    // Everything that matches, once the selection reaches past the page.
+    selectedCount: selection.allMatching ? total : selectedCount,
     ids,
     pending,
     errorMessage,

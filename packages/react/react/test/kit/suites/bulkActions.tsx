@@ -144,6 +144,7 @@ export function bulkActionsTests(
         );
         expect(extend).not.toBeNull();
         fireEvent.click(extend!);
+        expect(screen.getByText(`${ROWS.length} selected`)).toBeInTheDocument();
         fireEvent.click(button("Archive"));
         await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
         expect(onClick.mock.calls[0]?.[1]).toMatchObject({

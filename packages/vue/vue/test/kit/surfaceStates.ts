@@ -184,6 +184,9 @@ export function surfaceStateTests(
       await settle();
       find(root, part("select-all-button")).click();
       await settle();
+      expect(find(root, part("bulk-bar")).textContent).toContain(
+        `${ROWS.length} selected`
+      );
       find(root, part("bulk-button")).click();
       await settle();
       expect(onClick).toHaveBeenCalledOnce();

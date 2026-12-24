@@ -121,6 +121,7 @@ export function actionsTests(
         part<HTMLButtonElement>("select-all-button")!.click();
         await settle();
         expect(part("select-all-text")?.textContent).toContain("12");
+        expect(part("bulk-bar")?.textContent).toContain("12 selected");
         // The line a screen reader hears, without the button beside it.
         expect(part("select-all-text")?.getAttribute("role")).toBe("status");
         parts<HTMLButtonElement>("bulk-button")[0]!.click();
