@@ -57,7 +57,9 @@ export function inputMethodKeysTests(
             onRemove={vi.fn()}
           />
         );
-        fireEvent.click(screen.getByRole("button", { name: "Rename view" }));
+        fireEvent.click(
+          screen.getByRole("button", { name: "Rename view: Mine" })
+        );
         const field = screen.getByDisplayValue("Mine");
         fireEvent.change(field, { target: { value: "東京" } });
 
