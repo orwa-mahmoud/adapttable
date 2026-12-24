@@ -428,6 +428,22 @@ describe("createLazyServerSourceWith", () => {
   });
 });
 
+describe("a table that goes away before the engine lands", () => {
+  it("does not turn to the page it was asked for", async () => {
+    const { loader, imports } = manualLoader();
+    const setPage = vi.fn();
+    const source = createLazyServerSourceWith<Row>(loader);
+    source.load();
+    render(source, configOf(), viewOf({ setPage }));
+    source.setPage(2);
+    source.dispose();
+    imports[0]?.resolve();
+    await settle();
+    expect(source.phase()).toBe("ready");
+    expect(setPage).not.toHaveBeenCalled();
+  });
+});
+
 describe("createLazyServerSource", () => {
   it("loads the server engine module on demand", async () => {
     const source = createLazyServerSource<Row>();
