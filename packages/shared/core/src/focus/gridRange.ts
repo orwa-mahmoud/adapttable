@@ -4,6 +4,7 @@
  * Shift-extend, drag, and column select. Clipboard and fill are not imported.
  */
 import { GRID_LABELS } from "../labelGroups/gridLabels";
+import { fromInteractiveChild } from "../rows/rowClickProps";
 import {
   type CellRange,
   cellRangeBounds,
@@ -12,7 +13,6 @@ import {
   isSingleCell,
   singleCellRange,
 } from "./cellRange";
-import { fromInteractiveChild } from "../rows/rowClickProps";
 import type { GridCell } from "./gridFocus";
 import {
   type GridHeaderClick,
