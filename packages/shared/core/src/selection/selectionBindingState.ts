@@ -94,44 +94,25 @@ const objectIds = /* @__PURE__ */ new WeakMap<object, number>();
 const symbolIds = /* @__PURE__ */ new Map<symbol, number>();
 let nextOpaqueId = 0;
 
-function identityToken(value: object | symbol): string {
-  if (typeof value === "symbol") {
-    const shared = Symbol.keyFor(value);
-    if (shared !== undefined) return `Y${JSON.stringify(shared)}`;
-    let id = symbolIds.get(value);
-    if (id === undefined) {
-      id = nextOpaqueId++;
-      symbolIds.set(value, id);
-    }
-    return `y${id}`;
-  }
-  let id = objectIds.get(value);
-  if (id === undefined) {
-    id = nextOpaqueId++;
-    objectIds.set(value, id);
-  }
-  return `o${id}`;
+function identityToken<T>(
+  ids: {
+    get(value: T): number | undefined;
+    set(value: T, id: number): unknown;
+  },
+  value: T
+): string {
+  const id = ids.get(value) ?? nextOpaqueId++;
+  ids.set(value, id);
+  return `#${id}`;
 }
 
+/** An operand as text: a plain value by its type and value, any other by identity. */
 function operandToken(value: unknown): string {
-  switch (typeof value) {
-    case "string":
-      return `s${JSON.stringify(value)}`;
-    case "number":
-      return Object.is(value, -0) ? "d-0" : `d${String(value)}`;
-    case "boolean":
-      return `b${String(value)}`;
-    case "bigint":
-      return `n${value.toString()}`;
-    case "undefined":
-      return "u";
-    case "symbol":
-      return identityToken(value);
-    case "function":
-      return identityToken(value);
-    default:
-      return value === null ? "l" : identityToken(value as object);
-  }
+  if (typeof value === "symbol") return identityToken(symbolIds, value);
+  if (typeof value === "function") return identityToken(objectIds, value);
+  if (typeof value === "object" && value !== null)
+    return identityToken(objectIds, value);
+  return `${typeof value}:${Object.is(value, -0) ? "-0" : String(value)}`;
 }
 
 function snapshotKey(snapshot: FilterTreeSnapshot): unknown[] {
