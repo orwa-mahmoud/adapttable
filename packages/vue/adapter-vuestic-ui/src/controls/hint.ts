@@ -40,6 +40,9 @@ export function withVuesticHint(
       role: "none",
       ariaLabel: "",
       trigger: "hover",
+      // Otherwise closing a hint takes the focus to its control, wherever the
+      // reader is by then.
+      keyboardNavigation: false,
       contentClass: LAYER_CLASS,
       teleport: hintContainer(),
     },
