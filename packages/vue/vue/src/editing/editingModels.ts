@@ -63,6 +63,7 @@ import {
   useScopeActivity,
 } from "../store";
 import { followRowRekeyMoves, injectTableStore } from "../tableStore";
+import { useClearedValidation, useRevision } from "./cellScope";
 
 export function useCellEditing<TRow>(
   input: MaybeRefOrGetter<UseCellEditingOptions<TRow>> = {},
@@ -736,34 +737,16 @@ export function useEditableCell<TRow>(
 ) {
   const active = useScopeActivity();
   const raw = computed(() => editableCellController(toValue(input)));
-  const revision = shallowRef(0);
-  watch(
-    () => {
-      const props = toValue(input);
-      return [
-        props.rowId,
-        props.column.key,
-        props.editing?.state.close,
-        props.editing?.state.active,
-      ];
-    },
-    (next, previous) => {
-      if (next.some((value, index) => !Object.is(value, previous[index])))
-        revision.value++;
-    },
-    { flush: "sync" }
-  );
-  const clearValidation = () => {
+  const revision = useRevision(() => {
     const props = toValue(input);
-    props.editing?.validation?.clear(props.rowId, props.column.key);
-  };
-  watch(
-    active,
-    (enabled) => {
-      if (!enabled) clearValidation();
-    },
-    { flush: "sync" }
-  );
+    return [
+      props.rowId,
+      props.column.key,
+      props.editing?.state.close,
+      props.editing?.state.active,
+    ];
+  });
+  const clearValidation = useClearedValidation(active, () => toValue(input));
   onScopeDispose(clearValidation);
   return computed(() => {
     const ticket = revision.value;

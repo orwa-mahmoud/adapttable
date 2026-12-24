@@ -28,9 +28,10 @@ import type {
   HeaderContext,
 } from "./columnDef";
 import type { ComposedFeature } from "./features/tableFeature";
+import type { ColumnMenuClassNames } from "./layout/columnMenuClassNames";
 
 /** CSS hooks for the corresponding table or control presentation target. */
-export interface DataTableClassNames {
+export interface DataTableClassNames extends ColumnMenuClassNames {
   readonly chips?: string;
   readonly chip?: string;
   readonly chipRemove?: string;
@@ -95,44 +96,6 @@ export interface DataTableClassNames {
   readonly exportCsvButton?: string;
   readonly exportSpinner?: string;
   readonly printButton?: string;
-
-  readonly columnMenu?: string;
-  readonly columnMenuButton?: string;
-  readonly columnMenuPanel?: string;
-  readonly columnMenuHeader?: string;
-  readonly columnMenuTitle?: string;
-  readonly columnMenuSearch?: string;
-  readonly columnMenuBulk?: string;
-  readonly columnMenuBulkButton?: string;
-  readonly columnMenuItem?: string;
-  readonly columnMenuGrip?: string;
-  readonly columnMenuVisibility?: string;
-  readonly columnMenuLabel?: string;
-  readonly columnMenuPin?: string;
-  readonly columnMenuMore?: string;
-  readonly columnMenuSubmenu?: string;
-  readonly columnMenuAction?: string;
-  readonly columnMenuChoice?: string;
-  readonly columnMenuChoiceLabel?: string;
-  readonly columnMenuChoiceSelect?: string;
-  readonly columnMenuSeparator?: string;
-  readonly columnMenuAutoSize?: string;
-  readonly columnMenuReset?: string;
-  readonly columnRenameForm?: string;
-  readonly columnRenameLabel?: string;
-  readonly columnRenameInput?: string;
-  readonly columnRenameError?: string;
-  readonly columnRenameSave?: string;
-  readonly columnRenameCancel?: string;
-  readonly columnRenameAnnouncer?: string;
-  readonly headerRenameButton?: string;
-  readonly headerRenameForm?: string;
-  readonly headerRenameLabel?: string;
-  readonly headerRenameInput?: string;
-  readonly headerRenameError?: string;
-  readonly headerRenameSave?: string;
-  readonly headerRenameCancel?: string;
-  readonly headerRenameAnnouncer?: string;
 
   readonly columnSelect?: string;
   readonly fillHandle?: string;

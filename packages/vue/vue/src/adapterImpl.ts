@@ -282,6 +282,7 @@ export {
 } from "./filters/filterTreeChrome";
 export {
   type AdapterFiltersFeature,
+  fieldPartWidget,
   type FilterWidget,
   filterWidgetComponent,
 } from "./filters/filterWidgets";
@@ -307,6 +308,7 @@ export {
   useLocaleLabels,
   withKitEnvironment,
 } from "./kitEnvironment";
+export type { ColumnMenuClassNames } from "./layout/columnMenuClassNames";
 export type {
   DataTableSurfaceChromeProps,
   DataTableSurfaceSlots,
@@ -316,7 +318,13 @@ export type {
   SurfaceRefreshingProps,
 } from "./layout/dataTableSurfaceChrome";
 export { DataTableSurfaceChrome } from "./layout/dataTableSurfaceChrome";
-export { FUNNEL_PATH, funnelGlyph, PIN_PATH, pinGlyph } from "./layout/glyphs";
+export {
+  FUNNEL_PATH,
+  funnelGlyph,
+  PIN_PATH,
+  pinGlyph,
+  searchGlyph,
+} from "./layout/glyphs";
 export type { GroupRowDraw, GroupRowSlotProps } from "./layout/groupRowSlot";
 export { GROUP_ROW } from "./layout/groupRowSlot";
 export type {
@@ -717,8 +725,35 @@ export {
 export { resolveLabels } from "@adapttable/core/locale";
 
 // Types this entry's own signatures hand back.
+export type { CommandDialogOpener, DialogParts } from "./actions/commandDialog";
+export {
+  commandDialogFrame,
+  commandDialogOpener,
+} from "./actions/commandDialog";
+export type {
+  ContextMenuParts,
+  ContextMenuSession,
+  ContextMenuTicket,
+} from "./actions/contextMenuSession";
+export {
+  useContextMenuFrame,
+  useContextMenuSession,
+} from "./actions/contextMenuSession";
 export type { SidePanelOptions, SidePanelPanel } from "./actions/contracts";
+export type { SidePanelParts } from "./actions/sidePanelParts";
+export { sidePanelContent, sidePanelParts } from "./actions/sidePanelParts";
 export type { SummaryRowFn } from "./aggregate/aggregate";
+export type { AssistantKit } from "./assistant/assistantKitControls";
+export {
+  approvalKitControls,
+  assistantKitControls,
+  composerInput,
+} from "./assistant/assistantKitControls";
+export type { AssistantSheet, ShortcutsMenu } from "./assistant/assistantMenus";
+export {
+  useAssistantSheet,
+  useShortcutsMenu,
+} from "./assistant/assistantMenus";
 export type { Attrs, ElementRef } from "./attrs";
 export type {
   CellContext,
@@ -732,6 +767,24 @@ export type {
   RenderFunction,
 } from "./columnDef";
 export type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
+export type {
+  ControlledCheckbox,
+  KitCheckboxProps,
+} from "./controls/controlledCheckbox";
+export { useControlledCheckbox } from "./controls/controlledCheckbox";
+export { useControlRoot } from "./controls/controlRoot";
+export {
+  focusFirstMenuItem,
+  focusMenuOnOpen,
+  menuHost,
+  menuListKey,
+} from "./controls/menuKeys";
+export {
+  CELL_EDITOR_PROPS,
+  cellEditorFields,
+} from "./editing/cellEditorFields";
+export type { ChoiceEditor } from "./editing/choiceEditor";
+export { useChoiceEditor } from "./editing/choiceEditor";
 export type {
   DirtyEdits,
   EditHistoryHandle,
@@ -754,6 +807,7 @@ export {
   kitFilteringFamily,
   kitStandardFeatures,
 } from "./features/kitFactories";
+export { createKitGroupingPanel } from "./features/kitGroupingPanel";
 export type {
   ComposedFeature,
   FeatureMountContext,
@@ -768,6 +822,25 @@ export type {
   TableFeatureHost,
 } from "./features/tableFeature";
 export type { FeatureState } from "./featureState";
+export type {
+  FilterSurface,
+  FilterSurfacePanel,
+} from "./filters/filterSurface";
+export { useAnchorKeydown, useFilterSurface } from "./filters/filterSurface";
+export type {
+  CollapsibleParts,
+  FilterTreeKit,
+} from "./filters/filterTreeControls";
+export {
+  filterTreeControls,
+  filterTreeDisclosure,
+} from "./filters/filterTreeControls";
+export type {
+  HeaderFilterPopup,
+  HeaderFilterPopupOptions,
+} from "./filters/headerFilterPopup";
+export { useHeaderFilterPopup } from "./filters/headerFilterPopup";
+export { headerFilterTrigger } from "./filters/headerFilterTrigger";
 export { withProps } from "./functionalProps";
 export type {
   GroupRowModel,
@@ -786,6 +859,7 @@ export type {
   TableBodyProjectionInput,
   TableBodyProjector,
 } from "./layout/modelChannels";
+export { anchoredPanelStyle } from "./layout/overlayFocus";
 export { createPaginationFooter } from "./layout/paginationFooter";
 export {
   type PaginationFooterControls,
@@ -805,13 +879,29 @@ export type {
   TableSummaryCellModel,
   TableSummaryModel,
 } from "./layout/tableSummaryModel";
+export type { TableSurfaceRefs } from "./layout/tableSurface";
+export {
+  renderRequiredSlot,
+  useHostSlots,
+  useTableSurface,
+} from "./layout/tableSurface";
+export { fillHandleDraw } from "./navigation/fillHandle";
 export type { SelectionCheckboxAttrs } from "./selection/checkboxControl";
 export type { RowSelection } from "./selection/selection";
 export type { SourceViewportOptions } from "./source/sourceLifecycle";
 export type { UseFrontendDataOptions } from "./source/useFrontendData";
 export type { GroupingPanelProps } from "./specialized/groupingPanel";
 export type { VuePivotAggProps } from "./specialized/pivot";
+export type {
+  RowMoveFrame,
+  RowMoveFrameDraw,
+  RowMoveParts,
+  RowMoveTicket,
+} from "./specialized/rowMoveMenu";
+export { useRowMoveFrame, useRowMoveSession } from "./specialized/rowMoveMenu";
 export type { VueRowReorderModel } from "./specialized/rowReorder";
+export type { RowReorderKit } from "./specialized/rowReorderControls";
+export { rowReorderControls } from "./specialized/rowReorderControls";
 export type { BodyWindowModel } from "./specialized/virtualize";
 export type { ExternalStoreOptions, MaybeRefOrGetterOptional } from "./store";
 export {
@@ -819,6 +909,7 @@ export {
   nestedTableDetail,
   type NestedTableFor,
 } from "./tree/nestedTable";
+export { savedViewNameKeys } from "./url/savedViewNameKeys";
 export type { UseSavedViewsResult } from "./url/useSavedViews";
 export type { UseTableUrlStateOptions } from "./url/useTableUrlState";
 export type {
@@ -833,6 +924,8 @@ export type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./useDataTableShell";
+export type { DensityRadios } from "./viewControls/densityRadios";
+export { useDensityRadios } from "./viewControls/densityRadios";
 export {
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,
