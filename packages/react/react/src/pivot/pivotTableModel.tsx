@@ -39,18 +39,14 @@ import {
   type TableLabels,
 } from "@adapttable/core";
 import {
-  PIVOT_LABELS,
   PIVOT_ROW_INDENT,
   pivotRowIndentStyle,
-  pivotTableLayout,
-  resolveFeatureLabels,
+  pivotTableParts,
 } from "@adapttable/core/binding";
-import { PIVOT_ROW_COLUMN_KEY, pivotRowCaption } from "@adapttable/core/pivot";
+import { PIVOT_ROW_COLUMN_KEY } from "@adapttable/core/pivot";
 import type { ReactNode } from "react";
 
 import type { ColumnDef } from "../columnDef";
-
-const PIVOT_GROUPS = [PIVOT_LABELS] as const;
 
 export type { TableLabels };
 
@@ -154,47 +150,23 @@ export function pivotTableModel(
   result: PivotResult,
   options: PivotTableModelOptions = {}
 ): PivotTableModel {
-  const {
-    fields,
-    renderRowHeader,
-    indent = PIVOT_ROW_INDENT,
-    rowHeader,
-  } = options;
-  const labels = resolveFeatureLabels(options.labels, PIVOT_GROUPS);
-  const layout = pivotTableLayout(result, { fields, labels });
+  const { renderRowHeader, indent = PIVOT_ROW_INDENT, rowHeader } = options;
+  const { rowHeaderLabel, caption, leafColumns, table } =
+    pivotTableParts<ReactNode>(result, options);
   // The host's row-header renderer, or the line's own caption when it has none.
-  const caption =
-    renderRowHeader ?? ((row: PivotRow) => pivotRowCaption(row, labels));
-
-  const columns: ColumnDef<PivotRow>[] = [
-    {
-      key: PIVOT_ROW_COLUMN_KEY,
-      header: rowHeader ?? layout.rowHeaderLabel,
-      accessor: (row) => rowHeaderCell(row, indent, caption(row)),
-      // The label as text, for every context that cannot render an element:
-      // an export, an announcement, the clipboard.
-      formatValue: (row) => pivotRowCaption(row, labels),
-    },
-    ...layout.leafColumns.map(({ key, index, header, group, leaf }) => ({
-      key,
-      header,
-      group,
-      mobileLabel: [...(group ?? []), header].join(" / "),
-      align: "end" as const,
-      accessor: (row: PivotRow) => row.cells[index] as ReactNode,
-      // The leaf a column renders, for a host that needs to know which
-      // measure and which column path it is looking at.
-      meta: { pivotLeaf: leaf },
-    })),
-  ];
-
-  // Pivot cells are display values, rendered as nodes like every accessor's.
-  const summaryCells = layout.summaryCells as
-    Partial<Record<string, ReactNode>> | undefined;
+  const content = renderRowHeader ?? caption;
   return {
-    columns,
-    rows: layout.rows,
-    rowKey: (row) => row.key,
-    summaryRow: summaryCells ? () => summaryCells : undefined,
+    columns: [
+      {
+        key: PIVOT_ROW_COLUMN_KEY,
+        header: rowHeader ?? rowHeaderLabel,
+        accessor: (row) => rowHeaderCell(row, indent, content(row)),
+        // The label as text, for every context that cannot render an element:
+        // an export, an announcement, the clipboard.
+        formatValue: caption,
+      },
+      ...leafColumns,
+    ],
+    ...table,
   };
 }

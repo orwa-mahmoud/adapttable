@@ -1,5 +1,5 @@
 /** Load failure, with a retry. */
-import type { TableLabels } from "@adapttable/react/adapter";
+import type { KitErrorProps } from "@adapttable/react/adapter";
 
 import type { DataTableClassNames } from "../types";
 
@@ -10,14 +10,7 @@ export function ErrorState({
   onRetry,
   retrying,
   classNames,
-}: Readonly<{
-  error: Error;
-  labels: Required<TableLabels>;
-  onRetry?: () => void;
-  /** A retry is under way, so another cannot start. */
-  retrying?: boolean;
-  classNames: DataTableClassNames;
-}>) {
+}: Readonly<KitErrorProps & { classNames: DataTableClassNames }>) {
   return (
     <div role="alert" data-adapttable-part="error" className={classNames.error}>
       <strong>{labels.errorTitle}</strong>

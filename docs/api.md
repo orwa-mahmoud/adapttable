@@ -1347,6 +1347,9 @@ ColumnRenameEditor` — the inline rename form. `ColumnRenameEditorSnapshot`;
   `RangeOpLabelKeys`), `TextFieldWidget`, `BooleanFieldWidget`
   (`BooleanChoice`, `parseBooleanChoice`). `scalarFilterText`,
   `filterOpLabel`.
+- `filterOpOptions(ops, labelKeys, labels)` — a field's operators as captioned
+  choices — and `relativeTokenEditor(token, labels): RelativeTokenEditor` — a
+  relative date's window, its count and the token each edit stores.
 - `filterTreeSnapshot(tree)` records a filter tree as a `FilterTreeSnapshot`
   (its `FilterTreeSnapshotNode`s, each operand a `FilterOperandSnapshot` of
   `FilterOperandPrimitive` values or kept by identity), and
@@ -1513,6 +1516,7 @@ results and the rest), the feature-state keys `DENSITY_STATE`
 (`DensityFeatureState`) and `ROW_REORDER`, `resolveColumnDefaults`
 (`ResolvableColumn`) and `resolveColumnHeaders` for a column's declarative
 defaults, `columnPathText` for a data-path value as cell text, and
+`toggledItem(items, item)` — the list with an item added or taken out — and
 `sameItems` — whether two lists hold the same items by identity, so a table
 engine does not rebuild for an inline array — with `retainItems`, which keeps the previous list while its
 items are unchanged — and `isRecord`, whether a value is a plain record.
@@ -1556,6 +1560,9 @@ pinOffset, widths, boxWidth)` cuts a pin lookup to that box, standing down
   the end pins and then the start pins that would cover each other or leave
   no room for a scrolling column. `SCROLLED_CELL_STYLE` isolates an unpinned
   cell's content beneath the pinned ones.
+- `pivotTableParts` (`PivotTableParts`, `PivotLeafColumn`) — a pivot as the
+  leaf columns, rows, row key and footer row a table's props take; a binding
+  adds the row-header column it draws.
 - `numberCellText` is a number as a cell paints it, a negative one opening
   with a left-to-right mark so it reads minus first in a right-to-left
   table; `cellPaintText` applies it to any painted value and falls back to
@@ -2814,8 +2821,10 @@ an `onChange`. `PivotPanelSlots` names the five kit-supplied pieces —
 `PivotPanelSurfaceProps` (the body), `PivotZoneProps` (a titled zone),
 `PivotFieldProps` (one field with its move and remove controls),
 `PivotAddProps` (the add control) and `PivotAggProps` (a measure's aggregation
-chooser). Keyboard-first by construction: the move controls are buttons, so
-the panel needs no pointer. See [pivot tables](./pivot.md).
+chooser). `createPivotField(Row, Button)` builds the field piece from your
+kit's row (`KitPivotFieldRowProps`) and compact button
+(`KitPivotFieldButtonProps`). Keyboard-first by construction: the move controls
+are buttons, so the panel needs no pointer. See [pivot tables](./pivot.md).
 
 **A pivot, as table props.** `pivotTableModel(result, options)` from
 `@adapttable/react/pivot` turns a `PivotResult` into a `PivotTableModel` — the
@@ -3368,10 +3377,16 @@ field, left to an input method while it composes),
 `createRowActionIcons(glyphs)` with `RowActionGlyphs` and
 `createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
 control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`
-(a glyph of paths in the kit's own SVG frame),
+and `dotsGlyph(Frame, ...centers)` (a glyph of paths, or of dots, in the kit's
+own SVG frame),
 `filtersFormOf(Tree, Fields, widgets)` with `FiltersFormTreeProps` and
 `FiltersFormFieldsProps` (the filters panel's body, from the kit's condition
 builder and its simple fields),
+`filterOpOptions(ops, labelKeys, labels)`,
+`headerFilterBooleanOptions(labels)` and `relativeTokenEditor(token, labels)`
+with `HeaderFilterOption` and `RelativeTokenEditor` (what a filter field's
+operator, yes/no and relative-date selects offer and store),
+`toggledItem(items, item)` (a list with an item added or taken out),
 `isComposingKey(event)` (whether a key belongs to an input method, in Safari
 too),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
@@ -3426,7 +3441,8 @@ and the host's `tableFooter`) to the shell's props; its toolbar receives
 `KitToolbarProps`, whose `loadsMore` says the table loads its next page as it
 scrolls. The frame receives the table's `density`, and the skeleton renderer a
 `KitSkeletonShape`: whether the body will be cards and whether rows have
-actions.
+actions. `KitLoadingProps` and `KitErrorProps` are what a kit's own placeholder
+and load-failure components take.
 
 A kit's desktop table and mobile cards draw each optional control with
 `FeatureSlot` and its slot key (`TREE_CELL`, `TREE_TOGGLE`, `FILL_HANDLE`,

@@ -38,6 +38,32 @@ export function pathGlyph<TProps extends object>(
 }
 
 /**
+ * A glyph made of dots, in the kit's own SVG frame.
+ *
+ * @typeParam TProps - The frame's own props, such as its size.
+ * @param Frame - The kit's frame: its size, stroke and corners.
+ * @param centers - Where each dot sits, as x and y in the frame's own units.
+ * @returns The glyph, taking the frame's own props.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function dotsGlyph<TProps extends object>(
+  Frame: ComponentType<TProps & { children: ReactNode }>,
+  ...centers: readonly (readonly [x: number, y: number])[]
+): (props: Readonly<TProps>) => ReactNode {
+  return function Glyph(props) {
+    return (
+      <Frame {...props}>
+        {centers.map(([x, y]) => (
+          <circle key={`${x} ${y}`} cx={x} cy={y} r="1" />
+        ))}
+      </Frame>
+    );
+  };
+}
+
+/**
  * The kit's drawings for the built-in row actions.
  *
  * @public

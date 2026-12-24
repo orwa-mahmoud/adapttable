@@ -4,35 +4,13 @@ import { configure } from "@testing-library/react";
 import { expect } from "vitest";
 import * as axeMatchers from "vitest-axe/matchers";
 
+import { stubMatchMedia, stubResizeObserver } from "../react/test/kit/jsdom";
+
 expect.extend(axeMatchers);
 
-if (typeof globalThis.matchMedia !== "function") {
-  globalThis.matchMedia = (query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-    addListener: () => undefined,
-    removeListener: () => undefined,
-    dispatchEvent: () => false,
-  });
-}
-
-// antd's responsive observers need ResizeObserver, which jsdom lacks.
-if (typeof globalThis.ResizeObserver !== "function") {
-  globalThis.ResizeObserver = class {
-    observe(): void {
-      /* no-op in jsdom */
-    }
-    unobserve(): void {
-      /* no-op in jsdom */
-    }
-    disconnect(): void {
-      /* no-op in jsdom */
-    }
-  };
-}
+// antd's responsive observers and the media hooks.
+stubMatchMedia();
+stubResizeObserver();
 
 // jsdom throws on `getComputedStyle(el, pseudoElt)`; antd measures with a
 // pseudo-element argument. Drop it so jsdom returns the base style instead

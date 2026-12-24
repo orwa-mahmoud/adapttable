@@ -13,18 +13,16 @@ import {
   type FilterDef,
   type FilterFormSource,
   filterLabel,
-  filterOpLabel,
+  filterOpOptions,
   type FilterTypeRegistry,
   type FilterWidget,
   FilterWidgetField,
   type FilterWidgetProps,
-  joinRelativeToken,
-  RELATIVE_PRESET_LABEL_KEYS,
-  RELATIVE_PRESETS,
+  relativeTokenEditor,
   resolveTableLabels,
   scalarFilterText,
-  splitRelativeToken,
   type TableLabels,
+  toggledItem,
 } from "@adapttable/react/adapter";
 import {
   Checkbox,
@@ -88,8 +86,7 @@ function RelativeTokenField({
   value: string;
   onValue: (next: string) => void;
 }>) {
-  const { preset, n } = splitRelativeToken(value);
-  const counted = preset === "last" || preset === "next";
+  const editor = relativeTokenEditor(value, labels);
   return (
     <>
       <NativeSelect
@@ -97,19 +94,16 @@ function RelativeTokenField({
         flex="1 1 8.5rem"
         minW="8.5rem"
         aria-label={labels.opRelative}
-        value={preset}
-        onChange={(e) => {
-          const next = RELATIVE_PRESETS.find((p) => p === e.target.value);
-          if (next) onValue(joinRelativeToken(next, n));
-        }}
+        value={editor.preset}
+        onChange={(e) => onValue(editor.writePreset(e.target.value))}
       >
-        {RELATIVE_PRESETS.map((p) => (
-          <option key={p} value={p}>
-            {labels[RELATIVE_PRESET_LABEL_KEYS[p]]}
+        {editor.options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </NativeSelect>
-      {counted && (
+      {editor.counted && (
         <Input
           size="sm"
           flex="0 0 4.5rem"
@@ -117,10 +111,8 @@ function RelativeTokenField({
           type="number"
           min={1}
           aria-label={labels.value}
-          value={n}
-          onChange={(e) =>
-            onValue(joinRelativeToken(preset, Number(e.target.value)))
-          }
+          value={editor.n}
+          onChange={(e) => onValue(editor.writeCount(e.target.value))}
         />
       )}
     </>
@@ -166,12 +158,9 @@ function RangeField<TRow>({
             write(next, a, b);
           }}
         >
-          {ops.map((o) => (
-            <option key={o} value={o}>
-              {filterOpLabel(
-                labels,
-                opLabelKeys[o as keyof typeof opLabelKeys]
-              )}
+          {filterOpOptions(ops, opLabelKeys, labels).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </NativeSelect>
@@ -256,9 +245,9 @@ function TextFilterField<TRow>({
             if (found) write(found, value);
           }}
         >
-          {ops.map((choice) => (
-            <option key={choice} value={choice}>
-              {filterOpLabel(labels, opLabelKeys[choice])}
+          {filterOpOptions(ops, opLabelKeys, labels).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </NativeSelect>
@@ -354,12 +343,7 @@ function MultiSelectFilterField<TRow>({
   const { options, loading } = useFilterOptions(def);
   const selected = listFilterValues(source.extra[def.key]);
   const toggle = (value: string) =>
-    source.setExtra(
-      def.key,
-      selected.includes(value)
-        ? selected.filter((v) => v !== value)
-        : [...selected, value]
-    );
+    source.setExtra(def.key, toggledItem(selected, value));
   return (
     <GroupField label={filterLabel(def)} id={id}>
       {loading ? (

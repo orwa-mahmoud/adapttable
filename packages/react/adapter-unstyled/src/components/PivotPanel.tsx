@@ -1,8 +1,10 @@
 /** The pivot configuration panel, in native HTML. */
 import {
+  createPivotField,
+  type KitPivotFieldButtonProps,
+  type KitPivotFieldRowProps,
   type PivotAddProps,
   type PivotAggProps,
-  type PivotFieldProps,
   PivotPanelChrome,
   type PivotPanelChromeProps,
   type PivotPanelSlots,
@@ -57,51 +59,22 @@ function Zone({ label, children, zone, ...rest }: PivotZoneProps) {
   );
 }
 
-function Field({
-  label,
-  onMoveUp,
-  onMoveDown,
-  onRemove,
-  moveUpLabel,
-  moveDownLabel,
-  removeLabel,
-  aggregation,
-  ...rest
-}: PivotFieldProps) {
-  const { pivotField, pivotButton } = useClassNames();
+function FieldRow({ label, children, ...rest }: KitPivotFieldRowProps) {
+  const { pivotField } = useClassNames();
   return (
     <div className={pivotField} style={FIELD} {...rest}>
       <span style={FIELD_NAME}>{label}</span>
-      {aggregation}
-      <button
-        type="button"
-        className={pivotButton}
-        aria-label={`${moveUpLabel}: ${label}`}
-        disabled={!onMoveUp}
-        onClick={onMoveUp}
-      >
-        {"↑"}
-      </button>
-      <button
-        type="button"
-        className={pivotButton}
-        aria-label={`${moveDownLabel}: ${label}`}
-        disabled={!onMoveDown}
-        onClick={onMoveDown}
-      >
-        {"↓"}
-      </button>
-      <button
-        type="button"
-        className={pivotButton}
-        aria-label={`${removeLabel}: ${label}`}
-        onClick={onRemove}
-      >
-        {"✕"}
-      </button>
+      {children}
     </div>
   );
 }
+
+function FieldButton(props: KitPivotFieldButtonProps) {
+  const { pivotButton } = useClassNames();
+  return <button type="button" className={pivotButton} {...props} />;
+}
+
+const Field = /* @__PURE__ */ createPivotField(FieldRow, FieldButton);
 
 function Add({ label, options, onAdd }: PivotAddProps) {
   const { pivotSelect } = useClassNames();

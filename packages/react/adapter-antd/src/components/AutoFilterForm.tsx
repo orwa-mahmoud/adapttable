@@ -1,4 +1,5 @@
 import {
+  listFilterValues,
   useBooleanFilterWidget,
   useFilterOptions,
   useRangeFilterWidget,
@@ -8,16 +9,13 @@ import {
   defaultFilterRegistry,
   type FilterDef,
   filterLabel,
-  filterOpLabel,
+  filterOpOptions,
   type FilterTypeRegistry,
-  type FilterValue,
   type FilterWidget,
   FilterWidgetField,
-  joinRelativeToken,
-  RELATIVE_PRESET_LABEL_KEYS,
-  RELATIVE_PRESETS,
+  headerFilterBooleanOptions,
+  relativeTokenEditor,
   scalarFilterText,
-  splitRelativeToken,
   type TableLabels,
   type TableSource,
 } from "@adapttable/react/adapter";
@@ -59,13 +57,6 @@ function filterSelectPopupContainer(trigger: HTMLElement): HTMLElement {
   return (document.fullscreenElement as HTMLElement | null) ?? document.body;
 }
 
-/** A multiSelect value as a string list — tolerates a scalar from the URL. */
-function listValue(value: FilterValue): string[] {
-  if (Array.isArray(value)) return value;
-  if (value === undefined || value === "") return [];
-  return [String(value)];
-}
-
 /** Preset select + optional N for last/next. Stores the token. */
 function RelativeTokenField({
   labels,
@@ -76,35 +67,26 @@ function RelativeTokenField({
   value: string;
   onValue: (next: string) => void;
 }>) {
-  const { preset, n } = splitRelativeToken(value);
-  const counted = preset === "last" || preset === "next";
+  const editor = relativeTokenEditor(value, labels);
   return (
     <>
       <Select
         size="small"
         style={{ flex: "1 1 8.5rem", minWidth: "8.5rem" }}
         aria-label={labels.opRelative}
-        value={preset}
+        value={editor.preset}
         getPopupContainer={filterSelectPopupContainer}
-        onChange={(next) => {
-          const found = RELATIVE_PRESETS.find((p) => p === next);
-          if (found) onValue(joinRelativeToken(found, n));
-        }}
-        options={RELATIVE_PRESETS.map((p) => ({
-          value: p,
-          label: labels[RELATIVE_PRESET_LABEL_KEYS[p]],
-        }))}
+        onChange={(next) => onValue(editor.writePreset(next))}
+        options={editor.options}
       />
-      {counted && (
+      {editor.counted && (
         <InputNumber
           size="small"
           min={1}
           style={{ flex: "0 0 4.5rem", width: "4.5rem" }}
           aria-label={labels.value}
-          value={n}
-          onChange={(next) =>
-            onValue(joinRelativeToken(preset, next == null ? 1 : Number(next)))
-          }
+          value={editor.n}
+          onChange={(next) => onValue(editor.writeCount(next))}
         />
       )}
     </>
@@ -173,13 +155,7 @@ function RangeField<TRow>({
           setOp(found);
           write(found, a, b);
         }}
-        options={ops.map((choice) => ({
-          value: choice,
-          label: filterOpLabel(
-            labels,
-            opLabelKeys[choice as keyof typeof opLabelKeys]
-          ),
-        }))}
+        options={filterOpOptions(ops, opLabelKeys, labels)}
       />
       {op === "relative" && (
         <RelativeTokenField
@@ -229,10 +205,7 @@ function TextFilterField<TRow>({
           const found = ops.find((choice) => choice === next);
           if (found) write(found, value);
         }}
-        options={ops.map((choice) => ({
-          value: choice,
-          label: filterOpLabel(labels, opLabelKeys[choice]),
-        }))}
+        options={filterOpOptions(ops, opLabelKeys, labels)}
       />
       {needsValue && (
         <Input
@@ -266,11 +239,7 @@ function BooleanFilterField<TRow>({
       onChange={(next) => {
         if (next === "" || next === "true" || next === "false") write(next);
       }}
-      options={[
-        { value: "", label: labels.boolAny },
-        { value: "true", label: labels.boolTrue },
-        { value: "false", label: labels.boolFalse },
-      ]}
+      options={[...headerFilterBooleanOptions(labels)]}
     />
   );
 }
@@ -338,7 +307,7 @@ function MultiSelectFilterField<TRow>({
         label: option.label,
         value: option.value,
       }))}
-      value={listValue(source.extra[def.key])}
+      value={listFilterValues(source.extra[def.key])}
       onChange={(values) => source.setExtra(def.key, values.map(String))}
     />
   );

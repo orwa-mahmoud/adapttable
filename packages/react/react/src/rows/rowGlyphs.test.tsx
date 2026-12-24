@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   createRowActionIcons,
   createRowEditIcons,
+  dotsGlyph,
   pathGlyph,
 } from "./rowGlyphs";
 
@@ -34,6 +35,23 @@ describe("pathGlyph", () => {
         path.getAttribute("d")
       )
     ).toEqual(["M1 1", "M2 2"]);
+  });
+});
+
+describe("dotsGlyph", () => {
+  it("draws a dot at each point in the kit's frame, at the size asked for", () => {
+    const Glyph = dotsGlyph<{ size?: number }>(Frame, [7.5, 3], [7.5, 11]);
+    const { container } = render(<Glyph size={24} />);
+    expect(container.querySelector("svg")).toHaveAttribute("width", "24");
+    expect(
+      [...container.querySelectorAll("circle")].map((dot) => [
+        dot.getAttribute("cx"),
+        dot.getAttribute("cy"),
+      ])
+    ).toEqual([
+      ["7.5", "3"],
+      ["7.5", "11"],
+    ]);
   });
 });
 
