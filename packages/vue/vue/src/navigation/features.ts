@@ -22,6 +22,7 @@ import { computed, toValue, watch } from "vue";
 
 import { toolbarEntry } from "../features/toolbarEntries";
 import { editHistoryModelKey, editingStateKey } from "../layout/modelChannels";
+import { selectingFeature } from "../selection/selectionFeature";
 import {
   type CellNavigationOptions,
   FILL_HANDLE_CONTROL,

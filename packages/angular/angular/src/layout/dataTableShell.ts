@@ -535,6 +535,19 @@ interface WindowPrint {
   readonly observePrint?: typeof observeTablePrint;
 }
 
+/** Whether a table's features declare filters, in the panel or in the header. */
+function declaresFilters(options: {
+  readonly filters?: unknown;
+  readonly headerFilters?: unknown;
+}): boolean {
+  return Array.isArray(options.filters) || options.headerFilters === true;
+}
+
+/** The bulk actions a table's features declare, when they declare a list. */
+function bulkActionsOf(declared: unknown): BulkAction[] | undefined {
+  return Array.isArray(declared) ? (declared as BulkAction[]) : undefined;
+}
+
 /**
  * Shared Angular table inputs, outputs and feature lifecycle. Native adapter
  * templates supply the controls and desktop/mobile scroll surfaces.
@@ -1290,6 +1303,60 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     return {};
   }
 
+  /** The rows' selection, once per table; it reads the live options. */
+  private rowSelection(
+    resources: FeatureResources,
+    options: Signal<ReturnType<typeof featureOptionsOf>>,
+    source: Signal<TableSource<TRow>>,
+    labels: Signal<TableLabels | undefined>
+  ): RowSelection {
+    return resources.use("selection", [], (injector) =>
+      injectSelection<TRow>({
+        rows: computed(() => source().rows),
+        rowKey: (row) => {
+          const getId = options().selectionGetId as
+            ((row: TRow) => string) | undefined;
+          return (getId ?? this.rowKey())(row);
+        },
+        selectedIds: computed(() => {
+          const ids = options().selectedIds as
+            MaybeSignalOptional<readonly string[]> | undefined;
+          return ids === undefined ? undefined : readMaybe(ids);
+        }),
+        defaultSelectedIds: options().defaultSelectedIds as
+          readonly string[] | undefined,
+        onSelectionChange: (ids) => {
+          const change = options().onSelectionChange as
+            ((ids: string[]) => void) | undefined;
+          change?.(ids);
+        },
+        labels,
+        acrossPages: computed(
+          () => sourceCapabilities(source()).selectAcrossPages
+        ),
+        resetKey: computed(() => selectionResetKey(source())),
+        injector,
+      })
+    );
+  }
+
+  /** Say in development that a column layout was passed and nothing applies it. */
+  private noticeUnappliedLayout(
+    resources: FeatureResources,
+    applied: () => boolean
+  ): void {
+    if (!ngDevMode) return;
+    resources.use("unapplied-layout-notice", [], (injector) =>
+      effect(
+        () => {
+          const passed = this.columnLayout() ?? this.defaultColumnLayout();
+          if (!applied()) warnUnappliedColumnLayout(passed);
+        },
+        { injector }
+      )
+    );
+  }
+
   /** The host's labels over the kit library's, with the search box's hint. */
   private ownLabels(): TableLabels | undefined {
     const placeholder = this.searchPlaceholder();
@@ -1385,9 +1452,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         columns: computed(() => flattenColumns(this.columns()).leaves),
         // Read live: the data tier outlives a change of features.
         get engine() {
-          const current = liveOptions();
-          return Array.isArray(current.filters) ||
-            current.headerFilters === true
+          return declaresFilters(liveOptions())
             ? featureImplementation(liveFeatures(), FILTER_ENGINE)
             : undefined;
         },
@@ -1416,44 +1481,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       })
     );
     const source = data.source;
-    const declaredBulk = featureOptions.bulkActions;
-    const bulk = Array.isArray(declaredBulk)
-      ? (declaredBulk as BulkAction[])
-      : undefined;
+    const bulk = bulkActionsOf(featureOptions.bulkActions);
     const selectionState = resources.use("selection-state", [], () => ({
       controller: undefined as RowSelection | undefined,
     }));
     const selectable = featureOptions.selectable === true || bulk !== undefined;
     const selectionController =
       selectable || selectionState.controller !== undefined
-        ? resources.use("selection", [], (injector) =>
-            injectSelection<TRow>({
-              rows: computed(() => source().rows),
-              rowKey: (row) => {
-                const getId = liveOptions().selectionGetId as
-                  ((row: TRow) => string) | undefined;
-                return (getId ?? this.rowKey())(row);
-              },
-              selectedIds: computed(() => {
-                const ids = liveOptions().selectedIds as
-                  MaybeSignalOptional<readonly string[]> | undefined;
-                return ids === undefined ? undefined : readMaybe(ids);
-              }),
-              defaultSelectedIds: featureOptions.defaultSelectedIds as
-                readonly string[] | undefined,
-              onSelectionChange: (ids) => {
-                const change = liveOptions().onSelectionChange as
-                  ((ids: string[]) => void) | undefined;
-                change?.(ids);
-              },
-              labels,
-              acrossPages: computed(
-                () => sourceCapabilities(source()).selectAcrossPages
-              ),
-              resetKey: computed(() => selectionResetKey(source())),
-              injector,
-            })
-          )
+        ? this.rowSelection(resources, liveOptions, source, labels)
         : undefined;
     selectionState.controller = selectionController;
     const selection = selectable ? selectionController : undefined;
@@ -1477,17 +1512,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const layoutRef = resources.use("layout-ref", [], () =>
       signal<Signal<ColumnLayout<TRow>> | undefined>(undefined)
     );
-    if (ngDevMode) {
-      resources.use("unapplied-layout-notice", [], (injector) =>
-        effect(
-          () => {
-            const passed = this.columnLayout() ?? this.defaultColumnLayout();
-            if (!layoutRef()) warnUnappliedColumnLayout(passed);
-          },
-          { injector }
-        )
-      );
-    }
+    this.noticeUnappliedLayout(resources, () => layoutRef() !== undefined);
     const columnRename = () => {
       const rename = liveOptions().onColumnRename;
       return typeof rename === "function"
@@ -1576,7 +1601,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       FEATURE_IMPLEMENTATIONS.filtersView
     ) as typeof filtersViewFor | undefined;
     const filters =
-      filtersView && (filtersOn || headerOn)
+      filtersView && declaresFilters(featureOptions)
         ? resources.use(
             "filters",
             [filtersOn, headerOn, filterMode, filterFields, closeHeaderFilter],
