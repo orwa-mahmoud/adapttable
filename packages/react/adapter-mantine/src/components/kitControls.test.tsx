@@ -5,7 +5,7 @@ import {
   type RowEditingState,
   type RowReorderState,
 } from "@adapttable/react/adapter";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -608,6 +608,34 @@ describe("kit header filter trigger (mantine)", () => {
     expect(
       document.querySelector('[data-adapttable-part="filter-header-cell"]')
     ).not.toBeNull();
+  });
+});
+
+describe("Escape in the header filter panel (mantine)", () => {
+  const panel = () =>
+    document.querySelector('[data-adapttable-part="filter-header-cell"]');
+  const openPanel = () => {
+    renderMantine(<TriggerHarness />);
+    fireEvent.click(
+      document.querySelector('[data-adapttable-part="filter-header-trigger"]')!
+    );
+    expect(panel()).not.toBeNull();
+  };
+
+  it("closes a field's open list and leaves the panel", () => {
+    openPanel();
+    const field = document.createElement("input");
+    field.setAttribute("aria-haspopup", "listbox");
+    field.dataset["expanded"] = "true";
+    panel()!.append(field);
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(panel()).not.toBeNull();
+  });
+
+  it("closes the panel from any other field", async () => {
+    openPanel();
+    fireEvent.keyDown(panel()!.querySelector("input")!, { key: "Escape" });
+    await waitFor(() => expect(panel()).toBeNull());
   });
 });
 

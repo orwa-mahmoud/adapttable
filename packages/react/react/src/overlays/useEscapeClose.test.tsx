@@ -74,6 +74,52 @@ describe("who answers Escape", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["the list", '<ul role="listbox"><li tabindex="-1">a</li></ul>', "li"],
+    [
+      "a combobox that is open",
+      '<input role="combobox" aria-expanded="true" />',
+      "input",
+    ],
+    [
+      "a field that names its open list",
+      '<input aria-haspopup="listbox" data-expanded="true" />',
+      "input",
+    ],
+  ])("leaves the key to a select's open list: %s", (_name, html, within) => {
+    const onClose = vi.fn();
+    const { getByTestId } = render(<Overlay onClose={onClose} />);
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    getByTestId("overlay").append(host);
+    fireEvent.keyDown(host.querySelector(within)!, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("closes from a combobox whose list is shut", () => {
+    const onClose = vi.fn();
+    const { getByTestId } = render(<Overlay onClose={onClose} />);
+    const field = document.createElement("input");
+    field.setAttribute("role", "combobox");
+    field.setAttribute("aria-expanded", "false");
+    getByTestId("overlay").append(field);
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the key it answered from a dialog around the table", () => {
+    const onClose = vi.fn();
+    const around = vi.fn();
+    const { getByTestId } = render(
+      <div onKeyDown={around}>
+        <Overlay onClose={onClose} />
+      </div>
+    );
+    fireEvent.keyDown(getByTestId("outer"), { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(around).not.toHaveBeenCalled();
+  });
+
   it("binds nothing while the overlay is closed", () => {
     const onClose = vi.fn();
     render(<Overlay onClose={onClose} open={false} />);
