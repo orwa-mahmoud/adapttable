@@ -18,7 +18,6 @@ import type { FiltersFormSlotProps } from "@adapttable/core/binding";
 import type { CSSProperties, ReactNode, RefCallback, RefObject } from "react";
 
 import { TableStatusAnnouncer } from "../a11y/TableStatusAnnouncer";
-import { VISUALLY_HIDDEN } from "../a11y/visuallyHidden";
 import { OptionalSidePanel } from "../adapterFeatures/featureRoot";
 import { DataTableShellView } from "../features/chromeBodyGate";
 import { FeatureHostProvider } from "../features/featureHostContext";
@@ -39,6 +38,7 @@ import type {
 } from "../shell/shellContract";
 import { fillSlot, type Slot } from "../state/slots";
 import { useDataTableShell } from "../useDataTableShell";
+import { LoadingStatus } from "./loadingStatus";
 import {
   ANNOUNCERS_AREA,
   BARS_AREA,
@@ -379,17 +379,7 @@ function loadingUnderHeader<TRow>(
   return {
     view: { ...view, tableProps: { ...view.tableProps, loadingRows } },
     props,
-    below: (
-      <div
-        role="status"
-        aria-busy="true"
-        aria-live="polite"
-        data-adapttable-part="loading"
-        style={VISUALLY_HIDDEN}
-      >
-        {view.labels.loading}
-      </div>
-    ),
+    below: <LoadingStatus label={view.labels.loading} />,
   };
 }
 

@@ -5,7 +5,7 @@ import {
   type KitButtonProps,
   type KitSavedViewsLook,
   mergeRefs,
-  type TableLabels,
+  type SavedViewsSlotProps,
 } from "@adapttable/react/adapter";
 import { forwardRef, type ReactElement } from "react";
 
@@ -21,11 +21,7 @@ import { Divider, Text, TextInput } from "./kitPrimitives";
  *
  * @public
  */
-export type SavedViewsLabels = Pick<
-  Required<TableLabels>,
-  "savedViews" | "saveView" | "viewName" | "deleteView"
-> &
-  Pick<TableLabels, "savedViewsError">;
+export type SavedViewsLabels = SavedViewsSlotProps["labels"];
 
 /**
  * Props for the saved-views menu: the views, and what may be done to them.

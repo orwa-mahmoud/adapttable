@@ -3459,7 +3459,7 @@ factory per feature control returns the component the kit exports:
 and `createFilterHeaderControl`. `createRowReorderHandle` and `createRowReorderButtons` take
 either the primitives the shared keyboard move menu draws with or the kit's
 own `MoveMenu`; `createFilterHeaderRow` and `createFilterHeaderControl` take a `KitFilterHeader`: the primitives, with either a popover for the shared multiple choice or the kit's own `Multi`. `MobileTarget` is the context a mobile card list sets, and `useMobileTarget`
-returns the 44 px touch-target style inside it. `PressArea` goes around a small
+returns the 44 px touch-target style inside it; `POINTER_TARGET` is the 24 px style of a small button outside it. `PressArea` goes around a small
 button's glyph and lets a press within 24 px of it count, without a style on the
 button; a button that clips its overflow clips the area too.
 

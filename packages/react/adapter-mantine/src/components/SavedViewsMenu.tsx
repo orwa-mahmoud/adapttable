@@ -4,7 +4,7 @@ import {
   createSavedViewsMenu,
   type KitButtonProps,
   type KitSavedViewsLook,
-  type TableLabels,
+  type SavedViewsSlotProps,
 } from "@adapttable/react/adapter";
 import { Button as MantineButton, rem } from "@mantine/core";
 import type { ReactElement } from "react";
@@ -18,11 +18,7 @@ import { Divider, iconButton, Text, TextInput } from "./primitives";
  *
  * @public
  */
-export type SavedViewsLabels = Pick<
-  Required<TableLabels>,
-  "savedViews" | "saveView" | "viewName" | "deleteView"
-> &
-  Pick<TableLabels, "savedViewsError">;
+export type SavedViewsLabels = SavedViewsSlotProps["labels"];
 
 /**
  * Props for {@link SavedViewsMenu}.

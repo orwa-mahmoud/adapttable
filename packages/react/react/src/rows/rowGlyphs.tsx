@@ -38,6 +38,17 @@ export function pathGlyph<TProps extends object>(
 }
 
 /**
+ * Where the three dots of a "more" glyph sit, in a frame of 24 units.
+ *
+ * @public
+ */
+export const VERTICAL_DOTS: readonly (readonly [x: number, y: number])[] = [
+  [12, 5],
+  [12, 12],
+  [12, 19],
+];
+
+/**
  * A glyph made of dots, in the kit's own SVG frame.
  *
  * @typeParam TProps - The frame's own props, such as its size.

@@ -1,6 +1,6 @@
 /** Removable chips for the active filters. */
 import type { ActiveFilterChip } from "@adapttable/react";
-import type { TableLabels } from "@adapttable/react/adapter";
+import { POINTER_TARGET, type TableLabels } from "@adapttable/react/adapter";
 import { Button, Tag, Wrap, WrapItem } from "@chakra-ui/react";
 import type { CSSProperties } from "react";
 
@@ -14,9 +14,7 @@ const CHIP_RADIUS = "22px";
  * adds, so the tag keeps its size.
  */
 const REMOVE: CSSProperties = {
-  minWidth: 24,
-  minHeight: 24,
-  flexShrink: 0,
+  ...POINTER_TARGET,
   marginBlock: -2,
   marginInline: "-6px -4px",
 };

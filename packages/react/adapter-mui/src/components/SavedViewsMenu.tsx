@@ -3,7 +3,7 @@ import type { UseSavedViewsOptions } from "@adapttable/react";
 import {
   createSavedViewsMenu,
   type KitSavedViewsLook,
-  type TableLabels,
+  type SavedViewsSlotProps,
 } from "@adapttable/react/adapter";
 import type { ReactElement } from "react";
 
@@ -21,11 +21,7 @@ import {
  *
  * @public
  */
-export type SavedViewsLabels = Pick<
-  Required<TableLabels>,
-  "savedViews" | "saveView" | "viewName" | "deleteView"
-> &
-  Pick<TableLabels, "savedViewsError">;
+export type SavedViewsLabels = SavedViewsSlotProps["labels"];
 
 /**
  * Props for the saved-views menu.
