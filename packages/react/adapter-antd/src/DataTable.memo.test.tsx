@@ -19,7 +19,7 @@ describe("rows antd draws", () => {
     name: string;
   }
   const { DataTable } = kit;
-  const { rowPinning } = kit.features;
+  const { columnMenu, grouping, rowPinning } = kit.features;
   const ROWS: Row[] = ["Alice", "Bob", "Carla"].map((name) => ({
     id: name,
     name,
@@ -84,7 +84,10 @@ describe("rows antd draws", () => {
   const composed: [
     over: string,
     features: Parameters<typeof DataTable<Row>>[0]["features"],
-  ][] = [["pinned rows", [rowPinning()]]];
+  ][] = [
+    ["groups and a column menu", [grouping("name"), columnMenu()]],
+    ["pinned rows", [rowPinning()]],
+  ];
   it.each(composed)("draws none for a letter typed over %s", (_, features) => {
     mount({ features });
     typeInSearch();
