@@ -38,6 +38,8 @@ import {
 } from "@adapttable/core/pivot";
 import type { ReactNode } from "react";
 
+import { keepFocusNear, keepFocusOnMoved } from "../overlays/keepFocusNear";
+
 const PIVOT_GROUPS = [PIVOT_LABELS] as const;
 
 export type {
@@ -163,6 +165,7 @@ export function PivotPanelChrome({
                     onMoveUp={
                       entry.canMoveUp
                         ? () => {
+                            keepFocusOnMoved("pivot-field", "pivot-zone", -1);
                             onChange(moveField(config, zone, entry.index, -1));
                           }
                         : undefined
@@ -170,11 +173,13 @@ export function PivotPanelChrome({
                     onMoveDown={
                       entry.canMoveDown
                         ? () => {
+                            keepFocusOnMoved("pivot-field", "pivot-zone", 1);
                             onChange(moveField(config, zone, entry.index, 1));
                           }
                         : undefined
                     }
                     onRemove={() => {
+                      keepFocusNear("pivot-zone");
                       onChange(removeField(config, zone, entry.index));
                     }}
                     aggregation={
