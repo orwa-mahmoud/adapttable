@@ -3420,9 +3420,10 @@ callback; call neither during render),
 itself when a new question arrives, such as a move that needs confirming),
 `createRowActionIcons(glyphs)` with `RowActionGlyphs` and
 `createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
-control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`
-and `dotsGlyph(Frame, ...centers)` (a glyph of paths, or of dots, in the kit's
-own SVG frame; `VERTICAL_DOTS` is where the three dots of a "more" glyph sit),
+control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`,
+`dotsGlyph(Frame, ...centers)` and `verticalDotsGlyph(Frame)` (a glyph of
+paths, of dots, or of the three dots of a "more" button, in the kit's own SVG
+frame),
 `filtersFormOf(Tree, Fields, widgets)` with `FiltersFormTreeProps` and
 `FiltersFormFieldsProps` (the filters panel's body, from the kit's condition
 builder and its simple fields),

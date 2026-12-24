@@ -854,7 +854,7 @@ export {
   createRowEditIcons,
   dotsGlyph,
   pathGlyph,
-  VERTICAL_DOTS,
+  verticalDotsGlyph,
 } from "./rows/rowGlyphs";
 export type { RowPinningState, RowPinSide } from "./rows/rowPinning";
 export { rowPinSignature } from "./rows/rowPinning";
