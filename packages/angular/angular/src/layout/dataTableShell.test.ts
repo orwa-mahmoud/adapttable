@@ -1,6 +1,7 @@
 /** Shared shell behavior exercised through the native reference kit's slots. */
 
 import { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
+import { editing } from "@adapttable/angular-unstyled/editing";
 import { exportCsv } from "@adapttable/angular-unstyled/export";
 import { filters } from "@adapttable/angular-unstyled/filters";
 import { findInTable } from "@adapttable/angular-unstyled/find-in-table";
@@ -9,7 +10,7 @@ import { rowDetail } from "@adapttable/angular-unstyled/row-detail";
 import { selection } from "@adapttable/angular-unstyled/selection";
 import { tree } from "@adapttable/angular-unstyled/tree";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
-import { Component, input, signal } from "@angular/core";
+import { Component, computed, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, it, onTestFinished, vi } from "vitest";
 
@@ -328,3 +329,142 @@ it.each([
     expect(file.match(/Item \w+/g)).toHaveLength(leaves);
   }
 );
+
+it("stops calling a save handler that was taken away, and calls only the one given back", async () => {
+  interface Person {
+    readonly id: string;
+    readonly name: string;
+  }
+  const saved: string[] = [];
+  const saveTo = (name: string) =>
+    editing<Person>((_row, _key, value) => {
+      saved.push(`${name}: ${String(value)}`);
+    });
+  @Component({
+    imports: [AdaptDataTable],
+    template: `
+      <adapt-data-table
+        [data]="rows"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [urlSync]="false"
+        [forceMobile]="false"
+        [features]="features()"
+      />
+    `,
+  })
+  class Host {
+    readonly features = input<readonly AdaptTableFeature[]>([]);
+    readonly rows: Person[] = [{ id: "1", name: "Ada" }];
+    readonly columns = [
+      {
+        key: "name",
+        editable: true,
+        accessor: (row: Person) => row.name,
+      },
+    ];
+    readonly rowKey = (row: Person) => row.id;
+  }
+  const fixture = TestBed.createComponent(Host);
+  const root = fixture.nativeElement as HTMLElement;
+  document.body.append(root);
+  onTestFinished(() => {
+    root.remove();
+  });
+  const declare = async (features: readonly AdaptTableFeature[]) => {
+    fixture.componentRef.setInput("features", features);
+    await fixture.whenStable();
+  };
+  const part = <T extends HTMLElement>(name: string) =>
+    root.querySelector<T>(`[data-adapttable-part="${name}"]`);
+  const save = async (value: string) => {
+    part("edit-cell-activate")!.dispatchEvent(
+      new MouseEvent("dblclick", { bubbles: true })
+    );
+    await fixture.whenStable();
+    const editor = part<HTMLInputElement>("edit-cell-editor")!;
+    editor.value = value;
+    editor.dispatchEvent(new Event("input"));
+    editor.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+    );
+    await fixture.whenStable();
+  };
+  fixture.autoDetectChanges();
+  await declare([saveTo("first")]);
+  await save("Grace");
+  await declare([]);
+  expect(part("edit-cell-activate")).toBeNull();
+  await declare([saveTo("second")]);
+  await save("Hedy");
+  expect(saved).toEqual(["first: Grace", "second: Hedy"]);
+});
+
+it("keeps a running export when the features are declared again", async () => {
+  const runs: ((result: { url: string }) => void)[] = [];
+  @Component({
+    imports: [AdaptDataTable],
+    template: `
+      <adapt-data-table
+        [data]="rows"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [urlSync]="false"
+        [forceMobile]="false"
+        [features]="features()"
+      />
+    `,
+  })
+  class Host {
+    readonly version = signal(1);
+    readonly rows = [{ id: "1" }];
+    readonly columns = [{ key: "id" }];
+    readonly rowKey = (row: { id: string }) => row.id;
+    readonly features = computed(() => {
+      const version = this.version();
+      return [
+        exportCsv({
+          scope: "all",
+          onExportAll: (_query, { setMessage }) => {
+            setMessage?.(`Run of ${String(version)}`);
+            return new Promise((resolve) => {
+              runs.push(resolve);
+            });
+          },
+        }),
+      ];
+    });
+  }
+  const fixture = TestBed.createComponent(Host);
+  const root = fixture.nativeElement as HTMLElement;
+  document.body.append(root);
+  onTestFinished(() => {
+    root.remove();
+  });
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  const part = <T extends HTMLElement>(name: string) =>
+    root.querySelector<T>(`[data-adapttable-part="${name}"]`);
+  const message = () => part("export-progress-message")?.textContent;
+  part("export-csv-button")!.click();
+  await vi.waitFor(async () => {
+    await fixture.whenStable();
+    expect(message()).toBe("Run of 1");
+  });
+  fixture.componentInstance.version.set(2);
+  await fixture.whenStable();
+  expect(message()).toBe("Run of 1");
+  runs[0]!({ url: "https://example.test/one.csv" });
+  await vi.waitFor(async () => {
+    await fixture.whenStable();
+    expect(part("export-progress-download")?.getAttribute("href")).toBe(
+      "https://example.test/one.csv"
+    );
+  });
+  // The next run is the one declared last.
+  part("export-csv-button")!.click();
+  await vi.waitFor(async () => {
+    await fixture.whenStable();
+    expect(message()).toBe("Run of 2");
+  });
+});

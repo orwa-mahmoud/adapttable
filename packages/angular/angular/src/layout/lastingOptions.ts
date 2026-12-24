@@ -12,7 +12,7 @@ import { sameFields } from "./sameFields";
 type Options = Readonly<Record<string, unknown>>;
 type Call = (...args: unknown[]) => unknown;
 
-/** What the table's editing, grid, tree and export state is made with. */
+/** What the table's editing, grid and tree state is made with. */
 const LASTING = [
   "onCellEdit",
   "onRowEdit",
@@ -36,7 +36,6 @@ const LASTING = [
   "getParentId",
   "hasChildren",
   "rowEditIcons",
-  "exportCsv",
 ] as const;
 
 /**
