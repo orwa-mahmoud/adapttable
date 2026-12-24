@@ -5,6 +5,7 @@ import {
 } from "@adapttable/angular";
 import {
   AdaptComposingKeys,
+  AdaptFieldEscape,
   AdaptPanelFocus,
   isComposingKey,
   keepFocusNear,
@@ -38,7 +39,12 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  * @internal
  */
 @Component({
-  imports: [AdaptComposingKeys, AdaptPanelFocus, ...TAIGA_CONTROLS],
+  imports: [
+    AdaptComposingKeys,
+    AdaptFieldEscape,
+    AdaptPanelFocus,
+    ...TAIGA_CONTROLS,
+  ],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -132,6 +138,8 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                   [attr.placeholder]="l.viewName"
                   [value]="name()"
                   (input)="name.set($any($event.target).value)"
+                  [adaptFieldEscape]="name() !== ''"
+                  (fieldEscape)="name.set('')"
                   (keydown.enter)="saveOnEnter($event)"
               /></tui-textfield>
               <button

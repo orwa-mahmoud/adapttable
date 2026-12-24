@@ -4155,6 +4155,9 @@ disabled — and `AdaptActionIcon` draws the icon. `rowEditButtonFace`
 `isComposingKey(event)` says whether a key belongs to an input method, so an
 overlay leaves its Enter and Escape alone, and `AdaptComposingKeys` keeps such a
 key inside a panel whose library closes on any Escape.
+`AdaptFieldEscape` makes a text field the innermost layer: its `(fieldEscape)`
+answers an Escape while `[adaptFieldEscape]` is true, and the menu or dialog
+around it closes on the next one.
 See [building an Angular adapter](./angular/building-an-adapter.md).
 
 - What starts open: `rowDetail` and `nestedTable` take `RowDetailFeatureOptions`

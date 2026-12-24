@@ -9,6 +9,7 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptFieldEscape,
   isComposingKey,
   keepFocusNear,
   type SavedViewsSlotProps,
@@ -34,6 +35,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  * @internal
  */
 @Component({
+  imports: [AdaptFieldEscape],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -88,6 +90,8 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               [attr.placeholder]="l.viewName"
               [value]="name()"
               (input)="name.set($any($event.target).value)"
+              [adaptFieldEscape]="name() !== ''"
+              (fieldEscape)="name.set('')"
               (keydown.enter)="saveOnEnter($event)"
             />
             <button
