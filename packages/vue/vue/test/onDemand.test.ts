@@ -244,6 +244,32 @@ describe("a hint on demand", () => {
     expect(document.activeElement).toBe(field);
   });
 
+  it("stays closed when its control was disabled under it and is enabled again", async () => {
+    const part = module<Component>();
+    const withHint = hintsOnDemand(part.load);
+    const disabled = shallowRef(false);
+    const root = mount(() =>
+      withHint(
+        { text: "Send", name: "Send", disabled: disabled.value },
+        (attrs) => h("button", { ...attrs, disabled: disabled.value }, "Send")
+      )
+    );
+    const button = get<HTMLButtonElement>(root, "button");
+    button.dispatchEvent(new MouseEvent("pointerenter"));
+    await part.arrive(tip);
+    await turn();
+    expect(root.querySelector('[role="tooltip"]')).not.toBeNull();
+    // A browser tells a disabled button neither that the pointer left nor the
+    // focus.
+    disabled.value = true;
+    await turn();
+    expect(button.title).toBe("Send");
+    disabled.value = false;
+    await turn();
+    expect(root.querySelector("button")).toBe(button);
+    expect(root.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
   it("closes on Escape and on a press, and keeps the title when it fails", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const part = module<Component>();
