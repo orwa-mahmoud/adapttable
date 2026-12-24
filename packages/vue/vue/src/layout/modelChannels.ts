@@ -41,6 +41,7 @@ import type { ResolvedTableOptions } from "../useDataTableShell";
 import type {
   DesktopTableModel,
   MobileCardsModel,
+  TableHeaderModel,
   TableRowModel,
 } from "./tableModels";
 export const ROW_PINNING_MODEL = featureStateKey<RowPinningState<unknown>>(
@@ -82,6 +83,10 @@ export interface RowPartInput<TRow> {
   readonly table: UseDataTableResult<TRow>;
   /** The data rows drawn, in order. */
   readonly visibleRows: () => readonly TRow[];
+  /** The models of the body's data rows, in order. */
+  readonly bodyRows: () => readonly TableRowModel<TRow>[];
+  /** What the table's features draw, by slot. */
+  readonly fills: () => ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>;
   /** The kit's controls a row draws. */
   readonly rowFills: () => ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>;
 }
@@ -99,6 +104,11 @@ export interface RowEditor<TRow> {
   readonly view: (row: TableRowModel<TRow>) => EditingBundle<TRow> | undefined;
   /** The row with its editable cells and its unsaved mark. */
   readonly decorate: (row: TableRowModel<TRow>) => TableRowModel<TRow>;
+}
+/** How rows and headers draw with cell navigation or find on. */
+export interface RowNavigation<TRow> {
+  readonly decorate: (row: TableRowModel<TRow>) => TableRowModel<TRow>;
+  readonly header: (header: TableHeaderModel<TRow>) => TableHeaderModel<TRow>;
 }
 export function rowEditorKey<TRow>(): FeatureStateKey<
   (input: RowPartInput<TRow>) => RowEditor<TRow>

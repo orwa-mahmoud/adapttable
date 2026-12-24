@@ -26,12 +26,13 @@ import {
   type CellNavigationOptions,
   FILL_HANDLE_CONTROL,
   FIND_BUTTON,
-  FIND_MODEL,
+  FIND_STATE,
   GRID_ANNOUNCER,
-  GRID_FOCUS_MODEL,
+  GRID_FOCUS_STATE,
   SELECTION_STATS_MODEL,
 } from "./contracts";
 import { GridFocusAnnouncer } from "./navigationChrome";
+import { FIND_MODEL, GRID_FOCUS_MODEL } from "./rowNavigation";
 import { useFindInTable } from "./useFindInTable";
 import { useGridFocus } from "./useGridFocus";
 /**
@@ -47,7 +48,7 @@ function reachableRows<TRow>(source: TableSource<TRow>, drawn: number): number {
 function useNavigationMount<TRow>(context: FeatureMountContext<TRow>): void {
   const history = context.state.get(editHistoryModelKey<TRow>());
   const editing = context.state.get(editingStateKey<TRow>());
-  const find = context.state.get(FIND_MODEL);
+  const find = context.state.get(FIND_STATE);
   const rows = computed(() =>
     (context.bodyRows?.value ?? []).map((row) => row.row)
   );
@@ -163,7 +164,7 @@ export function findInTable(): StaticTableFeature {
     mount: useFindMount,
     renders: [
       toolbarEntry((entry) => {
-        const openBar = entry.read(FIND_MODEL)?.openBar;
+        const openBar = entry.read(FIND_STATE)?.openBar;
         return openBar
           ? entry.draw(FIND_BUTTON, {
               label: entry.presentation.labels.findInTable,
@@ -177,7 +178,7 @@ export function findInTable(): StaticTableFeature {
   };
 }
 function mountStats<TRow>(context: FeatureMountContext<TRow>): void {
-  const grid = context.state.get(GRID_FOCUS_MODEL);
+  const grid = context.state.get(GRID_FOCUS_STATE);
   watch(
     () =>
       computeSelectionStats({

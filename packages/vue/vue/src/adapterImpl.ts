@@ -415,9 +415,7 @@ export type { CellRange, FindButtonControlProps } from "./navigation/contracts";
 export {
   FILL_HANDLE_CONTROL,
   FIND_BUTTON,
-  FIND_MODEL,
   GRID_ANNOUNCER,
-  GRID_FOCUS_MODEL,
   SELECTION_STATS_MODEL,
 } from "./navigation/contracts";
 export type {
@@ -441,6 +439,7 @@ export {
   SelectionStatsChrome,
   StatusBarChrome,
 } from "./navigation/navigationChrome";
+export { FIND_MODEL, GRID_FOCUS_MODEL } from "./navigation/rowNavigation";
 export type {
   ManagedOverlayPanelProps,
   OverlayCloseReason,

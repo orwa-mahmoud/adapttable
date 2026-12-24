@@ -1,6 +1,5 @@
 export {
   FIND_BUTTON,
-  FIND_MODEL,
   type FindButtonControlProps,
   type FindInTableState,
 } from "./navigation/contracts";
@@ -10,6 +9,7 @@ export {
   type FindBarChromeProps,
   type FindBarSlots,
 } from "./navigation/navigationChrome";
+export { FIND_MODEL } from "./navigation/rowNavigation";
 export {
   type FindInTableOptions,
   useFindInTable,
