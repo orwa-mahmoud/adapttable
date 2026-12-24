@@ -413,6 +413,7 @@ button[data-adapttable-cdk-control][data-adapttable-part="column-menu-pin"][data
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  box-sizing: border-box;
   max-inline-size: 100%;
   border: 1px solid
     var(--adapt-cdk-border, color-mix(in srgb, CanvasText 16%, Canvas));
@@ -421,21 +422,21 @@ button[data-adapttable-cdk-control][data-adapttable-part="column-menu-pin"][data
   background: color-mix(in srgb, CanvasText 4%, Canvas);
   overflow-wrap: anywhere;
 }
-[data-adapttable-kit="angular-cdk"]
-  [data-adapttable-part="chip"]:not(:last-child)
-  > [data-adapttable-part="chip-remove"][data-adapttable-cdk-control] {
+[data-adapttable-kit="angular-cdk"] [data-adapttable-part="chip-remove"] {
   flex: none;
   min-inline-size: 1.75rem;
   min-block-size: 1.75rem;
+}
+[data-adapttable-kit="angular-cdk"]
+  [data-adapttable-part="chip"]:not(:last-child)
+  > [data-adapttable-part="chip-remove"][data-adapttable-cdk-control] {
   border-color: transparent;
   border-radius: 9999px;
   padding: 0;
   background: transparent;
 }
 @media (max-width: 767px) {
-  [data-adapttable-kit="angular-cdk"]
-    [data-adapttable-part="chip"]
-    > [data-adapttable-part="chip-remove"][data-adapttable-cdk-control] {
+  [data-adapttable-kit="angular-cdk"] [data-adapttable-part="chip-remove"] {
     min-inline-size: 44px;
     min-block-size: 44px;
   }

@@ -53,6 +53,14 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
   ],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="views-delete"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let l = props().labels;
     <div #root class="adapt-material-views-menu" style="position: relative">

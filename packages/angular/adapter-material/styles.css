@@ -23,6 +23,37 @@
 .adapt-material .adapt-material-chips-clear button {
   white-space: nowrap;
 }
+/* A long value wraps, and the chip grows with it: Material's container height
+   is a floor. */
+.adapt-material [data-adapttable-part="chip"].mat-mdc-standard-chip {
+  height: auto;
+  min-block-size: var(--mat-chip-container-height, 32px);
+}
+.adapt-material [data-adapttable-part="chip"] .mdc-evolution-chip__text-label {
+  padding-block: 2px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+/* The remove button is a 24px target, and Material's round state layer stays
+   in the middle of it. */
+.adapt-material [data-adapttable-part="chip-remove"].mat-mdc-chip-remove {
+  min-block-size: 24px;
+}
+.adapt-material
+  [data-adapttable-part="chip-remove"].mat-mdc-chip-remove::after {
+  inset: calc((100% - 24px) / 2);
+}
+@media (max-width: 767px) {
+  .adapt-material [data-adapttable-part="chip-remove"].mat-mdc-chip-remove {
+    box-sizing: border-box;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+  .adapt-material .adapt-material-chips-clear button {
+    --mat-button-text-container-height: 44px;
+  }
+}
 .adapt-material [data-adapttable-part="root"] {
   min-inline-size: 0;
   border: 1px solid var(--adapt-material-line);
