@@ -7,7 +7,6 @@
  * changes, and publishes what the controller holds as feature state.
  */
 import {
-  type AgentSession,
   type TableAgentBridge as NeutralBridge,
   type TableAgentControllerOptions,
 } from "@adapttable/ai";
@@ -38,6 +37,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { flushSync } from "react-dom";
+
+import { publishedSession } from "./publishedSession";
 
 export type { SharedApproval, TableAgentColumnPatch } from "@adapttable/ai";
 
@@ -145,14 +146,7 @@ function TableAgentProvider({
   // while its children render, after this provider has, so a surface below
   // learns what the session now offers only by re-rendering with it — and it
   // re-renders because the value it holds is a different one.
-  const session = state.session;
-  const published: AgentSession = {
-    catalog: () => session.catalog(),
-    describe: (key) => session.describe(key),
-    execute: (key, args, expectedRevision, idempotencyKey, signal) =>
-      session.execute(key, args, expectedRevision, idempotencyKey, signal),
-    manifest: () => session.manifest(),
-  };
+  const published = publishedSession(state.session);
 
   return (
     <FeatureStateScope stateKey={TABLE_AGENT_STATE} value={published}>
