@@ -39,13 +39,17 @@ import {
   chromeRenderModel,
   SummaryCellsCache,
 } from "@adapttable/core/binding";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ComponentType, type ReactNode, useMemo, useState } from "react";
 
 import type { ColumnDef } from "./columnDef";
 import type { PinOffset } from "./columns/useColumnLayout";
 import type { EditableCellEditing } from "./editing/editableCellController";
 import type { GridFocusState } from "./focus/useGridFocus";
 import type { GroupCollapseState } from "./grouping/useGroupCollapse";
+import type {
+  KitDesktopCellProps,
+  KitDesktopRowProps,
+} from "./kit/desktopTable";
 import { paintCells } from "./paintText";
 import type { ReactMobileCardRenderer } from "./rows/mobileCard";
 import type { RowPinningState } from "./rows/rowPinning";
@@ -261,12 +265,20 @@ export interface SharedTableRenderProps<TRow> {
    * Placeholder rows to draw in the table's own columns: the header stays for
    * the filters in it while the rows are on their way.
    */
-  loadingRows?: {
-    /** How many rows to draw. */
-    readonly count: number;
-    /** One cell's placeholder line, at a width of the cell's. */
-    readonly line: (width: string) => ReactNode;
-  };
+  loadingRows?: (table: {
+    /** The kit's row and cell. */
+    readonly Row: ComponentType<KitDesktopRowProps>;
+    readonly Cell: ComponentType<KitDesktopCellProps>;
+    /** The columns on screen. */
+    readonly columns: readonly ColumnDef<TRow>[];
+    /** How many cells of the table's own stand before them. */
+    readonly leading: number;
+    /** The space of the columns outside a column window. */
+    readonly spacers:
+      { readonly start: number; readonly end: number } | undefined;
+    /** Whether an actions cell ends the row. */
+    readonly actions: boolean;
+  }) => ReactNode;
   /**
    * Compact per-column filter row under the header. Desktop only.
    * Driven by `filterDefs` and the source extra bag.

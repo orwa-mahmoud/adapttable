@@ -434,7 +434,8 @@ same model, each kit's pixels.
   table is in, and hands `kit.Frame` the finished regions as
   `KitTableFrameProps`: `announcers`, `toolbar`, `bars`, `main`, `loadMore`,
   `footers` and `overlays`, in reading order.
-- **A header that stays without rows** (`chrome.emptyUnderHeader`): a header
+- **A header that stays without rows** (`view.chrome.emptyUnderHeader`, which
+  `headerFilters()` sets on the view `kit.body` is handed): a header
   filter matches no row, or its rows are on their way. `TableComposition` calls
   `kit.body` without rows and draws `kit.empty` below it. While rows load, a kit
   with `loadingLine: (width) => …`, one placeholder line for a cell, has

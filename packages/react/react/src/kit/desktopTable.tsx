@@ -87,7 +87,6 @@ import type {
 } from "../useDataTable/useDataTable";
 import { ColumnSpacer } from "../virtual/ColumnSpacer";
 import { CellContent, CellValue } from "./featureSlots";
-import { loadingLineWidth } from "./loadingStatus";
 import { measuredAt, measuredRowProps } from "./measuredRow";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import type { KitCheckboxProps, KitDataAttributes } from "./primitives";
@@ -1104,23 +1103,17 @@ export function createDesktopTable<TExtra>(
             />
           </KitRow>
         )}
-        bodyEnd={
-          props.loadingRows ? (
-            <LoadingRows
-              Row={KitRow}
-              Cell={Cell}
-              rows={props.loadingRows}
-              columns={columns}
-              leading={
-                Number(header.leading.expand) +
-                Number(header.leading.reorder) +
-                Number(header.leading.selection)
-              }
-              spacers={model.columnSpacers}
-              actions={showActions}
-            />
-          ) : null
-        }
+        bodyEnd={props.loadingRows?.({
+          Row: KitRow,
+          Cell,
+          columns,
+          leading:
+            Number(header.leading.expand) +
+            Number(header.leading.reorder) +
+            Number(header.leading.selection),
+          spacers: model.columnSpacers,
+          actions: showActions,
+        })}
         renderSummary={() =>
           showColumnFooter ? (
             <kit.Foot data-adapttable-part="summary">
@@ -1154,63 +1147,6 @@ export function createDesktopTable<TExtra>(
       />
     );
   };
-}
-
-/** The part names of the placeholder rows, as in a kit's own skeleton. */
-const LOADING_ROW = "loading-row";
-const LOADING_CELL = "loading-cell";
-
-/** Placeholder rows in the table's columns, its rails left blank. */
-function LoadingRows<TRow>({
-  Row,
-  Cell,
-  rows,
-  columns,
-  leading,
-  spacers,
-  actions,
-}: {
-  readonly Row: ComponentType<KitDesktopRowProps>;
-  readonly Cell: ComponentType<KitDesktopCellProps>;
-  readonly rows: NonNullable<SharedTableRenderProps<TRow>["loadingRows"]>;
-  readonly columns: readonly ColumnDef<TRow>[];
-  readonly leading: number;
-  readonly spacers:
-    { readonly start: number; readonly end: number } | undefined;
-  readonly actions: boolean;
-}): ReactElement {
-  return (
-    <>
-      {Array.from({ length: rows.count }, (_, index) => (
-        <Row
-          key={index}
-          kind="extra"
-          data-adapttable-part={LOADING_ROW}
-          aria-hidden="true"
-        >
-          {Array.from({ length: leading }, (_rail, rail) => (
-            <Cell key={rail} kind="lead" data-adapttable-part={LOADING_CELL} />
-          ))}
-          {spacers ? <ColumnSpacer width={spacers.start} side="start" /> : null}
-          {columns.map((column, at) => (
-            <Cell
-              key={column.key}
-              kind="data"
-              data-adapttable-part={LOADING_CELL}
-            >
-              {rows.line(loadingLineWidth(at))}
-            </Cell>
-          ))}
-          {spacers ? <ColumnSpacer width={spacers.end} side="end" /> : null}
-          {actions ? (
-            <Cell kind="actions" data-adapttable-part={LOADING_CELL}>
-              {rows.line(loadingLineWidth(columns.length))}
-            </Cell>
-          ) : null}
-        </Row>
-      ))}
-    </>
-  );
 }
 
 const SEMIBOLD: CSSProperties = { fontWeight: 600 };

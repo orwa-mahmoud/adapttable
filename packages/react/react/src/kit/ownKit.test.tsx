@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import { DataTableShellView } from "../features/chromeBodyGate";
+import { headerFilters } from "../features/factories";
 import { useTableFeatures } from "../features/featureHost";
 import { FeatureProviders } from "../features/providers";
 import { useFrontendData } from "../source/useFrontendData";
@@ -144,7 +145,7 @@ describe("a kit that draws its own table", () => {
   });
 
   it("draws its desktop table under a header filter that matches nothing", () => {
-    render(<Host url="q=nobody" override={{ headerFilters: true }} />);
+    render(<Host url="q=nobody" override={{ features: [headerFilters()] }} />);
     expect(screen.getByRole("columnheader", { name: "name" })).toBeVisible();
     expect(screen.queryByTestId("own-row")).toBeNull();
     expect(screen.queryByTestId("own-cards")).toBeNull();
