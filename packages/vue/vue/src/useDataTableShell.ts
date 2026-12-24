@@ -348,28 +348,27 @@ export function useDataTableShell<TRow>(
     return part;
   };
   const tableActive = shallowRef<Readonly<ShallowRef<boolean>>>();
+  const selectionOptions = () => ({
+    enabled: selectionEnabled,
+    rows: rowInventory.value.visibleRows,
+    rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
+    selectedIds: resolved.value.selectedIds,
+    // Read once, as the selection is made: the option fields change one after
+    // another, and this one may not have its turn yet.
+    get defaultSelectedIds() {
+      return composed.value.defaultSelectedIds;
+    },
+    onSelectionChange: resolved.value.onSelectionChange,
+    labels: resolved.value.labels,
+    acrossPages: sourceCapabilities(source.value).selectAcrossPages,
+  });
   const selectionState = keptPart(
     () => resolved.value.rowSelectionModel,
     (useModel) =>
       withTableStore(tableStore, () =>
-        useModel<TRow>(
-          () => ({
-            enabled: selectionEnabled,
-            rows: rowInventory.value.visibleRows,
-            rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
-            selectedIds: resolved.value.selectedIds,
-            // Read once, as the selection is made: the option fields change
-            // one after another, and this one may not have its turn yet.
-            get defaultSelectedIds() {
-              return composed.value.defaultSelectedIds;
-            },
-            onSelectionChange: resolved.value.onSelectionChange,
-            labels: resolved.value.labels,
-            acrossPages: sourceCapabilities(source.value).selectAcrossPages,
-          }),
-          // Unset during setup, where the selection follows the component.
-          tableActive.value
-        )
+        // Active is unset during setup, where the selection follows the
+        // component.
+        useModel<TRow>(selectionOptions, tableActive.value)
       )
   );
   const selection = computed(() =>

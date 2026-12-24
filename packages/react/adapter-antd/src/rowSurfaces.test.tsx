@@ -60,6 +60,7 @@ it("names a card's own lines, not those of a table drawn inside a field", () => 
             <table>
               <tbody>
                 <tr>
+                  <th scope="row">City</th>
                   <td>Inner</td>
                 </tr>
               </tbody>
