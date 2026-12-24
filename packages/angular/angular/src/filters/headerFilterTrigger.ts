@@ -13,8 +13,6 @@ import {
 } from "@adapttable/core/binding";
 import { computed, type Signal } from "@angular/core";
 
-const ICON: IconDescriptor = { ...FILTERS_ICON, width: 14, height: 14 };
-
 /**
  * What a kit's header filter funnel draws.
  *
@@ -60,7 +58,9 @@ export function injectHeaderFilterTrigger(
     options
   );
   return {
-    icon: ICON,
+    // Built with the funnel: a bundler keeps an object spread at the top of a
+    // module, and a table without header filters would carry it.
+    icon: { ...FILTERS_ICON, width: 14, height: 14 },
     caption: computed(() => headerFilterLabel(props().def, props().labels)),
     active: computed(() => hasActiveHeaderFilter(props())),
     overlay,

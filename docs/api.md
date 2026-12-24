@@ -1481,7 +1481,7 @@ ChangedCellFlashStore` (`changedRowFields`, `patchTouchedKeys`,
   `SPARKLINE_DEFAULT_WIDTH` and `SPARKLINE_DEFAULT_HEIGHT` — sparkline
   geometry. `NESTED_TABLE_DEFAULT_LABEL` and `nestedTableLabel` — nested
   table defaults.
-- On `@adapttable/core` and `@adapttable/core/pivot`:
+- On `@adapttable/core/pivot`:
   `pivotTableLayout` (`PivotTableLayout`, `PivotLeafColumnLayout`),
   `pivotLeafColumnKey`, `pivotLeafGroup`, `pivotRowCaption`,
   `pivotLeafColumns` (`PivotLeafColumn`),
