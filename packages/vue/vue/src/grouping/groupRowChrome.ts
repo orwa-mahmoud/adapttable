@@ -1,5 +1,5 @@
 /** Group structure and aggregate alignment; kits supply every control. */
-import { type DisplayValue } from "@adapttable/core";
+import { type DisplayValue, treeCardStyle } from "@adapttable/core";
 import {
   cellPaintText,
   type ChromeGroupSlot,
@@ -154,6 +154,12 @@ function collapsedGroupAttr<TRow>(
   if (entry.kind !== "group") return undefined;
   return entry.collapsed ? "true" : undefined;
 }
+/** How deep a group's card stands: the button for more rows, as the heading. */
+function cardLevel<TRow>(entry: ChromeGroupSlot<TRow>["entry"]): number {
+  return entry.kind === "groupMore" && entry.scope === "rows"
+    ? entry.level - 1
+    : entry.level;
+}
 /** Shared desktop/card group chrome, including localized paging and subtotals. @public */
 export const GroupRowChrome = /* @__PURE__ */ withProps(
   function GroupRowChrome<TRow>(props: GroupRowChromeProps<TRow>): VNodeChild {
@@ -178,7 +184,10 @@ export const GroupRowChrome = /* @__PURE__ */ withProps(
       class: mobile
         ? [names.groupRow, names.groupCard]
         : [names.groupRow, rowClass],
-      ...(mobile ? { role: "listitem" } : {}),
+      // A card steps in as a whole, as a tree's does.
+      ...(mobile
+        ? { role: "listitem", style: treeCardStyle(cardLevel(entry)) }
+        : {}),
     });
     const callButton = (
       attrs: Attrs,
@@ -212,7 +221,7 @@ export const GroupRowChrome = /* @__PURE__ */ withProps(
           mobile ? "div" : "td",
           {
             colspan: mobile ? undefined : columnCount,
-            style: groupIndentStyle(entry.level),
+            style: mobile ? undefined : groupIndentStyle(entry.level),
             "data-adapttable-part": mobile ? undefined : parts.cell,
             class: mobile ? undefined : cellClass,
           },
@@ -253,13 +262,7 @@ export const GroupRowChrome = /* @__PURE__ */ withProps(
         entry.aggregateOps
       );
       return h("div", rowAttrs, [
-        h(
-          "div",
-          {
-            style: groupIndentStyle(entry.level),
-          },
-          caption
-        ),
+        h("div", caption),
         ...entries.map((cell) =>
           h("div", { key: cell.column.key, style: AGGREGATE_LINE }, [
             resolveMobileLabel(cell.column),

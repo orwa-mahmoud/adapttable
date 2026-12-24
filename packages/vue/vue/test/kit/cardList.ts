@@ -148,6 +148,21 @@ export function cardListTests(kit: VueCardListKit): readonly ConformanceTest[] {
       expect(isTarget(sheet, boxIn(card), card)).toBe(true);
     });
 
+    it("steps a nested group's card in, and its rows' cards with it", async () => {
+      const { root } = await mount({
+        features: [kit.grouping<Row>(["team", "name"])],
+      });
+      const step = (card: HTMLElement) => card.style.marginInlineStart;
+      const [team, name] = root.querySelectorAll<HTMLElement>(
+        part("group-card")
+      );
+      expect(step(team!)).toBe("");
+      expect(step(name!)).toBe("1.25rem");
+      expect(step(find(root, `${part("cards")} [data-row-id="a"]`))).toBe(
+        "1.25rem"
+      );
+    });
+
     it("sets Save and Cancel apart in a card being edited", async () => {
       const { root, sheet } = await mount({
         columns: COLUMNS.map((column) => ({ ...column, editable: true })),

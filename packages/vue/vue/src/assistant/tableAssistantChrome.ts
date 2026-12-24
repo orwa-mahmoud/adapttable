@@ -19,6 +19,7 @@ import {
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import {
+  computed,
   defineComponent,
   h,
   nextTick,
@@ -71,6 +72,8 @@ interface ChromeState {
   readonly reviewExpanded: ShallowRef<boolean>;
   /** The table while it is in fullscreen, where nothing else is drawn. */
   readonly container: () => HTMLElement | undefined;
+  /** Runs an example and hands focus to the composer. */
+  readonly runExample: Readonly<ShallowRef<(id: string) => void>>;
   readonly close: () => void;
   readonly jump: () => void;
   readonly onScroll: () => void;
@@ -153,6 +156,8 @@ const ApprovalModalContent = /*#__PURE__*/ defineComponent(
           ref: root,
           tabindex: -1,
           "data-adapttable-part": "assistant-approval-modal-content",
+          // A sheet need not scroll by itself.
+          style: { maxHeight: "100%", overflowY: "auto" },
           onKeydown: (event: KeyboardEvent) => {
             if (
               event.key !== "Escape" ||
@@ -580,6 +585,8 @@ function contents(
         gap: "0.5em",
         minHeight: 0,
         height: "100%",
+        // A long value or an address in an error wraps.
+        overflowWrap: "break-word",
       },
       onKeydown: (event: KeyboardEvent) => {
         if (!state.active.value) return;
@@ -607,8 +614,6 @@ function contents(
             minHeight: 0,
             display: "flex",
             flexDirection: "column",
-            // A long value in a receipt or a proposal wraps.
-            overflowWrap: "break-word",
           },
         },
         [
@@ -667,11 +672,17 @@ function contents(
             ]
           ),
           !fullReview && state.unseen.value
-            ? button(
-                props,
-                copy.assistantNewMessages,
-                "assistant-jump-latest",
-                state.jump
+            ? h(
+                "div",
+                { style: { display: "flex", justifyContent: "center" } },
+                [
+                  button(
+                    props,
+                    copy.assistantNewMessages,
+                    "assistant-jump-latest",
+                    state.jump
+                  ),
+                ]
               )
             : null,
           !fullReview ? approval(props, state) : null,
@@ -685,6 +696,7 @@ function contents(
             slots: props.slots,
             speech: props.speech,
             onSend: answerDraft(props, state),
+            onExample: state.runExample.value,
           })
         : null,
       mode === "sheet"
@@ -881,6 +893,14 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
       },
       { flush: "post" }
     );
+    const focusComposer = (): void => {
+      if (active.value && props.open)
+        element.value
+          ?.querySelector<HTMLElement>(
+            '[data-adapttable-part="assistant-input"]'
+          )
+          ?.focus();
+    };
     /**
      * Hands focus to the composer when what held it is about to go, and the
      * reader has not moved on by then.
@@ -892,19 +912,25 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
         const now = document.activeElement;
         const lost =
           now === null || now === document.body || now.matches(":disabled");
-        if (lost && active.value && props.open)
-          element.value
-            ?.querySelector<HTMLElement>(
-              '[data-adapttable-part="assistant-input"]'
-            )
-            ?.focus();
+        if (lost) focusComposer();
       });
     };
+    // The menu goes with the choice, and its button rests while the turn runs.
+    // A kit's menu closes when this function changes, so it is kept.
+    const runExample = computed(() => {
+      const { assistant } = props;
+      return (id: string): void => {
+        void assistant.runSuggestion(id);
+        scheduleTick(focusComposer);
+      };
+    });
     // Both run before the redraw, while the control that goes is still there.
     watch(
       () => assistantTakesTurn(props.assistant),
       (busy) => {
-        if (!busy) keepFocus('[data-adapttable-part="assistant-stop"]');
+        keepFocus(
+          `[data-adapttable-part="assistant-${busy ? "examples-menu" : "stop"}"]`
+        );
       }
     );
     watch(
@@ -929,6 +955,7 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
       unseen,
       reviewExpanded,
       container,
+      runExample,
       close,
       jump,
       onScroll,

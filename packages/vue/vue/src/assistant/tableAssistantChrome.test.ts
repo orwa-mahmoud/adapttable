@@ -459,6 +459,24 @@ describe("TableAssistantChrome", () => {
     await host.update({ assistant: view({ error: "unreachable" }) });
     expect(host.find("assistant-error")?.textContent).toBe("unreachable");
   });
+  it("wraps a long error and a long proposal, and scrolls a proposal in a dialog", async () => {
+    const host = mount({
+      assistant: view({ error: "x".repeat(200) }),
+      approval: pending("modal"),
+    });
+    await nextTick();
+    /** The nearest wrap rule at or above a part: the property is inherited. */
+    const wrap = (part: string) => {
+      let at = host.find(part);
+      while (at && !at.style.overflowWrap) at = at.parentElement;
+      return at?.style.overflowWrap;
+    };
+    expect(wrap("assistant-error")).toBe("break-word");
+    expect(wrap("approval-review")).toBe("break-word");
+    expect(host.find("assistant-approval-modal-content")?.style.overflowY).toBe(
+      "auto"
+    );
+  });
   it("hands focus to the composer when Stop or a decided proposal goes", async () => {
     const host = mount({
       assistant: view({ status: "streaming", busy: true }),
@@ -475,6 +493,23 @@ describe("TableAssistantChrome", () => {
     expect(document.activeElement).toBe(host.find("agent-approval-approve"));
     await host.update({ approval: undefined });
     await nextTick();
+    expect(document.activeElement).toBe(host.find("assistant-input"));
+  });
+  it("hands focus to the composer once an example is chosen", async () => {
+    const runSuggestion = vi.fn();
+    const host = mount({
+      assistant: view({
+        suggestions: [{ id: "sum", title: "Sum" }],
+        runSuggestion,
+      }),
+    });
+    await nextTick();
+    const menu = host.find("assistant-examples-menu")!;
+    menu.focus();
+    expect(document.activeElement).toBe(menu);
+    menu.dispatchEvent(new Event("change"));
+    await nextTick();
+    expect(runSuggestion).toHaveBeenCalledExactlyOnceWith("sum");
     expect(document.activeElement).toBe(host.find("assistant-input"));
   });
   it("keeps the end of the conversation in view as a proposal takes its room", async () => {

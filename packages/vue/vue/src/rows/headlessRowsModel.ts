@@ -155,6 +155,8 @@ interface RowParts<TRow> {
   readonly summary: boolean | undefined;
   readonly pin: RowPinSide | undefined;
   readonly entry: TreeEntry<TRow> | undefined;
+  /** How deep under groups its card stands. */
+  readonly level: number | undefined;
   readonly cells: readonly BodyCell<TRow>[];
   /** The table's own model of the row, whose attributes this one takes. */
   readonly base: TableRowModel<TRow> | undefined;
@@ -223,6 +225,7 @@ function sameRow<TRow>(
     previous.pin === next.pin &&
     previous.expanded === next.expanded &&
     previous.detail === next.detail &&
+    previous.level === next.level &&
     sameEntries(previous.entry, next.entry) &&
     sameCells(previous.cells, next.cells)
   );
@@ -348,7 +351,7 @@ function makeRow<TRow>(
         )
   );
   const attrs = lazily(() => {
-    const hierarchy = hierarchyRowAttrs(entry, card);
+    const hierarchy = hierarchyRowAttrs(entry, card, parts.level);
     return mergeVueAttrs(ownAttrs(), {
       class: options.rowClassName?.(row, index),
       ...hierarchy,
@@ -483,6 +486,16 @@ export function projectHeadlessRows<TRow>(
     body.toggleDetail = detail?.expansion.toggle;
     return body;
   };
+  // A group's rows stand as deep as its heading.
+  const groupedLevels = lazily(() => {
+    const levels = new Map<string, number>();
+    let level = 0;
+    for (const entry of grouping?.entries ?? []) {
+      if (entry.kind === "group") level = entry.level;
+      else if (entry.kind === "row") levels.set(entry.key, level);
+    }
+    return levels;
+  });
   const make = (
     body: KeptBody<TRow>,
     args: DesktopRowWiringArgs<TRow>,
@@ -505,6 +518,7 @@ export function projectHeadlessRows<TRow>(
         summary: isSummary,
         pin: args.rowPinSide,
         entry: args.treeEntry,
+        level: card ? groupedLevels().get(id) : undefined,
         cells: card || isSummary ? plainCells : (cells.get(id) ?? []),
         base: base?.row === row ? base : undefined,
         expanded,

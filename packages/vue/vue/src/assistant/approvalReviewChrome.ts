@@ -149,6 +149,8 @@ export const ApprovalReviewChrome = /*#__PURE__*/ defineComponent(
           "data-adapttable-part": "approval-review",
           "aria-labelledby": heading,
           class: props.className,
+          // A long argument wraps, in a dialog and above the table too.
+          style: { overflowWrap: "break-word" },
         },
         [
           h(
