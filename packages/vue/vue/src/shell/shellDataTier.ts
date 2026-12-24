@@ -12,13 +12,14 @@ import {
 } from "@adapttable/core";
 import {
   boundFilter,
-  createTableData,
+  createViewNotifier,
   type FeatureHostState,
   INACTIVE_TIER_ROWS,
   joinFilters,
   type TableStore,
   tierRows,
   treeFilter,
+  warnDataTierMisuse,
 } from "@adapttable/core/binding";
 import {
   computed,
@@ -94,19 +95,10 @@ export function useShellDataTier<TRow>(
   // The data tier: a supplied source (a server source among them), else the
   // table's own rows. While a source serves the table the frontend tier
   // keeps private state.
-  const dataController = createTableData<TRow>();
-  onScopeDispose(dataController.dispose);
-  const tier = computed(
-    () =>
-      dataController.plan({
-        engine: undefined,
-        source: supplied.value,
-        data: toValue(resolved.value.data),
-        onViewChange: resolved.value.onViewChange,
-        columns: [],
-      }).tier
-  );
-  const onFrontend = computed(() => tier.value === "frontend");
+  const onFrontend = computed(() => {
+    warnDataTierMisuse(supplied.value, toValue(resolved.value.data));
+    return !supplied.value;
+  });
   let columnSource: unknown;
   let columnLeaves: ReturnType<typeof flattenColumns<TRow>>["leaves"] = [];
   const tierColumns = (live: boolean) => {
@@ -151,13 +143,21 @@ export function useShellDataTier<TRow>(
   );
   // Once the frame is on screen, a frontend table's onViewChange hears
   // about a change; the mount is not one.
-  const tierSource = computed(() =>
-    dataController.finish({
-      resolved: supplied.value ?? frontend.value,
-      frontend: frontend.value,
-    })
+  const notifier = createViewNotifier<TRow>();
+  onScopeDispose(notifier.dispose);
+  const tierSource = computed(() => {
+    notifier.note(frontend.value);
+    return supplied.value ?? frontend.value;
+  });
+  watch(
+    tierSource,
+    () => {
+      notifier.commit(
+        onFrontend.value ? resolved.value.onViewChange : undefined
+      );
+    },
+    { flush: "post" }
   );
-  watch(tierSource, dataController.commit, { flush: "post" });
   // What the counts read, each on its own, so a page turn or a sort leaves
   // them alone.
   const searchedRows = computed(() => tierSource.value.allSearchedRows);

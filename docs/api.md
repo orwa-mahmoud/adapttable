@@ -1064,6 +1064,10 @@ explains which import a program changes. This list is the reference.
   searched rows when nothing answered them; `commit()` tells a frontend
   table's `onViewChange` about each change (never the mount), `loadOptions()` loads each filter's own option list once, and
   `dispose()` aborts a notification in flight. `useTableData` runs on it.
+- `createViewNotifier()` — a frontend table's change notices alone, as a
+  `ViewNotifier`: `note(source)` takes the view a frame shows, `commit(listener)`
+  tells `onViewChange` when it changed (never the mount), and `dispose()` aborts
+  a notice in flight. `createTableData()` runs on it.
   A row filter that sets `prepare` reads its values once per pass over the
   rows instead of once per row (`RowFilter`, whose `prepare` hands back a
   `RowTest`). `joinFilters` makes one filter

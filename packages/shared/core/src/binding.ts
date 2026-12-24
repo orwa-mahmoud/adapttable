@@ -2174,6 +2174,7 @@ export {
   tierRows,
   treeFilter,
 } from "./source/tableData";
+export { createViewNotifier, type ViewNotifier } from "./source/viewNotifier";
 export { createControllableStore } from "./state/controllableStore";
 export { fillSlot, tableErrorState } from "./state/errorState";
 export { collectFeatureNotices } from "./state/featureNotices";
