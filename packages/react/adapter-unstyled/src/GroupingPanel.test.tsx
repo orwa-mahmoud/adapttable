@@ -42,8 +42,10 @@ function renderTable(initial: readonly string[] = []) {
 
 function Harness({
   initial,
+  mobile = false,
 }: Readonly<{
   initial: readonly string[];
+  mobile?: boolean;
 }>) {
   const urlAdapter = useMemo(() => createMemoryAdapter(""), []);
   const source = useFrontendData({ data: rows, columns, urlAdapter });
@@ -52,6 +54,7 @@ function Harness({
       source={source}
       columns={columns}
       rowKey={(row) => row.id}
+      forceMobile={mobile}
       features={[groupingPanel<Row>(initial, {})]}
     />
   );
@@ -66,6 +69,16 @@ function groupingKeys(): string[] {
 }
 
 describe("unstyled GroupingPanel", () => {
+  it.each([
+    [false, "24px"],
+    [true, "44px"],
+  ])("sizes a chip's remove button (phone: %s) to %s", (mobile, size) => {
+    render(<Harness initial={["team"]} mobile={mobile} />);
+    expect(
+      screen.getByRole("button", { name: "Remove Team from grouping" })
+    ).toHaveStyle({ minWidth: size, minHeight: size });
+  });
+
   it("renders above the table with shared part names and native controls", () => {
     renderTable(["team"]);
 

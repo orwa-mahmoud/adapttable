@@ -183,9 +183,12 @@ export const shadcnClassNames = {
     "inline-grid h-8 min-w-8 place-items-center rounded-md border border-input bg-background px-2 text-sm text-foreground hover:bg-accent disabled:opacity-40 aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground",
   pageEllipsis: "grid h-8 place-items-center px-1 text-muted-foreground",
   chips: "flex flex-wrap gap-2 px-3 pb-2",
-  chip: "inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground",
+  // The radius is half a phone chip, so a value on several lines keeps its
+  // corners clear of the text.
+  chip: "inline-flex items-center gap-1 rounded-3xl bg-muted px-2 py-1 text-xs text-muted-foreground",
+  // The named button is the ×: its target reaches into the chip's own space.
   chipRemove:
-    "rounded px-1 text-muted-foreground transition-colors hover:text-foreground",
+    "rounded px-1 text-muted-foreground transition-colors hover:text-foreground [&[aria-label]]:-ms-1 [&[aria-label]]:-me-1.5",
   empty:
     "flex flex-wrap items-center justify-center gap-3 px-4 py-10 text-sm text-muted-foreground",
   emptyClear:

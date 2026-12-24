@@ -24,6 +24,7 @@ import { useEscapeClose } from "../overlays/useEscapeClose";
 import { useFieldEscape } from "../overlays/useFieldEscape";
 import { useSavedViews } from "../url/useSavedViews";
 import { anchoredTrigger } from "./anchoredTrigger";
+import { POINTER_PX, useMobileTarget } from "./mobileTarget";
 import { spaceBelow } from "./panelHeight";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import type {
@@ -52,6 +53,13 @@ export interface KitSavedViewsLook {
 
 /** The tallest the panel grows before it scrolls. */
 const PANEL_MAX_HEIGHT = 360;
+
+/** The least size of a view's delete button under a mouse pointer. */
+const REMOVE_TARGET: CSSProperties = {
+  minWidth: POINTER_PX,
+  minHeight: POINTER_PX,
+  flexShrink: 0,
+};
 
 /** The parts of the saved-views menu. */
 const VIEWS_PARTS = {
@@ -115,6 +123,7 @@ export function createSavedViewsMenu(
   }: Readonly<SavedViewsSlotProps>): ReactElement {
     const look = useLook();
     const classOf = usePartClass();
+    const removeTarget = useMobileTarget() ?? REMOVE_TARGET;
     const { views, save, apply, remove, error } = useSavedViews(options);
     const errorText = savedViewsErrorText(error, labels);
     const [open, setOpen] = useState(false);
@@ -198,6 +207,7 @@ export function createSavedViewsMenu(
               <IconButton
                 aria-label={controlName(labels.deleteView, view.name)}
                 data-adapttable-part={VIEWS_PARTS.remove}
+                style={removeTarget}
                 disabled={view.readOnly === true}
                 onClick={() => {
                   keepFocusNear(VIEWS_PARTS.panel);

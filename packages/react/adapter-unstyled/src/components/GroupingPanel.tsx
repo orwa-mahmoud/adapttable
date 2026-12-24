@@ -23,6 +23,10 @@ import {
 
 import type { DataTableClassNames } from "../types";
 import { useClassNames } from "./classNamesContext";
+import { useMobileTarget } from "./mobileTarget";
+
+/** The least size of a chip's remove button under a mouse pointer. */
+const REMOVE = { minWidth: 24, minHeight: 24 } as const;
 
 /** Closed add control: the shown placeholder plus the native chevron. */
 function addControlWidth(label: string): string {
@@ -116,6 +120,7 @@ function Chip({
   ...rest
 }: Readonly<GroupingPanelChipProps>): ReactElement {
   const classNames = useClassNames();
+  const removeTarget = useMobileTarget() ?? REMOVE;
   return (
     <span
       data-level={level}
@@ -137,6 +142,7 @@ function Chip({
         aria-label={removeLabel}
         data-adapttable-part="grouping-chip-remove"
         className={classNames.groupingChipRemove}
+        style={removeTarget}
         onClick={onRemove}
       >
         <span aria-hidden="true">✕</span>

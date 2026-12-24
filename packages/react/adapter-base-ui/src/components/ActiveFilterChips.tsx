@@ -1,8 +1,23 @@
 /** Removable chips for the active filters. */
 import type { ActiveFilterChip } from "@adapttable/react";
 import type { TableLabels } from "@adapttable/react/adapter";
+import type { CSSProperties } from "react";
 
 import { Badge, Button, IconButton } from "../ui";
+import { useMobileTarget } from "./mobileTarget";
+
+/**
+ * A long value wraps, and the badge grows with it. The radius is half a phone
+ * chip, which keeps the corners of several lines clear of the text.
+ */
+const CHIP: CSSProperties = {
+  maxWidth: "100%",
+  whiteSpace: "normal",
+  overflowWrap: "anywhere",
+  borderRadius: 24,
+};
+
+const REMOVE: CSSProperties = { minWidth: 24, minHeight: 24, flexShrink: 0 };
 
 /** Removable badge chips. */
 export function Chips({
@@ -14,6 +29,7 @@ export function Chips({
   onClearAll: () => void;
   labels: Required<TableLabels>;
 }>) {
+  const touchTarget = useMobileTarget();
   if (chips.length === 0) return null;
   return (
     <ul
@@ -31,7 +47,7 @@ export function Chips({
     >
       {chips.map((chip) => (
         <li key={chip.key} data-adapttable-part="chip">
-          <Badge size="2" radius="full">
+          <Badge size="2" radius="full" style={CHIP}>
             {chip.label}
             <IconButton
               data-adapttable-part="chip-remove"
@@ -39,6 +55,7 @@ export function Chips({
               variant="ghost"
               radius="full"
               color="gray"
+              style={touchTarget ?? REMOVE}
               aria-label={labels.removeFilter(chip.label)}
               onClick={chip.onRemove}
             >
@@ -52,6 +69,7 @@ export function Chips({
           data-adapttable-part="chip-remove"
           size="1"
           variant="ghost"
+          style={touchTarget}
           onClick={onClearAll}
         >
           {labels.clearAll}
