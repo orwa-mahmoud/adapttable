@@ -35,6 +35,7 @@ import {
   type SavedViewGlyph,
   type SavedViewRowControl as NeutralSavedViewRowControl,
   savedViewRowControls,
+  savedViewsErrorText,
   type SavedViewsPanelChromeProps as NeutralSavedViewsPanelChromeProps,
   type SavedViewsPanelRowProps as NeutralSavedViewsPanelRowProps,
   type SavedViewsPanelSlots as NeutralSavedViewsPanelSlots,
@@ -122,6 +123,8 @@ const TOUCH_CONTROL: CSSProperties = {
 /** The part names of the panel and of one view's row. */
 const PANEL = "saved-views-panel";
 const ROW_PART = "saved-view-row";
+/** The line the saved-views menu shows too, under the same name. */
+const ERROR_PART = "views-error";
 
 /** Held once so a row's props keep their identity between renders. */
 const ROW_LAYOUT = {
@@ -220,7 +223,13 @@ export type SavedViewsPanelSlots = NeutralSavedViewsPanelSlots<
 export type SavedViewsPanelChromeProps = NeutralSavedViewsPanelChromeProps<
   ReactNode,
   CSSProperties
->;
+> & {
+  /**
+   * The `error` of `useSavedViews`. While there is one, a line under the views
+   * says they could not be updated; the reason itself is never shown.
+   */
+  readonly error?: unknown;
+};
 
 /**
  * The kit's rename field. A plain function is called with its props, `ref`
@@ -257,10 +266,12 @@ export function SavedViewsPanelChrome({
   onRemove,
   labels: labelsProp,
   footer,
+  error,
   slots,
   className,
 }: Readonly<SavedViewsPanelChromeProps>) {
   const labels = resolveFeatureLabels(labelsProp, SAVED_VIEW_GROUPS);
+  const errorText = savedViewsErrorText(error, labels);
   const { Surface, Row, Empty } = slots;
   // The panel is mounted beside a table as often as in one, so it reads the
   // screen's width itself.
@@ -366,6 +377,11 @@ export function SavedViewsPanelChrome({
           controls={controlsFor(view, index)}
         />
       ))}
+      {errorText !== undefined && (
+        <div role="alert" data-adapttable-part={ERROR_PART}>
+          <Empty message={errorText} />
+        </div>
+      )}
     </Surface>
   );
 }
