@@ -171,18 +171,23 @@ export interface GridFocus<TRow> {
 const HEADER_CONTROL =
   "button,input,select,textarea,summary,label,a[href],[contenteditable=true],[role=button]";
 
+/** Whether the click landed on something inside the header that matches. */
+function landsWithin(event: MouseEvent, selector: string): boolean {
+  const { currentTarget, target } = event;
+  if (!(target instanceof Element) || !(currentTarget instanceof Element))
+    return false;
+  const hit = target.closest(selector);
+  return hit !== null && hit !== currentTarget && currentTarget.contains(hit);
+}
+
 /**
- * Whether a plain click landed on a control inside the header, which does
- * something of its own. With Ctrl or Cmd held the click selects anyway.
+ * Whether a click does something else than select the column: it landed in a
+ * panel opened inside the header, or on a control there. With Ctrl or Cmd held
+ * a click on a control selects as well.
  */
-function pressesControl(event: MouseEvent): boolean {
-  return (
-    !event.ctrlKey &&
-    !event.metaKey &&
-    event.target instanceof Element &&
-    event.target !== event.currentTarget &&
-    event.target.closest(HEADER_CONTROL) !== null
-  );
+function answersElsewhere(event: MouseEvent): boolean {
+  if (landsWithin(event, "[role=dialog]")) return true;
+  return !event.ctrlKey && !event.metaKey && landsWithin(event, HEADER_CONTROL);
 }
 
 /**
@@ -406,7 +411,7 @@ export function injectGridFocus<TRow>(
       ...(enabled()
         ? {
             onClick: (event: MouseEvent) => {
-              if (event.defaultPrevented || pressesControl(event)) return;
+              if (event.defaultPrevented || answersElsewhere(event)) return;
               controller.clickHeader(col, event, column.sortable);
             },
           }
