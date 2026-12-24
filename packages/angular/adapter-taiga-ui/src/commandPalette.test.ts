@@ -135,6 +135,17 @@ describe("command palette (Taiga UI Angular)", () => {
     expect(part("command-palette")).toBeNull();
   });
 
+  it("shows a palette that is open from the start, with the focus in its field", async () => {
+    const fixture = TestBed.createComponent(ControlledHost);
+    fixture.componentInstance.paletteOpen.set(true);
+    document.body.append(fixture.nativeElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    expect(part("command-palette")?.closest("tui-popups")).not.toBeNull();
+    expect(document.activeElement).toBe(part("command-input"));
+    fixture.destroy();
+  });
+
   it("follows external open state and updates the mounted palette's labels", async () => {
     const fixture = TestBed.createComponent(ControlledHost);
     document.body.append(fixture.nativeElement);
