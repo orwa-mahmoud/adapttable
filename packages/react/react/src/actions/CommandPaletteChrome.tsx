@@ -35,6 +35,7 @@ import {
   type CommandPaletteSlots as NeutralCommandPaletteSlots,
   type CommandPaletteSurfaceProps as NeutralCommandPaletteSurfaceProps,
   createCommandList,
+  isComposingKey,
   resolveFeatureLabels,
   runCommand,
   tabTrapTarget,
@@ -51,7 +52,6 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 
-import { outsideComposition } from "../editing/composition";
 import { useFieldEscape } from "../overlays/useFieldEscape";
 
 const ACTION_GROUPS = [ACTION_LABELS] as const;
@@ -185,7 +185,7 @@ export function CommandPaletteChrome(
       opener.current = null;
       const now = document.activeElement;
       const left =
-        now === null || now === document.body || now === input.current;
+        now === input.current || now === null || now === document.body;
       // What already took the focus, such as a dialog a command opened, keeps
       // it.
       if (left && back instanceof HTMLElement) back.focus();
@@ -203,7 +203,8 @@ export function CommandPaletteChrome(
     runCommand(command, () => flushSync(onClose));
   };
 
-  const onKeyDown = outsideComposition((event: KeyboardEvent<HTMLElement>) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (isComposingKey(event)) return;
     const action = commandListKeyAction(event.key, view);
     if (action) {
       event.preventDefault();
@@ -229,7 +230,7 @@ export function CommandPaletteChrome(
     if (!target) return;
     event.preventDefault();
     target.focus();
-  });
+  };
 
   if (!open) return null;
   const labels = resolveFeatureLabels(props.labels, ACTION_GROUPS);

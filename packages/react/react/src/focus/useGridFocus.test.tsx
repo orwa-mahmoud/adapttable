@@ -762,6 +762,11 @@ describe("useGridFocus — drag, columns and the range announcement", () => {
       });
       return (
         <table data-active={JSON.stringify(focus.active)}>
+          <thead>
+            <tr>
+              <th>Notes</th>
+            </tr>
+          </thead>
           <tbody>
             <tr>
               <td {...focus.getCellProps({ row: 1, col: 1 })}>

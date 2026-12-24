@@ -17,7 +17,7 @@ import {
   renderHook,
   screen,
 } from "@testing-library/react";
-import { act, type ReactElement } from "react";
+import { act } from "react";
 import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
 
@@ -1011,7 +1011,7 @@ describe("where the focus goes when the editing ends", () => {
                 createPortal(
                   <div role="listbox" aria-label="Choices" tabIndex={0} />,
                   document.body
-                ) as unknown as ReactElement
+                )
               }
             />
           ) : null}
