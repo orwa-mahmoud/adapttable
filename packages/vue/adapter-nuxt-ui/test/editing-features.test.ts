@@ -199,10 +199,12 @@ describe("Nuxt editing feature", () => {
     expect(editor.tagName).toBe("BUTTON");
     key(editor, "ArrowDown");
     await settle();
-    const popup = target(root, '[role="listbox"]');
+    const popup = target(document, '[role="listbox"]');
+    // Outside the table, so neither its scroll box nor a pinned cell clips it.
+    expect(root.contains(popup)).toBe(false);
     key(popup, "Escape");
     await settle();
-    expect(root.querySelector('[role="listbox"]')).toBeNull();
+    expect(document.querySelector('[role="listbox"]')).toBeNull();
     expect(root.querySelector(part("edit-cell-editor"))).toBe(editor);
     expect(save).not.toHaveBeenCalled();
     key(editor, "Escape");
@@ -229,14 +231,14 @@ describe("Nuxt editing feature", () => {
     key(editor, "ArrowDown");
     await settle();
     const option = Array.from(
-      root.querySelectorAll<HTMLElement>('[role="option"]')
+      document.querySelectorAll<HTMLElement>('[role="option"]')
     ).find((node) => node.textContent?.includes("Grace"));
     expect(option).toBeDefined();
     option?.focus();
     if (option) key(option, "Enter");
     await settle();
     expect(save).not.toHaveBeenCalled();
-    expect(root.querySelector('[role="listbox"]')).toBeNull();
+    expect(document.querySelector('[role="listbox"]')).toBeNull();
     key(editor, "Enter");
     await settle();
     expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "name", "Grace");

@@ -125,11 +125,16 @@ export async function write(input: HTMLInputElement, value: string) {
   input.dispatchEvent(new InputEvent("input", { bubbles: true }));
   await tick();
 }
-export async function choose(root: ParentNode, label: string) {
+/** Picks an option by its label; `lists` is where the select mounts its list. */
+export async function choose(
+  root: ParentNode,
+  label: string,
+  lists: ParentNode = root
+) {
   find<HTMLInputElement>(root, 'input[role="combobox"]').click();
   await tick();
   // Give the real vendor ResizeObserver a measurable jsdom viewport.
-  const list = find(root, ".n-virtual-list");
+  const list = find(lists, ".n-virtual-list");
   list.style.height = "240px";
   list.style.width = "240px";
   Object.defineProperties(list, {
@@ -140,7 +145,7 @@ export async function choose(root: ParentNode, label: string) {
   });
   const option = await vi.waitFor(() => {
     const found = [
-      ...root.querySelectorAll<HTMLElement>('[role="option"]'),
+      ...lists.querySelectorAll<HTMLElement>('[role="option"]'),
     ].find((node) => node.textContent?.trim() === label);
     if (!found) throw new Error(`Missing Naive option ${label}`);
     return found;

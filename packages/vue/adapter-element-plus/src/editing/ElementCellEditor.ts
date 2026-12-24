@@ -29,15 +29,19 @@ const ElementCellEditorPresentation = defineComponent(
         popup
       );
       if (editor === "boolean") return h(ElementCheckbox, fields.checkbox());
-      if (editor && typeof editor === "object")
-        return editor.type === "multi-select"
-          ? h(ElementMultiSelect, fields.multiSelect())
-          : h(ElementSelect, fields.select());
-      // The calendar mounts outside the scroll box, so a short table or a
-      // pinned cell does not clip it, and it counts as the editor's own popup.
-      return elementValueField(fields.input(), {
+      // A list or a calendar mounts outside the scroll box, so a short table or
+      // a pinned cell does not clip or cover it, and it counts as the editor's
+      // own popup.
+      const layer = {
         teleported: true,
         appendTo: fullscreen.value?.container ?? undefined,
+      };
+      if (editor && typeof editor === "object")
+        return editor.type === "multi-select"
+          ? h(ElementMultiSelect, { ...fields.multiSelect(), ...layer })
+          : h(ElementSelect, { ...fields.select(), ...layer });
+      return elementValueField(fields.input(), {
+        ...layer,
         onOpenChange: (open) => {
           popup.value = open;
         },

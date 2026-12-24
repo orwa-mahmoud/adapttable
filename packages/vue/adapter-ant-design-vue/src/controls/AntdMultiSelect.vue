@@ -7,9 +7,15 @@ import { useComboboxNaming } from "./comboboxNaming";
 import { popupContainer } from "./popupContainer";
 
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{
+const {
+  teleported = false,
+  appendTo = undefined,
+  ...props
+} = defineProps<{
   value: readonly string[];
   options: readonly { value: string; label: string }[];
+  teleported?: boolean;
+  appendTo?: HTMLElement | string;
 }>();
 const emit = defineEmits<{
   change: [value: string[]];
@@ -49,7 +55,7 @@ defineExpose({
     :value="[...props.value]"
     mode="multiple"
     :options="props.options.map((option) => ({ ...option }))"
-    :get-popup-container="popupContainer(false)"
+    :get-popup-container="popupContainer(teleported, appendTo)"
     @keydown="naming.onKeydown"
     @dropdown-visible-change="(open: boolean) => emit('visibleChange', open)"
     @change="change"

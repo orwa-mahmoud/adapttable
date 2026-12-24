@@ -31,6 +31,8 @@ const controls: FilterHeaderSlots = {
   Select: (control) =>
     naiveSelect({
       ...control,
+      // Outside the scroll box, so a short table does not clip the list.
+      teleported: true,
       attrs: {
         "data-adapttable-part": "filter-header-input",
         "aria-label": control.label,

@@ -29,15 +29,19 @@ const AntdCellEditorPresentation = defineComponent(
         popup
       );
       if (editor === "boolean") return h(AntdCheckbox, fields.checkbox());
-      if (editor && typeof editor === "object")
-        return editor.type === "multi-select"
-          ? h(AntdMultiSelect, fields.multiSelect())
-          : h(AntdSelect, fields.select());
-      // The calendar mounts outside the scroll box, so a short table or a
-      // pinned cell does not clip it, and it counts as the editor's own popup.
-      return antdValueField(fields.input(), {
+      // A list or a calendar mounts outside the scroll box, so a short table or
+      // a pinned cell does not clip or cover it, and it counts as the editor's
+      // own popup.
+      const layer = {
         teleported: true,
         appendTo: fullscreen.value?.container ?? undefined,
+      };
+      if (editor && typeof editor === "object")
+        return editor.type === "multi-select"
+          ? h(AntdMultiSelect, { ...fields.multiSelect(), ...layer })
+          : h(AntdSelect, { ...fields.select(), ...layer });
+      return antdValueField(fields.input(), {
+        ...layer,
         onOpenChange: (open) => {
           popup.value = open;
         },

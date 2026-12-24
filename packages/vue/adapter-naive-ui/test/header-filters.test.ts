@@ -60,11 +60,11 @@ describe("Naive compact header filters", () => {
         className: "choice",
       })
     );
-    await choose(view.host, "Ada");
+    await choose(view.host, "Ada", document);
     expect(state.extra.value.name).toEqual(["Ada"]);
     def.value = { key: "active", type: "boolean" };
     await tick();
-    await choose(view.host, labels.boolFalse);
+    await choose(view.host, labels.boolFalse, document);
     expect(state.extra.value.active).toBe("false");
     expect(
       find(view.host, part("filter-header-input")).classList.contains(

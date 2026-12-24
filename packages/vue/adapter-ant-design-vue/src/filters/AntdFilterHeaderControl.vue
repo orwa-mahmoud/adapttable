@@ -36,6 +36,12 @@ const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
       onChange: (checked) => control.onToggle(option.value, checked),
     })
   );
+// A list or a calendar under a header cell mounts outside the scroll box, as the
+// checklist does, so a short table does not clip it.
+const layer = () => ({
+  teleported: true,
+  appendTo: fullscreen.value?.container ?? undefined,
+});
 const controls: FilterHeaderSlots = {
   Search: (control) =>
     h(AntdInput, {
@@ -57,9 +63,8 @@ const controls: FilterHeaderSlots = {
       "aria-label": control.label,
       class: control.className,
       onChange: control.onChange,
+      ...layer(),
     }),
-  // A calendar under a header cell mounts outside the scroll box, as the
-  // checklist does, so a short table does not clip it.
   Range: (control) =>
     antdValueField(
       {
@@ -69,10 +74,7 @@ const controls: FilterHeaderSlots = {
         "aria-label": control.label,
         onChange: control.onChange,
       },
-      {
-        teleported: true,
-        appendTo: fullscreen.value?.container ?? undefined,
-      }
+      layer()
     ),
   Multi: (control) =>
     h(
