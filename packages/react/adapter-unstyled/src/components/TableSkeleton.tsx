@@ -3,12 +3,24 @@ import type { TableLabels } from "@adapttable/react/adapter";
 
 import { cx } from "../cx";
 import type { DataTableClassNames } from "../types";
+import { useClassNames } from "./classNamesContext";
 import { SR_ONLY } from "./srOnly";
 
 function loadingLineWidth(column: number, total: number): string {
   if (column === 0) return "70%";
   if (column === total - 1) return "42%";
   return "55%";
+}
+
+/** One placeholder line in a cell of the table itself. */
+export function LoadingLine({ width }: Readonly<{ width: string }>) {
+  return (
+    <span
+      data-adapttable-part="loading-line"
+      className={useClassNames().loadingLine}
+      style={{ width }}
+    />
+  );
 }
 
 /** Skeleton-ish loading placeholder (semantic, unstyled). */

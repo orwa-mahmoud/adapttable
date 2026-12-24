@@ -253,6 +253,16 @@ export interface SharedTableRenderProps<TRow> {
    */
   emptyUnderHeader?: boolean;
   /**
+   * Placeholder rows to draw in the table's own columns: the header stays for
+   * the filters in it while the rows are on their way.
+   */
+  loadingRows?: {
+    /** How many rows to draw. */
+    readonly count: number;
+    /** One cell's placeholder line, at a width of the cell's. */
+    readonly line: (width: string) => ReactNode;
+  };
+  /**
    * Compact per-column filter row under the header. Desktop only.
    * Driven by `filterDefs` and the source extra bag.
    */

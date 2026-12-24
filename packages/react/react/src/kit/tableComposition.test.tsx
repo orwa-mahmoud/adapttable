@@ -265,6 +265,29 @@ describe("TableComposition", () => {
     expect(screen.queryByTestId("kit-skeleton")).toBeNull();
   });
 
+  it("draws the skeleton below a header that stays while rows load", () => {
+    const override: Override = {
+      headerFilters: true,
+      slots: { skeleton: <i data-testid="own-skeleton" /> },
+    };
+    const { rerender } = render(<Table url="q=a" override={override} />);
+    const body = screen.getByTestId("kit-body");
+    rerender(<Table url="q=a" rows={[]} isLoading override={override} />);
+    expect(screen.getByTestId("kit-body")).toBe(body);
+    expect(body.nextElementSibling).toBe(screen.getByTestId("own-skeleton"));
+
+    rerender(
+      <Table
+        url="q=a"
+        rows={[]}
+        isLoading
+        override={{ headerFilters: true, skeletonRows: 4 }}
+      />
+    );
+    expect(screen.getByTestId("kit-body")).toBe(body);
+    expect(body.nextElementSibling).toBe(screen.getByTestId("kit-skeleton"));
+  });
+
   it("shows the kit's no-data view for an empty table, with nothing to clear", () => {
     mount({ rows: [] });
     const empty = screen.getByTestId("kit-empty");

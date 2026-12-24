@@ -85,6 +85,7 @@ export function emptyUnderHeaderTests(
           rowKey={(row) => row.id}
           urlSync={false}
           forceMobile={false}
+          skeletonRows={3}
           summaryRow={largest}
           features={[filters<Row>(DEFS), headerFilters()]}
         />
@@ -144,6 +145,18 @@ export function emptyUnderHeaderTests(
         await screen.findByText("Ada");
         const thead = parts("thead")[0]!;
         const field = await openField();
+        const expectPlaceholderRows = () => {
+          expect(parts("loading")).toHaveLength(1);
+          expect(parts("loading-table")).toHaveLength(0);
+          const rows = Array.from(parts("loading-row"));
+          expect(rows).toHaveLength(3);
+          for (const row of rows) {
+            expect(parts("tbody")[0]).toContainElement(row);
+            expect(row.children).toHaveLength(
+              thead.querySelectorAll("th").length
+            );
+          }
+        };
         const expectKept = () => {
           expect(parts("thead")[0]).toBe(thead);
           expect(screen.getByPlaceholderText(HINT)).toBe(field);
@@ -153,24 +166,27 @@ export function emptyUnderHeaderTests(
         type(field, "z");
         await waitFor(() => expect(sent).toBe("z"));
         rerender(<Asked answer={undefined} />);
-        expect(parts("loading")).toHaveLength(1);
+        expectPlaceholderRows();
         expect(parts("empty")).toHaveLength(0);
         expectKept();
 
         rerender(<Asked answer={NONE} />);
         expect(parts("loading")).toHaveLength(0);
+        expect(parts("loading-row")).toHaveLength(0);
         expect(parts("empty")).toHaveLength(1);
+        expect(parts("empty")[0]).toBeVisible();
         expectKept();
 
         type(field, "");
         await waitFor(() => expect(sent).toBeUndefined());
         rerender(<Asked answer={undefined} />);
-        expect(parts("loading")).toHaveLength(1);
+        expectPlaceholderRows();
         expectKept();
 
         rerender(<Asked answer={ROWS} />);
         await screen.findByText("Ada");
         expect(parts("loading")).toHaveLength(0);
+        expect(parts("loading-row")).toHaveLength(0);
         expectKept();
       });
 
