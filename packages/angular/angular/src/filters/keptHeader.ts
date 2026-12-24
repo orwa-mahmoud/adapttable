@@ -43,6 +43,7 @@ function nextHeader(now: Shown, before: HeaderState | undefined): HeaderState {
     (before?.narrowed === true && before.rows === rows);
   const answered =
     body === "desktop" ||
+    body === "mobile" ||
     before?.answered === true ||
     (before?.body === "skeleton" && body !== "skeleton");
   const filteredAway =
