@@ -4128,8 +4128,27 @@ success. `keepFocusNear(part, injector)`, called before a pressed control goes
 away, hands focus to the control that takes its place in that part.
 `watchClickedOpener(document)` (`ClickedOpener`) records the button a click
 pressed, so a kit dialog or drawer hands focus back to it on close.
+
+A panel drawn away from its button takes `adaptPanelFocus` (`AdaptPanelFocus`),
+which focuses its first control once it shows, and a menu `adaptMenuKeys`
+(`AdaptMenuKeys`), which walks its enabled entries with the arrows, Home and
+End. `onOutsidePress(root, close)` closes on a press outside `root` and returns
+its cleanup. `placeUnderTrigger` places a native panel under its button, and
+`syncNativeDialog` opens and closes a native `<dialog>`.
+`rowActionItems(actions, row)` and `bulkActionItems(actions, ids)` list what a
+kit draws as `ActionItem`s — icon, danger colour, reason and whether it is
+disabled — and `AdaptActionIcon` draws the icon. `rowEditButtonFace`
+(`RowEditButtonFace`) is the glyph and label of a row edit button, and
+`FIND_GLYPH` the glyphs of the find bar. A kit's slots read
+`ContextMenuSurfaceSlotProps`, `ContextMenuItemSlotProps`,
+`CommandInputSlotProps`, `CommandItemSlotProps`, `SidePanelFrameSlotProps`,
+`SidePanelTabSlotProps` and `SidePanelCloseSlotProps`.
 See [building an Angular adapter](./angular/building-an-adapter.md).
 
+- What starts open: `rowDetail` and `nestedTable` take `RowDetailFeatureOptions`
+  (`defaultExpandedRowIds`, or `expandedRowIds` with `onExpandedRowIdsChange`
+  to control the panels), `tree` takes `defaultExpandedIds`, and `grouping`
+  takes `defaultCollapsedGroupIds`.
 - `AdaptTableFeature.mount` receives a `FeatureMountContext`: the live runtime,
   Angular injector, per-table `FeatureState`, and synchronous `flush` /
   `flushAdmission` boundaries. `mountTableFeatures` accepts a feature list or
@@ -4763,7 +4782,9 @@ and `AdaptMobileCards` are the internal desktop body and phone card list;
 `AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `injectSelection` (`SelectionInjectOptions`) is row selection outside a table, and `computedColumn` (`AngularComputedColumnSpec`) a derived column. Every `inject*` that runs outside an injection context takes `InjectorOptions`, naming the injector to run in. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
-A `#tableFooter` template renders under the pager, and `#toolbarStart`,
+A `#tableFooter` template renders between the rows and the pager; `#loading`,
+`#error` (`TableErrorContext`: the error, `retry` and `retrying`) and `#empty`
+(`TableEmptyContext`) replace the table's own states, and `#toolbarStart`,
 `#toolbar` and `#toolbarEnd` templates fill the toolbar's start, middle and
 end. `AdaptDataTable`'s `features` input composes
 factories from secondary entries, each drawing the kit's own native
@@ -5050,7 +5071,7 @@ The following `ɵ` exports are internal cross-entry implementation bridges, not
 application extension points or a stable API: Taiga's `ɵTAIGA_CONTROLS` and
 `ɵAdaptTaigaLabels` and `ɵAdaptTaigaDropdownLabel`; ng-bootstrap's `ɵbootstrapModal` and
 `ɵbootstrapPopperOptions`; ngx-bootstrap's `ɵbootstrapModal` and
-`ɵinjectBootstrapOverlayContainer`; and Spartan's `ɵHlmButton`, `ɵHlmInput`,
+`ɵinjectBootstrapOverlayContainer`, `ɵAdaptDialogToggle`; and Spartan's `ɵHlmButton`, `ɵHlmInput`,
 `ɵHlmCheckbox`, `ɵHlmNativeSelect`, `ɵHlmNativeOption`, `ɵHlmPopoverLabel` and
 `ɵSpartanSelection`.
 Applications should use the documented table, feature and provider APIs instead.
