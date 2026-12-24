@@ -11,13 +11,13 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
   withKitEnvironment,
-  sortGlyph,
 } from "@adapttable/vue/adapter";
 import { getCurrentInstance } from "vue";
 

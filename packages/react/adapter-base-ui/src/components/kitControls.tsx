@@ -25,8 +25,8 @@ import {
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
   useLatest,
-  useOpenForQuestion,
   useMobileTarget,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import { Menu } from "@base-ui/react/menu";
 import { Popover as BasePopover } from "@base-ui/react/popover";

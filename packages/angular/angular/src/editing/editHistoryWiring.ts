@@ -10,12 +10,12 @@ import { computed, type Injector, type Signal } from "@angular/core";
 import type { DataTable } from "../dataTable";
 import type { EditHistoryImplementation } from "../featureImplementations";
 import type { UndoRedoToolbar } from "../layout/toolbarState";
+import type { EditHistoryOptions, injectEditHistory } from "./editHistory";
 import type {
   BatchEditHandler,
   CellEditHandler,
   RowEditHandler,
 } from "./editing";
-import type { EditHistoryOptions, injectEditHistory } from "./editHistory";
 
 type Options = Readonly<Record<string, unknown>>;
 

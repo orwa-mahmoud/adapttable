@@ -1,7 +1,7 @@
 /** Whether a table's header outlives its rows, from one drawing to the next. */
 import {
-  chromeEmptyUnderHeader,
   type ChromeBodyRegion,
+  chromeEmptyUnderHeader,
 } from "@adapttable/core/binding";
 
 /** What a drawing leaves for the next one to decide by. */
