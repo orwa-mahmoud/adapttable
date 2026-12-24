@@ -21,6 +21,7 @@ import {
   Component,
   computed,
   input,
+  type Type,
   viewChild,
 } from "@angular/core";
 import {
@@ -29,7 +30,7 @@ import {
   BrnPopoverTrigger,
 } from "@spartan-ng/brain/popover";
 
-import { HlmButton, HlmTooltip } from "../helm/controls";
+import { HlmButton } from "../helm/controls";
 import { HlmPopoverLabel } from "../helm/popover";
 import type { DataTableClassNames } from "../types";
 
@@ -47,7 +48,6 @@ import type { DataTableClassNames } from "../types";
     BrnPopoverContent,
     BrnPopoverTrigger,
     HlmButton,
-    HlmTooltip,
     NgComponentOutlet,
     NgTemplateOutlet,
   ],
@@ -68,6 +68,9 @@ export class AdaptRowActions<TRow> {
   readonly labels = input.required<Required<TableLabels>>();
   /** A strip of buttons, or a menu. */
   readonly layout = input<RowActionsLayout | undefined>();
+
+  /** Draws why an action is blocked; its button's title says so without one. */
+  readonly hint = input<Type<unknown>>();
 
   /** Host override, handed the same resolved actions and confirmation gate. */
   readonly render = input<RowActionsRenderer<TRow>>();

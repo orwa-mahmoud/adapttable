@@ -91,7 +91,7 @@
       [attr.aria-label]="item.action.label"
       [attr.title]="item.reason ?? null"
       [attr.data-color]="item.action.color ?? null"
-      [style.pointer-events]="item.reason ? 'none' : null"
+      [style.pointer-events]="item.reason && hint() ? 'none' : null"
       [disabled]="item.disabled"
       (click)="run($event, item.action)"
     >
@@ -103,16 +103,15 @@
     </button>
   </ng-template>
   @for (item of items(); track item.action.key) {
-    @if (item.reason) {
-      <span
-        [tuiHint]="item.reason"
-        style="display: inline-flex; cursor: not-allowed"
-      >
-        <ng-container
-          [ngTemplateOutlet]="button"
-          [ngTemplateOutletContext]="{ $implicit: item }"
-        />
-      </span>
+    @if (item.reason && hint(); as component) {
+      <ng-container
+        [ngComponentOutlet]="component"
+        [ngComponentOutletInputs]="{
+          reason: item.reason,
+          button: button,
+          item: item,
+        }"
+      />
     } @else {
       <ng-container
         [ngTemplateOutlet]="button"

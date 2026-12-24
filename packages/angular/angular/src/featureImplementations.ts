@@ -32,7 +32,7 @@ import {
   type treeExportExpandedIds,
 } from "@adapttable/core/binding";
 import type { asBatchGesture } from "@adapttable/core/editing";
-import type { Signal } from "@angular/core";
+import type { Signal, Type } from "@angular/core";
 
 import type { columnLayoutFor } from "./columns/columnLayout";
 import type { editableCellController } from "./editing/editableCellController";
@@ -273,6 +273,11 @@ export const FEATURE_IMPLEMENTATIONS = {
   groupingPanelModel: featureStateKey<typeof groupingPanelModel>(
     "grouping-panel-model"
   ),
+  /**
+   * Draws the reason a row action is blocked beside its button, from a kit's
+   * `rowActions()`. Its inputs are `reason`, `button` and `item`.
+   */
+  rowActionHint: featureStateKey<Type<unknown>>("row-action-hint"),
   /** Pinned rows, from `rowPinning()`. */
   rowPinning: featureStateKey<RowPinningImplementation>("row-pinning"),
   /** Builds the live pins over that code, from `rowPinning()`. */

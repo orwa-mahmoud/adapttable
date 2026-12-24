@@ -21,11 +21,11 @@ import {
   Component,
   computed,
   input,
+  type Type,
   viewChild,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatMenuModule, MatMenuTrigger } from "@angular/material/menu";
-import { MatTooltip } from "@angular/material/tooltip";
 
 import type { DataTableClassNames } from "../types";
 
@@ -40,7 +40,6 @@ import type { DataTableClassNames } from "../types";
     AdaptActionIcon,
     MatMenuModule,
     MatButtonModule,
-    MatTooltip,
     NgComponentOutlet,
     NgTemplateOutlet,
   ],
@@ -61,6 +60,9 @@ export class AdaptRowActions<TRow> {
   readonly labels = input.required<Required<TableLabels>>();
   /** A strip of buttons, or a menu. */
   readonly layout = input<RowActionsLayout | undefined>();
+
+  /** Draws why an action is blocked; its button's title says so without one. */
+  readonly hint = input<Type<unknown>>();
 
   /** Host override, handed the same resolved actions and confirmation gate. */
   readonly render = input<RowActionsRenderer<TRow>>();

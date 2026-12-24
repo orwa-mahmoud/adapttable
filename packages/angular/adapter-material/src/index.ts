@@ -82,3 +82,5 @@ export {
 } from "./dataTable";
 export type { FiltersMode, FiltersView } from "./tableFilters";
 export type { DataTableClassNames } from "./types";
+/** @internal The hint `rowActions()` brings, from an entry of its own. */
+export { AdaptRowActionHint as ɵAdaptRowActionHint } from "./components/rowActionHint";

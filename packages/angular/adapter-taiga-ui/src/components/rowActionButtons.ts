@@ -21,9 +21,9 @@ import {
   ElementRef,
   input,
   signal,
+  type Type,
   viewChild,
 } from "@angular/core";
-import { TuiHintDirective } from "@taiga-ui/core";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
 import { type DataTableClassNames } from "../types";
@@ -45,7 +45,6 @@ import { type DataTableClassNames } from "../types";
     ...TAIGA_CONTROLS,
     NgComponentOutlet,
     NgTemplateOutlet,
-    TuiHintDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -69,6 +68,9 @@ export class AdaptRowActions<TRow> {
   readonly labels = input.required<Required<TableLabels>>();
   /** A strip of buttons, or a menu. */
   readonly layout = input<RowActionsLayout | undefined>();
+
+  /** Draws why an action is blocked; its button's title says so without one. */
+  readonly hint = input<Type<unknown>>();
 
   /** Host override, handed the same resolved actions and confirmation gate. */
   readonly render = input<RowActionsRenderer<TRow>>();

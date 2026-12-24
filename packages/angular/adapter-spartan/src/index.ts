@@ -93,3 +93,5 @@ export {
 
 /** @internal Native pane naming shared by secondary entries. */
 export { HlmPopoverLabel as ɵHlmPopoverLabel } from "./helm/popover";
+/** @internal The hint `rowActions()` brings, from an entry of its own. */
+export { AdaptRowActionHint as ɵAdaptRowActionHint } from "./components/rowActionHint";

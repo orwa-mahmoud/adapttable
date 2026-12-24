@@ -101,16 +101,15 @@
     </button>
   </ng-template>
   @for (item of items(); track item.action.key) {
-    @if (item.reason) {
-      <span
-        [adaptTooltip]="item.reason"
-        style="display: inline-flex; cursor: not-allowed"
-      >
-        <ng-container
-          [ngTemplateOutlet]="button"
-          [ngTemplateOutletContext]="{ $implicit: item }"
-        />
-      </span>
+    @if (item.reason && hint(); as component) {
+      <ng-container
+        [ngComponentOutlet]="component"
+        [ngComponentOutletInputs]="{
+          reason: item.reason,
+          button: button,
+          item: item,
+        }"
+      />
     } @else {
       <ng-container
         [ngTemplateOutlet]="button"

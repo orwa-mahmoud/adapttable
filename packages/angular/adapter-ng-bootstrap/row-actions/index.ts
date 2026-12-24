@@ -3,12 +3,14 @@
  *
  * @packageDocumentation
  */
-import type {
-  AdaptTableFeature,
-  RowAction,
-  RowActionsLayout,
+import {
+  type AdaptTableFeature,
+  FEATURE_IMPLEMENTATIONS,
+  type RowAction,
+  type RowActionsLayout,
 } from "@adapttable/angular";
 import { coreRowActions } from "@adapttable/angular/adapter";
+import { ɵAdaptRowActionHint as AdaptRowActionHint } from "@adapttable/ng-bootstrap";
 
 /**
  * Options for {@link rowActions}.
@@ -49,6 +51,10 @@ export function rowActions<TRow>(
   });
   return {
     ...base,
+    implementations: {
+      ...base.implementations,
+      [FEATURE_IMPLEMENTATIONS.rowActionHint.id]: AdaptRowActionHint,
+    },
     apply: (input) => ({
       ...base.apply?.(input),
       rowActionsLayout: options.layout,

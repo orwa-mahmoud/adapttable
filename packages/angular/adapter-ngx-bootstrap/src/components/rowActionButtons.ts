@@ -26,6 +26,7 @@ import {
   type ElementRef,
   input,
   signal,
+  type Type,
   viewChild,
 } from "@angular/core";
 import {
@@ -38,7 +39,6 @@ import type { DataTableClassNames } from "../types";
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
 import { directionOf, followBootstrapPane } from "./bootstrapPopoverGeometry";
 import { DANGER_BUTTON_STYLE, DANGER_ITEM_STYLE } from "./dangerStyle";
-import { AdaptTooltip } from "./kitTooltip";
 
 let nextRowActionsId = 0;
 
@@ -53,7 +53,6 @@ let nextRowActionsId = 0;
     AdaptActionIcon,
     AdaptMenuKeys,
     AdaptPanelFocus,
-    AdaptTooltip,
     NgComponentOutlet,
     NgTemplateOutlet,
     BsDropdownDirective,
@@ -82,6 +81,9 @@ export class AdaptRowActions<TRow> {
   readonly labels = input.required<Required<TableLabels>>();
   /** A strip of buttons, or a menu. */
   readonly layout = input<RowActionsLayout | undefined>();
+
+  /** Draws why an action is blocked; its button's title says so without one. */
+  readonly hint = input<Type<unknown>>();
 
   /** Host override, handed the same resolved actions and confirmation gate. */
   readonly render = input<RowActionsRenderer<TRow>>();

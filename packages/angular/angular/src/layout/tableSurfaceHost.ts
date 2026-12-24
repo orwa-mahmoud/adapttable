@@ -102,6 +102,7 @@ import {
   Injector,
   type Signal,
   signal,
+  type Type,
   untracked,
 } from "@angular/core";
 
@@ -1021,6 +1022,8 @@ export interface TableSurfaceView<TRow> {
   readonly showActions: Signal<boolean>;
   /** Each window row's actions cell, keyed by row id. */
   readonly actionsCells: Signal<ReadonlyMap<string, RowActionsCell<TRow>>>;
+  /** The kit's hint for a blocked action, when its `rowActions()` is composed. */
+  readonly rowActionHint?: Type<unknown>;
   /** The grouped model, while grouping is composed. */
   readonly grouping: Signal<TableGrouping<TRow> | undefined> | undefined;
   /** The body window — every row when virtualization is off. */
@@ -1197,6 +1200,10 @@ function surfaceViewFor<TRow>(
     editableCells: surface.editableCells,
     showActions: surface.showActions,
     actionsCells: surface.actionsCells,
+    rowActionHint: featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.rowActionHint
+    ),
     virtualization: surface.virtualization,
     body: surface.body,
     groupHeaders: surface.groupHeaders,

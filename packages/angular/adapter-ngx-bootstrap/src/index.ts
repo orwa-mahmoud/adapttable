@@ -87,3 +87,5 @@ export {
   AdaptDialogToggle as ɵAdaptDialogToggle,
   injectBootstrapOverlayContainer as ɵinjectBootstrapOverlayContainer,
 } from "./components/bootstrapOverlay";
+/** @internal The hint `rowActions()` brings, from an entry of its own. */
+export { AdaptRowActionHint as ɵAdaptRowActionHint } from "./components/rowActionHint";
