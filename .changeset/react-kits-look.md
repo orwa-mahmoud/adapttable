@@ -42,3 +42,5 @@ React tables use more of their library's own components, and phone cards read at
 - In Unstyled and shadcn, an Escape that drops a word being composed leaves a header's filter open.
 - Closed groups and rows point into the table right to left in Ant Design, Mantine, MUI and Unstyled, and Ant Design's group button names its group.
 - In shadcn, a closed row's chevron points into the table right to left.
+- In React, resizing a column with the arrow keys says its new width.
+- **Radix**: stepping through the find matches leaves the focus on the match.

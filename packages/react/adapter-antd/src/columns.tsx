@@ -441,6 +441,8 @@ export interface BuildColumnsOptions<TRow> {
   getHeaderCellProps?: (column: ColumnDef<TRow>) => CellElementProps;
   /** Layout width mutator; enables a resize handle when provided. */
   setWidth?: (key: string, width: number) => void;
+  /** Says a width set with the arrow keys in the table's status region. */
+  announce?: (message: string) => void;
   /** Accepted-name mutator; enables direct rename when its feature slot exists. */
   onRenameColumn?: (key: string, name: string) => void;
   /** Per-column pixel widths from the layout state. */
@@ -723,6 +725,7 @@ export function buildColumns<TRow>({
   getRowId = () => "",
   pinned,
   setWidth,
+  announce,
   onRenameColumn,
   columnWidths,
   resizeLabel = "Resize column",
@@ -830,7 +833,14 @@ export function buildColumns<TRow>({
                 {...columnResizeHandleProps(
                   column.key,
                   setWidth,
-                  `${resizeLabel}: ${columnLabel(column)}`
+                  `${resizeLabel}: ${columnLabel(column)}`,
+                  announce && {
+                    announce: {
+                      column: columnLabel(column),
+                      labels,
+                      say: announce,
+                    },
+                  }
                 )}
                 data-adapttable-part="resize-handle"
                 style={RESIZE_HANDLE_STYLE}

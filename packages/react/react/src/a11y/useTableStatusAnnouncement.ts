@@ -26,16 +26,13 @@ export {
 } from "@adapttable/core/binding";
 
 /**
- * Track the table's row set and sort, and return what to announce.
- *
- * @param options - See `TableStatusAnnouncementOptions`.
- * @returns The current announcement — `""` until something changes.
- *
- * @public
+ * The table's one status region: what it says, and a stable way for a feature
+ * to say something there itself. The next settled change of the rows replaces
+ * what a feature said.
  */
-export function useTableStatusAnnouncement(
+export function useTableStatus(
   options: TableStatusAnnouncementOptions
-): string {
+): readonly [announcement: string, announce: (message: string) => void] {
   const [announcement, setAnnouncement] = useChangedState("");
   const previous = useRef<TableStatusSignature | undefined>(undefined);
   const latest = useRef(options);
@@ -70,5 +67,19 @@ export function useTableStatusAnnouncement(
     shown,
     setAnnouncement,
   ]);
-  return announcement;
+  return [announcement, setAnnouncement];
+}
+
+/**
+ * Track the table's row set and sort, and return what to announce.
+ *
+ * @param options - See `TableStatusAnnouncementOptions`.
+ * @returns The current announcement — `""` until something changes.
+ *
+ * @public
+ */
+export function useTableStatusAnnouncement(
+  options: TableStatusAnnouncementOptions
+): string {
+  return useTableStatus(options)[0];
 }

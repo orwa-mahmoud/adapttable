@@ -53,6 +53,7 @@ const {
   multiSort = undefined,
   fitColumns = undefined,
   collapsibleColumnGroups = undefined,
+  scrollToTopOnChange = undefined,
   isLoading = undefined,
   isFetching = undefined,
   ...props
@@ -80,6 +81,7 @@ const shell = useDataTableShell<TRow>(() =>
       multiSort,
       fitColumns,
       collapsibleColumnGroups,
+      scrollToTopOnChange,
       isLoading,
       isFetching,
       footer: footer.value,
@@ -110,6 +112,7 @@ const options = computed(() => ({
   multiSort,
   fitColumns,
   collapsibleColumnGroups,
+  scrollToTopOnChange,
   isLoading,
   isFetching,
   classNames: names.value,

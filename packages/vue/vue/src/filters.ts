@@ -13,6 +13,9 @@ import {
   FilterTriggerToggleState,
   removeFilterTreeNode,
   sameFilterTree,
+  mergeFilterChips,
+  type ActiveFilterChip,
+  type ChipLabelResolver,
 } from "@adapttable/core/binding";
 import type {
   FeatureMountContext,
@@ -71,7 +74,10 @@ function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
   const currentFieldChips = () =>
     activeFilterChips({
       values: context.table.source.value.extra,
-      labels: context.filterRuntime.value?.filterLabels ?? {},
+      labels: {
+        ...context.filterRuntime.value?.filterLabels,
+        ...context.options.value.filterLabels,
+      },
       onChange: (key, value) => context.table.source.value.setExtra(key, value),
     });
   const removeFieldChip = (key: string) => {
@@ -99,14 +105,15 @@ function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
       );
     const tree = source.filterTree;
     const treeKey = tree ? filterTreeSnapshot(tree) : undefined;
+    const ownFieldChips = fieldChips.map((chip) => ({
+      ...chip,
+      onRemove: () => {
+        if (!owns()) return;
+        removeFieldChip(chip.key);
+      },
+    }));
     const chips = [
-      ...fieldChips.map((chip) => ({
-        ...chip,
-        onRemove: () => {
-          if (!owns()) return;
-          removeFieldChip(chip.key);
-        },
-      })),
+      ...mergeFilterChips(ownFieldChips, context.options.value.extraChips),
       ...filterTreeConditionChips({
         tree,
         defs: runtime.defs,
@@ -193,6 +200,10 @@ export interface FiltersOptions {
    * the AND/OR builder there, opened.
    */
   readonly fields?: boolean;
+  /** Chips for state the app keeps itself, drawn with the filter chips. */
+  readonly extraChips?: readonly ActiveFilterChip[];
+  /** Chip labels by filter key, over the ones the filters declare. */
+  readonly filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
 }
 /**
  * The filters feature on `engine`. `filters` passes the complete registry.
@@ -221,6 +232,8 @@ export function filtersOn(
         filtersMode: options.mode,
         filterTreeBuilder: options.tree,
         filterFields: options.fields,
+        extraChips: options.extraChips,
+        filterLabels: options.filterLabels,
       }),
       mount: mountFilters,
       requiredSlots: [FILTERS_PANEL, ACTIVE_FILTER_CHIPS],

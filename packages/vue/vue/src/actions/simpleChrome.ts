@@ -74,7 +74,7 @@ export function BulkActionsChrome(props: BulkActionsChromeProps): VNodeChild {
             },
             [
               h(
-                "span",
+                "output",
                 {
                   "data-adapttable-part": "select-all-text",
                   class: names?.selectAllText,

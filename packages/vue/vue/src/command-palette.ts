@@ -5,6 +5,7 @@ import {
   createShortcutHandler,
   DEFAULT_SHORTCUTS,
   OPEN_PALETTE_COMMAND,
+  settledFilterTree,
 } from "@adapttable/core/binding";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { computed, toValue, watch } from "vue";
@@ -74,7 +75,9 @@ function usePaletteMount<TRow>(context: FeatureMountContext<TRow>): void {
       onClearFilters: () => {
         if (enabled()) context.table.clearFilters();
       },
-      hasFilters: Object.keys(context.source.value.extra).length > 0,
+      hasFilters:
+        Object.keys(context.source.value.extra).length > 0 ||
+        settledFilterTree(context.source.value.filterTree) !== undefined,
       commands: config()?.commands,
       registered: context.featureHost.value.commands,
     })

@@ -155,17 +155,17 @@ describe("Ant Design Vue optional view controls", () => {
     );
     expect(button.classList.contains("ant-btn")).toBe(true);
     expect(button.classList.contains("host-fullscreen")).toBe(true);
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.getAttribute("data-active")).toBeNull();
     button.click();
     await tick();
     expect(request).toHaveBeenCalledTimes(1);
     expect(platform.current).toBe(node(root, '[data-adapttable-part="root"]'));
-    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(button.getAttribute("data-active")).toBe("true");
     expect(button.getAttribute("aria-label")).toBe("Restore table");
     button.click();
     await tick();
     expect(exit).toHaveBeenCalledTimes(1);
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.getAttribute("data-active")).toBeNull();
   });
 
   it("does not render fullscreen on an unsupported platform", async () => {

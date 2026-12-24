@@ -187,7 +187,11 @@ describe("<DataTable> (Radix)", () => {
     const destructive = await screen.findByRole("menuitem", { name: "Delete" });
     expect(destructive).toHaveAttribute("data-accent-color", "red");
 
-    const locked = screen.getByRole("menuitem", { name: "Locked" });
+    const locked = screen
+      .getByText("Locked")
+      .closest<HTMLElement>('[role="menuitem"]')!;
+    // The reason stands under the caption, where touch reaches it too.
+    expect(within(locked).getByText("No access")).toBeVisible();
     expect(locked).toHaveAttribute("data-disabled");
     expect(locked).toHaveAttribute("title", "No access");
     fireEvent.click(locked);

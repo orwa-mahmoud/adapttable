@@ -1,7 +1,10 @@
 /** Structural Chrome, kit slots, models and live controllers. @packageDocumentation */
 export { AdaptLiveRegion } from "./a11y/liveRegion";
 export { AdaptTableStatusAnnouncer } from "./a11y/tableStatusAnnouncer";
-export { injectBulkBarRunner } from "./actions/bulkBarRunner";
+export {
+  type BulkBarRunner,
+  injectBulkBarRunner,
+} from "./actions/bulkBarRunner";
 export {
   type CommandPaletteInjectOptions,
   injectCommandPalette,

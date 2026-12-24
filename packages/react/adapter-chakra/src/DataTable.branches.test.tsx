@@ -365,7 +365,7 @@ describe("tables.tsx branches", () => {
       )!;
       const spacing = {
         body: body.className,
-        field: field.style.padding,
+        field: field.style.columnGap,
         gap: field.parentElement!.style.gap,
       };
       unmount();
@@ -375,10 +375,12 @@ describe("tables.tsx branches", () => {
     const comfortable = spacingFor("comfortable");
     expect(compact.body).not.toBe("");
     expect(compact.body).not.toBe(comfortable.body);
-    expect(compact.field).toBe("0.375rem");
-    expect(comfortable.field).toBe("0.5rem");
-    expect(compact.gap).toBe("0.5rem");
-    expect(comfortable.gap).toBe("0.75rem");
+    // One field to a line: the space is between the lines, and between a
+    // label and its value.
+    expect(compact.field).toBe("0.5rem");
+    expect(comfortable.field).toBe("1rem");
+    expect(compact.gap).toBe("0.25rem");
+    expect(comfortable.gap).toBe("0.5rem");
   });
 
   it("renders trailing padding in virtualized mobile cards (paddingBottom > 0 true branch)", () => {

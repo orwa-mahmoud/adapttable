@@ -101,7 +101,7 @@ test.describe("CI native fullscreen input", () => {
       const fullscreen = table.locator(
         '[data-adapttable-part="fullscreen-toggle"]'
       );
-      await expect(fullscreen).toHaveAttribute("aria-pressed", "true");
+      await expect(fullscreen).toHaveAttribute("data-active", "true");
       await trigger.click();
       const panel = page.locator(OVERLAY);
       await expect(panel).toBeVisible();
@@ -118,7 +118,7 @@ test.describe("CI native fullscreen input", () => {
           )
         )
         .toBe(false);
-      await expect(fullscreen).toHaveAttribute("aria-pressed", "false");
+      await expect(fullscreen).not.toHaveAttribute("data-active", "true");
       await expect(panel).toBeVisible();
       await expect(trigger).toHaveAttribute("aria-expanded", "true");
       await expect(

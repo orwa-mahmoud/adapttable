@@ -201,7 +201,7 @@ it("keeps controlled layout writes authoritative and uses binding rename validat
   expect(f.changed).toHaveBeenCalledTimes(1);
   expect(f.state.value.hidden).toEqual([]);
   expect(
-    element("column-menu-visibility", row("Name")).getAttribute("aria-pressed")
+    element("column-menu-visibility", row("Name")).getAttribute("data-active")
   ).toBe("true");
   await click("column-menu-more", row("Name"));
   const rename = [

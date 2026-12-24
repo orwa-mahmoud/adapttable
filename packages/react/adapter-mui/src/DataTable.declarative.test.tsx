@@ -302,7 +302,7 @@ describe("declarative DataTable (MUI)", () => {
   it("text filter writes its key (and empty clears it)", () => {
     const adapter = mountTable();
     openFilters();
-    const input = screen.getByLabelText("Value");
+    const input = screen.getByRole("textbox", { name: "First Name" });
     fireEvent.change(input, { target: { value: "car" } });
     expect(param(adapter, "f_firstName")).toBe("car");
     expect(screen.queryByText("Alice")).toBeNull();
@@ -372,7 +372,8 @@ describe("declarative DataTable (MUI)", () => {
     mountTable({ labels: { opAtLeast: "Mindestens" } });
     openFilters();
     // Number flavour: equal / at-least / at-most / between (plus the clear
-    // item) — and a `labels` override localizes the list.
+    // item, which carries the caption an unset operator shows) — and a
+    // `labels` override localizes the list.
     const budgetMenu = openSelect(
       "Operator",
       screen.getByRole("group", { name: "Budget" })
@@ -380,7 +381,7 @@ describe("declarative DataTable (MUI)", () => {
     const budgetOptions = budgetMenu.getAllByRole("option", { hidden: true });
     const budgetOps = budgetOptions.map((option) => option.textContent);
     expect(budgetOps).toEqual([
-      "",
+      "Operator",
       "Equal",
       "Not equal",
       "Greater than",
@@ -400,7 +401,7 @@ describe("declarative DataTable (MUI)", () => {
     const hiredOptions = hiredMenu.getAllByRole("option", { hidden: true });
     const hiredOps = hiredOptions.map((option) => option.textContent);
     expect(hiredOps).toEqual([
-      "",
+      "Operator",
       "Before",
       "After",
       "On",

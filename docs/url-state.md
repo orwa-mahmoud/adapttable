@@ -264,9 +264,9 @@ const table = useDataTable({ source, columns, rowKey: (r) => r.id });
 | `view`                      | `view=tiles`                   | The view mode a [custom layout](./custom-layouts.md) shows; omitted at the default mode.                                                                                                                                               |
 | `active`                    | `active=inv-7`                 | The active row of a custom layout, by row id.                                                                                                                                                                                          |
 
-The `col*` params need `useColumnLayoutUrlState`, `density` needs
-`useDensityUrlState`, and `groupClosed` needs `useGroupCollapseUrlState`. The
-rest are written by the table or the feature that owns them.
+The `col*` params need `useColumnLayoutUrlState`, and `groupClosed` needs
+`useGroupCollapseUrlState`. `density` is written by `densityChooser()`, or by
+`useDensityUrlState` for a density you control. The rest are written by the table or the feature that owns them.
 
 With a `urlKey` every param is prefixed: `people.q`, `people.f_status`,
 `people.groupBy`, `people.groupAgg`, `people.colHide`, ….

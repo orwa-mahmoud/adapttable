@@ -321,7 +321,7 @@ describe("native view-control feature fills", () => {
     await clickControl(fixture.root, part("fullscreen-toggle"));
     expect(browser.current()).toBe(root);
     expect(browser.request).toHaveBeenCalledTimes(1);
-    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(button.getAttribute("data-active")).toBe("true");
     expect(button.getAttribute("aria-label")).toBe("Réduire");
     await selectDensity(fixture.root, "compact");
     expect(browser.current()).toBe(root);
@@ -334,7 +334,7 @@ describe("native view-control feature fills", () => {
     expect(fixture.root.querySelector(part("views-panel"))).toBeNull();
     await browser.exit();
     await nextTick();
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.getAttribute("data-active")).toBeNull();
     await clickControl(fixture.root, part("fullscreen-toggle"));
     fixture.props.value = { ...fixture.props.value, features: [] };
     await nextTick();

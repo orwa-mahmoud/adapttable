@@ -2005,7 +2005,7 @@ function AntdViewBody<TRow>({
     hasColumnHeaderRename && props.onColumnRename
       ? c.columnLayout.setName
       : undefined;
-  const { groupingPanel } = view.tableProps;
+  const { groupingPanel, announce } = view.tableProps;
   const { getHeaderCellProps } = table;
   const { columnGroups, editingRows } = c;
   const { toggleColumnGroup } = c.columnLayout;
@@ -2036,6 +2036,7 @@ function AntdViewBody<TRow>({
         getRowId,
         pinned,
         setWidth,
+        announce,
         onRenameColumn,
         columnWidths: widths,
         resizeLabel: labels.resizeColumn,
@@ -2087,6 +2088,7 @@ function AntdViewBody<TRow>({
       getRowId,
       pinned,
       setWidth,
+      announce,
       onRenameColumn,
       widths,
       multiSort,

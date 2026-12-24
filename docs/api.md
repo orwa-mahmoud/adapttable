@@ -110,28 +110,29 @@ Angular. See [selection](./selection.md).
 
 ### Appearance & chrome
 
-| Prop                  | Type                                                            | Default         | Description                                                                                                                                                                                                                       |
-| --------------------- | --------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tableLabel`          | `string`                                                        | —               | Accessible label for the table.                                                                                                                                                                                                   |
-| `labels`              | `TableLabels`                                                   | English         | Pre-translated label overrides; missing keys fall back to English defaults.                                                                                                                                                       |
-| `dir`                 | `"ltr" \| "rtl"`                                                | `"ltr"`         | Text direction.                                                                                                                                                                                                                   |
-| `locale`              | `string`                                                        | —               | Active locale tag (e.g. `"ar"`, `"ar-EG"`) driving per-column `i18n` data-path resolution.                                                                                                                                        |
-| `density`             | `"comfortable" \| "compact"`                                    | `"comfortable"` | Row density; each adapter maps it to its kit's table size. With `densityChooser()` composed, omit this to let the feature own uncontrolled state; pass it to control density and pair with `onDensityChange` to observe requests. |
-| `onDensityChange`     | `(next: "comfortable" \| "compact") => void`                    | —               | Called when the user picks a density.                                                                                                                                                                                             |
-| `renderCard`          | `(row, card) => ReactNode`                                      | —               | Replace a mobile card's body; the shell keeps selection, actions and expansion. See [mobile](./mobile.md).                                                                                                                        |
-| `mobileBreakpoint`    | `number`                                                        | `768`           | Width (px) at or below which the card layout takes over and `paginationMode="auto"` scrolls. See [mobile](./mobile.md).                                                                                                           |
-| `forceMobile`         | `boolean`                                                       | viewport        | Force the mobile layout instead of resolving from the viewport.                                                                                                                                                                   |
-| `toolbar`             | `ReactNode`                                                     | —               | Inline toolbar slot for custom controls (view toggles, etc.).                                                                                                                                                                     |
-| `toolbarSlots`        | `ToolbarSlots`                                                  | —               | Toolbar end regions: `start` (ahead of everything) and `end` (after everything). `toolbar` stays the middle region.                                                                                                               |
-| `skeletonRows`        | `number`                                                        | page size       | Number of skeleton rows while loading.                                                                                                                                                                                            |
-| `stickyHeader`        | `boolean`                                                       | `false`         | Keep the desktop table header sticky while scrolling.                                                                                                                                                                             |
-| `stickyToolbar`       | `boolean`                                                       | `stickyHeader`  | Keep search and page-size pinned with the header on page-scroll tables. Pass `false` to let the toolbar scroll away.                                                                                                              |
-| `stickyTop`           | `number`                                                        | `0`             | Inset in px for the sticky header (and the sticky toolbar) so they clear an app bar.                                                                                                                                              |
-| `scrollToTopOnChange` | `boolean`                                                       | `true`          | Scroll back to the table when search/filter/page changes.                                                                                                                                                                         |
-| `scrollTopGap`        | `number`                                                        | `8`             | Extra gap below sticky chrome when scrolling back.                                                                                                                                                                                |
-| `isCellFlashing`      | `(rowId: string, columnKey: string) => boolean`                 | —               | Mark cells a patch just changed (`data-flash` on the cell and on the matching card value). Pair with `useChangedCellFlash` from `@adapttable/react/stream`. Omit and nothing is marked. See [realtime](./realtime.md).            |
-| `summaryRow`          | `(rows: readonly TRow[]) => Partial<Record<string, ReactNode>>` | —               | Map the current page's rows to per-column footer summary cells.                                                                                                                                                                   |
-| `tableFooter`         | `ReactNode`                                                     | —               | Free slot under the table, above the pager. Not the column-aligned summary row.                                                                                                                                                   |
+| Prop                  | Type                                                            | Default         | Description                                                                                                                                                                                                                         |
+| --------------------- | --------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tableLabel`          | `string`                                                        | —               | Accessible label for the table.                                                                                                                                                                                                     |
+| `labels`              | `TableLabels`                                                   | English         | Pre-translated label overrides; missing keys fall back to English defaults.                                                                                                                                                         |
+| `dir`                 | `"ltr" \| "rtl"`                                                | `"ltr"`         | Text direction.                                                                                                                                                                                                                     |
+| `locale`              | `string`                                                        | —               | Active locale tag (e.g. `"ar"`, `"ar-EG"`) driving per-column `i18n` data-path resolution.                                                                                                                                          |
+| `density`             | `"comfortable" \| "compact"`                                    | `"comfortable"` | Row density; each adapter maps it to its kit's table size. With `densityChooser()` composed, omit this and the feature keeps the choice in the URL; pass it to control density and pair with `onDensityChange` to observe requests. |
+| `defaultDensity`      | `"comfortable" \| "compact"`                                    | `"comfortable"` | The density an uncontrolled table starts at. A density in the URL comes first. See [density](./toolbar-and-view-controls.md#density).                                                                                               |
+| `onDensityChange`     | `(next: "comfortable" \| "compact") => void`                    | —               | Called when the user picks a density.                                                                                                                                                                                               |
+| `renderCard`          | `(row, card) => ReactNode`                                      | —               | Replace a mobile card's body; the shell keeps selection, actions and expansion. See [mobile](./mobile.md).                                                                                                                          |
+| `mobileBreakpoint`    | `number`                                                        | `768`           | Width (px) at or below which the card layout takes over and `paginationMode="auto"` scrolls. See [mobile](./mobile.md).                                                                                                             |
+| `forceMobile`         | `boolean`                                                       | viewport        | Force the mobile layout instead of resolving from the viewport.                                                                                                                                                                     |
+| `toolbar`             | `ReactNode`                                                     | —               | Inline toolbar slot for custom controls (view toggles, etc.).                                                                                                                                                                       |
+| `toolbarSlots`        | `ToolbarSlots`                                                  | —               | Toolbar end regions: `start` (ahead of everything) and `end` (after everything). `toolbar` stays the middle region.                                                                                                                 |
+| `skeletonRows`        | `number`                                                        | page size       | Number of skeleton rows while loading.                                                                                                                                                                                              |
+| `stickyHeader`        | `boolean`                                                       | `false`         | Keep the desktop table header sticky while scrolling.                                                                                                                                                                               |
+| `stickyToolbar`       | `boolean`                                                       | `stickyHeader`  | Keep search and page-size pinned with the header on page-scroll tables. Pass `false` to let the toolbar scroll away.                                                                                                                |
+| `stickyTop`           | `number`                                                        | `0`             | Inset in px for the sticky header (and the sticky toolbar) so they clear an app bar.                                                                                                                                                |
+| `scrollToTopOnChange` | `boolean`                                                       | `true`          | Scroll back to the table when search/filter/page changes.                                                                                                                                                                           |
+| `scrollTopGap`        | `number`                                                        | `8`             | Extra gap below sticky chrome when scrolling back.                                                                                                                                                                                  |
+| `isCellFlashing`      | `(rowId: string, columnKey: string) => boolean`                 | —               | Mark cells a patch just changed (`data-flash` on the cell and on the matching card value). Pair with `useChangedCellFlash` from `@adapttable/react/stream`. Omit and nothing is marked. See [realtime](./realtime.md).              |
+| `summaryRow`          | `(rows: readonly TRow[]) => Partial<Record<string, ReactNode>>` | —               | Map the current page's rows to per-column footer summary cells.                                                                                                                                                                     |
+| `tableFooter`         | `ReactNode`                                                     | —               | Free slot under the table, above the pager. Not the column-aligned summary row.                                                                                                                                                     |
 
 ### Feature options
 
@@ -737,7 +738,7 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
   localStorage counterpart (user preference rather than shareable link).
 - `useSavedViews(options: UseSavedViewsOptions): UseSavedViewsResult` —
   `views`, `defaultView`, `save`, `apply`, `remove`, `rename`, `move`,
-  `setDefault`, `reload`
+  `setDefault`, `reload`, `error`
   — named snapshots of this table's URL params, persisted to storage.
 - `createHistoryAdapter()` / `createMemoryAdapter(initial?)` /
   `getHistoryAdapter()` → `UrlStateAdapter`.
@@ -1328,7 +1329,8 @@ ColumnDragRowAttrs` — the column-menu reorder: which drags start, which arrow
   `acceptColumnDrag`, `dropColumn` and `columnReorderKeyDown` are its steps
   on their own: they read any DOM-shaped event (`ColumnDragEvent` with its
   `ColumnDataTransfer`, `ColumnReorderKeyEvent`), a browser's or a
-  framework's wrapper.
+  framework's wrapper. `ColumnKeyAnnouncer` — the column's name, the labels and
+  the live region, so an arrow key says where a column went or how wide it is.
 - `createColumnRenameEditor(options: ColumnRenameEditorOptions):
 ColumnRenameEditor` — the inline rename form. `ColumnRenameEditorSnapshot`;
   `submit()` returns a `ColumnRenameSubmit`.
@@ -1451,11 +1453,16 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   `DEFAULT_SIDE_PANEL_ID_PREFIX` — the side panel's tablist.
 - `stickyToolbarStyle` (`StickyToolbarStyle`), `stickyHeaderOffset` and
   `measuredToolbarHeight` — the sticky toolbar rule. `shouldEscapeClose`
-  and `isElementShowing` — the Escape-close rule. `restoreFocusSoon` and
+  and `isElementShowing` — the Escape-close rule. `isComposingKey` — whether a
+  key belongs to an input method composing a word. `restoreFocusSoon` and
   `focusWasDropped` — restore-focus timing. `watchClickedOpener`
   (`ClickedOpener`) — the button a click pressed, so an overlay that opens
   with focus on the document can return focus there. `resolveDensity`,
   `requestDensityChange` and `DEFAULT_DENSITY` — density.
+- `controlName(action, name)` — a control named with the thing it acts on,
+  "Delete view: Overdue"; `editFieldName` — the same for a field of a row
+  form. `focusAfterRemoval` (`FocusAfterRemovalInput`) — moves focus to the
+  next control of its kind when the pressed one is gone.
 - `createAllMatchingScope(): AllMatchingScope` — selection's "all matching"
   scope. `createHighlightStore(options: HighlightStoreOptions):
 HighlightStore` (`HighlightSnapshot`, `highlightDuration`,
@@ -2285,7 +2292,8 @@ table-level wiring — it takes the `editHistory` prop
 (`TableEditHistoryProps`) and returns the history plus the commit channel that
 records each inline edit as a one-cell gesture. `asGesture(apply, record)` wraps
 a cell-edit handler as one undo entry. `asBatchGesture(apply, record)` does the
-same for `onBatchEdit`, so one save is one undo. `readCellValue(row, column)` reads a
+same for `onBatchEdit`, so one save is one undo; `editHistory()` records a
+`rowEditing()` save the same way. `readCellValue(row, column)` reads a
 cell's current value unstringified — what an undo puts back. Compose `editHistory()` to
 arm it; `editHistory({ depth, onChange })` (`EditHistoryOptions`) hands a host
 an `EditHistoryHandle` — `undo`, `redo`, `canUndo`, `canRedo`, `clear`.
@@ -2522,7 +2530,8 @@ already filled them.
 `SavedViewsStore` (`list` / `save` / `remove`, all async) that replaces
 localStorage, a `SavedViewVisibility` (`"private"` | `"team"`) for new views,
 and a `SavedViewMigration` for views behind `SAVED_VIEW_VERSION`. Its result
-adds `rename`, `move`, `setDefault`, `defaultView` and `reload`. A store's
+adds `rename`, `move`, `setDefault`, `defaultView`, `reload` and `error`, why the
+last change was not kept or the list did not load. A store's
 fourth member, `reorder(names)`, is optional and persists the list's order —
 without it a store keeps every other operation and `move` reorders for the
 session only. See [saved views](./saved-views.md).
@@ -2828,8 +2837,8 @@ for a non-React host. See
 
 **Density chooser and fullscreen toggle.** `densityChooser()` puts a density
 control in the toolbar. Without a controlled `density` prop, the feature owns
-the choice and starts at `"comfortable"`; pass `density` to control it and
-`onDensityChange` to observe requests. `fullscreen()` puts a fullscreen toggle
+the choice, starts at `defaultDensity` and keeps it in the URL; pass `density`
+to control it and `onDensityChange` to observe requests. `fullscreen()` puts a fullscreen toggle
 beside it, and that button hides itself where the browser will not allow
 fullscreen at all. Adapters build both from `viewControlsToolbar(props,
 fullscreen)` / `ViewControlsToolbar` in `@adapttable/react/adapter`. Density
@@ -2851,9 +2860,8 @@ the browser's own control both leave fullscreen without asking.
 
 **Density in the URL.** `useDensityUrlState(options)` returns a `TableDensity`
 (`"comfortable"` | `"compact"`) and `onDensityChange` to spread onto the
-table when you want the choice in the URL beside sort and filters — a reload
-or a shared link reproduces it. Pair with a controlled `density` prop; the
-chooser works without it. `UseDensityUrlStateOptions` /
+table when your own code holds the density and the URL should carry it.
+`densityChooser()` without a `density` prop does this by itself. `UseDensityUrlStateOptions` /
 `UseDensityUrlStateResult` type it. Choosing the default removes the
 parameter rather than restating it.
 
@@ -3344,6 +3352,8 @@ Radix drawers share),
 focus is, since kits disagree about when they do it themselves — pass
 `ignoreWithin` a selector for controls inside that answer the key first, so
 one Escape closes one layer),
+`commitOrCancelKeys(onCommit, onCancel)` (Enter and Escape of a one-line
+field, left to an input method while it composes),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
 context menu drawn in an element with no menu keyboard of its own),
 `placeMenuAtPoint(menu, at)` (opens a menu at the pointer, moved back inside the
@@ -4102,8 +4112,11 @@ order and start/end pins. The kit owns buttons and native popup integration.
 room below an open origin, updating on resize and scroll; it does not position
 or draw the overlay. `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE` and
 `PlaceFloatingMenu` place a kit's menus, and `injectTableHostDisplay()` is the
-`display` of a part that may sit on a native table element. `injectBulkBarRunner(props)` reads live bulk-action labels
-and confirmation options when invoked and clears selection only on success.
+`display` of a part that may sit on a native table element.
+`injectBulkBarRunner(props)` returns a `BulkBarRunner`: it reads live bulk-action
+labels and confirmation options when invoked and clears selection only on
+success. `keepFocusNear(part, injector)`, called before a pressed control goes
+away, hands focus to the control that takes its place in that part.
 `watchClickedOpener(document)` (`ClickedOpener`) records the button a click
 pressed, so a kit dialog or drawer hands focus back to it on close.
 See [building an Angular adapter](./angular/building-an-adapter.md).
@@ -4417,7 +4430,9 @@ groups)` builds that layout; the layout features file it under
   or default layout, the change callback and the rename handler), and the
   table's `layout` is a `ColumnLayout` signal — hidden, order, pins, widths
   and names with their setters. `injectColumnDrag` returns a `ColumnDrag`
-  (row and grip attributes that reorder a Columns menu by drag or keyboard),
+  (row and grip attributes that reorder a Columns menu by drag or keyboard;
+  `ColumnDragOptions` takes `announce`, which gives the place an arrow-key move
+  reports),
   and `injectColumnRenameEditor` the inline column-name editor.
   `injectColumnResize` (`ColumnResizeHandleProps`) is the header's resize
   handle: pointer drag, arrow keys and a double-click that sizes to content.

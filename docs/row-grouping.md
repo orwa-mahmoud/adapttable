@@ -366,8 +366,8 @@ presented as the whole set.
 
 ## Controlling what is open
 
-Groups start expanded and collapse on their own. To hold that state yourself,
-pass the pair:
+Groups start expanded and collapse on their own. `defaultCollapsedGroupIds`
+names the groups that start closed. To hold that state yourself, pass the pair:
 
 ```tsx
 import { groupingPanel } from "@adapttable/mantine/grouping-panel";
@@ -732,6 +732,7 @@ options go in the second argument:
 | `groupPageSize`             | `number`                                                        | —       | Top-level groups shown before a "Show more groups" row.                                           |
 | `groupRowPageSize`          | `number`                                                        | —       | Rows shown per group before a "Show more in this group" row.                                      |
 | `onGroupLoadMore`           | `(groupKey: string) => void`                                    | —       | Server tier: fetch the rest of a group.                                                           |
+| `defaultCollapsedGroupIds`  | `readonly string[]`                                             | —       | Groups closed on the first render, by group key. Later toggles own the set.                       |
 | `collapsedGroupIds`         | `readonly string[]`                                             | —       | Controlled collapsed group keys (ephemeral — not URL-synced).                                     |
 | `onCollapsedGroupIdsChange` | `(ids: string[]) => void`                                       | —       | Told the closed groups on every change; pair it with `collapsedGroupIds` to hold them.            |
 

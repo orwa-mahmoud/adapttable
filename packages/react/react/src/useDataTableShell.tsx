@@ -24,7 +24,7 @@ import {
   useState,
 } from "react";
 
-import { useTableStatusAnnouncement } from "./a11y/useTableStatusAnnouncement";
+import { useTableStatus } from "./a11y/useTableStatusAnnouncement";
 import { drawnColumns } from "./chrome/drawnColumns";
 import { useChromeScrollReset } from "./chrome/scrollReset";
 import { useFilterTriggerToggle } from "./chrome/toolbarChrome";
@@ -241,26 +241,10 @@ export function useDataTableShell<TRow>(
     chrome.columnLayout.isHidden
   );
 
-  // Body-dependent fields start inert. {@link finishDataTableShell} overlays
-  // the window, pins, and load-more sentinel once a body path has run in-tree.
-  const tableProps = shellTableProps<TRow>(
-    props,
-    chromeProps,
-    chrome,
-    columnWindow,
-    runtime,
-    nameScrollBox,
-    rowReorder
-  );
-
-  // The kit-agnostic slice of the toolbar's props — the adapter spreads this
-  // and adds its filters-mode wiring, saved-views / column menus, and colour.
-  const toolbarProps = shellToolbarProps<TRow>(props, chrome, filtersNode);
-
   // What the table says out loud when sorting, filtering or paging rewrites the
   // body. Derived from the SETTLED source rather than from the controls, which
   // is what keeps a filter being typed from announcing once per keystroke.
-  const statusAnnouncement = useTableStatusAnnouncement({
+  const [statusAnnouncement, announce] = useTableStatus({
     labels,
     total: chrome.source.total,
     pageCount: chrome.source.pageCount,
@@ -273,6 +257,23 @@ export function useDataTableShell<TRow>(
     sortLevels: chrome.source.sortLevels,
     columnName: (key) => sortedColumnName(chrome.allColumns, key),
   });
+
+  // Body-dependent fields start inert. {@link finishDataTableShell} overlays
+  // the window, pins, and load-more sentinel once a body path has run in-tree.
+  const tableProps = shellTableProps<TRow>(
+    props,
+    chromeProps,
+    chrome,
+    columnWindow,
+    runtime,
+    nameScrollBox,
+    rowReorder,
+    announce
+  );
+
+  // The kit-agnostic slice of the toolbar's props — the adapter spreads this
+  // and adds its filters-mode wiring, saved-views / column menus, and colour.
+  const toolbarProps = shellToolbarProps<TRow>(props, chrome, filtersNode);
 
   const result: DataTableShellResult<TRow> = {
     /** The table's one store, which its feature components share. */

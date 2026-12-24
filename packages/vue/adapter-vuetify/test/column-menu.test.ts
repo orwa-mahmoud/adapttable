@@ -185,11 +185,11 @@ it("preserves rejected visibility requests and then accepts the same native butt
   expect(f.change).toHaveBeenLastCalledWith(
     expect.objectContaining({ hidden: ["name"] })
   );
-  expect(visibility.getAttribute("aria-pressed")).toBe("true");
+  expect(visibility.getAttribute("data-active")).toBe("true");
   f.accept.value = true;
   visibility.click();
   await settle();
-  expect(visibility.getAttribute("aria-pressed")).toBe("false");
+  expect(visibility.getAttribute("data-active")).toBeNull();
   expect(
     node<HTMLButtonElement>(row("ID"), part("column-menu-visibility")).disabled
   ).toBe(true);
