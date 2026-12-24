@@ -35,6 +35,8 @@ import { TAIGA_CONTROLS } from "../taigaControls";
           appearance="secondary"
           type="button"
           data-taiga-part="retry-button"
+          [disabled]="retrying()"
+          data-adapttable-part="retry-button"
           (click)="retry()"
         >
           {{ labels().retry }}
@@ -53,4 +55,6 @@ export class AdaptErrorState {
    * list has nothing to re-fetch.
    */
   readonly retry = input<(() => void) | undefined>();
+  /** Whether a retry is on its way. */
+  readonly retrying = input(false);
 }

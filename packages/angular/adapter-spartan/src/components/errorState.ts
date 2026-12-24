@@ -25,6 +25,8 @@ import { HlmAlert, HlmButton } from "../helm/controls";
           adaptHlmButton
           type="button"
           data-spartan-part="retry-button"
+          [disabled]="retrying()"
+          data-adapttable-part="retry-button"
           (click)="retry()"
         >
           {{ labels().retry }}
@@ -43,4 +45,6 @@ export class AdaptErrorState {
    * list has nothing to re-fetch.
    */
   readonly retry = input<(() => void) | undefined>();
+  /** Whether a retry is on its way. */
+  readonly retrying = input(false);
 }

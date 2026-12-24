@@ -17,3 +17,4 @@ Features of an Angular table work together the way they do on their own.
 - `#tableFooter` draws between the rows and the pager.
 - The pivot panel names each aggregation in the table's language.
 - Enter saves a view under the name typed, and a view marked `readOnly` cannot be deleted.
+- The Retry button of a failed load rests while the retry is on its way.

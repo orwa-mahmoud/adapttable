@@ -169,6 +169,22 @@ export function statusChromeTests(
         expect(part("retry-button")).toBeNull();
       });
 
+      it("holds the retry back while one is on its way", async () => {
+        const fixture = await mount();
+        const host = fixture.componentInstance;
+        const retry = () =>
+          document.querySelector<HTMLButtonElement>(
+            '[data-adapttable-part="retry-button"]'
+          );
+        host.loading.set(false);
+        host.error.set(new Error("offline"));
+        await fixture.whenStable();
+        expect(retry()?.disabled).toBe(false);
+        host.loading.set(true);
+        await fixture.whenStable();
+        expect(retry()?.disabled).toBe(true);
+      });
+
       it("marks a background refresh without replacing the rows", async () => {
         const fixture = await mount();
         const host = fixture.componentInstance;
