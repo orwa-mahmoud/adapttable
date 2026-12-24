@@ -9,12 +9,13 @@ import {
   devWarn,
   fetchNextBodyPage,
   isRtlElement,
-  itemsPerLineByWidth,
   lineCount,
   lineItems,
   lineOfIndex,
-  measureItemsPerLine,
+  measuredItemsPerLine,
   moveItemFocus,
+  pageItemsOf,
+  VIEW_ITEM_SELECTOR,
   type ViewModeDef,
   type ViewsFeatureState,
 } from "@adapttable/core/binding";
@@ -48,10 +49,6 @@ import type {
 
 /** What a click on these inside an item means for the control, not the item. */
 const INTERACTIVE = "button, a, input, select, textarea, [contenteditable]";
-const ITEM = '[data-adapttable-part="view-item"]';
-const LINE = '[data-adapttable-part="view-line"]';
-/** Enough leading items to read the first line of any realistic grid. */
-const MEASURED_ITEMS = 64;
 
 interface CustomLayoutWindowProps<TRow> {
   readonly lines: KeyedWindow;
@@ -138,48 +135,6 @@ function drawLayoutWindow<TRow>(
   };
 }
 
-/** Items on one line, read from the drawn layout. */
-function measuredPerLine(
-  container: HTMLElement | null,
-  windowed: boolean
-): number | undefined {
-  if (container === null) return undefined;
-  if (windowed) {
-    // A layout drawn line by line puts `perLine` items on each line, so the
-    // tops repeat the guess; the line's width against an item's tells.
-    const line = container.querySelector<HTMLElement>(LINE);
-    const item = line?.querySelector<HTMLElement>(ITEM);
-    if (!line || !item) return undefined;
-    const style = getComputedStyle(line);
-    const gap = Number.parseFloat(style.columnGap) || 0;
-    return itemsPerLineByWidth(
-      line.getBoundingClientRect().width,
-      item.getBoundingClientRect().width,
-      gap
-    );
-  }
-  const items = [...container.querySelectorAll<HTMLElement>(ITEM)]
-    .slice(0, MEASURED_ITEMS)
-    .map((item) => ({ top: item.getBoundingClientRect().top }));
-  return items.length > 0 ? measureItemsPerLine(items) : undefined;
-}
-
-/** Items Page Up and Page Down move by: the lines a viewport shows. */
-function pageItemsOf(
-  container: HTMLElement | null,
-  box: HTMLElement | null,
-  perLine: number
-): number {
-  const item = container?.querySelector<HTMLElement>(ITEM);
-  const lineHeight = item?.getBoundingClientRect().height ?? 0;
-  // A box that has not laid out yet reads 0; the page's height stands in.
-  const boxHeight = box?.clientHeight ?? 0;
-  const viewport = boxHeight > 0 ? boxHeight : globalThis.innerHeight;
-  const lines =
-    lineHeight > 0 ? Math.max(Math.floor(viewport / lineHeight), 1) : 1;
-  return lines * perLine;
-}
-
 /**
  * Draw a host mode's layout in place of the table body.
  */
@@ -214,7 +169,7 @@ export function CustomLayout<TRow>({
 
   const measure = useCallback(() => {
     if (mode.itemsPerLine !== undefined) return;
-    const next = measuredPerLine(containerRef.current, windowed);
+    const next = measuredItemsPerLine(containerRef.current, windowed);
     if (next !== undefined) setMeasured(next);
   }, [mode.itemsPerLine, windowed, setMeasured]);
   const [container, setContainer] = useState<HTMLElement | null>(null);
@@ -242,7 +197,8 @@ export function CustomLayout<TRow>({
   const measureLines = useCallback(() => {
     measure();
     const observer = observerRef.current;
-    const item = containerRef.current?.querySelector(ITEM) ?? null;
+    const item =
+      containerRef.current?.querySelector(VIEW_ITEM_SELECTOR) ?? null;
     if (observer === undefined || item === watchedItem.current) return;
     if (watchedItem.current !== null) observer.unobserve(watchedItem.current);
     if (item !== null) observer.observe(item);
