@@ -216,6 +216,7 @@ import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
   buildSurfaceBody,
+  columnWindowFor,
   type TableSurfaceView,
 } from "./tableSurfaceHost";
 import type { AwaitedWindow } from "./windowedBody";
@@ -229,7 +230,6 @@ import type { TableGrouping } from "../grouping/tableGrouping";
 import { frontendRowModelOf } from "../source/rowModel";
 import { rowDetailOver } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
-import { injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
 
@@ -2246,23 +2246,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const rowActionList = computed(() => mergedActions().rowActions);
     const columnWindow = resources.use(
       "column-window",
-      [featureOptions.virtualizeColumns],
+      [featureOptions.virtualizeColumns, virtualizer],
       (injector) =>
-        injectColumnWindow<TRow>({
-          columns: table.columns,
-          enabled: computed(
-            () =>
-              featureOptions.virtualizeColumns === true &&
-              !this.nativePrinting()
-          ),
-          widths: computed(() => table.layout().state.widths),
-          pinnedKeys: computed(() => {
-            const { pinned } = table.layout().state;
-            return new Set(
-              Object.keys(pinned).filter((key) => pinned[key] !== undefined)
-            );
-          }),
-          getScrollElement: () => this.desktopTable()?.scrollElement() ?? null,
+        columnWindowFor({
+          table,
+          featureOptions,
+          scrollBox: () => this.desktopTable()?.scrollElement() ?? null,
+          printing: this.nativePrinting,
           injector,
         })
     );

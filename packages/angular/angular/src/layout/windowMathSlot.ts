@@ -12,6 +12,7 @@ import type {
   virtualizeIgnoredOnPage,
 } from "@adapttable/core/window";
 
+import type { tableColumnWindow } from "../virtual/tableColumnWindow";
 import type { windowedBody } from "./windowedBody";
 
 /** The code a windowed body calls. Absent until the window chunk runs. */
@@ -25,6 +26,8 @@ export interface WindowMath {
 }
 
 const WINDOW_MATH_SLOT = Symbol.for("@adapttable/angular/windowMath");
+
+const COLUMN_WINDOW_SLOT = Symbol.for("@adapttable/angular/columnWindow");
 
 function slotMath(): WindowMath | undefined {
   return (globalThis as Record<symbol, WindowMath | undefined>)[
@@ -40,4 +43,20 @@ export function installWindowMath(math: WindowMath): void {
 /** The window's code, once its chunk has run. */
 export function readWindowMath(): WindowMath | undefined {
   return slotMath();
+}
+
+/**
+ * Remember what windows a table's columns. Only a composed `virtualize()`
+ * brings it: the window a table requests by itself draws every column.
+ */
+export function installColumnWindow(code: typeof tableColumnWindow): void {
+  (globalThis as Record<symbol, typeof tableColumnWindow>)[COLUMN_WINDOW_SLOT] =
+    code;
+}
+
+/** What windows a table's columns, once a feature has brought it. */
+export function readColumnWindow(): typeof tableColumnWindow | undefined {
+  return (globalThis as Record<symbol, typeof tableColumnWindow | undefined>)[
+    COLUMN_WINDOW_SLOT
+  ];
 }

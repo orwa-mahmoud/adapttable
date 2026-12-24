@@ -114,11 +114,11 @@ import type { RowReorderState } from "../rows/rowReorder";
 import { frontendRowModelOf } from "../source/rowModel";
 import type { TableRowDetail } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
-import { type ColumnWindow, injectColumnWindow } from "../virtual/columnWindow";
+import type { ColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
 import type { AwaitedWindow, BodyWindow } from "./windowedBody";
-import { readWindowMath } from "./windowMathSlot";
+import { readColumnWindow, readWindowMath } from "./windowMathSlot";
 
 /**
  * One row's actions cell: row editing's controls and the host's actions.
@@ -497,6 +497,38 @@ export function bodyWindowFor<TRow>(options: {
     overscan,
     injector,
   });
+}
+
+/**
+ * The columns the desktop table draws: a window of them once `virtualize()`
+ * has brought its code, else every one.
+ */
+export function columnWindowFor<TRow>(options: {
+  readonly table: DataTable<TRow>;
+  readonly featureOptions: Readonly<Record<string, unknown>>;
+  readonly scrollBox: () => HTMLElement | null;
+  /** While a print is laid out, every column renders. */
+  readonly printing?: Signal<boolean>;
+  readonly injector: Injector;
+}): Signal<ColumnWindow<TRow>> {
+  const { table, printing } = options;
+  const windowed =
+    options.featureOptions.virtualizeColumns === true
+      ? readColumnWindow()
+      : undefined;
+  if (windowed) {
+    return windowed<ColumnDef<TRow>>(table, {
+      enabled: computed(() => printing?.() !== true),
+      getScrollElement: options.scrollBox,
+      injector: options.injector,
+    });
+  }
+  return computed(() => ({
+    enabled: false,
+    columns: table.columns(),
+    paddingStart: 0,
+    paddingEnd: 0,
+  }));
 }
 
 interface SurfaceBodyInput<TRow> {
@@ -1180,17 +1212,10 @@ function surfaceViewFor<TRow>(
     root: () => null,
     injector,
   });
-  const columnWindow = injectColumnWindow<TRow>({
-    columns: table.columns,
-    enabled: featureOptions.virtualizeColumns === true,
-    widths: computed(() => table.layout().state.widths),
-    pinnedKeys: computed(() => {
-      const { pinned } = table.layout().state;
-      return new Set(
-        Object.keys(pinned).filter((key) => pinned[key] !== undefined)
-      );
-    }),
-    getScrollElement: () => null,
+  const columnWindow = columnWindowFor({
+    table,
+    featureOptions,
+    scrollBox: () => null,
     injector,
   });
   const rowKey = computed(() => options.rowKey);
