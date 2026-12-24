@@ -91,9 +91,9 @@ export const tailwindClassNames: DataTableClassNames = {
   pageEllipsis:
     "grid h-8 place-items-center px-1 text-gray-400 dark:text-zinc-500",
   chips: "flex flex-wrap gap-2 px-3 pb-2",
-  chip: "inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-1 text-xs text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300",
+  chip: "inline-flex items-center gap-1 rounded-3xl bg-indigo-50 px-2 py-1 text-xs text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300",
   chipRemove:
-    "rounded px-1 text-indigo-500 transition-colors hover:text-indigo-800 dark:hover:text-indigo-200",
+    "rounded px-1 [&[aria-label]]:-ms-1 [&[aria-label]]:-me-1.5 text-indigo-500 transition-colors hover:text-indigo-800 dark:hover:text-indigo-200",
   empty:
     "flex flex-wrap items-center justify-center gap-3 px-4 py-10 text-sm text-zinc-500 dark:text-zinc-400",
   emptyClear:
