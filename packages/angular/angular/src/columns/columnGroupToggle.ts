@@ -16,6 +16,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { CHEVRON_PRESS_AREA } from "../layout/pressArea";
 
 export type {
   ColumnGroupToggleButtonProps,
@@ -40,6 +41,7 @@ export interface ColumnGroupToggleSlots {
  */
 @Component({
   selector: "adapt-column-group-toggle-chrome",
+  styles: CHEVRON_PRESS_AREA,
   imports: [AdaptControl],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },

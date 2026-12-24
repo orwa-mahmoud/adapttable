@@ -133,7 +133,6 @@ import {
 } from "./navigation/contracts";
 import { keptByRow } from "./rows/keptByRow";
 import { withLiveSelection, withRowFields } from "./rows/liveRowState";
-import { useMissingSelection } from "./selection/missingSelection";
 import type {
   DataTableHandle,
   DataTableSurface,
@@ -368,15 +367,8 @@ export function useDataTableShell<TRow>(
     labels: resolved.value.labels,
     acrossPages: sourceCapabilities(source.value).selectAcrossPages,
   });
-  // A feature object written by hand turns selection on without its code.
-  const lacksSelection = () =>
-    selectionEnabled.value && resolved.value.rowSelectionModel === undefined;
-  const loadedSelection = useMissingSelection(lacksSelection);
   const selectionState = keptPart(
-    () =>
-      lacksSelection()
-        ? loadedSelection.value
-        : resolved.value.rowSelectionModel,
+    () => resolved.value.rowSelectionModel,
     (useModel) =>
       withTableStore(tableStore, () =>
         // Active is unset during setup, where the selection follows the

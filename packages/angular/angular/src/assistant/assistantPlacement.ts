@@ -7,6 +7,7 @@ import {
   type TableAssistantBoundary,
 } from "@adapttable/core/binding";
 import {
+  afterNextRender,
   assertInInjectionContext,
   DestroyRef,
   inject,
@@ -15,6 +16,7 @@ import {
   signal,
 } from "@angular/core";
 
+import { reusesServerRender } from "../hooks/mediaQuery";
 import { onBrowser } from "../hooks/platform";
 
 export type { TableAssistantBoundary } from "@adapttable/core/binding";
@@ -28,16 +30,24 @@ export function floatingStyle(boundary: TableAssistantBoundary) {
 export function launcherStyle(boundary: TableAssistantBoundary) {
   return assistantLauncherStyle(boundary !== "viewport");
 }
-/** Follow width changes, even in browsers without matchMedia. @public */
+/**
+ * Follow width changes, even in browsers without matchMedia. A server has no
+ * width, so there the window fits; a chrome Angular hydrates starts from that
+ * answer and takes the page's own once its first draw has reused the markup.
+ * @public
+ */
 export function injectAssistantFloatingFits(): Signal<boolean> {
   assertInInjectionContext(injectAssistantFloatingFits);
   const destroy = inject(DestroyRef);
-  const browser = onBrowser(inject(Injector));
-  const fits = signal(!browser || floatingFits(window.innerWidth));
+  const injector = inject(Injector);
+  const browser = onBrowser(injector);
+  const hydrating = browser && reusesServerRender(injector);
+  const fits = signal(!browser || hydrating || floatingFits(window.innerWidth));
   if (browser) {
     const notify = () => {
       fits.set(floatingFits(window.innerWidth));
     };
+    if (hydrating) afterNextRender(notify);
     const query =
       typeof window.matchMedia === "function"
         ? window.matchMedia(`(min-width: ${String(FLOATING_MIN_WIDTH)}px)`)

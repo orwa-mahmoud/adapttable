@@ -74,6 +74,27 @@ export interface AdaptMobileSlots {
       :host ::ng-deep [data-adapttable-part="virtual-spacer"] {
         grid-column: 1 / -1;
       }
+      /* What a reader presses in a card takes a whole fingertip. */
+      :host
+        ::ng-deep
+        [data-adapttable-part="group-card"]
+        [data-adapttable-part="group-toggle"],
+      :host
+        ::ng-deep
+        [data-adapttable-part="card"]
+        [data-adapttable-part="row-move-menu-trigger"] {
+        min-width: 44px;
+        min-height: 44px;
+      }
+      /* The label around a checkbox: a press beside the box toggles it. */
+      :host ::ng-deep .adapt-fingertip {
+        display: inline-flex;
+        min-width: 44px;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
     `,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
