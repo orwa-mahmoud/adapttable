@@ -1,6 +1,7 @@
 /** Mounted native controls: no browser interaction is delegated to the binding. */
 import type { TableAssistantProps } from "@adapttable/angular";
 import type { TableAssistantView } from "@adapttable/angular/adapter";
+import { AdaptDataTable } from "@adapttable/angular-cdk";
 import { Component, computed, signal } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -46,6 +47,33 @@ class Host {
       this.open.set(value);
     },
     ...this.extras(),
+  }));
+}
+/** A right-to-left table whose assistant is given no direction. */
+@Component({
+  providers: fixtureOverlayProviders,
+  imports: [AdaptDataTable],
+  template: `<adapt-data-table
+    dir="rtl"
+    [data]="[]"
+    [columns]="[]"
+    [rowKey]="rowKey"
+    [urlSync]="false"
+    [forceMobile]="false"
+    [features]="features"
+    [assistant]="assistant()"
+  />`,
+})
+class RtlTableHost {
+  readonly rowKey = () => "";
+  readonly features = [tableAssistant()];
+  readonly presentation =
+    signal<NonNullable<TableAssistantProps["presentation"]>>("sheet");
+  readonly assistant = computed((): TableAssistantProps => ({
+    assistant: VIEW,
+    open: true,
+    onOpenChange: () => undefined,
+    presentation: this.presentation(),
   }));
 }
 /** Keep the exported sheet slot mounted while the host changes its open prop. */
@@ -518,5 +546,13 @@ describe("native assistant", () => {
     expect(button?.getAttribute("aria-label")).toBe("Ask about edit again");
     button?.click();
     expect(revokeAlwaysAllow).toHaveBeenCalledWith("edit");
+  });
+  it("opens its sheet in the direction of the table it belongs to", async () => {
+    const fixture = TestBed.createComponent(RtlTableHost);
+    owner = fixture.nativeElement as HTMLElement;
+    document.body.append(owner);
+    await settle(fixture);
+    expect(part("assistant-sheet")?.dir).toBe("rtl");
+    fixture.destroy();
   });
 });

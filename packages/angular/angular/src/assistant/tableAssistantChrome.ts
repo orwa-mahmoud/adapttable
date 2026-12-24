@@ -1,5 +1,8 @@
 /** The assistant's structure, keyboard behavior and announcements; controls belong to the kit. */
-import type { TableAssistantProps } from "@adapttable/angular";
+import {
+  ADAPTTABLE_SLOT_TABLE,
+  type TableAssistantProps,
+} from "@adapttable/angular";
 import { type AgentApprovalPending } from "@adapttable/core";
 import {
   type AgentApprovalButtonProps,
@@ -285,6 +288,8 @@ export class AdaptTableAssistantChrome {
     if (this.resolved() === "sheet") return this.slots().Sheet;
     return this.slots().Panel;
   });
+  /** The table this assistant is composed in; none when mounted by itself. */
+  private readonly table = inject(ADAPTTABLE_SLOT_TABLE, { optional: true });
   protected readonly surfaceProps = computed(() => {
     const children = this.contents();
     if (!children) return null;
@@ -299,13 +304,16 @@ export class AdaptTableAssistantChrome {
         ...common,
         style: floatingStyle(this.props().boundary ?? "viewport"),
       };
-    if (this.resolved() === "sheet")
+    if (this.resolved() === "sheet") {
+      // A kit may draw its sheet outside the table, where it inherits none.
+      const dir = this.props().dir ?? this.table?.dir?.();
       return {
         ...common,
         open: true,
         onClose: this.close,
-        ...(this.props().dir ? { dir: this.props().dir } : {}),
+        ...(dir ? { dir } : {}),
       };
+    }
     return common;
   });
   private voiceWasOpen = false;
