@@ -65,6 +65,13 @@ function props(
   return { state, columns, labels: defaultLabels, mobile };
 }
 
+/** Open one of the panel's selects and pick an entry by its caption. */
+function choose(name: string, option: string) {
+  fireEvent.mouseDown(screen.getByRole("combobox", { name }));
+  const entries = screen.getAllByTitle(option);
+  fireEvent.click(entries[entries.length - 1]!);
+}
+
 describe("GroupingPanel (antd)", () => {
   it("renders visible kit-owned drop targets and accessible chip controls", () => {
     const { state, remove, moveBy } = panelState();
@@ -114,6 +121,33 @@ describe("GroupingPanel (antd)", () => {
         name: "Remove Team from grouping",
       })
     ).toHaveStyle({ minHeight: "44px" });
+
+    choose("Add grouping column", "Amount");
+    expect(state.add).toHaveBeenCalledWith("amount");
+  });
+
+  it("says who set a total the reader cannot change", () => {
+    const { state } = panelState();
+    state.aggregations = {
+      items: [
+        {
+          columnKey: "amount",
+          operationId: "sum",
+          editable: false,
+          origin: "declared",
+          operations: [{ id: "sum", builtIn: true }],
+        },
+      ],
+      candidates: [],
+      atDefaults: true,
+      hasDefaults: true,
+    };
+    renderAntd(<GroupingPanel {...props(state)} />);
+
+    expect(screen.getByText("Set by the app")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("combobox", { name: "Amount aggregation" })
+    ).toBeNull();
   });
 
   it("edits aggregations and restores declared defaults", () => {
@@ -157,6 +191,10 @@ describe("GroupingPanel (antd)", () => {
     expect(
       screen.getByRole("combobox", { name: "Add aggregation column" })
     ).toBeInTheDocument();
+    choose("Amount aggregation", "Average");
+    expect(state.setAggregateOperation).toHaveBeenCalledWith("amount", "avg");
+    choose("Add aggregation column", "Team");
+    expect(state.addAggregate).toHaveBeenCalledWith("team");
     fireEvent.click(
       screen.getByRole("button", { name: "Remove Amount aggregation" })
     );

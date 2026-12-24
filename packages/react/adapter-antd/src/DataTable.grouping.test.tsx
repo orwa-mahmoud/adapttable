@@ -68,6 +68,20 @@ function columnOffset(row: Element, key: string): number {
 }
 
 describe("<DataTable> row grouping (antd)", () => {
+  it("asks the host for a class only for the rows it gave", () => {
+    const rowClassName = vi.fn((row: Row) => `row-${row.name.toLowerCase()}`);
+    renderHarness({
+      override: {
+        rowClassName,
+        extraRows: [{ key: "note", kind: "fullWidth", render: () => "Note" }],
+      },
+    });
+
+    expect(rowClassName.mock.calls.length).toBeGreaterThan(0);
+    for (const [row] of rowClassName.mock.calls) expect(ROWS).toContain(row);
+    expect(screen.getByText("Ada").closest("tr")).toHaveClass("row-ada");
+  });
+
   it.each([
     [false, false],
     [false, true],
@@ -112,7 +126,7 @@ describe("<DataTable> row grouping (antd)", () => {
     renderHarness();
     expect(part("group-row")).toBeInTheDocument();
     expect(
-      screen.getAllByRole("button", { name: /group$/i }).length
+      screen.getAllByRole("button", { name: /^Collapse group: / }).length
     ).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("Ada")).toBeInTheDocument();
 
