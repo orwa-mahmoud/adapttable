@@ -120,9 +120,27 @@ describe("rows made selectable without the selection() factory", () => {
     ]);
   });
 
-  it("names the feature to compose for an object that leaves the code out", () => {
-    const shell = table([{ id: "mine", apply: () => ({ selectable: true }) }]);
-    expect(shell.selection.value).toBeUndefined();
+  it("selects with an object that leaves the code out, once it has loaded", async () => {
+    const onSelectionChange = vi.fn();
+    const shell = table([
+      {
+        id: "mine",
+        apply: () => ({
+          selectable: true,
+          defaultSelectedIds: ["a"],
+          onSelectionChange,
+        }),
+      },
+    ]);
+    await vi.waitFor(() => {
+      expect(shell.desktop.value.rows[0]?.checkboxAttrs?.checked).toBe(true);
+    });
+    shell.desktop.value.rows[1]?.checkboxAttrs?.onChange();
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["a", "b"]);
+  });
+
+  it("names the feature that selects from the start", () => {
+    table([{ id: "mine", apply: () => ({ selectable: true }) }]);
     expect(warned()).toContain(NOTICE);
     expect(warned()).toContain("`selection()`");
   });
