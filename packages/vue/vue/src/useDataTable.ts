@@ -1,6 +1,5 @@
 /** Destructurable readonly projections and stable actions, with no rendered UI. */
 import {
-  autoSizeColumns,
   type Direction,
   pageSizeOptions,
   type SortByOption,
@@ -22,12 +21,10 @@ import {
   clearChromeFilters,
   clearSearchAndFilters,
   columnFlexShares,
-  columnPinInsets,
   columnValue,
   computePagination,
   declaredColumnLayout,
   deriveSortByOptions,
-  desktopChromeMetrics,
   devWarn,
   fetchNextBodyPage,
   gridContainerAttributes,
@@ -36,11 +33,9 @@ import {
   headerRowAttributes,
   type MeasuredRailWidths,
   nextSort,
-  observeRailWidths,
   observeScrollBoxWidth,
   paginationSlots,
   PIN_Z,
-  pinnedCellStyle,
   resolveAssembly,
   resolveTableLabels,
   resolveTableStatus,
@@ -79,6 +74,7 @@ import {
   resolveColumns,
 } from "./columnDef";
 import type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
+import { LAYOUT_MEASURES, type MeasuredLayout } from "./columns/layoutMeasures";
 import { keptByRow } from "./rows/keptByRow";
 import { useSearchInput } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
@@ -222,6 +218,10 @@ export function useDataTable<TRow>(
     },
     { flush: "post" }
   );
+  // What a live layout brings to measure and place its columns with.
+  const measures = computed(
+    () => (liveLayout.value as MeasuredLayout | undefined)?.[LAYOUT_MEASURES]
+  );
   const authoredLayout = computed(
     () => liveLayout.value ?? declaredLayout.value
   );
@@ -248,7 +248,7 @@ export function useDataTable<TRow>(
       available: isMobile.value ? undefined : boxWidth.value,
       widths: columnWidths,
     });
-    const insets = columnPinInsets(
+    const insets = measures.value?.pinInsets(
       columns,
       { pinned: authored.state.pinned, widths: columnWidths },
       boxWidth.value
@@ -256,7 +256,7 @@ export function useDataTable<TRow>(
     const layout: ColumnLayout<TRow> = {
       ...authored,
       visibleColumns: columns,
-      pinOffset: (key) => insets.get(key),
+      pinOffset: (key) => insets?.get(key),
     };
     return {
       layout,
@@ -424,11 +424,10 @@ export function useDataTable<TRow>(
         if (Object.keys(railWidths.value).length > 0) railWidths.value = {};
         return;
       }
-      onCleanup(
-        observeRailWidths(head, (widths) => {
-          railWidths.value = widths;
-        })
-      );
+      const stop = measures.value?.observeRails(head, (widths) => {
+        railWidths.value = widths;
+      });
+      if (stop) onCleanup(stop);
     },
     { flush: "post", immediate: true }
   );
@@ -466,7 +465,7 @@ export function useDataTable<TRow>(
   );
   const railMetrics = computed(() => {
     const measured = railWidths.value;
-    return desktopChromeMetrics({
+    return measures.value?.railMetrics({
       expandable: measured.expansion !== undefined,
       showReorder: measured.reorder !== undefined,
       hasSelection: measured.selection !== undefined,
@@ -475,13 +474,15 @@ export function useDataTable<TRow>(
     });
   });
   // Numbers, so a cell or rail redraws only when its own inset moves.
-  const leadStart = computed(() => railMetrics.value.leads.start ?? 0);
-  const leadEnd = computed(() => railMetrics.value.leads.end ?? 0);
+  const leadStart = computed(() => railMetrics.value?.leads.start ?? 0);
+  const leadEnd = computed(() => railMetrics.value?.leads.end ?? 0);
+  const railInset = (rail: TableRail): ComputedRef<number> =>
+    computed(() => railMetrics.value?.railInsets[rail] ?? 0);
   const railInsets: Readonly<Record<TableRail, ComputedRef<number>>> = {
-    expand: computed(() => railMetrics.value.railInsets.expand),
-    reorder: computed(() => railMetrics.value.railInsets.reorder),
-    selection: computed(() => railMetrics.value.railInsets.selection),
-    actions: computed(() => railMetrics.value.railInsets.actions),
+    expand: railInset("expand"),
+    reorder: railInset("reorder"),
+    selection: railInset("selection"),
+    actions: railInset("actions"),
   };
   // A kit may draw its rail cell as a component; its root is the cell.
   const holdRailHead = elementRef<Element>(
@@ -491,7 +492,7 @@ export function useDataTable<TRow>(
     (component) => (component.$el instanceof Element ? component.$el : null)
   );
   const pinStyle = (key: string, header: boolean) =>
-    pinnedCellStyle(
+    measures.value?.pinnedStyle(
       layout.value.pinOffset(key),
       header ? PIN_Z.headerPinned : PIN_Z.body,
       { start: leadStart.value, end: leadEnd.value }
@@ -615,7 +616,7 @@ export function useDataTable<TRow>(
     loadMore,
     autoSizeColumns: (root: HTMLElement | null): void => {
       if (root)
-        autoSizeColumns(
+        measures.value?.autoSize(
           root,
           columns.value.map((column) => column.key),
           layout.value.setWidth
@@ -628,9 +629,9 @@ export function useDataTable<TRow>(
      * the table hands it, so a min-width built from it would widen the table,
      * which widens the rail again; the pin insets read the rendered widths.
      */
-    railWidth: computed(() => railMetrics.value.extraMinWidth),
+    railWidth: computed(() => railMetrics.value?.extraMinWidth ?? 0),
     autoSizeColumn: (root: HTMLElement | null, key: string): void => {
-      if (root) autoSizeColumns(root, [key], layout.value.setWidth);
+      if (root) measures.value?.autoSize(root, [key], layout.value.setWidth);
     },
     tableAttrs: () =>
       toVueAttrs({
@@ -671,7 +672,7 @@ export function useDataTable<TRow>(
       const pinned = pinnedSides[side].value;
       const inset = railInsets[rail].value;
       const stickyStyle = header ? headerStickyStyle() : undefined;
-      const pinStyle = pinnedCellStyle(
+      const pinStyle = measures.value?.pinnedStyle(
         pinned ? { side, inset } : undefined,
         header ? PIN_Z.headerPinned : PIN_Z.body
       );

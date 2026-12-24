@@ -27,6 +27,10 @@ import { mountColumnResize } from "../columns/columnResize";
 import type { ExtraRow } from "../rows/extraRows";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { selectionByRowKey } from "../selection/selectionByRowKey";
+import {
+  ROW_SELECTION_OPTION,
+  selectingFeature,
+} from "../selection/selectionFeature";
 import type { MaybeRefOrGetterOptional } from "../store";
 import type {
   NoCall,
@@ -59,6 +63,7 @@ function rowAware<TRow>(feature: CoreFeature<TRow>): TableFeature<TRow> {
   return {
     id: feature.id,
     labels: feature.labels,
+    contrast: feature.contrast,
     apply: (input) => feature.apply?.(input) ?? {},
     setup: feature.setup ? (host) => feature.setup?.(host) : undefined,
     mount: feature.mount?.bind(feature),
@@ -109,16 +114,22 @@ export function selection<TRow>(
     const base = rowAware(coreSelection(options));
     const byOwnId: TableFeature<TRow> = {
       ...base,
-      apply: (input) => ({ ...base.apply?.(input), selectionByRowKey }),
+      apply: (input) => ({
+        ...base.apply?.(input),
+        ...ROW_SELECTION_OPTION,
+        selectionByRowKey,
+      }),
     };
     return byOwnId;
   }
   const { selectedIds, defaultSelectedIds, onSelectionChange } = options;
-  return coreSelection<unknown, MaybeRefOrGetterOptional<readonly string[]>>({
-    selectedIds,
-    defaultSelectedIds,
-    onSelectionChange,
-  });
+  return selectingFeature(
+    coreSelection<unknown, MaybeRefOrGetterOptional<readonly string[]>>({
+      selectedIds,
+      defaultSelectedIds,
+      onSelectionChange,
+    })
+  );
 }
 /**
  * Apply the column layout a table is given: the hidden columns, order, pins

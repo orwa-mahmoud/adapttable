@@ -26,11 +26,7 @@
  */
 
 import type { ColumnMetadata, ExtraFilters } from "../contracts/columns";
-import type {
-  FacetMap,
-  QueryFilterGroup,
-  TableQuery,
-} from "../contracts/query";
+import type { FacetMap, QueryFilterGroup } from "../contracts/query";
 import type { FeatureHostState } from "../features/currentHost";
 import type { FilterDef, FilterRuntime } from "../filters/filterDefs";
 import type { FilterEngine } from "../filters/filterEngine";
@@ -47,10 +43,8 @@ import {
 import { stableKey } from "../utils/stableKey";
 import {
   createFilterOptionsLoader,
-  createQueryEmitter,
   type DataTier,
   type LoadedFilterOption,
-  type QueryEmitter,
   resolveDataTier,
   type TableQueryListener,
   warnDataTierMisuse,
@@ -92,6 +86,7 @@ export function tierRows<TRow>(
 }
 import { createSourceSignal, memoOne } from "./sourceState";
 import type { TableSource } from "./TableSource";
+import { createViewNotifier } from "./viewNotifier";
 
 const EMPTY_REGISTRY: FilterTypeRegistry = {
   get: () => undefined,
@@ -204,19 +199,6 @@ export interface TableData<TRow> {
   readonly revision: () => number;
 }
 
-/** The change notice a frontend table's `onViewChange` receives. */
-function noticeOf<TRow>(source: TableSource<TRow>): TableQuery {
-  return {
-    page: source.page,
-    limit: source.limit,
-    search: source.search,
-    sortBy: source.sortBy,
-    sortDir: source.sortDir,
-    sortLevels: source.sortLevels ?? [],
-    filters: source.extra,
-  };
-}
-
 /**
  * The filter tree as a row filter. An engine that can prepare a tree reads it
  * once for a pass over the rows.
@@ -272,9 +254,7 @@ export function createTableData<TRow>(): TableData<TRow> {
   let loadedOptions: Record<string, readonly LoadedFilterOption[]> = {};
   let latest:
     { config: TableDataConfig<TRow>; plan: TableDataPlan<TRow> } | undefined;
-  let abortNotice: (() => void) | undefined;
-  let emitter: QueryEmitter | undefined;
-  let notice: { query: TableQuery; key: string } | undefined;
+  const notifier = createViewNotifier<TRow>();
 
   const extensionsOf = memoOne(
     (
@@ -384,12 +364,7 @@ export function createTableData<TRow>(): TableData<TRow> {
     finish({ resolved, frontend }) {
       if (!latest) return resolved;
       const { config, plan: planned } = latest;
-      // The key the table mounted with is already seen: a notification is a
-      // CHANGE, and the mount is not one.
-      const query = noticeOf(frontend);
-      const key = stableKey(query);
-      emitter ??= createQueryEmitter(key);
-      notice = { query, key };
+      notifier.note(frontend);
       const facets = facetsOf(
         config.engine,
         resolved.facets,
@@ -403,22 +378,13 @@ export function createTableData<TRow>(): TableData<TRow> {
       return withFacets(resolved, facets);
     },
     commit() {
-      if (!emitter || !notice || !latest) return;
+      if (!latest) return;
       const { config, plan: planned } = latest;
-      const abort = emitter.emitIfChanged(
-        planned.tier === "frontend" ? config.onViewChange : undefined,
-        notice.query,
-        notice.key
+      notifier.commit(
+        planned.tier === "frontend" ? config.onViewChange : undefined
       );
-      if (abort) {
-        abortNotice?.();
-        abortNotice = abort;
-      }
     },
-    dispose() {
-      abortNotice?.();
-      abortNotice = undefined;
-    },
+    dispose: notifier.dispose,
     loadOptions() {
       if (!latest?.config.engine) return () => undefined;
       const { plan: planned } = latest;

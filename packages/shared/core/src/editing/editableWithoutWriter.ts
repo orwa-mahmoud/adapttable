@@ -23,16 +23,16 @@ export function warnEditableWithoutWriter(
   editable: boolean,
   host: Readonly<CellWriters>
 ): void {
-  if (
+  devWarn(() =>
     !editable ||
     host.onCellEdit ||
     host.onRowEdit ||
     host.onBatchEdit ||
     host.onCellPaste ||
     host.onCellFill
-  )
-    return;
-  devWarn(
-    "columns declare `editable` but no edit handler is composed, so cells cannot be edited. Add `editing(handler)` to the table's features."
+      ? []
+      : [
+          "columns declare `editable` but no edit handler is composed, so cells cannot be edited. Add `editing(handler)` to the table's features.",
+        ]
   );
 }

@@ -26,19 +26,17 @@ import type {
 import { computed, watch } from "vue";
 
 import { UNDO_REDO_CONTROL } from "./actions/contracts";
-import { drawnRowEditing } from "./editing/editableUnitModel";
 import {
   type EditHistoryOptions,
   type TableEditingOptions,
   useTableEditing,
 } from "./editing/editingModels";
+import { editingModelKey } from "./editing/rowEditor";
 import { toolbarEntry } from "./features/toolbarEntries";
 import {
   editHistoryModelKey,
   type EditingChromeModel,
   editingChromeModelKey,
-  editingDrawnKey,
-  editingModelKey,
 } from "./layout/modelChannels";
 export type EditingOptions<TRow> = Omit<
   TableEditingOptions<TRow>,
@@ -123,7 +121,6 @@ function useEditing<TRow>(context: FeatureMountContext<TRow>): void {
         : undefined,
     };
   });
-  context.state.set(editingDrawnKey<TRow>(), drawnRowEditing);
   watch(
     [context.root, context.active, () => context.options.value.editActivation],
     ([root, live, activation], _old, onCleanup) => {
@@ -161,6 +158,7 @@ export function editing<TRow>(
   return {
     id: base.id,
     labels: base.labels,
+    contrast: base.contrast,
     apply: (input) => ({ ...base.apply?.(input), editingModel: useEditing }),
     requiredSlots: [EDITABLE_CELL],
   };
@@ -179,6 +177,7 @@ export function rowEditing<TRow>(
   return {
     id: base.id,
     labels: base.labels,
+    contrast: base.contrast,
     apply: (input) => ({ ...base.apply?.(input), editingModel: useEditing }),
     requiredSlots: [EDITABLE_CELL, ROW_EDIT_ACTIONS],
   };
@@ -197,6 +196,7 @@ export function batchEditing<TRow>(
   return {
     id: base.id,
     labels: base.labels,
+    contrast: base.contrast,
     apply: (input) => ({ ...base.apply?.(input), editingModel: useEditing }),
     requiredSlots: [EDITABLE_CELL, BATCH_EDIT_BAR],
   };
@@ -235,6 +235,7 @@ export type {
   RowEditActionsProps,
 } from "./editing/rowEditChrome";
 export * from "./editing/rowEditChrome";
+export { editingModelKey } from "./editing/rowEditor";
 export type { StaticTableFeature, TableFeature } from "./features/tableFeature";
 export type { EditingChromeModel } from "./layout/modelChannels";
 export {
@@ -242,7 +243,6 @@ export {
   editableCellSlotKey,
   editHistoryModelKey,
   editingChromeModelKey,
-  editingModelKey,
   rowEditActionsSlotKey,
 } from "./layout/modelChannels";
 export type { ExternalStoreOptions } from "./store";

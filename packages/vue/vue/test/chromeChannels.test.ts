@@ -29,6 +29,7 @@ import {
 } from "../src/actions/contracts";
 import { ColumnGroupToggleChrome } from "../src/columns/columnGroupToggle";
 import { undoRedoButtons } from "../src/editing";
+import { editingModelKey } from "../src/editing/rowEditor";
 import {
   collapsibleColumnGroups,
   selection,
@@ -46,7 +47,6 @@ import {
   COLUMN_RESIZE_MODEL,
   editableCellSlotKey,
   editHistoryModelKey,
-  editingModelKey,
   headerFilterModelKey,
   headerFilterSlotKey,
   type RowActionControlsProjector,

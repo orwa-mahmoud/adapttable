@@ -176,6 +176,7 @@ export {
   BatchEditBarChrome,
   RowEditActionsChrome,
 } from "./editing/rowEditChrome";
+export { EDITING_MODEL, editingModelKey } from "./editing/rowEditor";
 export type {
   ExportChromeProps,
   ExportProgressChromeProps,
@@ -342,9 +343,7 @@ export {
   editableCellSlotKey,
   editHistoryModelKey,
   EDITING_CHROME_MODEL,
-  EDITING_MODEL,
   editingChromeModelKey,
-  editingModelKey,
   filterViewKey,
   HEADER_FILTER_MODEL,
   headerFilterModelKey,
@@ -416,9 +415,7 @@ export type { CellRange, FindButtonControlProps } from "./navigation/contracts";
 export {
   FILL_HANDLE_CONTROL,
   FIND_BUTTON,
-  FIND_MODEL,
   GRID_ANNOUNCER,
-  GRID_FOCUS_MODEL,
   SELECTION_STATS_MODEL,
 } from "./navigation/contracts";
 export type {
@@ -442,6 +439,7 @@ export {
   SelectionStatsChrome,
   StatusBarChrome,
 } from "./navigation/navigationChrome";
+export { FIND_MODEL, GRID_FOCUS_MODEL } from "./navigation/rowNavigation";
 export type {
   ManagedOverlayPanelProps,
   OverlayCloseReason,
@@ -471,7 +469,6 @@ export {
   groupingPanelControlKey,
   groupingPanelModelKey,
   rowReorderControlKey,
-  rowReorderModelKey,
 } from "./specialized/contracts";
 export type {
   GroupingPanelChromeProps,
@@ -911,6 +908,7 @@ export type {
 } from "./specialized/rowMoveMenu";
 export { useRowMoveFrame, useRowMoveSession } from "./specialized/rowMoveMenu";
 export type { VueRowReorderModel } from "./specialized/rowReorder";
+export { rowReorderModelKey } from "./specialized/rowReordering";
 export type { RowReorderKit } from "./specialized/rowReorderControls";
 export { rowReorderControls } from "./specialized/rowReorderControls";
 export type { BodyWindowModel } from "./specialized/virtualize";

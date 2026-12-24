@@ -16,6 +16,7 @@ import {
   type ComputedRef,
   type MaybeRefOrGetter,
   shallowReactive,
+  type ShallowRef,
   shallowRef,
   toValue,
   watch,
@@ -55,11 +56,20 @@ export interface RowSelection {
   rowCheckboxAttrs(id: string): SelectionCheckboxAttrs;
   headerCheckboxAttrs(): SelectionCheckboxAttrs;
 }
+/**
+ * Row selection over the current rows.
+ *
+ * @param input - The rows, their ids and the host's selection.
+ * @param active - Whether the selection may act. Left out, it follows the
+ *   component or scope this is called in.
+ *
+ * @public
+ */
 export function useRowSelection<TRow>(
-  input: MaybeRefOrGetter<RowSelectionOptions<TRow>>
+  input: MaybeRefOrGetter<RowSelectionOptions<TRow>>,
+  active: Readonly<ShallowRef<boolean>> = useScopeActivity()
 ): RowSelection {
   const options = computed(() => toValue(input));
-  const active = useScopeActivity();
   const enabled = computed(() => toValue(options.value.enabled) ?? true);
   const available = computed(() => active.value && enabled.value);
   const lifetime = shallowRef(0);

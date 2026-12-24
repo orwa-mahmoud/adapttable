@@ -1048,8 +1048,10 @@ return cleanup callbacks. Guard external effects using `active`: mount runs
 while composing the feature, including server setup, rather than being an alias
 for Vue's `onMounted`.
 
-`feature(id, patch?, setup?)` creates a declaration. `extendFeature(base,
-renders)` appends typed render fills. `normalizeFeatures(features)` validates
+`feature(id, patch?, setup?)` creates a declaration, with the code the patch's
+options run on: `feature("mine", { selectable: true })` selects rows. An object
+written without it brings no code, so compose `selection()` with it; a
+development warning says so. `extendFeature(base, renders)` appends typed render fills. `normalizeFeatures(features)` validates
 IDs/callbacks and resolves duplicates before application: the last declaration
 wins, with a development warning. `featureOptionsOf(features)` merges patches;
 call it after normalization. `featureSlotFillsOf(features)` returns slot fills

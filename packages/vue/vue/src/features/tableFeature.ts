@@ -302,20 +302,6 @@ export function assertRequiredSlots<TRow>(
           `AdaptTable: feature "${feature.id}" requires the adapter control slot "${slot.id}".`
         );
 }
-/** The row is the table's own when the feature is written inside it. @public */
-export function feature<TRow>(...form: NoCall): RowTypedFeature<TRow>;
-export function feature<TRow>(
-  id: string,
-  patch?: FeaturePatch<TRow>,
-  setup?: TableFeature<TRow>["setup"]
-): TableFeature<TRow>;
-export function feature<TRow>(
-  id: string,
-  patch?: FeaturePatch<TRow>,
-  setup?: TableFeature<TRow>["setup"]
-): TableFeature<TRow> {
-  return { id, apply: patch === undefined ? undefined : () => patch, setup };
-}
 export function extendFeature<
   TFeature extends {
     readonly renders?: readonly FeatureRender<never, VNodeChild>[];

@@ -36,9 +36,11 @@ function layoutNeedsFeature({
 export function warnUnappliedColumnLayout(
   layout: Partial<ColumnLayoutState> | undefined
 ): void {
-  if (layout && layoutNeedsFeature(layout)) {
-    devWarn(
-      "a column layout is passed but no layout feature is composed — its hidden columns, order, pins and widths are not applied. Add `columnLayout()` from the kit's `/column-layout` entry to the table's features."
-    );
-  }
+  devWarn(() =>
+    layout && layoutNeedsFeature(layout)
+      ? [
+          "a column layout is passed but no layout feature is composed — its hidden columns, order, pins and widths are not applied. Add `columnLayout()` from the kit's `/column-layout` entry to the table's features.",
+        ]
+      : []
+  );
 }

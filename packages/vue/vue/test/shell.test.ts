@@ -204,6 +204,51 @@ describe("shared Vue shell", () => {
     expect(fixture.element.querySelector("input:checked")).not.toBeNull();
     fixture.unmount();
   });
+  it("selects rows from the moment a selecting feature is composed", async () => {
+    const onSelectionChange = vi.fn();
+    const features = shallowRef<readonly ComposedFeature<Row>[]>([]);
+    const fixture = mount(() => ({
+      data,
+      columns,
+      rowKey: (row) => row.id,
+      urlSync: false,
+      features: features.value,
+    }));
+    const { shell, element } = fixture;
+    expect(shell.selection.value).toBeUndefined();
+    expect(element.querySelector("input")).toBeNull();
+    features.value = [
+      selection({ defaultSelectedIds: ["g"], onSelectionChange }),
+    ];
+    await nextTick();
+    expect(element.querySelectorAll("tbody input:checked")).toHaveLength(1);
+    element.querySelector<HTMLInputElement>("tbody input")?.click();
+    expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith(["g", "a"]);
+    fixture.unmount();
+    shell.selection.value?.toggle("a");
+    expect(onSelectionChange).toHaveBeenCalledOnce();
+  });
+  it("finds what was selected when the feature is taken out and put back", async () => {
+    const features = shallowRef<readonly ComposedFeature<Row>[]>([selection()]);
+    const fixture = mount(() => ({
+      data,
+      columns,
+      rowKey: (row) => row.id,
+      urlSync: false,
+      features: features.value,
+    }));
+    const { shell } = fixture;
+    shell.selection.value?.toggle("g");
+    features.value = [];
+    await nextTick();
+    expect(shell.selection.value).toBeUndefined();
+    features.value = [selection()];
+    await nextTick();
+    expect([...(shell.selection.value?.selectedIds.value ?? [])]).toEqual([
+      "g",
+    ]);
+    fixture.unmount();
+  });
   it("keeps unchanged feature scopes on new arrays, reordered declarations and slot changes", async () => {
     const mounts: string[] = [];
     const cleanups: string[] = [];

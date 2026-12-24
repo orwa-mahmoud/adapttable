@@ -1,5 +1,5 @@
-import { rowReorderControlKey, rowReorderModelKey } from "./contracts";
-export { rowReorderControlKey, rowReorderModelKey } from "./contracts";
+import { rowReorderControlKey } from "./contracts";
+export { rowReorderControlKey } from "./contracts";
 /** Vue resource ownership and controls over core's one reorder controller. */
 import {
   type RowDragEvent,
@@ -45,6 +45,8 @@ import {
 import type { Attrs } from "../attrs";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { useExternalStore, useScopeActivity } from "../store";
+import { rowReorderModelKey } from "./rowReordering";
+export { rowReorderModelKey } from "./rowReordering";
 export type {
   RowDragEvent,
   RowKeyEvent,

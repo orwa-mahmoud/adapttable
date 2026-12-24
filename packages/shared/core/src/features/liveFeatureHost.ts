@@ -12,6 +12,7 @@ import type { Aggregator } from "../contracts/columns";
 import type { CustomCellEditorRender } from "../editing/cellEditing";
 import type { ExportWriterOption } from "../export/deferredWriter";
 import type { FilterTypeSpec } from "../filters/filterRegistry";
+import { invokeCleanups, rethrowFirst } from "./cleanups";
 import type {
   ColumnMenuActionFactory,
   ContextMenuItemsFactory,
@@ -113,21 +114,11 @@ export class LiveFeatureHost<
     const cleanups = this.featureDisposers.get(id);
     this.featureDisposers.delete(id);
     if (!cleanups) return;
-    let failed = false;
-    let firstError: unknown;
     for (const cleanup of cleanups) {
       const at = this.disposers.indexOf(cleanup);
       if (at >= 0) this.disposers.splice(at, 1);
-      try {
-        cleanup();
-      } catch (error) {
-        if (!failed) {
-          failed = true;
-          firstError = error;
-        }
-      }
     }
-    if (failed) throw firstError;
+    rethrowFirst(invokeCleanups(cleanups));
   }
 
   /** Run `cleanup` when the host is disposed. */
@@ -177,22 +168,11 @@ export class LiveFeatureHost<
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    let failed = false;
-    let firstError: unknown;
-    for (const cleanup of this.disposers) {
-      try {
-        cleanup();
-      } catch (error) {
-        if (!failed) {
-          failed = true;
-          firstError = error;
-        }
-      }
-    }
+    const failures = invokeCleanups(this.disposers);
     this.groupingById.clear();
     this.groupingOrder.length = 0;
     this.featureDisposers.clear();
-    if (failed) throw firstError;
+    rethrowFirst(failures);
   }
 }
 

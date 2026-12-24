@@ -31,6 +31,7 @@ Vue tables answer as the React and Angular ones do.
 - A live feed the app closes reports `closed`, and opens again when its address or `enabled` changes.
 - A relative date filter offers its days by name, with a number box for "last" and "next" days. The two bounds of a range filter are named From and To, in the header row too, a text filter shows its `placeholder`, and the empty choice of a select filter reads All.
 - A narrow table gives up the columns that set `responsivePriority`, highest number first; the cards keep every field.
+- `batchEditing()` outlines a changed cell, in a high-contrast theme too, and there the grouping panel keeps its frame.
 - A sort by several columns is announced level by level. Moving or sizing a column with the keyboard says where it went, or how wide it is, and the phone's sort button says what a press does, such as "Sort descending".
 - A row held by the pointer or the keyboard stays held while live rows arrive around it.
 - Focus stays in the table when a filter chip, a grouping chip, a saved view or the selection bar goes away.

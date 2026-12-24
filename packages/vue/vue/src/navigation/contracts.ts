@@ -3,6 +3,7 @@ import type { CellEdit, CellRange, SelectionStats } from "@adapttable/core";
 import {
   type FeatureNotice,
   featureSlotKey,
+  type FeatureStateKey,
   featureStateKey,
   FILL_HANDLE,
   type FillHandleCellSlotProps,
@@ -13,10 +14,34 @@ import {
 } from "@adapttable/core/binding";
 import type { ShallowRef } from "vue";
 
-export const GRID_FOCUS_MODEL = featureStateKey<GridFocusState>(
+import type { RowNavigation, RowPartInput } from "../layout/modelChannels";
+
+/**
+ * Where the grid's focus and the find state are read. A feature publishes them
+ * through `GRID_FOCUS_MODEL` and `FIND_MODEL`, which bring what draws the rows
+ * with them.
+ */
+export const GRID_FOCUS_STATE = featureStateKey<GridFocusState>(
   "vue-grid-focus-model"
 );
-export const FIND_MODEL = featureStateKey<FindInTableState>("vue-find-model");
+export const FIND_STATE = featureStateKey<FindInTableState>("vue-find-model");
+type MakeRowNavigation<TRow> = (
+  input: RowPartInput<TRow>
+) => RowNavigation<TRow>;
+/**
+ * What draws the rows, under a key for each feature that brings it: one of
+ * them taken out leaves the other's in place.
+ */
+export function gridNavigationKey<TRow>(): FeatureStateKey<
+  MakeRowNavigation<TRow>
+> {
+  return featureStateKey("vue-grid-row-navigation");
+}
+export function findNavigationKey<TRow>(): FeatureStateKey<
+  MakeRowNavigation<TRow>
+> {
+  return featureStateKey("vue-find-row-navigation");
+}
 /**
  * The notices of features that cannot run, kept by the features that raise
  * them. Unset until one does.
