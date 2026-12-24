@@ -32,6 +32,28 @@ describe("devWarn", () => {
     expect(warn.mock.calls[0]?.[1]).toBe(offline);
   });
 
+  it("logs every message a check finds, once each", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    devWarn(() => ["first", "second"]);
+    devWarn(() => ["second"]);
+    devWarn(() => []);
+    expect(warn.mock.calls).toEqual([
+      ["[adapttable] first"],
+      ["[adapttable] second"],
+    ]);
+  });
+
+  it("does not look for a warning in production builds", () => {
+    const check = vi.fn(() => ["never shown"]);
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      devWarn(check);
+      expect(check).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("is silent in production builds", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     vi.stubEnv("NODE_ENV", "production");

@@ -268,35 +268,33 @@ const toSortable = (value: unknown): SortableValue =>
     : null;
 
 /**
- * Dev-only: surface a sort that cannot resolve values (a silent no-op).
+ * What a sort that cannot resolve values (a silent no-op) is told.
  * The most common cause is forgetting to pass `columns`. A column that names
  * only its key sorts by the value at that key; a row without one says nothing
  * about the others.
  */
-function warnUnresolvableSort<TRow>(
+function unresolvableSort<TRow>(
   sortBy: string,
   column: ColumnMetadata<TRow> | undefined,
   rows: readonly TRow[],
   locale: string | undefined,
   getSortValue?: (row: TRow, columnKey: string) => SortableValue
-): void {
-  if (getSortValue) return;
+): readonly string[] {
+  if (getSortValue) return [];
   if (!column) {
-    devWarn(
-      `sortBy "${sortBy}" matches no column — pass \`columns\` (or \`getSortValue\`) to useFrontendData so client-side sorting can resolve values.`
-    );
-    return;
+    return [
+      `sortBy "${sortBy}" matches no column — pass \`columns\` (or \`getSortValue\`) to useFrontendData so client-side sorting can resolve values.`,
+    ];
   }
   const first = rows[0];
-  if (column.sortValue || first === undefined) return;
+  if (column.sortValue || first === undefined) return [];
   const value = column.accessor
     ? column.accessor(first)
     : cellValue(first, column, locale);
-  if (value != null && toSortable(value) === null) {
-    devWarn(
-      `column "${sortBy}" has no sortable value — ${column.accessor ? "its accessor returns" : "its key holds"} a non-primitive; add a \`sortValue\` extractor to the column.`
-    );
-  }
+  if (value == null || toSortable(value) !== null) return [];
+  return [
+    `column "${sortBy}" has no sortable value — ${column.accessor ? "its accessor returns" : "its key holds"} a non-primitive; add a \`sortValue\` extractor to the column.`,
+  ];
 }
 
 /**
@@ -593,15 +591,17 @@ export function createFrontendSourceWith<TRow>(
 
     const { sortBy, sortDir, sortLevels } = view;
     const sorted = reader.rows("full");
-    if (sortLevels.length === 0 && sortBy && sortDir) {
-      warnUnresolvableSort(
-        sortBy,
-        config.columns?.find((column) => column.key === sortBy),
-        sorted,
-        config.locale,
-        config.getSortValue
-      );
-    }
+    devWarn(() =>
+      sortLevels.length === 0 && sortBy && sortDir
+        ? unresolvableSort(
+            sortBy,
+            config.columns?.find((column) => column.key === sortBy),
+            sorted,
+            config.locale,
+            config.getSortValue
+          )
+        : []
+    );
 
     // The engine owns clamping, so `page` is the page actually shown.
     const snapshot = reader.snapshot();

@@ -15,13 +15,22 @@ import { devWarn } from "../utils/devWarn";
 export function warnDuplicateColumnKeys(
   columns: readonly { readonly key: string }[]
 ): void {
+  devWarn(() => duplicateKeys(columns));
+}
+
+/** One message for each key a later column repeats. */
+function duplicateKeys(
+  columns: readonly { readonly key: string }[]
+): readonly string[] {
   const seen = new Set<string>();
+  const messages: string[] = [];
   for (const { key } of columns) {
     if (seen.has(key)) {
-      devWarn(
+      messages.push(
         `duplicate column key "${key}" — column keys must be unique; sorting, selection, and column layout all target keys.`
       );
     }
     seen.add(key);
   }
+  return messages;
 }

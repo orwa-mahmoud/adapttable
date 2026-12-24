@@ -19,16 +19,23 @@ const seen = /* @__PURE__ */ new Set<string>();
  * effects. Used for misconfiguration that would otherwise fail silently
  * (a sort that cannot resolve, duplicate column keys, …).
  *
- * @param message - What went wrong and what to do about it.
+ * @param message - What went wrong and what to do about it. A warning that
+ *   takes looking for passes a function instead, which finds every message: a
+ *   production build drops the call, and the looking with it.
  * @param cause - The caught error behind it, logged as it is with its stack.
  *   Another error under the same message is another warning.
  */
-export function devWarn(message: string, ...cause: [error?: unknown]): void {
+export function devWarn(
+  message: string | (() => readonly string[]),
+  ...cause: [error?: unknown]
+): void {
   if (!isDev()) return;
-  const key = message + cause.map(String).join("");
-  if (seen.has(key)) return;
-  seen.add(key);
-  console.warn(`[adapttable] ${message}`, ...cause);
+  for (const text of typeof message === "string" ? [message] : message()) {
+    const key = text + cause.map(String).join("");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    console.warn(`[adapttable] ${text}`, ...cause);
+  }
 }
 
 /** Test-only seam: forget which warnings have fired. */
