@@ -1,6 +1,7 @@
 import {
   scheduleTick,
   type TableAssistantMenuProps,
+  useFullscreenContainer,
   useShortcutsMenu,
 } from "@adapttable/vue/adapter";
 import { Dropdown, Menu, MenuItem } from "ant-design-vue";
@@ -31,6 +32,7 @@ function menuItem(item: TableAssistantMenuProps["items"][number]) {
 export const AntdExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
     const { open, trigger, keydown, draw } = useShortcutsMenu(props);
+    const container = useFullscreenContainer();
     const focusMenu = focusOnOpen(scheduleTick);
     return () => {
       const current = draw();
@@ -48,7 +50,7 @@ export const AntdExamplesMenu = defineComponent(
           open: open.value && !props.disabled,
           disabled: props.disabled,
           // The list leaves the sheet so the drawer's scrolling never clips it.
-          getPopupContainer: popupContainer(true),
+          getPopupContainer: popupContainer(true, container()),
           overlayStyle: { maxHeight: props.maxHeight },
           destroyPopupOnHide: true,
           onOpenChange: (value: boolean) => {

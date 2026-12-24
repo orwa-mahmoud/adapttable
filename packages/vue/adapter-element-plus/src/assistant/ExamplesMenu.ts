@@ -1,6 +1,7 @@
 import {
   isComposingKey,
   type TableAssistantMenuProps,
+  useFullscreenContainer,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import {
@@ -34,6 +35,7 @@ function menuItem(item: TableAssistantMenuProps["items"][number]) {
 export const ElementExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
     const active = useScopeActivity();
+    const container = useFullscreenContainer();
     const dropdown = shallowRef<DropdownInstance>();
     const trigger = shallowRef<HTMLElement | null>(null);
     const open = shallowRef(false);
@@ -69,6 +71,7 @@ export const ElementExamplesMenu = defineComponent(
           hideTimeout: 0,
           disabled: props.disabled,
           maxHeight: props.maxHeight,
+          appendTo: container(),
           onVisibleChange: (value: boolean) => {
             open.value = value;
           },

@@ -1,6 +1,7 @@
 import {
   type TableAssistantSheetProps,
   useAssistantSheet,
+  useFullscreenContainer,
 } from "@adapttable/vue/adapter";
 import { NDrawer, NDrawerContent } from "naive-ui";
 import { defineComponent, h } from "vue";
@@ -13,6 +14,7 @@ import { defineComponent, h } from "vue";
 export const NaiveAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
     const { active, requestClose, keydown } = useAssistantSheet(props);
+    const container = useFullscreenContainer();
     return () => {
       if (!active.value) return null;
       return h(
@@ -21,6 +23,7 @@ export const NaiveAssistantSheet = defineComponent(
           show: props.open,
           placement: props.dir === "rtl" ? "left" : "right",
           width: "min(28rem, 100vw)",
+          to: container(),
           autoFocus: false,
           closeOnEsc: false,
           maskClosable: false,

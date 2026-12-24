@@ -3,6 +3,7 @@ import {
   isComposingKey,
   type TableAssistantSheetProps,
   trapTab,
+  useFullscreenContainer,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { Drawer } from "ant-design-vue";
@@ -16,6 +17,7 @@ import { defineComponent, h, shallowRef, watch } from "vue";
 export const AntdAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
     const active = useScopeActivity();
+    const container = useFullscreenContainer();
     const requestClose = () => {
       if (active.value && props.open) props.onClose();
     };
@@ -68,6 +70,7 @@ export const AntdAssistantSheet = defineComponent(
           // Chrome chooses the initial focus, so the drawer must not.
           autofocus: false,
           maskClosable: true,
+          getContainer: () => container() ?? document.body,
           title: undefined,
           bodyStyle: { padding: "16px" },
           rootClassName: "adapttable-ant-design-vue-assistant-sheet",
