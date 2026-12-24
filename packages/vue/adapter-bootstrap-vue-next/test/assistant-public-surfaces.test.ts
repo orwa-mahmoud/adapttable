@@ -112,6 +112,12 @@ it("selects current suggestions and rejects a retired menu item after suggestion
   old.click();
   await flush();
   expect(selected).toHaveBeenCalledExactlyOnceWith("one");
+  // BootstrapVue Next's dropdown leaves through its own transition before it unmounts.
+  const menuGone = () =>
+    vi.waitFor(() =>
+      expect(document.querySelector('[role="menu"]')).toBeNull()
+    );
+  await menuGone();
   trigger.click();
   await flush();
   const retired = element<HTMLElement>('[role="menuitem"]');
@@ -119,10 +125,7 @@ it("selects current suggestions and rejects a retired menu item after suggestion
     ...assistant.value,
     suggestions: [{ id: "two", title: "Current shortcut" }],
   };
-  // BootstrapVue Next's dropdown leaves through its own transition before it unmounts.
-  await vi.waitFor(() =>
-    expect(document.querySelector('[role="menu"]')).toBeNull()
-  );
+  await menuGone();
   retired.click();
   await flush();
   expect(selected).toHaveBeenCalledTimes(1);
