@@ -13,6 +13,7 @@ import {
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  computed,
   type ElementRef,
   input,
   type TemplateRef,
@@ -155,11 +156,13 @@ export class AdaptFilterDrawer {
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
 
+  /** On its own: the props also change with every filter the reader types. */
+  private readonly open = computed(() => this.props().open);
+
   constructor() {
     afterRenderEffect((onCleanup) => {
       const panel = this.panel()?.nativeElement;
-      const { open, onClose } = this.props();
-      if (!open || !panel) return;
+      if (!this.open() || !panel) return;
       const root = panel.closest("[data-adapttable-part='root']");
       const openedFrom = root?.querySelector<HTMLElement>(
         "[data-adapttable-part='filters-button']"
@@ -173,7 +176,7 @@ export class AdaptFilterDrawer {
       panel.focus();
       const onKey = (event: KeyboardEvent): void => {
         if (event.key === "Escape" && !isComposingKey(event)) {
-          onClose();
+          this.props().onClose();
           return;
         }
         if (event.key === "Tab") trapTab(event, panel);

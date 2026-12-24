@@ -30,6 +30,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
+  Injector,
   input,
   signal,
   type TemplateRef,
@@ -38,6 +40,7 @@ import {
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { keepFocusNear } from "../focus/focusNear";
 
 const FILTER_GROUPS = [FILTER_LABELS] as const;
 
@@ -492,6 +495,7 @@ export class AdaptFilterTreeView<TRow> {
   /** The kit's controls. */
   readonly slots = input.required<FilterTreeSlots>();
 
+  private readonly injector = inject(Injector);
   private readonly content =
     viewChild.required<TemplateRef<unknown>>("content");
   private readonly toggled = signal<boolean | undefined>(undefined);
@@ -505,10 +509,17 @@ export class AdaptFilterTreeView<TRow> {
     const labels = this.resolved();
     const registry = this.registry();
     const first = defs[0];
-    const actions =
+    const edit =
       commit && first
         ? filterTreeEditorActions(tree, commit, first, registry)
         : undefined;
+    const actions = edit && {
+      ...edit,
+      remove: (path: readonly number[]) => {
+        keepFocusNear("filter-tree-group", this.injector);
+        edit.remove(path);
+      },
+    };
     return {
       root:
         tree && actions

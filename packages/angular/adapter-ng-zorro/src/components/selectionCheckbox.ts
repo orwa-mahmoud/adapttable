@@ -20,7 +20,8 @@ import { NzCheckboxComponent, NzCheckboxModule } from "ng-zorro-antd/checkbox";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   styles: `
-    :host-context([data-adapttable-part="card"]) label {
+    :host-context([data-adapttable-part="card"]) label,
+    :host-context([data-adapttable-part="group-card"]) label {
       min-width: 44px;
       min-height: 44px;
       display: inline-flex;

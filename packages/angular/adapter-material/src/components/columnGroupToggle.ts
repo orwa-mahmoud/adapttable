@@ -31,15 +31,16 @@ import { MatButtonModule } from "@angular/material/button";
   styles: `
     .column-group-chevron {
       display: inline-flex;
+      position: relative;
+    }
+    /* A 24px target around the glyph; the button keeps its own box. */
+    .column-group-chevron::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc((100% - 24px) / 2));
     }
     .column-group-chevron:dir(rtl) {
       transform: scaleX(-1);
-    }
-    /* A 24px target that takes the room of a 1.5em one. */
-    button[data-adapttable-part="column-group-toggle"] {
-      min-width: 24px;
-      min-height: 24px;
-      margin: calc((1.5em - max(1.5em, 24px)) / 2);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

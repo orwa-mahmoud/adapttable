@@ -227,6 +227,39 @@ describe("AdaptFilterTreeChrome", () => {
     expect(host.tree()?.conditions ?? []).toHaveLength(0);
   });
 
+  it("keeps the focus in the builder as conditions and groups are removed", async () => {
+    const { host, element, settle, button } = await mountTree();
+    host.tree.set({
+      combinator: "and",
+      conditions: [
+        { key: "name", op: "contains", value: "P" },
+        {
+          combinator: "or",
+          conditions: [{ key: "name", op: "contains", value: "Q" }],
+        },
+        { key: "age", op: "between", value: [20, 30] },
+      ],
+    });
+    await settle();
+    const root = () =>
+      element.querySelector(
+        '[data-adapttable-part="filter-tree-group"][data-depth="0"]'
+      )!;
+    const press = async (control: HTMLElement) => {
+      control.focus();
+      expect(document.activeElement).toBe(control);
+      control.click();
+      await settle();
+    };
+    // The last condition, then a whole group.
+    await press(button("Remove condition").at(-1)!);
+    expect(host.tree()?.conditions).toHaveLength(2);
+    expect(root().contains(document.activeElement)).toBe(true);
+    await press(button("Remove group")[0]!);
+    expect(host.tree()?.conditions).toHaveLength(1);
+    expect(root().contains(document.activeElement)).toBe(true);
+  });
+
   it("adds a group from the empty builder, and toggles closed", async () => {
     const { host, element, settle, button } = await mountTree();
     element.querySelector<HTMLButtonElement>(".toggle")!.click();

@@ -2,14 +2,34 @@
  * The controls of a compact header filter: search, select, one bound of a
  * range, and a multiple choice.
  */
-import type {
-  FilterHeaderMultiProps,
-  FilterHeaderRangeProps,
-  FilterHeaderSearchProps,
-  FilterHeaderSelectProps,
-  FilterHeaderSlots,
+import {
+  closeOnEscape,
+  type FilterHeaderMultiProps,
+  type FilterHeaderRangeProps,
+  type FilterHeaderSearchProps,
+  type FilterHeaderSelectProps,
+  type FilterHeaderSlots,
+  floatMenu,
 } from "@adapttable/angular/adapter";
-import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { placeOverlayBelowTrigger } from "@adapttable/angular-aria";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type ElementRef,
+  input,
+  type OnDestroy,
+  viewChild,
+} from "@angular/core";
+
+/** Put a list at its field's start edge, at least as wide as the field. */
+function placeAtFieldStart(
+  list: HTMLElement,
+  field: HTMLElement,
+  dir: "ltr" | "rtl"
+): void {
+  list.style.minWidth = `${String(field.offsetWidth)}px`;
+  placeOverlayBelowTrigger(list, field, dir === "rtl" ? "ltr" : "rtl");
+}
 
 /** A text search in a header cell. */
 @Component({
@@ -87,7 +107,12 @@ class AdaptHeaderFilterRange {
   selector: "adapt-header-filter-multi",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <details style="position: relative; width: 100%">
+    <details
+      #menu
+      style="position: relative; width: 100%"
+      (toggle)="toggled()"
+      (keydown.escape)="dismiss($event)"
+    >
       <summary
         data-adapttable-part="filter-header-input"
         [attr.aria-label]="props().label"
@@ -101,10 +126,11 @@ class AdaptHeaderFilterRange {
         <span aria-hidden="true">▾</span>
       </summary>
       <fieldset
+        #list
         data-adapttable-part="filter-header-menu"
         [attr.aria-label]="props().label"
         [class]="props().menuClassName"
-        style="position: absolute; z-index: 8; top: 100%; inset-inline-start: 0; min-width: 100%; max-height: 220px; overflow: auto; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 6px"
+        style="position: fixed; box-sizing: border-box; overflow: auto; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 6px"
       >
         @for (option of props().options; track option.value) {
           <label style="display: flex; gap: 8px; align-items: center">
@@ -122,9 +148,39 @@ class AdaptHeaderFilterRange {
     </details>
   `,
 })
-class AdaptHeaderFilterMulti {
+class AdaptHeaderFilterMulti implements OnDestroy {
   /** The menu's props. */
   readonly props = input.required<FilterHeaderMultiProps>();
+  private readonly menu =
+    viewChild.required<ElementRef<HTMLDetailsElement>>("menu");
+  private readonly list = viewChild.required<ElementRef<HTMLElement>>("list");
+  /** Ends the open list's float. */
+  private settle: (() => void) | undefined;
+
+  /**
+   * Float the list while it is open: inside the header cell a short scroll box
+   * would clip it and the next heading would cover it.
+   */
+  protected toggled(): void {
+    this.settle?.();
+    this.settle = undefined;
+    const menu = this.menu().nativeElement;
+    if (!menu.open) return;
+    this.settle = floatMenu(menu, this.list().nativeElement, placeAtFieldStart);
+  }
+
+  protected dismiss(event: Event): void {
+    const menu = this.menu().nativeElement;
+    if (!menu.open) return;
+    closeOnEscape(event, () => {
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.settle?.();
+  }
 }
 
 /** This kit's controls for each filter shape. */

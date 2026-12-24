@@ -97,3 +97,13 @@
 [data-density="compact"] .adapt-cdk-mobile [data-adapttable-part="card-row"] {
   column-gap: 0.375rem;
 }
+/* In a card the tree's chevron takes a whole fingertip, unless a class of the
+   host's sizes it. */
+:where(
+  .adapt-cdk-mobile
+    [data-adapttable-part="card"]
+    [data-adapttable-part="tree-toggle"]
+) {
+  min-width: 44px;
+  min-height: 44px;
+}

@@ -16,6 +16,7 @@ import {
   createHeaderFilterOverlay,
   headerFilterInsideSelector,
   isHeaderFilterOpen,
+  restoreFocusSoon,
   watchOverlayDismiss,
 } from "@adapttable/core/binding";
 import { computed, effect, inject, Injector, type Signal } from "@angular/core";
@@ -44,8 +45,9 @@ function readOptional<T>(value: MaybeSignal<T> | undefined): T | undefined {
  * Call it from a component. The definition and the source may be inputs:
  * nothing is read until the overlay is. `closeOnSelect` stays off unless it
  * is true. An outside press or Escape dismisses it; a nested kit dropdown
- * named in `nestedSelector` does not. Pass `pointerDismiss: false` when the
- * kit closes the overlay itself.
+ * named in `nestedSelector` does not. Escape and a finished write hand the
+ * focus back to the button that carries the session id. Pass
+ * `pointerDismiss: false` when the kit closes the overlay itself.
  *
  * @param props - The column's definition, the filter source, and whether a
  *   finished write closes the overlay.
@@ -87,6 +89,19 @@ export function injectHeaderFilterOverlay<TRow>(
     return host;
   };
 
+  /** The panel goes away with the field in use: back to the funnel. */
+  const returnFocus = (): void => {
+    const session = headerFilterInsideSelector({
+      sessionId: id,
+      sharedHost: false,
+    });
+    const funnel = document.querySelector<HTMLElement>(
+      `${session} summary,${session} button`
+    );
+    funnel?.focus();
+    restoreFocusSoon(funnel);
+  };
+
   const open = computed(() => {
     const host = readOptional(options?.host) ?? null;
     return isHeaderFilterOpen(
@@ -102,7 +117,10 @@ export function injectHeaderFilterOverlay<TRow>(
     return bindHeaderFilterDismiss(readMaybe(props.source), {
       def,
       closeOnSelect: readOptional(props.closeOnSelect) === true,
-      dismiss: controller.dismiss,
+      dismiss: () => {
+        controller.dismiss();
+        returnFocus();
+      },
       registry: readOptional(props.registry),
     });
   });
@@ -120,7 +138,8 @@ export function injectHeaderFilterOverlay<TRow>(
             sharedHost: host != null,
             nestedSelector: readOptional(options?.nestedSelector),
           }),
-          controller.dismiss
+          controller.dismiss,
+          { afterEscape: returnFocus }
         )
       );
     },

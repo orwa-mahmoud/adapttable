@@ -21,12 +21,14 @@ export function focusAfterRemovalTests(
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
   const {
+    batchEditing,
     bulkActions,
     columnMenu,
     filters,
     findInTable,
     groupingPanel,
     rowActions,
+    rowEditing,
     savedViews,
     selection,
   } = kit.features;
@@ -42,7 +44,7 @@ export function focusAfterRemovalTests(
     ];
     const COLUMNS: ColumnDef<Row>[] = [
       { key: "name", header: "Name", groupable: true },
-      { key: "team", header: "Team", groupable: true },
+      { key: "team", header: "Team", groupable: true, editable: true },
     ];
 
     @Component({
@@ -144,6 +146,49 @@ export function focusAfterRemovalTests(
         });
       });
 
+      it("stays in the table when a batch of edits is dropped", async () => {
+        const press = await mount([batchEditing(() => undefined)]);
+        const editor = first("edit-cell-editor") as HTMLInputElement;
+        editor.value = "Web";
+        editor.dispatchEvent(new Event("input"));
+        await vi.waitFor(() => {
+          expect(all("batch-edit-cancel")).toHaveLength(1);
+        });
+        await press(first("batch-edit-cancel"));
+        await vi.waitFor(() => {
+          expect(all("batch-edit-bar")).toHaveLength(0);
+          expect(inTheTable()).toBe(true);
+        });
+      });
+
+      it.each(["row-edit-save", "row-edit-cancel", "Escape"])(
+        "goes back to the row's Edit button when its edit ends (%s)",
+        async (end) => {
+          const press = await mount([rowEditing<Row>(() => undefined)]);
+          await press(all("row-edit-begin")[1]!);
+          await vi.waitFor(() => {
+            expect(all("edit-cell-editor").length).toBeGreaterThan(0);
+          });
+          if (end === "Escape") {
+            const editor = first("edit-cell-editor");
+            editor.focus();
+            editor.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: end,
+                bubbles: true,
+                cancelable: true,
+              })
+            );
+          } else {
+            await press(first(end));
+          }
+          await vi.waitFor(() => {
+            expect(all("edit-cell-editor")).toHaveLength(0);
+            expect(document.activeElement).toBe(all("row-edit-begin")[1]);
+          });
+        }
+      );
+
       it("stays in the strip when a grouping is taken away", async () => {
         const press = await mount([groupingPanel(["team", "name"])]);
         await press(all("grouping-chip-remove")[0]!);
@@ -205,6 +250,47 @@ export function focusAfterRemovalTests(
         await vi.waitFor(() => {
           expect(panel.textContent).not.toContain("Mine");
           expect(panel.contains(document.activeElement)).toBe(true);
+        });
+      });
+
+      it("goes back to the Saved views button when a view is applied", async () => {
+        const held = JSON.stringify([{ name: "Mine", search: "" }]);
+        const press = await mount([
+          savedViews({
+            storageKey: "views",
+            storage: {
+              getItem: () => held,
+              setItem: () => undefined,
+              removeItem: () => undefined,
+            },
+          }),
+        ]);
+        const opener = first("views-button");
+        await press(opener);
+        await press(first("views-item"));
+        await vi.waitFor(() => {
+          expect(opener.getAttribute("aria-expanded")).toBe("false");
+          expect(document.activeElement).toBe(opener);
+        });
+      });
+
+      it("goes back to the Filters button from Done", async () => {
+        const press = await mount([
+          filters([{ key: "name", type: "text", label: "Name" }]),
+        ]);
+        const opener = first("filters-button");
+        await press(opener);
+        const done = () =>
+          document.querySelector<HTMLElement>(
+            '[data-adapttable-part="filters-done"]'
+          );
+        await vi.waitFor(() => {
+          expect(done()).not.toBeNull();
+        });
+        await press(done()!);
+        await vi.waitFor(() => {
+          expect(done()).toBeNull();
+          expect(document.activeElement).toBe(opener);
         });
       });
 

@@ -105,7 +105,7 @@ import {
               cdkMonitorElementFocus
               data-adapttable-cdk-control
               type="button"
-              (click)="p.onClose()"
+              (click)="done()"
             >
               {{ p.labels.filtersDone }}
             </button>
@@ -207,6 +207,14 @@ export class AdaptFilterPopover {
       return;
     event.preventDefault();
     event.stopPropagation();
+    this.props().onClose();
+    this.anchor()
+      .nativeElement.querySelector<HTMLElement>('button, [role="button"]')
+      ?.focus();
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
     this.props().onClose();
     this.anchor()
       .nativeElement.querySelector<HTMLElement>('button, [role="button"]')

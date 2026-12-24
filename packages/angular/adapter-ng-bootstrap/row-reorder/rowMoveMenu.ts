@@ -9,10 +9,13 @@ import {
 } from "@adapttable/angular/adapter";
 import { ɵbootstrapPopperOptions as bootstrapPopperOptions } from "@adapttable/ng-bootstrap";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   effect,
   type ElementRef,
+  inject,
+  Injector,
   input,
   viewChild,
 } from "@angular/core";
@@ -45,6 +48,15 @@ const REORDER_BUTTON = {
  */
 @Component({
   selector: "adapt-row-move-menu",
+  styles: `
+    /* In a card the menu's button takes a whole fingertip, as its
+       neighbours do. */
+    :host-context([data-adapttable-part="card"])
+      [data-adapttable-part="row-move-menu-trigger"] {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+  `,
   imports: [
     AdaptPanelFocus,
     NgbDropdown,
@@ -62,6 +74,7 @@ const REORDER_BUTTON = {
       [popperOptions]="popperOptions"
       autoClose="outside"
       #details="ngbDropdown"
+      (openChange)="openChanged($event)"
       data-adapttable-part="row-move-menu"
       style="display: inline-block; position: relative"
     >
@@ -118,7 +131,7 @@ const REORDER_BUTTON = {
               [attr.title]="item.disabledReason ?? null"
               data-adapttable-part="row-move-menu-item"
               style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-              (click)="item.onSelect()"
+              (click)="select(item.onSelect)"
             >
               {{ item.label }}
             </button>
@@ -142,6 +155,10 @@ export class AdaptRowMoveMenu {
   private readonly details = viewChild(NgbDropdown);
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
 
+  private readonly injector = inject(Injector);
+  /** The question already answered, until the menu opens again. */
+  private answered: RowMoveMenuSlotProps["confirmation"];
+
   constructor() {
     effect(() => {
       const confirmation = this.props().confirmation;
@@ -162,8 +179,33 @@ export class AdaptRowMoveMenu {
     });
   }
 
-  protected finish(action: () => void): void {
+  /** Move to a chosen destination: the menu stays only to ask about it. */
+  protected select(action: () => void): void {
     action();
+    afterNextRender(
+      () => {
+        if (!this.props().confirmation) this.finish(() => undefined);
+      },
+      { injector: this.injector }
+    );
+  }
+
+  /** A question the menu closes on, as a press outside it does, is answered no. */
+  protected openChanged(open: boolean): void {
+    const { confirmation } = this.props();
+    if (open) this.answered = undefined;
+    else if (confirmation && confirmation !== this.answered) {
+      this.answered = confirmation;
+      confirmation.onCancel();
+    }
+  }
+
+  protected finish(action: () => void): void {
+    const { confirmation } = this.props();
+    if (!confirmation || confirmation !== this.answered) {
+      this.answered = confirmation;
+      action();
+    }
     this.details()?.close();
     const trigger = this.trigger()?.nativeElement ?? null;
     queueMicrotask(() => {

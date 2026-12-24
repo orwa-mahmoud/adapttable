@@ -21,7 +21,8 @@ import { MatCheckbox, MatCheckboxModule } from "@angular/material/checkbox";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   styles: `
-    :host-context([data-adapttable-part="card"]) mat-checkbox {
+    :host-context([data-adapttable-part="card"]) mat-checkbox,
+    :host-context([data-adapttable-part="group-card"]) mat-checkbox {
       --mat-checkbox-state-layer-size: 44px;
     }
   `,
