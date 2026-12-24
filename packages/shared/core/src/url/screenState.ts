@@ -71,11 +71,22 @@ export function givenUrlAdapter(adapter: UrlStateAdapter): UrlStateAdapter {
   return forwardsTo.get(adapter) ?? adapter;
 }
 
-/** Let a store be found while it is read. Returns the release. */
-export function holdScreenState(holder: ScreenStateHolder): () => void {
+/**
+ * Let a store be found while it follows its adapter.
+ *
+ * @param holder - The store.
+ * @param onChange - Hears the adapter.
+ * @returns Stops both.
+ */
+export function holdScreenState(
+  holder: ScreenStateHolder,
+  onChange: () => void
+): () => void {
+  const stop = holder.adapter.subscribe(onChange);
   holders.add(holder);
   return () => {
     holders.delete(holder);
+    stop();
   };
 }
 

@@ -482,12 +482,10 @@ export function createTableViewStore(
 
   let adapterListeners = 0;
   let stopAdapter: (() => void) | undefined;
-  let letGo: (() => void) | undefined;
   /** Follow the URL while someone reads; returns the release. */
   const follow = (): (() => void) => {
     adapterListeners += 1;
-    stopAdapter ??= adapter.subscribe(pull);
-    letGo ??= holdScreenState(holder);
+    stopAdapter ??= holdScreenState(holder, pull);
     pull();
     let released = false;
     return () => {
@@ -497,8 +495,6 @@ export function createTableViewStore(
       if (adapterListeners > 0) return;
       stopAdapter?.();
       stopAdapter = undefined;
-      letGo?.();
-      letGo = undefined;
     };
   };
 
@@ -716,7 +712,7 @@ export function createUrlSliceStore<T, TConfig extends object>(
       notify();
     },
   };
-  let letGo: (() => void) | undefined;
+  let stopAdapter: (() => void) | undefined;
 
   /** The page the waiting value was set on. */
   let pendingPage: string | undefined;
@@ -740,14 +736,12 @@ export function createUrlSliceStore<T, TConfig extends object>(
         : pending,
     subscribe(listener) {
       listeners.add(listener);
-      letGo ??= holdScreenState(holder);
-      const release = adapter.subscribe(listener);
+      stopAdapter ??= holdScreenState(holder, notify);
       return () => {
         listeners.delete(listener);
-        release();
         if (listeners.size > 0) return;
-        letGo?.();
-        letGo = undefined;
+        stopAdapter?.();
+        stopAdapter = undefined;
       };
     },
     configure(next) {
