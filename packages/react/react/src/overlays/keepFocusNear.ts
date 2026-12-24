@@ -71,6 +71,12 @@ const ROW_CONTROLS = [
   CONTROLS,
 ];
 
+/** The row's controls, best first. */
+const rowControls = (row: Element): HTMLElement[] =>
+  ROW_CONTROLS.flatMap((controls) => [
+    ...row.querySelectorAll<HTMLElement>(controls),
+  ]);
+
 /** What {@link useRowFocus} binds to a part of a row's form. */
 interface RowFocusProps<TElement> {
   readonly ref: RefObject<TElement | null>;
@@ -108,11 +114,7 @@ export function useRowFocus<TElement extends HTMLElement>(
       const row = element.closest("[data-row-id]");
       const inForm = held.current || element.contains(document.activeElement);
       if (!row || !inForm) return;
-      refocusOnceLost(() =>
-        ROW_CONTROLS.flatMap((controls) => [
-          ...row.querySelectorAll<HTMLElement>(controls),
-        ])
-      );
+      refocusOnceLost(() => rowControls(row));
     };
   }, [active]);
   return { ref, onFocus, onBlur };
@@ -157,7 +159,8 @@ export function keepFocusOnMoved(
     const next = [buttons[same], buttons[same - step], ...buttons].find(
       (button) => button?.disabled === false
     );
-    if (next !== now) next?.focus();
+    if (next === undefined || next === now) return;
+    next.focus();
   });
 }
 
