@@ -138,10 +138,10 @@ test("a shared view is visibly read-only, not silently inert", async ({
 
   await expect(shared.getByText("Read-only")).toBeVisible();
   await expect(
-    shared.getByRole("button", { name: "Rename view" })
+    shared.getByRole("button", { name: "Rename view: Team: platform" })
   ).toBeDisabled();
   await expect(
-    shared.getByRole("button", { name: "Delete view" })
+    shared.getByRole("button", { name: "Delete view: Team: platform" })
   ).toBeDisabled();
   // Applying someone else's view is the point of a shared one — and applying
   // is clicking its name, which is the one control a shared row keeps.
@@ -154,7 +154,7 @@ test("renames a view in place, with the keyboard", async ({ page }) => {
   await page.goto(`/${KIT}/saved-views/`);
 
   await rowFor(page, "Legacy view")
-    .getByRole("button", { name: "Rename view" })
+    .getByRole("button", { name: "Rename view: Legacy view" })
     .click();
   const input = page.getByRole("textbox", { name: "View name" });
   await expect(input).toBeFocused();
@@ -169,7 +169,7 @@ test("Escape abandons a rename", async ({ page }) => {
   await page.goto(`/${KIT}/saved-views/`);
 
   await rowFor(page, "Legacy view")
-    .getByRole("button", { name: "Rename view" })
+    .getByRole("button", { name: "Rename view: Legacy view" })
     .click();
   const input = page.getByRole("textbox", { name: "View name" });
   await input.fill("Nope");
@@ -189,7 +189,7 @@ test("reorders the list with buttons alone", async ({ page }) => {
   const before = await names();
 
   await rowFor(page, "Legacy view")
-    .getByRole("button", { name: "Move view up" })
+    .getByRole("button", { name: "Move view up: Legacy view" })
     .click();
 
   await expect.poll(names).not.toEqual(before);
@@ -199,7 +199,7 @@ test("marks a default, and only one", async ({ page }) => {
   await page.goto(`/${KIT}/saved-views/`);
 
   await rowFor(page, "Legacy view")
-    .getByRole("button", { name: "Set as default" })
+    .getByRole("button", { name: "Set as default: Legacy view" })
     .click();
 
   await expect(
@@ -224,7 +224,7 @@ for (const kit of KITS) {
     ).toHaveText("Read-only");
     await expect(
       rows.filter({ hasText: "Team: platform" }).getByRole("button", {
-        name: "Rename view",
+        name: "Rename view: Team: platform",
       })
     ).toBeDisabled();
 
