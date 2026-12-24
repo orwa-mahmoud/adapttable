@@ -4156,7 +4156,9 @@ header filter funnel draws (`HeaderFilterTrigger`), and
 kit draws as `ActionItem`s — icon, danger colour, reason and whether it is
 disabled — and `AdaptActionIcon` draws the icon. `RowEditButtonSlotProps`
 gives a row edit button its glyph or label (`RowEditButtonFace`), and
-`FIND_GLYPH` the glyphs of the find bar. A kit's slots read
+`FindButtonSlotProps` a find bar button its glyph. `AdaptFindField` and
+`AdaptCommandField` sit on the input of a kit's find bar and command palette:
+they take the focus, and hand on what is typed and pressed. A kit's slots read
 `ContextMenuSurfaceSlotProps`, `ContextMenuItemSlotProps`,
 `CommandInputSlotProps`, `CommandItemSlotProps`, `SidePanelFrameSlotProps`,
 `SidePanelTabSlotProps` and `SidePanelCloseSlotProps`.

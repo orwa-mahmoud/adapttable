@@ -3,12 +3,12 @@
  */
 import {
   AdaptCommandEmpty,
+  AdaptCommandField,
   AdaptCommandPaletteChrome,
   ADAPTTABLE_PALETTE_OPEN,
   type CommandInputSlotProps,
   type CommandItemSlotProps,
   type CommandPaletteInjectOptions,
-  commandPaletteInputValue,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
@@ -17,7 +17,6 @@ import {
 import { ɵbootstrapModal as bootstrapModal } from "@adapttable/ng-bootstrap";
 import { NgTemplateOutlet } from "@angular/common";
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -72,6 +71,7 @@ class AdaptCommandSurface {
 /** The search box. @internal */
 @Component({
   selector: "adapt-command-input",
+  imports: [AdaptCommandField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -79,7 +79,7 @@ class AdaptCommandSurface {
     >
       <input
         class="form-control form-control-sm"
-        #box
+        [adaptCommandField]="props()"
         type="text"
         data-adapttable-part="command-input"
         role="combobox"
@@ -89,8 +89,6 @@ class AdaptCommandSurface {
         [attr.aria-label]="field()['aria-label']"
         [attr.placeholder]="field().placeholder"
         [value]="field().value"
-        (input)="changed($event)"
-        (keydown)="field().onKeyDown($event)"
       />
     </div>
   `,
@@ -98,21 +96,8 @@ class AdaptCommandSurface {
 export class AdaptCommandInput {
   /** The combobox props the chrome computed. */
   readonly props = input.required<CommandInputSlotProps>();
-  private readonly box =
-    viewChild.required<ElementRef<HTMLInputElement>>("box");
   /** The input's own props. */
   protected readonly field = computed(() => this.props().inputProps);
-
-  constructor() {
-    afterNextRender(() => {
-      this.field().ref(this.box().nativeElement);
-    });
-  }
-
-  /** Report the typed value. */
-  protected changed(event: Event): void {
-    this.field().onChange(commandPaletteInputValue(event));
-  }
 }
 
 /** One command. @internal */
@@ -173,9 +158,8 @@ const SLOTS: CommandPaletteSlots = {
 export class AdaptCommandPaletteLive {
   /** The table's palette options. */
   readonly props = input.required<CommandPaletteInjectOptions>();
-  private readonly options = computed(() => this.props());
   /** The open state and the commands. */
-  readonly palette = injectCommandPalette(this.options);
+  readonly palette = injectCommandPalette(this.props);
   /** The kit's input, rows and empty line. */
   readonly slots = SLOTS;
 }

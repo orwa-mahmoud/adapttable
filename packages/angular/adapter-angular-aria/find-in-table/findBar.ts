@@ -4,59 +4,41 @@
 import { ADAPTTABLE_FIND_STATE } from "@adapttable/angular";
 import {
   AdaptFindBarChrome,
-  FIND_GLYPH,
+  AdaptFindField,
   type FindBarProps,
   type FindBarSlots,
-  type FindButtonProps,
+  type FindButtonSlotProps,
   type FindSearchProps,
   type ToolbarEntrySlotProps,
 } from "@adapttable/angular/adapter";
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  type ElementRef,
   inject,
   input,
-  viewChild,
 } from "@angular/core";
 
 /** The search box the find bar focuses when it opens. @internal */
 @Component({
   host: { class: "adapt-aria" },
   selector: "adapt-find-search",
+  imports: [AdaptFindField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <input
-      #box
+      [adaptFindField]="props()"
       type="search"
       data-adapttable-part="find-input"
       [attr.aria-label]="props().label"
       [attr.placeholder]="props().placeholder"
       [value]="props().value"
       style="font: inherit; padding: 0.25em 0.5em; min-width: 12em"
-      (input)="changed($event)"
-      (keydown)="props().onKeyDown($event)"
     />
   `,
 })
 export class AdaptFindSearch {
   /** The search field's props. */
   readonly props = input.required<FindSearchProps>();
-  private readonly box =
-    viewChild.required<ElementRef<HTMLInputElement>>("box");
-
-  constructor() {
-    afterNextRender(() => {
-      const element = this.box().nativeElement;
-      this.props().focusRef({ focus: () => element.focus() });
-    });
-  }
-
-  /** Report the typed value. */
-  protected changed(event: Event): void {
-    this.props().onChange((event.target as HTMLInputElement).value);
-  }
 }
 
 /** Previous, next and close. @internal */
@@ -73,18 +55,13 @@ export class AdaptFindSearch {
       style="border: 1px solid currentColor; border-radius: 0.25em; background: transparent; color: inherit; cursor: pointer; line-height: 1; padding: 0.25em 0.5em"
       (click)="props().onClick()"
     >
-      {{ glyph() }}
+      {{ props().glyph }}
     </button>
   `,
 })
 export class AdaptFindStep {
   /** Which find-bar button this is. */
-  readonly props = input.required<FindButtonProps>();
-
-  /** The glyph for this button. */
-  protected glyph(): string {
-    return FIND_GLYPH[this.props().kind];
-  }
+  readonly props = input.required<FindButtonSlotProps>();
 }
 
 const SLOTS: FindBarSlots = { Search: AdaptFindSearch, Button: AdaptFindStep };

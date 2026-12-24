@@ -26,6 +26,7 @@ export {
 } from "./actions/contextMenuChrome";
 export {
   AdaptCommandEmpty,
+  AdaptCommandField,
   type CommandInputSlotProps,
   type CommandItemSlotProps,
   commandPaletteInputValue,
@@ -237,8 +238,9 @@ export {
 } from "./filters/tableFilters";
 export {
   AdaptFindBarChrome,
-  FIND_GLYPH,
+  AdaptFindField,
   type FindBarSlots,
+  type FindButtonSlotProps,
 } from "./find/findBar";
 export { AdaptComposingKeys } from "./focus/composingKeys";
 export {

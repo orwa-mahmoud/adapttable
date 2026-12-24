@@ -3,12 +3,12 @@
  */
 import {
   AdaptCommandEmpty,
+  AdaptCommandField,
   AdaptCommandPaletteChrome,
   ADAPTTABLE_PALETTE_OPEN,
   type CommandInputSlotProps,
   type CommandItemSlotProps,
   type CommandPaletteInjectOptions,
-  commandPaletteInputValue,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
@@ -17,14 +17,11 @@ import {
 import { AdaptMaterialDialog } from "@adapttable/angular-material";
 import { NgTemplateOutlet } from "@angular/common";
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
-  type ElementRef,
   inject,
   input,
-  viewChild,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatFormFieldModule } from "@angular/material/form-field";
@@ -55,14 +52,14 @@ class AdaptCommandSurface {
 
 /** The search box. @internal */
 @Component({
-  imports: [MatFormFieldModule, MatInputModule],
+  imports: [AdaptCommandField, MatFormFieldModule, MatInputModule],
   selector: "adapt-command-input",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-form-field appearance="outline" subscriptSizing="dynamic"
       ><input
         matInput
-        #box
+        [adaptCommandField]="props()"
         type="text"
         data-adapttable-part="command-input"
         role="combobox"
@@ -73,29 +70,14 @@ class AdaptCommandSurface {
         [attr.placeholder]="field().placeholder"
         [value]="field().value"
         style="font: inherit; width: 100%; padding: 0.5em; box-sizing: border-box"
-        (input)="changed($event)"
-        (keydown)="field().onKeyDown($event)"
     /></mat-form-field>
   `,
 })
 export class AdaptCommandInput {
   /** The combobox props the chrome computed. */
   readonly props = input.required<CommandInputSlotProps>();
-  private readonly box =
-    viewChild.required<ElementRef<HTMLInputElement>>("box");
   /** The input's own props. */
   protected readonly field = computed(() => this.props().inputProps);
-
-  constructor() {
-    afterNextRender(() => {
-      this.field().ref(this.box().nativeElement);
-    });
-  }
-
-  /** Report the typed value. */
-  protected changed(event: Event): void {
-    this.field().onChange(commandPaletteInputValue(event));
-  }
 }
 
 /** One command. @internal */
@@ -156,9 +138,8 @@ const SLOTS: CommandPaletteSlots = {
 export class AdaptCommandPaletteLive {
   /** The table's palette options. */
   readonly props = input.required<CommandPaletteInjectOptions>();
-  private readonly options = computed(() => this.props());
   /** The open state and the commands. */
-  readonly palette = injectCommandPalette(this.options);
+  readonly palette = injectCommandPalette(this.props);
   /** The kit's input, rows and empty line. */
   readonly slots = SLOTS;
 }
