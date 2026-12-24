@@ -22,6 +22,8 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
           class="btn btn-outline-secondary btn-sm"
           type="button"
           data-ng-bootstrap-part="retry-button"
+          [disabled]="retrying()"
+          data-adapttable-part="retry-button"
           (click)="retry()"
         >
           {{ labels().retry }}
@@ -40,4 +42,6 @@ export class AdaptErrorState {
    * list has nothing to re-fetch.
    */
   readonly retry = input<(() => void) | undefined>();
+  /** Whether a retry is on its way. */
+  readonly retrying = input(false);
 }

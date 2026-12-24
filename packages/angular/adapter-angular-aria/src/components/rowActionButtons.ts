@@ -10,13 +10,12 @@ import type {
   TableLabels,
 } from "@adapttable/angular";
 import {
+  AdaptActionIcon,
   FLOATING_MENU_STYLE,
   floatMenu,
-  resolveDisabledReason,
   resolveRenderer,
-  rowActionIcon,
+  rowActionItems,
   runRowAction,
-  visibleRowActions,
 } from "@adapttable/angular/adapter";
 import { Menu, MenuItem } from "@angular/aria/menu";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
@@ -45,14 +44,18 @@ import { placeOverlayBelowTrigger } from "./overlayPlacement";
  */
 @Component({
   selector: "adapt-row-actions",
-  imports: [NgComponentOutlet, NgTemplateOutlet, Menu, MenuItem],
+  imports: [
+    AdaptActionIcon,
+    NgComponentOutlet,
+    NgTemplateOutlet,
+    Menu,
+    MenuItem,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "adapt-aria", style: "display: contents" },
   templateUrl: "./rowActionButtons.html",
 })
 export class AdaptRowActions<TRow> implements OnDestroy {
-  /** The host's icon for an action, drawn in place of its label. */
-  protected readonly actionIcon = rowActionIcon;
   /** Minimum native control size for the mobile card surface. */
   readonly minTargetSize = input<number>();
   /** The row. */
@@ -110,15 +113,7 @@ export class AdaptRowActions<TRow> implements OnDestroy {
   }
 
   protected readonly items = computed(() =>
-    visibleRowActions(this.actions(), this.row()).map((action) => {
-      const reason = resolveDisabledReason(action.disabledReason?.(this.row()));
-      return {
-        action,
-        reason,
-        disabled:
-          reason !== undefined || (action.isDisabled?.(this.row()) ?? false),
-      };
-    })
+    rowActionItems(this.actions(), this.row())
   );
 
   /** Draws the open menu's list and floats it beside the trigger until it closes. */

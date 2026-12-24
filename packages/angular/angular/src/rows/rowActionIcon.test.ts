@@ -33,6 +33,10 @@ describe("rowActionIcon", () => {
     TestBed.resetTestingModule();
   });
 
+  it("takes a text glyph", () => {
+    expect(rowActionIcon({ icon: "✎" })).toEqual({ text: "✎" });
+  });
+
   it("reads a template icon", () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
@@ -46,7 +50,7 @@ describe("rowActionIcon", () => {
 
   it("leaves the label for a missing or non-renderable icon", () => {
     expect(rowActionIcon({})).toBeNull();
-    expect(rowActionIcon({ icon: "✎" })).toBeNull();
+    expect(rowActionIcon({ icon: " " })).toBeNull();
     expect(rowActionIcon({ icon: class NotAComponent {} })).toBeNull();
   });
 });

@@ -32,6 +32,7 @@ export function toolbarTests(
     fullscreen,
     print,
     rowActions,
+    savedViews,
   } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     interface City {
@@ -204,6 +205,67 @@ export function toolbarTests(
     afterEach(() => {
       document.body.innerHTML = "";
       vi.unstubAllGlobals();
+    });
+
+    describe(`the ${kit.name} Angular saved views menu`, () => {
+      it("saves with Enter and leaves a read-only view in place", async () => {
+        const held = new Map([
+          [
+            "views",
+            JSON.stringify([
+              { name: "Mine", search: "" },
+              { name: "Team", search: "", readOnly: true },
+            ]),
+          ],
+        ]);
+        const { part, parts, settle } = await mount([
+          savedViews({
+            storageKey: "views",
+            storage: {
+              getItem: (key: string) => held.get(key) ?? null,
+              setItem: (key: string, value: string) => {
+                held.set(key, value);
+              },
+              removeItem: (key: string) => {
+                held.delete(key);
+              },
+            },
+          }),
+        ]);
+        part("views-button")!.click();
+        await settle();
+        await vi.waitFor(() => {
+          expect(parts("views-delete")).toHaveLength(2);
+        });
+        expect(
+          parts<HTMLButtonElement>("views-delete").map(
+            (button) => button.disabled
+          )
+        ).toEqual([false, true]);
+
+        const name = part<HTMLInputElement>("views-input")!;
+        const enter = (isComposing: boolean) =>
+          name.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "Enter",
+              isComposing,
+              bubbles: true,
+              cancelable: true,
+            })
+          );
+        enter(false);
+        name.value = "Late";
+        name.dispatchEvent(new Event("input", { bubbles: true }));
+        enter(true);
+        await settle();
+        expect(parts("views-item")).toHaveLength(2);
+        enter(false);
+        await settle();
+        expect(
+          parts("views-item").map((item) => item.textContent.trim())
+        ).toContain("Late");
+        expect(name.value).toBe("");
+      });
     });
 
     describe(`the ${kit.name} Angular sticky toolbar`, () => {

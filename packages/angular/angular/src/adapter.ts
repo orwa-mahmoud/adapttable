@@ -320,7 +320,14 @@ export {
   type TableSurfaceView,
 } from "./layout/tableSurfaceHost";
 export { AdaptExtraRowContent } from "./rows/extraRowContent";
-export { type RowActionIcon, rowActionIcon } from "./rows/rowActionIcon";
+export {
+  type ActionItem,
+  AdaptActionIcon,
+  bulkActionItems,
+  type RowActionIcon,
+  rowActionIcon,
+  rowActionItems,
+} from "./rows/rowActionIcon";
 export {
   injectRowReorder,
   type RowReorderState,

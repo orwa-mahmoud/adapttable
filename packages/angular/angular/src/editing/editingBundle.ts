@@ -41,6 +41,7 @@ import {
   type CellSaveStateInjectOptions,
   injectCellSaveState,
 } from "./saveState";
+import { trackUnitEdits } from "./unitDirtyCells";
 import {
   type EditValidationInjectOptions,
   injectEditValidation,
@@ -145,11 +146,32 @@ export function editingBundleFor<TRow>(options: {
     onValidationFail: options.featureOptions.onValidationFail as
       EditEventHandler<TRow> | undefined,
   };
+  const trackUnit = armed.trackDirty
+    ? trackUnitEdits<TRow>({
+        dirty: tracked,
+        columns: options.columns,
+        injector: options.injector,
+      })
+    : undefined;
+  const saveRow: RowEditHandler<TRow> | undefined =
+    onRowEdit &&
+    ((row, patch) => {
+      const result = onRowEdit(row, patch);
+      trackUnit?.([{ row, rowId: options.live().rowKey(row), patch }], result);
+      return result;
+    });
+  const saveBatch: BatchEditHandler<TRow> | undefined =
+    onBatchEdit &&
+    ((edits) => {
+      const result = onBatchEdit(edits);
+      trackUnit?.(edits, result);
+      return result;
+    });
   const rowEditing = armed.row
     ? injectRowEditing<TRow>({
         enabled: true,
         columns: options.columns,
-        onRowEdit,
+        onRowEdit: saveRow,
         onEditStart,
         onEditCancel,
         onEditCommit,
@@ -173,7 +195,7 @@ export function editingBundleFor<TRow>(options: {
     ? injectBatchEditing<TRow>({
         enabled: true,
         columns: options.columns,
-        onBatchEdit,
+        onBatchEdit: saveBatch,
         onEditStart,
         onEditCancel,
         onEditCommit,

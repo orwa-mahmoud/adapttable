@@ -260,6 +260,7 @@
             [error]="failure.error"
             [labels]="v.table.labels()"
             [retry]="failure.retry"
+            [retrying]="failure.retrying"
           />
         } @else {
           @switch (v.table.bodyRegion()) {

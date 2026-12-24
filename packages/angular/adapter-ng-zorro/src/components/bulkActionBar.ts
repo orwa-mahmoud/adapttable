@@ -4,18 +4,18 @@
  */
 import type { SelectionState } from "@adapttable/angular";
 import {
+  AdaptActionIcon,
   bulkActionErrorMessage,
+  bulkActionItems,
   type BulkBarSlotProps,
   injectBulkBarRunner,
   offersAllMatching,
-  resolveDisabledReason,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   input,
-  type Signal,
 } from "@angular/core";
 import { NzAlertModule } from "ng-zorro-antd/alert";
 import { NzButtonModule } from "ng-zorro-antd/button";
@@ -32,6 +32,7 @@ import { NzTypographyModule } from "ng-zorro-antd/typography";
 @Component({
   selector: "adapt-bulk-bar",
   imports: [
+    AdaptActionIcon,
     NzAlertModule,
     NzButtonModule,
     NzFlexModule,
@@ -57,16 +58,8 @@ export class AdaptBulkBar {
   protected readonly errorMessage = computed(() =>
     bulkActionErrorMessage(this.runner.error())
   );
-  protected readonly actions: Signal<
-    {
-      action: BulkBarSlotProps<SelectionState>["bulkActions"][number];
-      reason: string | undefined;
-    }[]
-  > = computed(() =>
-    this.props().bulkActions.map((action) => ({
-      action,
-      reason: resolveDisabledReason(action.disabledReason?.(this.ids())),
-    }))
+  protected readonly actions = computed(() =>
+    bulkActionItems(this.props().bulkActions, this.ids())
   );
 
   protected run(
