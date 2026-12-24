@@ -130,6 +130,7 @@ function PeopleTable({ people }: { people: Person[] }) {
 
 ```tsx
 import { DataTable } from "@adapttable/mantine";
+import { filters } from "@adapttable/mantine/filters";
 
 function PeopleTable({ people }: { people: Person[] }) {
   return (
@@ -141,6 +142,7 @@ function PeopleTable({ people }: { people: Person[] }) {
         { key: "role" },
         { key: "status", filter: { type: "select", options: "auto" } },
       ]}
+      features={[filters([])]} // runs the column `filter` declarations
     />
   );
 }

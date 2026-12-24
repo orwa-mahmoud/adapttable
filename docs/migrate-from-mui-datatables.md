@@ -153,6 +153,7 @@ function PeopleTable({ people }) {
 ```tsx
 import { type CellProps, DataTable } from "@adapttable/mui";
 import { bulkActions } from "@adapttable/mui/bulk-actions";
+import { filters } from "@adapttable/mui/filters";
 
 function StatusCell({ row }: CellProps<Person>) {
   return <StatusChip value={row.status} />;
@@ -163,7 +164,7 @@ function PeopleTable({ people }: { people: Person[] }) {
     <DataTable
       data={people}
       rowKey={(r) => r.id}
-      features={[bulkActions([])]}
+      features={[filters([]), bulkActions([])]}
       columns={[
         { key: "name", sortable: true },
         { key: "role" },

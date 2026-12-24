@@ -137,6 +137,7 @@ URL state come built in:
 
 ```tsx
 import { DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, …
+import { filters } from "@adapttable/mantine/filters";
 
 function PeopleTable({ people }: { people: Person[] }) {
   return (
@@ -147,6 +148,7 @@ function PeopleTable({ people }: { people: Person[] }) {
         { key: "name", sortable: true },
         { key: "role", filter: { type: "select", options: "auto" } },
       ]}
+      features={[filters([])]} // runs the column `filter` declarations
     />
   );
 }

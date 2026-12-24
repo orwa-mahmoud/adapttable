@@ -176,6 +176,7 @@ function PeopleTable({ people }) {
 import { DataTable } from "@adapttable/mui";
 import { bulkActions } from "@adapttable/mui/bulk-actions";
 import { columnMenu } from "@adapttable/mui/column-menu";
+import { filters } from "@adapttable/mui/filters";
 import { rowActions } from "@adapttable/mui/row-actions";
 
 function PeopleTable({ people }: { people: Person[] }) {
@@ -184,6 +185,7 @@ function PeopleTable({ people }: { people: Person[] }) {
       data={people}
       rowKey={(r) => r.id}
       features={[
+        filters([]), // runs the column `filter` declarations
         columnMenu(),
         bulkActions([]),
         rowActions([
