@@ -31,6 +31,11 @@ export interface ApplyCallScope {
 export interface ApplyCallLedger {
   readonly invoked: boolean;
   readonly used: boolean;
+  /**
+   * Whether an apply call answered at once. What it changed may still be on
+   * its way; a call that answered with a promise has said when it was done.
+   */
+  readonly undelivered: boolean;
   readonly revision: number;
   submit(
     method: PropertyKey,
@@ -47,6 +52,12 @@ export interface ApplyCallLedger {
 }
 export interface LiveApplyCoordinator {
   beginCall(scope: ApplyCallScope): ApplyCallLedger;
+  /**
+   * Wait until the binding has delivered what an apply call changed. A table
+   * may count the change only then, and the revision read before belongs to
+   * the view the call started from.
+   */
+  delivered(): Promise<void>;
 }
 export interface LiveApplyInputs {
   view(): TableRuntimeView | undefined;
@@ -113,7 +124,14 @@ export function createLiveApplyCoordinator(
       next.execute();
     },
   };
-  return { beginCall: (scope) => beginCall(inputs, lane, scope) };
+  return {
+    beginCall: (scope) => beginCall(inputs, lane, scope),
+    delivered: async () => {
+      await inputs.settle((reconcile) => {
+        if (inputs.isCurrent()) reconcile?.();
+      });
+    },
+  };
 }
 function beginCall(
   inputs: LiveApplyInputs,
@@ -131,6 +149,7 @@ function beginCall(
   let sealed = false;
   let invoked = false;
   let used = false;
+  let undelivered = false;
   let ordinal = 0;
   let failure: ControlledApplyError | undefined;
   let listening = false;
@@ -251,6 +270,9 @@ function beginCall(
     },
     get used() {
       return used;
+    },
+    get undelivered() {
+      return undelivered;
     },
     get revision() {
       return lastRevision;
@@ -483,6 +505,7 @@ function beginCall(
         result === null ||
         typeof (result as { then?: unknown }).then !== "function"
       ) {
+        undelivered = true;
         try {
           captured();
           return result;

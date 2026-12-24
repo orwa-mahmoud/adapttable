@@ -154,6 +154,10 @@ export async function runExecute(
     const initialPayload = ledger
       ? await settleCapabilityRun(running, ledger)
       : await running;
+    if (state.coordinator && ledger?.undelivered) {
+      await state.coordinator.delivered();
+      own = options.observe().viewRevision;
+    }
     // What this action reached, never where the table happens to be. An
     // action that applied nothing reports the revision it was admitted at,
     // and one that applied reports what its own last call settled at, so a
