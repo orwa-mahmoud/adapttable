@@ -237,7 +237,7 @@ export function createGroupHeader(kit: KitGroupHeader): {
         {selection && !plain && (
           <Checkbox
             data-adapttable-part="group-select"
-            aria-label={labels.selectAll}
+            aria-label={controlName(labels.selectAll, entry.label)}
             checked={state === "all"}
             indeterminate={state === "some"}
             onCheckedChange={() => selection.toggleGroupLeaves(entry.leafIds)}

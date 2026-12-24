@@ -15,7 +15,12 @@ import { rowRekeyMoves } from "../state/rowRekeys";
 import { createBatchEditStore } from "./batchEditing";
 import type { EditableColumnLike } from "./cellEditing";
 import { EDIT_CONFLICT_TOOLS } from "./deferredEditConflict";
-import { createDirtyCellStore } from "./dirtyCells";
+import { createDirtyCellStore, dirtyCellView } from "./dirtyCells";
+import {
+  cellEditingView,
+  cellSaveView,
+  editableCellController,
+} from "./editableCell";
 import { editConflictStoreWith } from "./editConflict";
 import { createCellEditSession, createCellSaveStore } from "./editSession";
 import { createEditValidationStore, validationKey } from "./editValidation";
@@ -132,6 +137,39 @@ describe("editing state after a rekey", () => {
     expect(onEditError).toHaveBeenCalledWith(
       expect.objectContaining({ rowId: "a2", columnKey: "title" })
     );
+  });
+
+  it("clears the dirty mark of a cell whose row got its new id while it was saving", async () => {
+    const saves = createCellSaveStore<Row>();
+    const dirty = createDirtyCellStore({ enabled: true });
+    const session = createCellEditSession<Row>();
+    let keep: (() => void) | undefined;
+    session.begin("a", "title", "Ada", ROWS[0]);
+    editableCellController<Row>({
+      editing: {
+        onCellEdit: () =>
+          new Promise<void>((resolve) => {
+            keep = resolve;
+          }),
+        state: cellEditingView(session, session.getSnapshot()),
+        saving: cellSaveView(saves, saves.getSnapshot(), false),
+        dirty: dirtyCellView(dirty, dirty.getSnapshot()),
+      },
+      row: ROWS[0]!,
+      column: TITLE,
+      rowId: "a",
+      rows: ROWS,
+      columns: [TITLE],
+      rowKey: getRowId,
+    }).commit();
+    expect([...dirty.getSnapshot().cells]).toEqual([
+      validationKey("a", "title"),
+    ]);
+    saves.rekey(moves);
+    dirty.rekey(moves);
+    keep?.();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(dirty.getSnapshot().cells.size).toBe(0);
   });
 
   it("forgets the unsaved and failed marks of a row the log removed", async () => {

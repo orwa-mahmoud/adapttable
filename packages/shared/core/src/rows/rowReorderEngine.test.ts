@@ -872,6 +872,19 @@ describe("drag and drop", () => {
     expect(reorder.getTableSnapshot().lifted).toBeNull();
   });
 
+  it("shows the side a flat list drops on over the middle of a row", () => {
+    const { reorder, onRowReorder } = setup({ dropsInside: () => false });
+    const middle = { clientY: 30, bounds: { top: 20, height: 20 } };
+    const transfer = dataTransfer();
+    reorder.dragStart(dragEvent(transfer), "b", 1);
+    reorder.dragOver(dragEvent(transfer, middle), 0);
+    expect(reorder.getSnapshot().overPosition).toBe("before");
+    reorder.dragOver(dragEvent(transfer, middle), 2);
+    expect(reorder.getSnapshot().overPosition).toBe("after");
+    reorder.drop(dragEvent(transfer, middle), 2, C, 0);
+    expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(1, 2, B);
+  });
+
   it("drags, tracks the edge, and drops", () => {
     const { reorder, onRowReorder } = setup();
     const transfer = dataTransfer();

@@ -251,7 +251,8 @@ describe("complete filter control contracts", () => {
     await tick();
     expect(result.value.error).toBe(fail);
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('options for filter "name" failed to load')
+      expect.stringContaining('options for filter "name" failed to load'),
+      fail
     );
     warn.mockRestore();
     def.value = { key: "name", type: "select", options: "auto" };

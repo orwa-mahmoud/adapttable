@@ -84,10 +84,13 @@ export function injectFilterOptions<TRow>(
       (options) => {
         if (isCurrent()) state.set({ options, loading: false });
       },
-      () => {
+      (error: unknown) => {
         if (!isCurrent()) return;
         if (ngDevMode)
-          devWarn(`async options for filter "${next.key}" failed to load.`);
+          devWarn(
+            `async options for filter "${next.key}" failed to load.`,
+            error
+          );
         state.set({ options: NO_OPTIONS, loading: false });
       }
     );

@@ -3,6 +3,7 @@ import { type DisplayValue } from "@adapttable/core";
 import {
   cellPaintText,
   type ChromeGroupSlot,
+  controlName,
   groupIndentStyle,
   groupRowParts,
   resolveMobileLabel,
@@ -83,7 +84,10 @@ function groupCaption<TRow>(
           class: names.groupToggle,
           "data-adapttable-part": "group-toggle",
           "aria-expanded": expanded,
-          "aria-label": `${expanded ? model.labels.collapseGroup : model.labels.expandGroup}: ${entry.label}`,
+          "aria-label": controlName(
+            expanded ? model.labels.collapseGroup : model.labels.expandGroup,
+            entry.label
+          ),
           onClick: () => model.onToggle(entry.key),
         },
         null,
@@ -105,7 +109,7 @@ function groupCaption<TRow>(
             type: "checkbox",
             class: [names.groupCheckbox, names.groupSelect],
             "data-adapttable-part": "group-select",
-            "aria-label": model.labels.selectAll,
+            "aria-label": controlName(model.labels.selectAll, entry.label),
             checked: state === "all",
             indeterminate: state === "some",
             onChange: () => model.selection?.toggleGroupLeaves(entry.leafIds),

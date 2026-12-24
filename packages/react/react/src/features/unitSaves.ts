@@ -5,6 +5,7 @@
  */
 
 import type { BatchRowEdit, DirtyCellState } from "@adapttable/core";
+import { trackDirtyCell } from "@adapttable/core/binding";
 import { createCellSaveStore } from "@adapttable/core/editing";
 import { useCallback, useState } from "react";
 
@@ -29,12 +30,13 @@ export function useUnitSaves({
     (edits, result) => {
       for (const { row, rowId, patch } of edits) {
         for (const [columnKey, attempted] of Object.entries(patch)) {
-          mark(rowId, columnKey);
-          void saves
-            .track({ rowId, columnKey, previous: row, attempted, result })
-            .then((saved) => {
-              if (saved) confirm(rowId, columnKey);
-            });
+          trackDirtyCell({ mark, confirm }, saves, {
+            rowId,
+            columnKey,
+            previous: row,
+            attempted,
+            result,
+          });
         }
       }
       return result;

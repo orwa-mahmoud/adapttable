@@ -167,7 +167,9 @@ describe("GroupHeaderRow (unstyled)", () => {
         </tbody>
       </table>
     );
-    const checkbox = screen.getByRole("checkbox", { name: labels.selectAll });
+    const checkbox = screen.getByRole("checkbox", {
+      name: `${labels.selectAll}: Core`,
+    });
     expect(checkbox).not.toBeChecked();
     expect(checkbox).not.toBePartiallyChecked();
     fireEvent.click(checkbox);
@@ -192,7 +194,7 @@ describe("GroupHeaderRow (unstyled)", () => {
       </table>
     );
     expect(
-      screen.getAllByRole("checkbox", { name: labels.selectAll })[1]
+      screen.getAllByRole("checkbox", { name: `${labels.selectAll}: Core` })[1]
     ).toBeChecked();
 
     const some = makeSelection(["1"]);
@@ -214,7 +216,7 @@ describe("GroupHeaderRow (unstyled)", () => {
       </table>
     );
     expect(
-      screen.getAllByRole("checkbox", { name: labels.selectAll })[2]
+      screen.getAllByRole("checkbox", { name: `${labels.selectAll}: Core` })[2]
     ).toBePartiallyChecked();
   });
 });
@@ -244,7 +246,9 @@ describe("GroupHeaderCard (unstyled)", () => {
       screen.getByRole("button", { name: `${labels.expandGroup}: Core` })
     );
     expect(onToggleCollapse).toHaveBeenCalledWith(GROUP_KEY);
-    fireEvent.click(screen.getByRole("checkbox", { name: labels.selectAll }));
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: `${labels.selectAll}: Core` })
+    );
     expect(selection.toggleGroupLeaves).toHaveBeenCalledWith(LEAF_IDS);
   });
 });

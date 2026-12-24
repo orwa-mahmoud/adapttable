@@ -95,7 +95,7 @@ describe("Element Plus hierarchy Node SSR", () => {
     expect(html).toContain("Collapse localized: Core");
     // Element Plus names a checkbox by the text inside its label.
     expect(html).toMatch(
-      /<label[^>]*data-adapttable-part="group-select">(?:(?!<\/label>)[\s\S])*Select all localized/
+      /<label[^>]*data-adapttable-part="group-select">(?:(?!<\/label>)[\s\S])*Select all localized: Core/
     );
     expect(html).toContain('aria-checked="mixed"');
     expect(update).not.toHaveBeenCalled();

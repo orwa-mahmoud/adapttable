@@ -108,6 +108,32 @@ export function lineOfIndex(index: number, perLine: number): number {
 }
 
 /**
+ * The one item Tab stops at: the last one focused, else the first item drawn
+ * when a scroll has taken that one out of the window.
+ *
+ * @param last - The item focused last.
+ * @param count - How many items the layout holds.
+ * @param perLine - Items on one line.
+ * @param lines - The lines a windowed layout draws; `undefined` when it draws
+ *   every item.
+ * @returns The item's index.
+ *
+ * @public
+ */
+export function tabStopItem(
+  last: number,
+  count: number,
+  perLine: number,
+  lines: readonly number[] | undefined
+): number {
+  const item = Math.min(last, Math.max(count - 1, 0));
+  const first = lines?.[0];
+  return first === undefined || lines?.includes(lineOfIndex(item, perLine))
+    ? item
+    : first * Math.max(perLine, 1);
+}
+
+/**
  * The items of one line with their absolute indexes; the last line may be
  * short.
  *

@@ -121,10 +121,16 @@ export function useTableChrome<TRow>(
     () =>
       responsiveColumns<ColumnDef<TRow>>({
         columns: columnLayout.visibleColumns,
-        available: rootWidth,
+        // A card gives each column a line of its own, so it keeps them all.
+        available: isMobile ? undefined : rootWidth,
         widths: columnLayout.state.widths,
       }),
-    [columnLayout.visibleColumns, columnLayout.state.widths, rootWidth]
+    [
+      columnLayout.visibleColumns,
+      columnLayout.state.widths,
+      isMobile,
+      rootWidth,
+    ]
   );
 
   const table = useDataTable<TRow>({

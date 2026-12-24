@@ -26,6 +26,7 @@ import {
   resolveCommitValue,
 } from "./cellEditing";
 import type { DirtyCellState } from "./dirtyCells";
+import { trackDirtyCell } from "./dirtySave";
 import type { EditConflictState } from "./editConflictView";
 import type {
   CellValidator,
@@ -276,6 +277,11 @@ export interface CellSaveState<TRow> {
     previousValue?: unknown;
     /** Whatever `onCellEdit` returned. */
     result: unknown;
+    /**
+     * Receives the row's id once the host has kept the value: a new one when
+     * the row was rekeyed while it was saving.
+     */
+    onSaved?: (rowId: string) => void;
   }) => Promise<boolean>;
   /** Put a failed cell's previous row back, and forget the failure. */
   rollback: (rowId: string, columnKey: string) => void;
@@ -584,24 +590,14 @@ export function editableCellController<TRow>(options: {
       previousValue: readEditableCellValue(resolved.row, resolved.column),
       unit: "cell",
     });
-    // Changed, and not settled by anything the reader trusts yet.
-    dirty?.mark(rowId, columnKey);
-    if (!saving) return;
-    void saving
-      .track({
-        rowId,
-        columnKey,
-        previous: resolved.row,
-        attempted: resolved.value,
-        previousValue: readEditableCellValue(resolved.row, resolved.column),
-        result,
-      })
-      .then((saved) => {
-        // The host agreeing is what settles a value, so the mark clears here and
-        // nowhere else. A failed save keeps it: the value is still at risk until
-        // the reader undoes it or tries again.
-        if (saved) dirty?.confirm(rowId, columnKey);
-      });
+    trackDirtyCell(dirty, saving, {
+      rowId,
+      columnKey,
+      previous: resolved.row,
+      attempted: resolved.value,
+      previousValue: readEditableCellValue(resolved.row, resolved.column),
+      result,
+    });
   };
 
   /** Send a commit straight through — the path for an ungated column. */

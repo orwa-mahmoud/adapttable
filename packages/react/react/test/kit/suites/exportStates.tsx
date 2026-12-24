@@ -63,8 +63,11 @@ export function exportStatesTests(
       try {
         await run();
         await vi.waitFor(() => {
+          const said = warn.mock.calls.map((call) =>
+            call.map(String).join(" ")
+          );
           for (const reason of reasons)
-            expect(warn).toHaveBeenCalledWith(expect.stringContaining(reason));
+            expect(said).toContainEqual(expect.stringContaining(reason));
         });
       } finally {
         warn.mockRestore();

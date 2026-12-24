@@ -95,6 +95,8 @@ describe("compact header filter models", () => {
     current = f.model.value;
     if (current?.kind !== "range") throw new Error("Expected range");
     expect(current.upper?.value).toBe("3");
+    expect(current.lower.label).toMatch(/ From$/);
+    expect(current.upper?.label).toMatch(/ To$/);
     current.upper?.onChange("4");
     expect(f.extra.value.amountMax).toBe("4");
     f.scope.stop();

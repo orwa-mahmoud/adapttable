@@ -24,6 +24,7 @@ import {
   assignField,
   moveField,
   PIVOT_ROW_COLUMN_KEY,
+  pivotLeafColumns,
   pivotRowCaption,
   removeField,
   setMeasureAgg,
@@ -198,15 +199,7 @@ export function pivotTableModel(
         ),
       formatValue: (row) => pivotRowCaption(row, labels),
     },
-    ...layout.leafColumns.map(({ key, index, header, group, leaf }) => ({
-      key,
-      header,
-      mobileLabel: [...(group ?? []), header].join(" / "),
-      group,
-      align: "end" as const,
-      accessor: (row: PivotRow) => row.cells[index],
-      meta: { pivotLeaf: leaf },
-    })),
+    ...pivotLeafColumns(layout),
   ];
   const total = result.rows.filter((row) => row.kind === "grandTotal");
   return {

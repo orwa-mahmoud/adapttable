@@ -31,6 +31,7 @@ import {
   moveItemFocus,
   pageItemsOf,
   resolveViewModes,
+  tabStopItem,
   VIEW_ITEM_SELECTOR,
   VIEW_MODE_LABELS,
   viewModeSlice,
@@ -236,13 +237,21 @@ function attachViews<TRow>(
       lines?.scrollToIndex(lineOfIndex(target, perLine()));
     };
 
+    const rovingIndex = computed(() =>
+      tabStopItem(
+        focusIndex(),
+        rows().length,
+        perLine(),
+        windowed() ? lines?.virtualization().indices : undefined
+      )
+    );
+
     const itemProps = (row: TRow, index: number): CustomLayoutItemProps => {
       const id = rowId(row);
       const selection = input.selection();
       const count = rows().length;
-      const roving = Math.min(focusIndex(), Math.max(count - 1, 0));
       return {
-        tabindex: index === roving ? 0 : -1,
+        tabindex: index === rovingIndex() ? 0 : -1,
         role: "listitem",
         "data-adapttable-part": "view-item",
         "data-adapttable-item-index": index,
@@ -338,7 +347,7 @@ function attachViews<TRow>(
       const loading = source.isLoading;
       const empty = !loading && rows().length === 0;
       // Read so the view follows a move of the roving index.
-      focusIndex();
+      rovingIndex();
       return {
         rows: rows(),
         rowId,

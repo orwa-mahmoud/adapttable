@@ -44,10 +44,9 @@ export function loadWindow(): void {
     })
     .catch((error: unknown) => {
       loaded = "failed";
-      const detail =
-        error instanceof Error ? (error.stack ?? error.message) : String(error);
       devWarn(
-        `The row window did not load, so the table draws every row. Reload the page to try again.\n${detail}`
+        "The row window did not load, so the table draws every row. Reload the page to try again.",
+        error
       );
     })
     .then(() => {

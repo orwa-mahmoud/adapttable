@@ -32,8 +32,7 @@ import {
  * const response = await fetch(`/api/people?${serializeTableQuery(query)}`);
  * ```
  *
- * @param query - The query the table hands `getRows`, `queryFn` or
- *   `onQueryChange`.
+ * @param query - The query the table hands `queryFn` or `onQueryChange`.
  * @param options - `urlKey` puts every parameter behind `<urlKey>.`, as the
  *   table of that `urlKey` does in the page's own link.
  * @returns The query string, without a leading `?`.

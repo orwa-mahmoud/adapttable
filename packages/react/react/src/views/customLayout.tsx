@@ -15,6 +15,7 @@ import {
   measuredItemsPerLine,
   moveItemFocus,
   pageItemsOf,
+  tabStopItem,
   VIEW_ITEM_SELECTOR,
   type ViewModeDef,
   type ViewsFeatureState,
@@ -63,7 +64,8 @@ interface CustomLayoutWindowProps<TRow> {
   readonly boxStyle: CSSProperties | undefined;
   readonly render: CustomLayoutRender<unknown>;
   readonly layoutOf: (
-    virtual: CustomLayoutVirtual<TRow>
+    virtual: CustomLayoutVirtual<TRow>,
+    drawn: readonly number[]
   ) => CustomLayoutView<TRow>;
 }
 
@@ -122,7 +124,7 @@ function CustomLayoutWindow<TRow>({
   };
   return (
     <div data-adapttable-part="view-body" ref={boxRef} style={boxStyle}>
-      {render(layoutOf(virtual))}
+      {render(layoutOf(virtual, lines.indices))}
     </div>
   );
 }
@@ -275,7 +277,6 @@ export function CustomLayout<TRow>({
     windowed,
   });
   const [focusIndex, setFocusIndex] = useState(0);
-  const rovingIndex = Math.min(focusIndex, Math.max(rows.length - 1, 0));
 
   const indexOf = useMemo(() => {
     const map = new Map<TRow, number>();
@@ -300,7 +301,11 @@ export function CustomLayout<TRow>({
   const selection = table.selection;
   const { activeRowId, setActiveRow } = state;
 
-  const itemProps = (row: TRow, index: number): CustomLayoutItemProps => {
+  const itemPropsOf = (
+    row: TRow,
+    index: number,
+    rovingIndex: number
+  ): CustomLayoutItemProps => {
     const id = rowId(row);
     return {
       tabIndex: index === rovingIndex ? 0 : -1,
@@ -362,45 +367,47 @@ export function CustomLayout<TRow>({
   const loading = source.isLoading;
   const empty = !loading && rows.length === 0;
   const layoutOf = (
-    virtual: CustomLayoutVirtual<TRow> | undefined
-  ): CustomLayoutView<TRow> => ({
-    rows,
-    rowId,
-    containerProps: {
-      ref: containerElementRef,
-      role: "list",
-      "aria-label":
-        mobileCardRegionProps(
-          table.getTableProps()["aria-label"],
-          labels.table,
-          undefined
-        )["aria-label"] ?? labels.table,
-      "data-adapttable-part": "view-items",
-    },
-    itemProps,
-    selection: selection
-      ? {
-          isSelected: (row: TRow) => selection.isSelected(rowId(row)),
-          toggle: (row: TRow) => selection.toggle(rowId(row)),
-        }
-      : undefined,
-    activeRowId,
-    setActiveRow,
-    loading,
-    empty,
-    noResults: empty && chrome.emptyVariant === "noResults",
-    clearSearchAndFilters: chrome.clearSearchAndFilters,
-    labels,
-    phone,
-    cell,
-    virtual,
-  });
+    virtual?: CustomLayoutVirtual<TRow>,
+    drawn?: readonly number[]
+  ): CustomLayoutView<TRow> => {
+    const rovingIndex = tabStopItem(focusIndex, rows.length, perLine, drawn);
+    return {
+      rows,
+      rowId,
+      containerProps: {
+        ref: containerElementRef,
+        role: "list",
+        "aria-label":
+          mobileCardRegionProps(
+            table.getTableProps()["aria-label"],
+            labels.table,
+            undefined
+          )["aria-label"] ?? labels.table,
+        "data-adapttable-part": "view-items",
+      },
+      itemProps: (row, index) => itemPropsOf(row, index, rovingIndex),
+      selection: selection
+        ? {
+            isSelected: (row: TRow) => selection.isSelected(rowId(row)),
+            toggle: (row: TRow) => selection.toggle(rowId(row)),
+          }
+        : undefined,
+      activeRowId,
+      setActiveRow,
+      loading,
+      empty,
+      noResults: empty && chrome.emptyVariant === "noResults",
+      clearSearchAndFilters: chrome.clearSearchAndFilters,
+      labels,
+      phone,
+      cell,
+      virtual,
+    };
+  };
 
   if (!windowed) {
     return (
-      <div data-adapttable-part="view-body">
-        {mode.render(layoutOf(undefined))}
-      </div>
+      <div data-adapttable-part="view-body">{mode.render(layoutOf())}</div>
     );
   }
 

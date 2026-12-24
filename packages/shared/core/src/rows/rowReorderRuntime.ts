@@ -101,6 +101,10 @@ export function rowReorderRuntimeOptions<TRow>(
       if (!view) return undefined;
       return rowMoveMenu(rowMoveView(view), row, options, labels);
     },
+    dropsInside: () => {
+      const view = runtime.view();
+      return Boolean(view?.tree ?? view?.grouping);
+    },
     resolveMove: (row, target, position) => {
       const view = runtime.view();
       if (!view) return undefined;

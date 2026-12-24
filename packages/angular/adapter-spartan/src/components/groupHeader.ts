@@ -117,7 +117,7 @@ export class AdaptGroupMore {
             <brn-checkbox
               [adaptHlmCheckbox]="selectionAttrs()"
               data-adapttable-part="group-select"
-              [aria-label]="p.labels.selectAll"
+              [aria-label]="selectionAttrs()['aria-label']"
               [checked]="view.selectState() === 'all'"
               [indeterminate]="view.selectState() === 'some'"
               (checkedChange)="selection.toggleGroupLeaves(group.leafIds)"
@@ -222,7 +222,7 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             <brn-checkbox
               [adaptHlmCheckbox]="selectionAttrs()"
               data-adapttable-part="group-select"
-              [aria-label]="p.labels.selectAll"
+              [aria-label]="selectionAttrs()['aria-label']"
               [checked]="view.selectState() === 'all'"
               [indeterminate]="view.selectState() === 'some'"
               (checkedChange)="selection.toggleGroupLeaves(group.leafIds)"

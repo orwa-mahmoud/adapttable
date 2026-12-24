@@ -267,13 +267,15 @@ describe("genuine Nuxt action controls", () => {
     await click(host, "export-progress-dismiss");
     expect(document.activeElement).toBe(find(host, part("export-csv-button")));
     await click(host, "export-csv-button");
-    at(jobs, 1).reject(new Error("Backend unavailable"));
+    const unavailable = new Error("Backend unavailable");
+    at(jobs, 1).reject(unavailable);
     await tick();
     expect(host.textContent).toContain("Backend unavailable");
     expect(console.warn).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining(
-        "exportCsv.onExportAll rejected, so no export happened. The table exposed the failure and a retry when available. Reason: Error: Backend unavailable"
-      )
+        "exportCsv.onExportAll rejected, so no export happened. The table exposed the failure and a retry when available."
+      ),
+      unavailable
     );
     vi.mocked(console.warn).mockClear();
     await click(host, "export-progress-retry");
