@@ -597,7 +597,9 @@ styles the panel without importing the table component.
 
 `filterOperator` styles native operator selects, and `filterCheckboxGroup`
 styles the multi-select group wrapper. `filterCheckbox` applies to each option's
-label; its input retains its own accessible name. `undoButton` and `redoButton`
+label; its input retains its own accessible name. `filterOptionsError` styles
+the line a filter shows when its choices did not load; it reads
+`labels.errorMessage` and carries the `filter-options-error` part. `undoButton` and `redoButton`
 style the history controls.
 
 The table is unthemed. Attribute fallthrough applies ordinary host attributes

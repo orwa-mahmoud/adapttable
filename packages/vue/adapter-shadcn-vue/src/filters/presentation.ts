@@ -22,6 +22,7 @@ const defaults: DataTableClassNames = {
   filterOperator: "min-h-11 sm:min-h-9",
   filterCheckboxGroup: "grid gap-1",
   filterOptionsLoading: "text-sm text-muted-foreground",
+  filterOptionsError: "text-sm text-destructive",
   filterChecklist: "grid min-w-0 gap-3",
   filterChecklistSearch: "min-h-11 sm:min-h-9",
   filterChecklistActions: "flex flex-wrap gap-2",

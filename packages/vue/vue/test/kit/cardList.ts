@@ -49,7 +49,8 @@ const COLUMNS = [
 ];
 /** What gives a card its box, its place and its selected look. */
 const CARD_LOOK = [
-  "margin",
+  "margin-block",
+  "margin-inline",
   "padding",
   "border",
   "border-radius",
@@ -129,6 +130,9 @@ export function cardListTests(kit: VueCardListKit): readonly ConformanceTest[] {
         expect(declared(sheet, pinned!, name), name).toBe(
           declared(sheet, plain!, name)
         );
+      // A tree's indent replaces a card's start margin, so there is none.
+      expect(declared(sheet, plain!, "margin")).toBeUndefined();
+      expect(declared(sheet, plain!, "margin-inline") ?? "0").toMatch(/^0\b/);
       for (const card of [pinned!, plain!]) {
         expect(isTarget(sheet, boxIn(card), card), "select").toBe(true);
         const expand = find(card, part("expand-button"));
