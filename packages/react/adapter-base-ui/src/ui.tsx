@@ -476,13 +476,15 @@ const TableRoot = /* @__PURE__ */ forwardRef<
   },
   ref
 ) {
+  // The part `table` is on the <table> below, and on that element alone.
+  const wrapperPart = part === "table" ? undefined : part;
   return (
     <div
       ref={ref}
       className={cx("adapttable-table-root", className)}
       data-size={size}
       {...rest}
-      data-adapttable-part={role === "grid" ? "grid" : part}
+      data-adapttable-part={role === "grid" ? "grid" : wrapperPart}
     >
       <table
         data-adapttable-part="table"
