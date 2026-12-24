@@ -212,7 +212,7 @@ describe("what kits draw around their own controls", () => {
               label: "Add row",
               options: [{ key: "team", label: "Team" }],
               onAdd: add,
-            } as Parameters<typeof slots.Add>[0]),
+            }),
             slots.Field({
               label: "Team",
               onMoveUp: up,

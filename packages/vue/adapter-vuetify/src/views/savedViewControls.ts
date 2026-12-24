@@ -163,6 +163,8 @@ export function vuetifySavedViewsPanelSlots(
           class: names().viewsInput,
           "aria-label": props.label,
           onKeydown: (event: KeyboardEvent): void => {
+            // What stands around the field closes on the Escape after this one.
+            if (event.key === "Escape") event.stopPropagation();
             if (event.isComposing) return;
             if (event.key === "Enter") {
               event.preventDefault();

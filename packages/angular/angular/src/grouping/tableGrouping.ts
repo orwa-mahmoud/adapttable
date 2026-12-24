@@ -150,6 +150,7 @@ export function groupingOver<TRow>(
   );
   const collapse = code.collapse({
     collapsedGroupIds: computed(() => live().collapsedGroupIds),
+    defaultCollapsedGroupIds: untracked(live).defaultCollapsedGroupIds,
     onCollapsedGroupIdsChange:
       untracked(live).onCollapsedGroupIdsChange &&
       ((ids) => {

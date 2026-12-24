@@ -41,6 +41,7 @@ import {
   type SavedViewsPanelSurfaceProps as NeutralSavedViewsPanelSurfaceProps,
 } from "@adapttable/core/binding";
 import {
+  type ComponentType,
   type CSSProperties,
   type ReactNode,
   useState,
@@ -200,8 +201,10 @@ export type SavedViewsPanelChromeProps = NeutralSavedViewsPanelChromeProps<
 >;
 
 /**
- * The kit's rename field. The slot is called with its props, `ref` among them:
- * React 18 keeps a `ref` written on a function component out of its props.
+ * The kit's rename field. A plain function is called with its props, `ref`
+ * among them: React 18 keeps a `ref` written on a function component out of its
+ * props. A field wrapped in `forwardRef` or `memo` is an object, which only
+ * React can draw.
  */
 function RenameField({
   draw,
@@ -210,7 +213,9 @@ function RenameField({
   draw: SavedViewsPanelSlots["Input"];
   input: Parameters<SavedViewsPanelSlots["Input"]>[0];
 }>): ReactNode {
-  return draw(input);
+  if (typeof draw === "function") return draw(input);
+  const Field = draw as ComponentType<typeof input>;
+  return <Field {...input} />;
 }
 
 /**

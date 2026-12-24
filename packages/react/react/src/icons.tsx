@@ -51,10 +51,11 @@ export function ExpandChevron({
   const still = usePrefersReducedMotion();
   const host = useRef<HTMLSpanElement>(null);
   const [rtl, setRtl] = useState(false);
-  // Read once it is in the page: the direction may come from any element above.
+  // Read once it is in the page, and again with each drawing: the direction may
+  // come from any element above, and changes with the reader's language.
   useLayoutEffect(() => {
     if (dir === undefined) setRtl(isRtlElement(host.current));
-  }, [dir]);
+  });
   const icon = expandChevronIcon({ open, dir: dir ?? (rtl ? "rtl" : "ltr") });
   const { transform } = icon.style ?? {};
   return (

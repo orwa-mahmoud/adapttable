@@ -25,8 +25,8 @@ import {
   type TableFeature,
 } from "../src/features/tableFeature";
 import { createFeatureState } from "../src/featureState";
-import { useFrontendData } from "../src/source/useFrontendData";
 import { useDataTable } from "../src/headlessDataTable";
+import { useFrontendData } from "../src/source/useFrontendData";
 import {
   type ResolvedTableOptions,
   useDataTableShell,

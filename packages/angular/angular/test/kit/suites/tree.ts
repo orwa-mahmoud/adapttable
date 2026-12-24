@@ -235,6 +235,20 @@ export function treeTests(
         expect(rowIds("row")).toEqual(["1", "2", "4"]);
       });
 
+      it("opens the nodes it is told from the start, and lets them fold", async () => {
+        features = [
+          tree<Person>({
+            getChildren: (row) => row.reports,
+            defaultExpandedIds: ["1"],
+          }),
+        ];
+        const { settle } = await mount();
+        expect(rowIds("row")).toEqual(["1", "2", "4"]);
+        toggleOf(rowById("1")).click();
+        await settle();
+        expect(rowIds("row")).toEqual(["1", "4"]);
+      });
+
       it("opens a node to show its children, indented by depth", async () => {
         const { settle } = await mount();
         toggleOf(rowById("1")).click();

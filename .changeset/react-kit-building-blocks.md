@@ -11,3 +11,4 @@ For a kit of your own: `createDesktopTable` takes an optional `HeaderCaption` th
 - `filtersFormOf(Tree, Fields, widgets)`, on `@adapttable/react/adapter`, builds the body of a filters panel from your kit's condition builder and fields.
 - `useHeaderFilterOverlay` takes `afterEscape`, which runs once Escape has closed the overlay.
 - `@adapttable/react/adapter` has `useLatest` and `useEventCallback`, for a handler or an effect that reads the last committed render, and `useOpenForQuestion`, for a panel that opens when there is something to ask.
+- `isComposingKey(event)`, on `@adapttable/react/adapter`, tells a key that belongs to an input method, in Safari too.

@@ -9,8 +9,6 @@
  */
 
 import {
-  createControllableStore,
-  idSetReader,
   rekeyRowIdSet,
   treeExpansionActions,
   type TreeExpansionState,
@@ -21,11 +19,11 @@ import {
   inject,
   Injector,
   type Signal,
-  untracked,
 } from "@angular/core";
 
-import { fromStore, type MaybeSignalOptional, readMaybe } from "../store";
-import { followRowRekeys, tableStoreOf } from "../tableStore";
+import type { MaybeSignalOptional } from "../store";
+import { followRowRekeys } from "../tableStore";
+import { hierarchyIds } from "./hierarchyIds";
 
 export type { TreeExpansionState } from "@adapttable/core/binding";
 
@@ -37,6 +35,8 @@ export type { TreeExpansionState } from "@adapttable/core/binding";
 export interface TreeExpansionOptions {
   /** The open node ids, when the host holds them. Omit to let the table. */
   readonly expandedIds?: MaybeSignalOptional<readonly string[]>;
+  /** The nodes that start open, while the table holds them. */
+  readonly defaultExpandedIds?: readonly string[];
   /** Told the next open ids whenever a node opens or closes. */
   readonly onExpandedIdsChange?: (ids: string[]) => void;
   /** The injector whose lifetime the state follows. */
@@ -44,7 +44,8 @@ export interface TreeExpansionOptions {
 }
 
 /**
- * Expansion state for a tree. Every node starts closed.
+ * Expansion state for a tree. A node starts closed unless
+ * `defaultExpandedIds` names it.
  *
  * @param options - See {@link TreeExpansionOptions}.
  * @returns The state, as a signal.
@@ -56,55 +57,41 @@ export function injectTreeExpansion(
 ): Signal<TreeExpansionState> {
   if (!options.injector) assertInInjectionContext(injectTreeExpansion);
   const injector = options.injector ?? inject(Injector);
-  const readIds = idSetReader();
-  const store = createControllableStore<ReadonlySet<string>>(new Set(), {
-    observeUncontrolled: true,
-    equals: Object.is,
-    store: tableStoreOf(injector),
+  const { ids, store, run } = hierarchyIds({
+    ids: options.expandedIds,
+    defaultIds: options.defaultExpandedIds,
+    onChange: options.onExpandedIdsChange,
+    injector,
   });
-  const own = fromStore(store, { injector });
-  const controlled = computed(() =>
-    readIds(
-      options.expandedIds === undefined
-        ? undefined
-        : readMaybe(options.expandedIds)
-    )
-  );
-  const { onExpandedIdsChange } = options;
-  const onChange =
-    onExpandedIdsChange &&
-    ((next: ReadonlySet<string>) => {
-      onExpandedIdsChange([...next]);
-    });
-  // Every action hands the store the host's current value first, so a
-  // controlled toggle computes from what the host holds now.
-  const control = (): void => {
-    store.control({ value: untracked(controlled), onChange });
-  };
   const actions = treeExpansionActions(store);
   // An expanded node stays open under its new id.
   followRowRekeys(injector, (log) => {
-    control();
-    store.update((ids) => rekeyRowIdSet(ids, log));
+    run(() => {
+      store.update((open) => rekeyRowIdSet(open, log));
+    });
   });
   const toggle = (id: string): void => {
-    control();
-    actions.toggle(id);
+    run(() => {
+      actions.toggle(id);
+    });
   };
   const expand = (id: string): void => {
-    control();
-    actions.expand(id);
+    run(() => {
+      actions.expand(id);
+    });
   };
-  const expandAll = (ids: readonly string[]): void => {
-    control();
-    actions.expandAll(ids);
+  const expandAll = (all: readonly string[]): void => {
+    run(() => {
+      actions.expandAll(all);
+    });
   };
   const collapseAll = (): void => {
-    control();
-    actions.collapseAll();
+    run(() => {
+      actions.collapseAll();
+    });
   };
   return computed((): TreeExpansionState => {
-    const expandedIds = controlled() ?? own();
+    const expandedIds = ids();
     return {
       expandedIds,
       isExpanded: (id) => expandedIds.has(id),

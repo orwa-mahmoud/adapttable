@@ -64,6 +64,10 @@
   cursor: pointer;
 }
 
+[data-adapttable-kit="spartan"] .at-spartan-button[data-danger] {
+  color: var(--at-spartan-destructive);
+}
+
 /* A button that holds only an icon is a square around it. */
 [data-adapttable-kit="spartan"] .at-spartan-button[data-icon-only] {
   min-inline-size: 2rem;

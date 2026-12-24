@@ -20,8 +20,8 @@ const COLUMNS: ColumnDef<Row>[] = [{ key: "name" }];
 const byId = (row: Row) => row.id;
 
 /**
- * The shared `rowDetailHostState.test.tsx` suite: an open detail draws what
- * the host's latest render says, though nothing else about its row changed.
+ * The shared `rowDetailHostState.test.tsx` suite: an open detail and the
+ * summary row draw what the host's latest render says, though no row changed.
  *
  * @param kit - The kit under test.
  * @returns The tests, for the kit's runner to register.
@@ -42,13 +42,14 @@ export function rowDetailHostStateTests(
           urlSync={false}
           forceMobile={phone}
           renderRowDetail={(row) => `${row.name} ${word}`}
+          summaryRow={() => ({ name: `Total ${word}` })}
         />
       </>
     );
   }
   return collectConformanceTests(({ it }) => {
     it.each([false, true])(
-      "an open detail follows the host's own state",
+      "an open detail and the total follow the host's own state",
       (phone) => {
         render(<Host phone={phone} />);
         fireEvent.click(screen.getByRole("button", { name: "Expand row" }));
@@ -57,6 +58,7 @@ export function rowDetailHostStateTests(
           screen.getByRole("button", { name: "Change the word" })
         );
         expect(screen.getByText("Ada after")).toBeInTheDocument();
+        expect(screen.getByText("Total after")).toBeInTheDocument();
       }
     );
   });

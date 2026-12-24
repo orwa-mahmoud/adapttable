@@ -4,18 +4,18 @@
  */
 import type { SelectionState } from "@adapttable/angular";
 import {
+  AdaptActionIcon,
   bulkActionErrorMessage,
+  bulkActionItems,
   type BulkBarSlotProps,
   injectBulkBarRunner,
   offersAllMatching,
-  resolveDisabledReason,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   input,
-  type Signal,
 } from "@angular/core";
 
 /**
@@ -25,6 +25,7 @@ import {
  * @internal
  */
 @Component({
+  imports: [AdaptActionIcon],
   selector: "adapt-bulk-bar",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -71,6 +72,9 @@ import {
             "
             (click)="run(action.action)"
           >
+            @if (action.icon; as icon) {
+              <adapt-action-icon [icon]="icon" />
+            }
             {{ action.action.label }}
           </button>
         }
@@ -99,16 +103,8 @@ export class AdaptBulkBar {
   protected readonly errorMessage = computed(() =>
     bulkActionErrorMessage(this.runner.error())
   );
-  protected readonly actions: Signal<
-    {
-      action: BulkBarSlotProps<SelectionState>["bulkActions"][number];
-      reason: string | undefined;
-    }[]
-  > = computed(() =>
-    this.props().bulkActions.map((action) => ({
-      action,
-      reason: resolveDisabledReason(action.disabledReason?.(this.ids())),
-    }))
+  protected readonly actions = computed(() =>
+    bulkActionItems(this.props().bulkActions, this.ids())
   );
 
   protected run(

@@ -10,12 +10,12 @@ import {
   type NestedTableFor,
   type Renderer,
   type RowDetailContext,
-  type RowDetailOptions,
 } from "@adapttable/angular";
 import { EXPAND_TOGGLE, slotRender } from "@adapttable/angular/adapter";
 import {
   nestedTable as bindingNestedTable,
   rowDetail as bindingRowDetail,
+  type RowDetailFeatureOptions,
 } from "@adapttable/angular/features";
 import { AdaptExpandToggle } from "@adapttable/ngx-bootstrap";
 
@@ -26,6 +26,7 @@ export type {
   NestedTableFor,
   RowDetailContext,
 } from "@adapttable/angular";
+export type { RowDetailFeatureOptions } from "@adapttable/angular/features";
 
 const EXPAND = [slotRender(EXPAND_TOGGLE, () => AdaptExpandToggle)];
 
@@ -39,14 +40,14 @@ const EXPAND = [slotRender(EXPAND_TOGGLE, () => AdaptExpandToggle)];
  *
  * @param renderRowDetail - An `ng-template` or standalone component, handed
  *   the row.
- * @param options - `defaultExpandedRowIds`: rows whose panel starts open.
+ * @param options - The rows that start open, or the open rows a host holds.
  * @returns The feature.
  *
  * @public
  */
 export function rowDetail<TRow>(
   renderRowDetail: Renderer<RowDetailContext<TRow>>,
-  options?: RowDetailOptions
+  options?: RowDetailFeatureOptions
 ): AdaptTableFeature {
   return extendFeature(bindingRowDetail(renderRowDetail, options), EXPAND);
 }
@@ -56,14 +57,14 @@ export function rowDetail<TRow>(
  * for assistive technology.
  *
  * @param nested - The nested table for a row, or nothing for a row without.
- * @param options - `defaultExpandedRowIds`: rows whose panel starts open.
+ * @param options - The rows that start open, or the open rows a host holds.
  * @returns The feature.
  *
  * @public
  */
 export function nestedTable<TRow>(
   nested: NestedTableFor<TRow>,
-  options?: RowDetailOptions
+  options?: RowDetailFeatureOptions
 ): AdaptTableFeature {
   return extendFeature(bindingNestedTable(nested, options), EXPAND);
 }

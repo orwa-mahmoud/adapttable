@@ -7,12 +7,11 @@ import type {
   TableLabels,
 } from "@adapttable/angular";
 import {
+  AdaptActionIcon,
   AdaptPanelFocus,
-  resolveDisabledReason,
   resolveRenderer,
-  rowActionIcon,
+  rowActionItems,
   runRowAction,
-  visibleRowActions,
 } from "@adapttable/angular/adapter";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
@@ -41,6 +40,7 @@ import { type DataTableClassNames } from "../types";
 @Component({
   selector: "adapt-row-actions",
   imports: [
+    AdaptActionIcon,
     AdaptPanelFocus,
     ...TAIGA_CONTROLS,
     NgComponentOutlet,
@@ -52,8 +52,6 @@ import { type DataTableClassNames } from "../types";
   templateUrl: "./rowActionButtons.html",
 })
 export class AdaptRowActions<TRow> {
-  /** The host's icon for an action, drawn in place of its label. */
-  protected readonly actionIcon = rowActionIcon;
   /** Minimum native control size for the mobile card surface. */
   readonly minTargetSize = input<number>();
   protected readonly menuOpen = signal(false);
@@ -90,15 +88,7 @@ export class AdaptRowActions<TRow> {
   );
 
   protected readonly items = computed(() =>
-    visibleRowActions(this.actions(), this.row()).map((action) => {
-      const reason = resolveDisabledReason(action.disabledReason?.(this.row()));
-      return {
-        action,
-        reason,
-        disabled:
-          reason !== undefined || (action.isDisabled?.(this.row()) ?? false),
-      };
-    })
+    rowActionItems(this.actions(), this.row())
   );
 
   protected run(event: Event, action: RowAction<TRow>): void {

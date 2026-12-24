@@ -13,6 +13,7 @@ import {
 import { columnMenu } from "@adapttable/angular-material/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/angular-material/column-selection";
 import { commandPalette } from "@adapttable/angular-material/command-palette";
+import { contextMenu } from "@adapttable/angular-material/context-menu";
 import { densityChooser } from "@adapttable/angular-material/density";
 import {
   dirtyIndicators,
@@ -96,6 +97,7 @@ export const kit: AngularKitUnderTest = {
     columnLayoutFamily,
     columnLayout,
     commandPalette,
+    contextMenu,
     dirtyIndicators,
     filterTypes,
     selection,

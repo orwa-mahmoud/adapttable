@@ -29,6 +29,10 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+/* The CDK draws a row's menu outside the table. */
+[data-adapttable-cdk-control][data-danger] {
+  color: var(--adapt-cdk-danger, color-mix(in srgb, #d92d20 75%, CanvasText));
+}
 [data-adapttable-kit="angular-cdk"] [data-adapttable-part="bulk-bar"] {
   padding: 0.5rem 0.75rem;
 }

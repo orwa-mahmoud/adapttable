@@ -4,20 +4,21 @@
 import {
   AdaptContextMenuChrome,
   AdaptControl,
+  AdaptMenuKeys,
   ADAPTTABLE_CONTEXT_MENU,
+  type ContextMenuItemSlotProps,
   type ContextMenuSlots,
+  type ContextMenuSurfaceSlotProps,
   injectTableContextMenu,
   type TableContextMenuOptions,
 } from "@adapttable/angular/adapter";
 import { ɵbootstrapPopperOptions as bootstrapPopperOptions } from "@adapttable/ng-bootstrap";
 import {
-  afterEveryRender,
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
-  type ElementRef,
   inject,
   input,
   viewChild,
@@ -56,14 +57,7 @@ const SEPARATOR_PROPS = {};
 })
 export class AdaptContextMenuItem {
   /** The entry and the action that closes the menu first. */
-  readonly props = input.required<{
-    readonly item: {
-      readonly label: string;
-      readonly disabled?: boolean;
-      readonly danger?: boolean;
-    };
-    readonly onSelect: () => void;
-  }>();
+  readonly props = input.required<ContextMenuItemSlotProps>();
 }
 
 /** The divider between groups of entries. */
@@ -86,7 +80,13 @@ export class AdaptContextMenuSeparator {
 @Component({
   selector: "adapt-context-menu-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdaptControl, NgbDropdown, NgbDropdownAnchor, NgbDropdownMenu],
+  imports: [
+    AdaptMenuKeys,
+    AdaptControl,
+    NgbDropdown,
+    NgbDropdownAnchor,
+    NgbDropdownMenu,
+  ],
   template: `
     <div
       ngbDropdown
@@ -106,8 +106,9 @@ export class AdaptContextMenuSeparator {
       ></span>
       <div
         ngbDropdownMenu
-        #menu
-        (keydown)="onKeyDown($event)"
+        #keys="adaptMenuKeys"
+        adaptMenuKeys
+        (keydown.escape)="escape($event)"
         role="menu"
         tabindex="-1"
         data-adapttable-part="context-menu"
@@ -133,23 +134,9 @@ export class AdaptContextMenuSeparator {
 export class AdaptContextMenuSurface {
   protected readonly popperOptions = bootstrapPopperOptions;
   /** The chrome's surface props. */
-  readonly props = input.required<{
-    readonly at: { readonly x: number; readonly y: number };
-    readonly label: string;
-    readonly onClose: () => void;
-    readonly className?: string;
-    readonly rows: readonly {
-      readonly item: {
-        readonly key: string;
-        readonly separatorBefore?: boolean;
-      };
-      readonly onSelect: () => void;
-    }[];
-    readonly Item: ContextMenuSlots["Item"];
-    readonly Separator: ContextMenuSlots["Separator"];
-  }>();
+  readonly props = input.required<ContextMenuSurfaceSlotProps>();
   private readonly dropdown = viewChild.required(NgbDropdown);
-  private readonly menu = viewChild<ElementRef<HTMLElement>>("menu");
+  private readonly keys = viewChild.required(AdaptMenuKeys);
   /** The divider takes no fields. */
   protected readonly separatorProps = SEPARATOR_PROPS;
 
@@ -158,13 +145,8 @@ export class AdaptContextMenuSurface {
     // start stays where the page put it.
     afterNextRender(() => {
       this.dropdown().open();
-    });
-    const entering = afterEveryRender(() => {
-      const first = this.entries()[0];
-      if (!first) return;
-      first.focus({ preventScroll: true });
-      // A menu that is not open yet cannot take focus.
-      if (first === first.ownerDocument.activeElement) entering.destroy();
+      // Opening gives the focus to the anchor.
+      this.keys().focusFirst();
     });
   }
 
@@ -172,46 +154,11 @@ export class AdaptContextMenuSurface {
     if (!open) this.props().onClose();
   }
 
-  protected onKeyDown(event: KeyboardEvent): void {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      this.props().onClose();
-      return;
-    }
-    const entries = this.entries();
-    if (!entries.length) return;
-    const current = entries.indexOf(
-      this.menu()?.nativeElement.ownerDocument.activeElement as HTMLElement
-    );
-    let next: number;
-    switch (event.key) {
-      case "ArrowDown":
-        next = (current + 1) % entries.length;
-        break;
-      case "ArrowUp":
-        next = (current - 1 + entries.length) % entries.length;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = entries.length - 1;
-        break;
-      default:
-        return;
-    }
+  /** Escape closes the menu and goes no further. */
+  protected escape(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    entries[next]?.focus();
-  }
-
-  private entries(): HTMLElement[] {
-    return [
-      ...(this.menu()?.nativeElement.querySelectorAll<HTMLElement>(
-        '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])'
-      ) ?? []),
-    ];
+    this.props().onClose();
   }
 }
 

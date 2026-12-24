@@ -11,7 +11,7 @@ import {
 } from "@adapttable/core/conformance";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 
 import { type AngularKitUnderTest, kitComponent } from "../kit";
 
@@ -167,6 +167,94 @@ export function statusChromeTests(
         await fixture.whenStable();
         expect(part("error")).not.toBeNull();
         expect(part("retry-button")).toBeNull();
+      });
+
+      it("holds the retry back while one is on its way", async () => {
+        const fixture = await mount();
+        const host = fixture.componentInstance;
+        const retry = () =>
+          document.querySelector<HTMLButtonElement>(
+            '[data-adapttable-part="retry-button"]'
+          );
+        host.loading.set(false);
+        host.error.set(new Error("offline"));
+        await fixture.whenStable();
+        expect(retry()?.disabled).toBe(false);
+        host.loading.set(true);
+        await fixture.whenStable();
+        expect(retry()?.disabled).toBe(true);
+      });
+
+      it("draws the host's loading, error and empty views in place of its own", async () => {
+        @Component({
+          imports: [AdaptDataTable],
+          template: `
+            <adapt-data-table
+              [source]="source"
+              [columns]="columns"
+              [rowKey]="rowKey"
+              [urlSync]="false"
+              [forceMobile]="false"
+            >
+              <ng-template #loading><p>Fetching cities</p></ng-template>
+              <ng-template
+                #error
+                let-error
+                let-retry="retry"
+                let-retrying="retrying"
+              >
+                <button
+                  type="button"
+                  id="again"
+                  [disabled]="retrying"
+                  (click)="retry()"
+                >
+                  {{ error.message }}
+                </button>
+              </ng-template>
+              <ng-template #empty let-noResults let-clear="clear">
+                <button type="button" id="start-over" (click)="clear()">
+                  {{ noResults ? "No match" : "No cities" }}
+                </button>
+              </ng-template>
+            </adapt-data-table>
+          `,
+        })
+        class ViewsHost extends Host {}
+
+        const fixture = TestBed.createComponent(ViewsHost);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        const host = fixture.componentInstance;
+        const text = () => document.body.textContent;
+        expect(text()).toContain("Fetching cities");
+        expect(part("loading-table")).toBeNull();
+
+        host.loading.set(false);
+        host.error.set(new Error("offline"));
+        await fixture.whenStable();
+        expect(part("error")).toBeNull();
+        const again = document.querySelector<HTMLButtonElement>("#again")!;
+        expect(again.textContent.trim()).toBe("offline");
+        const asked = host.asked.length;
+        again.click();
+        await fixture.whenStable();
+        expect(host.asked.length).toBeGreaterThan(asked);
+
+        host.error.set(null);
+        await fixture.whenStable();
+        expect(part("empty")).toBeNull();
+        expect(text()).toContain("No cities");
+        host.source().setSearch("zz");
+        await fixture.whenStable();
+        await vi.waitFor(() => {
+          expect(text()).toContain("No match");
+        });
+        document.querySelector<HTMLButtonElement>("#start-over")!.click();
+        await vi.waitFor(() => {
+          expect(text()).toContain("No cities");
+        });
       });
 
       it("marks a background refresh without replacing the rows", async () => {

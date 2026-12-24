@@ -13,6 +13,7 @@ import {
 import { columnMenu } from "@adapttable/spartan/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/spartan/column-selection";
 import { commandPalette } from "@adapttable/spartan/command-palette";
+import { contextMenu } from "@adapttable/spartan/context-menu";
 import { densityChooser } from "@adapttable/spartan/density";
 import {
   dirtyIndicators,
@@ -95,6 +96,7 @@ export const kit: AngularKitUnderTest = {
     columnLayoutFamily,
     columnLayout,
     commandPalette,
+    contextMenu,
     dirtyIndicators,
     filterTypes,
     selection,

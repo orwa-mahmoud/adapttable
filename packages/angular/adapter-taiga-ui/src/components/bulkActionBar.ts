@@ -1,17 +1,17 @@
 import type { SelectionState } from "@adapttable/angular";
 import {
+  AdaptActionIcon,
   bulkActionErrorMessage,
+  bulkActionItems,
   type BulkBarSlotProps,
   injectBulkBarRunner,
   offersAllMatching,
-  resolveDisabledReason,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   input,
-  type Signal,
 } from "@angular/core";
 import { TuiHintDirective } from "@taiga-ui/core";
 
@@ -29,7 +29,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
  * @internal
  */
 @Component({
-  imports: [...TAIGA_CONTROLS, TuiHintDirective],
+  imports: [AdaptActionIcon, ...TAIGA_CONTROLS, TuiHintDirective],
   selector: "adapt-bulk-bar",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -79,7 +79,9 @@ import { TAIGA_CONTROLS } from "../taigaControls";
             <button
               tuiButton
               size="s"
-              appearance="secondary"
+              [appearance]="
+                action.danger ? 'secondary-destructive' : 'secondary'
+              "
               type="button"
               data-adapttable-part="bulk-button"
               [style.pointer-events]="action.reason ? 'none' : null"
@@ -90,6 +92,9 @@ import { TAIGA_CONTROLS } from "../taigaControls";
               "
               (click)="run(action.action)"
             >
+              @if (action.icon; as icon) {
+                <adapt-action-icon [icon]="icon" />
+              }
               {{ action.action.label }}
             </button>
           </span>
@@ -119,16 +124,8 @@ export class AdaptBulkBar {
   protected readonly errorMessage = computed(() =>
     bulkActionErrorMessage(this.runner.error())
   );
-  protected readonly actions: Signal<
-    {
-      action: BulkBarSlotProps<SelectionState>["bulkActions"][number];
-      reason: string | undefined;
-    }[]
-  > = computed(() =>
-    this.props().bulkActions.map((action) => ({
-      action,
-      reason: resolveDisabledReason(action.disabledReason?.(this.ids())),
-    }))
+  protected readonly actions = computed(() =>
+    bulkActionItems(this.props().bulkActions, this.ids())
   );
 
   protected run(

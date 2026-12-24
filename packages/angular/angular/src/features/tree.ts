@@ -48,6 +48,8 @@ export interface TreeFeatureOptions<TRow> {
    * The host's open node ids. Pass a signal to follow changes; clear with `[]`.
    */
   readonly expandedIds?: MaybeSignal<readonly string[]>;
+  /** The nodes that start open, while the table holds the state. */
+  readonly defaultExpandedIds?: readonly string[];
   /** Told the next open ids whenever a node opens or closes. */
   readonly onExpandedIdsChange?: (ids: string[]) => void;
 }

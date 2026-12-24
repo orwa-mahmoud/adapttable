@@ -220,39 +220,65 @@
       [reserved]="hasSidePanel()"
     >
       @if (v.table.errorState(); as failure) {
-        <adapt-error-state
-          [error]="failure.error"
-          [labels]="v.table.labels()"
-          [retry]="failure.retry"
-        />
+        @if (errorView(); as template) {
+          <ng-container
+            [ngTemplateOutlet]="template"
+            [ngTemplateOutletContext]="{
+              $implicit: failure.error,
+              retry: failure.retry,
+              retrying: failure.retrying,
+            }"
+          />
+        } @else {
+          <adapt-error-state
+            [error]="failure.error"
+            [labels]="v.table.labels()"
+            [retry]="failure.retry"
+            [retrying]="failure.retrying"
+          />
+        }
       } @else {
         @switch (v.table.bodyRegion()) {
           @case ("skeleton") {
-            <adapt-table-skeleton
-              [rows]="skeletonRows() ?? v.table.source().limit"
-              [columns]="v.table.columns().length"
-              [variant]="v.table.isMobile() ? 'cards' : 'table'"
-              [labels]="v.table.labels()"
-              [hasActions]="v.showActions()"
-            />
+            @if (loadingView(); as template) {
+              <ng-container [ngTemplateOutlet]="template" />
+            } @else {
+              <adapt-table-skeleton
+                [rows]="skeletonRows() ?? v.table.source().limit"
+                [columns]="v.table.columns().length"
+                [variant]="v.table.isMobile() ? 'cards' : 'table'"
+                [labels]="v.table.labels()"
+                [hasActions]="v.showActions()"
+              />
+            }
           }
           @case ("empty") {
-            <output data-adapttable-part="empty">
-              {{
-                noResults()
-                  ? v.table.labels().noResults
-                  : v.table.labels().noData
-              }}
-              @if (noResults()) {
-                <button
-                  type="button"
-                  data-adapttable-part="empty-clear"
-                  (click)="v.table.clearSearchAndFilters()"
-                >
-                  {{ v.table.labels().clearAll }}
-                </button>
-              }
-            </output>
+            @if (emptyView(); as template) {
+              <ng-container
+                [ngTemplateOutlet]="template"
+                [ngTemplateOutletContext]="{
+                  $implicit: noResults(),
+                  clear: v.table.clearSearchAndFilters,
+                }"
+              />
+            } @else {
+              <output data-adapttable-part="empty">
+                {{
+                  noResults()
+                    ? v.table.labels().noResults
+                    : v.table.labels().noData
+                }}
+                @if (noResults()) {
+                  <button
+                    type="button"
+                    data-adapttable-part="empty-clear"
+                    (click)="v.table.clearSearchAndFilters()"
+                  >
+                    {{ v.table.labels().clearAll }}
+                  </button>
+                }
+              </output>
+            }
           }
           @case ("mobile") {
             <adapt-mobile-cards

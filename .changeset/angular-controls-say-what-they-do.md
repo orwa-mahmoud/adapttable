@@ -26,3 +26,4 @@ The controls of an Angular table say more to a screen reader. A group's toggle n
 - The selection bar says how many rows are selected when the count changes.
 - While the assistant waits for an answer, its field is named "Your answer" and its button "Answer".
 - Choosing another value in a filter scrolls back to the table, as adding or removing one does.
+- The context menu's arrow keys walk past a blocked entry in Unstyled, Material, Spartan and Taiga UI, and Home and End reach its ends in every kit.
