@@ -12,6 +12,7 @@ import {
   type GroupingPanelSelectProps,
   type GroupingPanelSlots,
   type GroupingPanelSurfaceProps,
+  PressArea,
 } from "@adapttable/react/adapter";
 import {
   Children,
@@ -24,9 +25,6 @@ import {
 import type { DataTableClassNames } from "../types";
 import { useClassNames } from "./classNamesContext";
 import { useMobileTarget } from "./mobileTarget";
-
-/** The least size of a remove button under a mouse pointer. */
-const REMOVE = { minWidth: 24, minHeight: 24 } as const;
 
 /** Closed add control: the shown placeholder plus the native chevron. */
 function addControlWidth(label: string): string {
@@ -120,7 +118,7 @@ function Chip({
   ...rest
 }: Readonly<GroupingPanelChipProps>): ReactElement {
   const classNames = useClassNames();
-  const removeTarget = useMobileTarget() ?? REMOVE;
+  const touchTarget = useMobileTarget();
   return (
     <span
       data-level={level}
@@ -142,10 +140,12 @@ function Chip({
         aria-label={removeLabel}
         data-adapttable-part="grouping-chip-remove"
         className={classNames.groupingChipRemove}
-        style={removeTarget}
+        style={touchTarget}
         onClick={onRemove}
       >
-        <span aria-hidden="true">✕</span>
+        <PressArea>
+          <span aria-hidden="true">✕</span>
+        </PressArea>
       </button>
     </span>
   );
@@ -243,17 +243,17 @@ function AggregationRemove({
   ...rest
 }: Readonly<GroupingPanelAggregationRemoveProps>): ReactElement {
   const classNames = useClassNames();
-  const removeTarget = useMobileTarget() ?? REMOVE;
+  const touchTarget = useMobileTarget();
   return (
     <button
       type="button"
       aria-label={label}
       onClick={onRemove}
       className={classNames.groupingAggregationRemove}
-      style={removeTarget}
+      style={touchTarget}
       {...rest}
     >
-      {"\u00d7"}
+      <PressArea>{"\u00d7"}</PressArea>
     </button>
   );
 }

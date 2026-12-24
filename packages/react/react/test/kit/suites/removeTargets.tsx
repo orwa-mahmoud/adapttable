@@ -8,6 +8,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
+import { expectPressArea } from "../pressArea";
 
 const POINTER = { minWidth: "24px", minHeight: "24px" };
 const TOUCH = { minWidth: "44px", minHeight: "44px" };
@@ -18,10 +19,13 @@ const TOUCH = { minWidth: "44px", minHeight: "44px" };
  * finger, in every React kit.
  *
  * @param kit - The kit under test.
+ * @param hostStyled - Whether a filter chip's button takes its size from the
+ *   host's class, so its glyph carries the 24 px.
  * @returns The tests, for the kit's runner to register.
  */
 export function removeTargetsTests(
-  kit: ReactKitUnderTest
+  kit: ReactKitUnderTest,
+  { hostStyled }: { readonly hostStyled: boolean } = { hostStyled: false }
 ): readonly ConformanceTest[] {
   const { DataTable, render } = kit;
   const { filters, savedViews } = kit.features;
@@ -82,7 +86,8 @@ export function removeTargetsTests(
     describe(`remove buttons (${kit.name})`, () => {
       it("gives a filter chip's button a pointer's 24 px on the desktop", () => {
         mountFiltered(false);
-        expect(removeFilter()).toHaveStyle(POINTER);
+        if (hostStyled) expectPressArea(removeFilter());
+        else expect(removeFilter()).toHaveStyle(POINTER);
       });
 
       it("gives a filter chip's button and Clear all 44 px on a phone", () => {

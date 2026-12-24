@@ -186,9 +186,8 @@ export const shadcnClassNames = {
   // The radius is half a phone chip, so a value on several lines keeps its
   // corners clear of the text.
   chip: "inline-flex items-center gap-1 rounded-3xl bg-muted px-2 py-1 text-xs text-muted-foreground",
-  // The named button is the ×: its target reaches into the chip's own space.
   chipRemove:
-    "rounded px-1 text-muted-foreground transition-colors hover:text-foreground [&[aria-label]]:-ms-1 [&[aria-label]]:-me-1.5",
+    "rounded px-1 text-muted-foreground transition-colors hover:text-foreground",
   empty:
     "flex flex-wrap items-center justify-center gap-3 px-4 py-10 text-sm text-muted-foreground",
   emptyClear:
