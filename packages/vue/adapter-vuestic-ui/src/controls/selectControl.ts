@@ -23,6 +23,8 @@ const OPEN_KEYS = new Set(["Enter", " ", "ArrowDown", "ArrowUp"]);
  *   dialog or menu stays open.
  * - The list mounts beside its combobox unless the caller portals it, so a
  *   click in the list is never a click outside the surface that owns it.
+ * - The list holds focus while it is open. Focus that leaves a portalled list is
+ *   told beside the combobox too, where a list in place would have told it.
  */
 export function useSelectControl(options: {
   readonly disabled: () => boolean;
@@ -76,6 +78,15 @@ export function useSelectControl(options: {
     if (event instanceof KeyboardEvent && event.key === "Escape")
       event.stopPropagation();
   };
+  const leaveList = (event: FocusEvent) => {
+    if (!options.teleported()) return;
+    combobox()?.parentElement?.dispatchEvent(
+      new FocusEvent("focusout", {
+        bubbles: true,
+        relatedTarget: event.relatedTarget,
+      })
+    );
+  };
   const visibleChange = (next: boolean) => {
     if (open.value === next) return;
     open.value = next;
@@ -91,6 +102,7 @@ export function useSelectControl(options: {
       // The kit's own Escape listener sits on the same wrapper and was added
       // first, so the list has already closed when the event stops here.
       content.addEventListener("keydown", ownEscape);
+      content.addEventListener("focusout", leaveList);
       options.onListOpen?.(content);
     });
   };

@@ -4,9 +4,15 @@ import { ElOption, ElSelect, type SelectInstance } from "element-plus";
 import { shallowRef } from "vue";
 
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{
+const {
+  teleported = false,
+  appendTo = undefined,
+  ...props
+} = defineProps<{
   value: readonly string[];
   options: readonly { value: string; label: string }[];
+  teleported?: boolean;
+  appendTo?: HTMLElement | string;
 }>();
 const emit = defineEmits<{ change: [value: string[]] }>();
 const control = shallowRef<SelectInstance>();
@@ -36,7 +42,8 @@ defineExpose({
     v-bind="$attrs"
     :model-value="[...props.value]"
     multiple
-    :teleported="false"
+    :teleported="teleported"
+    :append-to="appendTo"
     :validate-event="false"
     @update:model-value="change"
   >

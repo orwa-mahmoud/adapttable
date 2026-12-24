@@ -223,8 +223,9 @@ describe("Vuestic UI editing feature", () => {
     expect(document.activeElement).toBe(editor);
     key(editor, "ArrowDown");
     await settle();
-    const popup = target(root, '[role="listbox"]');
-    expect(popup).toBeDefined();
+    const popup = target(document, '[role="listbox"]');
+    // Outside the table, so neither its scroll box nor a pinned cell clips it.
+    expect(root.contains(popup)).toBe(false);
     key(editor, "Escape");
     await settle();
     expect(editor.getAttribute("aria-expanded")).not.toBe("true");
@@ -254,7 +255,7 @@ describe("Vuestic UI editing feature", () => {
     key(editor, "ArrowDown");
     await settle();
     const option = Array.from(
-      root.querySelectorAll<HTMLElement>(".va-select-option")
+      document.querySelectorAll<HTMLElement>(".va-select-option")
     ).find((node) => optionText(node) === "Grace");
     if (!option) throw new Error("Missing option Grace");
     pickOption(option);
@@ -264,6 +265,41 @@ describe("Vuestic UI editing feature", () => {
     key(editor, "Enter");
     await settle();
     expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "name", "Grace");
+  });
+  it("saves when focus leaves an open list for the rest of the page", async () => {
+    const save = vi.fn();
+    const root = table(
+      [editing<Row>(save)],
+      [
+        {
+          key: "tags",
+          editable: true,
+          editor: { type: "multi-select", options: ["a", "b"] },
+        },
+      ]
+    );
+    const editor = await activate(root);
+    key(editor, "ArrowDown");
+    await settle();
+    const list = target(document, '[role="listbox"]');
+    const option = Array.from(
+      document.querySelectorAll<HTMLElement>(".va-select-option")
+    ).find((node) => optionText(node) === "b");
+    if (!option) throw new Error("Missing option b");
+    pickOption(option);
+    await settle();
+    expect(save).not.toHaveBeenCalled();
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    stops.push(() => outside.remove());
+    outside.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    outside.focus();
+    list.dispatchEvent(
+      new FocusEvent("focusout", { bubbles: true, relatedTarget: outside })
+    );
+    await settle();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(root.querySelector(part("edit-cell-editor"))).toBeNull();
   });
   it("focuses the actual boolean checkbox, saves its tick at once and keeps focus in the table", async () => {
     const save = vi.fn();

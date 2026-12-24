@@ -34,6 +34,7 @@ import {
 
 import type { ColumnDef } from "../columnDef";
 import { useInstanceId } from "../componentId";
+import { keepRowFocus } from "../keepFocusNear";
 import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
 import { useClearedValidation, useRevision } from "./cellScope";
@@ -157,6 +158,16 @@ export function useEditableCellModel<TRow>(
       scheduleTick(restoreFocus);
     },
     { flush: "post" }
+  );
+  // A row's editors close together, on a key or once a save is done. The field
+  // that holds focus then is still on the page: this runs before the redraw.
+  watch(
+    () => unit.value.unit === "row" && ctrl.value.mode === "editing",
+    (editing) => {
+      if (editing || !(editorNode instanceof Element)) return;
+      const held = editorNode.ownerDocument.activeElement;
+      if (editorNode.contains(held)) keepRowFocus(held);
+    }
   );
   onScopeDispose(() => {
     disposed = true;

@@ -1,3 +1,4 @@
+import { defaultFilterRegistry } from "@adapttable/core";
 import { resolveLabels } from "@adapttable/core/locale";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp, h, nextTick, shallowRef, type VNodeChild } from "vue";
@@ -6,7 +7,17 @@ import {
   BulkActionsChrome,
   type BulkActionsChromeProps,
 } from "../src/actions/simpleChrome";
+import { PivotPanelChrome } from "../src/adapter";
+import {
+  BatchEditBarChrome,
+  type BatchEditBarProps,
+} from "../src/editing/rowEditChrome";
 import { FilterChipsChrome } from "../src/filters/filterChipsChrome";
+import {
+  FilterTreeChrome,
+  type FilterTreeModel,
+} from "../src/filters/filterTreeChrome";
+import type { PivotConfig } from "../src/pivot";
 import {
   GroupingPanelChrome,
   type GroupingPanelChromeProps,
@@ -112,6 +123,131 @@ describe("focus after the pressed control is gone", () => {
     );
     await press(root, labels.clearAll);
     expect(focused()).toBe("Columns");
+  });
+
+  it("goes to the toolbar when a batch is cancelled", async () => {
+    const pending = shallowRef(true);
+    const labels = resolveLabels({});
+    const root = mount(() =>
+      BatchEditBarChrome({
+        labels,
+        batch: {
+          count: pending.value ? 1 : 0,
+          pending: pending.value,
+          saveAll: () => undefined,
+          cancelAll: () => {
+            pending.value = false;
+          },
+        } as unknown as BatchEditBarProps<unknown>["batch"],
+        controls: {
+          Button: ({ attrs, label, onClick }) =>
+            h("button", { ...attrs, onClick }, label),
+        },
+      })
+    );
+    const cancel = root.querySelector(
+      '[data-adapttable-part="batch-edit-cancel"]'
+    );
+    await press(root, cancel?.getAttribute("aria-label") ?? "");
+    expect(root.querySelector('[data-adapttable-part="batch-edit-bar"]')).toBe(
+      null
+    );
+    expect(focused()).toBe("Columns");
+  });
+
+  it("moves along the conditions of the filter tree, then stays in it", async () => {
+    const values = shallowRef(["Ada", "Bea"]);
+    const labels = resolveLabels({});
+    const root = mount(() =>
+      FilterTreeChrome({
+        model: {
+          defs: [{ key: "name", type: "text" }],
+          source: {},
+          labels,
+          registry: defaultFilterRegistry,
+          expanded: true,
+          setExpanded: () => undefined,
+          tree: {
+            combinator: "and",
+            conditions: values.value.map((value) => ({
+              key: "name",
+              op: "contains",
+              value,
+            })),
+          },
+          actions: {
+            remove: ([gone]: readonly number[]) => {
+              values.value = values.value.filter((_, index) => index !== gone);
+            },
+          },
+        } as unknown as FilterTreeModel<unknown>,
+        controls: {
+          Select: () => null,
+          Input: () => null,
+          Button: ({ label, part, onClick }) =>
+            h("button", { "data-adapttable-part": part, onClick }, label),
+          Disclosure: ({ children }) => children,
+        },
+      })
+    );
+    const removes = () =>
+      root.querySelectorAll<HTMLElement>(
+        '[data-adapttable-part="filter-tree-remove"]'
+      );
+    removes()[1]!.focus();
+    removes()[1]!.click();
+    await nextTick();
+    await new Promise(requestAnimationFrame);
+    expect(removes()).toHaveLength(1);
+    expect(document.activeElement).toBe(removes()[0]);
+    await press(root, labels.filterRemoveCondition);
+    expect(removes()).toHaveLength(0);
+    expect(focused()).toBe(labels.filterAddCondition);
+  });
+
+  it("follows a pivot field as it moves, and stays in its zone when it goes", async () => {
+    const config = shallowRef<PivotConfig>({
+      rows: ["team", "city", "year"],
+      columns: [],
+      measures: [],
+    });
+    const button = (label: string, run: (() => void) | undefined) =>
+      h("button", { disabled: !run, "aria-label": label, onClick: run });
+    const root = mount(() =>
+      h(PivotPanelChrome, {
+        fields: ["team", "city", "year"].map((key) => ({ key, label: key })),
+        config: config.value,
+        onChange: (next) => {
+          config.value = next;
+        },
+        slots: {
+          Surface: ({ children }) => h("section", [children]),
+          Zone: ({ children, "data-adapttable-part": part }) =>
+            h("div", { "data-adapttable-part": part }, [children]),
+          Field: ({ label, "data-adapttable-part": part, ...field }) =>
+            h("div", { "data-adapttable-part": part }, [
+              button(`up ${label}`, field.onMoveUp),
+              button(`down ${label}`, field.onMoveDown),
+              button(`remove ${label}`, field.onRemove),
+            ]),
+          Add: () => null,
+          Agg: () => null,
+        },
+      })
+    );
+    await press(root, "up year");
+    expect(config.value.rows).toEqual(["team", "year", "city"]);
+    expect(focused()).toBe("up year");
+    await press(root, "up year");
+    expect(config.value.rows).toEqual(["year", "team", "city"]);
+    // Nothing is above it now: the way back is offered, never the removal.
+    expect(focused()).toBe("down year");
+    await press(root, "down year");
+    await press(root, "down year");
+    expect(config.value.rows).toEqual(["team", "city", "year"]);
+    expect(focused()).toBe("up year");
+    await press(root, "remove year");
+    expect(focused()).toBe("remove city");
   });
 
   it("moves along the views of the panel, and stays on a renamed view", async () => {

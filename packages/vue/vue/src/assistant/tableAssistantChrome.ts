@@ -571,7 +571,12 @@ function contents(
       },
       onKeydown: (event: KeyboardEvent) => {
         if (!state.active.value) return;
-        if (event.key === "Escape" && !event.defaultPrevented) {
+        // An input method's Escape ends a word, not the conversation.
+        if (
+          event.key === "Escape" &&
+          !event.defaultPrevented &&
+          !isComposingKey(event)
+        ) {
           event.preventDefault();
           if (fullReview) state.reviewExpanded.value = false;
           else state.close();

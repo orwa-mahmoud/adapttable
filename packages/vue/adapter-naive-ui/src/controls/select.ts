@@ -13,12 +13,15 @@ import {
 
 import { eventHandler, withoutAttributes } from "./attributes";
 import { htmlRoot } from "./elementTarget";
+import { useNaiveOverlayContainer } from "./overlayContainer";
 
 export interface NaiveSelectControl {
   readonly attrs: Attrs;
   readonly value: string;
   readonly optionPart?: string;
   readonly virtualScroll?: boolean;
+  /** Mount the list with the table's overlays instead of beside its field. */
+  readonly teleported?: boolean;
   readonly options: readonly {
     readonly value: string;
     readonly label: string;
@@ -47,6 +50,7 @@ const NaiveSelectControl = defineComponent(
   (props: { readonly control: NaiveSelectControl }) => {
     const inherited = useAttrs();
     const show = shallowRef(false);
+    const container = useNaiveOverlayContainer();
     const select = shallowRef<(ComponentPublicInstance & SelectInst) | null>(
       null
     );
@@ -85,7 +89,7 @@ const NaiveSelectControl = defineComponent(
         size: "small",
         filterable: true,
         virtualScroll: control.virtualScroll,
-        to: false,
+        to: control.teleported ? container() : false,
         show: show.value,
         value: chosenValue(control),
         options: [...control.options],

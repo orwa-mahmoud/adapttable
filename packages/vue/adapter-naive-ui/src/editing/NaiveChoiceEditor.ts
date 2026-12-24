@@ -18,6 +18,7 @@ import {
 
 import { withoutAttributes } from "../controls/attributes";
 import { htmlRoot } from "../controls/elementTarget";
+import { useNaiveOverlayContainer } from "../controls/overlayContainer";
 
 interface ChoiceEditorProps {
   readonly attrs: Attrs;
@@ -39,6 +40,7 @@ export const NaiveChoiceEditor = defineComponent(
       null
     );
     const active = useScopeActivity();
+    const container = useNaiveOverlayContainer();
     const show = shallowRef(false);
     const listId = `adapttable-naive-edit-options-${useId()}`;
     watch(
@@ -85,7 +87,9 @@ export const NaiveChoiceEditor = defineComponent(
         size: "small",
         disabled: props.attrs.disabled === true,
         filterable: true,
-        to: false,
+        // Outside the scroll box, so a short table or a pinned cell does not
+        // clip or cover the list.
+        to: container(),
         show: active.value && show.value,
         multiple: props.multiple,
         value: props.multiple ? readMultiDraft(props.draft) : props.draft,

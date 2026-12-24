@@ -40,15 +40,19 @@ const VuesticCellEditorPresentation = defineComponent(
         popup
       );
       if (editor === "boolean") return h(VuesticCheckbox, fields.checkbox());
-      if (editor && typeof editor === "object")
-        return editor.type === "multi-select"
-          ? h(VuesticMultiSelect, fields.multiSelect())
-          : h(VuesticSelect, fields.select());
-      // The calendar mounts outside the scroll box, so a short table or a
-      // pinned cell does not clip it, and it counts as the editor's own popup.
-      return vuesticValueField(fields.input(), {
+      // A list or a calendar mounts outside the scroll box, so a short table or
+      // a pinned cell does not clip or cover it, and it counts as the editor's
+      // own popup.
+      const layer = {
         teleported: true,
         appendTo: fullscreen.value?.container ?? undefined,
+      };
+      if (editor && typeof editor === "object")
+        return editor.type === "multi-select"
+          ? h(VuesticMultiSelect, { ...fields.multiSelect(), ...layer })
+          : h(VuesticSelect, { ...fields.select(), ...layer });
+      return vuesticValueField(fields.input(), {
+        ...layer,
         onOpenChange: (open) => {
           popup.value = open;
         },

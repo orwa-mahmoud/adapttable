@@ -5,9 +5,15 @@ import { VaSelect } from "vuestic-ui";
 import { LAYER_CLASS } from "../overlays/layer";
 import { useSelectControl } from "./selectControl";
 
-const props = defineProps<{
+const {
+  teleported = false,
+  appendTo = undefined,
+  ...props
+} = defineProps<{
   value: readonly string[];
   options: readonly { value: string; label: string }[];
+  teleported?: boolean;
+  appendTo?: HTMLElement | string;
 }>();
 const emit = defineEmits<{
   change: [value: string[]];
@@ -15,8 +21,8 @@ const emit = defineEmits<{
 }>();
 const select = useSelectControl({
   disabled: () => false,
-  teleported: () => false,
-  appendTo: () => undefined,
+  teleported: () => teleported,
+  appendTo: () => appendTo,
   onVisibleChange: (open) => emit("visibleChange", open),
 });
 function change(value: unknown): void {

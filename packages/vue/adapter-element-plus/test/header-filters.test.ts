@@ -87,9 +87,11 @@ async function choose(root: ParentNode, label: string) {
   node<HTMLInputElement>(root, 'input[role="combobox"]').click();
   await tick();
   const option = [
-    ...root.querySelectorAll<HTMLElement>('[role="option"]'),
+    ...document.querySelectorAll<HTMLElement>('[role="option"]'),
   ].find((item) => item.textContent?.trim() === label);
   if (!option) throw new Error(`Missing option ${label}`);
+  // Outside the table, so a short table does not clip the list.
+  expect(root.contains(option)).toBe(false);
   option.click();
   await tick();
 }

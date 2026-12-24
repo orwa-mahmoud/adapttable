@@ -210,8 +210,9 @@ describe("Element Plus editing feature", () => {
     expect(editor.tagName).toBe("INPUT");
     key(editor, "ArrowDown");
     await settle();
-    const popup = target(root, '[role="listbox"]');
-    expect(popup).toBeDefined();
+    const popup = target(document, '[role="listbox"]');
+    // Outside the table, so neither its scroll box nor a pinned cell clips it.
+    expect(root.contains(popup)).toBe(false);
     key(editor, "Escape");
     await settle();
     expect(editor.getAttribute("aria-expanded")).toBe("false");
@@ -241,7 +242,7 @@ describe("Element Plus editing feature", () => {
     key(editor, "ArrowDown");
     await settle();
     const option = Array.from(
-      root.querySelectorAll<HTMLElement>('[role="option"]')
+      document.querySelectorAll<HTMLElement>('[role="option"]')
     ).find((node) => node.textContent?.includes("Grace"));
     expect(option).toBeDefined();
     option?.click();

@@ -133,7 +133,7 @@ it.each([false, true])(
     const input = (await activate(view.host)) as HTMLInputElement;
     expect(input.getAttribute("role")).toBe("combobox");
     expect(document.activeElement).toBe(input);
-    await choose(view.host, "b");
+    await choose(view.host, "b", document);
     expect(view.commit).not.toHaveBeenCalled();
     if (input.getAttribute("aria-expanded") === "true")
       await key(input, "Escape");
@@ -291,11 +291,14 @@ it.each([false, true])(
       multiple ? ["a"] : "a"
     );
     const input = await activate(view.host);
-    await choose(view.host, "b");
+    await choose(view.host, "b", document);
     input.focus();
     input.click();
     await tick();
     expect(input.getAttribute("aria-expanded")).toBe("true");
+    // Outside the table, so neither its scroll box nor a pinned cell clips it.
+    expect(document.querySelector('[role="listbox"]')).not.toBeNull();
+    expect(view.host.querySelector('[role="listbox"]')).toBeNull();
     const outside = document.createElement("button");
     document.body.append(outside);
     outside.focus();

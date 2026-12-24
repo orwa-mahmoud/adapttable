@@ -19,7 +19,7 @@ import {
   FilterHeaderRow,
   headerFilters,
 } from "../src/header-filters";
-import { chooseOption, mount, node, openSelect } from "./mount";
+import { mount, node, openSelect, optionText, pickOption } from "./mount";
 
 interface Row {
   name: string;
@@ -85,7 +85,16 @@ function form() {
   };
 }
 async function choose(root: ParentNode, label: string) {
-  await chooseOption(node<HTMLElement>(root, '[role="combobox"]'), label);
+  openSelect(node<HTMLElement>(root, '[role="combobox"]'));
+  await tick();
+  const option = [
+    ...document.querySelectorAll<HTMLElement>(".va-select-option"),
+  ].find((item) => optionText(item) === label);
+  if (!option) throw new Error(`Missing option ${label}`);
+  // Outside the table, so a short table does not clip the list.
+  expect(root.contains(option)).toBe(false);
+  pickOption(option);
+  await tick();
 }
 const restores: (() => void)[] = [];
 afterEach(() =>

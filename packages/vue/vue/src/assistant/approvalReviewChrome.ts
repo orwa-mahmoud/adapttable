@@ -305,13 +305,35 @@ export const AgentApprovalChrome = /*#__PURE__*/ defineComponent(
     const region = shallowRef<HTMLElement>();
     const tableOwned = (): AgentApprovalPending | null =>
       props.pending?.presentation === "table" ? props.pending : null;
+    let opener: HTMLElement | null = null;
+    /** Back to where the reader was, unless they have gone elsewhere since. */
+    const returnFocus = (): void => {
+      const target = opener;
+      opener = null;
+      if (
+        target?.isConnected &&
+        target.ownerDocument.activeElement === target.ownerDocument.body
+      )
+        target.focus();
+    };
     // A proposal arriving above the table takes focus to Reject, the safe
     // answer, so a keyboard reader lands on the decision.
     watch(
       () => approvalIdentity(tableOwned()),
       async (identity) => {
-        if (identity === undefined) return;
+        const held = document.activeElement;
+        if (
+          identity !== undefined &&
+          held instanceof HTMLElement &&
+          held !== document.body &&
+          !region.value?.contains(held)
+        )
+          opener = held;
         await nextTick();
+        if (identity === undefined) {
+          returnFocus();
+          return;
+        }
         region.value
           ?.querySelector<HTMLElement>(
             '[data-adapttable-part="agent-approval-reject"]'

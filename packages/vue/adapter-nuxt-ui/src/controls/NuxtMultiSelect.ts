@@ -25,6 +25,7 @@ interface Props {
   readonly summary?: string;
   readonly menuClassName?: string;
   readonly menuPart?: string;
+  readonly portal?: boolean;
 }
 export default defineComponent(
   (props: Props) => {
@@ -69,7 +70,7 @@ export default defineComponent(
           items: items.value,
           modelValue: selected.value,
           multiple: true,
-          portal: false,
+          portal: props.portal ?? false,
           size: size.value,
           class: props.className,
           ui: { content: props.menuClassName },
@@ -97,6 +98,7 @@ export default defineComponent(
       "summary",
       "menuClassName",
       "menuPart",
+      "portal",
     ],
   }
 );

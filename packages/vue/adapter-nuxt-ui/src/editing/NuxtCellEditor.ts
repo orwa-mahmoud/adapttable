@@ -98,6 +98,8 @@ const NuxtCellEditorPresentation = defineComponent(
           popup.value = open;
         },
       };
+      // The list mounts outside the table: a pinned cell stacks on its own, so
+      // the pinned cells below it would cover a list drawn inside it.
       if (
         editor &&
         typeof editor === "object" &&
@@ -109,6 +111,7 @@ const NuxtCellEditorPresentation = defineComponent(
           draft: props.controller.draft,
           options: props.controller.selectOptions,
           className: props.className,
+          portal: true,
         });
       if (editor && typeof editor === "object")
         return h(NuxtSelect, {
@@ -119,6 +122,7 @@ const NuxtCellEditorPresentation = defineComponent(
             options: props.controller.selectOptions,
           },
           className: props.className,
+          portal: true,
         });
       return h(NuxtInput, {
         control: {
