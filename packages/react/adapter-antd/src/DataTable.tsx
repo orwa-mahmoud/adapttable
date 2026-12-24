@@ -18,7 +18,6 @@ import {
   type FeatureProps,
   FeatureProviders,
   FeatureSlot,
-  fillSlot,
   type GridFocusState,
   type GroupByInput,
   type GroupCollapseState,
@@ -57,7 +56,6 @@ import {
   rowReorderDropStyle,
   type RowReorderState,
   TableComposition,
-  type TableErrorState,
   type TableLabels,
   tableMinWidth,
   tableRenderModel,
@@ -381,8 +379,8 @@ function antdOnRow<TRow>(options: {
   reorderIndices: ReadonlyMap<string, number> | undefined;
   getRowId: (row: TRow) => string;
   rowPinning: RowPinningState<TRow> | undefined;
-  pinnedSummaryTop?: readonly TRow[];
-  pinnedSummaryBottom?: readonly TRow[];
+  pinnedSummaryTop: readonly TRow[];
+  pinnedSummaryBottom: readonly TRow[];
   headerOffset: number;
   /** Sticky pin chrome — off when a cell span would overlay the next rows. */
   pinRowSticky: boolean;
@@ -406,8 +404,8 @@ function antdOnRow<TRow>(options: {
     reorderIndices,
     getRowId,
     rowPinning,
-    pinnedSummaryTop = [],
-    pinnedSummaryBottom = [],
+    pinnedSummaryTop,
+    pinnedSummaryBottom,
     headerOffset,
     pinRowSticky,
     rowReorder,
@@ -643,8 +641,8 @@ function buildRowSelection<TRow>(
   getRowId: (row: TRow) => string,
   labels: Required<TableLabels>,
   fixedLeft: boolean,
-  pinnedSummaryTop: readonly TRow[] = [],
-  pinnedSummaryBottom: readonly TRow[] = []
+  pinnedSummaryTop: readonly TRow[],
+  pinnedSummaryBottom: readonly TRow[]
 ): TableProps<GroupedDataRecord<TRow>>["rowSelection"] {
   if (!selection) return undefined;
   return {
@@ -654,15 +652,10 @@ function buildRowSelection<TRow>(
     onChange: (keys) => {
       proposed.keys = keys;
     },
+    // `getCheckboxProps` disables the box of every record that is not a row of
+    // the host's, so antd reports rows only.
     onSelect: (record) => {
-      if (isAdaptTableGroupRow(record) || isAdaptTableExtraRow(record)) return;
-      if (
-        pinnedSummaryTop.includes(record) ||
-        pinnedSummaryBottom.includes(record)
-      ) {
-        return;
-      }
-      selection.toggle(getRowId(record));
+      selection.toggle(getRowId(record as TRow));
     },
     getCheckboxProps: (record): RowSelectionCheckboxProps => {
       const skip =
@@ -1015,18 +1008,17 @@ function AntdGroupingWindow<TRow>({
   );
 }
 
+/** Where a sticky header stops, from the top of what scrolls. */
+interface StickyHeader {
+  readonly offsetHeader: number;
+}
+
 /** Props shared by mobile and desktop body regions. */
 interface DataTableBodyRegionProps<TRow> {
   chromeBody: string;
-  /** The placeholder is cards when the table itself is in the card layout. */
-  mobile: boolean;
-  /** The load failure to show instead of the body, when there is one. */
-  errorState?: TableErrorState;
-  source: TableSource<TRow>;
   /** Editing row universe from chrome — grouped leaf set or page slice. */
   editingRows: readonly TRow[];
   table: UseDataTableResult<TRow>;
-  slots: DataTableProps<TRow>["slots"];
   columns: ReturnType<typeof buildColumns<TRow>>;
   rowActions: ComposedProps<TRow>["rowActions"];
   rowActionsLayout: DataTableProps<TRow>["rowActionsLayout"];
@@ -1054,12 +1046,11 @@ interface DataTableBodyRegionProps<TRow> {
   cardClassName: string | undefined;
   summaryRow: DataTableProps<TRow>["summaryRow"];
   renderCard: DataTableProps<TRow>["renderCard"];
-  skeletonRows: number | undefined;
   size: AntdTableSize;
   bordered: boolean;
   virtualize: boolean;
   maxHeight: number | undefined;
-  sticky: TableProps<unknown>["sticky"];
+  sticky: StickyHeader | undefined;
   dataSource: readonly GroupedDataRecord<TRow>[];
   rowSelection: TableProps<GroupedDataRecord<TRow>>["rowSelection"];
   expandable: TableProps<GroupedDataRecord<TRow>>["expandable"];
@@ -1068,7 +1059,6 @@ interface DataTableBodyRegionProps<TRow> {
   handleChange: TableProps<TRow>["onChange"];
   minWidth: number;
   hasPinned: boolean;
-  hasRowActions: boolean;
   rowReorder: RowReorderState<TRow> | undefined;
   reorderIndices: ReadonlyMap<string, number> | undefined;
   windowStart: number;
@@ -1101,7 +1091,7 @@ type DesktopTableBodyProps<TRow> = Readonly<{
   bordered: boolean;
   virtualize: boolean;
   grouping: GroupingBundle<TRow> | undefined;
-  sticky: TableProps<unknown>["sticky"];
+  sticky: StickyHeader | undefined;
   handleVirtualScroll: UIEventHandler<HTMLElement>;
   rowSelection: TableProps<GroupedDataRecord<TRow>>["rowSelection"];
   expandable: TableProps<GroupedDataRecord<TRow>>["expandable"];
@@ -1122,8 +1112,8 @@ type DesktopTableBodyProps<TRow> = Readonly<{
   reorderIndices: ReadonlyMap<string, number> | undefined;
   windowStart: number;
   rowPinning: RowPinningState<TRow> | undefined;
-  pinnedSummaryTop?: readonly TRow[];
-  pinnedSummaryBottom?: readonly TRow[];
+  pinnedSummaryTop: readonly TRow[];
+  pinnedSummaryBottom: readonly TRow[];
   pinRowSticky: boolean;
   labels: Required<TableLabels>;
 }>;
@@ -1162,8 +1152,8 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
   reorderIndices,
   windowStart,
   rowPinning,
-  pinnedSummaryTop = [],
-  pinnedSummaryBottom = [],
+  pinnedSummaryTop,
+  pinnedSummaryBottom,
   pinRowSticky,
   labels,
   tableRef,
@@ -1174,11 +1164,8 @@ const DesktopTableBody = memo(function DesktopTableBody<TRow>({
     tableRef,
     Boolean(expandable) || Boolean(summary)
   );
-  let stickyHeaderOffset: number | undefined;
-  if (sticky === true) stickyHeaderOffset = 0;
-  else if (sticky) stickyHeaderOffset = sticky.offsetHeader ?? 0;
   const headerOffset =
-    stickyHeaderOffset === undefined ? 0 : stickyHeaderOffset + headerHeight;
+    sticky === undefined ? 0 : sticky.offsetHeader + headerHeight;
   // antd owns the <table>, <thead> and <tbody> elements, so their part names
   // reach them through the `components` seam. Memoized: a new component
   // identity here would remount the whole table on every render.
@@ -1512,8 +1499,8 @@ function TheadRow(props: Readonly<HTMLAttributes<HTMLTableRowElement>>) {
 }
 
 /**
- * The table body region (error, skeleton, empty, mobile cards, desktop table).
- * Extracted outside `DataTable` to keep cognitive complexity within budget.
+ * The rows, as phone cards or as antd's table. The composition draws the
+ * error, loading and empty states before it asks a kit for its rows.
  */
 function DataTableBodyRegion<TRow>(
   props: Readonly<DataTableBodyRegionProps<TRow>>
@@ -1522,12 +1509,8 @@ function DataTableBodyRegion<TRow>(
     gridFocus,
     tableRef,
     chromeBody,
-    mobile,
-    errorState,
-    source,
     editingRows,
     table,
-    slots,
     columns,
     rowActions,
     rowActionsLayout,
@@ -1553,7 +1536,6 @@ function DataTableBodyRegion<TRow>(
     cardClassName,
     summaryRow,
     renderCard,
-    skeletonRows,
     size,
     bordered,
     virtualize,
@@ -1567,7 +1549,6 @@ function DataTableBodyRegion<TRow>(
     handleChange,
     minWidth,
     hasPinned,
-    hasRowActions,
     rowReorder,
     reorderIndices,
     windowStart,
@@ -1581,32 +1562,8 @@ function DataTableBodyRegion<TRow>(
     pinRowSticky,
   } = props;
 
-  let body: ReactNode;
-  if (errorState) {
-    body = fillSlot(slots?.error, errorState) ?? (
-      <ErrorState
-        error={errorState.error}
-        labels={labels}
-        onRetry={errorState.retry}
-        retrying={errorState.retrying}
-      />
-    );
-  } else if (chromeBody === "skeleton") {
-    body = slots?.skeleton ?? (
-      <SkeletonTable
-        columnCount={columns.length}
-        rowCount={skeletonRows ?? source.limit}
-        loadingLabel={labels.loading}
-        size={size}
-        bordered={bordered}
-        hasActions={hasRowActions}
-        mobile={mobile}
-      />
-    );
-  } else if (chromeBody === "empty") {
-    body = <output>{emptyNode}</output>;
-  } else if (chromeBody === "mobile") {
-    body = (
+  if (chromeBody === "mobile") {
+    return (
       <MobileCards
         table={table}
         cardClassName={cardClassName}
@@ -1642,48 +1599,46 @@ function DataTableBodyRegion<TRow>(
         extraRows={extraRows}
       />
     );
-  } else {
-    body = (
-      <DesktopTableBody
-        gridFocus={gridFocus}
-        tableRef={tableRef}
-        tableLabel={tableLabel}
-        columns={columns}
-        dataSource={dataSource}
-        getRowId={getRowId}
-        size={size}
-        bordered={bordered}
-        virtualize={virtualize}
-        grouping={grouping}
-        sticky={sticky}
-        handleVirtualScroll={handleVirtualScroll}
-        rowSelection={rowSelection}
-        expandable={expandable}
-        summary={summary}
-        handleChange={handleChange}
-        rowClassName={rowClassName}
-        rowStyle={rowStyle}
-        rowHeight={rowHeight}
-        editing={editing}
-        onRowClick={onRowClick}
-        prefetch={prefetch}
-        hasPinned={hasPinned}
-        maxHeight={maxHeight}
-        minWidth={minWidth}
-        emptyNode={emptyNode}
-        rowReorder={rowReorder}
-        reorderIndices={reorderIndices}
-        windowStart={windowStart}
-        rowPinning={rowPinning}
-        pinnedSummaryTop={pinnedSummaryTop}
-        pinnedSummaryBottom={pinnedSummaryBottom}
-        pinRowSticky={pinRowSticky}
-        labels={labels}
-        treeEntries={grouping ? undefined : tree?.entries}
-      />
-    );
   }
-  return body;
+  return (
+    <DesktopTableBody
+      gridFocus={gridFocus}
+      tableRef={tableRef}
+      tableLabel={tableLabel}
+      columns={columns}
+      dataSource={dataSource}
+      getRowId={getRowId}
+      size={size}
+      bordered={bordered}
+      virtualize={virtualize}
+      grouping={grouping}
+      sticky={sticky}
+      handleVirtualScroll={handleVirtualScroll}
+      rowSelection={rowSelection}
+      expandable={expandable}
+      summary={summary}
+      handleChange={handleChange}
+      rowClassName={rowClassName}
+      rowStyle={rowStyle}
+      rowHeight={rowHeight}
+      editing={editing}
+      onRowClick={onRowClick}
+      prefetch={prefetch}
+      hasPinned={hasPinned}
+      maxHeight={maxHeight}
+      minWidth={minWidth}
+      emptyNode={emptyNode}
+      rowReorder={rowReorder}
+      reorderIndices={reorderIndices}
+      windowStart={windowStart}
+      rowPinning={rowPinning}
+      pinnedSummaryTop={pinnedSummaryTop}
+      pinnedSummaryBottom={pinnedSummaryBottom}
+      pinRowSticky={pinRowSticky}
+      labels={labels}
+      treeEntries={grouping ? undefined : tree?.entries}
+    />
+  );
 }
 
 /**
@@ -2167,7 +2122,7 @@ function AntdViewBody<TRow>({
     [summaryRow, tableColumns, leadingCells, hasRowActions]
   );
   const stickyOffset = inScrollBox ? 0 : headerOffset;
-  const sticky = useMemo<TableProps<unknown>["sticky"]>(
+  const sticky = useMemo<StickyHeader | undefined>(
     () => (props.stickyHeader ? { offsetHeader: stickyOffset } : undefined),
     [props.stickyHeader, stickyOffset]
   );
@@ -2208,12 +2163,8 @@ function AntdViewBody<TRow>({
             gridFocus={gridFocus}
             tableRef={rowScroll.table}
             chromeBody={c.body}
-            mobile={c.isMobile}
-            errorState={c.errorState}
-            source={source}
             editingRows={c.editingRows}
             table={table}
-            slots={props.slots}
             columns={columns}
             rowActions={rowActions}
             rowActionsLayout={rowActionsLayout}
@@ -2239,7 +2190,6 @@ function AntdViewBody<TRow>({
             cardClassName={props.classNames?.card}
             summaryRow={summaryRow}
             renderCard={props.renderCard}
-            skeletonRows={props.skeletonRows}
             size={size}
             bordered={bordered}
             virtualize={virtualBody}
@@ -2253,7 +2203,6 @@ function AntdViewBody<TRow>({
             handleChange={handleChange}
             minWidth={minWidth}
             hasPinned={hasPinned}
-            hasRowActions={hasRowActions}
             rowReorder={rowReorder}
             reorderIndices={reorderIndices}
             windowStart={windowStart}
