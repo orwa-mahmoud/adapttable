@@ -18,7 +18,6 @@ import {
   afterEveryRender,
   ChangeDetectionStrategy,
   Component,
-  computed,
   ElementRef,
   inject,
   input,
