@@ -1,6 +1,7 @@
 import { injectHeaderFilterOverlay } from "@adapttable/angular";
 import {
   defaultFilterRegistry,
+  type FilterFormSource,
   type FilterTypeRegistry,
   type TableSource,
 } from "@adapttable/core";
@@ -26,7 +27,18 @@ export interface HeaderFilterTrigger {
   /** Whether the column is filtered now. */
   readonly active: Signal<boolean>;
   /** The column's overlay session. */
-  readonly overlay: ReturnType<typeof injectHeaderFilterOverlay<unknown>>;
+  readonly overlay: {
+    /** Whether the panel is open. */
+    readonly open: Signal<boolean>;
+    /** Open or close the panel. */
+    readonly setOpen: (open: boolean) => void;
+    /** The source the field writes: a finished write may close the panel. */
+    readonly source: Signal<FilterFormSource<unknown>>;
+    /** Marks what belongs to this session, for presses outside it. */
+    readonly sessionId: string;
+    /** Changes when the field starts over. */
+    readonly resetKey: Signal<number>;
+  };
   /** The filter types the field reads. */
   readonly registry: Signal<FilterTypeRegistry>;
   /** The source the field writes: a finished write may close the panel. */

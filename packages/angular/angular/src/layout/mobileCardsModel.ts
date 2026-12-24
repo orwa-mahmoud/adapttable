@@ -28,6 +28,7 @@ import {
 import {
   computed,
   Directive,
+  type Signal,
   type TemplateRef,
   ViewChild,
 } from "@angular/core";
@@ -44,20 +45,6 @@ import { readWindowMath } from "./windowMathSlot";
 
 /** What a slot's element carries when the list is not windowed by lines. */
 const NO_LINE: Attrs = {};
-
-/** What the list draws for one row's card. */
-interface CardBody<TRow> {
-  readonly attrs: Attrs;
-  readonly context: MobileCardContext<TRow>;
-  readonly content: ReturnType<typeof resolveRenderer<MobileCardContext<TRow>>>;
-  /**
-   * The row's title: its first field without a label. Absent for a pinned
-   * total and for a card the host draws itself.
-   */
-  readonly title: MobileCardField<TRow> | undefined;
-  /** The fields without the title. */
-  readonly fields: readonly MobileCardField<TRow>[];
-}
 
 /**
  * Which cards begin a line, read in the order the list draws them. The first
@@ -156,7 +143,7 @@ function cardBody<TRow>(
   list: CardList<TRow>,
   entry: BodyRow<TRow>,
   startsLine: boolean
-): CardBody<TRow> {
+) {
   const summary = entry.summary === true;
   const fields = cardFields(list, entry);
   const context: MobileCardContext<TRow> = {
@@ -238,7 +225,26 @@ export abstract class AdaptMobileCardsModel<
    */
   @ViewChild("fieldValue", { static: true })
   private readonly fieldValue: TemplateRef<CellContext<TRow>> | undefined;
-  protected readonly cardBodies = computed(() => {
+  /** What the list draws for each row's card, by the row's slot key. */
+  protected readonly cardBodies: Signal<
+    ReadonlyMap<
+      string,
+      {
+        readonly attrs: Attrs;
+        readonly context: MobileCardContext<TRow>;
+        readonly content: ReturnType<
+          typeof resolveRenderer<MobileCardContext<TRow>>
+        >;
+        /**
+         * The row's title: its first field without a label. Absent for a
+         * pinned total and for a card the host draws itself.
+         */
+        readonly title: MobileCardField<TRow> | undefined;
+        /** The fields without the title. */
+        readonly fields: readonly MobileCardField<TRow>[];
+      }
+    >
+  > = computed(() => {
     const view = this.view();
     const list: CardList<TRow> = {
       table: view.table,
@@ -249,7 +255,7 @@ export abstract class AdaptMobileCardsModel<
       selection: view.selection?.state(),
       detail: view.rowDetail?.(),
     };
-    const cards = new Map<string, CardBody<TRow>>();
+    const cards = new Map<string, ReturnType<typeof cardBody<TRow>>>();
     const lines = new CardLines();
     for (const slot of view.body()) {
       if (slot.kind === "row") {
