@@ -20,11 +20,13 @@ import {
   type TableAssistantWindowProps,
 } from "@adapttable/angular/adapter";
 import { AdaptMaterialDialog } from "@adapttable/angular-material";
+import { Directionality } from "@angular/cdk/bidi";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
@@ -149,7 +151,7 @@ export class AdaptAssistantPanel {
     [open]="props().open"
     [sheet]="true"
     [label]="props().label"
-    [dir]="props().dir ?? 'ltr'"
+    [dir]="props().dir ?? inheritedDirection.valueSignal()"
     (dismiss)="props().onClose()"
   >
     <section
@@ -161,6 +163,7 @@ export class AdaptAssistantPanel {
   ></adapt-material-dialog>`,
 })
 export class AdaptAssistantSheet {
+  protected readonly inheritedDirection = inject(Directionality);
   readonly props = input.required<TableAssistantSheetProps>();
 }
 

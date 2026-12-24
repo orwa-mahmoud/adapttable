@@ -9,11 +9,6 @@ import { FIND_WIRING } from "./find/findWiring";
 import { groupHeaders } from "./grouping/groupHeaders";
 import { groupingModel } from "./grouping/groupingModel";
 import { groupingPanelModel } from "./grouping/groupingPanelModel";
-import {
-  EDITING_VIEW,
-  GROUP_HEADERS,
-  TABLE_EXPORT,
-} from "./layout/featureViewKeys";
 import { rowPinningModel } from "./rows/rowPinningModel";
 import { rowReorderModel } from "./rows/rowReorderModel";
 import { treeModel } from "./tree/treeModel";
@@ -32,7 +27,7 @@ function modelsFor(
     case keys.grouping.id:
       return [
         [keys.groupingModel, groupingModel],
-        [GROUP_HEADERS, groupHeaders],
+        [keys.groupHeaders, groupHeaders],
       ];
     case keys.groupingPanel.id:
       return [[keys.groupingPanelModel, groupingPanelModel]];
@@ -41,9 +36,9 @@ function modelsFor(
     case keys.rowPinning.id:
       return [[keys.rowPinningModel, rowPinningModel]];
     case keys.editing.id:
-      return [[EDITING_VIEW, EDITING_VIEW_CODE]];
+      return [[keys.editingView, EDITING_VIEW_CODE]];
     case keys.exportCsv.id:
-      return [[TABLE_EXPORT, tableExport]];
+      return [[keys.tableExport, tableExport]];
     default:
       return [];
   }

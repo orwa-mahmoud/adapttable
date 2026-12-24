@@ -221,9 +221,11 @@ describe("native assistant", () => {
     expect(document.activeElement).toBe(part("assistant-examples-menu"));
     trigger?.click();
     await settle(fixture);
+    part("assistant-examples-item")?.focus();
     part("assistant-examples-item")?.click();
     await settle(fixture);
     expect(trigger?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(trigger);
     expect(runSuggestion).toHaveBeenCalledWith("sort");
     part("assistant-examples-menu")?.dispatchEvent(
       new KeyboardEvent("keydown", {
@@ -554,5 +556,14 @@ describe("native assistant", () => {
     await settle(fixture);
     expect(part("assistant-sheet")?.dir).toBe("rtl");
     fixture.destroy();
+  });
+  it("opens its sheet in the page's direction when it stands alone", async () => {
+    document.documentElement.dir = "rtl";
+    try {
+      await mount({ presentation: "sheet" });
+      expect(part("assistant-sheet")?.dir).toBe("rtl");
+    } finally {
+      document.documentElement.removeAttribute("dir");
+    }
   });
 });

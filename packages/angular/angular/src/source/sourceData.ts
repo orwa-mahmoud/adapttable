@@ -1,7 +1,7 @@
 /**
- * The array an in-memory source was given, by the source it became. Its rows
- * are a page of that array, and only the array itself carries the patches
- * that rekey a row.
+ * The array a source was given, by the source it became. An in-memory source
+ * draws a page of it and an endless server source joins it to the pages before,
+ * and only the array itself carries the patches that rekey a row.
  */
 const sourceData = new WeakMap<object, readonly unknown[]>();
 
@@ -21,8 +21,8 @@ export function withSourceData<TSource extends object>(
 }
 
 /**
- * The array whose patches a source's rows follow: the one an in-memory source
- * reads, or the rows a server source holds.
+ * The array whose patches a source's rows follow: the one it was given, or the
+ * rows of a source that named none.
  *
  * @param source - The source a table draws.
  * @returns The array.

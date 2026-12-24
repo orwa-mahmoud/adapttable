@@ -14,11 +14,13 @@ import {
   type DataTable,
   type DataTableClassNames,
   type EditableCellEditing,
+  type EditingView,
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
   featureOptionsOf,
   flattenColumns,
   type GridFocus,
+  type GroupHeaderSlots,
   injectDataTable,
   injectTableDataLean,
   type MaybeSignal,
@@ -103,10 +105,8 @@ import {
   untracked,
 } from "@angular/core";
 
-import type { editedRowControls } from "../editing/editingView";
 import type { RowEditActionsProps } from "../editing/rowEditGate";
 import { rowIsDirty } from "../editing/rowEditingHelpers";
-import type { GroupHeaderSlots } from "../grouping/groupHeaders";
 import type { TableGrouping } from "../grouping/tableGrouping";
 import type { RowReorderState } from "../rows/rowReorder";
 import { frontendRowModelOf } from "../source/rowModel";
@@ -114,7 +114,6 @@ import type { TableRowDetail } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
 import type { ColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
-import { EDITING_VIEW, GROUP_HEADERS } from "./featureViewKeys";
 import { tableRuntimeFor } from "./tableRuntime";
 import type { AwaitedWindow, BodyWindow } from "./windowedBody";
 import { readColumnWindow, readWindowMath } from "./windowMathSlot";
@@ -206,7 +205,7 @@ function actionsCellsFor<TRow>(options: {
   readonly table: DataTable<TRow>;
   readonly editing: Signal<EditableCellEditing<TRow>> | undefined;
   /** What draws the row-edit controls, once an editing feature brings it. */
-  readonly controls: typeof editedRowControls | undefined;
+  readonly controls: EditingView["editedRowControls"] | undefined;
   readonly rowActions: Signal<RowAction<TRow>[] | undefined>;
   readonly rows: Signal<readonly BodyRow<TRow>[]>;
   readonly rowKey: Signal<(row: TRow) => string>;
@@ -869,7 +868,10 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     () => body().flatMap((slot) => (slot.kind === "row" ? [slot.wiring] : [])),
     { equal: sameBodyRows }
   );
-  const editingView = featureImplementation(input.features, EDITING_VIEW);
+  const editingView = featureImplementation(
+    input.features,
+    FEATURE_IMPLEMENTATIONS.editingView
+  );
   const editableCells =
     editing &&
     editingView?.editableCells<TRow>({
@@ -924,7 +926,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
     (grouping &&
       featureImplementation(
         input.features,
-        GROUP_HEADERS
+        FEATURE_IMPLEMENTATIONS.groupHeaders
       )?.<TRow>({
         table,
         grouping,

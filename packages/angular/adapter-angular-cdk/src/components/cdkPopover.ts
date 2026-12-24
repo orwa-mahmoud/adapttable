@@ -107,6 +107,13 @@ export class AdaptCdkPopover {
   close(): void {
     this.open.set(false);
   }
+  /** Close from inside the content, which takes the focus away with it. */
+  closeOntoTrigger(): void {
+    this.close();
+    this.anchor()
+      .nativeElement.querySelector<HTMLElement>('button, [role="button"]')
+      ?.focus();
+  }
   protected outside(event: MouseEvent): void {
     if (
       event.target instanceof Node &&
@@ -124,9 +131,6 @@ export class AdaptCdkPopover {
       return;
     event.preventDefault();
     event.stopPropagation();
-    this.close();
-    this.anchor()
-      .nativeElement.querySelector<HTMLElement>('button, [role="button"]')
-      ?.focus();
+    this.closeOntoTrigger();
   }
 }

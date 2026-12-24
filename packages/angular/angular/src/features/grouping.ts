@@ -1,6 +1,7 @@
 import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
+  groupHeaders,
   type GroupingImplementation,
   groupingModel,
   injectGroupCollapse,
@@ -22,8 +23,6 @@ import {
 import { createTableEngine } from "@adapttable/core/engine";
 
 import { withFeatureCode } from "../featureCode";
-import { groupHeaders } from "../grouping/groupHeaders";
-import { GROUP_HEADERS } from "../layout/featureViewKeys";
 import { withFrontendRowModel } from "../source/rowModel";
 import { type GroupingExtras } from "./groupingExtras";
 
@@ -58,7 +57,7 @@ export function withGrouping<
       FEATURE_IMPLEMENTATIONS.groupingModel,
       groupingModel
     ),
-    GROUP_HEADERS,
+    FEATURE_IMPLEMENTATIONS.groupHeaders,
     groupHeaders
   );
 }

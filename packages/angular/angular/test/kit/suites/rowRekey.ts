@@ -57,6 +57,8 @@ export function rowRekeyTests(
     );
 
     let onCellEdit: CellEditHandler<Person> | undefined;
+    /** What a table over a source starts with selected. */
+    let selectedFirst: readonly string[] = ["1"];
 
     @Component({
       imports: [AdaptDataTable],
@@ -140,6 +142,14 @@ export function rowRekeyTests(
         urlSync: false,
         onQueryChange: () => undefined,
       });
+      readonly endless = injectServerData<Person>({
+        rows: this.rows,
+        total: PEOPLE.length,
+        urlSync: false,
+        paginationMode: "infinite",
+        defaults: { limit: 1 },
+        onQueryChange: () => undefined,
+      });
       readonly memory = injectFrontendData<Person>({
         data: this.rows,
         columns: COLUMNS,
@@ -151,7 +161,7 @@ export function rowRekeyTests(
       readonly onPinnedRowIdsChange = vi.fn();
       readonly features = [
         selection({
-          defaultSelectedIds: ["1"],
+          defaultSelectedIds: selectedFirst,
           onSelectionChange: this.onSelectionChange,
         }),
         rowPinning({
@@ -177,6 +187,7 @@ export function rowRekeyTests(
 
     afterEach(() => {
       onCellEdit = undefined;
+      selectedFirst = ["1"];
       document.body.replaceChildren();
     });
 
@@ -220,6 +231,30 @@ export function rowRekeyTests(
           ).toBe("true");
         }
       );
+
+      it("keeps its selection on the last page of an endless server list", async () => {
+        selectedFirst = ["2"];
+        const [first, second] = PEOPLE;
+        const fixture = TestBed.createComponent(SourceHost);
+        const host = fixture.componentInstance;
+        host.rows.set([first!]);
+        host.source.set(host.endless);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        host.endless().fetchNextPage();
+        await fixture.whenStable();
+        const page = [second!];
+        host.rows.set(page);
+        await fixture.whenStable();
+        expect(host.endless().rows.map((row) => row.id)).toEqual(["1", "2"]);
+        host.rows.set(
+          applyRowPatches(page, [rekeyRow<Person>("2", { id: "2b" })], rowKey)
+        );
+        await fixture.whenStable();
+        expect(host.endless().rows.map((row) => row.id)).toEqual(["1", "2b"]);
+        expect(host.onSelectionChange).toHaveBeenLastCalledWith(["2b"]);
+      });
 
       it("asks the host to move its selection and its pin", async () => {
         const { host, settle } = await mount();

@@ -17,6 +17,7 @@ import { TuiHintDirective, TuiLoader } from "@taiga-ui/core";
 import { TuiProgressBar } from "@taiga-ui/kit";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
+import { AdaptTopLayer } from "../topLayer";
 
 /**
  * The toolbar's optional controls, drawn natively. Each renders through the
@@ -100,15 +101,16 @@ export class AdaptFullscreenButton {
 
 /** The server-export progress surface. @internal */
 @Component({
-  imports: [...TAIGA_CONTROLS, TuiProgressBar],
+  imports: [AdaptTopLayer, ...TAIGA_CONTROLS, TuiProgressBar],
   selector: "adapt-export-progress-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
     <section
+      adaptTopLayer
       [attr.aria-label]="p.heading"
       data-adapttable-part="export-progress-surface"
-      style="position: fixed; z-index: 40; inset-inline-end: 16px; bottom: 16px; width: 320px; max-width: calc(100vw - 32px); padding: 16px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; background: Canvas; color: CanvasText"
+      style="position: fixed; z-index: 40; inset: auto; inset-inline-end: 16px; bottom: 16px; margin: 0; width: 320px; max-width: calc(100vw - 32px); padding: 16px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; background: Canvas; color: CanvasText"
     >
       <div style="display: flex; align-items: center; gap: 8px">
         <strong style="flex: 1">{{ p.heading }}</strong>

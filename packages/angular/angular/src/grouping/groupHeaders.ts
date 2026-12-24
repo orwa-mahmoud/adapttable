@@ -16,7 +16,11 @@ import { computed, type Signal } from "@angular/core";
 import type { Attrs } from "../attrContracts";
 import type { ColumnDef } from "../columnDef";
 
-/** What the group headers of one table are made of. */
+/**
+ * What the group headers of one table are made of.
+ *
+ * @public
+ */
 export interface GroupHeadersInput<TRow> {
   readonly table: {
     readonly labels: Signal<Required<TableLabels>>;
@@ -33,7 +37,11 @@ export interface GroupHeadersInput<TRow> {
   readonly showActions: Signal<boolean>;
 }
 
-/** Each group entry's row and card props, by entry key. */
+/**
+ * Each group entry's row and card props, by entry key.
+ *
+ * @public
+ */
 export interface GroupHeaderSlots {
   readonly rows: ReadonlyMap<string, GroupHeaderRowSlotProps<unknown>>;
   readonly cards: ReadonlyMap<string, GroupHeaderCardSlotProps<unknown>>;
@@ -41,7 +49,13 @@ export interface GroupHeaderSlots {
 
 /**
  * The group header slots' props: `GROUP_HEADER_ROW` on desktop and
- * `GROUP_HEADER_CARD` on phones, keyed by entry key.
+ * `GROUP_HEADER_CARD` on phones, keyed by entry key. The grouping features
+ * file it.
+ *
+ * @param options - See {@link GroupHeadersInput}.
+ * @returns The props, empty while nothing groups.
+ *
+ * @public
  */
 export function groupHeaders<TRow>(
   options: GroupHeadersInput<TRow>

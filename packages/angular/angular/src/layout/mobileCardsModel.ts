@@ -85,6 +85,8 @@ interface CardList<TRow> {
   readonly className: string | undefined;
   readonly selection: Pick<SelectionState, "isSelected"> | undefined;
   readonly detail: TableRowDetail<TRow> | undefined;
+  /** How deep the groups that hold the rows are nested, from zero. */
+  readonly groupLevel: number;
 }
 
 /** A card's fields: each column's label, and its value drawn by `value`. */
@@ -118,14 +120,15 @@ function linePlace(
   return startsLine ? LINE_START_STYLE : undefined;
 }
 
-/** The card element's attributes, with its class, place and tree indent. */
+/** The card element's attributes, with its class, place and indent. */
 function cardBodyAttrs<TRow>(
   entry: BodyRow<TRow>,
-  className: string | undefined,
+  { className, groupLevel }: CardList<TRow>,
   place: Readonly<Record<string, string>> | undefined
 ): Attrs {
   const attrs = entry.cardAttrs;
-  const level = entry.summary === true ? 0 : (entry.treeEntry?.level ?? 0);
+  const level =
+    entry.summary === true ? 0 : (entry.treeEntry?.level ?? groupLevel);
   return {
     ...attrs,
     class: [className, attrs.class].filter(Boolean).join(" ") || undefined,
@@ -160,11 +163,7 @@ function cardBody<TRow>(
   const title =
     summary || content ? undefined : fields.find((field) => !field.label);
   return {
-    attrs: cardBodyAttrs(
-      entry,
-      list.className,
-      linePlace(context.expanded, startsLine)
-    ),
+    attrs: cardBodyAttrs(entry, list, linePlace(context.expanded, startsLine)),
     context,
     content,
     title,
@@ -184,6 +183,10 @@ export abstract class AdaptMobileCardsModel<
   protected readonly extraParts = EXTRA_ROW_PARTS;
   protected readonly expandToggleSlot = EXPAND_TOGGLE;
   protected readonly treeToggleSlot = TREE_TOGGLE;
+  /** How far a card at a level of a tree, or of nested groups, steps in. */
+  protected levelIndent(level: number): string | null {
+    return treeCardStyle(level).marginInlineStart ?? null;
+  }
   protected readonly treeCards = computed(() => {
     const view = this.view();
     const tree = view.tree?.();
@@ -208,7 +211,7 @@ export abstract class AdaptMobileCardsModel<
           toggleClassName: classes.treeToggle,
           spacerClassName: classes.treeSpacer,
         },
-        indent: treeCardStyle(entry.level).marginInlineStart ?? null,
+        indent: this.levelIndent(entry.level),
       });
     }
     return cards;
@@ -254,6 +257,7 @@ export abstract class AdaptMobileCardsModel<
       className: view.classNames().card,
       selection: view.selection?.state(),
       detail: view.rowDetail?.(),
+      groupLevel: Math.max(0, (view.grouping?.()?.groupBy.length ?? 1) - 1),
     };
     const cards = new Map<string, ReturnType<typeof cardBody<TRow>>>();
     const lines = new CardLines();

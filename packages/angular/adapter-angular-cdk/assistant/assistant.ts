@@ -157,7 +157,7 @@ export class AdaptAssistantPanel {
         [cdkTrapFocusAutoCapture]="true"
         class="adapt-cdk-surface"
         [attr.aria-label]="props().label"
-        [dir]="props().dir ?? 'ltr'"
+        [dir]="props().dir ?? inheritedDirection.valueSignal()"
         [attr.data-adapttable-part]="props().part"
         style="inline-size: min(420px, calc(100vw - 16px)); block-size: 80dvh; max-block-size: 80dvh; min-block-size: 0; box-sizing: border-box"
         [class]="props().className"
@@ -167,6 +167,7 @@ export class AdaptAssistantPanel {
     </ng-template>`,
 })
 export class AdaptAssistantSheet {
+  protected readonly inheritedDirection = inject(Directionality);
   readonly props = input.required<TableAssistantSheetProps>();
   protected readonly scrollStrategy = inject(Overlay).scrollStrategies.block();
   protected keydown(event: KeyboardEvent): void {
@@ -296,7 +297,7 @@ export class AdaptAssistantMenu {
   }
   protected select(id: string): void {
     if (this.props().disabled) return;
-    this.popover().close();
+    this.popover().closeOntoTrigger();
     this.props().onSelect(id);
   }
 }

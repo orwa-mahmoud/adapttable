@@ -34,6 +34,7 @@ import {
   injectTableUrlStateFor,
   type TableUrlStateOptions,
 } from "../url/tableUrlState";
+import { withSourceData } from "./sourceData";
 import { injectServerSourceMode } from "./sourceMode";
 
 /**
@@ -167,7 +168,7 @@ export function injectServerData<TRow>(
     const current = frame();
     const state = url.state();
     const support = supports();
-    return {
+    const table = {
       rows: current.rows,
       total: readMaybe(options.total),
       pageCount: current.pageCount,
@@ -211,5 +212,8 @@ export function injectServerData<TRow>(
       fetchNextPage: source.fetchNextPage,
       refetch: source.refetch,
     };
+    // Pages already loaded are joined to these rows in an array of their own,
+    // which carries no patches.
+    return withSourceData(table, readMaybe(options.rows));
   });
 }

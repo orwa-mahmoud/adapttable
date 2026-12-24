@@ -63,6 +63,7 @@
       @case ("group") {
         <li
           style="display: block; grid-column: 1 / -1; min-width: 0"
+          [style.margin-inline-start]="levelIndent(slot.entry.level)"
           [adaptAttrs]="lineAttrs(slot.key)"
         >
           <ng-container

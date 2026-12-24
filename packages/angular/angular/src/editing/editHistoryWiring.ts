@@ -1,7 +1,8 @@
 /**
  * What joins an edit history to a table: its inputs from the table's options,
- * the save callbacks that record, and the undo and redo buttons' state. `editHistory()` brings it with the
- * history, so a table without one never loads it.
+ * the save callbacks that record, and the undo and redo buttons' state.
+ * `editHistory()` brings it with the history, so a table without one never
+ * loads it.
  */
 import type { TableLabels } from "@adapttable/core";
 import { undoRedoToolbarProps } from "@adapttable/core/binding";
@@ -21,6 +22,36 @@ type Options = Readonly<Record<string, unknown>>;
 
 /** The history one table holds. */
 type TableHistory<TRow> = ReturnType<typeof injectEditHistory<TRow>>;
+
+/**
+ * What joins an edit history to a table. The table reads it from
+ * `EditHistoryImplementation`.
+ *
+ * @public
+ */
+export interface EditHistoryWiring {
+  /** The table's history, while its options ask for one. */
+  readonly historyFor: <TRow>(
+    implementation: EditHistoryImplementation,
+    options: Readonly<Record<string, unknown>>,
+    live: Signal<Readonly<Record<string, unknown>>>,
+    table: DataTable<TRow>,
+    injector: Injector
+  ) => ReturnType<typeof injectEditHistory<TRow>> | undefined;
+  /** The editing options whose saves the history records. */
+  readonly recordedOptions: <TRow>(
+    implementation: EditHistoryImplementation,
+    options: Readonly<Record<string, unknown>>,
+    history: ReturnType<typeof injectEditHistory<TRow>>,
+    rowKey: (row: TRow) => string
+  ) => Readonly<Record<string, unknown>>;
+  /** What the undo and redo buttons read, when the host asked for them. */
+  readonly toolbarFor: <TRow>(
+    history: ReturnType<typeof injectEditHistory<TRow>>,
+    wanted: boolean,
+    labels: Signal<Required<TableLabels>>
+  ) => Signal<UndoRedoToolbar>;
+}
 
 /**
  * The table's history, while the options ask for one.
@@ -103,8 +134,8 @@ function toolbarFor<TRow>(
 }
 
 /** Joins an edit history to a table. */
-export const EDIT_HISTORY_WIRING = {
+export const EDIT_HISTORY_WIRING: EditHistoryWiring = {
   historyFor,
   recordedOptions,
   toolbarFor,
-} as const;
+};

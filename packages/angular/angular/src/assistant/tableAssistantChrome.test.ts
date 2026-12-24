@@ -423,6 +423,26 @@ describe("AdaptTableAssistantChrome", () => {
       expectNativeList("assistant-messages", []);
     }
   );
+  it.each([
+    ["ltr", ""],
+    ["rtl", "scaleX(-1)"],
+  ])(
+    "points a receipt's arrow from the old value to the new one in %s",
+    async (dir, transform) => {
+      const fixture = TestBed.createComponent(LegacyMessagesHost);
+      const element = fixture.nativeElement as HTMLElement;
+      element.dir = dir;
+      document.body.append(element);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(
+        part("assistant-receipt-change")!.querySelector<HTMLElement>(
+          '[aria-hidden="true"]'
+        )!.style.transform
+      ).toBe(transform);
+      fixture.destroy();
+    }
+  );
   it("preserves custom selectors as semantic list-item hosts without orphaned native items", async () => {
     const fixture = TestBed.createComponent(LegacyMessagesHost);
     document.body.append(fixture.nativeElement);
@@ -787,6 +807,8 @@ describe("AdaptTableAssistantChrome", () => {
     await settle(fixture);
     expect(part("assistant-error")?.textContent?.trim()).toBe("Partly done");
     expect(part("assistant-error")?.getAttribute("role")).toBe("alert");
+    // A long address in it breaks inside the panel.
+    expect(part("assistant-error")?.style.overflowWrap).toBe("anywhere");
     fixture.componentInstance.view.update((view) => ({
       ...view,
       errorCode: "other",
@@ -1066,7 +1088,11 @@ describe("AdaptTableAssistantChrome", () => {
     }));
     await settle(fixture);
     expect(conversation.scrollTop).toBe(400);
-    expect(part("assistant-jump-latest")).not.toBeNull();
+    const jump = part("assistant-jump-latest")!;
+    // Centred over the conversation, whichever way the text runs.
+    expect(
+      jump.closest<HTMLElement>('[style*="absolute"]')?.style.marginInline
+    ).toBe("auto");
     click("assistant-jump-latest");
     await settle(fixture);
     expect(conversation.scrollTop).toBe(1000);
@@ -1108,6 +1134,10 @@ describe("AdaptTableAssistantChrome", () => {
       presentation: "widget",
     };
     const fixture = await mounted({ approval });
+    // A long review scrolls by itself, and the message box stays in reach.
+    const review = part("assistant-approval")!;
+    expect(review.style.overflowY).toBe("auto");
+    expect(review.style.maxBlockSize).toBe("70%");
     expect(part("agent-approval-approve")?.getAttribute("data-variant")).toBe(
       "primary"
     );

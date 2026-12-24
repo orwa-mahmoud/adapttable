@@ -19,6 +19,7 @@ import {
   assistantUndoTurnLabel,
   assistantVoicePlaceholder,
   assistantWorkingText,
+  isRtlElement,
   resolveFeatureLabels,
   type TableAssistantAllowanceView,
   type TableAssistantMessageView,
@@ -144,6 +145,14 @@ export class AdaptSpeakerMark {
   templateUrl: "./assistantReceipt.html",
 })
 export class AdaptAssistantReceipt {
+  constructor() {
+    // The arrow points along the line, from the old value to the new one.
+    afterRenderEffect(() => {
+      const arrow = this.arrow()?.nativeElement;
+      if (arrow)
+        arrow.style.transform = isRtlElement(arrow) ? "scaleX(-1)" : "";
+    });
+  }
   protected readonly nativeListItem =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.localName ===
     "li";
@@ -181,6 +190,7 @@ export class AdaptAssistantReceipt {
         : this.copy().assistantReceiptProposed;
     return { before, after, spoken: phrase({ before, after }) };
   });
+  private readonly arrow = viewChild<ElementRef<HTMLElement>>("arrow");
   protected readonly undoButton = computed((): TableAssistantButtonProps => ({
     label: this.copy().assistantUndo,
     part: "assistant-receipt-undo-button",
