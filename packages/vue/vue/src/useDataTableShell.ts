@@ -193,6 +193,10 @@ const ROW_SLOTS: ReadonlySet<string> = new Set([
   rowReorderControlKey().id,
 ]);
 
+/** A slot a row draws itself; each kit names its own row-actions slot. */
+const drawnByRow = (slot: string): boolean =>
+  ROW_SLOTS.has(slot) || slot.endsWith("row-actions-control");
+
 const keyOfRow = (row: { readonly key: string }): string => row.key;
 const sameKey = (key: string): string => key;
 
@@ -1311,7 +1315,7 @@ export function useDataTableShell<TRow>(
   const keepRowFills = createFillsKeeper<VNodeChild>();
   const rowFills = computed(() =>
     keepRowFills(
-      new Map([...slotFills.value].filter(([slot]) => ROW_SLOTS.has(slot)))
+      new Map([...slotFills.value].filter(([slot]) => drawnByRow(slot)))
     )
   );
   // Follows a replaced source's engine itself; the source owns the engine.
@@ -1542,6 +1546,8 @@ export function useDataTableShell<TRow>(
     renderGroupingPanel,
     groupingPanel,
     slotFills,
+    /** The fills a row draws, the same map while each of them draws the same. */
+    rowFills,
     runtime,
     handle,
     reconcile,

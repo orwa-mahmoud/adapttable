@@ -4,13 +4,12 @@ import {
   floatMenu,
   rowActionContent,
   rowActionIconOnly,
-  type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
 import { Fragment, h, mergeProps, type VNode, type VNodeChild } from "vue";
 
 import { placeNativeOverlay } from "./overlayPlacement";
-import type { DataTableClassNames } from "./types";
+import type { RowActionsControlProps } from "./rowActionsSlot";
 
 /** What ends each open menu's float. */
 const floats = new WeakMap<Element, () => void>();
@@ -53,12 +52,9 @@ function menuContent<TRow>(action: RowActionControl<TRow>): VNodeChild[] {
 
 /** The native menu keeps the binding's guarded action controls intact. */
 export const NativeRowActions = /* @__PURE__ */ withProps(
-  function NativeRowActions<TRow>(props: {
-    readonly controls: readonly RowActionControl<TRow>[];
-    readonly layout?: RowActionsLayout;
-    readonly label: string;
-    readonly classNames: DataTableClassNames;
-  }): VNodeChild {
+  function NativeRowActions<TRow>(
+    props: RowActionsControlProps<TRow>
+  ): VNodeChild {
     const actions = props.controls.map((action) =>
       h(
         "button",
