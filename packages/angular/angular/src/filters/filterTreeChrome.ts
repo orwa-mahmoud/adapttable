@@ -147,7 +147,7 @@ function valueControls(
         {
           slot: "Input",
           props: {
-            label: "N",
+            label: labels.value,
             type: "number",
             value: String(editor.n),
             onChange: (next) => {
