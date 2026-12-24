@@ -493,7 +493,8 @@ import { standardFeatures } from "@adapttable/mantine/preset";
 
 `standardFeatures()` includes `densityChooser()` — the toggle works with no
 `density` or `onDensityChange` from the host. The feature owns uncontrolled
-state and starts at `"comfortable"`. To control density yourself, pass `density`
+state, starts at `defaultDensity` (`"comfortable"` unless you set it) and keeps
+the choice in the URL beside sort and filters. To control density yourself, pass `density`
 as the source of truth and `onDensityChange` to observe requests:
 
 ```tsx
@@ -513,8 +514,8 @@ const [density, setDensity] = useState<TableDensity>("comfortable");
 />;
 ```
 
-Pairing controlled density with `useDensityUrlState` keeps the choice in the
-URL beside sort and filters, so a reload and a shared link both reproduce it:
+Pairing controlled density with `useDensityUrlState` keeps that choice in the
+URL too, so a reload and a shared link both reproduce it:
 
 ```tsx
 import { densityChooser } from "@adapttable/mantine/density";
@@ -710,7 +711,7 @@ it with `SidePanelLayout` / `SidePanelLayoutProps`, all from
 
 `"comfortable"` (default) is the roomy layout; `"compact"` tightens row
 height and padding. With `densityChooser()` composed and no controlled
-`density` prop, the feature owns the choice and defaults to `"comfortable"`.
+`density` prop, the feature owns the choice and starts at `defaultDensity`.
 Each adapter maps density to its kit's table size — MUI `"comfortable"` →
 `medium` / `"compact"` → `small`, antd → `middle` / `small`, Radix `"2"` /
 `"1"`, Base UI `"2"` / `"1"` — and Chakra, antd, Radix and Base UI take an

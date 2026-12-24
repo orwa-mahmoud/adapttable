@@ -147,17 +147,17 @@ for (const kit of builtAdapters("react")) {
       root.locator('[data-adapttable-part="grouping-panel"]')
     ).toBeVisible();
     await expect(
-      root.getByRole("button", { name: "Collapse group", exact: true }).first()
+      root.getByRole("button", { name: /^Collapse group: / }).first()
     ).toBeVisible();
     await root
-      .getByRole("button", { name: "Collapse group", exact: true })
+      .getByRole("button", { name: /^Collapse group: / })
       .first()
       .click();
     await expect(
-      root.getByRole("button", { name: "Expand group", exact: true }).first()
+      root.getByRole("button", { name: /^Expand group: / }).first()
     ).toBeVisible();
     await root
-      .getByRole("button", { name: "Expand group", exact: true })
+      .getByRole("button", { name: /^Expand group: / })
       .first()
       .click();
     await arrangement

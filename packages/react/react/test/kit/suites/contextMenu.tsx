@@ -79,6 +79,16 @@ export function contextMenuTests(
         expect(screen.getByText("Sort ascending")).toBeInTheDocument();
       });
 
+      it("opens on a right-click over a phone card, for its row", () => {
+        table({ forceMobile: true });
+        fireEvent.contextMenu(
+          document.querySelector('[data-adapttable-part="card"]')!,
+          { clientX: 5, clientY: 5 }
+        );
+
+        expect(menu()).not.toBeNull();
+      });
+
       it("opens from the keyboard, which is the route usually missing", () => {
         table();
         fireEvent.keyDown(

@@ -40,6 +40,8 @@ import type {
  * @param columnWindow - The column window, inert until the body gate runs.
  * @param runtime - The declarative-filter runtime.
  * @param nameScrollBox - Names the scroll box the windows measure.
+ * @param rowReorder - The row reorder engine, when composed and shown.
+ * @param announce - Says a sentence in the table's status region.
  * @returns The table props a kit renders.
  */
 export function shellTableProps<TRow>(
@@ -49,7 +51,8 @@ export function shellTableProps<TRow>(
   columnWindow: DataTableShellTableProps<TRow>["columnWindow"],
   runtime: FilterRuntime<TRow>,
   nameScrollBox: RefCallback<HTMLElement>,
-  rowReorder: RowReorderState<TRow> | undefined
+  rowReorder: RowReorderState<TRow> | undefined,
+  announce: (message: string) => void
 ): DataTableShellTableProps<TRow> {
   const windowStart = sourceWindowStart(chrome.source);
   const { pinned } = chrome.columnLayout.state;
@@ -96,6 +99,7 @@ export function shellTableProps<TRow>(
     maxHeight: props.maxHeight,
     virtualScrollRef: nameScrollBox,
     setWidth: props.resizableColumns ? chrome.columnLayout.setWidth : undefined,
+    announce: props.resizableColumns ? announce : undefined,
     columnWidths: chrome.columnLayout.state.widths,
     resizeLabel: chrome.table.labels.resizeColumn,
     onRowClick: props.onRowClick,

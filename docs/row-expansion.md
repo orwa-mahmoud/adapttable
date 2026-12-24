@@ -52,8 +52,8 @@ export function Orders() {
 
 - Composing `rowDetail(render)` adds a leading expand chevron on desktop
   rows and a detail section on mobile cards — no extra flag. The second
-  argument, `defaultExpandedRowIds`, opens those rows on the first render; after
-  that the reader's toggles own the set.
+  argument takes `defaultExpandedRowIds`, which opens those rows on the first
+  render; after that the reader's toggles own the set.
 - **Multiple rows may be open at once.** Expansion is keyed by row id, so an
   open panel survives sorting and paging: a row that leaves the page simply
   re-opens when it returns.
@@ -69,12 +69,30 @@ export function Orders() {
 
 ## Options
 
-`rowDetail(renderRowDetail, { defaultExpandedRowIds? })`:
+`rowDetail(renderRowDetail, { defaultExpandedRowIds?, expandedRowIds?, onExpandedRowIdsChange? })`:
 
-| Argument                | Type                     | Default | Description                                                 |
-| ----------------------- | ------------------------ | ------- | ----------------------------------------------------------- |
-| `renderRowDetail`       | `(row: TRow) => unknown` | —       | Detail-panel renderer.                                      |
-| `defaultExpandedRowIds` | `readonly string[]`      | —       | Row ids whose panel starts open. Later toggles own the set. |
+| Argument                 | Type                      | Default | Description                                                                       |
+| ------------------------ | ------------------------- | ------- | --------------------------------------------------------------------------------- |
+| `renderRowDetail`        | `(row: TRow) => unknown`  | —       | Detail-panel renderer.                                                            |
+| `defaultExpandedRowIds`  | `readonly string[]`       | —       | Row ids whose panel starts open. Later toggles own the set.                       |
+| `expandedRowIds`         | `readonly string[]`       | —       | The open rows, when your app holds them.                                          |
+| `onExpandedRowIdsChange` | `(ids: string[]) => void` | —       | Told the open rows after each change; pair it with `expandedRowIds` to hold them. |
+
+To hold the open rows yourself, pass the pair:
+
+```tsx
+const [open, setOpen] = useState<string[]>(["1"]);
+
+<DataTable
+  {...props}
+  features={[
+    rowDetail(renderDetail, {
+      expandedRowIds: open,
+      onExpandedRowIdsChange: setOpen,
+    }),
+  ]}
+/>;
+```
 
 Related `DataTable` props:
 
