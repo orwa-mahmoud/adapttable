@@ -1128,6 +1128,10 @@ describe("AdaptTableAssistantChrome", () => {
       presentation: "widget",
     };
     const fixture = await mounted({ approval });
+    // A long review scrolls by itself, and the message box stays in reach.
+    const review = part("assistant-approval")!;
+    expect(review.style.overflowY).toBe("auto");
+    expect(review.style.maxBlockSize).toBe("70%");
     expect(part("agent-approval-approve")?.getAttribute("data-variant")).toBe(
       "primary"
     );
