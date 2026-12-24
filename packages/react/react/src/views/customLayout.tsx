@@ -283,6 +283,20 @@ export function CustomLayout<TRow>({
     return map;
   }, [rows]);
 
+  // Kept while the rows and the lines are: the window measures a new list of
+  // keys from the start, and a focus move or a selection changes neither.
+  const keys = useMemo(
+    () =>
+      Array.from(
+        { length: windowed ? lineCount(rows.length, perLine) : 0 },
+        (_, line) => {
+          const first = rows[line * perLine];
+          return first === undefined ? String(line) : rowId(first);
+        }
+      ),
+    [windowed, rows, perLine, rowId]
+  );
+
   const selection = table.selection;
   const { activeRowId, setActiveRow } = state;
 
@@ -390,13 +404,6 @@ export function CustomLayout<TRow>({
     );
   }
 
-  const keys = Array.from(
-    { length: lineCount(rows.length, perLine) },
-    (_, line) => {
-      const first = rows[line * perLine];
-      return first === undefined ? String(line) : rowId(first);
-    }
-  );
   const boxStyle: CSSProperties | undefined = inBox
     ? { maxHeight: props.maxHeight, overflow: "auto" }
     : undefined;

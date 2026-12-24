@@ -339,6 +339,10 @@ function attachViews<TRow>(
       };
     };
 
+    // Where each row is, read for every cell a layout draws.
+    const rowPlaces = computed(
+      () => new Map(rows().map((row, index) => [row, index]))
+    );
     const cell = (row: TRow, key: string) => {
       const columns = table.allColumns();
       const column = columns.find((candidate) => candidate.key === key);
@@ -350,7 +354,7 @@ function attachViews<TRow>(
         );
         return undefined;
       }
-      return { column, row, index: rows().indexOf(row) };
+      return { column, row, index: rowPlaces().get(row) ?? -1 };
     };
 
     const virtual = computed((): CustomLayoutVirtual<TRow> | undefined => {

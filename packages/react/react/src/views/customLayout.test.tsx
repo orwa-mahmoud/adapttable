@@ -566,16 +566,23 @@ describe("views: a windowed host layout", () => {
       /** Items on a line, or measured from the drawn lines. */
       readonly itemsPerLine?: number | "measured";
       readonly data?: readonly Invoice[];
+      readonly rowKey?: (row: Invoice) => string;
       readonly features?: readonly TableFeature<Invoice>[];
     } = {}
   ) {
-    const { limit, itemsPerLine = 3, data = MANY, features = [] } = options;
+    const {
+      limit,
+      itemsPerLine = 3,
+      data = MANY,
+      rowKey = (row) => row.id,
+      features = [],
+    } = options;
     const perLine = itemsPerLine === "measured" ? {} : { itemsPerLine };
     return (
       <TestTable
         data={data}
         columns={COLUMNS}
-        rowKey={(row) => row.id}
+        rowKey={rowKey}
         urlSync={false}
         forceMobile={false}
         paginationMode="infinite"
@@ -624,6 +631,20 @@ describe("views: a windowed host layout", () => {
     expect(drawn()).toBeLessThan(200);
     act(() => latest?.virtual?.scrollToIndex(0));
     await waitFor(() => expect(item(0)).toBeInTheDocument());
+  });
+
+  it("reads the drawn rows alone when the focus moves", async () => {
+    stubLayout(() => 960);
+    const rowKey = vi.fn((row: Invoice) => row.id);
+    let latest: CustomLayoutView<Invoice> | undefined;
+    render(linesTable((view) => (latest = view), { limit: 2000, rowKey }));
+    await waitFor(() => expect(latest?.virtual?.lines).not.toHaveLength(0));
+    item(0).focus();
+    rowKey.mockClear();
+    fireEvent.keyDown(item(0), { key: "ArrowRight" });
+    await waitFor(() => expect(document.activeElement).toBe(item(1)));
+    // One key for each of the 667 lines would come on top.
+    expect(rowKey.mock.calls.length).toBeLessThan(600);
   });
 
   it("loads the next page when the window reaches the last line", async () => {

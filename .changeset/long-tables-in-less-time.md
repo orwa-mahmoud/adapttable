@@ -15,3 +15,4 @@ Long tables sort, filter, group and export in less time.
 - The cells a burst of live updates marked fade together: 200 changed rows redraw the table once, not 200 times.
 - With cell navigation, a focus move or a keystroke reads no row id again while the rows are the same.
 - A windowed table on a live feed lets go of the sizes it measured for rows that left.
+- In a windowed custom layout, a focus move or a selection no longer reads every row.
