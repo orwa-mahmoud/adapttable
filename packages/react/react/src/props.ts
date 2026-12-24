@@ -483,10 +483,11 @@ export interface FeatureProps<TRow> extends Pick<
   filterTypes?: readonly FilterTypeSpec[];
   /**
    * Alias for `filtersMode="header"`: a per-column filter icon on the
-   * header, bound to the same defs and extra bag as the panel. Desktop
-   * only. Hides the toolbar Filters button unless `source.setFilterTree`
-   * is set (the AND/OR tree has no column of its own). Omit the prop and
-   * nothing extra renders.
+   * header, bound to the same defs and extra bag as the panel. Beside the
+   * header cells, the toolbar Filters button hides unless
+   * `source.setFilterTree` is set (the AND/OR tree has no column of its
+   * own); cards have no header cells, so the panel holds the fields. Omit
+   * the prop and nothing extra renders.
    */
   headerFilters?: boolean;
   /** Bulk actions — enabling these turns on row selection. */

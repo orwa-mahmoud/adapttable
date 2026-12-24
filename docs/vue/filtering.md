@@ -32,9 +32,9 @@ const features = [
 returns a row-typed feature. `FiltersOptions` accepts `mode: "popover" | "drawer"`,
 `tree: boolean` and `fields: boolean`. `fields: false` leaves only the AND/OR
 tree in the panel, opened on first paint. With `headerFilters()`, a desktop
-table does the same and leaves the fields to its headers; `fields: true` keeps
-them in the panel too. The popover is anchored with no backdrop; the drawer uses
-a native modal dialog. Escape closes an open surface and returns focus to its
+table does the same and leaves the fields to its headers; phone cards have no
+headers and keep them in the panel. `fields: true` keeps them there in both. The
+popover is anchored with no backdrop; the drawer uses a native modal dialog. Escape closes an open surface and returns focus to its
 trigger. Header filters are desktop-only; the toolbar filters remain available
 on mobile cards.
 

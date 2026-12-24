@@ -126,7 +126,7 @@ export function filtersTests(
           [columns]="columns"
           [rowKey]="rowKey"
           [urlSync]="false"
-          [forceMobile]="false"
+          [forceMobile]="cards()"
           [features]="shown()"
           [labels]="labels()"
           [defaults]="defaults()"
@@ -137,6 +137,7 @@ export function filtersTests(
     class Host {
       readonly features = input([filters(DEFS)]);
       readonly mode = input<FiltersMode>("popover");
+      readonly cards = input(false);
       readonly fields = input<boolean | undefined>(true);
       readonly shown = computed(() =>
         declareFeatureOptions(this.features(), {
@@ -439,6 +440,25 @@ export function filtersTests(
         const both = await mount([filters(DEFS), headerFilters()]);
         await both.openFilters();
         expect(both.field("City")).toBeDefined();
+      });
+
+      it("draws the fields in the panel while the rows are cards", async () => {
+        const { fixture, part, field, openFilters, settle } = await mount([
+          filters(DEFS),
+          headerFilters(),
+        ]);
+        fixture.componentRef.setInput("fields", undefined);
+        fixture.componentRef.setInput("cards", true);
+        await settle();
+        await openFilters();
+        expect(part("filter-tree")).not.toBeNull();
+        expect(field("City")).toBeDefined();
+        fixture.componentRef.setInput("cards", false);
+        await settle();
+        expect(field("City")).toBeUndefined();
+        fixture.componentRef.setInput("cards", true);
+        await settle();
+        expect(field("City")).toBeDefined();
       });
 
       it("leaves an external filter off the header funnel", async () => {

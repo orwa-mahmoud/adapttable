@@ -200,7 +200,8 @@ npx @adapttable/cli migrate-column-layout src --check
 
 A Vue or Angular table applies the `columnLayout` or `defaultColumnLayout` it is
 given when it has a layout feature. The command adds `columnLayout()` to each
-table that passes a layout without one, and lists the tables it cannot settle.
+table that passes a layout without one, and lists each table it cannot settle
+with its file, line and reason.
 See the upgrade guides for
 [Vue 0.13](https://adapttable.orwamahmoud.com/vue/migrating-to-0-13/) and
 [Angular 0.17](https://adapttable.orwamahmoud.com/angular/migrating-to-0-17/).

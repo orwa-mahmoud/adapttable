@@ -21,8 +21,9 @@ npx @adapttable/cli migrate-column-layout src
 
 The command adds `columnLayout()` to each table that passes a layout and has no
 such feature, in components with an inline template or a template file. It draws
-no control, so the table looks as it did. A table whose features the command
-cannot find is listed with its line, and `--check` lists the changes without
+no control, so the table looks as it did. Each table of a component is read on its
+own. A table whose features the command cannot find is listed with its file, its
+line and the reason, and `--check` lists the changes without
 writing them.
 
 ```diff
@@ -71,10 +72,10 @@ export class PeopleComponent {
 
 ## Keep the filter fields in the panel
 
-In a table that composes `filters()` and `headerFilters()`, the filters panel
-holds the AND/OR builder and leaves the fields to the column headers. Phone
-cards have no headers, so a table that offers the fields on phones sets
-`fields: true`, which draws them in the panel at every width:
+In a desktop table that composes `filters()` and `headerFilters()`, the filters
+panel holds the AND/OR builder and leaves the fields to the column headers. Phone
+cards keep the fields in the panel. `fields: true` draws them in the panel on
+desktop as well:
 
 ```diff
 - readonly features = [filters<Person>(defs), headerFilters()];

@@ -113,7 +113,7 @@ const slots: PivotPanelSlots = {
     >
       {options.map((option) => (
         <MenuItem key={option} value={option}>
-          {optionLabels[option]}
+          {optionLabels?.[option] ?? option}
         </MenuItem>
       ))}
     </TextField>

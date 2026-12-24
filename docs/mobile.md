@@ -20,16 +20,16 @@ on a phone it renders the card list. Everything below is tuning.
 
 ## What changes on mobile — and what deliberately doesn't
 
-| Surface                                                             | Desktop                                 | Mobile                                                                                                          |
-| ------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Rows                                                                | `<table>` rows                          | Cards — one per row, labels from the column headers                                                             |
-| Sorting                                                             | Clickable column headers                | Native sort-by select and ascending/descending button                                                           |
-| Pagination                                                          | Pager (or infinite)                     | `paginationMode="auto"` resolves to infinite scroll                                                             |
-| Row actions                                                         | Trailing icon buttons                   | Card buttons                                                                                                    |
-| Long lists                                                          | Row window, by itself or `virtualize()` | The same window over cards                                                                                      |
-| Filters, chips, search, selection, bulk bar, saved views, URL state | identical                               | identical                                                                                                       |
-| Header filter funnels                                               | In column headers                       | Absent on cards; the Filters panel holds the AND/OR tree, and the fields with `filters(defs, { fields: true })` |
-| Column menu                                                         | Toolbar button                          | Absent on cards (React)                                                                                         |
+| Surface                                                             | Desktop                                 | Mobile                                                                  |
+| ------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
+| Rows                                                                | `<table>` rows                          | Cards — one per row, labels from the column headers                     |
+| Sorting                                                             | Clickable column headers                | Native sort-by select and ascending/descending button                   |
+| Pagination                                                          | Pager (or infinite)                     | `paginationMode="auto"` resolves to infinite scroll                     |
+| Row actions                                                         | Trailing icon buttons                   | Card buttons                                                            |
+| Long lists                                                          | Row window, by itself or `virtualize()` | The same window over cards                                              |
+| Filters, chips, search, selection, bulk bar, saved views, URL state | identical                               | identical                                                               |
+| Header filter funnels                                               | In column headers                       | Absent on cards; the Filters panel holds the fields and the AND/OR tree |
+| Column menu                                                         | Toolbar button                          | Absent on cards (React)                                                 |
 
 The second half of that table is the point: behavior that took real work to
 get right — declarative filters, select-across-pages, shareable URL state —

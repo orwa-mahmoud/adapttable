@@ -69,10 +69,10 @@ label and the filter's own, for example "Filters: Name", and its overlay
 carries the same name. The column's sort button is announced as "Sort by: Name".
 
 Composing both features keeps the toolbar Filters button and the Advanced
-tree. The toolbar form leaves the simple field list to the headers in this
-mode; `filters(defs, { fields: true })` keeps the list in the panel as well.
-Mobile cards have no column-header funnels, so phones filter with the builder,
-or with the fields too when the table sets `fields: true`.
+tree. The toolbar form leaves the simple field list to the headers while the
+table draws them; `filters(defs, { fields: true })` keeps the list in the panel
+as well. Mobile cards have no column-header funnels, so their panel holds the
+fields beside the builder.
 
 ## A compact row in a custom table
 

@@ -86,7 +86,7 @@ const slots: PivotPanelSlots = {
       width="6rem"
       options={options.map((option) => ({
         value: option,
-        label: optionLabels[option],
+        label: optionLabels?.[option] ?? option,
       }))}
       onValueChange={(next) => {
         onChange(next as (typeof options)[number]);
