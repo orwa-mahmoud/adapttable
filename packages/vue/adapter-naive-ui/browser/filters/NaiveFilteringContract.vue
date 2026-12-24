@@ -66,7 +66,11 @@ const features = [
       { key: "region", type: "checklist", label: text.region },
       { key: "amount", type: "numberRange", label: text.amount },
     ],
-    { mode: query.get("mode") === "drawer" ? "drawer" : "popover", tree: true }
+    {
+      mode: query.get("mode") === "drawer" ? "drawer" : "popover",
+      tree: true,
+      fields: true,
+    }
   ),
   headerFilters(),
   densityChooser(),

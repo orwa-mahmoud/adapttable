@@ -1618,7 +1618,10 @@ for (const scenario of [
       .click();
     const manager = orders.locator(part("saved-views-panel"));
     await manager
-      .getByRole("button", { name: scenario.rename, exact: true })
+      .getByRole("button", {
+        name: `${scenario.rename}: Ready Americas`,
+        exact: true,
+      })
       .click();
     await manager
       .getByRole("textbox", { name: scenario.input, exact: true })
@@ -1630,7 +1633,10 @@ for (const scenario of [
       manager.getByRole("button", { name: "Dispatch shortlist", exact: true })
     ).toBeVisible();
     await manager
-      .getByRole("button", { name: scenario.default, exact: true })
+      .getByRole("button", {
+        name: `${scenario.default}: Dispatch shortlist`,
+        exact: true,
+      })
       .click();
     await expect(manager.locator(part("saved-view-default"))).toBeVisible();
     await orders.locator(part("side-panel-close")).click();
@@ -1674,7 +1680,10 @@ for (const scenario of [
       .getByRole("button", { name: scenario.manage, exact: true })
       .click();
     await manager
-      .getByRole("button", { name: scenario.remove, exact: true })
+      .getByRole("button", {
+        name: `${scenario.remove}: Dispatch shortlist`,
+        exact: true,
+      })
       .click();
     await expect(manager.locator(part("saved-view-row"))).toHaveCount(0);
     await page.reload();
@@ -1802,7 +1811,7 @@ test("interaction during a delayed Orders load retires automatic defaults and hi
     .click();
   await table(page)
     .locator(part("saved-views-panel"))
-    .getByRole("button", { name: "Set as default", exact: true })
+    .getByRole("button", { name: "Set as default: Ready default", exact: true })
     .click();
   let requested: (() => void) | undefined;
   let release: (() => void) | undefined;

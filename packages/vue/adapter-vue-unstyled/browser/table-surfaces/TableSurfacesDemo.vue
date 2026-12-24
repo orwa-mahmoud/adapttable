@@ -5,6 +5,7 @@ import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
 import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 import { exportCsv } from "@adapttable/vue-unstyled/export";
 import { filters } from "@adapttable/vue-unstyled/filters";
+import { multiSort } from "@adapttable/vue-unstyled/multi-sort";
 import { rowActions } from "@adapttable/vue-unstyled/row-actions";
 import { rowDetail } from "@adapttable/vue-unstyled/row-detail";
 import { selection } from "@adapttable/vue-unstyled/selection";
@@ -55,6 +56,7 @@ const completeExport = shallowRef<(() => void) | null>(null);
 const features = [
   columnLayout(),
   columnGroups(),
+  multiSort(),
   selection(),
   filters<Row>([
     {
@@ -151,7 +153,6 @@ const summaryRow = aggregate<Row>({ amount: "sum" });
       :url-sync="false"
       :search-debounce-ms="0"
       table-label="People"
-      multi-sort
     >
       <template #headerActions="{ column }"
         ><span v-if="column.key === 'amount'">USD</span></template

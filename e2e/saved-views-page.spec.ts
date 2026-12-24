@@ -146,7 +146,7 @@ test("a shared view is visibly read-only, not silently inert", async ({
   // Applying someone else's view is the point of a shared one — and applying
   // is clicking its name, which is the one control a shared row keeps.
   await expect(
-    shared.getByRole("button", { name: "Team: platform" })
+    shared.getByRole("button", { name: "Team: platform", exact: true })
   ).toBeEnabled();
 });
 
@@ -241,7 +241,7 @@ for (const kit of KITS) {
     // Applying a view drives the table beside it.
     await rows
       .filter({ hasText: "Legacy view" })
-      .getByRole("button", { name: "Legacy view" })
+      .getByRole("button", { name: "Legacy view", exact: true })
       .click();
     await expect(root.getByPlaceholder(/Search/)).toHaveValue("a");
   });

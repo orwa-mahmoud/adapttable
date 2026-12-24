@@ -275,8 +275,8 @@ export async function assertLiveDemo(
     .locator('[data-adapttable-part="column-menu-item"]')
     .first();
   await expect(menuItem).toBeVisible();
-  // Mantine leaves focus on the trigger. Several kits move it into the menu.
-  // Either place is still inside the control the click opened.
+  // A kit may keep focus on the trigger or move it into the menu. Either place
+  // is still inside the control the click opened.
   await expect
     .poll(() =>
       page.evaluate(() => {
