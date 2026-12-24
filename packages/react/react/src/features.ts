@@ -74,6 +74,7 @@ export type {
   FeatureSlotKey,
 } from "./features/providers";
 export { rowActions } from "./features/row-actions";
+export type { RowDetailFeatureOptions } from "./features/row-detail";
 export { nestedTable, rowDetail } from "./features/row-detail";
 export { rowPinning } from "./features/row-pinning";
 export { rowReorder } from "./features/row-reorder";
