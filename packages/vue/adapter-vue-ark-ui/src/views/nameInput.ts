@@ -1,8 +1,4 @@
-import {
-  isComposingKey,
-  isElementRef,
-  useElementRef,
-} from "@adapttable/vue/adapter";
+import { isElementRef, useElementRef } from "@adapttable/vue/adapter";
 import { defineComponent, h, shallowRef, watch } from "vue";
 
 import { arkInput, type ArkInputControl } from "../controls/basic";
@@ -15,7 +11,8 @@ interface NameInputProps {
 /**
  * Ark closes its top layer from a capturing listener on the document, before
  * the field sees the key. A name being typed owns its Escape, so the window,
- * which hears it first, marks it handled and Ark keeps the layer open.
+ * which hears it first, marks it handled and Ark keeps the layer open. That
+ * holds for an input method's Escape too, which Ark does not know in Safari.
  */
 const ArkNameInput = defineComponent(
   (props: NameInputProps) => {
@@ -39,8 +36,7 @@ const ArkNameInput = defineComponent(
           if (
             props.ownsEscape &&
             event.key === "Escape" &&
-            event.target === element &&
-            !isComposingKey(event)
+            event.target === element
           )
             event.preventDefault();
         };

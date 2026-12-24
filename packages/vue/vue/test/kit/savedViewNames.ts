@@ -47,8 +47,8 @@ async function settle() {
 }
 
 /** Presses Escape as a browser does: the release follows the focus. */
-async function escape(target: Element, isComposing = false) {
-  const key = { key: "Escape", code: "Escape", keyCode: 27, bubbles: true };
+async function escape(target: Element, isComposing = false, keyCode = 27) {
+  const key = { key: "Escape", code: "Escape", keyCode, bubbles: true };
   target.dispatchEvent(
     new KeyboardEvent("keydown", { ...key, cancelable: true, isComposing })
   );
@@ -175,6 +175,10 @@ export function savedViewNameTests(
           open.value ? dialog(() => panel(() => undefined), close) : null
         );
         const input = await startRename();
+        // The Escape that ends a composition in Safari: the code alone tells.
+        await escape(input, false, 229);
+        expect(field()?.value).toBe("Draft");
+        expect(close).not.toHaveBeenCalled();
         await escape(input);
         expect(field()).toBeNull();
         expect(close).not.toHaveBeenCalled();
