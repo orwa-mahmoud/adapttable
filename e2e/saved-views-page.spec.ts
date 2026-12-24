@@ -58,6 +58,11 @@ const PAINT_OVERHANG: Record<string, number> = { radix: 4 };
 
 async function fitOf(target: Locator) {
   return target.evaluate((root) => {
+    // An icon's press area reaches out of its button and holds no caption.
+    const areas = root.querySelectorAll<HTMLElement>(
+      'button span[aria-hidden="true"]:empty'
+    );
+    for (const area of areas) area.style.display = "none";
     const edge = root.getBoundingClientRect().right;
     let past = 0;
     let spill = 0;
@@ -76,6 +81,7 @@ async function fitOf(target: Locator) {
         }
       }
     }
+    for (const area of areas) area.style.display = "";
     return { past, spill, clipped };
   });
 }
