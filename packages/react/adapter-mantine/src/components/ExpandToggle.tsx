@@ -1,6 +1,8 @@
 import { ExpandChevron, useMobileTarget } from "@adapttable/react/adapter";
 import { ActionIcon } from "@mantine/core";
 
+import { smallTarget } from "./primitives";
+
 /** Props for {@link ExpandToggle}. */
 export interface ExpandToggleProps {
   /** Whether the row's detail panel is currently open. */
@@ -25,7 +27,7 @@ export function ExpandToggle({
   collapseLabel,
   onToggle,
 }: Readonly<ExpandToggleProps>) {
-  const targetStyle = useMobileTarget();
+  const targetStyle = smallTarget(useMobileTarget());
   return (
     <ActionIcon
       style={targetStyle}
