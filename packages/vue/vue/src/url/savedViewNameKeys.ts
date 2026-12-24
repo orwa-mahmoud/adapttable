@@ -1,3 +1,5 @@
+import { isComposingKey } from "@adapttable/core/binding";
+
 /**
  * The keys of a saved view's name field: Enter keeps the name, Escape leaves
  * it as it was. A key that belongs to an input method does neither.
@@ -15,7 +17,7 @@ export function savedViewNameKeys(control: {
     const escape = event.key === "Escape";
     // What stands around the field closes on the Escape after this one.
     if (escape) event.stopPropagation();
-    if (event.isComposing || (!escape && event.key !== "Enter")) return;
+    if (isComposingKey(event) || (!escape && event.key !== "Enter")) return;
     event.preventDefault();
     if (escape) control.onCancel();
     else control.onCommit();

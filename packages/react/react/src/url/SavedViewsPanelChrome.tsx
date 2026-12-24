@@ -44,11 +44,13 @@ import {
   type ComponentType,
   type CSSProperties,
   type ReactNode,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 
 import { keepFocusInPlace, keepFocusNear } from "../overlays/keepFocusNear";
+import { useFieldEscape } from "../overlays/useFieldEscape";
 import type { SavedView } from "./useSavedViews";
 
 const SAVED_VIEW_GROUPS = [SAVED_VIEW_LABELS] as const;
@@ -251,7 +253,9 @@ export function SavedViewsPanelChrome({
 
   // Focus when the element arrives rather than in an effect: kits portal or
   // mount their inputs a tick later, and an effect would run too early.
+  const field = useRef<HTMLInputElement | null>(null);
   const focusOnArrival = (element: HTMLInputElement | null) => {
+    field.current = element;
     element?.focus();
   };
 
@@ -263,6 +267,7 @@ export function SavedViewsPanelChrome({
     keepFocusInPlace(ROW_PART);
     rename.cancel();
   };
+  useFieldEscape(editing !== null, field, cancel);
 
   /** The cluster for one view, in the order every kit renders it. */
   const controlsFor = (

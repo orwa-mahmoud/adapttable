@@ -1,4 +1,5 @@
 /** Row reordering's grip and buttons, apart from the kit's button. */
+import { isComposingKey } from "@adapttable/core/binding";
 import type { VNodeChild } from "vue";
 
 import type { RowReorderControlSlots } from "./rowReorder";
@@ -55,7 +56,7 @@ export function rowReorderControls(kit: RowReorderKit): RowReorderControlSlots {
         },
         onDragend: dragProps.onDragEnd,
         onKeydown: (event: KeyboardEvent) => {
-          if (!event.defaultPrevented && !event.isComposing)
+          if (!event.defaultPrevented && !isComposingKey(event))
             onKeyDown({
               key: event.key,
               currentTarget: elementOf(event),

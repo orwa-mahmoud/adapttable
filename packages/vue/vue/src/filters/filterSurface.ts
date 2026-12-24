@@ -1,4 +1,5 @@
 /** The session of a kit's filter panel, apart from how the kit draws it. */
+import { isComposingKey } from "@adapttable/core/binding";
 import { onMounted, shallowRef, watch } from "vue";
 
 import { useFeatureState } from "../featureState";
@@ -137,7 +138,7 @@ export function useFilterSurface(
     // A nested overlay or an input method owns its own Escape, so the panel
     // keeps those inside itself.
     const handled = own.handled?.(event) ?? event.defaultPrevented;
-    if (handled || event.isComposing) return;
+    if (handled || isComposingKey(event)) return;
     event.preventDefault();
     close("escape");
   };

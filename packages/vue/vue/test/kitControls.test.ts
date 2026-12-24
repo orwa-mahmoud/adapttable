@@ -14,8 +14,12 @@ import {
   composerInput,
   type FilterSurface,
   keepTableControls,
+  menuListKey,
   rowReorderControls,
+  useAssistantSheet,
   useFilterSurface,
+  useHeaderFilterPopup,
+  useShortcutsMenu,
   useTableSurface,
 } from "../src/adapter";
 import type { DataTableSurface } from "../src/shell/shellContract";
@@ -225,6 +229,16 @@ describe("the filter panel every kit draws", () => {
     const { anchor, open } = panel();
     await settle();
     anchor.focus();
+    // Safari's Escape at the end of a composition: the code alone tells.
+    anchor.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        keyCode: 229,
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+    expect(open.value).toBe(true);
     anchor.dispatchEvent(
       new KeyboardEvent("keydown", {
         key: "Escape",
@@ -233,5 +247,100 @@ describe("the filter panel every kit draws", () => {
       })
     );
     expect(open.value).toBe(false);
+  });
+});
+
+// Safari ends a composition before it reports the key that ended it: that key
+// carries this code and says nothing else of the input method.
+describe("a key Safari's input method has already taken", () => {
+  const press = (key: string, target: HTMLElement, keyCode = 229) => {
+    const event = new KeyboardEvent("keydown", {
+      key,
+      keyCode,
+      bubbles: true,
+      cancelable: true,
+    });
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  it("leaves a row where it is", () => {
+    const onKeyDown = vi.fn();
+    const { Handle } = rowReorderControls({
+      button: (attrs, label) => h("button", attrs, label),
+      menu: () => null,
+    });
+    const { host } = mount(
+      () => () =>
+        Handle({
+          label: "Move Ada",
+          pressed: false,
+          dragging: false,
+          disabled: false,
+          dragProps: {
+            draggable: true,
+            onDragStart: vi.fn(),
+            onDragEnd: vi.fn(),
+          },
+          onKeyDown,
+        })
+    );
+    press("Enter", part(host, "button"));
+    expect(onKeyDown).not.toHaveBeenCalled();
+  });
+
+  it("moves nothing in a menu", () => {
+    const { host } = mount(
+      () => () =>
+        h("div", { role: "menu", onKeydown: menuListKey }, [
+          h("button", { role: "menuitem" }, "One"),
+          h("button", { role: "menuitem" }, "Two"),
+        ])
+    );
+    const [first, second] = host.querySelectorAll("button");
+    first!.focus();
+    press("ArrowDown", first!);
+    expect(document.activeElement).toBe(first);
+    press("ArrowDown", first!, 40);
+    expect(document.activeElement).toBe(second);
+  });
+
+  it("closes neither a sheet, a shortcuts menu nor a header filter", () => {
+    const onClose = vi.fn();
+    let menu: ReturnType<typeof useShortcutsMenu> | undefined;
+    let popup: ReturnType<typeof useHeaderFilterPopup> | undefined;
+    const { host } = mount(() => {
+      const sheet = useAssistantSheet({ open: true, onClose });
+      menu = useShortcutsMenu({
+        items: [],
+        label: "Shortcuts",
+        onSelect: vi.fn(),
+      } as unknown as Parameters<typeof useShortcutsMenu>[0]);
+      popup = useHeaderFilterPopup({ def: { key: "name", type: "text" } });
+      menu.open.value = true;
+      popup.open.value = true;
+      const shortcuts = menu;
+      const filter = popup;
+      return () => [
+        h("input", { class: "sheet", onKeydown: sheet.keydown }),
+        h("input", { class: "menu", onKeydown: shortcuts.keydown }),
+        h("input", { class: "filter", onKeydown: filter.dismiss }),
+        h("button", {
+          "aria-expanded": "true",
+          ref: (node) =>
+            filter.setTrigger(node instanceof HTMLElement ? node : null),
+        }),
+      ];
+    });
+    for (const field of [".sheet", ".menu", ".filter"])
+      press("Escape", part(host, field));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(menu?.open.value).toBe(true);
+    expect(popup?.open.value).toBe(true);
+    for (const field of [".sheet", ".menu", ".filter"])
+      press("Escape", part(host, field), 27);
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(menu?.open.value).toBe(false);
+    expect(popup?.open.value).toBe(false);
   });
 });
