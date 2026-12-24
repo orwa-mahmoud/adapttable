@@ -215,6 +215,8 @@
 .adapttable-vuetify-resize-handle.v-divider {
   margin: 0;
   max-block-size: none;
+  /* The line stays thin; the handle around it is as wide as it is told to be. */
+  max-inline-size: none;
   border-inline-end-width: 2px;
 }
 
