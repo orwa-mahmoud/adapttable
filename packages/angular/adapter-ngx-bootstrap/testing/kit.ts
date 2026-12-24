@@ -14,6 +14,7 @@ import {
 import { columnMenu } from "@adapttable/ngx-bootstrap/column-menu";
 import { columnSelectionCheckbox } from "@adapttable/ngx-bootstrap/column-selection";
 import { commandPalette } from "@adapttable/ngx-bootstrap/command-palette";
+import { contextMenu } from "@adapttable/ngx-bootstrap/context-menu";
 import { densityChooser } from "@adapttable/ngx-bootstrap/density";
 import {
   dirtyIndicators,
@@ -98,6 +99,7 @@ export const kit: AngularKitUnderTest = {
     columnLayoutFamily,
     columnLayout,
     commandPalette,
+    contextMenu,
     dirtyIndicators,
     filterTypes,
     selection,

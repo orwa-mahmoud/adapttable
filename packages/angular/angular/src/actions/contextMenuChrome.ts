@@ -41,6 +41,48 @@ export interface ContextMenuSlots {
 }
 
 /**
+ * What a kit's menu surface is given.
+ *
+ * @public
+ */
+export interface ContextMenuSurfaceSlotProps {
+  /** Where the menu was opened, in viewport coordinates. */
+  readonly at: ContextMenuPoint;
+  /** The menu's accessible name. */
+  readonly label: string;
+  /** Close it, putting focus back where it came from. */
+  readonly onClose: () => void;
+  /** Class for the menu. */
+  readonly className?: string;
+  /** The entries, each with a select that closes the menu first. */
+  readonly rows: readonly {
+    readonly item: { readonly key: string; readonly separatorBefore?: boolean };
+    readonly onSelect: () => void;
+  }[];
+  /** The kit's entry. */
+  readonly Item: ContextMenuSlots["Item"];
+  /** The kit's divider. */
+  readonly Separator: ContextMenuSlots["Separator"];
+}
+
+/**
+ * What a kit's menu entry is given: the entry, and a select that closes the
+ * menu first.
+ *
+ * @public
+ */
+export interface ContextMenuItemSlotProps {
+  /** The entry. */
+  readonly item: {
+    readonly label: string;
+    readonly disabled?: boolean;
+    readonly danger?: boolean;
+  };
+  /** Close the menu, then run the entry. */
+  readonly onSelect: () => void;
+}
+
+/**
  * One row the surface draws: the entry, and a select that closes the menu
  * first.
  *

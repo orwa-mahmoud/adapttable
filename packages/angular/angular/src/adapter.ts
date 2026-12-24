@@ -18,8 +18,10 @@ export {
 } from "./actions/commandPaletteChrome";
 export {
   AdaptContextMenuChrome,
+  type ContextMenuItemSlotProps,
   type ContextMenuRow,
   type ContextMenuSlots,
+  type ContextMenuSurfaceSlotProps,
 } from "./actions/contextMenuChrome";
 export {
   AdaptCommandEmpty,
@@ -234,6 +236,7 @@ export {
   type GridFocusAnnouncement,
 } from "./focus/gridFocusAnnouncer";
 export { keepFocusNear } from "./focus/keepFocusNear";
+export { onOutsidePress } from "./focus/outsidePress";
 export { AdaptMenuKeys, AdaptPanelFocus } from "./focus/panelFocus";
 export { selectionStatsOf } from "./focus/selectionStats";
 export {
