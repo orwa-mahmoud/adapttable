@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ColumnModel } from "../contracts/columns";
 import { rowTest } from "../rows/rowTest";
 import { resetDevWarnings } from "../utils/devWarn";
-import { collectChecklistValues } from "./checklistValues";
 import { defaultFilterRegistry } from "./filterBuiltins";
 import {
   booleanFilterSpecs,
@@ -163,48 +162,6 @@ describe("resolveFilterDefs", () => {
     const bare: ColumnModel<Row>[] = [{ key: "name", header: "Name" }];
     const defs = resolveFilterDefs(bare, [{ key: "status", type: "select" }]);
     expect(defs).toHaveLength(1);
-  });
-
-  it("lists no choice that no cell of the column shows", () => {
-    const rows = [
-      { id: "1", team: "Core", open: true },
-      { id: "2", team: "Core", open: false },
-      { id: "3", team: "Secret", open: false },
-    ];
-    type Team = (typeof rows)[number];
-    const team: ColumnModel<Team> = {
-      key: "team",
-      accessor: (row) => (row.open ? row.team : null),
-    };
-    const listed = (
-      column: ColumnModel<Team>,
-      filters?: FilterDef<Team>[]
-    ): readonly unknown[] => {
-      const defs = resolveFilterDefs([column], filters);
-      const [def] = materializeAutoOptions(defs, rows);
-      return [
-        def?.options,
-        collectChecklistValues(defs[0]!, rows).map(({ value, count }) => [
-          value,
-          count,
-        ]),
-      ];
-    };
-    // The count is what the filter keeps: both rows of the team.
-    const shown = [[{ value: "Core", label: "Core" }], [["Core", 2]]];
-    const select = { type: "select", options: "auto" } as const;
-    expect(listed({ ...team, filter: select })).toEqual(shown);
-    expect(listed(team, [{ key: "team", ...select }])).toEqual(shown);
-    // A filter that reads its own value says what its choices are.
-    expect(
-      listed({
-        ...team,
-        filter: { ...select, getValue: (row: Team) => row.team },
-      })[1]
-    ).toEqual([
-      ["Core", 2],
-      ["Secret", 1],
-    ]);
   });
 
   it("preserves assistant visibility on standalone and column filters", () => {

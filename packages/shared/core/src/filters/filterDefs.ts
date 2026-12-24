@@ -49,7 +49,6 @@ import {
   relativeTokenLabel,
   resolveRelativeRange,
 } from "./relativeDates";
-import { choiceTest, shownIn } from "./shownValues";
 
 export { FILTER_TYPES, type FilterType } from "./filterMetadata";
 
@@ -257,25 +256,19 @@ export function resolveFilterDefs<TRow>(
       typeof base.label === "string"
         ? base.label
         : undefined;
-    const def = {
+    fromColumns.push({
       key: column.key,
       label:
         declaredLabel ??
         (typeof column.header === "string" ? column.header : undefined),
       ...(path === column.key ? {} : { getValue: pathReader(path) }),
       ...base,
-    } as FilterDef<TRow>;
-    const declared = typeof base === "object" && "getValue" in base;
-    fromColumns.push(shownIn(def, column, declared));
+    } as FilterDef<TRow>);
   }
   const listed = standalone.map((def) => {
     const column = columns.find((candidate) => candidate.key === def.key);
     return column
-      ? shownIn(
-          withColumnPath(def, localizedColumnPath(column, locale)),
-          column,
-          def.getValue !== undefined
-        )
+      ? withColumnPath(def, localizedColumnPath(column, locale))
       : def;
   });
   return [...fromColumns, ...listed];
@@ -1061,7 +1054,7 @@ export function clearedFilterExtras<TRow>(
 /**
  * Materialize `"auto"` option sources from the data: the distinct values of
  * each such definition's row projection, sorted, capped at
- * `AUTO_OPTIONS_LIMIT`. A value no cell of its column shows is left out. Static arrays and async loaders pass through
+ * `AUTO_OPTIONS_LIMIT`. Static arrays and async loaders pass through
  * untouched. Run BEFORE `buildFilterRuntime` so chips can label the
  * derived values.
  *
@@ -1073,14 +1066,12 @@ export function materializeAutoOptions<TRow>(
 ): FilterDef<TRow>[] {
   return defs.map((def) => {
     if (def.options !== "auto") return def;
-    const shows = choiceTest(def);
     const seen = new Set<string>();
     for (const row of rows) {
       const text = valueText(
         def.getValue ? def.getValue(row) : getPath(row, def.key)
       );
-      if (text !== "" && !seen.has(text) && (!shows || shows(row)))
-        seen.add(text);
+      if (text !== "") seen.add(text);
       if (seen.size > AUTO_OPTIONS_LIMIT) break;
     }
     const options = [...seen]
