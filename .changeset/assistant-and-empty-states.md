@@ -40,3 +40,5 @@ The assistant's button is a 56 px circle in every kit, and `assistantButtonStyle
 
 - In Arabic, Farsi, Hebrew and Urdu the arrow in an approval points from the old value to the new one.
 - While the assistant waits for an answer, its box is named "Your answer" and its button "Answer" in React.
+- The arrow in the assistant's receipt points at the new value in a right-to-left React table too.
+- In every React kit, Retry is disabled while the retry it started is under way.

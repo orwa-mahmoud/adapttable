@@ -145,11 +145,15 @@ describe("kit header filters (mantine)", () => {
       target: { value: "Web" },
     });
     expect(screen.getByLabelText("Team")).toHaveValue("Web");
-    fireEvent.click(screen.getByLabelText("Tags"));
+    fireEvent.click(
+      screen.getByRole("button", { name: `Tags: ${defaultLabels.boolAny}` })
+    );
     const firstTag = await screen.findByRole("checkbox", { name: "A" });
     fireEvent.click(firstTag);
     expect(firstTag).toBeChecked();
-    expect(screen.getByLabelText("Tags")).toHaveTextContent("A");
+    expect(screen.getByRole("button", { name: "Tags: A" })).toHaveTextContent(
+      "A"
+    );
     fireEvent.change(screen.getByLabelText("Core"), {
       target: { value: "true" },
     });
@@ -610,7 +614,7 @@ describe("kit header filter trigger (mantine)", () => {
 describe("kit multi-select header widget (mantine)", () => {
   const openTags = () => {
     renderMantine(<HeaderHarness extra={{ tags: ["a"] }} />);
-    fireEvent.click(screen.getByRole("button", { name: "Tags" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tags: A" }));
   };
 
   it("shows which options are already chosen", () => {

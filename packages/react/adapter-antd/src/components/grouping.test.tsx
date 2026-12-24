@@ -114,7 +114,9 @@ describe("GroupHeaderCell (antd)", () => {
       screen.getByText(labels.groupCount(LEAF_IDS.length))
     ).toBeInTheDocument();
     expect(screen.getByText("agg")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: labels.expandGroup }));
+    fireEvent.click(
+      screen.getByRole("button", { name: `${labels.expandGroup}: Core` })
+    );
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
@@ -127,7 +129,7 @@ describe("GroupHeaderCell (antd)", () => {
       />
     );
     expect(
-      screen.getByRole("button", { name: labels.collapseGroup })
+      screen.getByRole("button", { name: `${labels.collapseGroup}: Core` })
     ).toHaveAttribute("aria-expanded", "true");
   });
   it("omits aggregate content when absent or false", () => {
@@ -187,7 +189,9 @@ describe("GroupHeaderCard (antd)", () => {
       document.querySelector('[data-adapttable-part="group-card"]')
     ).toBeInTheDocument();
     expect(screen.getByText("sum")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: labels.expandGroup }));
+    fireEvent.click(
+      screen.getByRole("button", { name: `${labels.expandGroup}: Core` })
+    );
     expect(onToggle).toHaveBeenCalledTimes(1);
     fireEvent.click(
       screen.getByRole("checkbox", {

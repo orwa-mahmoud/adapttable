@@ -7,6 +7,7 @@ import {
   defaultLabels,
   DELETE_ROW_ACTION_KEY,
   DUPLICATE_ROW_ACTION_KEY,
+  ExpandChevron,
 } from "@adapttable/react/adapter";
 import { createTheme, ThemeProvider } from "@mui/material";
 import {
@@ -23,7 +24,6 @@ import { cellNavigation } from "./cell-navigation";
 import { columnSelectionCheckbox } from "./column-selection";
 import { ColumnHeaderRename } from "./components/ColumnHeaderRename";
 import { muiColor } from "./components/DesktopTable";
-import { ExpandChevron } from "./components/ExpandToggle";
 import { DataTable } from "./data-table.test-utils";
 import { rowEditing } from "./editing";
 import { grouping } from "./grouping";
@@ -127,13 +127,13 @@ describe("muiColor / ExpandChevron", () => {
       <ThemeProvider theme={theme}>{node}</ThemeProvider>
     );
     const { rerender, container } = render(
-      wrap(<ExpandChevron expanded={false} dir="ltr" />)
+      wrap(<ExpandChevron open={false} dir="ltr" />)
     );
-    const el = () => container.firstElementChild as HTMLElement;
+    const el = () => container.querySelector("svg")!;
     expect(getComputedStyle(el()).transform).toBe("none");
-    rerender(wrap(<ExpandChevron expanded={false} dir="rtl" />));
+    rerender(wrap(<ExpandChevron open={false} dir="rtl" />));
     expect(getComputedStyle(el()).transform).toBe("rotate(180deg)");
-    rerender(wrap(<ExpandChevron expanded dir="rtl" />));
+    rerender(wrap(<ExpandChevron open dir="rtl" />));
     expect(getComputedStyle(el()).transform).toBe("rotate(90deg)");
   });
 });

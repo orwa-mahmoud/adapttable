@@ -26,6 +26,7 @@ import {
   assistantUndoTurnLabel,
   assistantVoicePlaceholder,
   assistantWorkingText,
+  isRtlElement,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import {
@@ -72,6 +73,22 @@ const ASSISTANT_GROUPS = [ASSISTANT_LABELS] as const;
  */
 const ACCENT = "var(--adapttable-assistant-accent, currentColor)";
 
+/** Points from the old value to the new one, whichever way the text runs. */
+function ChangeArrow(): ReactElement {
+  const [mirrored, setMirrored] = useState(false);
+  return (
+    <span
+      ref={(node) => {
+        if (node) setMirrored(isRtlElement(node));
+      }}
+      aria-hidden="true"
+      style={mirrored ? { transform: "scaleX(-1)" } : undefined}
+    >
+      →
+    </span>
+  );
+}
+
 /** The before/after pair, only when the host supplied both. */
 function ChangedValue({
   receipt,
@@ -96,7 +113,7 @@ function ChangedValue({
       style={{ display: "flex", alignItems: "center", gap: "0.4em" }}
     >
       <s data-adapttable-part="assistant-receipt-before">{subject.before}</s>
-      <span aria-hidden="true">→</span>
+      <ChangeArrow />
       <strong data-adapttable-part="assistant-receipt-after">
         {subject.after}
       </strong>

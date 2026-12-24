@@ -48,6 +48,21 @@ describe("useColumnRenameEditor", () => {
   it("cancels on Escape and treats the current name as a no-op", () => {
     const { result, onRename } = setup();
     act(() => result.current.begin());
+    // An input method's own Escape, from a React event and from a DOM one.
+    for (const composing of [
+      { nativeEvent: { isComposing: true } },
+      { isComposing: true },
+    ]) {
+      act(() =>
+        result.current.onKeyDown({
+          key: "Escape",
+          preventDefault: vi.fn(),
+          stopPropagation: vi.fn(),
+          ...composing,
+        } as never)
+      );
+      expect(result.current.editing).toBe(true);
+    }
     act(() =>
       result.current.onKeyDown({
         key: "Escape",

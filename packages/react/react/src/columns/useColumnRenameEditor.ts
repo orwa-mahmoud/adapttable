@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { isComposingKey } from "../editing/composition";
 import { restoreFocusSoon } from "../overlays/restoreFocus";
 
 /**
@@ -119,7 +120,7 @@ export function useColumnRenameEditor({
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+      if (event.key !== "Escape" || isComposingKey(event)) return;
       event.preventDefault();
       event.stopPropagation();
       cancel();

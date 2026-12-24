@@ -1,30 +1,6 @@
-/** A failed load offers its retry under the part name every kit shares. */
-import { screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { it } from "vitest";
 
-import { DataTable, useFrontendData } from "./index";
-import { renderMantine } from "./test-utils";
+import { retryButtonTests } from "../../react/test/kit/suites/retryButton";
+import { kit } from "./data-table.test-utils";
 
-function Failed() {
-  const source = useFrontendData<{ id: string }>({
-    data: [],
-    columns: [{ key: "id" }],
-    error: new Error("offline"),
-    refetch: () => undefined,
-  });
-  return (
-    <DataTable
-      source={source}
-      columns={[{ key: "id" }]}
-      rowKey={(row) => row.id}
-    />
-  );
-}
-
-it("names its retry button", () => {
-  renderMantine(<Failed />);
-  expect(screen.getByRole("button", { name: "Retry" })).toHaveAttribute(
-    "data-adapttable-part",
-    "retry-button"
-  );
-});
+for (const test of retryButtonTests(kit)) it(test.name, test.run);

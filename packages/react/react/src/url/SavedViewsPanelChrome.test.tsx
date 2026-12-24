@@ -218,20 +218,22 @@ describe("SavedViewsPanelChrome", () => {
     // A control that vanishes on the last row makes every row jump as the list
     // is reordered, so the button stays and reports that it cannot run.
     expect(
-      screen.getAllByRole("button", { name: "Move view up" })
+      screen.getAllByRole("button", { name: /^Move view up: / })
     ).toHaveLength(2);
     expect(
-      screen.getAllByRole("button", { name: "Move view up" })[0]
+      screen.getByRole("button", { name: "Move view up: Mine" })
     ).toBeDisabled();
     expect(
-      screen.getAllByRole("button", { name: "Move view down" })[1]
+      screen.getByRole("button", { name: "Move view down: Team" })
     ).toBeDisabled();
   });
 
   it("reports the default control's own state", () => {
     renderPanel();
 
-    const buttons = screen.getAllByRole("button", { name: "Set as default" });
+    const buttons = ["Mine", "Team"].map((view) =>
+      screen.getByRole("button", { name: `Set as default: ${view}` })
+    );
     expect(buttons[0]).toHaveAttribute("aria-pressed", "false");
     expect(buttons[1]).toHaveAttribute("aria-pressed", "true");
   });
@@ -240,12 +242,12 @@ describe("SavedViewsPanelChrome", () => {
     const handlers = renderPanel();
 
     fireEvent.click(
-      screen.getAllByRole("button", { name: "Move view down" })[0]!
+      screen.getByRole("button", { name: "Move view down: Mine" })
     );
     fireEvent.click(
-      screen.getAllByRole("button", { name: "Set as default" })[0]!
+      screen.getByRole("button", { name: "Set as default: Mine" })
     );
-    fireEvent.click(screen.getAllByRole("button", { name: "Delete view" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Delete view: Mine" }));
 
     expect(handlers.onMove).toHaveBeenCalledWith("Mine", 1);
     expect(handlers.onSetDefault).toHaveBeenCalledWith("Mine");
@@ -265,7 +267,7 @@ describe("SavedViewsPanelChrome", () => {
   it("renames in place, seeded with the current name", () => {
     const handlers = renderPanel();
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Rename view" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Rename view: Mine" }));
     const input = screen.getByRole("textbox", { name: "View name" });
     expect(input).toHaveValue("Mine");
 
@@ -278,7 +280,7 @@ describe("SavedViewsPanelChrome", () => {
   it("abandons a rename on Escape without changing anything", () => {
     const handlers = renderPanel();
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Rename view" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Rename view: Mine" }));
     const input = screen.getByRole("textbox", { name: "View name" });
     fireEvent.change(input, { target: { value: "Nope" } });
     fireEvent.keyDown(input, { key: "Escape" });

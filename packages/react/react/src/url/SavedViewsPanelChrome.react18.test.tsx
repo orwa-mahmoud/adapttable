@@ -79,7 +79,7 @@ it("focuses the rename field", () => {
       onRemove={vi.fn()}
     />
   );
-  fireEvent.click(screen.getByRole("button", { name: "Rename view" }));
+  fireEvent.click(screen.getByRole("button", { name: "Rename view: Mine" }));
 
   expect(screen.getByDisplayValue("Mine")).toHaveFocus();
 });

@@ -54,9 +54,12 @@ export function mobileSortTests(
           expect(
             container.querySelectorAll('[data-adapttable-part="sort-select"]')
           ).toHaveLength(1);
-          fireEvent.click(
-            screen.getByRole("button", { name: "Sort descending" })
-          );
+          // What it shows is what it is called, so it can be asked for by name.
+          const toDescending = screen.getByRole("button", {
+            name: "Sort descending",
+          });
+          expect(toDescending).toHaveTextContent("Sort descending");
+          fireEvent.click(toDescending);
           expect(cards()[0]?.textContent).toContain("Grace");
           expect(adapter.getSearch()).toContain("sortDir=desc");
           fireEvent.click(
