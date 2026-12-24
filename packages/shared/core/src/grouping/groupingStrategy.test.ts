@@ -8,12 +8,12 @@ import {
   createIncrementalView,
 } from "../rows/incremental";
 import { updateRow } from "../rows/patch";
-import type { GroupSort } from "./groupRows";
 import {
   groupedEntriesForStrategy,
   groupingComputationKind,
 } from "./groupingStrategy";
 import { groupRowLayout } from "./groupRowLayout";
+import type { GroupSort } from "./groupRows";
 
 function recordAggregation(
   seen: (string | undefined)[],
@@ -256,8 +256,8 @@ describe("groupedEntriesForStrategy", () => {
       }).flatMap((entry) => (entry.kind === "group" ? [entry.label] : []));
     // The order answers as the rows already stand, so nothing is laid out anew.
     expect(labels(view.sorted, "label")).toEqual(["eng", "web"]);
-    const patched = applyRowPatchesToView(view, [
-      updateRow("1", { team: "zoo" }),
+    const patched = applyRowPatchesToView<typeof eng>(view, [
+      updateRow<typeof eng>("1", { team: "zoo" }),
     ]);
     expect(labels(patched.sorted)).toEqual(["zoo", "web"]);
   });

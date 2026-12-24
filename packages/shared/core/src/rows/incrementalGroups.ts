@@ -8,11 +8,12 @@ import { reconfigureView } from "./evaluator";
 import {
   hasIncrementalSnapshot,
   type IncrementalView,
-  incrementalViewConfig,
   type IncrementalViewConfig,
+  incrementalViewConfig,
   incrementalViewOf,
   sameIncrementalResults,
 } from "./incremental";
+import { definedConfigPatch } from "./rowQuery";
 
 /**
  * Grouping's snapshot for a row array, kept apart from the engine's.
