@@ -269,6 +269,7 @@ export interface KitTable {
   /**
    * The kit's own table draws the empty view in the place of its rows, so
    * under a header that stays (`chrome.emptyUnderHeader`) none is added below.
+   * While rows load there, it is handed the skeleton as that view.
    */
   readonly emptyInTable?: boolean;
   /** The no-data view; `onClear` is set when filters hid every row. */
@@ -311,47 +312,71 @@ function bodyOf<TRow>(
   return node;
 }
 
+/** The host's skeleton, or the kit's in the shape of this table. */
+function skeletonOf<TRow>(
+  kit: KitTable,
+  view: DataTableShellResult<TRow>,
+  props: KitTableProps<TRow>
+): ReactNode {
+  return (
+    props.slots?.skeleton ??
+    kit.skeleton(
+      props.skeletonRows ?? view.source.limit,
+      view.table.columns.length,
+      view.labels,
+      {
+        mobile: view.chrome.isMobile,
+        actions: (view.tableProps.rowActions?.length ?? 0) > 0,
+      }
+    )
+  );
+}
+
+/** The host's view for a table without rows, or the kit's. */
+function emptyOf<TRow>(
+  kit: KitTable,
+  view: DataTableShellResult<TRow>,
+  { slots }: KitTableProps<TRow>
+): ReactNode {
+  const { chrome, labels } = view;
+  const noResults = chrome.emptyVariant === "noResults";
+  return (
+    (noResults ? slots?.noResults : undefined) ??
+    slots?.empty ??
+    kit.empty(labels, noResults ? chrome.clearSearchAndFilters : undefined)
+  );
+}
+
 function builtInBodyOf<TRow>(
   kit: KitTable,
   view: DataTableShellResult<TRow>,
   headerOffset: number,
   props: KitTableProps<TRow>
 ): ReactNode {
-  const { chrome, labels } = view;
-  const { slots } = props;
-  if (chrome.body === "skeleton") {
-    return (
-      slots?.skeleton ??
-      kit.skeleton(
-        props.skeletonRows ?? view.source.limit,
-        view.table.columns.length,
-        labels,
-        {
-          mobile: chrome.isMobile,
-          actions: (view.tableProps.rowActions?.length ?? 0) > 0,
-        }
-      )
-    );
+  const { body, emptyUnderHeader = false } = view.chrome;
+  const inTable = emptyUnderHeader && kit.emptyInTable === true;
+  let below: ReactNode;
+  let bodyProps = props;
+  if (body === "skeleton") {
+    const skeleton = skeletonOf(kit, view, props);
+    if (inTable) {
+      const slots = { ...props.slots, empty: skeleton, noResults: skeleton };
+      bodyProps = { ...props, slots };
+    } else {
+      below = skeleton;
+    }
+  } else if (body === "empty" && !inTable) {
+    below = emptyOf(kit, view, props);
   }
-  const { emptyUnderHeader = false } = chrome;
-  let empty: ReactNode;
-  if (
-    chrome.body === "empty" &&
-    !(emptyUnderHeader && kit.emptyInTable === true)
-  ) {
-    const noResults = chrome.emptyVariant === "noResults";
-    empty =
-      (noResults ? slots?.noResults : undefined) ??
-      slots?.empty ??
-      kit.empty(labels, noResults ? chrome.clearSearchAndFilters : undefined);
+  if ((body === "skeleton" || body === "empty") && !emptyUnderHeader) {
+    return below;
   }
-  if (chrome.body === "empty" && !emptyUnderHeader) return empty;
   // One shape with and without rows: the header, its open filter and the
   // focus in it stay the same elements while the rows come and go.
   return (
     <>
-      {kit.body(view, headerOffset, props)}
-      {empty}
+      {kit.body(view, headerOffset, bodyProps)}
+      {below}
     </>
   );
 }

@@ -75,10 +75,10 @@ export interface TableChrome<TRow> {
    */
   emptyVariant: "noData" | "noResults";
   /**
-   * The empty view stands under the table's header instead of replacing the
-   * table: the columns' filters are in the header and one of them, or the
-   * search, matched nothing. `body` is `"empty"` then too; a kit draws its
-   * desktop table without rows, with the empty view in their place.
+   * The table's header stays while there are no rows under it: the columns'
+   * filters are in the header, and one of them, or the search, matched nothing
+   * or has its rows on the way. `body` is `"empty"` or `"skeleton"` then; a kit
+   * draws its desktop table without rows, with that view in their place.
    */
   emptyUnderHeader?: boolean;
   /**
