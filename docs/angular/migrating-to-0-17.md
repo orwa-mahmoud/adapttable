@@ -21,8 +21,9 @@ npx @adapttable/cli migrate-column-layout src
 
 The command adds `columnLayout()` to each table that passes a layout and has no
 such feature, in components with an inline template or a template file. It draws
-no control, so the table looks as it did. A table whose features the command
-cannot find is listed with its line, and `--check` lists the changes without
+no control, so the table looks as it did. Each table of a component is read on its
+own. A table whose features the command cannot find is listed with its file, its
+line and the reason, and `--check` lists the changes without
 writing them.
 
 ```diff
