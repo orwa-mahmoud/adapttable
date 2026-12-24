@@ -22,6 +22,9 @@ import {
   type HeaderFilterOptions,
 } from "@adapttable/core/binding";
 
+import { withFeatureModel } from "./featureModels";
+import { filtersViewFor } from "./filters/filtersModel";
+
 export type { FilterPanelOptions, HeaderFilterOptions };
 
 /**
@@ -42,6 +45,18 @@ export function coreExportCsv<TRow>(
   );
 }
 
+/** A filters feature with the engine it runs on and the view it is drawn from. */
+function drawnFilters<TRow>(
+  feature: CoreFeature<TRow>,
+  engine: FilterEngine
+): CoreFeature<TRow> {
+  return withFeatureModel(
+    withFeatureImplementation(feature, FILTER_ENGINE, engine),
+    "filtersView",
+    filtersViewFor
+  );
+}
+
 /**
  * The filter panel on `engine`. `coreFilters` passes the complete registry.
  * `filtersDeclared` passes the engine built from the types a table declares.
@@ -59,11 +74,7 @@ export function coreFiltersOn<TRow, TPanel = never>(
   options?: FilterPanelOptions
 ) => CoreFeature<TRow> {
   return (defs, options) =>
-    withFeatureImplementation(
-      neutralFilters<TRow, TPanel>(defs, options),
-      FILTER_ENGINE,
-      engine
-    );
+    drawnFilters(neutralFilters<TRow, TPanel>(defs, options), engine);
 }
 
 /**
@@ -92,11 +103,7 @@ export function coreFilters<TRow, TPanel = never>(
  * @public
  */
 export function coreHeaderFilters(options?: HeaderFilterOptions): CoreFeature {
-  return withFeatureImplementation(
-    neutralHeaderFilters(options),
-    FILTER_ENGINE,
-    FILTER_ENGINE_IMPL
-  );
+  return drawnFilters(neutralHeaderFilters(options), FILTER_ENGINE_IMPL);
 }
 
 /**

@@ -203,11 +203,8 @@ import {
   type TableContextMenuOptions,
 } from "../actions/tableContextMenu";
 import { type BatchEditBarProps } from "../editing/rowEditGate";
-import {
-  type FiltersMode,
-  type FiltersView,
-  filtersViewFor,
-} from "../filters/tableFilters";
+import { featureModel } from "../featureModels";
+import type { FiltersMode, FiltersView } from "../filters/tableFilters";
 import { selectionStatsOf } from "../focus/selectionStats";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
@@ -1570,13 +1567,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       (featureOptions.filtersMode as FiltersMode | undefined) ?? "popover";
     const filterFields = featureOptions.filterFields as boolean | undefined;
     const closeHeaderFilter = featureOptions.closeHeaderFilterOnSelect === true;
+    const filtersView = featureModel(features, "filtersView");
     const filters =
-      filtersOn || headerOn
+      filtersView && (filtersOn || headerOn)
         ? resources.use(
             "filters",
             [filtersOn, headerOn, filterMode, filterFields, closeHeaderFilter],
             () =>
-              filtersViewFor({
+              filtersView({
                 injector: this.injector,
                 table,
                 source,

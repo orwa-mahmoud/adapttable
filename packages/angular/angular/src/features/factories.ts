@@ -59,6 +59,9 @@ import {
 } from "@adapttable/core/binding";
 import { type Signal, type TemplateRef } from "@angular/core";
 
+import { withFeatureModel } from "../featureModels";
+import { filtersViewFor } from "../filters/filtersModel";
+
 /**
  * Options for `commandPalette`.
  *
@@ -406,10 +409,14 @@ export function selection<TRow = unknown>(
 export function headerFilters(
   options?: HeaderFilterOptions
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    coreHeaderFilters(options),
-    FILTER_ENGINE,
-    FILTER_ENGINE_IMPL
+  return withFeatureModel(
+    withFeatureImplementation(
+      coreHeaderFilters(options),
+      FILTER_ENGINE,
+      FILTER_ENGINE_IMPL
+    ),
+    "filtersView",
+    filtersViewFor
   );
 }
 

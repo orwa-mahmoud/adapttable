@@ -238,6 +238,8 @@ export const FEATURE_IMPLEMENTATIONS = {
   virtualize: featureStateKey<VirtualizeImplementation>("virtualize"),
   /** View modes and custom layouts, from `views()`. */
   views: featureStateKey<ViewsImplementation>("views"),
+  /** Builds what the table draws for filters, from the filter features. */
+  filtersView: featureStateKey<(...inputs: never[]) => unknown>("filters-view"),
   /** Keyboard grid focus, from `cellNavigation()`. */
   gridFocus:
     featureStateKey<

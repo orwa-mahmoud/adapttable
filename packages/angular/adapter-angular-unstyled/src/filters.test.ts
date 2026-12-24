@@ -1,5 +1,6 @@
 import {
   type ColumnDef,
+  extendFeature,
   type FilterDef,
   type FilterFormSource,
   filterRuntimeFor,
@@ -11,11 +12,15 @@ import {
 import {
   defaultFilterRegistry,
   defaultLabels,
+  FILTER_HEADER,
+  type FilterHeaderControlProps,
   type FilterOverlaySlotProps,
   type FilterWidgetRenderProps,
   rangeFilterSpecs,
+  slotRender,
   textFilterSpecs,
 } from "@adapttable/angular/adapter";
+import { headerFilters as bindingHeaderFilters } from "@adapttable/angular/features";
 import {
   filters,
   filtersDeclared,
@@ -155,6 +160,40 @@ class Host {
   readonly data = PEOPLE;
   readonly columns = COLUMNS;
   readonly rowKey = (row: Person) => row.id;
+}
+
+@Component({
+  template: `<span data-host-funnel>{{ props().def.key }}</span>`,
+})
+class HostFunnel {
+  readonly props = input.required<FilterHeaderControlProps<unknown>>();
+}
+
+@Component({
+  imports: [AdaptDataTable],
+  template: `
+    <adapt-data-table
+      [data]="data"
+      [columns]="columns"
+      [rowKey]="rowKey"
+      [urlSync]="false"
+      [forceMobile]="false"
+      [features]="features"
+    />
+  `,
+})
+class HeaderFilterHost {
+  readonly data = PEOPLE;
+  readonly columns: ColumnDef<Person>[] = [
+    { key: "name", accessor: (row) => row.name, filter: "text" },
+    { key: "age", accessor: (row) => row.age },
+  ];
+  readonly rowKey = (row: Person) => row.id;
+  readonly features = [
+    extendFeature(bindingHeaderFilters(), [
+      slotRender(FILTER_HEADER, () => HostFunnel),
+    ]),
+  ];
 }
 
 async function mount(
@@ -444,6 +483,17 @@ describe("the unstyled Angular filters", () => {
       new MouseEvent("pointerdown", { bubbles: true })
     );
     await settle();
+  });
+
+  it("draws the host's own funnel for the binding's header filters", async () => {
+    const fixture = TestBed.createComponent(HeaderFilterHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const funnels = [...element.querySelectorAll("[data-host-funnel]")];
+    expect(funnels.map((funnel) => funnel.textContent.trim())).toEqual([
+      "name",
+    ]);
   });
 
   it("keeps focus inside the drawer in both directions", async () => {

@@ -4220,7 +4220,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   (`GroupingImplementation`), `groupingPanel` (`GroupingPanelImplementation`),
   `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`) and
   `virtualize` (`VirtualizeImplementation`).
-  The filter engine travels under core's `FILTER_ENGINE` key. The adapter
+  The filter engine travels under core's `FILTER_ENGINE` key, and what the
+  table draws for filters under `filtersView`. The adapter
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
   for a kit to extend.
