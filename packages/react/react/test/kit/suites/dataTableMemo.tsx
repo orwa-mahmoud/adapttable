@@ -7,7 +7,7 @@ import {
   createMemoryAdapter,
   useFrontendData,
 } from "@adapttable/react";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { expect, vi } from "vitest";
 
@@ -23,7 +23,7 @@ export function dataTableMemoTests(
   kit: ReactKitUnderTest
 ): readonly ConformanceTest[] {
   const { DataTable, render } = kit;
-  const { rowActions, rowPinning } = kit.features;
+  const { findInTable, rowActions, rowPinning } = kit.features;
   return collectConformanceTests(({ describe, it }) => {
     /**
      * Desktop row memoization acceptance: unchanged rows must NOT re-render
@@ -124,6 +124,30 @@ export function dataTableMemoTests(
           target: { value: "ali" },
         });
         expect(screen.getByLabelText("Search")).toHaveValue("ali");
+        expect(drawn).not.toHaveBeenCalled();
+      });
+
+      it("draws no row again on a search keystroke while find marks a match", async () => {
+        mount({
+          urlSync: false,
+          features: [rowActions<Row>([open]), findInTable({ button: true })],
+        });
+        const part = (name: string) =>
+          document.querySelector<HTMLElement>(
+            `[data-adapttable-part="${name}"]`
+          )!;
+        fireEvent.click(part("find-button"));
+        fireEvent.change(part("find-input"), { target: { value: "ali" } });
+        await waitFor(() => {
+          expect(document.querySelectorAll("[data-cell-match]")).toHaveLength(
+            1
+          );
+        });
+        drawn.mockClear();
+        fireEvent.change(screen.getByLabelText("Search"), {
+          target: { value: "b" },
+        });
+        expect(screen.getByLabelText("Search")).toHaveValue("b");
         expect(drawn).not.toHaveBeenCalled();
       });
 

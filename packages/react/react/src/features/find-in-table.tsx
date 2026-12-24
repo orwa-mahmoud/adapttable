@@ -13,7 +13,7 @@ import {
   liveStageKey,
   sourceWindowStart,
 } from "@adapttable/core/binding";
-import { type ReactNode, useContext, useEffect } from "react";
+import { type ReactNode, useContext, useEffect, useMemo } from "react";
 
 import { drawnColumns } from "../chrome/drawnColumns";
 import {
@@ -54,15 +54,17 @@ function FindMarksStage<TRow>({
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  if (live.gridFocus.enabled) return children(live);
-  return children({
-    ...live,
-    gridFocus: withFindMarks(
-      live.gridFocus,
-      live.find,
-      sourceWindowStart(shell.chrome.source)
-    ),
-  });
+  const { gridFocus, find } = live;
+  const windowStart = sourceWindowStart(shell.chrome.source);
+  // Every row draws again when the grid it reads is another one.
+  const marked = useMemo(
+    () =>
+      gridFocus.enabled
+        ? gridFocus
+        : withFindMarks(gridFocus, find, windowStart),
+    [gridFocus, find, windowStart]
+  );
+  return children({ ...live, gridFocus: marked });
 }
 
 /** Build the find walk's inputs from the shell and run it. */
