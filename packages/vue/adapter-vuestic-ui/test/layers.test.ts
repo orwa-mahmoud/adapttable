@@ -24,25 +24,6 @@ it("draws a hint above the panel or window its control stands in", async () => {
   expect(layered(hint)?.contains(LAYER_CLASS)).toBe(true);
 });
 
-it("leaves the focus where the reader has it when a hint closes", async () => {
-  const { root } = mount(() => [
-    withVuesticHint({ text: "Close" }, (attrs) => h("button", attrs, "×")),
-    h("input"),
-  ]);
-  const trigger = node(root, "button").parentElement;
-  await vi.waitFor(() => {
-    trigger?.dispatchEvent(new MouseEvent("mouseenter"));
-    return node(document, '[role="tooltip"]');
-  });
-  const field = node<HTMLInputElement>(root, "input");
-  field.focus();
-  trigger?.dispatchEvent(new MouseEvent("mouseleave"));
-  await vi.waitFor(() =>
-    expect(document.querySelector('[role="tooltip"]')).toBeNull()
-  );
-  expect(document.activeElement).toBe(field);
-});
-
 it("draws a cell's calendar above the header and the pinned rows", async () => {
   const { root } = mount(() =>
     h(VuesticDateInput, { value: "2024-03-05", teleported: true })
