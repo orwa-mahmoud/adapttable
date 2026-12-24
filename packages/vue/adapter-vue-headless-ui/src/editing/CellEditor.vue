@@ -1,11 +1,11 @@
 <script setup lang="ts" generic="TRow">
 import {
   type EditableCellEditorProps,
-  formatMultiDraft,
   readMultiDraft,
+  useChoiceEditor,
 } from "@adapttable/vue/adapter";
 import { Listbox, ListboxOption, ListboxOptions } from "@headlessui/vue";
-import { h, shallowRef } from "vue";
+import { h } from "vue";
 
 import { useHeadlessClasses } from "../context";
 import { headlessInput } from "../controls/basic";
@@ -15,26 +15,9 @@ import { headlessTarget, useTargetAttrs } from "../controls/target";
 
 const props = defineProps<{ control: EditableCellEditorProps<TRow> }>();
 const names = useHeadlessClasses();
-// This is the vendor popup's visibility, never a second editing controller.
-const choiceOpen = shallowRef(false);
-const onChoiceBlur = () => {
-  if (!choiceOpen.value) props.control.onBlur();
-};
-const onListBlur = (event: FocusEvent) => {
-  if (
-    !(event.relatedTarget instanceof Node) ||
-    !(event.currentTarget instanceof HTMLElement) ||
-    !event.currentTarget.contains(event.relatedTarget)
-  )
-    props.control.onBlur();
-};
-const onListChange = (value: unknown) => {
-  if (!Array.isArray(value)) return;
-  const selected = value.filter(
-    (item): item is string => typeof item === "string"
-  );
-  props.control.onChange(formatMultiDraft(selected));
-};
+// The vendor popup's visibility is never a second editing controller.
+const { onOpenChange, onChoiceBlur, onListBlur, onListChange } =
+  useChoiceEditor(() => props.control);
 const option = (item: { value: string; label: string }) =>
   h(
     ListboxOption,
@@ -84,9 +67,7 @@ const Render = () => {
       value: control.controller.draft,
       options: control.controller.selectOptions,
       onChange: control.onChange,
-      onOpenChange: (open) => {
-        choiceOpen.value = open;
-      },
+      onOpenChange,
     });
   }
   if (editor === "boolean")

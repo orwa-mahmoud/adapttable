@@ -1,12 +1,12 @@
 <script setup lang="ts" generic="TRow">
 import {
-  funnelGlyph,
   HeaderFilterChrome,
   type HeaderFilterChromeSlots,
   type HeaderFilterOptions,
+  headerFilterTrigger,
   useHeaderFilter,
 } from "@adapttable/vue/adapter";
-import { h, mergeProps } from "vue";
+import { h } from "vue";
 
 import { useHeadlessClasses } from "../context";
 import { headlessButton } from "../controls/basic";
@@ -19,27 +19,7 @@ const names = useHeadlessClasses();
 const model = useHeaderFilter(() => ({ ...props, closeOnSelect }));
 const controls: HeaderFilterChromeSlots<TRow> = {
   Trigger: (control) =>
-    headlessButton(
-      {
-        ...mergeProps(control.attrs, {
-          class: [
-            names.value.filterHeaderButton,
-            names.value.filterHeaderTrigger,
-          ],
-          "aria-label": control.label,
-          "data-active": control.count > 0 ? "" : undefined,
-          onPointerdown: control.onPointerDown,
-          onClick: control.onClick,
-        }),
-        ref: control.triggerRef,
-      },
-      funnelGlyph({
-        width: 16,
-        height: 16,
-        fill: "currentColor",
-        "aria-hidden": true,
-      })
-    ),
+    headerFilterTrigger(control, names.value, headlessButton),
   Field: (control) => h(FilterField<TRow>, { ...control }),
   Popover: (control) =>
     h(HeadlessSurface, {

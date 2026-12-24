@@ -4,6 +4,7 @@ import {
   DesktopTableChrome,
   MobileCardsChrome,
   type PaginationFooterControls,
+  searchGlyph,
   skeletonLoading,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
@@ -31,23 +32,7 @@ export function headlessSurfaceControls<TRow>(
         {
           default: () => [
             h("span", { class: "at-headless-visually-hidden" }, label),
-            h(
-              "svg",
-              {
-                "data-adapttable-part": "search-icon",
-                class: classNames.searchIcon,
-                viewBox: "0 0 24 24",
-                width: 16,
-                height: 16,
-                "aria-hidden": true,
-                fill: "none",
-                stroke: "currentColor",
-              },
-              [
-                h("circle", { cx: 10, cy: 10, r: 6 }),
-                h("path", { d: "m15 15 5 5" }),
-              ]
-            ),
+            searchGlyph(classNames.searchIcon),
             headlessInput({
               attrs: inputAttrs,
               type: "search",
