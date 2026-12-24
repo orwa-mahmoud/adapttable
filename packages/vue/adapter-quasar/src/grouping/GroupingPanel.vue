@@ -115,6 +115,15 @@ Render.props = renderProps;
   min-inline-size: 2rem;
   min-block-size: 2rem;
 }
+@media (max-width: 767px) {
+  .adapttable-quasar-grouping-layout
+    [data-adapttable-part="grouping-chip-remove"],
+  .adapttable-quasar-grouping-layout
+    [data-adapttable-part="grouping-aggregation-remove"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
 .adapttable-quasar-grouping-layout
   [data-adapttable-part="grouping-drop-zone"]:not([data-empty]):not(
     [data-dragging]

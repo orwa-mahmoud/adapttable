@@ -118,6 +118,15 @@ Render.props = renderProps;
   min-inline-size: 1.75rem;
   padding-inline: 0.375rem;
 }
+@media (max-width: 767px), (pointer: coarse) {
+  .adapttable-bootstrap-vue-next-grouping
+    [data-adapttable-part="grouping-chip-remove"],
+  .adapttable-bootstrap-vue-next-grouping
+    [data-adapttable-part="grouping-aggregation-remove"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
 
 /* Keep insertion boundaries stable so the target never moves under the pointer. */
 .adapttable-bootstrap-vue-next-grouping

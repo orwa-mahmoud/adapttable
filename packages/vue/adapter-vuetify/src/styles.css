@@ -200,9 +200,13 @@
   }
 }
 
-/* A row's grip is a 44 px touch target on a phone. */
+/* A row's grip and a chip's remove button are 44 px touch targets on a phone. */
 @media (max-width: 767px), (pointer: coarse) {
-  .adapttable-vuetify [data-adapttable-part="row-reorder-handle"] {
+  .adapttable-vuetify
+    :is(
+      [data-adapttable-part="chip-remove"],
+      [data-adapttable-part="row-reorder-handle"]
+    ) {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
