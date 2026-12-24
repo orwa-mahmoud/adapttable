@@ -13,3 +13,4 @@ Long tables sort, filter, group and export in less time.
 - A PDF of 1,000 rows with long notes takes 28 ms instead of 900, and an Excel sheet of 4,500 rows 6 ms instead of 9, byte for byte the same.
 - A total of decimal amounts stays exact while rows change: amounts that all become 0 total 0, not 2.8e-17.
 - The cells a burst of live updates marked fade together: 200 changed rows redraw the table once, not 200 times.
+- With cell navigation, a focus move or a keystroke reads no row id again while the rows are the same.

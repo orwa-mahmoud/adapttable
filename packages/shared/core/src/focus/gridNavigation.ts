@@ -380,6 +380,8 @@ export interface GridNavSession<TRow> {
   fillTo: GridCell | null;
   pointerPreviewCancelled: boolean;
   clipboardVersion: number;
+  /** Copies and pastes the clipboard has not answered yet. */
+  clipboardPending: number;
   gestureVersion: number;
   clipboardRows: readonly TRow[];
   clipboardRowIds: readonly (string | undefined)[];
@@ -517,6 +519,7 @@ export function composeGridNavigation<TRow>(
     fillTo: null,
     pointerPreviewCancelled: false,
     clipboardVersion: 0,
+    clipboardPending: 0,
     gestureVersion: 0,
     clipboardRows: [...initial.rows],
     clipboardRowIds: initial.rows.map((row) => initial.getRowId?.(row)),
@@ -835,6 +838,13 @@ export function composeGridNavigation<TRow>(
       ) {
         session.gestureVersion++;
       }
+      // A focus move, a hover and a keystroke come here with the same rows, and
+      // reading every id each time grows with the table. The ids of rows the
+      // host changes in place matter to a paste that is under way.
+      const readsIds =
+        session.clipboardPending > 0 ||
+        next.rows !== session.options.rows ||
+        next.getRowId !== session.options.getRowId;
       const rowsChanged =
         next.enabled !== session.options.enabled ||
         (next.firstRowIndex ?? 0) !== (session.options.firstRowIndex ?? 0) ||
@@ -842,7 +852,8 @@ export function composeGridNavigation<TRow>(
         next.rows.some(
           (row, index) =>
             row !== session.clipboardRows[index] ||
-            next.getRowId?.(row) !== session.clipboardRowIds[index]
+            (readsIds &&
+              next.getRowId?.(row) !== session.clipboardRowIds[index])
         ) ||
         next.columns.length !== session.clipboardColumns.length ||
         next.columns.some((column, index) => {

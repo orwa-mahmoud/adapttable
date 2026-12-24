@@ -979,6 +979,19 @@ describe("columns", () => {
   });
 });
 
+describe("configure", () => {
+  it("reads no row id again while the rows are the same", () => {
+    const getRowId = vi.fn((row: Row) => row.id);
+    const options = base({ getRowId });
+    const grid = createGridFocusController(options);
+    getRowId.mockClear();
+    grid.configure({ ...options, pageSize: 5 });
+    expect(getRowId).not.toHaveBeenCalled();
+    grid.configure({ ...options, rows: [...ROWS] });
+    expect(getRowId).toHaveBeenCalled();
+  });
+});
+
 describe("copyCells and cellAt", () => {
   it("copies a given cell, else the selection, else nothing", async () => {
     const grid = createGridFocusController(base());
