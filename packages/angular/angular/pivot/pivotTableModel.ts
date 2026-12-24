@@ -120,27 +120,22 @@ export function pivotTableModel(
   result: PivotResult,
   options: PivotTableModelOptions = {}
 ): PivotTableModel {
-  const {
-    fields,
-    renderRowHeader,
-    indent = PIVOT_ROW_INDENT,
-    rowHeader,
-  } = options;
   const labels = resolveFeatureLabels(options.labels, PIVOT_GROUPS);
-  const layout = pivotTableLayout(result, { fields, labels });
-  // The host's row-header renderer, or the line's own caption when it has none.
-  const caption =
-    renderRowHeader ?? ((row: PivotRow) => pivotRowCaption(row, labels));
+  const layout = pivotTableLayout(result, { fields: options.fields, labels });
+  const caption = (row: PivotRow) => pivotRowCaption(row, labels);
   const columns: ColumnDef<PivotRow>[] = [
     {
       key: PIVOT_ROW_COLUMN_KEY,
-      header: rowHeader ?? layout.rowHeaderLabel,
-      accessor: (row) => pivotRowCaption(row, labels),
+      header: options.rowHeader ?? layout.rowHeaderLabel,
+      accessor: caption,
       // The label as text, for every context that cannot render an element:
       // an export, an announcement, the clipboard. The cell draws the part.
-      formatValue: (row) => pivotRowCaption(row, labels),
+      formatValue: caption,
       cell: AdaptPivotRowHeader,
-      meta: { pivotIndent: indent, pivotCaption: caption },
+      meta: {
+        pivotIndent: options.indent ?? PIVOT_ROW_INDENT,
+        pivotCaption: options.renderRowHeader ?? caption,
+      },
     },
     ...pivotLeafColumns(layout),
   ];
