@@ -57,3 +57,42 @@ export function columnValue<TRow, TValue>(
   // The binding types a generated accessor by the column's declared value.
   return read ? (read(row) as TValue) : column.accessor?.(row);
 }
+
+/** A column, as far as hiding a value goes. */
+export interface HidingColumn<TRow> {
+  readonly accessor?: (row: TRow) => unknown;
+}
+
+/**
+ * Whether what the host's own accessor answered leaves the cell empty. The
+ * host says so for this row, whatever the row holds at the column's key, and
+ * no other reader of the column names the value. A generated accessor hides
+ * nothing: it answers `null` for a value that has no text of its own.
+ *
+ * @param column - The column.
+ * @param shown - What its accessor answered.
+ */
+export function hidesValue<TRow>(
+  column: HidingColumn<TRow>,
+  shown: unknown
+): boolean {
+  const accessor: Accessor<TRow, unknown> | undefined = column.accessor;
+  if (!accessor || accessor[VALUE]) return false;
+  return shown === undefined || shown === null || shown === "";
+}
+
+/**
+ * {@link hidesValue} for a row nobody has asked the accessor about yet.
+ *
+ * @param column - The column.
+ * @param row - The row.
+ * @returns Whether the column leaves this row's cell empty.
+ *
+ * @public
+ */
+export function showsNothing<TRow>(
+  column: HidingColumn<TRow>,
+  row: TRow
+): boolean {
+  return hidesValue(column, column.accessor?.(row));
+}

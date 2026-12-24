@@ -67,6 +67,26 @@ describe("columnText", () => {
     expect(columnText(column, ROW)).toBe("");
   });
 
+  it.each([null, undefined, ""])(
+    "reads a cell the accessor leaves empty with %j as empty",
+    (nothing) => {
+      const column: ColumnModel<Row> = {
+        key: "name",
+        accessor: () => nothing,
+        sortValue: (row) => row.name,
+      };
+      expect(columnText(column, ROW)).toBe("");
+    }
+  );
+
+  it("reads the value behind a cell drawn as something else than text", () => {
+    const column: ColumnModel<Row> = {
+      key: "name",
+      accessor: () => ({ drawn: true }),
+    };
+    expect(columnText(column, ROW)).toBe("Ada");
+  });
+
   it("never returns undefined, whatever the column does", () => {
     const column: ColumnModel<Row> = {
       key: "missing",

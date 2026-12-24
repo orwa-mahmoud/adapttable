@@ -136,12 +136,13 @@ describe("csvWriter", () => {
     const row = { tags: ["secret"], due: new Date(2026, 0, 2) };
     const hidden: ColumnModel<typeof row>[] = [
       { key: "tags", accessor: () => "" },
-      { key: "due", accessor: () => "" },
+      { key: "due", accessor: () => null },
+      { key: "tags", accessor: () => undefined, sortValue: () => "secret" },
     ];
-    expect(buildExportTable([row], hidden).rows).toEqual([["", ""]]);
+    expect(buildExportTable([row], hidden).rows).toEqual([["", "", ""]]);
     // A cell drawn as something else than text still writes its choices.
     const drawn: ColumnModel<typeof row>[] = [
-      { key: "tags", accessor: () => null },
+      { key: "tags", accessor: () => ({ drawn: true }) },
     ];
     expect(buildExportTable([row], drawn).rows).toEqual([["secret"]]);
   });

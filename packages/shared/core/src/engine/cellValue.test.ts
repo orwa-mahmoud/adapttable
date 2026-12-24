@@ -29,6 +29,8 @@ const columns: readonly ColumnMetadata<Row>[] = [
   { key: "budget", formatValue: (r) => "USD " + String(r.budget) },
   { key: "budget", exportValue: (r) => r.budget * 2 },
   { key: "budget", sortValue: (r) => -r.budget },
+  { key: "budget", accessor: () => null },
+  { key: "budget", accessor: () => ({ drawn: true }) },
 ];
 
 describe("prepared cell readers", () => {
@@ -45,6 +47,20 @@ describe("prepared cell readers", () => {
       }
     }
   );
+
+  it("reads no value of a cell the accessor leaves empty, and sorts by it", () => {
+    for (const nothing of [null, undefined, ""]) {
+      const column = { key: "budget", accessor: () => nothing };
+      expect(cellValueReader(column)(row)).toBeNull();
+      expect(cellSortReader(column)(row)).toBe(12);
+    }
+    const stated: ColumnMetadata<Row> = {
+      key: "budget",
+      accessor: () => null,
+      exportValue: (r) => r.budget,
+    };
+    expect(cellValue(row, stated)).toBe(12);
+  });
 
   it("keeps a localized path for every row it reads", () => {
     const read = cellValueReader(columns[1]!, "ar-EG");
