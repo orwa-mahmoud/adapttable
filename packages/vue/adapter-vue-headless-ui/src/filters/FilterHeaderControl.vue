@@ -47,7 +47,7 @@ const controls: FilterHeaderSlots = {
     return headlessMultiSelect({
       attrs: {
         "data-adapttable-part": "filter-header-input",
-        "aria-label": `${control.label}: ${control.summary}`,
+        "aria-label": control.label,
         dir: props.dir,
         class: control.className,
       },

@@ -58,7 +58,7 @@ function multiTrigger(props: MultiProps) {
         props.className
       ),
       "data-adapttable-part": "filter-header-input",
-      "aria-label": `${props.label}: ${props.summary}`,
+      "aria-label": props.label,
       dir: props.dir,
     },
     () => props.summary

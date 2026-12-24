@@ -77,12 +77,24 @@ describe("Ant Design Vue card scroll ownership with actual vendor CSS", () => {
       );
       expect(getComputedStyle(viewport).overflow).toBe("auto");
       const cards = [...viewport.querySelectorAll<HTMLElement>(".ant-card")];
-      expect(cards).toHaveLength(mobile ? 4 : 1);
+      // On a phone two rows and the total are cards; what spans the list is the
+      // kit's own surface, and no scroll container either.
+      expect(cards).toHaveLength(mobile ? 3 : 1);
+      if (mobile) {
+        const note = node<HTMLElement>(
+          root,
+          '[data-adapttable-part="full-width-row"]'
+        );
+        expect(["", "visible"]).toContain(getComputedStyle(note).overflow);
+        expect(getComputedStyle(note).padding).not.toBe("");
+      }
       for (const card of cards) {
         expect(["", "visible"]).toContain(getComputedStyle(card).overflow);
         const body = node<HTMLElement>(card, ".ant-card-body");
         expect(["", "visible"]).toContain(getComputedStyle(body).overflow);
-        expect(body.style.padding).not.toBe("");
+        // A phone card keeps the library's own body padding.
+        if (mobile) expect(body.style.padding).toBe("");
+        else expect(body.style.padding).not.toBe("");
       }
     });
   }
@@ -104,11 +116,13 @@ describe("Ant Design Vue card scroll ownership with actual vendor CSS", () => {
     );
     expect(Number.parseFloat(getComputedStyle(normal).padding)).toBe(0);
     expect(Number.parseFloat(getComputedStyle(summary).padding)).toBe(0);
-    expect(node<HTMLElement>(normal, ".ant-card-body").style.padding).toBe(
-      "1rem"
+    const [body, total] = [normal, summary].map((card) =>
+      node<HTMLElement>(card, ".ant-card-body")
     );
-    expect(node<HTMLElement>(summary, ".ant-card-body").style.padding).toBe(
-      "1rem"
+    expect(total?.className).toBe(body?.className);
+    expect(total?.style.padding).toBe(body?.style.padding);
+    expect(getComputedStyle(total!).padding).toBe(
+      getComputedStyle(body!).padding
     );
   });
   it("keeps an explicit host card overflow style authoritative", async () => {

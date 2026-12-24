@@ -91,9 +91,10 @@ describe("native collapsible column groups", () => {
     );
     expect(toggle.title).toBe("Collapse column group: Person");
     expect(toggle.className).toBe("group-toggle");
-    expect(toggle.parentElement?.getAttribute("scope")).toBe("colgroup");
-    expect(toggle.parentElement?.getAttribute("role")).toBe("columnheader");
-    expect(toggle.parentElement?.className).toBe("group-heading");
+    const heading = toggle.closest("th");
+    expect(heading?.getAttribute("scope")).toBe("colgroup");
+    expect(heading?.getAttribute("role")).toBe("columnheader");
+    expect(heading?.className).toBe("group-heading");
     expect(view.root.querySelectorAll("tbody td")).toHaveLength(2);
     toggle.click();
     await nextTick();

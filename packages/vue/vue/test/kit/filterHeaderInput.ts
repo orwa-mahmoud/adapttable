@@ -59,16 +59,12 @@ export function filterHeaderInputTests(
       try {
         await nextTick();
         await nextTick();
-        const named = [...root.querySelectorAll("[aria-label]")].filter(
-          (element) =>
-            element.matches("button, summary, input, [role=combobox]")
-        );
-        const said = named.map((element) => [
-          element.getAttribute("aria-label"),
-          element instanceof HTMLInputElement ? element.value : "",
-        ]);
-        expect(said.flat().join(" ")).toContain("Status");
-        expect(said.flat().join(" ")).toContain("Active");
+        const names = [
+          ...root.querySelectorAll(
+            ":is(button, summary, input, [role=combobox])[aria-label]"
+          ),
+        ].map((element) => element.getAttribute("aria-label"));
+        expect(names).toContain("Status: Active");
       } finally {
         app.unmount();
         root.remove();
