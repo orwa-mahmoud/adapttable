@@ -394,6 +394,15 @@ export interface DataTableProps<TRow> {
   /** Omit or use buttons for the inline strip; menu uses the kit menu control. */
   /** Activate a row, or a phone card, by clicking it or pressing Enter or Space. */
   readonly onRowClick?: (row: TRow) => void;
+  /**
+   * Called after the table clears its filters (chips, panel, no-results view).
+   * The table always performs the clear itself.
+   */
+  readonly onClearFilters?: () => void;
+  /** Called with the rows the table holds whenever they change, first load included. */
+  readonly onRowsChange?: (rows: readonly TRow[]) => void;
+  /** Called when the pointer enters a desktop row, to warm what a click would load. */
+  readonly prefetch?: (row: TRow) => void;
   /** Mark cells a patch just changed; pair with `useChangedCellFlash` from `/stream`. */
   readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
   readonly rowActionsLayout?: RowActionsLayout;

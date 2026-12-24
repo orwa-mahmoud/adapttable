@@ -135,6 +135,10 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly onClearFilters?: () => void;
   /** Activate a row by clicking its body, Enter or Space. */
   readonly onRowClick?: (row: TRow) => void;
+  /** Called with the rows the table holds whenever they change, first load included. */
+  readonly onRowsChange?: (rows: readonly TRow[]) => void;
+  /** Called when the pointer enters a desktop row, to warm what a click would load. */
+  readonly prefetch?: (row: TRow) => void;
   /** Live changed-cell reader, such as `useChangedCellFlash().isFlashing`. */
   readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
 }
@@ -275,6 +279,22 @@ export function useDataTable<TRow>(
   );
   const clickProps = (row: TRow, index: number) =>
     options.value.onRowClick ? keptClickProps(row, index) : undefined;
+  /** A row's pointer handler, kept like its click attributes. */
+  const keptPrefetch = keptByRow((row: TRow) => ({
+    onMouseEnter: () => options.value.prefetch?.(row),
+  }));
+  // Told once the table is live, so a server render tells nothing, and once
+  // for each list of rows.
+  let told: readonly TRow[] | undefined;
+  watch(
+    [active, rows],
+    ([live, current]) => {
+      if (!live || current === told) return;
+      told = current;
+      options.value.onRowsChange?.(current);
+    },
+    { immediate: true }
+  );
   const search = computed(() => source.value.search);
   const searchInput = useSearchInput({
     committed: () => search.value,
@@ -672,6 +692,7 @@ export function useDataTable<TRow>(
           windowStart.value + index
         ),
         ...click,
+        ...(options.value.prefetch ? keptPrefetch(row, index) : undefined),
         "data-clickable": click ? "" : undefined,
         "data-stagger": "",
       });
