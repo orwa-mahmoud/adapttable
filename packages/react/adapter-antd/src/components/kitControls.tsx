@@ -38,8 +38,6 @@ import {
 } from "antd";
 import {
   type CSSProperties,
-  type KeyboardEvent,
-  type MouseEvent,
   useContext,
   useEffect,
   useId,
@@ -48,6 +46,7 @@ import {
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
+import { stopClick, stopEnter } from "./headerEvents";
 import {
   Button,
   Checkbox,
@@ -83,12 +82,6 @@ export const FilterHeaderRow = /* @__PURE__ */ createFilterHeaderRow(headerKit);
 /** One column's header filter. */
 export const FilterHeaderControl =
   /* @__PURE__ */ createFilterHeaderControl(headerKit);
-
-const stopClick = (event: MouseEvent): void => event.stopPropagation();
-
-const stopEnter = (event: KeyboardEvent): void => {
-  if (event.key === "Enter") event.stopPropagation();
-};
 
 /** Opened and closed by the binding's overlay session, never by antd. */
 const NO_TRIGGER: never[] = [];
@@ -178,6 +171,7 @@ export function FilterHeaderTrigger<TRow>(
             event.stopPropagation();
             setOpen(!open);
           }}
+          onKeyDown={stopEnter}
         >
           <FiltersIcon size={14} />
         </AntButton>

@@ -50,6 +50,7 @@ Menus and filter panels open in place and read clearly.
 - In React, changing a filter in the table's own filter panel scrolls back to the top with `scrollToTopOnChange`.
 - A filter tree with a date, a list or an object as its value can be built on each render: the table keeps its selection and its scroll position while the value is the same.
 - A select filter set to a number shows that option in Ant Design.
+- In Ant Design, a click or Enter in a header filter or on its button, or on your own `headerActions`, leaves the column's sort as it is.
 - MUI's multiple choice filter shows and keeps a value from a link or a saved view that its options do not list.
 - The buttons beside a saved view say which view they act on: "Delete view: Overdue".
 - A select's list opens above the pinned rows and the header in Vuestic UI.

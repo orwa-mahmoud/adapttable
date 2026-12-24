@@ -35,6 +35,7 @@ import {
   type GroupingPanelState,
   type HeaderGroupCell,
   isColumnGroupSummaryKey,
+  isFromPopup,
   mergedCellStyle,
   pinnedSummaryRowId,
   type PinSide,
@@ -73,6 +74,7 @@ import {
   OptionalRowReorderHandle,
   OptionalTreeCell,
 } from "./components/featureSlots";
+import { stopClick, stopEnter } from "./components/headerEvents";
 import {
   type AdaptTableExtraRow,
   type AdaptTableGroupRow,
@@ -240,6 +242,8 @@ function headerCellProps<TRow>(
   if (onToggleSortLevel) {
     props.onClickCapture = (event: MouseEvent<HTMLElement>) => {
       if (!event.shiftKey) return;
+      // React hands on the events of a popover opened from the header too.
+      if (isFromPopup(event.currentTarget, event.target)) return;
       event.stopPropagation();
       onToggleSortLevel(column.key);
     };
@@ -248,6 +252,7 @@ function headerCellProps<TRow>(
     // stays antd's single sort).
     props.onKeyDownCapture = (event: KeyboardEvent<HTMLElement>) => {
       if (!event.shiftKey || event.key !== "Enter") return;
+      if (isFromPopup(event.currentTarget, event.target)) return;
       event.stopPropagation();
       event.preventDefault();
       onToggleSortLevel(column.key);
@@ -892,7 +897,12 @@ export function buildColumns<TRow>({
               />
             ) : null}
             {column.headerActions ? (
-              <span data-adapttable-part="header-actions">
+              <span
+                role="none"
+                data-adapttable-part="header-actions"
+                onClick={stopClick}
+                onKeyDown={stopEnter}
+              >
                 {column.headerActions}
               </span>
             ) : null}
