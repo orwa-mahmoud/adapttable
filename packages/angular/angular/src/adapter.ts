@@ -93,6 +93,7 @@ export {
   closeDialogOnEscape,
   tableAssistantButtonInlineStyle,
 } from "./assistant/kitAssistantShared";
+export { syncNativeDialog } from "./assistant/syncNativeDialog";
 export {
   AdaptTableAssistantChrome,
   type TableAssistantChromeProps,
@@ -217,6 +218,7 @@ export {
   type FilterWidget,
   withFilterWidgets,
 } from "./filters/filterWidgets";
+export { placeUnderTrigger } from "./filters/placeUnderTrigger";
 export {
   type FiltersMode,
   type FiltersView,

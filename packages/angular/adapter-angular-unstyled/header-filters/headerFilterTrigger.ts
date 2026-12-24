@@ -14,6 +14,7 @@ import {
   FILTERS_ICON,
   hasActiveHeaderFilter,
   headerFilterLabel,
+  placeUnderTrigger,
 } from "@adapttable/angular/adapter";
 import { AdaptAutoFilterForm } from "@adapttable/angular-unstyled";
 import {
@@ -103,22 +104,7 @@ export class AdaptHeaderFilterTrigger {
       const trigger = this.trigger()?.nativeElement;
       const panel = this.panel()?.nativeElement;
       if (!trigger || !panel) return;
-      const place = (): void => {
-        const origin = trigger.getBoundingClientRect();
-        const width = panel.offsetWidth;
-        const rtl = getComputedStyle(trigger).direction === "rtl";
-        const left = rtl ? origin.right - width : origin.left;
-        panel.style.left = `${String(Math.max(8, Math.min(left, document.documentElement.clientWidth - width - 8)))}px`;
-        panel.style.top = `${String(origin.bottom + 4)}px`;
-        panel.style.maxHeight = `${String(Math.max(80, window.innerHeight - origin.bottom - 12))}px`;
-      };
-      place();
-      window.addEventListener("resize", place);
-      window.addEventListener("scroll", place, true);
-      onCleanup(() => {
-        window.removeEventListener("resize", place);
-        window.removeEventListener("scroll", place, true);
-      });
+      onCleanup(placeUnderTrigger(trigger, panel));
     });
   }
   /** The source the form writes, still a table source at runtime. */
