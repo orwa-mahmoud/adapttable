@@ -6,10 +6,17 @@ import {
   defineComponent,
   h,
   shallowRef,
+  useId,
   type VNode,
+  type VNodeChild,
 } from "vue";
 
-import { popupContainer } from "./popupContainer";
+import {
+  popupContainer,
+  usePopupAlign,
+  usePopupDirection,
+  usePopupKey,
+} from "./popupContainer";
 
 /** The text a filter, a saved view and the URL keep for a calendar day. */
 const DAY_FORMAT = "YYYY-MM-DD";
@@ -40,16 +47,28 @@ export const AntdDateInput = defineComponent(
   ) => {
     const control = shallowRef<ComponentPublicInstance>();
     const open = shallowRef(false);
-    const input = computed((): HTMLInputElement | null => {
+    const calendar = useId();
+    const element = (): HTMLElement | null => {
       const host: unknown = control.value?.$el;
-      return host instanceof Element ? host.querySelector("input") : null;
-    });
+      return host instanceof HTMLElement ? host : null;
+    };
+    const input = computed(
+      (): HTMLInputElement | null => element()?.querySelector("input") ?? null
+    );
+    const teleported = () => props.teleported === true;
+    const [popupStyle, readDirection] = usePopupDirection(element, teleported);
+    const popupAlign = usePopupAlign(element, () => teleported() && open.value);
     useElementRef(
       () => input.value,
       () => props.inputRef
     );
     expose({ input, focus: () => input.value?.focus() });
+    const [popupKey, noteOpened] = usePopupKey(() => props.appendTo);
     function openChange(next: boolean): void {
+      if (next) {
+        readDirection();
+        noteOpened();
+      }
       open.value = next;
       props.onOpenChange?.(next);
     }
@@ -67,19 +86,26 @@ export const AntdDateInput = defineComponent(
       // The picker forwards no `aria-*` or `data-*` attribute, so its own
       // input is drawn with the ones the table names the field by.
       const inputRender = (own: Readonly<Record<string, unknown>>): VNode =>
-        h("input", { ...own, ...fieldAttrs });
+        h("input", {
+          ...own,
+          ...fieldAttrs,
+          // The panel around the field knows the calendar as the field's own.
+          "aria-controls": open.value ? calendar : undefined,
+        });
       return h(DatePicker, {
         ...Object.fromEntries(entries.filter(([name]) => !isFieldAttr(name))),
+        key: popupKey.value,
         ref: control,
         // As wide as the input it stands in for.
         style: [{ inlineSize: "100%" }, attrs.style],
         value: DAY_TEXT.test(props.value) ? props.value : undefined,
         valueFormat: DAY_FORMAT,
         disabled: props.disabled,
-        getPopupContainer: popupContainer(
-          props.teleported === true,
-          props.appendTo
-        ),
+        getPopupContainer: popupContainer(teleported(), props.appendTo),
+        popupStyle: popupStyle.value,
+        ...(teleported() ? { dropdownAlign: popupAlign.value } : {}),
+        panelRender: (panel: VNodeChild) =>
+          h("div", { id: calendar, style: { display: "contents" } }, [panel]),
         inputRender,
         onKeydown: keydown,
         onOpenChange: openChange,

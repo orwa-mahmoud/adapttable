@@ -21,9 +21,12 @@ import {
 
 import AntdSelect from "../controls/AntdSelect.vue";
 import { antdButton } from "../controls/button";
+import { type PopupLayer, usePopupLayer } from "../controls/popupContainer";
 import { antdValueField } from "../controls/valueField";
 
-const controls: FilterTreeSlots<VNodeChild> = {
+const treeControls = (
+  layer: () => PopupLayer
+): FilterTreeSlots<VNodeChild> => ({
   Select: (control) =>
     h(
       FormItem,
@@ -46,6 +49,7 @@ const controls: FilterTreeSlots<VNodeChild> = {
             "aria-label": control.label,
             "data-adapttable-part": control.part,
             onChange: control.onChange,
+            ...layer(),
           }),
       }
     ),
@@ -64,14 +68,17 @@ const controls: FilterTreeSlots<VNodeChild> = {
             { default: () => control.label }
           ),
         default: () =>
-          antdValueField({
-            value: control.value,
-            type: control.type,
-            class: control.className,
-            "aria-label": control.label,
-            "data-adapttable-part": "filter-input",
-            onChange: control.onChange,
-          }),
+          antdValueField(
+            {
+              value: control.value,
+              type: control.type,
+              class: control.className,
+              "aria-label": control.label,
+              "data-adapttable-part": "filter-input",
+              onChange: control.onChange,
+            },
+            layer()
+          ),
       }
     ),
   Button: (control) =>
@@ -115,7 +122,7 @@ const controls: FilterTreeSlots<VNodeChild> = {
           ),
       }
     ),
-};
+});
 
 const treeProps = {
   defs: null,
@@ -129,6 +136,7 @@ const treeProps = {
 const AntdFilterTreePresentation = defineComponent(
   (props: FilterTreeBuilderProps<unknown>) => {
     const model = useFilterTreeModel(() => props);
+    const controls = treeControls(usePopupLayer());
     return () => FilterTreeChrome({ model: model.value, controls });
   },
   {

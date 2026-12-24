@@ -15,7 +15,7 @@ import AntdCheckbox from "../controls/AntdCheckbox.vue";
 import AntdInput from "../controls/AntdInput.vue";
 import AntdSelect from "../controls/AntdSelect.vue";
 import { antdButton } from "../controls/button";
-import { popupContainer } from "../controls/popupContainer";
+import { popupContainer, usePopupLayer } from "../controls/popupContainer";
 import { antdValueField } from "../controls/valueField";
 import { presentPopoverContent } from "../overlays/AnchoredPopover";
 
@@ -38,10 +38,7 @@ const renderChoices = (control: Parameters<FilterHeaderSlots["Multi"]>[0]) =>
   );
 // A list or a calendar under a header cell mounts outside the scroll box, as the
 // checklist does, so a short table does not clip it.
-const layer = () => ({
-  teleported: true,
-  appendTo: fullscreen.value?.container ?? undefined,
-});
+const layer = usePopupLayer();
 const controls: FilterHeaderSlots = {
   Search: (control) =>
     h(AntdInput, {
