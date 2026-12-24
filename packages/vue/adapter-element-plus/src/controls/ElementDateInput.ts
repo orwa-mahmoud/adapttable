@@ -1,4 +1,4 @@
-import { useElementRef } from "@adapttable/vue/adapter";
+import { useElementRef, usePopupDirection } from "@adapttable/vue/adapter";
 import { ElDatePicker } from "element-plus";
 import {
   computed,
@@ -8,8 +8,6 @@ import {
   onUpdated,
   shallowRef,
 } from "vue";
-
-import { usePopupDirection } from "./teleported";
 
 /** The text a filter, a saved view and the URL keep for a calendar day. */
 const DAY_FORMAT = "YYYY-MM-DD";

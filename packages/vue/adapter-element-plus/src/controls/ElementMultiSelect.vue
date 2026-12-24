@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { scheduleTick } from "@adapttable/vue/adapter";
+import { scheduleTick, usePopupDirection } from "@adapttable/vue/adapter";
 import { ElOption, ElSelect, type SelectInstance } from "element-plus";
 import { shallowRef } from "vue";
 
-import { usePopupDirection, useTeleportedList } from "./teleported";
+import { useTeleportedList } from "./teleported";
 
 defineOptions({ inheritAttrs: false });
 const {

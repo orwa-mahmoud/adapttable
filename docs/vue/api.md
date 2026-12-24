@@ -890,6 +890,10 @@ your kit draws every control.
   the edit and the commit when focus leaves.
 - `useInheritedDirection(trigger, dir)` returns a popup's direction, given or
   read from its trigger.
+- `useFullscreenContainer()` reads the table's element while the table is in
+  fullscreen, where a popup has to mount to be seen. `usePopupLayer()` reads the
+  same as a `PopupLayer`, for a list or a calendar that leaves its field, and
+  `usePopupDirection(field, away)` gives such a popup its field's direction.
 - `skeletonLoading(props, skeletonClass, lineClass)` draws the loading table or
   cards for `SkeletonLoadingProps`. With `underHeader` it draws rows alone.
 - `pivotSlots(button, select, surfaceClass)` builds the pivot panel's slots

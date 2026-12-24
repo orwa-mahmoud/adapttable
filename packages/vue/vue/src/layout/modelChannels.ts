@@ -189,6 +189,8 @@ export interface VueHeaderFilterControlProps<
 }
 export interface HeaderFilterModel<TRow> {
   readonly controls: ReadonlyMap<string, VueHeaderFilterControlProps<TRow>>;
+  /** Whether the header stands without rows. Absent, it goes with them. */
+  readonly headerAlone?: () => boolean;
 }
 export const HEADER_FILTER_MODEL = featureStateKey<HeaderFilterModel<unknown>>(
   "vue-header-filter-model"

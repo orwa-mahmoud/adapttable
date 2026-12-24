@@ -2,7 +2,9 @@ import {
   type FilterTreeBuilderProps,
   FilterTreeChrome,
   type FilterTreeSlots,
+  type PopupLayer,
   useFilterTreeModel,
+  usePopupLayer,
   withProps,
 } from "@adapttable/vue/adapter";
 import {
@@ -21,7 +23,6 @@ import {
 
 import AntdSelect from "../controls/AntdSelect.vue";
 import { antdButton } from "../controls/button";
-import { type PopupLayer, usePopupLayer } from "../controls/popupContainer";
 import { antdValueField } from "../controls/valueField";
 
 const treeControls = (

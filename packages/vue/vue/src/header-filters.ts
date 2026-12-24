@@ -7,10 +7,12 @@ import {
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { computed, watch } from "vue";
 
+import { type HeaderStand, nextHeaderStand } from "./layout/headerStand";
 import {
   headerFilterModelKey,
   type VueHeaderFilterControlProps,
 } from "./layout/modelChannels";
+import { viewsModelKey } from "./views/contracts";
 function mountHeaderFilters<TRow>(context: FeatureMountContext<TRow>): void {
   const controls = computed(() => {
     const map = new Map<string, VueHeaderFilterControlProps<TRow>>();
@@ -31,10 +33,29 @@ function mountHeaderFilters<TRow>(context: FeatureMountContext<TRow>): void {
     }
     return map;
   });
+  const { table, source } = context;
+  const views = context.state.get(viewsModelKey());
+  // The header stands without rows while a filter, or the search, matched
+  // nothing and while the next answer is on its way. A host view draws its own
+  // body.
+  const stand = computed<HeaderStand>((previous) =>
+    nextHeaderStand(previous, {
+      body: table.bodyRegion.value,
+      emptyVariant: table.emptyVariant.value,
+      headerFilters: views.value?.body === undefined,
+      isMobile: table.isMobile.value,
+      waiting: source.value.isLoading || source.value.isFetching,
+      failed: table.errorState.value !== undefined,
+    })
+  );
+  const headerAlone = () => stand.value.alone;
   watch(
     controls,
     (value) =>
-      context.state.set(headerFilterModelKey<TRow>(), { controls: value }),
+      context.state.set(headerFilterModelKey<TRow>(), {
+        controls: value,
+        headerAlone,
+      }),
     { immediate: true, flush: "sync" }
   );
 }

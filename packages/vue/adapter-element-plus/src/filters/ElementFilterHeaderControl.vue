@@ -3,10 +3,9 @@ import {
   FilterHeaderControlChrome,
   type FilterHeaderControlOptions,
   type FilterHeaderSlots,
-  FULLSCREEN_MODEL,
-  useFeatureState,
   useFilterHeaderControl,
   useHeaderFilterPopup,
+  usePopupLayer,
 } from "@adapttable/vue/adapter";
 import { ElPopover, ElSpace, type PopoverInstance } from "element-plus";
 import { h, shallowRef } from "vue";
@@ -15,14 +14,12 @@ import { elementButton } from "../controls/button";
 import ElementCheckbox from "../controls/ElementCheckbox.vue";
 import ElementInput from "../controls/ElementInput.vue";
 import ElementSelect from "../controls/ElementSelect.vue";
-import { usePopupLayer } from "../controls/teleported";
 import { elementValueField } from "../controls/valueField";
 
 defineOptions({ name: "ElementFilterHeaderControl" });
 const { closeOnSelect = undefined, ...props } =
   defineProps<FilterHeaderControlOptions<TRow>>();
 const model = useFilterHeaderControl(() => ({ ...props, closeOnSelect }));
-const fullscreen = useFeatureState(FULLSCREEN_MODEL);
 const popover = shallowRef<PopoverInstance>();
 const { setTrigger, direction, readDirection, dismiss } =
   useHeaderFilterPopup<TRow>(props, {
@@ -88,7 +85,7 @@ const controls: FilterHeaderSlots = {
         persistent: false,
         hideAfter: 0,
         teleported: true,
-        appendTo: fullscreen.value?.container ?? "body",
+        appendTo: layer().appendTo ?? "body",
         placement: direction.value === "rtl" ? "bottom-end" : "bottom-start",
         popperStyle: { direction: direction.value },
         onBeforeEnter: readDirection,

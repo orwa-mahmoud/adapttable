@@ -1,4 +1,8 @@
-import { isComposingKey, useElementRef } from "@adapttable/vue/adapter";
+import {
+  isComposingKey,
+  useElementRef,
+  usePopupDirection,
+} from "@adapttable/vue/adapter";
 import { DatePicker } from "ant-design-vue";
 import {
   type ComponentPublicInstance,
@@ -11,12 +15,7 @@ import {
   type VNodeChild,
 } from "vue";
 
-import {
-  popupContainer,
-  usePopupAlign,
-  usePopupDirection,
-  usePopupKey,
-} from "./popupContainer";
+import { popupContainer, usePopupAlign, usePopupKey } from "./popupContainer";
 
 /** The text a filter, a saved view and the URL keep for a calendar day. */
 const DAY_FORMAT = "YYYY-MM-DD";
