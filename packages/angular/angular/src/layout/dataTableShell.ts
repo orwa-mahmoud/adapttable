@@ -368,6 +368,14 @@ interface WindowPrint {
   readonly observePrint?: typeof observeTablePrint;
 }
 
+/** What a feature's state amounts to for one reader, while the feature is on. */
+function derived<TState, TView>(
+  state: Signal<TState> | undefined,
+  view: (state: TState) => TView
+): Signal<TView> | undefined {
+  return state && computed(() => view(state()));
+}
+
 /** Whether a table's features declare filters, in the panel or in the header. */
 function declaresFilters(options: {
   readonly filters?: unknown;
@@ -1141,14 +1149,23 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     return root;
   }
 
-  /** The rows' selection, once per table; it reads the live options. */
+  /**
+   * The rows' selection while the table is selectable. It is made once, reads
+   * the live options, and keeps its ids while selecting is turned off.
+   */
   private rowSelection(
+    selectable: boolean,
     resources: FeatureResources,
     options: Signal<ReturnType<typeof featureOptionsOf>>,
     source: Signal<TableSource<TRow>>,
     labels: Signal<TableLabels | undefined>
-  ): RowSelection {
-    return resources.use("selection", [], (injector) =>
+  ): RowSelection | undefined {
+    const made = resources.use("selection-state", [], () => ({
+      before: false,
+    }));
+    if (!selectable && !made.before) return undefined;
+    made.before = true;
+    const selection = resources.use("selection", [], (injector) =>
       injectSelection<TRow>({
         rows: computed(() => source().rows),
         rowKey: (row) => {
@@ -1176,6 +1193,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         injector,
       })
     );
+    return selectable ? selection : undefined;
   }
 
   /** Say in development that a column layout was passed and nothing applies it. */
@@ -1315,16 +1333,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const source = data.source;
     const bulk = bulkActionsOf(featureOptions.bulkActions);
-    const selectionState = resources.use("selection-state", [], () => ({
-      controller: undefined as RowSelection | undefined,
-    }));
-    const selectable = featureOptions.selectable === true || bulk !== undefined;
-    const selectionController =
-      selectable || selectionState.controller !== undefined
-        ? this.rowSelection(resources, liveOptions, source, labels)
-        : undefined;
-    selectionState.controller = selectionController;
-    const selection = selectable ? selectionController : undefined;
+    const selection = this.rowSelection(
+      featureOptions.selectable === true || bulk !== undefined,
+      resources,
+      liveOptions,
+      source,
+      labels
+    );
     const selectionRef = resources.use("selection-ref", [], () =>
       signal<RowSelection | undefined>(undefined)
     );
@@ -1922,21 +1937,18 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       },
       labels: table.labels(),
     }));
-    const fullscreenToolbar = fullscreen
-      ? computed((): FullscreenToolbar => ({
-          onToggleFullscreen: fullscreen().supported
-            ? fullscreen().toggle
-            : undefined,
-          isFullscreen: fullscreen().active,
-          labels: table.labels(),
-        }))
-      : undefined;
-    const exportToolbar = exporter
-      ? computed((): ExportToolbar => ({
-          ...exporter(),
-          labels: table.labels(),
-        }))
-      : undefined;
+    const fullscreenToolbar = derived(
+      fullscreen,
+      (state): FullscreenToolbar => ({
+        onToggleFullscreen: state.supported ? state.toggle : undefined,
+        isFullscreen: state.active,
+        labels: table.labels(),
+      })
+    );
+    const exportToolbar = derived(exporter, (state): ExportToolbar => ({
+      ...state,
+      labels: table.labels(),
+    }));
     const printToolbar = computed((): PrintToolbar =>
       printToolbarProps(
         featureOptions.printButton === true,

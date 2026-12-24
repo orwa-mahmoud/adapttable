@@ -309,7 +309,9 @@ it("draws the rows a host's own tree implementation orders", async () => {
 });
 
 it("marks what a host's own find implementation matches", async () => {
-  const { wiring: _wiring, ...own } = FIND_IN_TABLE_IMPLEMENTATION;
+  const { state, shortcut, scroll, focus, windowScroll, markAttrs } =
+    FIND_IN_TABLE_IMPLEMENTATION;
+  const own = { state, shortcut, scroll, focus, windowScroll, markAttrs };
   const { element } = await mount(
     [
       withFeatureImplementation(
@@ -327,7 +329,7 @@ it("marks what a host's own find implementation matches", async () => {
 });
 
 it("draws editable cells for a host's own editing implementation", async () => {
-  const { implementations: _kit, ...own } = editing<Person>(() => undefined);
+  const own = { ...editing<Person>(() => undefined), implementations: {} };
   const { element } = await mount([
     withFeatureImplementation(
       own,
