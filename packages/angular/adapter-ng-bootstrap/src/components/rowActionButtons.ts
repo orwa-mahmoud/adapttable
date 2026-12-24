@@ -79,7 +79,10 @@ export class AdaptRowActions<TRow> {
   /** A strip of buttons, or a menu. */
   readonly layout = input<RowActionsLayout | undefined>();
 
-  /** Draws why an action is blocked; its button's title says so without one. */
+  /**
+   * Draws why an action is blocked. Without one the button's title says so, and
+   * the button takes the pointer its library's style keeps from it.
+   */
   readonly hint = input<Type<unknown>>();
 
   /** Host override, handed the same resolved actions and confirmation gate. */
