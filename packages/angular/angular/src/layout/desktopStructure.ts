@@ -10,7 +10,7 @@
 import type { Attrs } from "@adapttable/angular";
 import type { CssProperties } from "@adapttable/core";
 import { PIN_Z } from "@adapttable/core/binding";
-import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 import {
   afterEveryRender,
   ChangeDetectionStrategy,
@@ -36,6 +36,7 @@ import {
 import { AdaptExtraRowContent } from "../rows/extraRowContent";
 import type { DesktopDrag, DrawnRowReorder } from "../rows/rowReorderModel";
 import { AdaptSlot } from "../slots";
+import { AdaptRowDetail } from "../tree/nestedTable";
 import { AdaptColumnSpacer } from "../virtual/columnSpacer";
 import { AdaptDesktopTableModel } from "./desktopTableModel";
 import { RAIL_ROOM_PROPERTY } from "./railRoom";
@@ -194,8 +195,8 @@ export interface AdaptDesktopSlots {
     AdaptHeader,
     AdaptHeaderActions,
     AdaptRailProbe,
+    AdaptRowDetail,
     AdaptSlot,
-    NgComponentOutlet,
     NgTemplateOutlet,
   ],
   templateUrl: "./desktopStructure.html",

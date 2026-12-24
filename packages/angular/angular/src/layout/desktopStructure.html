@@ -497,14 +497,11 @@
                   data-adapttable-part="detail-cell"
                   [attr.colspan]="v.bodyColSpan()"
                 >
-                  <ng-container
-                    [ngComponentOutlet]="detailView(detail())"
-                    [ngComponentOutletInputs]="{
-                      row: entry.row,
-                      render: detail().render,
-                      nested: detail().nested,
-                      parent: v.detailParent(),
-                    }"
+                  <adapt-row-detail
+                    [row]="entry.row"
+                    [render]="detail().render"
+                    [nested]="detail().nested"
+                    [parent]="v.detailParent()"
                   />
                 </td>
               </ng-template>
