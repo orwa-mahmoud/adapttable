@@ -33,6 +33,16 @@ function textAttribute(attrs: Attrs, name: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
+/**
+ * The value NSelect shows. It draws any string it holds, an empty one too, so
+ * nothing chosen has to be `null` for the placeholder to show.
+ */
+function chosenValue({ options, value }: NaiveSelectControl): string | null {
+  if (value !== "" || options.some((option) => option.value === ""))
+    return value;
+  return null;
+}
+
 const NaiveSelectControl = defineComponent(
   (props: { readonly control: NaiveSelectControl }) => {
     const inherited = useAttrs();
@@ -77,7 +87,7 @@ const NaiveSelectControl = defineComponent(
         virtualScroll: control.virtualScroll,
         to: false,
         show: show.value,
-        value: control.value,
+        value: chosenValue(control),
         options: [...control.options],
         inputProps: {
           id: typeof id === "string" ? id : undefined,
