@@ -13,7 +13,6 @@ import {
   Component,
   computed,
   type ElementRef,
-  inject,
   input,
   type TemplateRef,
   viewChild,
@@ -24,6 +23,24 @@ import { PositioningService } from "ngx-bootstrap/positioning";
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
 import { followBootstrapPane } from "./bootstrapPopoverGeometry";
 import { keepRemovedContentInside } from "./removedContent";
+
+/** The space a card keeps to the edge of the viewport, with its own frame. */
+const RESERVE = 48;
+
+/** Whether the room under the trigger is too short for a usable card. */
+function shortBelow(anchor: HTMLElement | undefined): boolean {
+  const viewport = anchor?.ownerDocument.defaultView;
+  if (!anchor || !viewport) return false;
+  const room = viewport.innerHeight - anchor.getBoundingClientRect().bottom;
+  return room - RESERVE < 160;
+}
+
+/** Whether the card has more room above its trigger, and needs it. */
+function opensAbove(anchor: HTMLElement): boolean {
+  const { top, bottom } = anchor.getBoundingClientRect();
+  const height = anchor.ownerDocument.defaultView?.innerHeight ?? 0;
+  return shortBelow(anchor) && top > height - bottom;
+}
 
 /**
  * The kit owns placement, outside-click dismissal and Escape handling. The
@@ -122,26 +139,22 @@ export class AdaptFilterPopover {
     input.required<FilterOverlaySlotProps<TemplateRef<unknown>>>();
   protected readonly overlayContainer = injectBootstrapOverlayContainer();
   private readonly popover = viewChild.required(PopoverDirective);
+  /** The popover's own placement: the directive provides one for itself. */
+  private readonly positioning = viewChild.required("anchor", {
+    read: PositioningService,
+  });
   private readonly anchor =
     viewChild.required<ElementRef<HTMLElement>>("anchor");
   private readonly card = viewChild<ElementRef<HTMLElement>>("card");
   private readonly viewportSpace = injectPopoverSpace({
     origin: () => this.anchor()?.nativeElement,
     open: () => this.props().open,
-    reserve: 48,
-    allowAbove: () => {
-      const origin = this.anchor()?.nativeElement;
-      const viewport = origin?.ownerDocument.defaultView;
-      return (
-        viewport != null &&
-        viewport.innerHeight - origin.getBoundingClientRect().bottom - 48 < 160
-      );
-    },
+    reserve: RESERVE,
+    allowAbove: () => shortBelow(this.anchor()?.nativeElement),
   });
   protected readonly availableHeight = computed(() =>
     Math.min(560, this.viewportSpace())
   );
-  private readonly positioning = inject(PositioningService);
   private restoreFocus = false;
 
   constructor() {
@@ -149,11 +162,17 @@ export class AdaptFilterPopover {
       const pane =
         this.card()?.nativeElement.closest<HTMLElement>("popover-container");
       if (!this.props().open || !pane) return;
-      // The library chose a side by the height the card had. Once it has the
-      // height that fits, it is placed again.
-      this.availableHeight();
-      this.positioning.calcPosition();
       const anchor = this.anchor().nativeElement;
+      // Left to itself the library goes to the side with the largest free
+      // area, beside the trigger too. The card has the height of one side, so
+      // it says which.
+      this.availableHeight();
+      this.positioning().position({
+        element: pane,
+        target: anchor,
+        attachment: opensAbove(anchor) ? "top" : "bottom",
+        appendToBody: false,
+      });
       cleanup(followBootstrapPane(pane, { anchor, dir: this.props().dir }));
     });
     afterRenderEffect((cleanup) => {
