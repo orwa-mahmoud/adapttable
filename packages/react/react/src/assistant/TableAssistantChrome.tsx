@@ -45,8 +45,8 @@ import {
   ApprovalReviewChrome,
   type ApprovalReviewSlots,
 } from "../editing/ApprovalReviewChrome";
-import { isComposingKey } from "../editing/composition";
 import { useLatest } from "../hooks/useLatest";
+import { useFieldEscape } from "../overlays/useFieldEscape";
 import { AssistantComposer } from "./AssistantComposer";
 import { CloseIcon, SettingsIcon, SuggestionIcon } from "./assistantIcons";
 import {
@@ -952,12 +952,15 @@ export function TableAssistantChrome({
     return () => cancelAnimationFrame(frame);
   }, [open]);
 
+  // An input method's Escape ends a word, not the conversation: neither the
+  // pane nor the kit's sheet around it hears the key.
+  useFieldEscape(open, surfaceRef, undefined);
+
   useEffect(() => {
     if (!open || !mountedSurface) return;
     let active = true;
     const onKey = (event: KeyboardEvent) => {
-      // An input method's Escape ends a word, not the conversation.
-      if (event.key !== "Escape" || isComposingKey(event)) return;
+      if (event.key !== "Escape") return;
       // Native listeners run before React's delegated handlers. Let the
       // innermost kit menu consume Escape before deciding to close the pane.
       queueMicrotask(() => {
