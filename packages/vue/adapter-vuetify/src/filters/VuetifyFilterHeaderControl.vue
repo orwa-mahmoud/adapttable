@@ -9,7 +9,7 @@ import { h } from "vue";
 import { VLocaleProvider } from "vuetify/components/VLocaleProvider";
 import { useRtl } from "vuetify/framework";
 
-import VuetifyDateInput from "../controls/VuetifyDateInput.vue";
+import { VuetifyDateField } from "../controls/VuetifyDateField";
 import VuetifyInput from "../controls/VuetifyInput.vue";
 import VuetifySelect from "../controls/VuetifySelect.vue";
 import VuetifyHeaderMulti from "./VuetifyHeaderMulti.vue";
@@ -45,7 +45,7 @@ const controls: FilterHeaderSlots = {
     }),
   Range: (control) =>
     control.type === "date"
-      ? h(VuetifyDateInput, {
+      ? h(VuetifyDateField, {
           value: control.value,
           onChange: control.onChange,
           attrs: { "aria-label": control.label, dir: props.dir },

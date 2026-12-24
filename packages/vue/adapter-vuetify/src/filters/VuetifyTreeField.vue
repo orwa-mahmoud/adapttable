@@ -5,7 +5,7 @@ import type {
 } from "@adapttable/vue/adapter";
 import { useId } from "vue";
 
-import VuetifyDateInput from "../controls/VuetifyDateInput.vue";
+import { VuetifyDateField } from "../controls/VuetifyDateField";
 import VuetifyInput from "../controls/VuetifyInput.vue";
 import VuetifySelect from "../controls/VuetifySelect.vue";
 
@@ -35,7 +35,7 @@ const id = useId();
         'data-adapttable-part': props.control.part,
       }"
     />
-    <VuetifyDateInput
+    <VuetifyDateField
       v-else-if="props.control.type === 'date'"
       :value="control.value"
       :on-change="control.onChange"

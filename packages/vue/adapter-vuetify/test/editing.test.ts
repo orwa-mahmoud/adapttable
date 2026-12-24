@@ -244,6 +244,11 @@ function dateFixture(commit: (...args: unknown[]) => unknown) {
   state.rows.value = [{ ...original, name: "2026-10-06T09:00" }];
   return state;
 }
+/** Opens a date editor and waits for Vuetify's date field in it. */
+async function activateDate(host: ParentNode): Promise<HTMLInputElement> {
+  await activate(host);
+  return vi.waitFor(() => node<HTMLInputElement>(host, ".v-date-input input"));
+}
 /** The date field's calendar, while Vuetify shows it. */
 const calendar = () =>
   document.querySelector(".v-overlay--active [data-adapttable-date-menu]");
@@ -251,7 +256,7 @@ const calendar = () =>
 it("edits a date in Vuetify's date field and commits YYYY-MM-DD on Enter", async () => {
   const commit = vi.fn();
   const { host, rows } = dateFixture(commit);
-  const input = await activate(host);
+  const input = await activateDate(host);
   expect(input.closest(".v-date-input")).not.toBeNull();
   expect(document.activeElement).toBe(input);
   // The stored day shows in the reader's format.
@@ -268,7 +273,7 @@ it("edits a date in Vuetify's date field and commits YYYY-MM-DD on Enter", async
 it("closes an open calendar on the first Escape and cancels the date edit on the second", async () => {
   const commit = vi.fn();
   const { host } = dateFixture(commit);
-  const input = await activate(host);
+  const input = await activateDate(host);
   input.click();
   await pause();
   expect(calendar()).not.toBeNull();
@@ -284,7 +289,7 @@ it("closes an open calendar on the first Escape and cancels the date edit on the
 it("keeps a date edit open while focus is in its calendar and ends it when focus leaves both", async () => {
   const commit = vi.fn();
   const { host, rows } = dateFixture(commit);
-  const input = await activate(host);
+  const input = await activateDate(host);
   input.click();
   await pause();
   const inside = node<HTMLElement>(
