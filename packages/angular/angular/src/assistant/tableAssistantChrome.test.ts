@@ -458,6 +458,18 @@ describe("AdaptTableAssistantChrome", () => {
       fixture.destroy();
     }
   });
+  it("holds the hidden speaker names inside the conversation's own scroll", async () => {
+    await mounted(
+      {},
+      { messages: [{ id: "one", role: "assistant", text: "Hello" }] }
+    );
+    const speaker = part("assistant-message-speaker")!;
+    expect(speaker.style.position).toBe("absolute");
+    // What is absolute scrolls with the nearest positioned ancestor.
+    let holder = speaker.parentElement;
+    while (holder && !holder.style.position) holder = holder.parentElement;
+    expect(part("assistant-conversation")!.contains(holder)).toBe(true);
+  });
   it("leaves Escape to an approval dialog open above the panel", async () => {
     const approval: AgentApprovalPending = {
       decisions: ["pending"],
