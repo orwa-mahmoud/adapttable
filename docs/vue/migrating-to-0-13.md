@@ -15,6 +15,10 @@ A kit table applies the hidden columns, order, pins and widths of
 none of them draws its declared columns under the layout's display names, and
 says so in development.
 
+The `collapsibleColumnGroups` table prop follows the same rule: beside
+`columnGroups()` alone it draws no toggle. Compose `collapsibleColumnGroups()`,
+which draws the headings and their toggles.
+
 ```bash
 npx @adapttable/cli migrate-column-layout src
 ```
