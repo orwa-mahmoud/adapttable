@@ -274,6 +274,30 @@ describe("shared grouping Chrome controls", () => {
     stale.add("team");
     expect(shell.source.value.groupBy).toEqual(["amount"]);
   });
+  it("names the control a kit's grouping panel is missing", () => {
+    const scope = effectScope();
+    cleanups.push(() => scope.stop());
+    const incomplete = { ...controls };
+    Reflect.deleteProperty(incomplete, "Chip");
+    const shell = required(
+      scope.run(() =>
+        useDataTableShell({
+          data: rows,
+          columns,
+          rowKey: (row) => row.id,
+          features: [
+            extendFeature(groupingPanel<Row>(["team"]), [
+              slotRender(groupingPanelControlKey<Row>(), (props) =>
+                GroupingPanelChrome({ ...props, slots: incomplete })
+              ),
+            ]),
+          ],
+          urlSync: false,
+        })
+      )
+    );
+    expect(() => render(() => shell.renderGroupingPanel())).toThrow('"Chip"');
+  });
   it("renders drag boundaries and read-only aggregations in both directions without fallback controls", async () => {
     const scope = effectScope();
     cleanups.push(() => scope.stop());
@@ -588,6 +612,44 @@ describe("shared virtualized structure", () => {
   });
 });
 describe("neutral row move menu binding", () => {
+  it("names the control a kit's row reorder is missing", () => {
+    const scope = effectScope();
+    cleanups.push(() => scope.stop());
+    const incomplete: RowReorderControlSlots = {
+      Handle: () => null,
+      Button: () => null,
+      Menu: () => null,
+    };
+    Reflect.deleteProperty(incomplete, "Menu");
+    const shell = required(
+      scope.run(() =>
+        useDataTableShell({
+          data: rows,
+          columns,
+          rowKey: (row) => row.id,
+          features: [
+            extendFeature(groupingPanel<Row>(["team"]), [
+              slotRender(groupingPanelControlKey<Row>(), () => null),
+            ]),
+            extendFeature(
+              rowReorder<Row>(() => undefined),
+              [
+                slotRender(rowReorderControlKey<Row>(), (props) =>
+                  RowReorderChrome({ ...props, slots: incomplete })
+                ),
+              ]
+            ),
+          ],
+          urlSync: false,
+        })
+      )
+    );
+    const row = shell.desktop.value.bodySlots?.find(
+      (slot) => slot.kind === "row"
+    );
+    if (row?.kind !== "row") throw new Error("Row missing");
+    expect(() => row.wiring.reorder?.(false)).toThrow('"Menu"');
+  });
   it("routes cross-group confirmation to the host and keeps the destination menu locked until resolution", () => {
     const scope = effectScope();
     cleanups.push(() => scope.stop());
