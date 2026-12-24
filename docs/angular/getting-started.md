@@ -157,22 +157,22 @@ the median first usable rows from 6.94 to 6.44 s on desktop and 7.04 to
 `ng new` gives the production build a budget for the initial bundle: a warning
 at 500 kB and an error at 1 MB, counted before compression. A new application
 that holds only the first table of each kit's guide builds to these sizes
-(Angular 22.3.4, measured 2026-12-23):
+(Angular 22.3.4, measured 2026-12-24):
 
 | Kit              | Initial bundle |
 | ---------------- | -------------- |
-| Native           | 515 kB         |
-| Angular CDK      | 702 kB         |
-| Angular Aria     | 717 kB         |
-| ng-bootstrap     | 813 kB         |
-| Spartan          | 830 kB         |
-| ngx-bootstrap    | 844 kB         |
-| Taiga UI         | 961 kB         |
-| Angular Material | 1.03 MB        |
-| NG-ZORRO         | 1.66 MB        |
+| Native           | 524 kB         |
+| Angular CDK      | 725 kB         |
+| Angular Aria     | 741 kB         |
+| ng-bootstrap     | 838 kB         |
+| ngx-bootstrap    | 875 kB         |
+| Spartan          | 875 kB         |
+| Taiga UI         | 996 kB         |
+| Angular Material | 1.08 MB        |
+| NG-ZORRO         | 1.67 MB        |
 
-Every kit is over the warning. Angular Material and NG-ZORRO are over the
-error, which stops the build until the budget is raised. NG-ZORRO's stylesheet
+Every kit is over the warning, and Taiga UI just under the error. Angular
+Material and NG-ZORRO are over the error, which stops the build until the budget is raised. NG-ZORRO's stylesheet
 alone is 574 kB of its size.
 
 Set the budget to your application's own size in `angular.json`, under
