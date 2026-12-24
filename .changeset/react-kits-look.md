@@ -28,7 +28,7 @@ React tables use more of their library's own components, and phone cards read at
 - **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the menu, dialog or drawer around the field closes on the next one.
 - The button that removes a filter chip, takes a column or an aggregation out of the grouping or deletes a saved view has a target of at least 24 px, and 44 px on a phone, and a long filter value wraps inside its chip.
 - **Ant Design** 6.0 to 6.3: a filter chip's close icon has the same sizes, and Tab reaches it and Enter or Space removes the filter.
-- Detail, group, tree and column group chevrons point the way the table reads, and turn at once for a reader who asked for less motion.
+- Tree and column group toggles draw the same chevron as detail and group toggles. All four point the way the table reads, and turn at once for a reader who asked for less motion.
 - In Unstyled and shadcn, an Escape that drops a word being composed leaves a header's filter open.
 - **Radix**: stepping through the find matches leaves the focus on the match.
 - **Ant Design**: an open find bar, and a cell whose value was refused, leave the focus where you moved it.
@@ -37,7 +37,7 @@ React tables use more of their library's own components, and phone cards read at
 - **Ant Design**: with `virtualize()`, the last group can be scrolled to, on a desktop, in a `maxHeight` box and on a phone, a tree's phone cards are windowed too, and find brings a match in any group into view.
 - **Ant Design**: Enter, paste, fill and find act on the row you see in a table with groups, extra rows or pinned rows, `summaryRow` totals leave pinned totals out, and phone cards draw your `extraRows`.
 - The chevrons that open a tree's branch, fold a group and fold a column group have a press area of at least 24 px in Mantine, Radix, Unstyled and shadcn. The buttons keep their size, and your own classes and styles on them.
-- On a phone, a group's checkbox, its **Show more** button and the row move menu's button are 44 px targets in every kit, and so are Unstyled's group toggle and cell editors. A long group name wraps inside its card.
+- On a phone, a group's checkbox, its **Show more** button and the row move menu's button are 44 px targets in every kit, and so are Unstyled's group toggle and cell editors. A value that opens an editor is 44 px tall on a card. A long group name wraps inside its card, and its count stays on one line.
 - The totals card of a phone lists its columns as the rows' cards do, the label beside its value, in every kit, and a long total wraps.
 - **MUI**: in a right-to-left table, the space beside a phone card's checkbox and expand button is on their inner side, also without MUI's own right-to-left plugin.
 - **Ant Design**: a phone card shows a long title whole instead of cutting it to one line.
