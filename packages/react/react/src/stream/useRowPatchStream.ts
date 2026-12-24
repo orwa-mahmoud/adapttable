@@ -33,6 +33,7 @@ import {
 } from "@adapttable/core/stream";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useKept } from "../hooks/useKept";
 import { useLatest } from "../hooks/useLatest";
 export type { RowPatchStreamState } from "@adapttable/core/binding";
 
@@ -180,9 +181,9 @@ export function useRowPatchStream<TRow>(
     handle.current?.close();
   }, []);
 
-  return {
+  return useKept({
     status: wanted ? status : "idle",
     error: wanted ? error : null,
     close,
-  };
+  });
 }
