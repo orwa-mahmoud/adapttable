@@ -98,12 +98,13 @@ template-based feature only after the template query is available.
 
 ## Expansion, loading and scope
 
-The optional second argument is `{ defaultExpandedRowIds }`, the parent IDs
-that start expanded. Expansion uses the same state as [row detail](./row-expansion.md)
-and works on desktop rows and mobile cards. A returned `undefined` means
-that row has no nested table content; it does not remove the feature's
-disclosure column. A detail renderer can provide fallback content when both
-features are composed.
+The optional second argument names the open parents: `defaultExpandedRowIds` for
+the ones that start open, or `expandedRowIds` with `onExpandedRowIdsChange` to
+hold them in a signal of your own. Expansion uses the same options and state as
+[row detail](./row-expansion.md) and works on desktop rows and mobile cards. A
+returned `undefined` means that row has no nested table content; it does not
+remove the feature's disclosure column. A detail renderer can provide fallback
+content when both features are composed.
 
 The region is named from `label`; name it for the actual parent, such as
 “Orders for Ada,” rather than “Nested table.” Inner row IDs need to be

@@ -259,10 +259,14 @@ client grouping.
 
 ## Collapse groups, show aggregate footers and support mobile cards
 
-`collapsedGroupIds` and `onCollapsedGroupIdsChange` support controlled collapse.
-Use the stable group IDs the model supplies, not display captions that can be
-duplicated or localized. The headless grouping model also offers `expandAll`,
-`collapseAll` and `collapseToDepth` for custom controls.
+Groups start open. `grouping(groupBy, { defaultCollapsedGroupIds })` names the
+ones that start closed, with the IDs `onCollapsedGroupIdsChange` reports;
+`groupingPanel()` takes the same option. To hold the state yourself, pass
+`collapsedGroupIds` with `onCollapsedGroupIdsChange`. It is a plain list, so
+build the features in a `computed` that reads your signal. Use the stable group
+IDs the model supplies, not display captions that can be duplicated or
+localized. The headless grouping model also offers `expandAll`, `collapseAll`
+and `collapseToDepth` for custom controls.
 
 `groupAggregates` is a mapper from a group's rows to values keyed by column.
 [`aggregate()`](./aggregation.md) builds one and declares the operations the
