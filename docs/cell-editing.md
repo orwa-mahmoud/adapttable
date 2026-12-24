@@ -324,7 +324,7 @@ with the draft.
 Both levels may be async — "is this SKU real" is a request. The editor stays open
 and carries `aria-busy` while the check runs, and a newer draft supersedes an
 older check, so a stale answer can never mark a value the reader has already
-changed. A column with no validator commits synchronously, exactly as before.
+changed. A column with no validator commits synchronously.
 
 ## Saving, and what happens when it fails
 
@@ -803,6 +803,16 @@ press, as does a fill, a row saved with `rowEditing()` or a batch saved with
 back cell by cell through `editing()`, so compose it beside them: without it
 their saves are not recorded. Fifty gestures are
 kept by default — pass `{ depth: 200 }` to keep more.
+
+**Only what your handler accepted is recorded.** When the handler returns a
+promise, the edit joins the history once it resolves; a rejected save leaves
+nothing to undo. An undo or redo your handler rejects stays available, so the
+reader can try again. A row that got a new id through
+[`rekeyRow`](./realtime.md#row-identity) keeps its history: the undo is sent with
+the row as it is now.
+
+The value put back is the one the cell was edited from: `editValue` read through
+`parseValue`, else `sortValue`, else the value at the column's `key`.
 
 The keys live on the grid, so they need `cellNavigation()`. For visible
 controls, compose `undoRedoButtons()` beside `editHistory()`: Undo and Redo sit
