@@ -4,17 +4,20 @@
 import {
   AdaptContextMenuChrome,
   AdaptControl,
-  ADAPTTABLE_CONTEXT_MENU,
+  AdaptMenuKeys,
+  AdaptPanelFocus,
+  closeOnEscape,
+  type ContextMenuItemSlotProps,
   type ContextMenuSlots,
-  injectTableContextMenu,
+  type ContextMenuSurfaceSlotProps,
+  injectLiveContextMenu,
+  injectOutsidePress,
   type TableContextMenuOptions,
 } from "@adapttable/angular/adapter";
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
-  computed,
-  effect,
   ElementRef,
   inject,
   input,
@@ -53,14 +56,7 @@ const SEPARATOR_PROPS = {};
 })
 export class AdaptContextMenuItem {
   /** The entry and the action that closes the menu first. */
-  readonly props = input.required<{
-    readonly item: {
-      readonly label: string;
-      readonly disabled?: boolean;
-      readonly danger?: boolean;
-    };
-    readonly onSelect: () => void;
-  }>();
+  readonly props = input.required<ContextMenuItemSlotProps>();
 }
 
 /** The divider between groups of entries. */
@@ -79,7 +75,13 @@ export class AdaptContextMenuSeparator {
 @Component({
   selector: "adapt-context-menu-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdaptControl, NzCardModule, NzPopoverModule],
+  imports: [
+    AdaptMenuKeys,
+    AdaptPanelFocus,
+    AdaptControl,
+    NzCardModule,
+    NzPopoverModule,
+  ],
   template: `
     <span
       nz-popover
@@ -108,7 +110,9 @@ export class AdaptContextMenuSeparator {
         [class]="props().className"
         [dir]="direction()"
         [style.min-width.px]="180"
-        (keydown)="onKey($event)"
+        adaptMenuKeys
+        adaptPanelFocus
+        (keydown.escape)="escape($event)"
       >
         @for (row of props().rows; track row.item.key) {
           @if (row.item.separatorBefore === true) {
@@ -128,21 +132,7 @@ export class AdaptContextMenuSeparator {
 })
 export class AdaptContextMenuSurface {
   /** The chrome's surface props. */
-  readonly props = input.required<{
-    readonly at: { readonly x: number; readonly y: number };
-    readonly label: string;
-    readonly onClose: () => void;
-    readonly className?: string;
-    readonly rows: readonly {
-      readonly item: {
-        readonly key: string;
-        readonly separatorBefore?: boolean;
-      };
-      readonly onSelect: () => void;
-    }[];
-    readonly Item: ContextMenuSlots["Item"];
-    readonly Separator: ContextMenuSlots["Separator"];
-  }>();
+  readonly props = input.required<ContextMenuSurfaceSlotProps>();
   private readonly menu = viewChild<ElementRef<HTMLElement>>("menu");
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly direction = signal<"ltr" | "rtl">("ltr");
@@ -157,42 +147,18 @@ export class AdaptContextMenuSurface {
           ? "rtl"
           : "ltr"
       );
-      if (this.menu()) this.entries()[0]?.focus();
     });
-    effect((onCleanup) => {
-      const dismiss = (event: MouseEvent): void => {
-        const root = this.menu()?.nativeElement;
-        if (!root?.contains(event.target as Node)) this.props().onClose();
-      };
-      document.addEventListener("mousedown", dismiss, true);
-      onCleanup(() => {
-        document.removeEventListener("mousedown", dismiss, true);
-      });
-    });
+    injectOutsidePress(
+      () => this.menu()?.nativeElement,
+      () => {
+        this.props().onClose();
+      }
+    );
   }
 
-  /** Arrows walk the entries. Escape closes. */
-  protected onKey(event: KeyboardEvent): void {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      this.props().onClose();
-      return;
-    }
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    event.preventDefault();
-    const items = this.entries();
-    if (items.length === 0) return;
-    const at = items.indexOf(document.activeElement as HTMLElement);
-    const step = event.key === "ArrowDown" ? 1 : -1;
-    items[(at + step + items.length) % items.length]?.focus();
-  }
-
-  private entries(): HTMLElement[] {
-    return [
-      ...(this.menu()?.nativeElement.querySelectorAll<HTMLElement>(
-        '[role="menuitem"]:not([disabled])'
-      ) ?? []),
-    ];
+  /** Escape closes the menu and goes no further. */
+  protected escape(event: Event): void {
+    closeOnEscape(event, this.props().onClose);
   }
 }
 
@@ -203,8 +169,8 @@ const SLOTS: ContextMenuSlots = {
 };
 
 /**
- * The live menu: it follows `injectTableContextMenu`, publishes the
- * region handlers, and draws the chrome.
+ * The live menu: `injectLiveContextMenu` hands the table its region
+ * handlers, and the chrome draws what is open.
  */
 @Component({
   selector: "adapt-context-menu-live",
@@ -223,19 +189,8 @@ const SLOTS: ContextMenuSlots = {
 export class AdaptContextMenuLive<TRow> {
   /** The table's menu options. */
   readonly props = input.required<TableContextMenuOptions<TRow>>();
-  private readonly options = computed(() => this.props());
   /** The open state, the entries and the region handlers. */
-  readonly menu = injectTableContextMenu(this.options);
+  readonly menu = injectLiveContextMenu(this.props);
   /** The kit's surface, entries and divider. */
   readonly slots = SLOTS;
-  private readonly region = inject(ADAPTTABLE_CONTEXT_MENU, { optional: true });
-
-  constructor() {
-    effect((onCleanup) => {
-      this.region?.set(this.menu().region);
-      onCleanup(() => {
-        this.region?.set(null);
-      });
-    });
-  }
 }

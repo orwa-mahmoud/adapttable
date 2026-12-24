@@ -1,4 +1,8 @@
-import { scheduleTick, useElementRef } from "@adapttable/vue/adapter";
+import {
+  isComposingKey,
+  scheduleTick,
+  useElementRef,
+} from "@adapttable/vue/adapter";
 import { computed, defineComponent, h, shallowRef } from "vue";
 import { VaDateInput } from "vuestic-ui";
 
@@ -98,7 +102,8 @@ export const VuesticDateInput = defineComponent(
     }
     // Escape closes the calendar alone, so a panel around the field stays open.
     function keydown(event: KeyboardEvent): void {
-      if (event.key !== "Escape" || !open.value || event.isComposing) return;
+      if (event.key !== "Escape" || !open.value || isComposingKey(event))
+        return;
       event.stopPropagation();
       openChange(false);
       input.value?.focus();

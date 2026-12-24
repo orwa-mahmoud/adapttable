@@ -2,6 +2,7 @@ import {
   type AdaptTableFeature,
   featureOptionsOf,
   injectRowExpansion,
+  type MaybeSignal,
   type NestedTableFor,
   type Renderer,
   type RowDetailContext,
@@ -15,6 +16,8 @@ import {
   type Signal,
   untracked,
 } from "@angular/core";
+
+import { readMaybe } from "../store";
 
 /**
  * The live row detail while `rowDetail()` or `nestedTable()` is composed.
@@ -47,6 +50,8 @@ interface DetailPatch<TRow> {
   readonly renderRowDetail?: Renderer<RowDetailContext<TRow>>;
   readonly nestedTable?: NestedTableFor<TRow>;
   readonly defaultExpandedRowIds?: readonly string[];
+  readonly expandedRowIds?: MaybeSignal<readonly string[]>;
+  readonly onExpandedRowIdsChange?: (ids: string[]) => void;
 }
 
 /**
@@ -83,7 +88,16 @@ export function rowDetailOver<TRow>(
   if (!options.injector) assertInInjectionContext(injectRowDetail);
   const injector = options.injector ?? inject(Injector);
   const expansion = injectRowExpansion({
+    expandedIds: computed(() => {
+      const { expandedRowIds } = live();
+      return expandedRowIds === undefined
+        ? undefined
+        : readMaybe(expandedRowIds);
+    }),
     defaultExpandedIds: untracked(live).defaultExpandedRowIds,
+    onExpandedIdsChange: (ids) => {
+      untracked(live).onExpandedRowIdsChange?.(ids);
+    },
     injector,
   });
   return computed(() => {

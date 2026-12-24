@@ -1151,6 +1151,7 @@ export {
   rowScrollTarget,
   rowWindow,
   SummaryCellsCache,
+  trimItemSizes,
   virtualItemMeta,
   virtualizeIgnoredOnPage,
   virtualListElement,
@@ -1310,6 +1311,7 @@ export {
 } from "./actions/menuNavigation";
 export type { EditableColumnLike } from "./editing/cellEditing";
 export { openEditorFromCell } from "./editing/cellGesture";
+export { warnEditableWithoutWriter } from "./editing/editableWithoutWriter";
 export type {
   EditCommitSnapshot,
   EditCommitValidationFailure,
@@ -1837,6 +1839,7 @@ export { createGridFocusController } from "./focus/gridFocusController";
 export type {
   GridFocusController,
   GridFocusSnapshot,
+  GridHeaderClick,
   GridKeyEvent,
   PointerReleaseTarget,
 } from "./focus/gridNavigation";

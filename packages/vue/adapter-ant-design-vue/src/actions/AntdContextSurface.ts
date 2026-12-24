@@ -1,5 +1,6 @@
 import {
   type ContextMenuSurfaceProps,
+  isComposingKey,
   scheduleTick,
   useContextMenuSession,
 } from "@adapttable/vue/adapter";
@@ -78,7 +79,7 @@ export const AntdContextSurface = defineComponent(
                     !isCurrent() ||
                     event.key !== "Escape" ||
                     event.defaultPrevented ||
-                    event.isComposing ||
+                    isComposingKey(event) ||
                     // A submenu keeps the Escape that closes itself.
                     (target instanceof Element &&
                       target.closest('[role="menu"]') !== menu)

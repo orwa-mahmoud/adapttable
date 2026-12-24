@@ -1,5 +1,6 @@
 import {
   type DataTableClassNames,
+  isComposingKey,
   managedOverlayPanel,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
@@ -167,7 +168,7 @@ export function quasarSavedViewsPanelSlots(
             onKeydown: (event: KeyboardEvent) => {
               // What stands around the field closes on the Escape after this one.
               if (event.key === "Escape") event.stopPropagation();
-              if (event.isComposing) return;
+              if (isComposingKey(event)) return;
               if (event.key === "Enter") {
                 event.preventDefault();
                 event.stopPropagation();

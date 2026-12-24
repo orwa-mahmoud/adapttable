@@ -1,16 +1,10 @@
 /** A column's NG-ZORRO filter popover, preserving the binding's session. */
 import {
-  injectHeaderFilterOverlay,
-  type TableSource,
-} from "@adapttable/angular";
-import {
+  AdaptComposingKeys,
   AdaptIcon,
   AdaptPanelFocus,
-  defaultFilterRegistry,
   type FilterHeaderControlProps,
-  FILTERS_ICON,
-  hasActiveHeaderFilter,
-  headerFilterLabel,
+  injectHeaderFilterTrigger,
 } from "@adapttable/angular/adapter";
 import {
   AdaptAutoFilterForm,
@@ -23,7 +17,6 @@ import { DOCUMENT } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   effect,
   ElementRef,
   inject,
@@ -39,6 +32,7 @@ import { NzPopoverModule } from "ng-zorro-antd/popover";
 @Component({
   selector: "adapt-header-filter-trigger",
   imports: [
+    AdaptComposingKeys,
     AdaptPanelFocus,
     AdaptAutoFilterForm,
     AdaptIcon,
@@ -53,7 +47,7 @@ import { NzPopoverModule } from "ng-zorro-antd/popover";
       #anchor
       data-adapttable-part="filter-header-trigger"
       [class]="p.className"
-      [attr.data-adapttable-header-filter]="overlay.sessionId"
+      [attr.data-adapttable-header-filter]="filter.overlay.sessionId"
       style="display: inline-flex"
     >
       <button
@@ -65,38 +59,39 @@ import { NzPopoverModule } from "ng-zorro-antd/popover";
         type="button"
         [nzPopoverTrigger]="null"
         [nzPopoverBackdrop]="false"
-        [nzPopoverVisible]="overlay.open()"
+        [nzPopoverVisible]="filter.overlay.open()"
         [nzPopoverContent]="content"
         [nzPopoverPlacement]="
           direction() === 'rtl' ? 'bottomRight' : 'bottomLeft'
         "
         [nzPopoverOverlayStyle]="overlayStyle"
-        [attr.aria-label]="caption()"
-        [attr.aria-expanded]="overlay.open()"
+        [attr.aria-label]="filter.caption()"
+        [attr.aria-expanded]="filter.overlay.open()"
         aria-haspopup="dialog"
-        [attr.data-active]="active() ? '' : null"
+        [attr.data-active]="filter.active() ? '' : null"
         (click)="toggle($event)"
       >
-        <svg [adaptIcon]="icon"></svg>
+        <svg [adaptIcon]="filter.icon"></svg>
       </button>
     </span>
     <ng-template #content>
-      @if (overlay.open()) {
+      @if (filter.overlay.open()) {
         <div
           #panel
           role="dialog"
-          [attr.aria-label]="caption()"
+          [attr.aria-label]="filter.caption()"
           [dir]="direction()"
-          [attr.data-adapttable-header-filter]="overlay.sessionId"
+          [attr.data-adapttable-header-filter]="filter.overlay.sessionId"
+          adaptComposingKeys
           data-adapttable-part="filter-header-cell"
           adaptPanelFocus
           style="min-width: 20rem; max-width: calc(100vw - 32px)"
         >
           <adapt-auto-filter-form
             [defs]="[p.def]"
-            [source]="formSource()"
+            [source]="filter.source()"
             [labels]="p.labels"
-            [registry]="p.registry ?? registry"
+            [registry]="filter.registry()"
           />
         </div>
       }
@@ -107,29 +102,12 @@ export class AdaptHeaderFilterTrigger {
   /** The slot's props. */
   readonly props = input.required<FilterHeaderControlProps<unknown>>();
 
-  protected readonly icon = { ...FILTERS_ICON, width: 14, height: 14 };
-  protected readonly registry = defaultFilterRegistry;
+  /** The funnel's state, and its panel's. */
+  protected readonly filter = injectHeaderFilterTrigger(this.props, {
+    pointerDismiss: false,
+  });
   protected readonly overlayStyle = { zIndex: OVERLAY_Z };
   protected readonly direction = signal<"ltr" | "rtl">("ltr");
-  protected readonly caption = computed(() => {
-    const { def, labels } = this.props();
-    return headerFilterLabel(def, labels);
-  });
-  protected readonly active = computed(() =>
-    hasActiveHeaderFilter(this.props())
-  );
-  protected readonly overlay = injectHeaderFilterOverlay(
-    {
-      def: computed(() => this.props().def),
-      source: computed(() => this.props().source),
-      closeOnSelect: computed(() => this.props().closeOnSelect === true),
-      registry: computed(() => this.props().registry ?? defaultFilterRegistry),
-    },
-    { pointerDismiss: false }
-  );
-  protected readonly formSource = computed(
-    () => this.overlay.source() as TableSource<never>
-  );
   private readonly document = inject(DOCUMENT);
   private readonly anchor =
     viewChild.required<ElementRef<HTMLElement>>("anchor");
@@ -141,7 +119,7 @@ export class AdaptHeaderFilterTrigger {
 
   constructor() {
     effect((onCleanup) => {
-      if (!this.overlay.open()) return;
+      if (!this.filter.overlay.open()) return;
       const anchor = this.anchor().nativeElement;
       const unregister = registerOverlayOrigin(
         anchor,
@@ -149,12 +127,12 @@ export class AdaptHeaderFilterTrigger {
       );
       const outside = (event: Event): void => {
         if (overlayContains(anchor, event.target)) return;
-        this.overlay.setOpen(false);
+        this.filter.overlay.setOpen(false);
       };
       const escape = (event: KeyboardEvent): void => {
         if (event.key !== "Escape" || overlayEscapeHandled(event)) return;
         event.preventDefault();
-        this.overlay.setOpen(false);
+        this.filter.overlay.setOpen(false);
         this.trigger().nativeElement.focus();
       };
       this.document.addEventListener("pointerdown", outside);
@@ -172,6 +150,6 @@ export class AdaptHeaderFilterTrigger {
     const inherited =
       this.anchor().nativeElement.closest<HTMLElement>("[dir]")?.dir;
     this.direction.set(inherited === "rtl" ? "rtl" : "ltr");
-    this.overlay.setOpen(!this.overlay.open());
+    this.filter.overlay.setOpen(!this.filter.overlay.open());
   }
 }

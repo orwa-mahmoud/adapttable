@@ -1,8 +1,10 @@
 /** ng-bootstrap's anchored, backdrop-free filter overlay. */
 import {
+  AdaptComposingKeys,
   AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
+  isComposingKey,
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {
@@ -21,7 +23,7 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
 /** The kit owns placement, outside-click dismissal and Escape handling. */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [AdaptPanelFocus, NgTemplateOutlet, NgbPopover],
+  imports: [AdaptComposingKeys, AdaptPanelFocus, NgTemplateOutlet, NgbPopover],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -48,6 +50,7 @@ import { NgbPopover } from "@ng-bootstrap/ng-bootstrap/popover";
     </span>
     <ng-template #content>
       <div
+        adaptComposingKeys
         adaptPanelFocus
         data-ng-bootstrap-part="filters-popover"
         [style.max-height.px]="availableHeight()"
@@ -138,14 +141,14 @@ export class AdaptFilterPopover {
         if (
           event.key === "Escape" &&
           !event.defaultPrevented &&
-          !event.isComposing
+          !isComposingKey(event)
         ) {
           this.restoreFocus = true;
           overlay.close();
         }
       };
       const recordEscape = (event: KeyboardEvent): void => {
-        if (!event.isComposing) this.restoreFocus = event.key === "Escape";
+        if (!isComposingKey(event)) this.restoreFocus = event.key === "Escape";
       };
       const pointerdown = () => {
         this.restoreFocus = false;

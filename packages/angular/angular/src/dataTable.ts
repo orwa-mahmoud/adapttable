@@ -59,6 +59,7 @@ import {
   resolveTableLabels,
   responsiveColumns,
   rowAttributes,
+  sameItems,
   SCROLLED_CELL_STYLE,
   SEARCH_DEBOUNCE_MS,
   searchInputAttributes,
@@ -501,21 +502,26 @@ function dataTableWith<TRow>(
   const layout = computed(() => liveLayout() ?? declaredLayout());
   // The scroll box's width, reported by the desktop table while it is needed.
   const boxWidth = signal<number | undefined>(undefined);
-  const columns = computed(() => {
-    const mobile = isMobile();
-    const shown = visibleColumns(
+  const shownColumns = computed(() =>
+    visibleColumns(
       layout().visibleColumns as ColumnDef<TRow>[],
-      mobile ? "mobile" : "desktop"
-    );
-    // A card gives each column a line of its own, so it keeps them all.
-    return mobile
-      ? shown
-      : responsiveColumns({
-          columns: shown,
-          available: boxWidth(),
-          widths: widths(),
-        }).columns;
-  });
+      isMobile() ? "mobile" : "desktop"
+    )
+  );
+  // The same list while the same columns fit: a box that is resized keeps
+  // the rows as they are drawn.
+  const columns = computed(
+    () =>
+      // A card gives each column a line of its own, so it keeps them all.
+      isMobile()
+        ? shownColumns()
+        : responsiveColumns({
+            columns: shownColumns(),
+            available: boxWidth(),
+            widths: widths(),
+          }).columns,
+    { equal: sameItems }
+  );
   const columnIndices = computed(
     () => new Map(columns().map((column, index) => [column.key, index]))
   );

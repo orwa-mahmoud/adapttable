@@ -1,11 +1,7 @@
 import {
-  DELETE_ROW_ACTION_KEY,
-  DUPLICATE_ROW_ACTION_KEY,
-  PIN_BOTTOM_ACTION_KEY,
-  PIN_TOP_ACTION_KEY,
-  rowActionIcon,
-  rowEditIcon,
-  UNPIN_ROW_ACTION_KEY,
+  createRowActionIcons,
+  createRowEditIcons,
+  pathGlyph,
 } from "@adapttable/react/adapter";
 import type { ReactNode } from "react";
 
@@ -56,37 +52,33 @@ export const DuplicateRowIcon = (p: IconProps) => (
 );
 
 /** Outlined trash without inner stripes — Ant Design DeleteOutlined-ish. */
-export const DeleteRowIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M5 6h14" />
-    <path d="M10 6V4h4v2" />
-    <path d="M6 6v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6" />
-  </Svg>
+export const DeleteRowIcon = /* @__PURE__ */ pathGlyph<IconProps>(
+  Svg,
+  "M5 6h14",
+  "M10 6V4h4v2",
+  "M6 6v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6"
 );
 
 /** Thumbtack — Ant Design PushpinOutlined-ish. */
-export const PinTopIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M12 17v5" />
-    <path d="M8 3h8l-1 6 3 3v2H6v-2l3-3z" />
-  </Svg>
+export const PinTopIcon = /* @__PURE__ */ pathGlyph<IconProps>(
+  Svg,
+  "M12 17v5",
+  "M8 3h8l-1 6 3 3v2H6v-2l3-3z"
 );
 
 /** Thumbtack pointing down. */
-export const PinBottomIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M12 2v5" />
-    <path d="M8 21h8l-1-6 3-3V10H6v2l3 3z" />
-  </Svg>
+export const PinBottomIcon = /* @__PURE__ */ pathGlyph<IconProps>(
+  Svg,
+  "M12 2v5",
+  "M8 21h8l-1-6 3-3V10H6v2l3 3z"
 );
 
 /** Thumbtack with a slash. */
-export const UnpinRowIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M12 17v5" />
-    <path d="M8 3h8l-1 6 3 3v2H6v-2l3-3z" />
-    <path d="M4 4l16 16" />
-  </Svg>
+export const UnpinRowIcon = /* @__PURE__ */ pathGlyph<IconProps>(
+  Svg,
+  "M12 17v5",
+  "M8 3h8l-1 6 3 3v2H6v-2l3-3z",
+  "M4 4l16 16"
 );
 
 /** Three vertical dots — the row-actions menu trigger. */
@@ -99,54 +91,36 @@ export const MoreVerticalIcon = (p: IconProps) => (
 );
 
 /** Pencil — the control that opens a row for editing. */
-export const EditRowIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M4 20h4L18 10a2 2 0 0 0-3-3L5 17v3z" />
-    <path d="M14 6l4 4" />
-  </Svg>
+export const EditRowIcon = /* @__PURE__ */ pathGlyph<IconProps>(
+  Svg,
+  "M4 20h4L18 10a2 2 0 0 0-3-3L5 17v3z",
+  "M14 6l4 4"
 );
 
 /** Check mark — the row-mode save control. */
-export const SaveRowIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M4 12.5l5 5L20 6.5" />
-  </Svg>
+export const SaveRowIcon = /* @__PURE__ */ pathGlyph<IconProps>(
+  Svg,
+  "M4 12.5l5 5L20 6.5"
 );
 
 /** Cross — the row-mode cancel control. */
-export const CancelRowIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M6 6l12 12M18 6L6 18" />
-  </Svg>
+export const CancelRowIcon = /* @__PURE__ */ pathGlyph<IconProps>(
+  Svg,
+  "M6 6l12 12M18 6L6 18"
 );
 
-/**
- * Host `icon` wins. Built-in duplicate / delete / pin keys get this kit's
- * glyph so core can stay a key + label.
- */
-export function iconForRowAction(
-  action: Readonly<{ key: string; icon?: unknown }>
-): ReactNode | undefined {
-  return rowActionIcon(action, {
-    [DUPLICATE_ROW_ACTION_KEY]: <DuplicateRowIcon />,
-    [DELETE_ROW_ACTION_KEY]: <DeleteRowIcon />,
-    [PIN_TOP_ACTION_KEY]: <PinTopIcon />,
-    [PIN_BOTTOM_ACTION_KEY]: <PinBottomIcon />,
-    [UNPIN_ROW_ACTION_KEY]: <UnpinRowIcon />,
-  });
-}
+/** A row action's glyph: the host's `icon`, else this kit's for its key. */
+export const iconForRowAction = /* @__PURE__ */ createRowActionIcons({
+  Duplicate: DuplicateRowIcon,
+  Delete: DeleteRowIcon,
+  PinTop: PinTopIcon,
+  PinBottom: PinBottomIcon,
+  Unpin: UnpinRowIcon,
+});
 
-/**
- * The glyph this kit draws for a row-mode control.
- *
- * `icon` is the host's answer and wins: a node replaces the glyph, `false`
- * asks for the label as text. Only when the host said nothing does the kit
- * choose, by part.
- */
-export function iconForRowEditPart(part: string, icon?: unknown): ReactNode {
-  return rowEditIcon(part, icon, {
-    "row-edit-begin": <EditRowIcon />,
-    "row-edit-save": <SaveRowIcon />,
-    "row-edit-cancel": <CancelRowIcon />,
-  });
-}
+/** The glyph of a row's edit, save or cancel control, by its part. */
+export const iconForRowEditPart = /* @__PURE__ */ createRowEditIcons({
+  Edit: EditRowIcon,
+  Save: SaveRowIcon,
+  Cancel: CancelRowIcon,
+});

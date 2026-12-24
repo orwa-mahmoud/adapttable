@@ -10,18 +10,25 @@ import {
   type ContextMenuPoint,
   type TableLabels,
 } from "@adapttable/core";
-import { ACTION_LABELS, resolveFeatureLabels } from "@adapttable/core/binding";
 import {
+  ACTION_LABELS,
+  placeMenuAtPoint,
+  resolveFeatureLabels,
+} from "@adapttable/core/binding";
+import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   type ElementRef,
   input,
+  type Signal,
   type Type,
   viewChild,
 } from "@angular/core";
 
 import { AdaptControl } from "../control";
+import { injectOutsidePress } from "../focus/dismiss";
 
 const ACTION_GROUPS = [ACTION_LABELS] as const;
 
@@ -38,6 +45,73 @@ export interface ContextMenuSlots {
   readonly Item: Type<unknown>;
   /** The divider between groups of entries. */
   readonly Separator: Type<unknown>;
+}
+
+/**
+ * What a kit's menu surface is given.
+ *
+ * @public
+ */
+export interface ContextMenuSurfaceSlotProps {
+  /** Where the menu was opened, in viewport coordinates. */
+  readonly at: ContextMenuPoint;
+  /** The menu's accessible name. */
+  readonly label: string;
+  /** Close it, putting focus back where it came from. */
+  readonly onClose: () => void;
+  /** Class for the menu. */
+  readonly className?: string;
+  /** The entries, each with a select that closes the menu first. */
+  readonly rows: readonly {
+    readonly item: { readonly key: string; readonly separatorBefore?: boolean };
+    readonly onSelect: () => void;
+  }[];
+  /** The kit's entry. */
+  readonly Item: ContextMenuSlots["Item"];
+  /** The kit's divider. */
+  readonly Separator: ContextMenuSlots["Separator"];
+}
+
+/**
+ * What a kit's menu entry is given: the entry, and a select that closes the
+ * menu first.
+ *
+ * @public
+ */
+export interface ContextMenuItemSlotProps {
+  /** The entry. */
+  readonly item: {
+    readonly label: string;
+    readonly disabled?: boolean;
+    readonly danger?: boolean;
+  };
+  /** Close the menu, then run the entry. */
+  readonly onSelect: () => void;
+}
+
+/**
+ * Keep a kit's own menu element at the point it was opened, and close it on a
+ * press outside. For a kit whose library draws no menu at a point.
+ *
+ * @param menu - The menu element.
+ * @param props - The surface's props.
+ *
+ * @public
+ */
+export function injectMenuAtPoint(
+  menu: Signal<ElementRef<HTMLElement> | undefined>,
+  props: Signal<ContextMenuSurfaceSlotProps>
+): void {
+  afterRenderEffect(() => {
+    const element = menu()?.nativeElement;
+    if (element) placeMenuAtPoint(element, props().at);
+  });
+  injectOutsidePress(
+    () => menu()?.nativeElement,
+    () => {
+      props().onClose();
+    }
+  );
 }
 
 /**

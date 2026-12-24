@@ -1,4 +1,5 @@
 import {
+  isComposingKey,
   type TableAssistantMenuProps,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
@@ -48,7 +49,7 @@ export const ElementExamplesMenu = defineComponent(
     // The menu closes itself on Escape and hands focus back to its trigger,
     // so an Escape inside it never reaches the surface around the trigger.
     const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing) return;
+      if (event.key !== "Escape" || isComposingKey(event)) return;
       event.preventDefault();
       event.stopPropagation();
       dropdown.value?.handleClose();

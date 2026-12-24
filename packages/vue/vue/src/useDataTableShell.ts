@@ -4,7 +4,6 @@ import {
   createMemoryAdapter,
   type RowAction,
   sourceCapabilities,
-  stableKey,
   type TableDensity,
 } from "@adapttable/core";
 import {
@@ -17,12 +16,10 @@ import {
   createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
-  devWarn,
   editFieldName,
   type FeatureHostState,
   featureLabelsOf,
   type FeatureStateKey,
-  filterTreeSnapshot,
   FIND_BAR,
   flattenFeatures,
   gridRowCount,
@@ -33,14 +30,15 @@ import {
   resolveUrlAdapter,
   rowPositions,
   type RuntimeChromeInput,
-  sameFilterTree,
   scrollResetKeys,
+  selectionResetKey,
   showsCards,
   STATUS_BAR,
   TABLE_ASSISTANT,
   type TableRuntime,
   TableRuntimePublisher,
   type TableRuntimeView,
+  warnEditableWithoutWriter,
   withRowPinActions,
 } from "@adapttable/core/binding";
 import { type EditingBundle, isCellEditable } from "@adapttable/core/editing";
@@ -163,9 +161,6 @@ export type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./shell/shellContract";
-/** Warned when a column is editable and nothing takes its edits. */
-const EDITABLE_WITHOUT_WRITER =
-  "columns declare `editable` but no edit handler is composed, so cells cannot be edited. Add editing(handler) to features.";
 /**
  * Whether two navigation cell lists draw the same: each cell's own fields are
  * the same, its attributes have the same entries, and it has a fill handle in
@@ -444,22 +439,12 @@ export function useDataTableShell<TRow>(
     stickyTop: resolved.value.maxHeight != null ? 0 : resolved.value.stickyTop,
   }));
   watch(
-    () => {
-      const current = source.value;
-      return {
-        key: stableKey([current.search, current.extra, current.groupBy]),
-        tree: current.filterTree,
-        snapshot: current.filterTree
-          ? filterTreeSnapshot(current.filterTree)
-          : undefined,
-        selectedIds: toValue(resolved.value.selectedIds),
-      };
-    },
+    () => ({
+      key: selectionResetKey(source.value),
+      selectedIds: toValue(resolved.value.selectedIds),
+    }),
     (current, previous) => {
-      const sameTree = current.tree
-        ? sameFilterTree(current.tree, previous.snapshot)
-        : previous.snapshot === undefined;
-      if (current.key === previous.key && sameTree) return;
+      if (current.key === previous.key) return;
       // An explicit host selection arriving with a restored query owns that
       // scope. Ordinary query edits keep the same controlled value until reset.
       if (
@@ -578,13 +563,9 @@ export function useDataTableShell<TRow>(
       : [];
   const editing = state.get(editingModelKey<TRow>());
   watch(
-    () =>
-      table.allColumns.value.some((column) => column.editable) &&
-      !resolved.value.onCellEdit &&
-      !resolved.value.onRowEdit &&
-      !resolved.value.onBatchEdit,
-    (unwritten) => {
-      if (unwritten) devWarn(EDITABLE_WITHOUT_WRITER);
+    () => table.allColumns.value.some((column) => column.editable),
+    (editable) => {
+      warnEditableWithoutWriter(editable, resolved.value);
     },
     { immediate: true }
   );
@@ -632,7 +613,11 @@ export function useDataTableShell<TRow>(
     // rows, and a source may hand equal values over anew.
     keys: () => [
       ...scrollResetKeys(source.value, filterPanel.value?.count ?? 0),
-      stableKey([source.value.extra, source.value.filterTree]),
+      selectionResetKey({
+        search: "",
+        extra: source.value.extra,
+        filterTree: source.value.filterTree,
+      }),
     ],
     enabled: () => resolved.value.scrollToTopOnChange ?? true,
     offset: () => toValue(resolved.value.stickyTop) ?? 0,

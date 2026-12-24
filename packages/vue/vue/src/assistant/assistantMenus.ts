@@ -1,4 +1,5 @@
 /** The sessions of a kit's assistant sheet and shortcuts menu. */
+import { isComposingKey } from "@adapttable/core/binding";
 import { type ShallowRef, shallowRef, watch } from "vue";
 
 import { useScopeActivity } from "../store";
@@ -51,7 +52,7 @@ export function useShortcutsMenu(
     trigger,
     // An Escape inside the menu never reaches the surface around the trigger.
     keydown: (event) => {
-      if (event.key !== "Escape" || event.isComposing) return;
+      if (event.key !== "Escape" || isComposingKey(event)) return;
       event.preventDefault();
       event.stopPropagation();
       open.value = false;
@@ -95,7 +96,11 @@ export function useAssistantSheet(
     active,
     requestClose,
     keydown: (event) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        isComposingKey(event)
+      )
         return;
       event.preventDefault();
       event.stopPropagation();

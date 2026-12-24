@@ -1,3 +1,4 @@
+import { isComposingKey } from "@adapttable/vue/adapter";
 /**
  * Vuestic UI's dropdown cancels every Escape that reaches its content or its
  * anchor while it is open, even when the table owns the open state. The table
@@ -15,7 +16,7 @@ export function guardContentEscape(event: Event): void {
   if (
     event instanceof KeyboardEvent &&
     event.key === "Escape" &&
-    event.isComposing
+    isComposingKey(event)
   ) {
     event.stopPropagation();
     return;

@@ -74,7 +74,8 @@ export const ElementDateInput = defineComponent(
           type: "date",
           modelValue: DAY_TEXT.test(props.value) ? props.value : "",
           valueFormat: DAY_FORMAT,
-          disabled: props.disabled,
+          // Never left open: a disabled `ElForm` around the table would fill it.
+          disabled: props.disabled === true,
           ariaLabel: typeof label === "string" ? label : undefined,
           // As wide as the input it stands in for.
           style: [{ "--el-date-editor-width": "100%" }, attrs.style],

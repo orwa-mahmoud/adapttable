@@ -7,6 +7,7 @@ import {
   type CommandPaletteChromeProps as NeutralProps,
   type CommandPaletteSlots as NeutralSlots,
   createCommandList,
+  isComposingKey,
   resolveFeatureLabels,
   runCommand,
   tabTrapTarget,
@@ -217,7 +218,7 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
       if (
         !active.value ||
         event.defaultPrevented ||
-        event.isComposing ||
+        isComposingKey(event) ||
         (managed.value && !props.open)
       )
         return;

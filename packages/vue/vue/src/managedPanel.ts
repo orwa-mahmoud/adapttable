@@ -1,3 +1,4 @@
+import { isComposingKey } from "@adapttable/core/binding";
 import type { Direction } from "@adapttable/core";
 import { onScopeDispose, type ShallowRef, shallowRef, watch } from "vue";
 
@@ -101,7 +102,7 @@ export function useManagedPanel(
     // An Escape an inner control handled, or one an input method owns, stays
     // inside the panel: a library's focus trap would let go on it.
     const handled = options.handled?.(event) ?? event.defaultPrevented;
-    if (handled || event.isComposing) return;
+    if (handled || isComposingKey(event)) return;
     event.preventDefault();
     close("escape");
   };

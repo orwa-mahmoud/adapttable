@@ -89,6 +89,23 @@ describe("a body cell's attributes", () => {
     expect(JSON.stringify(cell().style)).toContain("240");
   });
 
+  it("are the same records while a resized box holds the same columns", async () => {
+    const { fixture, view, cell } = await mount(undefined, [columnLayout()]);
+    view().table.layout().setPinned("id", "start");
+    view().table.reportPinBoxWidth(900);
+    await fixture.whenStable();
+    const [first, second, row] = [
+      cell(),
+      cell(1),
+      view().bodyCells().get("one"),
+    ];
+    view().table.reportPinBoxWidth(890);
+    await fixture.whenStable();
+    expect(view().bodyCells().get("one")).toBe(row);
+    expect(cell()).toBe(first);
+    expect(cell(1)).toBe(second);
+  });
+
   it("flash through a host function that reads no signal", async () => {
     let flashing = false;
     const { cell } = await mount((id) => flashing && id === "one");

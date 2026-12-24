@@ -4,23 +4,20 @@
 import {
   AdaptContextMenuChrome,
   AdaptControl,
-  ADAPTTABLE_CONTEXT_MENU,
+  AdaptMenuKeys,
+  AdaptPanelFocus,
+  closeOnEscape,
+  type ContextMenuItemSlotProps,
   type ContextMenuSlots,
-  injectTableContextMenu,
+  type ContextMenuSurfaceSlotProps,
+  injectLiveContextMenu,
   type TableContextMenuOptions,
 } from "@adapttable/angular/adapter";
 import { ɵinjectBootstrapOverlayContainer as injectBootstrapOverlayContainer } from "@adapttable/ngx-bootstrap";
 import {
-  afterEveryRender,
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  computed,
-  DestroyRef,
-  Directive,
-  effect,
-  ElementRef,
-  inject,
   input,
   signal,
 } from "@angular/core";
@@ -55,14 +52,7 @@ const SEPARATOR_PROPS = {};
 })
 export class AdaptContextMenuItem {
   /** The entry and the action that closes the menu first. */
-  readonly props = input.required<{
-    readonly item: {
-      readonly label: string;
-      readonly disabled?: boolean;
-      readonly danger?: boolean;
-    };
-    readonly onSelect: () => void;
-  }>();
+  readonly props = input.required<ContextMenuItemSlotProps>();
 }
 
 /** The divider between groups of entries. */
@@ -81,93 +71,14 @@ export class AdaptContextMenuSeparator {
   readonly props = input.required<object>();
 }
 
-const ENABLED_ENTRY =
-  '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])';
-
-/**
- * The keyboard of the menu element: focus on the first entry, the walk with
- * the arrows, Home and End, and Escape. It sits on the element itself, which
- * ngx-bootstrap attaches to the application, outside the surface's own view.
- */
-@Directive({
-  selector: "[adaptContextMenuKeyboard]",
-  host: { "(keydown)": "onKeyDown($event)" },
-})
-export class AdaptContextMenuKeyboard {
-  /** Closes the menu. */
-  readonly closeMenu = input.required<() => void>({
-    alias: "adaptContextMenuKeyboard",
-  });
-  private readonly menu =
-    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private frame = 0;
-
-  constructor() {
-    const entering = afterEveryRender(() => {
-      if (!this.entries().length) return;
-      entering.destroy();
-      this.enter();
-    });
-    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.frame));
-  }
-
-  /**
-   * Focus the first entry. ngx-bootstrap keeps the menu invisible until it is
-   * placed, a frame after it is drawn, and an invisible entry cannot take
-   * focus, so a refused focus is asked for again on the next frame.
-   */
-  private enter(): void {
-    const first = this.entries()[0];
-    first?.focus({ preventScroll: true });
-    if (first && first !== this.menu.ownerDocument.activeElement)
-      this.frame = requestAnimationFrame(() => this.enter());
-  }
-
-  protected onKeyDown(event: KeyboardEvent): void {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      this.closeMenu()();
-      return;
-    }
-    const entries = this.entries();
-    if (!entries.length) return;
-    const current = entries.indexOf(
-      this.menu.ownerDocument.activeElement as HTMLElement
-    );
-    let next: number;
-    switch (event.key) {
-      case "ArrowDown":
-        next = (current + 1) % entries.length;
-        break;
-      case "ArrowUp":
-        next = (current - 1 + entries.length) % entries.length;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = entries.length - 1;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    entries[next]?.focus();
-  }
-
-  private entries(): HTMLElement[] {
-    return [...this.menu.querySelectorAll<HTMLElement>(ENABLED_ENTRY)];
-  }
-}
-
 /** The menu surface: where it opens, and the outside press. */
 @Component({
   selector: "adapt-context-menu-surface",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    AdaptContextMenuKeyboard,
+    AdaptMenuKeys,
+    AdaptPanelFocus,
+
     AdaptControl,
     BsDropdownDirective,
     BsDropdownToggleDirective,
@@ -196,7 +107,9 @@ export class AdaptContextMenuKeyboard {
       <div
         class="dropdown-menu"
         *dropdownMenu
-        [adaptContextMenuKeyboard]="props().onClose"
+        adaptMenuKeys
+        adaptPanelFocus
+        (keydown.escape)="escape($event)"
         role="menu"
         tabindex="-1"
         data-adapttable-part="context-menu"
@@ -223,21 +136,7 @@ export class AdaptContextMenuSurface {
   protected readonly overlayContainer = injectBootstrapOverlayContainer();
   protected readonly ready = signal(false);
   /** The chrome's surface props. */
-  readonly props = input.required<{
-    readonly at: { readonly x: number; readonly y: number };
-    readonly label: string;
-    readonly onClose: () => void;
-    readonly className?: string;
-    readonly rows: readonly {
-      readonly item: {
-        readonly key: string;
-        readonly separatorBefore?: boolean;
-      };
-      readonly onSelect: () => void;
-    }[];
-    readonly Item: ContextMenuSlots["Item"];
-    readonly Separator: ContextMenuSlots["Separator"];
-  }>();
+  readonly props = input.required<ContextMenuSurfaceSlotProps>();
   /** The divider takes no fields. */
   protected readonly separatorProps = SEPARATOR_PROPS;
 
@@ -250,6 +149,11 @@ export class AdaptContextMenuSurface {
   protected closed(open: boolean): void {
     if (!open) this.props().onClose();
   }
+
+  /** Escape closes the menu and goes no further. */
+  protected escape(event: Event): void {
+    closeOnEscape(event, this.props().onClose);
+  }
 }
 
 const SLOTS: ContextMenuSlots = {
@@ -259,8 +163,8 @@ const SLOTS: ContextMenuSlots = {
 };
 
 /**
- * The live menu: it follows `injectTableContextMenu`, publishes the
- * region handlers, and draws the chrome.
+ * The live menu: `injectLiveContextMenu` hands the table its region
+ * handlers, and the chrome draws what is open.
  */
 @Component({
   selector: "adapt-context-menu-live",
@@ -279,19 +183,8 @@ const SLOTS: ContextMenuSlots = {
 export class AdaptContextMenuLive<TRow = unknown> {
   /** The table's menu options. */
   readonly props = input.required<TableContextMenuOptions<TRow>>();
-  private readonly options = computed(() => this.props());
   /** The open state, the entries and the region handlers. */
-  readonly menu = injectTableContextMenu(this.options);
+  readonly menu = injectLiveContextMenu(this.props);
   /** The kit's surface, entries and divider. */
   readonly slots = SLOTS;
-  private readonly region = inject(ADAPTTABLE_CONTEXT_MENU, { optional: true });
-
-  constructor() {
-    effect((onCleanup) => {
-      this.region?.set(this.menu().region);
-      onCleanup(() => {
-        this.region?.set(null);
-      });
-    });
-  }
 }

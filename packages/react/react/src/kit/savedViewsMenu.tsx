@@ -20,6 +20,7 @@ import { outsideComposition } from "../editing/composition";
 import type { SavedViewsSlotProps } from "../features/slotKeys";
 import { keepFocusNear } from "../overlays/keepFocusNear";
 import { useEscapeClose } from "../overlays/useEscapeClose";
+import { useFieldEscape } from "../overlays/useFieldEscape";
 import { useSavedViews } from "../url/useSavedViews";
 import { anchoredTrigger } from "./anchoredTrigger";
 import { spaceBelow } from "./panelHeight";
@@ -116,6 +117,16 @@ export function createSavedViewsMenu(
       anchorRef.current?.focus();
     };
     useEscapeClose(open, close);
+    // A typed name is a layer of its own: Escape clears it first.
+    useFieldEscape(
+      open,
+      nameRef,
+      name === ""
+        ? undefined
+        : () => {
+            setName("");
+          }
+    );
     return (
       <Popover
         open={open}

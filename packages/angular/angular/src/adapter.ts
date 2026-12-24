@@ -18,11 +18,16 @@ export {
 } from "./actions/commandPaletteChrome";
 export {
   AdaptContextMenuChrome,
+  type ContextMenuItemSlotProps,
   type ContextMenuRow,
   type ContextMenuSlots,
+  type ContextMenuSurfaceSlotProps,
+  injectMenuAtPoint,
 } from "./actions/contextMenuChrome";
 export {
   AdaptCommandEmpty,
+  type CommandInputSlotProps,
+  type CommandItemSlotProps,
   commandPaletteInputValue,
 } from "./actions/kitCommandPaletteShared";
 export {
@@ -36,6 +41,7 @@ export {
 export { rowActionsFor, type RowActionsOptions } from "./actions/rowActions";
 export {
   ADAPTTABLE_CONTEXT_MENU,
+  injectLiveContextMenu,
   injectTableContextMenu,
   type TableContextMenu,
   type TableContextMenuOptions,
@@ -89,6 +95,7 @@ export {
   closeDialogOnEscape,
   tableAssistantButtonInlineStyle,
 } from "./assistant/kitAssistantShared";
+export { syncNativeDialog } from "./assistant/syncNativeDialog";
 export {
   AdaptTableAssistantChrome,
   type TableAssistantChromeProps,
@@ -169,6 +176,10 @@ export {
   rowEditControls,
   type RowEditControlsOptions,
 } from "./editing/rowEditGate";
+export {
+  type RowEditButtonFace,
+  rowEditButtonFace,
+} from "./editing/rowEditGlyphs";
 export { rowEditingSignature, rowIsDirty } from "./editing/rowEditingHelpers";
 export { AdaptExportAnnouncer } from "./export/exportAnnouncer";
 export {
@@ -192,10 +203,14 @@ export {
   createFilterFieldId,
 } from "./filters/filterFieldModels";
 export {
+  AdaptFilterHeaderControlModel,
+  AdaptFilterHeaderRowModel,
+  injectTableHostDisplay,
+} from "./filters/filterHeaderModels";
+export {
   AdaptFilterHeaderChrome,
   AdaptFilterHeaderControlChrome,
   type FilterHeaderSlots,
-  injectTableHostDisplay,
 } from "./filters/filterHeaderRow";
 export {
   AdaptFilterTreeChrome,
@@ -210,18 +225,30 @@ export {
   withFilterWidgets,
 } from "./filters/filterWidgets";
 export {
+  type HeaderFilterTrigger,
+  injectHeaderFilterTrigger,
+} from "./filters/headerFilterTrigger";
+export { injectPanelUnderTrigger } from "./filters/placeUnderTrigger";
+export {
   type FiltersMode,
   type FiltersView,
   filtersViewFor,
   type FiltersViewInput,
 } from "./filters/tableFilters";
-export { AdaptFindBarChrome, type FindBarSlots } from "./find/findBar";
+export {
+  AdaptFindBarChrome,
+  FIND_GLYPH,
+  type FindBarSlots,
+} from "./find/findBar";
+export { AdaptComposingKeys } from "./focus/composingKeys";
+export { AdaptFieldEscape } from "./focus/fieldEscape";
 export {
   AdaptColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxProps,
   columnSelectLabel,
   type ColumnSelectSlots,
 } from "./focus/columnSelectCheckbox";
+export { closeOnEscape, injectOutsidePress } from "./focus/dismiss";
 export {
   AdaptFillHandleChrome,
   type FillHandleChromeProps,
@@ -307,7 +334,10 @@ export { injectPopoverSpace } from "./layout/popoverSpace";
 export {
   AdaptSidePanelChrome,
   AdaptSidePanelLayout,
+  type SidePanelCloseSlotProps,
+  type SidePanelFrameSlotProps,
   type SidePanelSlots,
+  type SidePanelTabSlotProps,
 } from "./layout/sidePanelChrome";
 export { AdaptTableRegion } from "./layout/tableRegion";
 export {
@@ -556,6 +586,7 @@ export {
   type IconDescriptor,
   insertExtraRows,
   insertExtrasBeforeRows,
+  isComposingKey,
   isCurrentMatchCell,
   isDangerColor,
   isExtraEntry,

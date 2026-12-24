@@ -47,6 +47,55 @@ export interface SidePanelSlots {
 }
 
 /**
+ * What a kit's docked frame is given.
+ *
+ * @public
+ */
+export interface SidePanelFrameSlotProps {
+  /** The edge it docks to. */
+  readonly side: SidePanelSide;
+  /** Class for the frame. */
+  readonly className?: string;
+  /** The tabs and the close control. */
+  readonly header?: TemplateRef<unknown>;
+  /** The open panel's content. */
+  readonly body?: TemplateRef<unknown>;
+}
+
+/**
+ * What a kit's tab is given.
+ *
+ * @public
+ */
+export interface SidePanelTabSlotProps {
+  /** The panel the tab opens. */
+  readonly panel: { readonly key: string; readonly label?: string };
+  /** Whether its panel is the open one. */
+  readonly selected: boolean;
+  /** The tab button's own props. */
+  readonly buttonProps: {
+    readonly id: string;
+    readonly tabIndex: number;
+    readonly "aria-selected": boolean;
+    readonly "aria-controls": string;
+    readonly onClick: () => void;
+    readonly onKeyDown: (event: KeyboardEvent) => void;
+  };
+}
+
+/**
+ * What a kit's close control is given.
+ *
+ * @public
+ */
+export interface SidePanelCloseSlotProps {
+  /** The accessible name. */
+  readonly label: string;
+  /** Closes the panel. */
+  readonly onClose: () => void;
+}
+
+/**
  * Place a panel beside the table body.
  *
  * Absent a panel, the body is projected unchanged, unless the region is

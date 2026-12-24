@@ -8,6 +8,7 @@ import {
   AdaptColumnMenuEdgeRowModel,
   AdaptColumnMenuModel,
   AdaptColumnMenuRowModel,
+  AdaptComposingKeys,
   AdaptIcon,
   AdaptLiveRegion,
   injectPopoverSpace,
@@ -263,6 +264,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptComposingKeys,
     AdaptColumnMenuRow,
     AdaptColumnMenuEdgeRow,
     NgbDropdown,
@@ -308,6 +310,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         @if (popover.open()) {
           <div
             role="dialog"
+            adaptComposingKeys
             #panel
             data-ng-bootstrap-part="column-menu-panel"
             [attr.aria-label]="p.labels.columns"

@@ -6,7 +6,7 @@
  * gets wrong: reordering that needs a mouse, and a rename you cannot escape.
  */
 import type { SavedView } from "@adapttable/react";
-import { MantineProvider } from "@mantine/core";
+import { MantineProvider, Modal } from "@mantine/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -40,6 +40,13 @@ function renderPanel(
   );
   return handlers;
 }
+
+/** A control by its name, also while a modal still fades in. */
+const byLabel = (name: string) => {
+  const found = document.querySelector<HTMLElement>(`[aria-label="${name}"]`);
+  if (!found) throw new Error(`No control is named ${name}`);
+  return found;
+};
 
 const rows = () =>
   document.querySelectorAll('[data-adapttable-part="saved-view-row"]');
@@ -223,6 +230,32 @@ describe("SavedViewsPanel", () => {
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Apply view");
     // Described by the tooltip, still named by the view.
     expect(apply).toHaveAccessibleName("Mine");
+  });
+
+  it("ends a rename on Escape and leaves Mantine's modal around it open", () => {
+    const onClose = vi.fn();
+    const ignore = vi.fn();
+    render(
+      <Wrapper>
+        <Modal opened onClose={onClose} transitionProps={{ duration: 0 }}>
+          <SavedViewsPanel
+            views={VIEWS}
+            onApply={ignore}
+            onRename={ignore}
+            onMove={ignore}
+            onSetDefault={ignore}
+            onRemove={ignore}
+          />
+        </Modal>
+      </Wrapper>
+    );
+    fireEvent.click(byLabel("Rename view: Mine"));
+    fireEvent.keyDown(byLabel("View name"), { key: "Escape" });
+    expect(document.querySelector('[aria-label="View name"]')).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(byLabel("Rename view: Mine"), { key: "Escape" });
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("says so when nothing has been saved", () => {

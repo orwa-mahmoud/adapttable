@@ -8,6 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { gridRowAttributes } from "../focus/gridAria";
 import {
   bodyRowEntries,
   buildTreeEntries,
@@ -295,8 +296,16 @@ describe("bodyRowEntries", () => {
 });
 
 describe("treeTableAria", () => {
-  it("makes the table a treegrid that counts its header and every entry", () => {
-    expect(treeTableAria(4)).toEqual({ role: "treegrid", "aria-rowcount": 5 });
+  it("makes the table a treegrid that counts every entry, as rows are indexed", () => {
+    const entries = 4;
+    expect(treeTableAria(entries)).toEqual({
+      role: "treegrid",
+      "aria-rowcount": entries,
+    });
+    // The last entry reads "row 4 of 4".
+    expect(
+      gridRowAttributes({ enabled: true, windowed: false }, entries - 1)
+    ).toEqual({ "aria-rowindex": entries });
   });
 
   it("leaves a table whose rows are not a tree alone", () => {

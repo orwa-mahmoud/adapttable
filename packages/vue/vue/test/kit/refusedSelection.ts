@@ -4,16 +4,10 @@ import {
 } from "@adapttable/core/conformance";
 import type { grouping } from "@adapttable/vue/features";
 import { expect } from "vitest";
-import {
-  type App,
-  type Component,
-  createApp,
-  h,
-  nextTick,
-  shallowRef,
-} from "vue";
+import { type App, type Component, createApp, h, shallowRef } from "vue";
 
 import { selection } from "../../src/features/headlessFactories";
+import { boxIn, isChecked, settle, textOfIds } from "./harness";
 
 /** A Vue kit as the shared refused-selection suite drives it. */
 export interface VueRefusedSelectionKit {
@@ -37,49 +31,17 @@ const ROWS: Row[] = [
   { id: "3", name: "Linus", team: "Kits" },
 ];
 
-const BOX =
-  'input[type="checkbox"]:not([aria-hidden="true"]), [role="checkbox"]';
-
-/** The checkbox assistive technology meets inside `scope`, or `scope` itself. */
-function boxIn(scope: Element | null): HTMLElement {
-  if (!scope) throw new Error("the checkbox's place is not drawn");
-  const box = scope.matches(BOX)
-    ? scope
-    : (scope.querySelector(BOX) ?? scope.closest(BOX));
-  if (!(box instanceof HTMLElement))
-    throw new Error("no checkbox is drawn in its place");
-  return box;
-}
-
 /** The name a screen reader announces for `box`. */
 function accessibleName(box: HTMLElement): string {
   const own = box.getAttribute("aria-label");
   if (own) return own;
   const labelledBy = box.getAttribute("aria-labelledby");
-  if (labelledBy)
-    return labelledBy
-      .split(/\s+/)
-      .map((id) => document.getElementById(id)?.textContent ?? "")
-      .join(" ")
-      .trim();
+  if (labelledBy) return textOfIds(labelledBy);
   const labels = box instanceof HTMLInputElement ? [...(box.labels ?? [])] : [];
   return labels
     .map((label) => label.textContent)
     .join(" ")
     .trim();
-}
-
-function isChecked(box: HTMLElement): boolean {
-  return box instanceof HTMLInputElement
-    ? box.checked
-    : box.getAttribute("aria-checked") === "true";
-}
-
-async function settle(): Promise<void> {
-  for (let turn = 0; turn < 4; turn += 1) {
-    await nextTick();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  }
 }
 
 interface Place {

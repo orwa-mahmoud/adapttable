@@ -23,8 +23,13 @@ import {
   partitionGroupedRows,
 } from "../grouping/groupRows";
 import { stableKey } from "../utils/stableKey";
-import { type Derivation, derivedRecord, type DerivedStage } from "./evaluator";
-import type { IncrementalViewConfig } from "./incremental";
+import {
+  type Derivation,
+  derivedRecord,
+  type DerivedStage,
+  type Evaluation,
+} from "./evaluator";
+import type { IncrementalView, IncrementalViewConfig } from "./incremental";
 import {
   createIncrementalAggregate,
   type IncrementalAggregate,
@@ -55,8 +60,8 @@ const derivedStates = /* @__PURE__ */ new WeakMap<
 >();
 
 /**
- * What only lays the groups out: folding, paging, footers, labels, order and
- * filter. A change to these alone keeps the partition and the totals.
+ * What only lays the groups out: folding, paging, footers and labels. A change
+ * to these alone keeps the partition and the totals.
  */
 function layoutFingerprint<TRow>(config: IncrementalViewConfig<TRow>): string {
   return stableKey({
@@ -68,13 +73,6 @@ function layoutFingerprint<TRow>(config: IncrementalViewConfig<TRow>): string {
     rowPageSize: config.rowPageSize ?? null,
     paging: config.paging ?? null,
     blankLabel: config.blankLabel ?? null,
-    // A named order is a value and is compared as one; a comparator is a
-    // function, which a host that changes it signals through `derivedKey`.
-    groupSort:
-      typeof config.groupSort === "string"
-        ? config.groupSort
-        : config.groupSort !== undefined,
-    hasGroupFilter: config.groupFilter !== undefined,
   });
 }
 
@@ -93,6 +91,47 @@ function contentFingerprint<TRow>(config: IncrementalViewConfig<TRow>): string {
     aggregateSpec: config.aggregateSpec ?? null,
     aggregateOptions: config.aggregateOptions ?? null,
   });
+}
+
+/** Whether two entries at one place draw the same thing of one partition. */
+function sameEntry<TRow>(
+  a: GroupedFlatEntry<TRow>,
+  b: GroupedFlatEntry<TRow>
+): boolean {
+  if (a.kind !== b.kind || a.key !== b.key) return false;
+  return (
+    a.kind !== "groupMore" ||
+    b.kind !== "groupMore" ||
+    a.remaining === b.remaining
+  );
+}
+
+/**
+ * Whether the group order and filter still answer as they did for `view`. A
+ * new function may read the host's own state, so it is asked again over the
+ * kept buckets. When it answers alike, as an inline one does on most renders,
+ * the entries stay the ones already drawn.
+ */
+function sameOrderAndFilter<TRow>(
+  view: IncrementalView<TRow>,
+  evaluation: Evaluation<TRow>,
+  config: IncrementalViewConfig<TRow>
+): boolean {
+  const { config: before, derivation } = evaluation;
+  if (
+    before.groupSort === config.groupSort &&
+    before.groupFilter === config.groupFilter
+  ) {
+    return true;
+  }
+  const partitions = stateOf(derivation)?.partitions;
+  if (!partitions) return true;
+  const drawn = view.groups ?? [];
+  const next = flattenGroupPartitions(partitions, flattenOptions(config));
+  return (
+    next.length === drawn.length &&
+    next.every((entry, index) => sameEntry(entry, drawn[index]!))
+  );
 }
 
 /**
@@ -328,7 +367,8 @@ export function groupsAndTotals<TRow>(): DerivedStage<TRow> {
         contentFingerprint(before) === contentFingerprint(config);
       if (
         sameContent &&
-        layoutFingerprint(before) === layoutFingerprint(config)
+        layoutFingerprint(before) === layoutFingerprint(config) &&
+        sameOrderAndFilter(view, evaluation, config)
       ) {
         return undefined;
       }

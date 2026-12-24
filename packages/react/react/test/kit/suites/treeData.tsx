@@ -389,10 +389,10 @@ export function windowedTreeTests(
         'tbody [data-adapttable-part="row"]'
       );
       expect(drawn.length).toBeLessThan(200);
-      // The branch, its 200 children, and the header row.
+      // The branch and its 200 children.
       expect(
         document.querySelector('[data-adapttable-part="table"]')
-      ).toHaveAttribute("aria-rowcount", "202");
+      ).toHaveAttribute("aria-rowcount", "201");
     });
   });
 }

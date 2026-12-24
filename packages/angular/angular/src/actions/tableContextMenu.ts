@@ -185,3 +185,26 @@ export function injectTableContextMenu<TRow>(
     };
   });
 }
+
+/**
+ * The menu a kit's live component draws: {@link injectTableContextMenu}, with
+ * its region handlers handed to the table while the component lives.
+ *
+ * @param options - The live component's props.
+ * @returns The state to render.
+ *
+ * @public
+ */
+export function injectLiveContextMenu<TRow>(
+  options: Signal<TableContextMenuOptions<TRow>>
+): Signal<TableContextMenu> {
+  const menu = injectTableContextMenu(options);
+  const region = inject(ADAPTTABLE_CONTEXT_MENU, { optional: true });
+  effect((onCleanup) => {
+    region?.set(menu().region);
+    onCleanup(() => {
+      region?.set(null);
+    });
+  });
+  return menu;
+}

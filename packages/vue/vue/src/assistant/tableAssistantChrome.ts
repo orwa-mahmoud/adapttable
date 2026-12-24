@@ -15,6 +15,7 @@ import {
   assistantRejoinable,
   assistantWithGreeting,
   assistantWorkingText,
+  isComposingKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import {
@@ -153,7 +154,7 @@ const ApprovalModalContent = /*#__PURE__*/ defineComponent(
             if (
               event.key !== "Escape" ||
               event.defaultPrevented ||
-              event.isComposing
+              isComposingKey(event)
             )
               return;
             event.preventDefault();

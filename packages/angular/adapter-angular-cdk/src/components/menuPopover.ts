@@ -4,6 +4,7 @@
  * sits under its trigger inside the viewport. Native is this kit's kit, so
  * the popover is its own.
  */
+import { isComposingKey } from "@adapttable/angular/adapter";
 import { effect, type Injector, type Signal, signal } from "@angular/core";
 
 /** The fixed panel's own style; the look stays with the host's CSS. */
@@ -53,7 +54,12 @@ export function menuPopover(
         close();
       };
       const onKey = (event: KeyboardEvent): void => {
-        if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (
+          event.key !== "Escape" ||
+          event.defaultPrevented ||
+          isComposingKey(event)
+        )
+          return;
         event.preventDefault();
         close();
         elements.trigger()?.focus();

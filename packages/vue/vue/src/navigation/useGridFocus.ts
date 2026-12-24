@@ -14,6 +14,7 @@ import {
   gridFillHandleCell,
   type GridFocusState,
   gridRowAttributes,
+  isComposingKey,
   isGridColumnSelected,
   reportedCellRange,
 } from "@adapttable/core/binding";
@@ -113,20 +114,10 @@ export function useGridFocus<TRow>(
     event: MouseEvent,
     sortable?: boolean
   ): void => {
-    if (
-      !event.ctrlKey &&
-      !event.metaKey &&
-      event.target instanceof Element &&
-      event.target !== event.currentTarget &&
-      event.target.closest(
-        "button,input,select,textarea,summary,label,a[href],[contenteditable=true],[role=button]"
-      )
-    )
-      return;
     run(() => controller.clickHeader(col, event, sortable));
   };
   const keyDown = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.isComposing || event.altKey) return;
+    if (event.defaultPrevented || isComposingKey(event) || event.altKey) return;
     const target = event.target;
     if (target instanceof Element && target !== event.currentTarget) {
       // An open editor keeps its own keys. A control inside the cell — the

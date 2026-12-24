@@ -4,17 +4,10 @@
  * finishes, when the table asks for that.
  */
 import {
-  injectHeaderFilterOverlay,
-  type TableSource,
-} from "@adapttable/angular";
-import {
   AdaptIcon,
   AdaptPanelFocus,
-  defaultFilterRegistry,
   type FilterHeaderControlProps,
-  FILTERS_ICON,
-  hasActiveHeaderFilter,
-  headerFilterLabel,
+  injectHeaderFilterTrigger,
 } from "@adapttable/angular/adapter";
 import { AdaptAutoFilterForm, AdaptCdkPopover } from "@adapttable/angular-cdk";
 import { A11yModule } from "@angular/cdk/a11y";
@@ -22,7 +15,6 @@ import { Directionality } from "@angular/cdk/bidi";
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   inject,
   input,
 } from "@angular/core";
@@ -48,14 +40,14 @@ import {
     @let p = props();
     <span
       data-adapttable-part="filter-header-trigger"
-      [attr.data-adapttable-header-filter]="overlay.sessionId"
+      [attr.data-adapttable-header-filter]="filter.overlay.sessionId"
     >
       <adapt-cdk-popover
         [dir]="inheritedDirection.valueSignal()"
         [trigger]="trigger"
         [content]="content"
-        [open]="overlay.open()"
-        (openChange)="overlay.setOpen($event)"
+        [open]="filter.overlay.open()"
+        (openChange)="filter.overlay.setOpen($event)"
       />
       <ng-template #trigger let-toggle let-open="open">
         <button
@@ -65,27 +57,27 @@ import {
           [attr.aria-expanded]="open"
           (click)="toggle()"
           style="list-style: none; cursor: pointer; display: inline-flex; align-items: center; padding: 2px"
-          [attr.aria-label]="caption()"
+          [attr.aria-label]="filter.caption()"
           aria-haspopup="dialog"
-          [attr.data-active]="active() ? '' : null"
+          [attr.data-active]="filter.active() ? '' : null"
         >
-          <svg [adaptIcon]="icon"></svg>
+          <svg [adaptIcon]="filter.icon"></svg>
         </button>
       </ng-template>
       <ng-template #content>
         <div
           role="dialog"
-          [attr.aria-label]="caption()"
+          [attr.aria-label]="filter.caption()"
           data-adapttable-part="filter-header-cell"
           adaptPanelFocus
-          [attr.data-adapttable-header-filter]="overlay.sessionId"
+          [attr.data-adapttable-header-filter]="filter.overlay.sessionId"
           style="min-inline-size: min(20rem, calc(100vw - 48px))"
         >
           <adapt-auto-filter-form
             [defs]="[p.def]"
-            [source]="formSource()"
+            [source]="filter.source()"
             [labels]="p.labels"
-            [registry]="p.registry ?? registry"
+            [registry]="filter.registry()"
           />
         </div>
       </ng-template>
@@ -97,24 +89,6 @@ export class AdaptHeaderFilterTrigger {
   /** The slot's props. */
   readonly props = input.required<FilterHeaderControlProps<unknown>>();
 
-  protected readonly icon = { ...FILTERS_ICON, width: 14, height: 14 };
-  protected readonly registry = defaultFilterRegistry;
-  protected readonly caption = computed(() => {
-    const { def, labels } = this.props();
-    return headerFilterLabel(def, labels);
-  });
-  protected readonly active = computed(() =>
-    hasActiveHeaderFilter(this.props())
-  );
-  /** The overlay session for this column's funnel. */
-  protected readonly overlay = injectHeaderFilterOverlay({
-    def: computed(() => this.props().def),
-    source: computed(() => this.props().source),
-    closeOnSelect: computed(() => this.props().closeOnSelect === true),
-    registry: computed(() => this.props().registry ?? defaultFilterRegistry),
-  });
-  /** The source the form writes, still a table source at runtime. */
-  protected readonly formSource = computed(
-    () => this.overlay.source() as TableSource<never>
-  );
+  /** The funnel's state, and its panel's. */
+  protected readonly filter = injectHeaderFilterTrigger(this.props);
 }

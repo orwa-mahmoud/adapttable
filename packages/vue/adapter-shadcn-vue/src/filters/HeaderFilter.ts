@@ -70,17 +70,21 @@ const Trigger = defineComponent(
     props: ["control"],
   }
 );
-const propNames: (keyof HeaderFilterProps<unknown>)[] = [
-  "id",
-  "def",
-  "source",
-  "labels",
-  "registry",
-  "className",
-  "classNames",
-  "closeOnSelect",
-  "dir",
-];
+/** Written bare in a template, a boolean prop is true. */
+const declaredProps = {
+  id: null,
+  def: null,
+  source: null,
+  labels: null,
+  registry: null,
+  className: null,
+  classNames: null,
+  closeOnSelect: { type: Boolean, default: undefined },
+  dir: null,
+} satisfies Record<keyof HeaderFilterProps<unknown>, unknown>;
+const propNames = Object.keys(
+  declaredProps
+) as (keyof HeaderFilterProps<unknown>)[];
 const HeaderPresentation = defineComponent(
   (props: HeaderFilterProps<unknown>) => {
     const model = useHeaderFilter(() => ({
@@ -114,7 +118,7 @@ const HeaderPresentation = defineComponent(
         },
       });
   },
-  { name: "ShadcnHeaderFilter", props: propNames }
+  { name: "ShadcnHeaderFilter", props: declaredProps }
 );
 
 export const HeaderFilter = /* @__PURE__ */ withProps(function HeaderFilter<

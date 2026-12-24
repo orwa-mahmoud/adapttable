@@ -99,13 +99,13 @@ export interface IncrementalViewConfig<TRow> {
    */
   groupAggregateOps?: GroupAggregateOps;
   /**
-   * What the derived callbacks would answer, as a value.
+   * What `groupAggregates` would answer, as a value.
    *
-   * A host rebuilds `groupAggregates`, `groupSort` and `groupFilter` on every
-   * render, so their identity says nothing and is deliberately ignored — but
-   * their BEHAVIOUR does change, when a reader picks a different aggregation.
-   * Set this to something that changes with the choice (the serialized
-   * overrides, say) and the groups are rebuilt exactly then.
+   * A host rebuilds `groupAggregates` on every render and it walks every row,
+   * so its identity is not compared. Set this to something that changes with
+   * the reader's choice (the serialized overrides, say) and the groups are
+   * rebuilt exactly then. `groupSort` and `groupFilter` need no key: a new
+   * function is asked again.
    */
   derivedKey?: string;
   /** Order groups within their parent. */

@@ -104,6 +104,69 @@ export function savedViewsPanelTests(
           "Kept from last year."
         );
       });
+
+      it("renames on Enter, but not on the one that picks a composed word", () => {
+        const { root, host, detect } = mount();
+        root
+          .querySelector<HTMLElement>('[aria-label="Rename view: Mine"]')!
+          .click();
+        detect();
+        const field = root.querySelector<HTMLInputElement>("input")!;
+        field.value = "Ours";
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        detect();
+        const press = (key: string, isComposing: boolean) => {
+          field.dispatchEvent(
+            new KeyboardEvent("keydown", { key, isComposing, bubbles: true })
+          );
+          detect();
+        };
+        press("Enter", true);
+        press("Escape", true);
+        expect(host.onRename).not.toHaveBeenCalled();
+        expect(root.contains(field)).toBe(true);
+        press("Enter", false);
+        expect(host.onRename).toHaveBeenCalledExactlyOnceWith("Mine", "Ours");
+      });
+
+      it("ends a rename on Escape before a layer around the panel hears it", () => {
+        // A library's dialog closes from a capturing listener on the document.
+        const layer = vi.fn();
+        const listen = (event: KeyboardEvent) => {
+          if (event.key === "Escape") layer();
+        };
+        document.addEventListener("keydown", listen, true);
+        try {
+          const { root, host, detect } = mount();
+          root
+            .querySelector<HTMLElement>('[aria-label="Rename view: Mine"]')!
+            .click();
+          detect();
+          const field = root.querySelector<HTMLInputElement>("input")!;
+          const escape = (target: Element, keyCode = 27) => {
+            target.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: "Escape",
+                keyCode,
+                bubbles: true,
+                cancelable: true,
+              })
+            );
+            detect();
+          };
+          escape(field, 229);
+          expect(root.contains(field)).toBe(true);
+          expect(layer).not.toHaveBeenCalled();
+          escape(field);
+          expect(root.querySelector("input")).toBeNull();
+          expect(layer).not.toHaveBeenCalled();
+          escape(part(root, "saved-view-row")!);
+          expect(layer).toHaveBeenCalledOnce();
+          expect(host.onRename).not.toHaveBeenCalled();
+        } finally {
+          document.removeEventListener("keydown", listen, true);
+        }
+      });
     });
   });
 }

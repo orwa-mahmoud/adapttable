@@ -19,7 +19,7 @@ export function cellNavigationTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { cellNavigation, selection } = kit.features;
+  const { cellNavigation, filters, headerFilters, selection } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     /**
      * Cell navigation through the each kit table — the host hears the selected
@@ -123,6 +123,48 @@ export function cellNavigationTests(
     });
 
     describe(`cellNavigation({ onRangeChange }) (${kit.name} Angular)`, () => {
+      it("leaves the cells alone while a header's filter is used", async () => {
+        const { onRangeChange, settle } = await mount(vi.fn(), [
+          filters([{ key: "country", type: "text", label: "Country" }]),
+          headerFilters(),
+        ]);
+        onRangeChange.mockClear();
+        document
+          .querySelector(kitSelector("filter-header-trigger"))!
+          .querySelector<HTMLElement>("button,summary")!
+          .click();
+        await settle();
+        const panel = await vi.waitFor(() => {
+          const open = document.querySelector<HTMLElement>(
+            kitSelector("filter-header-cell")
+          );
+          expect(open).not.toBeNull();
+          return open!;
+        });
+        panel.click();
+        panel.dispatchEvent(
+          new MouseEvent("click", { bubbles: true, ctrlKey: true })
+        );
+        await settle();
+        expect(onRangeChange).not.toHaveBeenCalled();
+      });
+
+      it("selects a column from its header's text inside a document being edited", async () => {
+        const { onRangeChange, settle } = await mount();
+        const page = document.createElement("div");
+        page.setAttribute("contenteditable", "true");
+        page.append(...document.body.childNodes);
+        document.body.append(page);
+        const text = document.createElement("b");
+        document.querySelector(kitSelector("header-cell"))!.append(text);
+        text.click();
+        await settle();
+        expect(onRangeChange).toHaveBeenLastCalledWith({
+          anchor: { row: 0, col: 0 },
+          head: { row: 2, col: 0 },
+        });
+      });
+
       it("tells the host each rectangle the reader selects, and null when it collapses", async () => {
         const { onRangeChange, settle } = await mount();
         expect(onRangeChange).toHaveBeenLastCalledWith(null);

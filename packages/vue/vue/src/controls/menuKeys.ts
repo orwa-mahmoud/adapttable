@@ -1,4 +1,5 @@
 /** Keyboard and first focus for a library menu that brings neither. */
+import { isComposingKey } from "@adapttable/core/binding";
 const ENABLED_ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
 
 /** The enabled items that belong to this menu itself, not to a submenu. */
@@ -49,7 +50,7 @@ export function menuListKey(
   event: KeyboardEvent,
   activates: (key: string) => boolean = (key) => key === " "
 ): boolean {
-  if (event.defaultPrevented || event.isComposing) return false;
+  if (event.defaultPrevented || isComposingKey(event)) return false;
   const { key, target } = event;
   if (!(target instanceof Element)) return false;
   const menu = target.closest('[role="menu"]');

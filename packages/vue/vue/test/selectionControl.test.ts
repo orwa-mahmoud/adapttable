@@ -190,6 +190,17 @@ describe("semantic selection control projection", () => {
     expect(view.updates).toEqual([]);
   });
 
+  it("keeps all-matching when the host hands the same ids in a new list", async () => {
+    const view = mount({ controlled: ["a", "b"] });
+    const selection = view.shell.selection.value!;
+    selection.selectAllMatching();
+    view.selectedIds.value = ["a", "b"];
+    await nextTick();
+    expect(selection.allMatching.value).toBe(true);
+    view.selectedIds.value = ["a"];
+    expect(selection.state.value.allMatching).toBe(false);
+  });
+
   it("keeps selection through paging and sorting, and avoids empty query-reset callbacks", async () => {
     const view = mount();
     view.shell.source.value.setSearch("a");

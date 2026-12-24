@@ -4,7 +4,10 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptComposingKeys,
+  AdaptFieldEscape,
   AdaptPanelFocus,
+  isComposingKey,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -36,7 +39,12 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  * @internal
  */
 @Component({
-  imports: [AdaptPanelFocus, ...TAIGA_CONTROLS],
+  imports: [
+    AdaptComposingKeys,
+    AdaptFieldEscape,
+    AdaptPanelFocus,
+    ...TAIGA_CONTROLS,
+  ],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -72,6 +80,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         @if (popover.open()) {
           <div
             #panel
+            adaptComposingKeys
             adaptPanelFocus
             data-adapttable-part="views-panel"
             data-taiga-part="views-panel"
@@ -129,6 +138,8 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                   [attr.placeholder]="l.viewName"
                   [value]="name()"
                   (input)="name.set($any($event.target).value)"
+                  [adaptFieldEscape]="name() !== ''"
+                  (fieldEscape)="name.set('')"
                   (keydown.enter)="saveOnEnter($event)"
               /></tui-textfield>
               <button
@@ -205,7 +216,7 @@ export class AdaptSavedViewsMenu implements OnInit {
 
   /** Enter saves, except where it picks a word in an input method. */
   protected saveOnEnter(event: Event): void {
-    if ((event as KeyboardEvent).isComposing) return;
+    if (isComposingKey(event)) return;
     event.preventDefault();
     if (this.trimmed() !== "") this.save();
   }

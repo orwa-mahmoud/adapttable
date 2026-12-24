@@ -4,6 +4,8 @@
 import {
   AdaptCommandPaletteChrome,
   ADAPTTABLE_PALETTE_OPEN,
+  type CommandInputSlotProps,
+  type CommandItemSlotProps,
   type CommandPaletteInjectOptions,
   commandPaletteInputValue,
   type CommandPaletteSlots,
@@ -76,18 +78,7 @@ class AdaptCommandSurface {
 })
 export class AdaptCommandInput {
   /** The combobox props the chrome computed. */
-  readonly props = input.required<{
-    readonly inputProps: {
-      readonly value: string;
-      readonly onChange: (next: string) => void;
-      readonly onKeyDown: (event: KeyboardEvent) => void;
-      readonly ref: (element: HTMLInputElement | null) => void;
-      readonly "aria-controls": string;
-      readonly "aria-activedescendant": string | undefined;
-      readonly "aria-label": string;
-      readonly placeholder: string;
-    };
-  }>();
+  readonly props = input.required<CommandInputSlotProps>();
   private readonly box =
     viewChild.required<ElementRef<HTMLInputElement>>("box");
   /** The input's own props. */
@@ -130,17 +121,7 @@ export class AdaptCommandInput {
 })
 export class AdaptCommandItem {
   /** The row's props. */
-  readonly props = input.required<{
-    readonly command: { readonly label: string; readonly disabled?: boolean };
-    readonly active: boolean;
-    readonly itemProps: {
-      readonly id: string;
-      readonly "aria-selected": boolean;
-      readonly "aria-disabled": boolean | undefined;
-      readonly onClick: () => void;
-      readonly onMouseEnter: () => void;
-    };
-  }>();
+  readonly props = input.required<CommandItemSlotProps>();
 }
 
 /** Shown when the query matches nothing. @internal */

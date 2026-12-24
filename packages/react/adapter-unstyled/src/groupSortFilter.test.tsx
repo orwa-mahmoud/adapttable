@@ -72,6 +72,35 @@ describe("group sorting and filtering (unstyled)", () => {
     expect(document.querySelectorAll("tbody tr")).toHaveLength(4);
   });
 
+  it("asks a new filter and a new order over the same rows", () => {
+    const view = (extra: Record<string, unknown>) => (
+      <DataTable
+        data={ROWS}
+        columns={COLS}
+        rowKey={(r) => r.id}
+        urlSync={false}
+        groupBy="region"
+        {...extra}
+      />
+    );
+    const atLeast = (amount: number) => ({
+      groupFilter: (g: { leafRows: readonly Row[] }) =>
+        total(g.leafRows) >= amount,
+    });
+    const { rerender } = render(view(atLeast(0)));
+    expect(groups()).toEqual(["West", "East", "North"]);
+    rerender(view(atLeast(40)));
+    expect(groups()).toEqual(["East", "North"]);
+    const byLabel = (step: number) => ({
+      groupSort: (a: { label: string }, b: { label: string }) =>
+        step * a.label.localeCompare(b.label),
+    });
+    rerender(view(byLabel(1)));
+    expect(groups()).toEqual(["East", "North", "West"]);
+    rerender(view(byLabel(-1)));
+    expect(groups()).toEqual(["West", "North", "East"]);
+  });
+
   it("runs row filters first — the group filter only sees what survived", () => {
     table({
       defaults: { search: "East" },

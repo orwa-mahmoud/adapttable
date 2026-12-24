@@ -375,13 +375,8 @@ export function featureHostFor(
   ): FeatureHostState => {
     if (disposed) return published;
     const next = list.map((feature) => ({ id: feature.id, feature }));
-    const retainedIds = [...owned.keys()];
-    retainedIds.reverse();
-    const retained = retainedIds.map((id) => {
-      const entry = owned.get(id);
-      if (!entry) throw new Error("Missing retained feature");
-      return { id, feature: entry.feature };
-    });
+    const retained = [...owned].map(([id, { feature }]) => ({ id, feature }));
+    retained.reverse();
     const plan = planFeatureRegistration(retained, next, Object.is);
     const pending = new Map<string, OwnedSetup>();
     try {

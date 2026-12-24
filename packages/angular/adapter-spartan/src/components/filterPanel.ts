@@ -2,6 +2,7 @@
  * The filters form both overlays hold, and the slide-in filters drawer.
  */
 import {
+  AdaptComposingKeys,
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
@@ -85,7 +86,13 @@ export class AdaptFiltersForm {
       backdropClass: "at-spartan-filter-backdrop",
     }),
   ],
-  imports: [NgTemplateOutlet, BrnDialog, BrnDialogContent, HlmButton],
+  imports: [
+    AdaptComposingKeys,
+    NgTemplateOutlet,
+    BrnDialog,
+    BrnDialogContent,
+    HlmButton,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -104,6 +111,7 @@ export class AdaptFiltersForm {
           data-spartan-part="filters-panel"
           data-state="open"
           [attr.dir]="p.dir ?? 'ltr'"
+          adaptComposingKeys
           [attr.data-dir]="p.dir ?? 'ltr'"
         >
           <header data-spartan-part="filters-header">

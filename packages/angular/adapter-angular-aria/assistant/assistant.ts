@@ -7,6 +7,7 @@ import {
   assistantSelectValue,
   assistantTextareaValue,
   createAdapterTableAssistantFeature,
+  syncNativeDialog,
   type TableAssistantBadgeProps,
   tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
@@ -145,17 +146,12 @@ export class AdaptAssistantSheet {
   constructor() {
     afterRenderEffect(() => {
       const dialog = this.dialog().nativeElement;
-      if (this.props().open && !dialog.open) {
-        if (typeof dialog.showModal === "function") dialog.showModal();
-        else dialog.open = true;
+      if (syncNativeDialog(dialog, this.props().open)) {
         dialog
           .querySelector<HTMLElement>(
             '[data-adapttable-part="assistant-input"]'
           )
           ?.focus();
-      } else if (!this.props().open && dialog.open) {
-        if (typeof dialog.close === "function") dialog.close();
-        else dialog.open = false;
       }
     });
   }

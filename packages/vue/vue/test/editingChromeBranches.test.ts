@@ -127,6 +127,31 @@ describe("editable cell control contracts", () => {
     value.cell.value.editor.editorRef({ focus });
     expect(focus).toHaveBeenCalledOnce();
   });
+  it("leaves focus where the reader went when an input method took the last Enter", async () => {
+    const value = fixture();
+    const cell = document.createElement("button");
+    const focus = vi.spyOn(cell, "focus");
+    document.body.append(cell);
+    value.cell.value.controller.begin();
+    const press = (key: object) =>
+      value.cell.value.editor.onKeyDown({
+        key: "Enter",
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
+        ...key,
+      });
+    press({ isComposing: true });
+    press({ keyCode: 229 });
+    expect(value.cell.value.controller.mode).toBe("editing");
+    value.cell.value.editor.onChange("new");
+    value.cell.value.editor.onBlur();
+    value.cell.value.activate.activateRef(cell);
+    await tick();
+    expect(value.commit).toHaveBeenCalledWith(row, "name", "new");
+    expect(focus).not.toHaveBeenCalled();
+    value.scope.stop();
+    cell.remove();
+  });
   it("renders validation, incoming-change notice and both required conflict buttons", () => {
     const value = fixture({
       conflictLabels: {

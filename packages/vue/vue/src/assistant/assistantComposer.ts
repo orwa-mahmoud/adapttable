@@ -8,6 +8,7 @@ import {
   assistantIsBusy,
   assistantIsUsable,
   assistantMicIcon,
+  isComposingKey,
   resolveFeatureLabels,
 } from "@adapttable/core/binding";
 import { h } from "vue";
@@ -168,7 +169,7 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
                     if (
                       event.key !== "Enter" ||
                       event.shiftKey ||
-                      event.isComposing
+                      isComposingKey(event)
                     )
                       return;
                     event.preventDefault();

@@ -4,29 +4,18 @@
  * finishes, when the table asks for that.
  */
 import {
-  injectHeaderFilterOverlay,
-  type TableSource,
-} from "@adapttable/angular";
-import {
+  AdaptComposingKeys,
   AdaptIcon,
   AdaptPanelFocus,
-  defaultFilterRegistry,
   type FilterHeaderControlProps,
-  FILTERS_ICON,
-  hasActiveHeaderFilter,
-  headerFilterLabel,
+  injectHeaderFilterTrigger,
 } from "@adapttable/angular/adapter";
 import {
   AdaptAutoFilterForm,
   ɵAdaptDialogToggle as AdaptDialogToggle,
   ɵinjectBootstrapOverlayContainer as injectBootstrapOverlayContainer,
 } from "@adapttable/ngx-bootstrap";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import {
   BsDropdownDirective,
   BsDropdownMenuDirective,
@@ -39,6 +28,7 @@ import {
 @Component({
   selector: "adapt-header-filter-trigger",
   imports: [
+    AdaptComposingKeys,
     AdaptDialogToggle,
     AdaptPanelFocus,
     AdaptAutoFilterForm,
@@ -58,9 +48,9 @@ import {
       [insideClick]="true"
       data-adapttable-part="filter-header-trigger"
       style="position: relative; display: inline-block"
-      [attr.data-adapttable-header-filter]="overlay.sessionId"
-      [isOpen]="overlay.open()"
-      (isOpenChange)="overlay.setOpen($event)"
+      [attr.data-adapttable-header-filter]="filter.overlay.sessionId"
+      [isOpen]="filter.overlay.open()"
+      (isOpenChange)="filter.overlay.setOpen($event)"
     >
       <button
         #trigger
@@ -68,11 +58,11 @@ import {
         class="btn btn-outline-secondary btn-sm"
         adaptDialogToggle
         style="list-style: none; cursor: pointer; display: inline-flex; align-items: center; padding: 2px"
-        [attr.aria-label]="caption()"
-        [attr.aria-expanded]="overlay.open()"
-        [attr.data-active]="active() ? '' : null"
+        [attr.aria-label]="filter.caption()"
+        [attr.aria-expanded]="filter.overlay.open()"
+        [attr.data-active]="filter.active() ? '' : null"
       >
-        <svg [adaptIcon]="icon"></svg>
+        <svg [adaptIcon]="filter.icon"></svg>
       </button>
       <div
         class="dropdown-menu"
@@ -84,19 +74,20 @@ import {
           trigger.focus()
         "
       >
-        @if (overlay.open()) {
+        @if (filter.overlay.open()) {
           <div
             role="dialog"
-            [attr.aria-label]="caption()"
+            [attr.aria-label]="filter.caption()"
+            adaptComposingKeys
             data-adapttable-part="filter-header-cell"
             adaptPanelFocus
             style="inline-size: min(20rem, calc(100vw - 2rem)); padding: 0.5rem"
           >
             <adapt-auto-filter-form
               [defs]="[p.def]"
-              [source]="formSource()"
+              [source]="filter.source()"
               [labels]="p.labels"
-              [registry]="p.registry ?? registry"
+              [registry]="filter.registry()"
             />
           </div>
         }
@@ -109,28 +100,9 @@ export class AdaptHeaderFilterTrigger {
   /** The slot's props. */
   readonly props = input.required<FilterHeaderControlProps<unknown>>();
 
-  protected readonly icon = { ...FILTERS_ICON, width: 14, height: 14 };
-  protected readonly registry = defaultFilterRegistry;
-  protected readonly caption = computed(() => {
-    const { def, labels } = this.props();
-    return headerFilterLabel(def, labels);
-  });
-  protected readonly active = computed(() =>
-    hasActiveHeaderFilter(this.props())
-  );
-  /** The overlay session for this column's funnel. */
-  protected readonly overlay = injectHeaderFilterOverlay(
-    {
-      def: computed(() => this.props().def),
-      source: computed(() => this.props().source),
-      closeOnSelect: computed(() => this.props().closeOnSelect === true),
-      registry: computed(() => this.props().registry ?? defaultFilterRegistry),
-    },
+  /** The funnel's state, and its panel's. */
+  protected readonly filter = injectHeaderFilterTrigger(this.props, {
     // ngx-bootstrap recognises its portaled menu and owns outside dismissal.
-    { pointerDismiss: false }
-  );
-  /** The source the form writes, still a table source at runtime. */
-  protected readonly formSource = computed(
-    () => this.overlay.source() as TableSource<never>
-  );
+    pointerDismiss: false,
+  });
 }

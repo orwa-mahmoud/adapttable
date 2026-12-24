@@ -6,8 +6,10 @@
  */
 import type { SavedView, TableLabels } from "@adapttable/angular";
 import {
+  AdaptFieldEscape,
   AdaptSavedViewGlyph,
   AdaptSavedViewsPanelChrome,
+  isComposingKey,
   type SavedViewsPanelSlots,
 } from "@adapttable/angular/adapter";
 import { A11yModule } from "@angular/cdk/a11y";
@@ -235,7 +237,7 @@ class AdaptSavedViewsRow {
  * keyboard cannot finish.
  */
 @Component({
-  imports: [A11yModule],
+  imports: [AdaptFieldEscape, A11yModule],
   selector: "adapt-saved-views-input",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<input
@@ -246,6 +248,8 @@ class AdaptSavedViewsRow {
     [value]="props().value"
     style="flex: 1 1 auto; min-width: 0"
     (input)="changed($event)"
+    adaptFieldEscape
+    (fieldEscape)="props().onCancel()"
     (keydown)="key($event)"
   />`,
 })
@@ -266,10 +270,13 @@ class AdaptSavedViewsInput {
     this.props().onChange((event.target as HTMLInputElement).value);
   }
 
-  /** Enter keeps the name. Escape puts the old one back. */
+  /**
+   * Enter keeps the name, unless an input method is composing a word. The
+   * field takes Escape itself, ahead of the layers around the panel.
+   */
   protected key(event: KeyboardEvent): void {
+    if (isComposingKey(event)) return;
     if (event.key === "Enter") this.props().onCommit();
-    if (event.key === "Escape") this.props().onCancel();
   }
 }
 

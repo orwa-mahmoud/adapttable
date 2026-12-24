@@ -4,10 +4,11 @@ import {
   type EditableCellController,
   type EditingBundle,
 } from "@adapttable/core";
-import type {
-  EditableCellActivateProps,
-  EditableCellButtonProps,
-  EditableCellSlotProps,
+import {
+  type EditableCellActivateProps,
+  type EditableCellButtonProps,
+  type EditableCellSlotProps,
+  isComposingKey,
 } from "@adapttable/core/binding";
 import {
   controllerConflictAsk,
@@ -286,6 +287,8 @@ export function useEditableCellModel<TRow>(
             key: event.key,
             stopPropagation: () => event.stopPropagation?.(),
           });
+          // The input method's Enter ends a word, not the edit.
+          if (isComposingKey(event)) return;
           if (unit.value.unit === "cell" && editorKeyRestoresFocus(event.key))
             restore = true;
           controller.onEditorKeyDown(event);

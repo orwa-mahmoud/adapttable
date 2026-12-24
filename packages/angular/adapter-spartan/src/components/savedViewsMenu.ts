@@ -9,6 +9,9 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptComposingKeys,
+  AdaptFieldEscape,
+  isComposingKey,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -39,6 +42,8 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  */
 @Component({
   imports: [
+    AdaptComposingKeys,
+    AdaptFieldEscape,
     BrnPopover,
     HlmPopoverLabel,
     BrnPopoverContent,
@@ -76,6 +81,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       </button>
       <ng-template brnPopoverContent>
         <div
+          adaptComposingKeys
           #panel
           class="at-spartan-surface at-spartan-popover"
           data-adapttable-kit="spartan"
@@ -132,6 +138,8 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               [attr.placeholder]="l.viewName"
               [value]="name()"
               (input)="name.set($any($event.target).value)"
+              [adaptFieldEscape]="name() !== ''"
+              (fieldEscape)="name.set('')"
               (keydown.enter)="saveOnEnter($event)"
             />
             <button
@@ -199,7 +207,7 @@ export class AdaptSavedViewsMenu implements OnInit {
 
   /** Enter saves, except where it picks a word in an input method. */
   protected saveOnEnter(event: Event): void {
-    if ((event as KeyboardEvent).isComposing) return;
+    if (isComposingKey(event)) return;
     event.preventDefault();
     if (this.trimmed() !== "") this.save();
   }

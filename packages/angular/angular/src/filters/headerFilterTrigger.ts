@@ -1,0 +1,71 @@
+import { injectHeaderFilterOverlay } from "@adapttable/angular";
+import {
+  defaultFilterRegistry,
+  type FilterTypeRegistry,
+  type TableSource,
+} from "@adapttable/core";
+import {
+  type FilterHeaderControlProps,
+  FILTERS_ICON,
+  hasActiveHeaderFilter,
+  headerFilterLabel,
+  type IconDescriptor,
+} from "@adapttable/core/binding";
+import { computed, type Signal } from "@angular/core";
+
+const ICON: IconDescriptor = { ...FILTERS_ICON, width: 14, height: 14 };
+
+/**
+ * What a kit's header filter funnel draws.
+ *
+ * @public
+ */
+export interface HeaderFilterTrigger {
+  /** The funnel's glyph. */
+  readonly icon: IconDescriptor;
+  /** The name of the funnel and of the panel it opens. */
+  readonly caption: Signal<string>;
+  /** Whether the column is filtered now. */
+  readonly active: Signal<boolean>;
+  /** The column's overlay session. */
+  readonly overlay: ReturnType<typeof injectHeaderFilterOverlay<unknown>>;
+  /** The filter types the field reads. */
+  readonly registry: Signal<FilterTypeRegistry>;
+  /** The source the field writes: a finished write may close the panel. */
+  readonly source: Signal<TableSource<never>>;
+}
+
+/**
+ * The state of one header filter funnel, from its slot's props.
+ *
+ * @param props - The slot's props.
+ * @param options - `pointerDismiss: false` for a kit whose library closes the
+ *   panel on a press outside it.
+ * @returns What the kit's button and panel draw.
+ *
+ * @public
+ */
+export function injectHeaderFilterTrigger(
+  props: Signal<FilterHeaderControlProps<unknown>>,
+  options?: { readonly pointerDismiss?: boolean }
+): HeaderFilterTrigger {
+  const registry = computed(() => props().registry ?? defaultFilterRegistry);
+  const overlay = injectHeaderFilterOverlay<unknown>(
+    {
+      def: computed(() => props().def),
+      source: computed(() => props().source),
+      closeOnSelect: computed(() => props().closeOnSelect === true),
+      registry,
+    },
+    options
+  );
+  return {
+    icon: ICON,
+    caption: computed(() => headerFilterLabel(props().def, props().labels)),
+    active: computed(() => hasActiveHeaderFilter(props())),
+    overlay,
+    registry,
+    // Still the table's own source at runtime; the slot erases its row type.
+    source: computed(() => overlay.source() as TableSource<never>),
+  };
+}

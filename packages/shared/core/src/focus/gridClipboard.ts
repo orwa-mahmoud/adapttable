@@ -35,7 +35,9 @@ export function copyGridSelection<TRow>(
     );
     return;
   }
+  session.clipboardPending += 1;
   void writeClipboardText(text).then((ok) => {
+    session.clipboardPending -= 1;
     if (!session.options.enabled || version !== session.clipboardVersion)
       return;
     session.say(
@@ -69,7 +71,9 @@ export function pasteGridSelection<TRow>(
   target: CellRange
 ): void {
   const version = session.clipboardVersion;
+  session.clipboardPending += 1;
   void readClipboardText().then((text) => {
+    session.clipboardPending -= 1;
     if (!session.options.enabled || version !== session.clipboardVersion)
       return;
     if (text === null) {

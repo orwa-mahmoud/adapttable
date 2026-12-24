@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   type ColumnMenuSlots,
+  isComposingKey,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { computed } from "vue";
@@ -24,7 +25,8 @@ const label = computed(() => {
 const attrs = computed(() => ({
   ...props.control.attrs,
   onKeydown: (event: KeyboardEvent) => {
-    if (!active.value || event.defaultPrevented || event.isComposing) return;
+    if (!active.value || event.defaultPrevented || isComposingKey(event))
+      return;
     // Public ARIA reflects opening immediately, before popup-show's transition
     // completes, and follows QSelect's responsive native input replacement.
     if (

@@ -171,17 +171,6 @@ function useLayoutStage<TRow>({
   }, []);
   const observerRef = useRef<ResizeObserver | undefined>(undefined);
   const watchedItem = useRef<Element | null>(null);
-  useLayoutEffect(() => {
-    if (container === null || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(container);
-    observerRef.current = observer;
-    return () => {
-      observer.disconnect();
-      observerRef.current = undefined;
-      watchedItem.current = null;
-    };
-  }, [container, measure]);
   // Measure, and watch the first drawn item beside the container: a host
   // that resizes its items changes the lines without resizing the container.
   const measureLines = useCallback(() => {
@@ -194,6 +183,19 @@ function useLayoutStage<TRow>({
     if (item !== null) observer.observe(item);
     watchedItem.current = item;
   }, [measure]);
+  useLayoutEffect(() => {
+    if (container === null || typeof ResizeObserver === "undefined") return;
+    // An item that leaves the window reports too, and the first one drawn now
+    // takes its place.
+    const observer = new ResizeObserver(measureLines);
+    observer.observe(container);
+    observerRef.current = observer;
+    return () => {
+      observer.disconnect();
+      observerRef.current = undefined;
+      watchedItem.current = null;
+    };
+  }, [container, measureLines]);
   // Rows, a mode or a width can each change the lines; a selection, the
   // active row or a focus move cannot, so they measure nothing. A windowed
   // layout draws its first line later and measures then.
@@ -280,6 +282,20 @@ export function CustomLayout<TRow>({
     rows.forEach((row, index) => map.set(row, index));
     return map;
   }, [rows]);
+
+  // Kept while the rows and the lines are: the window measures a new list of
+  // keys from the start, and a focus move or a selection changes neither.
+  const keys = useMemo(
+    () =>
+      Array.from(
+        { length: windowed ? lineCount(rows.length, perLine) : 0 },
+        (_, line) => {
+          const first = rows[line * perLine];
+          return first === undefined ? String(line) : rowId(first);
+        }
+      ),
+    [windowed, rows, perLine, rowId]
+  );
 
   const selection = table.selection;
   const { activeRowId, setActiveRow } = state;
@@ -388,13 +404,6 @@ export function CustomLayout<TRow>({
     );
   }
 
-  const keys = Array.from(
-    { length: lineCount(rows.length, perLine) },
-    (_, line) => {
-      const first = rows[line * perLine];
-      return first === undefined ? String(line) : rowId(first);
-    }
-  );
   const boxStyle: CSSProperties | undefined = inBox
     ? { maxHeight: props.maxHeight, overflow: "auto" }
     : undefined;

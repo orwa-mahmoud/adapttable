@@ -115,16 +115,20 @@ const Multi = defineComponent(
     ],
   }
 );
-const propNames: (keyof FilterHeaderControlOptions<unknown>)[] = [
-  "def",
-  "source",
-  "labels",
-  "registry",
-  "className",
-  "menuClassName",
-  "closeOnSelect",
-  "dir",
-];
+/** Written bare in a template, a boolean prop is true. */
+const declaredProps = {
+  def: null,
+  source: null,
+  labels: null,
+  registry: null,
+  className: null,
+  menuClassName: null,
+  closeOnSelect: { type: Boolean, default: undefined },
+  dir: null,
+} satisfies Record<keyof FilterHeaderControlOptions<unknown>, unknown>;
+const propNames = Object.keys(
+  declaredProps
+) as (keyof FilterHeaderControlOptions<unknown>)[];
 const HeaderControlPresentation = defineComponent(
   (props: FilterHeaderControlOptions<unknown>) => {
     const model = useFilterHeaderControl(() => props);
@@ -166,7 +170,7 @@ const HeaderControlPresentation = defineComponent(
     };
     return () => FilterHeaderControlChrome({ model: model.value, controls });
   },
-  { name: "ShadcnFilterHeaderControl", props: propNames }
+  { name: "ShadcnFilterHeaderControl", props: declaredProps }
 );
 
 export const FilterHeaderControl = /* @__PURE__ */ withProps(

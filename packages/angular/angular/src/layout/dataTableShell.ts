@@ -95,7 +95,6 @@ import {
   type SavedViewsControllerOptions,
   type SortByOption,
   sourceCapabilities,
-  stableKey,
   type TableDensity,
   type TableLabels,
   type TableQueryParams,
@@ -1762,7 +1761,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           return [
             ...scrollResetKeys(source, filtersRef()?.count() ?? 0),
             // By value: a source may hand equal filters over anew.
-            stableKey([source.extra, source.filterTree]),
+            selectionResetKey({
+              search: "",
+              extra: source.extra,
+              filterTree: source.filterTree,
+            }),
           ];
         },
         enabled: () => this.scrollToTopOnChange(),
@@ -1851,7 +1854,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       [
         features.some((feature) => feature.id === "grouping"),
         features.some((feature) => feature.id === "grouping-panel"),
-        featureOptions.collapsedGroupIds,
         featureOptions.onCollapsedGroupIdsChange === undefined,
       ],
       (injector) =>
@@ -1873,11 +1875,22 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         lasting.hasChildren,
         lasting.treeColumn,
         lasting.onLoadChildren,
-        lasting.expandedIds,
         lasting.onExpandedIdsChange,
       ],
       (injector) =>
-        treeOver<TRow>({ table, source, features, injector }, lasting)
+        treeOver<TRow>(
+          { table, source, features, injector },
+          {
+            ...lasting,
+            // Read live: a host that holds the open ids gives them anew each
+            // time a branch opens.
+            expandedIds: computed(() => {
+              const ids = liveOptions().expandedIds as
+                MaybeSignalOptional<readonly string[]> | undefined;
+              return ids === undefined ? undefined : readMaybe(ids);
+            }),
+          }
+        )
     );
     this.windowFacts.set(() => {
       const current = source();
@@ -1979,32 +1992,33 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       readonly ExtraRow[] | undefined;
     const getCellSpan = featureOptions.getCellSpan as
       GetCellSpan<TRow> | undefined;
-    const exportOption = lasting.exportCsv as
-      boolean | ExportCsvOptions<TRow> | undefined;
+    const exportOption = (): boolean | ExportCsvOptions<TRow> =>
+      (liveOptions().exportCsv as
+        boolean | ExportCsvOptions<TRow> | undefined) ?? false;
     const treeShape = lasting as TreeFeatureOptions<TRow>;
     const exporter = resources.use(
       "export",
       [
         exportCsv,
-        exportOption,
+        exportOption() !== false,
         selection,
         grid,
         grouping,
         tree,
         lasting.getCellSpan,
-        table.featureHost,
       ],
       (injector) =>
-        exportOption === undefined || exportOption === false
+        exportOption() === false
           ? undefined
           : exportCsv?.<TRow>({
-              exportCsv: exportOption,
+              exportCsv: computed(exportOption),
               // A range names its rows by their place on screen.
-              source:
-                typeof exportOption === "object" &&
-                exportOption.scope === "range"
-                  ? computed(() => ({ ...table.source(), rows: drawnRows() }))
-                  : table.source,
+              source: computed(() => {
+                const option = exportOption();
+                return typeof option === "object" && option.scope === "range"
+                  ? { ...table.source(), rows: drawnRows() }
+                  : table.source();
+              }),
               // Columns hidden for this device stay in the file.
               columns: computed(() => table.layout().visibleColumns),
               context: computed(() => {
@@ -2044,7 +2058,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 };
               }),
               labels: table.labels,
-              featureHost: table.featureHost,
+              get featureHost() {
+                return table.featureHost;
+              },
               injector,
             })
     );

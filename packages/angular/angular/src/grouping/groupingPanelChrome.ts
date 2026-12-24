@@ -42,9 +42,9 @@ import {
   viewChild,
 } from "@angular/core";
 
-import { keepFocusNear } from "../focus/keepFocusNear";
 import { AdaptLiveRegion } from "../a11y/liveRegion";
 import { AdaptControl } from "../control";
+import { keepFocusNear } from "../focus/keepFocusNear";
 
 /**
  * The kit's controls for the grouping strip. Each is a standalone component

@@ -1,3 +1,4 @@
+import { isComposingKey } from "@adapttable/core/binding";
 import {
   computed,
   type ComputedRef,
@@ -103,7 +104,7 @@ export function useCellEditorHost(
           active.value &&
           !popup.value &&
           !event.defaultPrevented &&
-          !event.isComposing
+          !isComposingKey(event)
         )
           props.onKeyDown(event);
       },

@@ -6,12 +6,13 @@
  * `FILTER_CHIPS_LIVE`.
  */
 
-import { type FilterDef, stableKey } from "@adapttable/core";
+import type { FilterDef } from "@adapttable/core";
 import {
   coreFilters,
   FILTER_ENGINE_IMPL,
   type FilterEngine,
   type FilterPanelOptions,
+  selectionResetKey,
 } from "@adapttable/core/binding";
 import { type ComponentType, type ReactNode, useMemo } from "react";
 
@@ -106,7 +107,11 @@ function LiveFilterChips<TRow>({
     ref: chrome.rootRef,
     deps: [
       state.activeFilterCount,
-      stableKey([chrome.source.extra, chrome.source.filterTree]),
+      selectionResetKey({
+        search: "",
+        extra: chrome.source.extra,
+        filterTree: chrome.source.filterTree,
+      }),
     ],
     enabled: props.scrollToTopOnChange,
     offset: props.stickyTop,

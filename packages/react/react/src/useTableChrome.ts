@@ -9,11 +9,11 @@ import {
   clearChromeFilters,
   clearSearchAndFilters as clearSearchAndFiltersOf,
   defaultConfirm,
-  devWarn,
   responsiveColumns,
   showsCards,
   tableErrorState,
   VIEWS_STATE,
+  warnEditableWithoutWriter,
 } from "@adapttable/core/binding";
 import { parseGroupBy } from "@adapttable/core/grouping";
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -196,16 +196,9 @@ export function useTableChrome<TRow>(
   // them when the matching feature is composed.
   const onCellEdit = props.onCellEdit;
   const hasEditableColumn = resolvedColumns.some((column) => column.editable);
-  const hasEditHandler =
-    onCellEdit !== undefined ||
-    props.onRowEdit !== undefined ||
-    props.onBatchEdit !== undefined;
   useEffect(() => {
-    if (!hasEditableColumn || hasEditHandler) return;
-    devWarn(
-      "columns declare `editable` but no edit handler is composed — cell editing stays inert. Add `editing(handler)` to the table's features."
-    );
-  }, [hasEditableColumn, hasEditHandler]);
+    warnEditableWithoutWriter(hasEditableColumn, props);
+  }, [hasEditableColumn, props]);
 
   const getRowId = selectionGetId ?? rowKey;
 

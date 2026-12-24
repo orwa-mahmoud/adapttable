@@ -9,7 +9,10 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptComposingKeys,
+  AdaptFieldEscape,
   AdaptPanelFocus,
+  isComposingKey,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -46,7 +49,9 @@ import { keepRemovedContentInside } from "./removedContent";
 @Component({
   selector: "adapt-saved-views-menu",
   imports: [
+    AdaptComposingKeys,
     AdaptDialogToggle,
+    AdaptFieldEscape,
     AdaptPanelFocus,
     BsDropdownDirective,
     BsDropdownMenuDirective,
@@ -91,6 +96,7 @@ import { keepRemovedContentInside } from "./removedContent";
       >
         @if (popover.open()) {
           <div
+            adaptComposingKeys
             #panel
             role="dialog"
             [attr.aria-label]="l.savedViews"
@@ -148,6 +154,8 @@ import { keepRemovedContentInside } from "./removedContent";
                 [attr.placeholder]="l.viewName"
                 [value]="name()"
                 (input)="name.set($any($event.target).value)"
+                [adaptFieldEscape]="name() !== ''"
+                (fieldEscape)="name.set('')"
                 (keydown.enter)="saveOnEnter($event)"
               />
               <button
@@ -198,7 +206,8 @@ export class AdaptSavedViewsMenu implements OnInit {
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly menuOpen = signal(false);
-  protected readonly keepRemovedContentInside = keepRemovedContentInside;
+  protected readonly keepRemovedContentInside: (event: MouseEvent) => void =
+    keepRemovedContentInside;
   private readonly dropdown = viewChild(BsDropdownDirective);
   protected readonly popover = {
     open: this.menuOpen.asReadonly(),
@@ -237,7 +246,7 @@ export class AdaptSavedViewsMenu implements OnInit {
 
   /** Enter saves, except where it picks a word in an input method. */
   protected saveOnEnter(event: Event): void {
-    if ((event as KeyboardEvent).isComposing) return;
+    if (isComposingKey(event)) return;
     event.preventDefault();
     if (this.trimmed() !== "") this.save();
   }

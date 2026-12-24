@@ -1,5 +1,6 @@
 import {
   type ContextMenuSurfaceProps,
+  isComposingKey,
   scheduleTick,
   useContextMenuSession,
 } from "@adapttable/vue/adapter";
@@ -36,7 +37,7 @@ export const VuesticContextSurface = defineComponent(
           !isCurrent() ||
           event.key !== "Escape" ||
           handledInside(event) ||
-          event.isComposing ||
+          isComposingKey(event) ||
           // A submenu keeps the Escape that closes itself.
           (target instanceof Element &&
             target.closest('[role="menu"]') !== menu)

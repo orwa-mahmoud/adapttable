@@ -445,7 +445,8 @@ import { groupingPanel } from "@adapttable/mantine/grouping-panel";
 **To sort by an aggregate, compare the leaves** — an aggregate is a function of
 its rows, and comparing the rendered aggregate cell would mean comparing
 ReactNodes, which is not an ordering. Both props apply at every level of a
-nested group.
+nested group. Both may read your own state, such as a threshold: a new function
+is asked again over the same rows.
 
 ### The order things happen in
 
