@@ -820,6 +820,7 @@ export type {
   ReactMobileCardRenderer,
 } from "./rows/mobileCard";
 export { type RowClickProps, rowClickProps } from "./rows/rowClickProps";
+export { rowActionIcon, rowEditIcon } from "./rows/rowGlyphs";
 export type { RowPinningState, RowPinSide } from "./rows/rowPinning";
 export { rowPinSignature } from "./rows/rowPinning";
 export type { RowReorderHandler, RowReorderLabels } from "./rows/rowReorder";
