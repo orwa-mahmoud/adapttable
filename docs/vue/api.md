@@ -887,9 +887,14 @@ your kit draws every control.
   `ManagedPanel`.
 - `useCellEditorHost(props, isField?)` runs the element around a cell editor and
   returns a `CellEditorHost`: the field's validation state, the keys that reach
-  the edit and the commit when focus leaves.
+  the edit and the commit when focus leaves. Its `fieldRef` makes a `FieldRef`,
+  which takes the native field.
 - `useInheritedDirection(trigger, dir)` returns a popup's direction, given or
   read from its trigger.
+- The factories below take the options of the features they draw:
+  `ContextMenuOptions`, `EditingOptions`, `GroupingExtras`,
+  `StaticGroupingExtras`, `GroupCollapseOptions` and `UseSavedViewsOptions`, and
+  the type of `groupingPanel`. `/adapter` exports these types too.
 - `useFullscreenContainer()` reads the table's element while the table is in
   fullscreen, where a popup has to mount to be seen. `usePopupLayer()` reads the
   same as a `PopupLayer`, for a list or a calendar that leaves its field, and

@@ -9,12 +9,10 @@ import type { Ref } from "vue";
 import type { FieldRef } from "./cellEditorHost";
 import type { EditableCellEditorProps } from "./editableCellChrome";
 
-type EditorProps = EditableCellEditorProps<unknown> & {
-  className?: string;
-};
-
 /** The runtime props of a kit's cell editor. @public */
-export const CELL_EDITOR_PROPS: (keyof EditorProps)[] = [
+export const CELL_EDITOR_PROPS: (
+  keyof EditableCellEditorProps<unknown> | "className"
+)[] = [
   "controller",
   "label",
   "attrs",
@@ -37,7 +35,7 @@ export const CELL_EDITOR_PROPS: (keyof EditorProps)[] = [
  * @public
  */
 export function cellEditorFields<TSelectRef>(
-  props: EditorProps,
+  props: EditableCellEditorProps<unknown> & { className?: string },
   inputRef: FieldRef,
   selectRef: TSelectRef,
   popup: Ref<boolean>

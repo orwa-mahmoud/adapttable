@@ -22,12 +22,10 @@ import {
   type TableFeature,
 } from "./tableFeature";
 
-type DrawnContextMenu = <TRow>(
-  options?: boolean | ContextMenuOptions<TRow>
-) => TableFeature<TRow>;
-
 /** The right-click menu with a kit's surface and entries. @public */
-export type ContextMenuFactory = RowTypedFactory<DrawnContextMenu>;
+export type ContextMenuFactory = RowTypedFactory<
+  <TRow>(options?: boolean | ContextMenuOptions<TRow>) => TableFeature<TRow>
+>;
 
 /**
  * A kit's own menu parts. The table's class names and its direction are read
@@ -77,9 +75,8 @@ export function createKitContextMenu(
   const draws = [
     slotRender(CONTEXT_MENU_CONTROL, (props) => h(KitContextMenu, props)),
   ];
-  return ((options = true) =>
-    extendFeature(
-      bindingContextMenu(options),
-      draws
-    )) satisfies DrawnContextMenu as ContextMenuFactory;
+  return (<TRow>(
+    options: boolean | ContextMenuOptions<TRow> = true
+  ): TableFeature<TRow> =>
+    extendFeature(bindingContextMenu(options), draws)) as ContextMenuFactory;
 }
