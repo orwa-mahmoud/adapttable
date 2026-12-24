@@ -1,7 +1,8 @@
 /**
  * Native controls whose whole look is the host's classes: each element
  * carries its part and the class of that part's `classNames` key, and adds
- * no look of its own, only the least size of a saved view's delete button. The binding's menus and pager draw with them.
+ * no look of its own, only the least size of a saved view's delete button.
+ * The binding's menus and pager draw with them.
  */
 import {
   type KitButtonProps,

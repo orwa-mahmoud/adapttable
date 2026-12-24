@@ -19,13 +19,13 @@ const TAG: CSSProperties = {
  * A 24 px target centred on the tag's own icon: the margins take back what it
  * adds, so the tag keeps its size.
  */
-const CLOSE = {
+const CLOSE: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
   minWidth: "24px",
   minHeight: "24px",
-  flexShrink: "0",
+  flexShrink: 0,
   marginBlock: "-2px",
   marginInline: "-4px -7px",
 };
