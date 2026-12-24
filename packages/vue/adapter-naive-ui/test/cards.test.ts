@@ -3,8 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, type VNode } from "vue";
 
 import { DataTable } from "../src";
-import { naiveLoadStates } from "../src/renderers/loadStates";
-import { NaiveEmpty } from "../src/renderers/states";
+import { NaiveEmpty, NaiveError } from "../src/renderers/states";
 import { rowActions } from "../src/row-actions";
 import { selection } from "../src/selection";
 
@@ -102,18 +101,19 @@ it("draws the empty table with Naive UI's empty state and its clear button", () 
 it("draws a failed load with Naive UI's error alert and its retry button", () => {
   const retry = vi.fn();
   const host = mount(() =>
-    h("div", [
-      naiveLoadStates.Error?.({
-        title: "Rows could not load",
-        message: "Check the connection and try again.",
-        retry: {
-          attrs: { "data-adapttable-part": "retry-button", onClick: retry },
-          label: "Retry",
-        },
-      }),
-    ])
+    NaiveError({
+      attrs: { role: "alert", "data-adapttable-part": "error" },
+      title: "Rows could not load",
+      message: "Check the connection and try again.",
+      retry: {
+        attrs: { "data-adapttable-part": "retry-button", onClick: retry },
+        label: "Retry",
+      },
+    })
   );
-  const alert = node(host, ".n-alert");
+  const alert = node(host, part("error"));
+  expect(alert.classList.contains("n-alert")).toBe(true);
+  expect(alert.getAttribute("role")).toBe("alert");
   expect(alert.textContent).toContain("Rows could not load");
   expect(alert.textContent).toContain("Check the connection");
   node(alert, part("retry-button")).click();
