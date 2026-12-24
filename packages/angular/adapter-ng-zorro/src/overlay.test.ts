@@ -239,7 +239,10 @@ describe("NG-ZORRO filter overlays", () => {
     const selector = select.querySelector<HTMLElement>(
       "nz-select-top-control"
     )!;
-    expect(document.activeElement).toBe(trigger);
+    // The opened panel takes the focus from its trigger.
+    expect(part("filters-popover")!.contains(document.activeElement)).toBe(
+      true
+    );
     const press = new MouseEvent("mousedown", {
       bubbles: true,
       cancelable: true,
