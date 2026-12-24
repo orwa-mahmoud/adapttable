@@ -449,6 +449,21 @@ export {
   StatusBarChrome,
 } from "./navigation/navigationChrome";
 export { FIND_MODEL, GRID_FOCUS_MODEL } from "./navigation/rowNavigation";
+export {
+  fieldOnDemand,
+  type FieldOnDemandOptions,
+} from "./onDemand/fieldOnDemand";
+export {
+  type ControlHint,
+  type ControlHintTipProps,
+  hintsOnDemand,
+} from "./onDemand/hintsOnDemand";
+export { type OnDemand, onDemand } from "./onDemand/onDemand";
+export type { StateButton } from "./onDemand/plainStates";
+export {
+  type KitSurfaceStates,
+  statesOnDemand,
+} from "./onDemand/statesOnDemand";
 export type {
   ManagedOverlayPanelProps,
   OverlayCloseReason,

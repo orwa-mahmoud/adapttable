@@ -15,6 +15,7 @@ import {
 
 import { type Attrs, type ElementRef, elementRef } from "../attrs";
 import { drawsSomething } from "../features/toolbarEntries";
+import { plainEmpty, plainError } from "../onDemand/plainStates";
 import type {
   DataTableClassNames,
   DataTableProps,
@@ -228,14 +229,7 @@ function emptyState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
       contentSlot(
         content.empty,
         { noResults, clear: table.clearSearchAndFilters },
-        () => [
-          h(Fragment, null, [
-            message,
-            clear
-              ? slots.Button({ attrs: clear.attrs, content: clear.label })
-              : null,
-          ]),
-        ]
+        () => plainEmpty({ message, clear }, slots.Button)
       ),
     ]
   );
@@ -418,8 +412,7 @@ function toolbarContent<TRow>(
  * of its own, else a plain alert with the title, the message and a retry.
  */
 function errorState<TRow>(
-  props: DataTableSurfaceChromeProps<TRow>,
-  button: (attrs: Attrs, child: VNodeChild) => VNodeChild
+  props: DataTableSurfaceChromeProps<TRow>
 ): VNodeChild {
   const { model: shell, options, slots, content } = props;
   const { table } = shell;
@@ -439,19 +432,15 @@ function errorState<TRow>(
     class: names.retry,
     onClick: () => table.errorState.value?.retry?.(),
   };
+  const says = {
+    title: labels.errorTitle,
+    message: labels.errorMessage,
+    retry: error.retry ? { attrs: retry, label: labels.retry } : undefined,
+  };
   return slots.Error && !content.error
-    ? slots.Error({
-        attrs,
-        title: labels.errorTitle,
-        message: labels.errorMessage,
-        retry: error.retry ? { attrs: retry, label: labels.retry } : undefined,
-      })
+    ? slots.Error({ attrs, ...says })
     : h("div", attrs, [
-        contentSlot(content.error, error, () => [
-          h("strong", labels.errorTitle),
-          h("p", labels.errorMessage),
-          h(Fragment, null, [error.retry ? button(retry, labels.retry) : null]),
-        ]),
+        contentSlot(content.error, error, () => plainError(says, slots.Button)),
       ]);
 }
 
@@ -581,7 +570,7 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
         shell.renderBatchEditBar(),
         shell.renderAgentApproval({ ...names }),
         shell.renderNavigationBefore({ ...names }),
-        errorState(props, button),
+        errorState(props),
         table.isRefreshing.value ? refreshLine(props) : null,
         shell.groupingPanel.value ? shell.renderGroupingPanel() : null,
         // Drawn inside a component in either case: what the body reads
