@@ -24,8 +24,19 @@ import type { TableStore } from "./tableStore";
  */
 export type RowRekeyHandler<TRow = unknown> = (log: RowPatchLog<TRow>) => void;
 
-const handlersOf = new WeakMap<TableStore, Set<RowRekeyHandler>>();
-const lastApplied = new WeakMap<TableStore, WeakRef<RowPatchLog<unknown>>>();
+/** The state of one table that follows its rekeys. */
+interface RekeyFollowers {
+  readonly handlers: Set<RowRekeyHandler>;
+  /**
+   * What reads a commit's log and tells the handlers. It is kept here, so a
+   * table that keeps nothing by row id never loads it.
+   */
+  readonly commit: typeof commitToFollowers;
+  /** The log last applied, so one commit is not carried twice. */
+  applied: WeakRef<RowPatchLog<unknown>> | undefined;
+}
+
+const followersOf = /* @__PURE__ */ new WeakMap<TableStore, RekeyFollowers>();
 
 /**
  * Register how one piece of a table's state follows a rekey.
@@ -40,19 +51,23 @@ export function onRowRekeys<TRow>(
   store: TableStore,
   handler: RowRekeyHandler<TRow>
 ): () => void {
-  let handlers = handlersOf.get(store);
-  if (!handlers) {
-    handlers = new Set();
-    handlersOf.set(store, handlers);
+  let followers = followersOf.get(store);
+  if (!followers) {
+    followers = {
+      handlers: new Set(),
+      commit: commitToFollowers,
+      applied: undefined,
+    };
+    followersOf.set(store, followers);
   }
+  const { handlers } = followers;
   // The store holds this table's rows; the handler names their type.
   const erased: RowRekeyHandler = (log) => {
     handler(log as RowPatchLog<TRow>);
   };
   handlers.add(erased);
-  const owned = handlers;
   return () => {
-    owned.delete(erased);
+    handlers.delete(erased);
   };
 }
 
@@ -79,11 +94,30 @@ export function rekeyTableRows(
   store: TableStore,
   log: RowPatchLog<unknown>
 ): void {
-  const handlers = handlersOf.get(store);
+  const handlers = followersOf.get(store)?.handlers;
   if (!handlers || handlers.size === 0 || !movesRows(log)) return;
   store.batch(() => {
     for (const handler of handlers) handler(log);
   });
+}
+
+function commitToFollowers(
+  store: TableStore,
+  followers: RekeyFollowers,
+  previous: readonly unknown[] | undefined,
+  data: readonly unknown[]
+): void {
+  const log = rowPatchLog(data);
+  // A commit may cover several calls. Each table reads the rekeys it missed
+  // from its own last snapshot.
+  const applicable = log && previous && logForCommit(log, previous);
+  if (!log || !applicable) {
+    followers.applied = undefined;
+    return;
+  }
+  if (followers.applied?.deref() === log) return;
+  rekeyTableRows(store, applicable);
+  followers.applied = new WeakRef(log);
 }
 
 /**
@@ -105,17 +139,8 @@ export function commitRowRekeys<TRow>(
   data: readonly TRow[]
 ): void {
   if (previous === data) return;
-  const log = rowPatchLog(data);
-  // A commit may cover several calls. Each table reads the rekeys it missed
-  // from its own last snapshot.
-  const applicable = log && previous && logForCommit(log, previous);
-  if (!log || !applicable) {
-    lastApplied.delete(store);
-    return;
-  }
-  if (lastApplied.get(store)?.deref() === log) return;
-  rekeyTableRows(store, applicable);
-  lastApplied.set(store, new WeakRef(log));
+  const followers = followersOf.get(store);
+  followers?.commit(store, followers, previous, data);
 }
 
 /**

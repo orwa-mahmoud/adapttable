@@ -113,6 +113,27 @@ describe("row rekeys in a table's state", () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
+  it("carries the next commit to state that starts following after one passed", () => {
+    const store = createTableStore();
+    const handler = vi.fn();
+    const first = applyRowPatchesWithLog(
+      ROWS,
+      [rekeyRow<Row>("a", { id: "a2" })],
+      getRowId
+    );
+    commitRowRekeys(store, ROWS, first.rows);
+    onRowRekeys<Row>(store, (log) => {
+      handler([...rowRekeys(log)]);
+    });
+    const second = applyRowPatchesWithLog(
+      first.rows,
+      [rekeyRow<Row>("b", { id: "b2" })],
+      getRowId
+    );
+    commitRowRekeys(store, first.rows, second.rows);
+    expect(handler).toHaveBeenCalledExactlyOnceWith([["b", "b2"]]);
+  });
+
   it("hands a registered target the rekey map", () => {
     const store = createTableStore();
     const target = { rekey: vi.fn() };
