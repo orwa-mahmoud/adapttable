@@ -251,6 +251,14 @@ function setScrollElement(element: HTMLElement | null): void {
   }
 }
 
+/* The title takes the card's width; only a field has a label beside it. */
+.adapttable-vue-unstyled :not(dl) > [data-adapttable-part="card-row"] {
+  display: block;
+  min-inline-size: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
 /* Card fields: one to a line, the label beside its value. */
 .adapttable-vue-unstyled dl:has(> [data-adapttable-part="card-row"]) {
   display: grid;

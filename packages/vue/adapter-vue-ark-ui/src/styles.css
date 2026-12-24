@@ -925,6 +925,14 @@
   }
 }
 
+/* The title takes the card's width; only a field has a label beside it. */
+.adapttable-ark-ui :not(dl) > [data-adapttable-part="card-row"] {
+  display: block;
+  min-inline-size: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
 /* Card fields: one to a line, the label beside its value. */
 .adapttable-ark-ui dl:has(> [data-adapttable-part="card-row"]) {
   display: grid;
