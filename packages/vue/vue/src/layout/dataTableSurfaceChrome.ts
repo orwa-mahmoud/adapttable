@@ -302,8 +302,10 @@ function toolbarContent<TRow>(
   const button = (attrs: Attrs, child: VNodeChild) =>
     slots.Button({ attrs, content: child });
   const entries = shell.renderToolbarExtras({ ...names });
+  const sortOptions = table.toolbarSortOptions.value;
   return options.searchable !== false ||
     table.isMobile.value ||
+    sortOptions.length > 0 ||
     content.toolbar ||
     drawsSomething(entries) ||
     shell.rowActions.value?.canAdd
@@ -321,7 +323,7 @@ function toolbarContent<TRow>(
               classNames: names,
             })
           : null,
-        table.isMobile.value && table.sortByOptions.value.length
+        sortOptions.length > 0
           ? [
               h("div", { style: SORT_FIELD }, [
                 h("span", labels.sortBy),
@@ -334,10 +336,7 @@ function toolbarContent<TRow>(
                   },
                   label: labels.sortBy,
                   value: table.sortBy.value ?? "",
-                  options: [
-                    { value: "", label: "—" },
-                    ...table.sortByOptions.value,
-                  ],
+                  options: [{ value: "", label: "—" }, ...sortOptions],
                   onChange: (value) =>
                     shell.source.value.setSort(
                       value || undefined,

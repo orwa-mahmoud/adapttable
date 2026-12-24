@@ -6,6 +6,7 @@ import {
   type TableLabels,
   type TableSource,
   visibleColumns,
+  type SortByOption,
 } from "@adapttable/core";
 import {
   applyColumnNames,
@@ -56,6 +57,7 @@ import {
   type TableStatusSignature,
   warnDuplicateColumnKeys,
   warnUnappliedColumnLayout,
+  toolbarSortOptions,
 } from "@adapttable/core/binding";
 import {
   computed,
@@ -107,6 +109,11 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   readonly dir?: MaybeRefOrGetter<Direction>;
   readonly forceMobile?: MaybeRefOrGetter<boolean>;
   readonly mobileBreakpoint?: MaybeRefOrGetterOptional<number>;
+  /**
+   * What the toolbar's sort select offers, on any layout. Without it, cards
+   * offer the sortable columns and a desktop table draws no select.
+   */
+  readonly sortByOptions?: readonly SortByOption[];
   readonly locale?: MaybeRefOrGetterOptional<string>;
   readonly searchDebounceMs?: number;
   /** Stick the header while the body scrolls. Inside `maxHeight`, it sticks at 0. */
@@ -295,6 +302,7 @@ export function useDataTable<TRow>(
     },
     { immediate: true }
   );
+  const derivedSortOptions = computed(() => deriveSortByOptions(columns.value));
   const search = computed(() => source.value.search);
   const searchInput = useSearchInput({
     committed: () => search.value,
@@ -547,7 +555,15 @@ export function useDataTable<TRow>(
     ),
     sortBy: computed(() => source.value.sortBy),
     sortDir: computed(() => source.value.sortDir),
-    sortByOptions: computed(() => deriveSortByOptions(columns.value)),
+    sortByOptions: derivedSortOptions,
+    /** What the toolbar's sort select offers; empty where it is not drawn. */
+    toolbarSortOptions: computed(() =>
+      toolbarSortOptions(
+        options.value.sortByOptions,
+        isMobile.value,
+        derivedSortOptions.value
+      )
+    ),
     search,
     searchValue: readonlySearchValue,
     isEmpty,

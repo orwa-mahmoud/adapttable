@@ -10,6 +10,7 @@ import type {
   TableSource,
   TableViewStateConfig,
   UrlStateAdapter,
+  SortByOption,
 } from "@adapttable/core";
 import {
   type FeatureListEntry,
@@ -352,6 +353,11 @@ export interface DataTableProps<TRow> {
   readonly searchPlaceholder?: string;
   readonly forceMobile?: boolean;
   readonly mobileBreakpoint?: number;
+  /**
+   * What the toolbar's sort select offers, on any layout. Without it, cards
+   * offer the sortable columns and a desktop table draws no select.
+   */
+  readonly sortByOptions?: readonly SortByOption[];
   /** Bound the scroll body while keeping the toolbar and pagination outside it. */
   readonly maxHeight?: number | string;
   readonly paginationMode?: PaginationMode;

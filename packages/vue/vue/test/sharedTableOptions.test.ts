@@ -93,3 +93,17 @@ it("tells the app when the pointer enters a desktop row", async () => {
   const plain = await mount({});
   expect(plain.shell.desktop.value.rows[1]?.attrs.onMouseenter).toBeUndefined();
 });
+
+it("offers the app's own sort choices on a desktop table too", async () => {
+  const own = await mount({
+    searchable: false,
+    sortByOptions: [{ value: "team", label: "By team" }],
+  });
+  expect(own.host.querySelector("kit-select")?.textContent).toContain(
+    "By team"
+  );
+  const none = await mount({});
+  expect(none.host.querySelector('[data-adapttable-part="sort-select"]')).toBe(
+    null
+  );
+});
