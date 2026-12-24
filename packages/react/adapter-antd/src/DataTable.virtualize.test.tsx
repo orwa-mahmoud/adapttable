@@ -9,7 +9,7 @@ import {
 import { virtualize as bareVirtualize } from "@adapttable/react/features";
 import { act, render, within } from "@testing-library/react";
 import { ConfigProvider } from "antd";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
@@ -183,7 +183,15 @@ describe("<DataTable> (Ant Design) virtual table body", () => {
 });
 
 describe("the desktop table antd scrolls itself", () => {
-  it("draws no page-level load-more and keeps its header as rows arrive", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const part = (name: string) =>
+    document.querySelector<HTMLElement>(`[data-adapttable-part="${name}"]`);
+
+  /** A windowed table that holds its first ten rows. */
+  function mountWindowed() {
     let source: ReturnType<typeof useFrontendData<Row>> | undefined;
     const urlAdapter = createMemoryAdapter("");
     const features = [bareVirtualize({ estimateRowSize: 48 })];
@@ -206,14 +214,59 @@ describe("the desktop table antd scrolls itself", () => {
       );
     }
     render(<Harness />);
-    const part = (name: string) =>
-      document.querySelector<HTMLElement>(`[data-adapttable-part="${name}"]`);
-    expect(source?.hasNextPage).toBe(true);
+    return () => source!;
+  }
+
+  it("draws no page-level load-more and keeps its header as rows arrive", () => {
+    const source = mountWindowed();
+    expect(source().hasNextPage).toBe(true);
     expect(part("load-more")).toBeNull();
     const header = part("header-cell");
     expect(header).not.toBeNull();
-    act(() => source?.fetchNextPage());
-    expect(source?.rows).toHaveLength(20);
+    act(() => source().fetchNextPage());
+    expect(source().rows).toHaveLength(20);
     expect(part("header-cell")).toBe(header);
+  });
+
+  it("loads rows until they fill the box, and none while it is hidden", () => {
+    const watching = new Map<ResizeObserver, Set<Element>>();
+    const tell = new Map<ResizeObserver, () => void>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class implements ResizeObserver {
+        constructor(callback: ResizeObserverCallback) {
+          watching.set(this, new Set());
+          tell.set(this, () => callback([], this));
+        }
+        observe(element: Element): void {
+          watching.get(this)?.add(element);
+        }
+        unobserve(element: Element): void {
+          watching.get(this)?.delete(element);
+        }
+        disconnect(): void {
+          watching.get(this)?.clear();
+        }
+      }
+    );
+    const source = mountWindowed();
+    const scroller = part("tbody")!;
+    const measured = (clientHeight: number, scrollHeight: number) => {
+      Object.defineProperties(scroller, {
+        clientHeight: { configurable: true, value: clientHeight },
+        scrollHeight: { configurable: true, value: scrollHeight },
+      });
+      act(() => {
+        for (const [observer, elements] of [...watching])
+          if (elements.has(scroller)) tell.get(observer)?.();
+      });
+    };
+
+    measured(0, 0);
+    expect(source().rows).toHaveLength(10);
+    measured(480, 480);
+    expect(source().rows).toHaveLength(20);
+    measured(600, 960);
+    expect(source().rows).toHaveLength(20);
   });
 });

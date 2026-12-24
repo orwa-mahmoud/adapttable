@@ -65,6 +65,7 @@ import {
   treeRowAria,
   type TreeState,
   treeTableAria,
+  useEventCallback,
   useFeatureSlotFilled,
   useFeatureState,
   useKitLocaleLabels,
@@ -99,6 +100,7 @@ import {
   type UIEventHandler,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -161,6 +163,38 @@ function virtualScrollEndHandler<TRow>(
       source.fetchNextPage();
     }
   };
+}
+
+/**
+ * Rows that leave antd's scroll container unfilled give it nothing to scroll,
+ * and no load-more control stands below it, so the next slice is asked for
+ * until the container fills. The container is looked at again once per slice,
+ * and whenever it changes size.
+ */
+function useFilledScroller<TRow>(
+  table: AntdRowScroll["table"],
+  source: TableSource<TRow>,
+  active: boolean
+): void {
+  const { hasNextPage, rows } = source;
+  const fill = useEventCallback((scroller: HTMLElement) => {
+    // A container without a height is hidden, or has left the page.
+    const unfilled =
+      scroller.clientHeight > 0 &&
+      scroller.scrollHeight <= scroller.clientHeight;
+    if (unfilled && !source.isFetchingNextPage) source.fetchNextPage();
+  });
+  const loads = active && hasNextPage;
+  useEffect(() => {
+    if (!loads || typeof ResizeObserver === "undefined") return undefined;
+    const scroller = table.current?.nativeElement.querySelector<HTMLElement>(
+      '[data-adapttable-part="tbody"]'
+    );
+    if (!scroller) return undefined;
+    const observer = new ResizeObserver(() => fill(scroller));
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, [loads, rows.length, table, fill]);
 }
 
 /**
@@ -1862,6 +1896,11 @@ function AntdViewBody<TRow>({
         virtualBody && !c.isPaged && !source.error
       ),
     [source, virtualBody, c.isPaged]
+  );
+  useFilledScroller(
+    rowScroll.table,
+    source,
+    virtualBody && c.body === "desktop" && !source.error
   );
   const treeEntries = tree?.entries;
   const reorderIndices = useMemo(
