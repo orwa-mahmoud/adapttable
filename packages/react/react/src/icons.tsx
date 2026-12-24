@@ -4,8 +4,9 @@ import {
   isRtlElement,
   SEARCH_ICON,
 } from "@adapttable/core/binding";
-import { type ReactElement, useLayoutEffect, useReducer, useRef } from "react";
+import { type ReactElement, useLayoutEffect, useRef } from "react";
 
+import { useChangedState } from "./hooks/useChangedState";
 import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
 import { IconSvg } from "./iconSvg";
 
@@ -50,12 +51,12 @@ export function ExpandChevron({
 }: Readonly<{ open: boolean; dir?: "rtl" | "ltr" }>): ReactElement {
   const still = usePrefersReducedMotion();
   const host = useRef<HTMLSpanElement>(null);
-  const [rtl, reportRtl] = useReducer((_: boolean, now: boolean) => now, false);
+  const [rtl, setRtl] = useChangedState(false);
   // Read once it is in the page, and again with each drawing: the direction may
   // come from any element above, and changes with the reader's language. The
   // same answer again draws nothing.
   useLayoutEffect(() => {
-    if (dir === undefined) reportRtl(isRtlElement(host.current));
+    if (dir === undefined) setRtl(isRtlElement(host.current));
   });
   const icon = expandChevronIcon({ open, dir: dir ?? (rtl ? "rtl" : "ltr") });
   const { transform } = icon.style ?? {};

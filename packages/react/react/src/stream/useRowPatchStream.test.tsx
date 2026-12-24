@@ -152,6 +152,28 @@ describe("useRowPatchStream", () => {
     expect(view.result.current.status).toBe("idle");
   });
 
+  it("starts from idle again when it is turned back on", () => {
+    const seen: string[] = [];
+    const view = renderHook(
+      ({ enabled }) => {
+        const { status } = useRowPatchStream<Row>({
+          websocket: "wss://test/rows",
+          enabled,
+          getRowId: (row) => row.id,
+          onPatch: () => undefined,
+          createWebSocket: (url) => new FakeSocket(url),
+        });
+        seen.push(status);
+      },
+      { initialProps: { enabled: true } }
+    );
+    view.rerender({ enabled: false });
+    seen.length = 0;
+    view.rerender({ enabled: true });
+    expect(seen[0]).toBe("idle");
+    expect(seen.at(-1)).toBe("connecting");
+  });
+
   it("closes the socket when the component goes away", () => {
     const { sockets, view } = mount();
     act(() => sockets[0]?.open());
@@ -176,6 +198,20 @@ describe("useRowPatchStream", () => {
 });
 
 describe("useRowPatchStream — server-sent events", () => {
+  it("opens the event source beside an empty WebSocket URL", () => {
+    const createEventSource = vi.fn((url: string) => new FakeSocket(url));
+    const { sockets, view } = mount({
+      websocket: "",
+      eventSource: "https://test/rows",
+      createEventSource,
+    });
+    expect(createEventSource).toHaveBeenCalledExactlyOnceWith(
+      "https://test/rows"
+    );
+    expect(sockets).toHaveLength(0);
+    expect(view.result.current.status).toBe("connecting");
+  });
+
   it("applies patches from a named SSE event", () => {
     const sockets: FakeSocket[] = [];
     let rows: readonly Row[] = ROWS;

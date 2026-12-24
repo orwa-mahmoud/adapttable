@@ -650,36 +650,73 @@ export function composeGridNavigation<TRow>(
     const lost = !cellElement(next) && cellElement(active) !== null;
     return lost ? active : next;
   };
-  /** Whether a row that stood outside `range` is now inside `next`. */
-  const tookInOthers = (range: CellRange, next: CellRange): boolean => {
-    if (!before) return false;
+  /** The ids of the loaded rows that `range` held before the change. */
+  const chosenIds = (range: CellRange): ReadonlySet<string> => {
+    const chosen = new Set<string>();
+    if (!before) return chosen;
     const { rows, getRowId, first } = before;
     const was = cellRangeBounds(range);
-    const now = cellRangeBounds(next);
-    const inside = new Set<string | undefined>();
-    for (let row = now.fromRow; row <= now.toRow; row++) {
-      inside.add(rowIdAt(row));
+    const start = Math.max(was.fromRow - first, 0);
+    for (const row of rows.slice(start, Math.max(was.toRow - first + 1, 0))) {
+      const id = getRowId?.(row);
+      if (id !== undefined) chosen.add(id);
     }
-    inside.delete(undefined);
-    return rows.some(
-      (row, index) =>
-        (index + first < was.fromRow || index + first > was.toRow) &&
-        inside.has(getRowId?.(row))
-    );
+    return chosen;
+  };
+  /** The numbers from `from` to `to`, widened to every row in `ids`. */
+  const spanOf = (
+    ids: ReadonlySet<string>,
+    from: number,
+    to: number
+  ): readonly [from: number, to: number] => {
+    if (ids.size === 0) return [from, to];
+    const missing = new Set<string | undefined>(ids);
+    for (let row = from; row <= to; row++) missing.delete(rowIdAt(row));
+    if (missing.size === 0) return [from, to];
+    const { rows, getRowId } = session.options;
+    const first = session.firstRow();
+    let [low, high] = [from, to];
+    rows.forEach((item, index) => {
+      if (!missing.has(getRowId?.(item))) return;
+      low = Math.min(low, index + first);
+      high = Math.max(high, index + first);
+    });
+    return [low, high];
+  };
+  /** Whether a row that stood outside the selection is now in these numbers. */
+  const tookInOthers = (
+    chosen: ReadonlySet<string>,
+    from: number,
+    to: number
+  ): boolean => {
+    if (!before) return false;
+    const { rows, getRowId } = before;
+    const added = new Set<string | undefined>();
+    for (let row = from; row <= to; row++) {
+      const id = rowIdAt(row);
+      if (id !== undefined && !chosen.has(id)) added.add(id);
+    }
+    return added.size > 0 && rows.some((row) => added.has(getRowId?.(row)));
   };
   const rangeNow = (range: CellRange): CellRange | null => {
     const anchor = heldAnchor && rowNow(heldAnchor);
     const head = heldHead && rowNow(heldHead);
     if (anchor === undefined || head === undefined) return null;
-    const same = anchor === range.anchor.row && head === range.head.row;
-    const next = same
-      ? range
-      : {
-          anchor: { row: anchor, col: range.anchor.col },
-          head: { row: head, col: range.head.col },
-        };
-    // A sort can put rows the reader never chose between the two ends.
-    return tookInOthers(range, next) ? null : next;
+    // A sort moves the ends and the rows between them, each on its own.
+    const chosen = chosenIds(range);
+    const [from, to] = spanOf(
+      chosen,
+      Math.min(anchor, head),
+      Math.max(anchor, head)
+    );
+    // It can also put rows the reader never chose among the chosen ones.
+    if (tookInOthers(chosen, from, to)) return null;
+    const [start, end] = anchor <= head ? [from, to] : [to, from];
+    if (start === range.anchor.row && end === range.head.row) return range;
+    return {
+      anchor: { row: start, col: range.anchor.col },
+      head: { row: end, col: range.head.col },
+    };
   };
   /** The selection after a change: one on the focused cell goes with it. */
   const rangeAfter = (
