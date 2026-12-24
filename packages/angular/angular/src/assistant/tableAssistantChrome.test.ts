@@ -470,7 +470,12 @@ describe("AdaptTableAssistantChrome", () => {
       { approval },
       { busy: true, status: "awaiting-approval" }
     );
-    expect(part("assistant-approval-modal")).not.toBeNull();
+    const modal = part("assistant-approval-modal")!;
+    // Drawn after the panel, it stands above one of the same level.
+    expect(
+      part("assistant-surface")!.compareDocumentPosition(modal) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     part("assistant-input")?.dispatchEvent(
       new KeyboardEvent("keydown", {
         key: "Escape",

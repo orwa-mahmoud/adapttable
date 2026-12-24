@@ -405,6 +405,8 @@ describe("the Taiga UI Angular filters", () => {
     expect(panel).not.toBeNull();
     expect(panel?.tagName).toBe("TUI-DRAWER");
     expect(panel?.classList.contains("_overlay")).toBe(true);
+    // A list opened from a field in it is drawn after it, at no level either.
+    expect(panel?.style.zIndex).toBe("");
     expect(document.activeElement).toBe(panel);
     const last = part<HTMLButtonElement>("filters-done");
     last!.focus();

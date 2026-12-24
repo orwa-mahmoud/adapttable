@@ -143,7 +143,7 @@ export function panelFocusTests(
         walk("Escape");
         await vi.waitFor(() => {
           const [open] = all("filter-header-cell");
-          expect(open === undefined || !open.contains(focused())).toBe(true);
+          expect(open?.contains(focused()) ?? false).toBe(false);
           expect(focused()).toBe(trigger);
         });
       });

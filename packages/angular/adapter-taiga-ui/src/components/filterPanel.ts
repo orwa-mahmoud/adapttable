@@ -81,7 +81,9 @@ const FOCUSABLE =
 
 /**
  * The slide-in filters drawer: a backdrop that dims and blocks the page, a
- * dialog that keeps focus inside it, and Escape or the backdrop to close.
+ * dialog that keeps focus inside it, and Escape or the backdrop to close. It
+ * sets no level of its own, so a list opened from a field in it, which Taiga
+ * draws beside it, stands above it.
  *
  * @internal
  */
@@ -105,7 +107,7 @@ const FOCUSABLE =
         [attr.aria-label]="p.labels.filters"
         [attr.dir]="p.dir ?? 'ltr'"
         [attr.data-dir]="p.dir ?? 'ltr'"
-        style="position: fixed; inset-block: 0; inset-inline-end: 0; inset-inline-start: auto; margin: 0; max-height: none; max-width: none; height: 100%; z-index: 200; display:flex; flex-direction:column; overflow:hidden"
+        style="position: fixed; inset-block: 0; inset-inline-end: 0; inset-inline-start: auto; margin: 0; max-height: none; max-width: none; height: 100%; display:flex; flex-direction:column; overflow:hidden"
       >
         <header
           data-taiga-part="filters-header"

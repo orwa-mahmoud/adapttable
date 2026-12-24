@@ -25,28 +25,33 @@ import {
  * The command palette and its toolbar button, drawn with native controls.
  */
 
-/** The native dialog surface; the binding keeps its keyboard and focus model. */
+/**
+ * The dialog surface, above Taiga's own popups: its shortcut works from an open
+ * menu or filter panel. The binding keeps its keyboard and focus model.
+ */
 @Component({
   selector: "adapt-command-surface",
   imports: [...TAIGA_CONTROLS, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
-    <div
-      style="position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: flex-start; justify-content: center; padding-block-start: 12vh; z-index: 1000"
-    >
+    <ng-template [tuiPopup]="true">
       <div
-        role="dialog"
-        aria-modal="true"
-        [attr.aria-label]="props().label"
-        [class]="props().className"
-        [attr.dir]="props().dir"
-        data-adapttable-part="command-palette"
-        style="min-inline-size: min(360px, 100%); max-inline-size: 520px; inline-size: 100%"
+        style="position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: flex-start; justify-content: center; padding-block-start: 12vh; z-index: 1000"
       >
-        <ng-container [ngTemplateOutlet]="props().children ?? null" />
+        <div
+          role="dialog"
+          aria-modal="true"
+          [attr.aria-label]="props().label"
+          [class]="props().className"
+          [attr.dir]="props().dir"
+          data-adapttable-part="command-palette"
+          style="min-inline-size: min(360px, 100%); max-inline-size: 520px; inline-size: 100%"
+        >
+          <ng-container [ngTemplateOutlet]="props().children ?? null" />
+        </div>
       </div>
-    </div>
+    </ng-template>
   `,
 })
 class AdaptCommandSurface {

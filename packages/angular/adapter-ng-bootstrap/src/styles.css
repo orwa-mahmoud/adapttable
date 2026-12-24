@@ -168,6 +168,13 @@
   max-block-size: min(70vh, 40rem);
   overflow-y: auto;
 }
+/* A dialog opens from a menu or a filter panel, so it stands above both. */
+.adapttable-ng-bootstrap .modal {
+  --bs-modal-zindex: 1095;
+}
+.adapttable-ng-bootstrap .modal-backdrop {
+  z-index: 1090 !important;
+}
 .adapttable-ng-bootstrap .offcanvas {
   --bs-offcanvas-width: min(28rem, 100vw);
 }

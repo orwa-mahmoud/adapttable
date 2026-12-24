@@ -9,6 +9,11 @@
   // that would cover the rest of the page.
   border-image: none;
 
+  // A browser puts black behind a fullscreen element without a background.
+  &:fullscreen {
+    background: var(--tui-background-base);
+  }
+
   // The native fixed portal needs its own stacking level above host-page chrome.
   > tui-popups {
     z-index: var(--adapttable-overlay-z-index, 1000);

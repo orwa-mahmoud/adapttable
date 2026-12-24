@@ -314,7 +314,10 @@ export function virtualizeTests(
           })),
           defaults: { limit: PAGE },
           features: [
-            tree<Item>({ getParentId: (row) => row.parent || undefined }),
+            tree<Item>({
+              getParentId: (row) =>
+                row.parent === "" ? undefined : row.parent,
+            }),
           ],
         });
         await new Promise((resolve) => {

@@ -99,7 +99,7 @@ export class AdaptFullscreenButton {
       class="card card-body"
       [attr.aria-label]="p.heading"
       data-adapttable-part="export-progress-surface"
-      style="position: fixed; z-index: 20; inset-inline-end: 16px; bottom: 16px; width: 320px; max-width: calc(100vw - 32px)"
+      style="position: fixed; z-index: 40; inset-inline-end: 16px; bottom: 16px; width: 320px; max-width: calc(100vw - 32px)"
     >
       <div style="display: flex; align-items: center; gap: 8px">
         <strong style="flex: 1">{{ p.heading }}</strong>
