@@ -433,7 +433,8 @@ export class AdaptColumnMenu extends AdaptColumnMenuModel {
   protected readonly overlayContainer = injectBootstrapOverlayContainer();
 
   protected readonly menuOpen = signal(false);
-  protected readonly keepRemovedContentInside = keepRemovedContentInside;
+  protected readonly keepRemovedContentInside: (event: MouseEvent) => void =
+    keepRemovedContentInside;
   private readonly opener = viewChild<ElementRef<HTMLElement>>("trigger");
   private readonly room = injectPopoverSpace({
     origin: () => this.opener()?.nativeElement,

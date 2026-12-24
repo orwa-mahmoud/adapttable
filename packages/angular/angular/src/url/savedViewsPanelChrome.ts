@@ -35,8 +35,8 @@ import {
   viewChild,
 } from "@angular/core";
 
-import { keepFocusNear } from "../focus/keepFocusNear";
 import { AdaptControl } from "../control";
+import { keepFocusNear } from "../focus/keepFocusNear";
 
 const SAVED_VIEW_GROUPS = [SAVED_VIEW_LABELS] as const;
 

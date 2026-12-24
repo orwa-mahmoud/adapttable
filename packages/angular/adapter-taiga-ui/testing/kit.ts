@@ -1,64 +1,41 @@
-import { batchEditing } from "@adapttable/taiga-ui/batch-editing";
-import { bulkActions } from "@adapttable/taiga-ui/bulk-actions";
-import { cellNavigation } from "@adapttable/taiga-ui/cell-navigation";
-import { cellSpan } from "@adapttable/taiga-ui/cell-span";
-import {
-  collapsibleColumnGroups,
-  columnGroups,
-} from "@adapttable/taiga-ui/column-groups";
-import {
-  columnLayout,
-  columnLayoutFamily,
-} from "@adapttable/taiga-ui/column-layout";
-import { columnMenu } from "@adapttable/taiga-ui/column-menu";
-import { columnSelectionCheckbox } from "@adapttable/taiga-ui/column-selection";
-import { commandPalette } from "@adapttable/taiga-ui/command-palette";
-import { contextMenu } from "@adapttable/taiga-ui/context-menu";
-import { densityChooser } from "@adapttable/taiga-ui/density";
-import {
-  dirtyIndicators,
-  editHistory,
-  editing,
-  editingFamily,
-  rowEditing,
-  undoRedoButtons,
-} from "@adapttable/taiga-ui/editing";
-import { exportCsv, exportPdf, exportXlsx } from "@adapttable/taiga-ui/export";
-import { extraRows } from "@adapttable/taiga-ui/extra-rows";
-import { filteringFamily } from "@adapttable/taiga-ui/filtering";
-import {
-  filters,
-  filtersWith,
-  filterTypes,
-  rangeFilterWidget,
-  textFilterWidget,
-} from "@adapttable/taiga-ui/filters";
-import { findInTable } from "@adapttable/taiga-ui/find-in-table";
-import { fullscreen } from "@adapttable/taiga-ui/fullscreen";
-import { grouping } from "@adapttable/taiga-ui/grouping";
-import { groupingPanel } from "@adapttable/taiga-ui/grouping-panel";
-import {
-  AdaptFilterHeaderControl,
-  AdaptFilterHeaderRow,
-  headerFilters,
-} from "@adapttable/taiga-ui/header-filters";
-import { multiSort } from "@adapttable/taiga-ui/multi-sort";
-import { nestedTable } from "@adapttable/taiga-ui/nested-table";
-import { pinnedSummaryRows } from "@adapttable/taiga-ui/pinned-summary-rows";
-import { print } from "@adapttable/taiga-ui/print";
-import { resizableColumns } from "@adapttable/taiga-ui/resizable-columns";
-import { rowActions } from "@adapttable/taiga-ui/row-actions";
-import { rowAppearance } from "@adapttable/taiga-ui/row-appearance";
-import { rowDetail } from "@adapttable/taiga-ui/row-detail";
-import { rowPinning } from "@adapttable/taiga-ui/row-pinning";
-import { rowReorder } from "@adapttable/taiga-ui/row-reorder";
-import { savedViews } from "@adapttable/taiga-ui/saved-views";
-import { selection } from "@adapttable/taiga-ui/selection";
-import { selectionStats } from "@adapttable/taiga-ui/selection-stats";
-import { sidePanel } from "@adapttable/taiga-ui/side-panel";
-import { statusBar } from "@adapttable/taiga-ui/status-bar";
-import { tree } from "@adapttable/taiga-ui/tree";
-import { virtualize } from "@adapttable/taiga-ui/virtualize";
+import * as batchEditingEntry from "@adapttable/taiga-ui/batch-editing";
+import * as bulkActionsEntry from "@adapttable/taiga-ui/bulk-actions";
+import * as cellNavigationEntry from "@adapttable/taiga-ui/cell-navigation";
+import * as cellSpanEntry from "@adapttable/taiga-ui/cell-span";
+import * as columnGroupsEntry from "@adapttable/taiga-ui/column-groups";
+import * as columnLayoutEntry from "@adapttable/taiga-ui/column-layout";
+import * as columnMenuEntry from "@adapttable/taiga-ui/column-menu";
+import * as columnSelectionEntry from "@adapttable/taiga-ui/column-selection";
+import * as commandPaletteEntry from "@adapttable/taiga-ui/command-palette";
+import * as contextMenuEntry from "@adapttable/taiga-ui/context-menu";
+import * as densityEntry from "@adapttable/taiga-ui/density";
+import * as editingEntry from "@adapttable/taiga-ui/editing";
+import * as exportEntry from "@adapttable/taiga-ui/export";
+import * as extraRowsEntry from "@adapttable/taiga-ui/extra-rows";
+import * as filteringEntry from "@adapttable/taiga-ui/filtering";
+import * as filtersEntry from "@adapttable/taiga-ui/filters";
+import * as findInTableEntry from "@adapttable/taiga-ui/find-in-table";
+import * as fullscreenEntry from "@adapttable/taiga-ui/fullscreen";
+import * as groupingEntry from "@adapttable/taiga-ui/grouping";
+import * as groupingPanelEntry from "@adapttable/taiga-ui/grouping-panel";
+import * as headerFiltersEntry from "@adapttable/taiga-ui/header-filters";
+import * as multiSortEntry from "@adapttable/taiga-ui/multi-sort";
+import * as nestedTableEntry from "@adapttable/taiga-ui/nested-table";
+import * as pinnedSummaryRowsEntry from "@adapttable/taiga-ui/pinned-summary-rows";
+import * as printEntry from "@adapttable/taiga-ui/print";
+import * as resizableColumnsEntry from "@adapttable/taiga-ui/resizable-columns";
+import * as rowActionsEntry from "@adapttable/taiga-ui/row-actions";
+import * as rowAppearanceEntry from "@adapttable/taiga-ui/row-appearance";
+import * as rowDetailEntry from "@adapttable/taiga-ui/row-detail";
+import * as rowPinningEntry from "@adapttable/taiga-ui/row-pinning";
+import * as rowReorderEntry from "@adapttable/taiga-ui/row-reorder";
+import * as savedViewsEntry from "@adapttable/taiga-ui/saved-views";
+import * as selectionEntry from "@adapttable/taiga-ui/selection";
+import * as selectionStatsEntry from "@adapttable/taiga-ui/selection-stats";
+import * as sidePanelEntry from "@adapttable/taiga-ui/side-panel";
+import * as statusBarEntry from "@adapttable/taiga-ui/status-bar";
+import * as treeEntry from "@adapttable/taiga-ui/tree";
+import * as virtualizeEntry from "@adapttable/taiga-ui/virtualize";
 
 import {
   type AngularKitUnderTest,
@@ -92,59 +69,44 @@ export const kit: AngularKitUnderTest = {
   name: "taiga-ui",
   Table: AdaptDataTable,
   features: {
-    editingFamily,
-    filteringFamily,
-    columnLayoutFamily,
-    columnLayout,
-    commandPalette,
-    contextMenu,
-    dirtyIndicators,
-    filterTypes,
-    selection,
-    selectionStats,
-    sidePanel,
-    statusBar,
-    bulkActions,
-    cellSpan,
-    collapsibleColumnGroups,
-    columnGroups,
-    columnSelectionCheckbox,
-    densityChooser,
-    exportCsv,
-    exportPdf,
-    exportXlsx,
-    extraRows,
-    findInTable,
-    fullscreen,
-    groupingPanel,
-    AdaptFilterHeaderControl,
-    AdaptFilterHeaderRow,
-    headerFilters,
-    multiSort,
-    pinnedSummaryRows,
-    print,
-    resizableColumns,
-    rowAppearance,
-    rowReorder,
-    savedViews,
-    tree,
-    batchEditing,
-    cellNavigation,
-    columnMenu,
-    editHistory,
-    editing,
-    filters,
-    filtersWith,
-    textFilterWidget,
-    rangeFilterWidget,
-    grouping,
-    nestedTable,
-    rowActions,
-    rowDetail,
-    rowEditing,
-    rowPinning,
-    undoRedoButtons,
-    virtualize,
+    ...batchEditingEntry,
+    ...bulkActionsEntry,
+    ...cellNavigationEntry,
+    ...cellSpanEntry,
+    ...columnGroupsEntry,
+    ...columnLayoutEntry,
+    ...columnMenuEntry,
+    ...columnSelectionEntry,
+    ...commandPaletteEntry,
+    ...contextMenuEntry,
+    ...densityEntry,
+    ...editingEntry,
+    ...exportEntry,
+    ...extraRowsEntry,
+    ...filteringEntry,
+    ...filtersEntry,
+    ...findInTableEntry,
+    ...fullscreenEntry,
+    ...groupingEntry,
+    ...groupingPanelEntry,
+    ...headerFiltersEntry,
+    ...multiSortEntry,
+    ...nestedTableEntry,
+    ...pinnedSummaryRowsEntry,
+    ...printEntry,
+    ...resizableColumnsEntry,
+    ...rowActionsEntry,
+    ...rowAppearanceEntry,
+    ...rowDetailEntry,
+    ...rowPinningEntry,
+    ...rowReorderEntry,
+    ...savedViewsEntry,
+    ...selectionEntry,
+    ...selectionStatsEntry,
+    ...sidePanelEntry,
+    ...statusBarEntry,
+    ...treeEntry,
+    ...virtualizeEntry,
   },
   components: {
     AdaptPaginationFooter,

@@ -275,9 +275,9 @@ export function columnToolsTests(
             constructor(notify: () => void) {
               resized.push(notify);
             }
-            observe() {}
-            unobserve() {}
-            disconnect() {}
+            readonly observe = vi.fn();
+            readonly unobserve = vi.fn();
+            readonly disconnect = vi.fn();
           }
         );
         vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(

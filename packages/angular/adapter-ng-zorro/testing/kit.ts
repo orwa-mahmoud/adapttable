@@ -1,64 +1,41 @@
-import { batchEditing } from "@adapttable/ng-zorro/batch-editing";
-import { bulkActions } from "@adapttable/ng-zorro/bulk-actions";
-import { cellNavigation } from "@adapttable/ng-zorro/cell-navigation";
-import { cellSpan } from "@adapttable/ng-zorro/cell-span";
-import {
-  collapsibleColumnGroups,
-  columnGroups,
-} from "@adapttable/ng-zorro/column-groups";
-import {
-  columnLayout,
-  columnLayoutFamily,
-} from "@adapttable/ng-zorro/column-layout";
-import { columnMenu } from "@adapttable/ng-zorro/column-menu";
-import { columnSelectionCheckbox } from "@adapttable/ng-zorro/column-selection";
-import { commandPalette } from "@adapttable/ng-zorro/command-palette";
-import { contextMenu } from "@adapttable/ng-zorro/context-menu";
-import { densityChooser } from "@adapttable/ng-zorro/density";
-import {
-  dirtyIndicators,
-  editHistory,
-  editing,
-  editingFamily,
-  rowEditing,
-  undoRedoButtons,
-} from "@adapttable/ng-zorro/editing";
-import { exportCsv, exportPdf, exportXlsx } from "@adapttable/ng-zorro/export";
-import { extraRows } from "@adapttable/ng-zorro/extra-rows";
-import { filteringFamily } from "@adapttable/ng-zorro/filtering";
-import {
-  filters,
-  filtersWith,
-  filterTypes,
-  rangeFilterWidget,
-  textFilterWidget,
-} from "@adapttable/ng-zorro/filters";
-import { findInTable } from "@adapttable/ng-zorro/find-in-table";
-import { fullscreen } from "@adapttable/ng-zorro/fullscreen";
-import { grouping } from "@adapttable/ng-zorro/grouping";
-import { groupingPanel } from "@adapttable/ng-zorro/grouping-panel";
-import {
-  AdaptFilterHeaderControl,
-  AdaptFilterHeaderRow,
-  headerFilters,
-} from "@adapttable/ng-zorro/header-filters";
-import { multiSort } from "@adapttable/ng-zorro/multi-sort";
-import { nestedTable } from "@adapttable/ng-zorro/nested-table";
-import { pinnedSummaryRows } from "@adapttable/ng-zorro/pinned-summary-rows";
-import { print } from "@adapttable/ng-zorro/print";
-import { resizableColumns } from "@adapttable/ng-zorro/resizable-columns";
-import { rowActions } from "@adapttable/ng-zorro/row-actions";
-import { rowAppearance } from "@adapttable/ng-zorro/row-appearance";
-import { rowDetail } from "@adapttable/ng-zorro/row-detail";
-import { rowPinning } from "@adapttable/ng-zorro/row-pinning";
-import { rowReorder } from "@adapttable/ng-zorro/row-reorder";
-import { savedViews } from "@adapttable/ng-zorro/saved-views";
-import { selection } from "@adapttable/ng-zorro/selection";
-import { selectionStats } from "@adapttable/ng-zorro/selection-stats";
-import { sidePanel } from "@adapttable/ng-zorro/side-panel";
-import { statusBar } from "@adapttable/ng-zorro/status-bar";
-import { tree } from "@adapttable/ng-zorro/tree";
-import { virtualize } from "@adapttable/ng-zorro/virtualize";
+import * as batchEditingEntry from "@adapttable/ng-zorro/batch-editing";
+import * as bulkActionsEntry from "@adapttable/ng-zorro/bulk-actions";
+import * as cellNavigationEntry from "@adapttable/ng-zorro/cell-navigation";
+import * as cellSpanEntry from "@adapttable/ng-zorro/cell-span";
+import * as columnGroupsEntry from "@adapttable/ng-zorro/column-groups";
+import * as columnLayoutEntry from "@adapttable/ng-zorro/column-layout";
+import * as columnMenuEntry from "@adapttable/ng-zorro/column-menu";
+import * as columnSelectionEntry from "@adapttable/ng-zorro/column-selection";
+import * as commandPaletteEntry from "@adapttable/ng-zorro/command-palette";
+import * as contextMenuEntry from "@adapttable/ng-zorro/context-menu";
+import * as densityEntry from "@adapttable/ng-zorro/density";
+import * as editingEntry from "@adapttable/ng-zorro/editing";
+import * as exportEntry from "@adapttable/ng-zorro/export";
+import * as extraRowsEntry from "@adapttable/ng-zorro/extra-rows";
+import * as filteringEntry from "@adapttable/ng-zorro/filtering";
+import * as filtersEntry from "@adapttable/ng-zorro/filters";
+import * as findInTableEntry from "@adapttable/ng-zorro/find-in-table";
+import * as fullscreenEntry from "@adapttable/ng-zorro/fullscreen";
+import * as groupingEntry from "@adapttable/ng-zorro/grouping";
+import * as groupingPanelEntry from "@adapttable/ng-zorro/grouping-panel";
+import * as headerFiltersEntry from "@adapttable/ng-zorro/header-filters";
+import * as multiSortEntry from "@adapttable/ng-zorro/multi-sort";
+import * as nestedTableEntry from "@adapttable/ng-zorro/nested-table";
+import * as pinnedSummaryRowsEntry from "@adapttable/ng-zorro/pinned-summary-rows";
+import * as printEntry from "@adapttable/ng-zorro/print";
+import * as resizableColumnsEntry from "@adapttable/ng-zorro/resizable-columns";
+import * as rowActionsEntry from "@adapttable/ng-zorro/row-actions";
+import * as rowAppearanceEntry from "@adapttable/ng-zorro/row-appearance";
+import * as rowDetailEntry from "@adapttable/ng-zorro/row-detail";
+import * as rowPinningEntry from "@adapttable/ng-zorro/row-pinning";
+import * as rowReorderEntry from "@adapttable/ng-zorro/row-reorder";
+import * as savedViewsEntry from "@adapttable/ng-zorro/saved-views";
+import * as selectionEntry from "@adapttable/ng-zorro/selection";
+import * as selectionStatsEntry from "@adapttable/ng-zorro/selection-stats";
+import * as sidePanelEntry from "@adapttable/ng-zorro/side-panel";
+import * as statusBarEntry from "@adapttable/ng-zorro/status-bar";
+import * as treeEntry from "@adapttable/ng-zorro/tree";
+import * as virtualizeEntry from "@adapttable/ng-zorro/virtualize";
 import { getDebugNode } from "@angular/core";
 import { NzSelectComponent } from "ng-zorro-antd/select";
 
@@ -91,59 +68,44 @@ export const kit: AngularKitUnderTest = {
   name: "ng-zorro",
   Table: AdaptDataTable,
   features: {
-    editingFamily,
-    filteringFamily,
-    columnLayoutFamily,
-    columnLayout,
-    commandPalette,
-    contextMenu,
-    dirtyIndicators,
-    filterTypes,
-    selection,
-    selectionStats,
-    sidePanel,
-    statusBar,
-    bulkActions,
-    cellSpan,
-    collapsibleColumnGroups,
-    columnGroups,
-    columnSelectionCheckbox,
-    densityChooser,
-    exportCsv,
-    exportPdf,
-    exportXlsx,
-    extraRows,
-    findInTable,
-    fullscreen,
-    groupingPanel,
-    AdaptFilterHeaderControl,
-    AdaptFilterHeaderRow,
-    headerFilters,
-    multiSort,
-    pinnedSummaryRows,
-    print,
-    resizableColumns,
-    rowAppearance,
-    rowReorder,
-    savedViews,
-    tree,
-    batchEditing,
-    cellNavigation,
-    columnMenu,
-    editHistory,
-    editing,
-    filters,
-    filtersWith,
-    textFilterWidget,
-    rangeFilterWidget,
-    grouping,
-    nestedTable,
-    rowActions,
-    rowDetail,
-    rowEditing,
-    rowPinning,
-    undoRedoButtons,
-    virtualize,
+    ...batchEditingEntry,
+    ...bulkActionsEntry,
+    ...cellNavigationEntry,
+    ...cellSpanEntry,
+    ...columnGroupsEntry,
+    ...columnLayoutEntry,
+    ...columnMenuEntry,
+    ...columnSelectionEntry,
+    ...commandPaletteEntry,
+    ...contextMenuEntry,
+    ...densityEntry,
+    ...editingEntry,
+    ...exportEntry,
+    ...extraRowsEntry,
+    ...filteringEntry,
+    ...filtersEntry,
+    ...findInTableEntry,
+    ...fullscreenEntry,
+    ...groupingEntry,
+    ...groupingPanelEntry,
+    ...headerFiltersEntry,
+    ...multiSortEntry,
+    ...nestedTableEntry,
+    ...pinnedSummaryRowsEntry,
+    ...printEntry,
+    ...resizableColumnsEntry,
+    ...rowActionsEntry,
+    ...rowAppearanceEntry,
+    ...rowDetailEntry,
+    ...rowPinningEntry,
+    ...rowReorderEntry,
+    ...savedViewsEntry,
+    ...selectionEntry,
+    ...selectionStatsEntry,
+    ...sidePanelEntry,
+    ...statusBarEntry,
+    ...treeEntry,
+    ...virtualizeEntry,
   },
   components: {
     AdaptPaginationFooter,

@@ -1,68 +1,41 @@
-import { batchEditing } from "@adapttable/angular-cdk/batch-editing";
-import { bulkActions } from "@adapttable/angular-cdk/bulk-actions";
-import { cellNavigation } from "@adapttable/angular-cdk/cell-navigation";
-import { cellSpan } from "@adapttable/angular-cdk/cell-span";
-import {
-  collapsibleColumnGroups,
-  columnGroups,
-} from "@adapttable/angular-cdk/column-groups";
-import {
-  columnLayout,
-  columnLayoutFamily,
-} from "@adapttable/angular-cdk/column-layout";
-import { columnMenu } from "@adapttable/angular-cdk/column-menu";
-import { columnSelectionCheckbox } from "@adapttable/angular-cdk/column-selection";
-import { commandPalette } from "@adapttable/angular-cdk/command-palette";
-import { contextMenu } from "@adapttable/angular-cdk/context-menu";
-import { densityChooser } from "@adapttable/angular-cdk/density";
-import {
-  dirtyIndicators,
-  editHistory,
-  editing,
-  editingFamily,
-  rowEditing,
-  undoRedoButtons,
-} from "@adapttable/angular-cdk/editing";
-import {
-  exportCsv,
-  exportPdf,
-  exportXlsx,
-} from "@adapttable/angular-cdk/export";
-import { extraRows } from "@adapttable/angular-cdk/extra-rows";
-import { filteringFamily } from "@adapttable/angular-cdk/filtering";
-import {
-  filters,
-  filtersWith,
-  filterTypes,
-  rangeFilterWidget,
-  textFilterWidget,
-} from "@adapttable/angular-cdk/filters";
-import { findInTable } from "@adapttable/angular-cdk/find-in-table";
-import { fullscreen } from "@adapttable/angular-cdk/fullscreen";
-import { grouping } from "@adapttable/angular-cdk/grouping";
-import { groupingPanel } from "@adapttable/angular-cdk/grouping-panel";
-import {
-  AdaptFilterHeaderControl,
-  AdaptFilterHeaderRow,
-  headerFilters,
-} from "@adapttable/angular-cdk/header-filters";
-import { multiSort } from "@adapttable/angular-cdk/multi-sort";
-import { nestedTable } from "@adapttable/angular-cdk/nested-table";
-import { pinnedSummaryRows } from "@adapttable/angular-cdk/pinned-summary-rows";
-import { print } from "@adapttable/angular-cdk/print";
-import { resizableColumns } from "@adapttable/angular-cdk/resizable-columns";
-import { rowActions } from "@adapttable/angular-cdk/row-actions";
-import { rowAppearance } from "@adapttable/angular-cdk/row-appearance";
-import { rowDetail } from "@adapttable/angular-cdk/row-detail";
-import { rowPinning } from "@adapttable/angular-cdk/row-pinning";
-import { rowReorder } from "@adapttable/angular-cdk/row-reorder";
-import { savedViews } from "@adapttable/angular-cdk/saved-views";
-import { selection } from "@adapttable/angular-cdk/selection";
-import { selectionStats } from "@adapttable/angular-cdk/selection-stats";
-import { sidePanel } from "@adapttable/angular-cdk/side-panel";
-import { statusBar } from "@adapttable/angular-cdk/status-bar";
-import { tree } from "@adapttable/angular-cdk/tree";
-import { virtualize } from "@adapttable/angular-cdk/virtualize";
+import * as batchEditingEntry from "@adapttable/angular-cdk/batch-editing";
+import * as bulkActionsEntry from "@adapttable/angular-cdk/bulk-actions";
+import * as cellNavigationEntry from "@adapttable/angular-cdk/cell-navigation";
+import * as cellSpanEntry from "@adapttable/angular-cdk/cell-span";
+import * as columnGroupsEntry from "@adapttable/angular-cdk/column-groups";
+import * as columnLayoutEntry from "@adapttable/angular-cdk/column-layout";
+import * as columnMenuEntry from "@adapttable/angular-cdk/column-menu";
+import * as columnSelectionEntry from "@adapttable/angular-cdk/column-selection";
+import * as commandPaletteEntry from "@adapttable/angular-cdk/command-palette";
+import * as contextMenuEntry from "@adapttable/angular-cdk/context-menu";
+import * as densityEntry from "@adapttable/angular-cdk/density";
+import * as editingEntry from "@adapttable/angular-cdk/editing";
+import * as exportEntry from "@adapttable/angular-cdk/export";
+import * as extraRowsEntry from "@adapttable/angular-cdk/extra-rows";
+import * as filteringEntry from "@adapttable/angular-cdk/filtering";
+import * as filtersEntry from "@adapttable/angular-cdk/filters";
+import * as findInTableEntry from "@adapttable/angular-cdk/find-in-table";
+import * as fullscreenEntry from "@adapttable/angular-cdk/fullscreen";
+import * as groupingEntry from "@adapttable/angular-cdk/grouping";
+import * as groupingPanelEntry from "@adapttable/angular-cdk/grouping-panel";
+import * as headerFiltersEntry from "@adapttable/angular-cdk/header-filters";
+import * as multiSortEntry from "@adapttable/angular-cdk/multi-sort";
+import * as nestedTableEntry from "@adapttable/angular-cdk/nested-table";
+import * as pinnedSummaryRowsEntry from "@adapttable/angular-cdk/pinned-summary-rows";
+import * as printEntry from "@adapttable/angular-cdk/print";
+import * as resizableColumnsEntry from "@adapttable/angular-cdk/resizable-columns";
+import * as rowActionsEntry from "@adapttable/angular-cdk/row-actions";
+import * as rowAppearanceEntry from "@adapttable/angular-cdk/row-appearance";
+import * as rowDetailEntry from "@adapttable/angular-cdk/row-detail";
+import * as rowPinningEntry from "@adapttable/angular-cdk/row-pinning";
+import * as rowReorderEntry from "@adapttable/angular-cdk/row-reorder";
+import * as savedViewsEntry from "@adapttable/angular-cdk/saved-views";
+import * as selectionEntry from "@adapttable/angular-cdk/selection";
+import * as selectionStatsEntry from "@adapttable/angular-cdk/selection-stats";
+import * as sidePanelEntry from "@adapttable/angular-cdk/side-panel";
+import * as statusBarEntry from "@adapttable/angular-cdk/status-bar";
+import * as treeEntry from "@adapttable/angular-cdk/tree";
+import * as virtualizeEntry from "@adapttable/angular-cdk/virtualize";
 
 import {
   type AngularKitUnderTest,
@@ -95,59 +68,44 @@ export const kit: AngularKitUnderTest = {
   name: "angular-cdk",
   Table: AdaptDataTable,
   features: {
-    editingFamily,
-    filteringFamily,
-    columnLayoutFamily,
-    columnLayout,
-    commandPalette,
-    contextMenu,
-    dirtyIndicators,
-    filterTypes,
-    selection,
-    selectionStats,
-    sidePanel,
-    statusBar,
-    bulkActions,
-    cellSpan,
-    collapsibleColumnGroups,
-    columnGroups,
-    columnSelectionCheckbox,
-    densityChooser,
-    exportCsv,
-    exportPdf,
-    exportXlsx,
-    extraRows,
-    findInTable,
-    fullscreen,
-    groupingPanel,
-    AdaptFilterHeaderControl,
-    AdaptFilterHeaderRow,
-    headerFilters,
-    multiSort,
-    pinnedSummaryRows,
-    print,
-    resizableColumns,
-    rowAppearance,
-    rowReorder,
-    savedViews,
-    tree,
-    batchEditing,
-    cellNavigation,
-    columnMenu,
-    editHistory,
-    editing,
-    filters,
-    filtersWith,
-    textFilterWidget,
-    rangeFilterWidget,
-    grouping,
-    nestedTable,
-    rowActions,
-    rowDetail,
-    rowEditing,
-    rowPinning,
-    undoRedoButtons,
-    virtualize,
+    ...batchEditingEntry,
+    ...bulkActionsEntry,
+    ...cellNavigationEntry,
+    ...cellSpanEntry,
+    ...columnGroupsEntry,
+    ...columnLayoutEntry,
+    ...columnMenuEntry,
+    ...columnSelectionEntry,
+    ...commandPaletteEntry,
+    ...contextMenuEntry,
+    ...densityEntry,
+    ...editingEntry,
+    ...exportEntry,
+    ...extraRowsEntry,
+    ...filteringEntry,
+    ...filtersEntry,
+    ...findInTableEntry,
+    ...fullscreenEntry,
+    ...groupingEntry,
+    ...groupingPanelEntry,
+    ...headerFiltersEntry,
+    ...multiSortEntry,
+    ...nestedTableEntry,
+    ...pinnedSummaryRowsEntry,
+    ...printEntry,
+    ...resizableColumnsEntry,
+    ...rowActionsEntry,
+    ...rowAppearanceEntry,
+    ...rowDetailEntry,
+    ...rowPinningEntry,
+    ...rowReorderEntry,
+    ...savedViewsEntry,
+    ...selectionEntry,
+    ...selectionStatsEntry,
+    ...sidePanelEntry,
+    ...statusBarEntry,
+    ...treeEntry,
+    ...virtualizeEntry,
   },
   components: {
     AdaptPaginationFooter,

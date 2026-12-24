@@ -1,0 +1,31 @@
+/**
+ * Keep a fixed panel under the control that opened it: at the control's start
+ * edge, inside the page, and no taller than what is left below.
+ *
+ * @param trigger - The control that opened the panel.
+ * @param panel - The panel, positioned `fixed`.
+ * @returns Stops following the page's scroll and size.
+ *
+ * @public
+ */
+export function placeUnderTrigger(
+  trigger: HTMLElement,
+  panel: HTMLElement
+): () => void {
+  const place = (): void => {
+    const origin = trigger.getBoundingClientRect();
+    const width = panel.offsetWidth;
+    const rtl = getComputedStyle(trigger).direction === "rtl";
+    const left = rtl ? origin.right - width : origin.left;
+    panel.style.left = `${String(Math.max(8, Math.min(left, document.documentElement.clientWidth - width - 8)))}px`;
+    panel.style.top = `${String(origin.bottom + 4)}px`;
+    panel.style.maxHeight = `${String(Math.max(80, window.innerHeight - origin.bottom - 12))}px`;
+  };
+  place();
+  window.addEventListener("resize", place);
+  window.addEventListener("scroll", place, true);
+  return () => {
+    window.removeEventListener("resize", place);
+    window.removeEventListener("scroll", place, true);
+  };
+}

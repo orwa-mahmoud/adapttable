@@ -2,9 +2,12 @@ import {
   type Attrs,
   type CellContext,
   type ColumnDef,
+  type DataTable,
   type DataTableClassNames,
   type MobileCardContext,
   type MobileCardField,
+  type MobileCardRenderer,
+  type SelectionState,
 } from "@adapttable/angular";
 import { type TableLabels, treeCardStyle } from "@adapttable/core";
 import {
@@ -33,12 +36,154 @@ import {
 import { resolveRenderer } from "../cell";
 import { type RowReorderState } from "../rows/rowReorder";
 import { type RowReorderButtonsProps } from "../rows/rowReorderHandle";
+import { type TableRowDetail } from "../tree/tableRowDetail";
 import { type TreeToggleProps } from "../tree/treeToggle";
 import { AdaptTableSurface } from "./tableSurface";
+import { type BodyRow } from "./tableSurfaceHost";
 import { readWindowMath } from "./windowMathSlot";
 
 /** What a slot's element carries when the list is not windowed by lines. */
 const NO_LINE: Attrs = {};
+
+/** What the list draws for one row's card. */
+interface CardBody<TRow> {
+  readonly attrs: Attrs;
+  readonly context: MobileCardContext<TRow>;
+  readonly content: ReturnType<typeof resolveRenderer<MobileCardContext<TRow>>>;
+  /**
+   * The row's title: its first field without a label. Absent for a pinned
+   * total and for a card the host draws itself.
+   */
+  readonly title: MobileCardField<TRow> | undefined;
+  /** The fields without the title. */
+  readonly fields: readonly MobileCardField<TRow>[];
+}
+
+/**
+ * Which cards begin a line, read in the order the list draws them. The first
+ * card after the pinned ones does, and so does the first one pinned below,
+ * windowed or not: the list does not shift when a spacer arrives between them.
+ */
+class CardLines {
+  private pinnedAbove = false;
+  private scrolled = false;
+  private below = false;
+
+  /** Pass a heading or an extra row, which scrolls with the list. */
+  passOther(): void {
+    this.scrolled = true;
+  }
+
+  /** Pass a card; the answer is whether it begins a line. */
+  passCard(pinned: boolean): boolean {
+    if (!pinned) {
+      const first = this.pinnedAbove && !this.scrolled;
+      this.scrolled = true;
+      return first;
+    }
+    const firstBelow = this.scrolled && !this.below;
+    if (this.scrolled) this.below = true;
+    else this.pinnedAbove = true;
+    return firstBelow;
+  }
+}
+
+/** What every card of one list reads. */
+interface CardList<TRow> {
+  readonly table: DataTable<TRow>;
+  readonly columns: readonly ColumnDef<TRow>[];
+  /** The template that draws a field's value. */
+  readonly value: TemplateRef<CellContext<TRow>> | undefined;
+  readonly render: MobileCardRenderer<TRow> | undefined;
+  readonly className: string | undefined;
+  readonly selection: Pick<SelectionState, "isSelected"> | undefined;
+  readonly detail: TableRowDetail<TRow> | undefined;
+}
+
+/** A card's fields: each column's label, and its value drawn by `value`. */
+function cardFields<TRow>(
+  { table, columns, value }: CardList<TRow>,
+  entry: BodyRow<TRow>
+): readonly MobileCardField<TRow>[] {
+  if (value === undefined) return [];
+  return columns.map((column) => ({
+    column,
+    label: resolveMobileLabel(column),
+    value,
+    context: {
+      $implicit: entry.row,
+      row: entry.row,
+      rowIndex: entry.index,
+      column,
+      value: table.cellValue(column, entry.row),
+      summary: entry.summary === true,
+    },
+  }));
+}
+
+/** Where a card sits in its line. */
+function linePlace(
+  expanded: boolean,
+  startsLine: boolean
+): Readonly<Record<string, string>> | undefined {
+  // An open card takes a whole line: a detail often holds a table.
+  if (expanded) return FULL_LINE_STYLE;
+  return startsLine ? LINE_START_STYLE : undefined;
+}
+
+/** The card element's attributes, with its class, place and tree indent. */
+function cardBodyAttrs<TRow>(
+  entry: BodyRow<TRow>,
+  className: string | undefined,
+  place: Readonly<Record<string, string>> | undefined
+): Attrs {
+  const attrs = entry.cardAttrs;
+  const level = entry.summary === true ? 0 : (entry.treeEntry?.level ?? 0);
+  return {
+    ...attrs,
+    class: [className, attrs.class].filter(Boolean).join(" ") || undefined,
+    style: {
+      ...CARD_CELL_STYLE,
+      ...place,
+      ...treeCardStyle(level),
+      ...(typeof attrs.style === "object" ? attrs.style : undefined),
+    },
+  };
+}
+
+/** One row's card: what it says, and what its element carries. */
+function cardBody<TRow>(
+  list: CardList<TRow>,
+  entry: BodyRow<TRow>,
+  startsLine: boolean
+): CardBody<TRow> {
+  const summary = entry.summary === true;
+  const fields = cardFields(list, entry);
+  const context: MobileCardContext<TRow> = {
+    $implicit: entry.row,
+    row: entry.row,
+    index: entry.index,
+    fields,
+    selected: !summary && (list.selection?.isSelected(entry.id) ?? false),
+    expanded:
+      !summary && (list.detail?.expansion.isExpanded(entry.id) ?? false),
+  };
+  const content = resolveRenderer(summary ? undefined : list.render, context);
+  // A labelled column is never promoted to the title.
+  const title =
+    summary || content ? undefined : fields.find((field) => !field.label);
+  return {
+    attrs: cardBodyAttrs(
+      entry,
+      list.className,
+      linePlace(context.expanded, startsLine)
+    ),
+    context,
+    content,
+    title,
+    fields: title ? fields.filter((field) => field !== title) : fields,
+  };
+}
 
 /** Shared AdaptMobileCards signals; adapters supply native templates and controls. @public */
 @Directive({})
@@ -95,98 +240,27 @@ export abstract class AdaptMobileCardsModel<
   private readonly fieldValue: TemplateRef<CellContext<TRow>> | undefined;
   protected readonly cardBodies = computed(() => {
     const view = this.view();
-    const value = this.fieldValue;
-    const columns = view.table.columns();
-    const classes = view.classNames();
-    const render = view.renderCard();
-    const selection = view.selection?.state();
-    const detail = view.rowDetail?.();
-    const cards = new Map<
-      string,
-      {
-        readonly attrs: Attrs;
-        readonly context: MobileCardContext<TRow>;
-        readonly content: ReturnType<
-          typeof resolveRenderer<MobileCardContext<TRow>>
-        >;
-        /**
-         * The row's title: its first field without a label. Absent for a
-         * pinned total and for a card the host draws itself.
-         */
-        readonly title: MobileCardField<TRow> | undefined;
-        /** The fields without the title. */
-        readonly fields: readonly MobileCardField<TRow>[];
-      }
-    >();
-    // The first card after the pinned ones begins a line of the list, and so
-    // does the first one pinned below, windowed or not: the list does not
-    // shift when a spacer arrives between them.
-    let pinnedAbove = false;
-    let scrolled = false;
-    let below = false;
+    const list: CardList<TRow> = {
+      table: view.table,
+      columns: view.table.columns(),
+      value: this.fieldValue,
+      render: view.renderCard(),
+      className: view.classNames().card,
+      selection: view.selection?.state(),
+      detail: view.rowDetail?.(),
+    };
+    const cards = new Map<string, CardBody<TRow>>();
+    const lines = new CardLines();
     for (const slot of view.body()) {
-      if (slot.kind !== "row") {
-        if (slot.kind !== "virtualPad") scrolled = true;
-        continue;
+      if (slot.kind === "row") {
+        const entry = slot.wiring;
+        const startsLine = lines.passCard(
+          entry.summary === true || entry.rowPinSide !== undefined
+        );
+        cards.set(slot.key, cardBody(list, entry, startsLine));
+      } else if (slot.kind !== "virtualPad") {
+        lines.passOther();
       }
-      const entry = slot.wiring;
-      const summary = entry.summary === true;
-      const pinned = summary || entry.rowPinSide !== undefined;
-      const startsLine = pinned ? scrolled && !below : pinnedAbove && !scrolled;
-      if (pinned && !scrolled) pinnedAbove = true;
-      if (pinned && scrolled) below = true;
-      if (!pinned) scrolled = true;
-      const fields: readonly MobileCardField<TRow>[] = value
-        ? columns.map((column) => ({
-            column,
-            label: resolveMobileLabel(column),
-            value,
-            context: {
-              $implicit: entry.row,
-              row: entry.row,
-              rowIndex: entry.index,
-              column,
-              value: view.table.cellValue(column, entry.row),
-              summary,
-            },
-          }))
-        : [];
-      const context: MobileCardContext<TRow> = {
-        $implicit: entry.row,
-        row: entry.row,
-        index: entry.index,
-        fields,
-        selected: !summary && (selection?.isSelected(entry.id) ?? false),
-        expanded: !summary && (detail?.expansion.isExpanded(entry.id) ?? false),
-      };
-      const attrs = entry.cardAttrs;
-      const content = resolveRenderer(summary ? undefined : render, context);
-      // A labelled column is never promoted to the title.
-      const title =
-        summary || content ? undefined : fields.find((field) => !field.label);
-      // An open card takes a whole line: a detail often holds a table.
-      let place: Readonly<Record<string, string>> | undefined;
-      if (context.expanded) place = FULL_LINE_STYLE;
-      else if (startsLine) place = LINE_START_STYLE;
-      cards.set(slot.key, {
-        attrs: {
-          ...attrs,
-          class:
-            [classes.card, attrs.class].filter(Boolean).join(" ") || undefined,
-          style: {
-            ...CARD_CELL_STYLE,
-            ...place,
-            ...treeCardStyle(summary ? 0 : (entry.treeEntry?.level ?? 0)),
-            ...(typeof attrs.style === "object" && attrs.style !== null
-              ? attrs.style
-              : {}),
-          },
-        },
-        context,
-        content,
-        title,
-        fields: title ? fields.filter((field) => field !== title) : fields,
-      });
     }
     return cards;
   });

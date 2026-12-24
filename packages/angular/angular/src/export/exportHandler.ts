@@ -83,7 +83,7 @@ function coreContext<TRow>(
   source: TableSource<TRow>
 ): CoreExportContext<TRow> | undefined {
   if (!context) return undefined;
-  const { summaryRow, getSelectionId: _, ...view } = context;
+  const { summaryRow, ...view } = context;
   return {
     ...view,
     selectedIds: selectedRowKeys(

@@ -198,7 +198,8 @@ export class AdaptFilterPopover {
     window?.setAttribute("aria-label", this.props().labels.filters);
   }
 
-  protected readonly keepRemovedContentInside = keepRemovedContentInside;
+  protected readonly keepRemovedContentInside: (event: MouseEvent) => void =
+    keepRemovedContentInside;
 
   protected closed(): void {
     if (this.props().open) this.props().onClose();
