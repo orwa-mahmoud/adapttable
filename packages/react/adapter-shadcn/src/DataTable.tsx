@@ -2,6 +2,7 @@ import {
   DataTable as UnstyledDataTable,
   type DataTableProps,
 } from "@adapttable/unstyled";
+import { useMemo } from "react";
 
 import { shadcnClassNames } from "./classNames";
 
@@ -21,12 +22,10 @@ import { shadcnClassNames } from "./classNames";
  */
 export function DataTable<TRow>(props: Readonly<DataTableProps<TRow>>) {
   const { classNames, ...rest } = props;
-  return (
-    <UnstyledDataTable
-      {...rest}
-      classNames={
-        classNames ? { ...shadcnClassNames, ...classNames } : shadcnClassNames
-      }
-    />
+  // Every row and cell reads the map, so it is one object per host map.
+  const merged = useMemo(
+    () => ({ ...shadcnClassNames, ...classNames }),
+    [classNames]
   );
+  return <UnstyledDataTable {...rest} classNames={merged} />;
 }
