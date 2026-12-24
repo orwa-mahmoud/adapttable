@@ -30,10 +30,10 @@ Vue tables use more of their library's own components, and phone cards read at a
 - For a kit of your own, `@adapttable/vue/adapter` gains the parts the kits share: `useManagedPanel`, `useCellEditorHost`, `useInheritedDirection`, `skeletonLoading`, `pivotSlots` and the factory types, listed on the API page.
 - **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the panel, dialog or menu around the field closes on the next one.
 - A phone list's totals sit on a card like the rows' in Ant Design Vue, BootstrapVue Next, Element Plus, Vuestic UI and Vuetify.
-- Every kit's `/assistant` entry exports the types of its approval props: `ActionApprovalPolicy`, `AgentApprovalDecision`, `AgentApprovalOperation`, `AgentApprovalPending`, `AgentApprovalProposal`, `ApprovalPresentation` and `TableLabels`.
+- Every kit's `/assistant` entry exports the types of its approval props, such as `ActionApprovalPolicy` and `AgentApprovalProposal`.
 - Ark UI: a tap on Columns or Saved views while Filters is open closes Filters and opens the panel you tapped.
 - In Quasar, Vuetify and Headless UI, the dialog that asks before a row changes group has its question as its description, so a screen reader reads it.
-- The column menu's sort and pin buttons and the fullscreen button say what a press does, and carry `data-active` while they apply.
+- The column menu's sort and pin buttons and the fullscreen button say what a press does. A stylesheet that reads `aria-pressed` on them reads `data-active` instead.
 - The page scrolls back to the table's top when the search, sort, filters or page change while that top is out of view. `scrollTopGap` sets the space above it, and `scrollToTopOnChange={false}` turns it off.
 - With `headerFilters()`, the filter panel keeps the AND/OR builder and leaves the fields to the headers; phone cards keep the fields in the panel. `filters(defs, { fields: true })` keeps them in both.
 

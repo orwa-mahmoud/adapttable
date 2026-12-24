@@ -18,8 +18,9 @@ Features of an Angular table work together the way they do on their own.
 - With cell navigation, Ctrl or Cmd with a click on a header selects the column, and so does a plain click on a header that does not sort.
 - Exporting the selected rows follows `selection({ getId })`, nested rows included, and a right-click opens the menu of a child row.
 - A source you build yourself keeps selection, pins and open details when a row's id changes, and its groups read the table's language.
-- `responsivePriority` works: a narrow table gives up the columns that set it, highest number first, and brings them back as it widens.
+- A narrow table gives up the columns that set `responsivePriority`, highest number first, and brings them back as it widens. In NG-ZORRO, pinned columns that do not fit stop sticking as well.
 - Undo and redo write to the row an edit was made in, also after its id changed.
+- A column marked `renameable` offers Rename in its header when you pass `columnMenu({ onRename })`.
 - A custom layout counts its items per line again when you resize the items.
 - In the Taiga UI kit, a multi-select cell saves its choices when the reader leaves it.
 - `#tableFooter` draws between the rows and the pager.
