@@ -895,10 +895,17 @@ A feature entry that adds your controls to a binding factory takes its signature
 from `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`,
 `RowReorderFactory`, `EditingFamilyFactory`, `FilteringFamilyFactory` or
 `StandardFeaturesFactory`. `RowTypedListFactory<TFactory>` is
-`RowTypedFactory<TFactory>` for a factory that returns a list. `kitEditingFamily`,
+`RowTypedFactory<TFactory>` for a factory that returns a list.
 `kitFilteringFamily` and `kitStandardFeatures` put a family's members, or the
 standard table's, in the order a table takes them; `StandardFeatureOptions<TRow>`
 are the options of the last.
+
+`createKitEditing`, `createKitRowEditing` and `createKitBatchEditing` build your
+editing entries from the renders of your cell, your row buttons and your bar, and
+`createKitEditingFamily(editing, undoRedoButtons)` the entry that holds them all.
+`createKitContextMenu(slotsOf)` builds a `ContextMenuFactory` from your
+`KitContextMenuSlots`: a function of the table's class names and direction that
+returns the surface, the entry and the separator.
 
 ## Custom features and scoped state
 

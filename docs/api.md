@@ -5476,7 +5476,9 @@ behaviour and structure; a kit draws every control. See
 | `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`, `RowReorderFactory`                     | Signatures of the editing and reorder factories a kit's feature entry exports.                                     |
 | `EditingFamilyFactory`, `FilteringFamilyFactory`, `StandardFeaturesFactory`, `StandardFeatureOptions` | Signatures of the factories that return several features, and the options of the standard ones.                    |
 | `RowTypedFactory`, `RowTypedListFactory`                                                              | A factory typed by its row, returning one feature or a list.                                                       |
-| `kitEditingFamily`, `kitFilteringFamily`, `kitStandardFeatures`                                       | A family's members, or the standard table's, in the order a table takes them.                                      |
+| `kitFilteringFamily`, `kitStandardFeatures`                                                           | A family's members, or the standard table's, in the order a table takes them.                                      |
+| `createKitEditing`, `createKitRowEditing`, `createKitBatchEditing`, `createKitEditingFamily`          | Build a kit's editing factories from the renders of its cell, buttons and bar.                                     |
+| `createKitContextMenu`, `ContextMenuFactory`, `KitContextMenuSlots`                                   | Build a kit's `contextMenu()` from its surface, entry and separator.                                               |
 
 ### Vue navigation channels
 
