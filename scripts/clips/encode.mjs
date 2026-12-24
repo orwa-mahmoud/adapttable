@@ -490,14 +490,21 @@ export function tourCutArgs({ list, crop, from, seconds, out }) {
   ];
 }
 
-/** The inputs and the filter that join the cuts of a tour into `[tour]`. */
+/**
+ * The inputs and the filter that join the cuts of a tour into `[tour]`. Each
+ * cut is read with square pixels: scaling crops of different shapes leaves
+ * their pixel shapes a hair apart, and ffmpeg joins only equal ones.
+ */
 function joinedCuts(cuts) {
   if (cuts.length === 0) throw new Error("A tour needs at least one cut");
   const inputs = cuts.flatMap((cut) => ["-i", cut]);
-  const streams = cuts.map((_, index) => `[${String(index)}:v]`).join("");
+  const squared = cuts
+    .map((_, index) => `[${String(index)}:v]setsar=1[cut${String(index)}];`)
+    .join("");
+  const streams = cuts.map((_, index) => `[cut${String(index)}]`).join("");
   return {
     inputs,
-    join: `${streams}concat=n=${String(cuts.length)}:v=1:a=0[tour]`,
+    join: `${squared}${streams}concat=n=${String(cuts.length)}:v=1:a=0[tour]`,
   };
 }
 

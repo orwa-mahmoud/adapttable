@@ -364,7 +364,8 @@ describe("the ffmpeg arguments", () => {
     );
     assert.equal(
       after(video.args, "-filter_complex"),
-      "[0:v][1:v][2:v]concat=n=3:v=1:a=0[tour];[tour]format=yuv420p[out]"
+      "[0:v]setsar=1[cut0];[1:v]setsar=1[cut1];[2:v]setsar=1[cut2];" +
+        "[cut0][cut1][cut2]concat=n=3:v=1:a=0[tour];[tour]format=yuv420p[out]"
     );
     assert.equal(after(video.args, "-map"), "[out]");
 
@@ -372,7 +373,7 @@ describe("the ffmpeg arguments", () => {
     assert.deepEqual([gif.width, gif.height], [800, 600]);
     assert.match(
       after(gif.args, "-filter_complex"),
-      /^\[0:v\]\[1:v\]\[2:v\]concat=n=3:v=1:a=0\[tour\];\[tour\]fps=12,scale=800:600:/
+      /\[cut0\]\[cut1\]\[cut2\]concat=n=3:v=1:a=0\[tour\];\[tour\]fps=12,scale=800:600:/
     );
     assert.throws(
       () => tourVideoArgs({ cuts: [], out: "tour.mp4" }),
