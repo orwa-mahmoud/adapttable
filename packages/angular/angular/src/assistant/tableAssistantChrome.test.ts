@@ -807,6 +807,8 @@ describe("AdaptTableAssistantChrome", () => {
     await settle(fixture);
     expect(part("assistant-error")?.textContent?.trim()).toBe("Partly done");
     expect(part("assistant-error")?.getAttribute("role")).toBe("alert");
+    // A long address in it breaks inside the panel.
+    expect(part("assistant-error")?.style.overflowWrap).toBe("anywhere");
     fixture.componentInstance.view.update((view) => ({
       ...view,
       errorCode: "other",
@@ -1086,7 +1088,11 @@ describe("AdaptTableAssistantChrome", () => {
     }));
     await settle(fixture);
     expect(conversation.scrollTop).toBe(400);
-    expect(part("assistant-jump-latest")).not.toBeNull();
+    const jump = part("assistant-jump-latest")!;
+    // Centred over the conversation, whichever way the text runs.
+    expect(
+      jump.closest<HTMLElement>('[style*="absolute"]')?.style.marginInline
+    ).toBe("auto");
     click("assistant-jump-latest");
     await settle(fixture);
     expect(conversation.scrollTop).toBe(1000);
