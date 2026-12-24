@@ -20,7 +20,7 @@ import {
   shadcnDangerClass,
   shadcnSelectionCheckbox,
 } from "./controls";
-import { shadcnTooltip } from "./lib/tooltip";
+import { withShadcnHint } from "./lib/hint";
 import { shadcnCard } from "./MobileCards";
 
 export function shadcnAction(attrs: Attrs, content: VNodeChild): VNodeChild {
@@ -68,9 +68,10 @@ export function shadcnTableControls<TRow>(): TableChromeSlots<TRow> {
         ...props,
         slots: {
           Button: ({ label, expanded, className, onClick }) =>
-            shadcnTooltip(label, () =>
+            withShadcnHint({ text: label, name: label }, (hint) =>
               shadcnAction(
                 {
+                  ...hint,
                   variant: "ghost",
                   size: "icon-sm",
                   class: className,

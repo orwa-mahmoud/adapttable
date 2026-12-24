@@ -8,7 +8,7 @@ import { h } from "vue";
 
 import { useManagedPanel } from "../columns/ManagedPanel";
 import { shadcnInput } from "../controls";
-import { shadcnTooltip } from "../lib/tooltip";
+import { withShadcnHint } from "../lib/hint";
 import { shadcnAction } from "../tableControls";
 
 export function useShadcnSavedMenuSlots(): SavedViewsMenuSlots {
@@ -76,15 +76,17 @@ export function shadcnSavedPanelSlots(
             [
               control.isEditing
                 ? control.name
-                : shadcnTooltip(control.applyLabel, () =>
-                    shadcnAction(
-                      {
-                        "aria-description": control.applyLabel,
-                        class: names().viewsItem,
-                        onClick: control.onApply,
-                      },
-                      control.name
-                    )
+                : withShadcnHint(
+                    { text: control.applyLabel, name: control.viewName },
+                    (hint) =>
+                      shadcnAction(
+                        {
+                          ...hint,
+                          class: names().viewsItem,
+                          onClick: control.onApply,
+                        },
+                        control.name
+                      )
                   ),
               control.isDefault
                 ? h(
@@ -109,15 +111,18 @@ export function shadcnSavedPanelSlots(
               style: control.layout.controls,
             },
             control.controls.map((action) =>
-              shadcnTooltip(
-                action.label,
-                () =>
+              withShadcnHint(
+                {
+                  key: action.key,
+                  text: action.label,
+                  name: action.label,
+                  disabled: !action.onPress,
+                },
+                (hint) =>
                   shadcnAction(
                     {
+                      ...hint,
                       class: names().viewsDelete,
-                      // A disabled button takes no pointer and no focus, so
-                      // its hint stays the native one.
-                      title: action.onPress ? undefined : action.label,
                       "aria-label": action.label,
                       "aria-pressed": action.pressed,
                       disabled: !action.onPress,
@@ -125,8 +130,7 @@ export function shadcnSavedPanelSlots(
                       style: control.layout.control,
                     },
                     action.icon
-                  ),
-                action.key
+                  )
               )
             )
           ),

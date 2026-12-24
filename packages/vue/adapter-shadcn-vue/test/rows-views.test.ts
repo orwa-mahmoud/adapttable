@@ -252,15 +252,18 @@ it("says what a saved view's buttons do in the kit's own tooltip", async () => {
   ];
   // The view's name stays the button's name; what it does is its description.
   expect(apply?.textContent).toBe("Personal");
-  expect(apply?.getAttribute("aria-description")).toBeTruthy();
-  expect(apply?.hasAttribute("title")).toBe(false);
+  expect(apply?.title).toBeTruthy();
   const label = rename?.getAttribute("aria-label") ?? "";
   expect(label).not.toBe("");
-  expect(rename?.hasAttribute("title")).toBe(false);
+  // The native hint, until the kit's tooltip is here.
+  expect(rename?.title).toBe(label);
   expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
-  rename?.dispatchEvent(new FocusEvent("focus"));
-  await flush();
-  expect(element('[data-slot="tooltip-content"]').textContent).toContain(label);
+  rename?.dispatchEvent(new MouseEvent("pointerenter"));
+  await vi.waitFor(() =>
+    expect(element('[data-slot="tooltip-content"]').textContent).toContain(
+      label
+    )
+  );
 });
 
 it("rejects a binding row-actions feature when the required kit control was omitted", async () => {
