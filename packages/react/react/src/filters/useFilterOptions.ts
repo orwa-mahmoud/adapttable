@@ -1,9 +1,10 @@
 import { type FilterDef, type FilterOption } from "@adapttable/core";
 import { devWarn } from "@adapttable/core/binding";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 import { useEventCallback } from "../hooks/useEventCallback";
 import { useKept } from "../hooks/useKept";
+import { OptionsFailure } from "./optionsFailure";
 
 /**
  * Resolved choices for a select/multiSelect control.
@@ -15,6 +16,8 @@ export interface ResolvedFilterOptions {
   options: readonly FilterOption[];
   /** True while an async loader is fetching. */
   loading: boolean;
+  /** Why an async loader brought no choices; absent when none failed. */
+  error?: unknown;
 }
 
 const EMPTY: readonly FilterOption[] = [];
@@ -35,6 +38,7 @@ export function useFilterOptions<TRow>(
   const isLoader = typeof source === "function";
   const [loaded, setLoaded] = useState<readonly FilterOption[] | null>(null);
   const [loading, setLoading] = useState(isLoader);
+  const [error, setError] = useState<unknown>();
 
   // The load reads the LATEST loader (callers routinely pass it inline, a
   // fresh identity every render) without restarting — only a key change
@@ -44,15 +48,23 @@ export function useFilterOptions<TRow>(
     if (typeof loader !== "function") return undefined;
     let alive = true;
     setLoading(true);
+    setError(undefined);
     void loader().then(
       (options) => {
         if (!alive) return;
         setLoaded(options);
         setLoading(false);
       },
-      (error: unknown) => {
+      (reason: unknown) => {
         if (!alive) return;
-        devWarn(`async options for filter "${def.key}" failed to load.`, error);
+        devWarn(
+          `async options for filter "${def.key}" failed to load.`,
+          reason
+        );
+        // Never absent: a loader that rejects with nothing failed too.
+        const failure =
+          reason ?? new Error("The filter's options did not load.");
+        setError(() => failure);
         setLoaded(EMPTY);
         setLoading(false);
       }
@@ -63,6 +75,16 @@ export function useFilterOptions<TRow>(
   });
 
   useEffect(() => startLoad(), [isLoader, def.key, startLoad]);
+
+  const failed = isLoader && error !== undefined;
+  const tellField = useContext(OptionsFailure);
+  useEffect(() => {
+    if (!failed || !tellField) return undefined;
+    tellField(true);
+    return () => {
+      tellField(false);
+    };
+  }, [failed, tellField]);
 
   // Warn from an effect, not the render path (render stays pure; devWarn
   // already dedupes, this just keeps StrictMode double-renders silent too).
@@ -80,5 +102,6 @@ export function useFilterOptions<TRow>(
   return useKept({
     options: listed ?? (isLoader && loaded ? loaded : EMPTY),
     loading: isLoader && loading,
+    error: failed ? error : undefined,
   });
 }

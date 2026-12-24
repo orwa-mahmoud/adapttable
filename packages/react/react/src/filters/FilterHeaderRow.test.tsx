@@ -6,7 +6,7 @@ import {
 import { defaultLabels, withFilterType } from "@adapttable/core/binding";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { filterHeaderTestSlots } from "../internal/chromeTestSlots";
 import {
@@ -389,4 +389,35 @@ describe("FilterHeaderControlChrome", () => {
     );
     expect(screen.getByLabelText("Name")).toBeVisible();
   });
+
+  it.each(["select", "multiSelect"] as const)(
+    "says under a %s that its choices did not load",
+    async (type) => {
+      const warn = vi
+        .spyOn(console, "warn")
+        .mockImplementation(() => undefined);
+      render(
+        <FilterHeaderControlChrome
+          slots={filterHeaderTestSlots}
+          def={{
+            key: "team",
+            type,
+            label: "Team",
+            options: () => Promise.reject(new Error("offline")),
+          }}
+          source={{
+            extra: {},
+            setExtra: () => undefined,
+            setExtras: () => undefined,
+          }}
+          labels={defaultLabels}
+        />
+      );
+      expect(screen.queryByRole("status")).toBeNull();
+      const line = await screen.findByRole("status");
+      expect(line).toHaveTextContent(defaultLabels.errorMessage);
+      expect(line.dataset.adapttablePart).toBe("filter-options-error");
+      warn.mockRestore();
+    }
+  );
 });

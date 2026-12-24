@@ -8,6 +8,8 @@ import {
 import { filterWidgetFor, type FilterWidgetOf } from "@adapttable/core/binding";
 import { type ComponentType, createElement, type ReactElement } from "react";
 
+import { LoadedChoices } from "../filters/optionsFailure";
+
 /**
  * What every kit filter widget receives.
  *
@@ -68,5 +70,10 @@ export function FilterWidgetField<TProps extends FilterWidgetProps>({
   );
   if (custom) return custom as ReactElement;
   const Widget = filterWidgetFor(field.def, registry, widgets);
-  return Widget ? createElement(Widget, field) : null;
+  if (!Widget) return null;
+  const drawn = createElement(Widget, field);
+  // Choices a loader brings may not come: the field then says so.
+  return typeof field.def.options === "function"
+    ? createElement(LoadedChoices, { labels: field.labels }, drawn)
+    : drawn;
 }

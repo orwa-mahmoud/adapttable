@@ -399,7 +399,9 @@ The pieces behind the auto-built forms are exported for custom filter UIs:
 - `Equal` writes the same value to both range keys; clearing a field clears
   its key, so half-filled widgets never leak stale bounds.
 - Async loaders run once (the promise is cached); until they resolve, chips
-  label with the raw value. A failed load dev-warns and yields no options.
+  label with the raw value. A failed load yields no options, and the filter
+  says so in the words of `labels.errorMessage`, in the panel and in the header
+  (part `filter-options-error`). The reason goes to the development log.
 - Passing JSX to `filters(…)` switches off every derivation — your controls
   update table state themselves (live by default), and you supply
   `filterLabels` / `extraChips` in its options for the chips.

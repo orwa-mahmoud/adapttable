@@ -791,8 +791,9 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
 - `useActiveFilterChips(options)` / `useExtraChips(options)`
   (`@adapttable/react/adapter`) — removable
   chips from URL filter state / from non-URL state.
-- `useFilterOptions(def): { options, loading }` — resolves static, `"auto"`,
-  and async filter-option sources for custom forms.
+- `useFilterOptions(def): { options, loading, error }` — resolves static, `"auto"`,
+  and async filter-option sources for custom forms. `error` is why a loader
+  brought no choices, and is absent while none failed.
 - `useBulkActionRunner(options): BulkActionRunner` — runs bulk actions
   through the confirm handler.
 - `useColumnDragState()` (`@adapttable/react/adapter`) — drag-reorder state
