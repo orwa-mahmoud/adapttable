@@ -18,8 +18,8 @@ import { part } from "./parts";
  * the row's actions in `QCardActions` under a `QSeparator`.
  */
 export function quasarCard<TRow>(regions: CardRegions<TRow>): VNode {
-  const header = regions.select || regions.title || regions.expand;
-  const footer = regions.reorder || regions.actions;
+  const header = [regions.select, regions.title, regions.expand].some(Boolean);
+  const footer = [regions.reorder, regions.actions].some(Boolean);
   return part(
     "card",
     mergeVueAttrs(regions.attrs, {

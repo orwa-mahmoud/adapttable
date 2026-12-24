@@ -76,3 +76,22 @@ export function useHostSlots<TCard, TFooter>(slots: {
   });
   return { card, footer };
 }
+
+/**
+ * What a kit's table is given when the app leaves a prop out. Vue reads a
+ * missing boolean as `false`; one that means "not said" is `undefined` here.
+ *
+ * @public
+ */
+export const TABLE_PROP_DEFAULTS = {
+  searchable: true,
+  pager: true,
+  forceMobile: undefined,
+  urlSync: undefined,
+  multiSort: undefined,
+  fitColumns: undefined,
+  collapsibleColumnGroups: undefined,
+  scrollToTopOnChange: undefined,
+  isLoading: undefined,
+  isFetching: undefined,
+};

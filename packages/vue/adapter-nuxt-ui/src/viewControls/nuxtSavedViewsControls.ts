@@ -55,6 +55,33 @@ export function createNuxtSavedViewsMenuSlots(): SavedViewsMenuSlots {
   };
 }
 
+type RowProps = Parameters<SavedViewsPanelSlots["Row"]>[0];
+
+/** One of a view's buttons, with its hint. */
+function viewControl(
+  control: RowProps["controls"][number],
+  className: string | undefined,
+  style: RowProps["layout"]["control"]
+) {
+  const disabled = !control.onPress;
+  const own = {
+    class: className,
+    "aria-label": control.label,
+    "aria-pressed": control.pressed,
+    disabled,
+    onClick: control.onPress,
+    style,
+    color: control.danger ? "error" : "neutral",
+  };
+  const icon = () => control.icon;
+  return h(Fragment, { key: control.key }, [
+    withNuxtHint(
+      { text: control.label, name: control.label, disabled },
+      (hint) => h(NuxtButton, { attrs: { ...hint, ...own } }, icon)
+    ),
+  ]);
+}
+
 export function nuxtSavedViewsPanelSlots(
   names: () => DataTableClassNames
 ): SavedViewsPanelSlots {
@@ -150,32 +177,7 @@ export function nuxtSavedViewsPanelSlots(
               style: props.layout.controls,
             },
             props.controls.map((control) =>
-              h(Fragment, { key: control.key }, [
-                withNuxtHint(
-                  {
-                    text: control.label,
-                    name: control.label,
-                    disabled: !control.onPress,
-                  },
-                  (hint) =>
-                    h(
-                      NuxtButton,
-                      {
-                        attrs: {
-                          ...hint,
-                          class: names().viewsDelete,
-                          "aria-label": control.label,
-                          "aria-pressed": control.pressed,
-                          disabled: !control.onPress,
-                          onClick: control.onPress,
-                          style: props.layout.control,
-                          color: control.danger ? "error" : "neutral",
-                        },
-                      },
-                      () => control.icon
-                    )
-                ),
-              ])
+              viewControl(control, names().viewsDelete, props.layout.control)
             )
           ),
         ]

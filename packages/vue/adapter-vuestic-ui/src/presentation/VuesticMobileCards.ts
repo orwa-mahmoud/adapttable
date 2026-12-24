@@ -9,8 +9,8 @@ import { VuesticCard } from "./VuesticCard";
  * reorder and the row's actions in its actions.
  */
 export function vuesticCard<TRow>(regions: CardRegions<TRow>): VNodeChild {
-  const head = regions.select || regions.title || regions.expand;
-  const footer = regions.reorder || regions.actions;
+  const head = [regions.select, regions.title, regions.expand].some(Boolean);
+  const footer = [regions.reorder, regions.actions].some(Boolean);
   return h(
     VuesticCard,
     { attrs: regions.attrs, class: "adapttable-vuestic-ui-mobile-card" },

@@ -26,7 +26,7 @@ export function vuesticValueField(
   props: ValueFieldProps,
   date: DateFieldOptions = {}
 ): VNode {
-  if (props.type !== "date") return h(VuesticInput, props);
-  const { type: _type, ...field } = props;
+  const { type, ...field } = props;
+  if (type !== "date") return h(VuesticInput, props);
   return h(VuesticDateInput, { ...field, ...date });
 }

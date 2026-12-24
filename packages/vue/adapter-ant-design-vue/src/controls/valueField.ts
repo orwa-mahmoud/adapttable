@@ -26,7 +26,7 @@ export function antdValueField(
   props: ValueFieldProps,
   date: DateFieldOptions = {}
 ): VNode {
-  if (props.type !== "date") return h(AntdInput, props);
-  const { type: _type, ...field } = props;
+  const { type, ...field } = props;
+  if (type !== "date") return h(AntdInput, props);
   return h(AntdDateInput, { ...field, ...date });
 }

@@ -9,8 +9,8 @@ import { ElementCard } from "./ElementCard";
  * and the row's actions in its footer.
  */
 export function elementCard<TRow>(regions: CardRegions<TRow>): VNodeChild {
-  const head = regions.select || regions.title || regions.expand;
-  const footer = regions.reorder || regions.actions;
+  const head = [regions.select, regions.title, regions.expand].some(Boolean);
+  const footer = [regions.reorder, regions.actions].some(Boolean);
   return h(
     ElementCard,
     { attrs: regions.attrs, class: "adapttable-element-plus-mobile-card" },

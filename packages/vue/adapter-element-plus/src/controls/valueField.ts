@@ -26,7 +26,7 @@ export function elementValueField(
   props: ValueFieldProps,
   date: DateFieldOptions = {}
 ): VNode {
-  if (props.type !== "date") return h(ElementInput, props);
-  const { type: _type, ...field } = props;
+  const { type, ...field } = props;
+  if (type !== "date") return h(ElementInput, props);
   return h(ElementDateInput, { ...field, ...date });
 }

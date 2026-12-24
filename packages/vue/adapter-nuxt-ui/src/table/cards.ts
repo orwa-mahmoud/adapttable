@@ -19,8 +19,8 @@ import NuxtCard from "../controls/NuxtCard.vue";
  */
 export function nuxtRowCard<TRow>(regions: CardRegions<TRow>): VNode {
   const { key, ...attrs } = regions.attrs;
-  const header = regions.select || regions.title || regions.expand;
-  const footer = regions.reorder || regions.actions;
+  const header = [regions.select, regions.title, regions.expand].some(Boolean);
+  const footer = [regions.reorder, regions.actions].some(Boolean);
   return h(
     NuxtCard,
     {

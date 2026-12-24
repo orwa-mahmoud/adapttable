@@ -891,7 +891,11 @@ export type {
   TableSummaryModel,
 } from "./layout/tableSummaryModel";
 export type { TableSurfaceRefs } from "./layout/tableSurface";
-export { useHostSlots, useTableSurface } from "./layout/tableSurface";
+export {
+  TABLE_PROP_DEFAULTS,
+  useHostSlots,
+  useTableSurface,
+} from "./layout/tableSurface";
 export { fillHandleDraw } from "./navigation/fillHandle";
 export type { SelectionCheckboxAttrs } from "./selection/checkboxControl";
 export type { RowSelection } from "./selection/selection";

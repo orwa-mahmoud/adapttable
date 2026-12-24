@@ -178,11 +178,9 @@ describe("focusing a menu as it opens", () => {
         constructor(callback: () => void) {
           drawn = callback;
         }
-        observe(): void {}
-        unobserve(): void {}
-        disconnect(): void {
-          disconnect();
-        }
+        readonly observe = (): void => undefined;
+        readonly unobserve = (): void => undefined;
+        readonly disconnect = disconnect;
       }
     );
     const host = menu(["One"]);

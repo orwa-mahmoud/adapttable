@@ -12,13 +12,13 @@ import { useShadcnPortalContainer } from "./portal";
 const ShadcnHint = /* @__PURE__ */ defineComponent(
   (props: { readonly text: string }, { slots }) => {
     const container = useShadcnPortalContainer();
-    return () =>
-      h(TooltipProvider, null, () =>
-        h(Tooltip, null, () => [
-          h(TooltipTrigger, { asChild: true }, () => slots.default?.()),
-          h(TooltipContent, { portalTo: container() }, () => props.text),
-        ])
-      );
+    const text = () => props.text;
+    const parts = () => [
+      h(TooltipTrigger, { asChild: true }, { default: slots.default }),
+      h(TooltipContent, { portalTo: container() }, text),
+    ];
+    const hint = () => h(Tooltip, null, parts);
+    return () => h(TooltipProvider, null, hint);
   },
   {
     name: "ShadcnHint",
