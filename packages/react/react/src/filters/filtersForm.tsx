@@ -8,26 +8,25 @@ import type { ComponentType, CSSProperties, ReactElement } from "react";
 import type { FilterWidget } from "../adapterFeatures/filterWidgets";
 import type { FiltersFormSlotProps } from "./filterForm";
 
-/** What both halves of the form read. */
-type SharedFormProps = Pick<
-  FiltersFormSlotProps<unknown>,
-  "defs" | "source" | "labels" | "registry"
->;
-
 /**
  * The props of a kit's condition builder in the filters panel.
  *
  * @public
  */
-export type FiltersFormTreeProps = SharedFormProps &
-  Pick<FiltersFormSlotProps<unknown>, "defaultExpanded">;
+export type FiltersFormTreeProps = Pick<
+  FiltersFormSlotProps<unknown>,
+  "defs" | "source" | "labels" | "registry" | "defaultExpanded"
+>;
 
 /**
  * The props of a kit's simple fields in the filters panel.
  *
  * @public
  */
-export type FiltersFormFieldsProps = SharedFormProps & {
+export type FiltersFormFieldsProps = Pick<
+  FiltersFormSlotProps<unknown>,
+  "defs" | "source" | "labels" | "registry"
+> & {
   /** The widgets the fields are drawn with. */
   readonly widgets: readonly FilterWidget[];
 };
