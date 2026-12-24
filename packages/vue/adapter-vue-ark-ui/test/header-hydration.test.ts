@@ -76,7 +76,7 @@ describe("Ark UI header hydration", () => {
           compact ? '[role="menu"]' : '[role="dialog"]'
         );
         expect(dialog.getAttribute("aria-label")).toBe(
-          compact ? "Name choices" : "Filters: Name"
+          compact ? "Name choices: Any" : "Filters: Name"
         );
         expect(warnings).toEqual([]);
       } finally {

@@ -127,7 +127,7 @@ const controls: FilterHeaderSlots = {
               dir: props.dir,
               "data-adapttable-part": "filter-header-input",
               class: control.className,
-              "aria-label": `${control.label}: ${control.summary}`,
+              "aria-label": control.label,
               onKeydown: dismiss,
             },
             control.summary

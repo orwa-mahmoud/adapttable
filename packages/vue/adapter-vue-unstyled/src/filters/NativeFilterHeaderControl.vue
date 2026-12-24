@@ -83,7 +83,7 @@ const controls: FilterHeaderSlots = {
           {
             "data-adapttable-part": "filter-header-input",
             class: control.className,
-            "aria-label": `${control.label}: ${control.summary}`,
+            "aria-label": control.label,
           },
           control.summary
         ),
