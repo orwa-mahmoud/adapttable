@@ -618,9 +618,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   protected readonly statusBarSlot = STATUS_BAR;
   /** The feature's panel options, read live so a controlled `open` updates. */
   private readonly liveSidePanel = computed(
-    () =>
-      featureOptionsOf(tableFeaturesOf(this.injector, this.activeFeatures()))
-        .sidePanel as SidePanelOptions | undefined
+    () => this.composedOptions().sidePanel as SidePanelOptions | undefined
   );
   /** Whether a feature brings a side panel, open or not. @internal */
   protected readonly hasSidePanel = computed(
@@ -660,7 +658,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   private readonly featureNotices = computed(() => {
     const view = this.view();
     return view
-      ? featureNoticesOf(view, featureOptionsOf(this.features()))
+      ? featureNoticesOf(view, featureOptionsOf(this.hostFeatures()))
       : [];
   });
   /** Props for the status strip, while a feature fills it. */
@@ -669,7 +667,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     if (!view?.table.hasSlot(STATUS_BAR)) return undefined;
     return statusBarSlotProps(
       view,
-      featureOptionsOf(this.activeFeatures()),
+      this.composedOptions(),
       this.featureNotices()
     );
   });
@@ -786,26 +784,33 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   private readonly windowFacts = signal<(() => WindowFacts) | undefined>(
     undefined
   );
+  /** The features the application provides, then the table's own. */
+  private readonly hostFeatures = computed(() =>
+    tableFeaturesOf(this.injector, this.features())
+  );
   /**
    * Whether this table windows without a composed `virtualize`. A provided
    * or composed `virtualize` feature is the host's choice, either way.
    */
   private readonly needsDefaultWindow = computed(() => {
-    const host = tableFeaturesOf(this.injector, this.features());
-    if (host.some((feature) => feature.id === "virtualize")) return false;
+    if (this.hostFeatures().some((feature) => feature.id === "virtualize"))
+      return false;
     const facts = this.windowFacts()?.();
     return facts !== undefined && wantsDefaultWindow(facts);
   });
   /**
-   * The host's features, plus the window feature once it has loaded for a
-   * table that windows by itself.
+   * Those features, plus the window feature once it has loaded for a table
+   * that windows by itself.
    */
-  private readonly activeFeatures = computed(
-    (): readonly AdaptTableFeature[] => {
-      const host = this.features();
-      const window = this.appliedWindow();
-      return window === undefined ? host : [...host, window];
-    }
+  private readonly composedFeatures = computed(() => {
+    const window = this.appliedWindow();
+    return window === undefined
+      ? this.hostFeatures()
+      : tableFeaturesOf(this.injector, [...this.features(), window]);
+  });
+  /** The options they set. */
+  private readonly composedOptions = computed(() =>
+    featureOptionsOf(this.composedFeatures())
   );
   /**
    * What the body draws until the automatic window has a slice: the first
@@ -829,9 +834,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
 
   /** Ctrl/Cmd+X and the menu's Cut, after the clipboard write succeeds. */
   private cutSelection(range: CellRange): void {
-    const cut = featureOptionsOf(
-      tableFeaturesOf(this.injector, this.activeFeatures())
-    ).onCellCut as ((range: CellRange) => void) | undefined;
+    const cut = this.composedOptions().onCellCut as
+      ((range: CellRange) => void) | undefined;
     cut?.(range);
   }
 
@@ -956,9 +960,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   }
 
   constructor() {
-    mountForcedColorsStyles(() =>
-      tableFeaturesOf(this.injector, this.activeFeatures())
-    );
+    mountForcedColorsStyles(this.composedFeatures);
     const browser = onBrowser(this.injector);
     // Requested as soon as the rows are counted, before they are drawn.
     effect((onCleanup) => {
@@ -1006,10 +1008,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       );
     });
     afterRenderEffect((cleanup) => {
-      const declarations = tableFeaturesOf(
-        this.injector,
-        this.activeFeatures()
-      );
+      const declarations = this.composedFeatures();
       const observePrint = (
         featureImplementation(
           declarations,
@@ -1045,9 +1044,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       if (locale === undefined) return;
       // The composed features that bring strings of their own, such as the
       // assistant, load theirs in the same step as the table's.
-      const featureLabels = featureLocaleLabelsOf(
-        tableFeaturesOf(this.injector, this.activeFeatures())
-      );
+      const featureLabels = featureLocaleLabelsOf(this.composedFeatures());
       let current = true;
       onCleanup(() => {
         current = false;
@@ -1106,12 +1103,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     // destroy runs when the table goes.
     this.injector.get(DestroyRef).onDestroy(() => tableInjector.destroy());
     const resources = createFeatureResources(tableInjector);
-    const features = computed(
-      () => tableFeaturesOf(this.injector, this.activeFeatures()),
-      {
-        equal: sameItems,
-      }
-    );
+    const features = computed(() => this.composedFeatures(), {
+      equal: sameItems,
+    });
     const inScrollBox = computed(() => this.maxHeight() != null);
     const configuration = computed(() => ({
       features: features(),
@@ -1239,12 +1233,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     resources: FeatureResources
   ): void {
     const labels = computed(() => this.ownLabels());
-    const liveFeatures = resources.use("features", [], () =>
-      computed(() => tableFeaturesOf(this.injector, this.activeFeatures()))
-    );
-    const liveOptions = resources.use("options", [], () =>
-      computed(() => featureOptionsOf(liveFeatures()))
-    );
+    const liveFeatures = this.composedFeatures;
+    const liveOptions = this.composedOptions;
     const featureOptions = liveOptions();
     if (ngDevMode) warnMissingCode(features, featureOptions);
     const lasting = lastingOptions(
@@ -1331,9 +1321,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         mobileBreakpoint: this.mobileBreakpoint(),
         createEngine: computed(
           () =>
-            frontendRowModelOf(
-              tableFeaturesOf(this.injector, this.activeFeatures())
-            ) as FrontendEngineFactory<TRow> | undefined
+            frontendRowModelOf(this.composedFeatures()) as
+              FrontendEngineFactory<TRow> | undefined
         ),
         injector,
       })
@@ -1477,9 +1466,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 // derive, as on the other bindings.
                 runtime: computed(() => {
                   const runtime = data.runtime();
-                  const host = featureOptionsOf(
-                    tableFeaturesOf(this.injector, this.activeFeatures())
-                  ).filterLabels as
+                  const host = this.composedOptions().filterLabels as
                     Readonly<Record<string, ChipLabelResolver>> | undefined;
                   return host
                     ? {
@@ -1495,9 +1482,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 closeHeaderFilterOnSelect: closeHeaderFilter,
                 dir: table.dir,
                 extraChips: computed(() => {
-                  const chips = featureOptionsOf(
-                    tableFeaturesOf(this.injector, this.activeFeatures())
-                  ).extraChips;
+                  const chips = this.composedOptions().extraChips;
                   return (
                     (chips as readonly ActiveFilterChip[] | undefined) ?? []
                   );
@@ -2141,9 +2126,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
             lasting,
           activation: computed(
             () =>
-              featureOptionsOf(
-                tableFeaturesOf(this.injector, this.activeFeatures())
-              ).editActivation as "doubleClick" | "click" | undefined
+              this.composedOptions().editActivation as
+                "doubleClick" | "click" | undefined
           ),
           columns: computed(() => table.allColumns()),
           get featureHost() {
@@ -2388,9 +2372,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       rows: drawnRows,
       rowKey: (row) => this.rowKey()(row),
       onCellCut: computed(() => {
-        const cut = featureOptionsOf(
-          tableFeaturesOf(this.injector, this.activeFeatures())
-        ).onCellCut;
+        const cut = this.composedOptions().onCellCut;
         return cut as ((range: CellRange) => void) | undefined;
       }),
     });
@@ -2542,9 +2524,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       editing: editing !== undefined,
     });
     resources.use("mounted-features", [], (injector) => {
-      const liveFeatures = computed(() =>
-        tableFeaturesOf(this.injector, this.activeFeatures())
-      );
       const runtime = tableRuntimeFor(
         table,
         viewSource,
