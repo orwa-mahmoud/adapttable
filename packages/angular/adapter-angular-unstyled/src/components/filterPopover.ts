@@ -88,7 +88,7 @@ import { OVERLAY_Z, placeOverlayBelowTrigger } from "./overlayPlacement";
             <button
               type="button"
               data-adapttable-part="filters-done"
-              (click)="p.onClose()"
+              (click)="done()"
             >
               {{ p.labels.filtersDone }}
             </button>
@@ -162,5 +162,11 @@ export class AdaptFilterPopover {
         window.removeEventListener("scroll", place, true);
       });
     });
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
+    this.props().onClose();
+    this.anchor().nativeElement.querySelector<HTMLElement>("button")?.focus();
   }
 }

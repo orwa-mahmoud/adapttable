@@ -137,6 +137,15 @@ export function panelFocusTests(
         if (trigger.hasAttribute("aria-haspopup")) {
           expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
         }
+        all("filter-header-cell")[0]!
+          .querySelector<HTMLElement>("input")!
+          .focus();
+        walk("Escape");
+        await vi.waitFor(() => {
+          const [open] = all("filter-header-cell");
+          expect(open === undefined || !open.contains(focused())).toBe(true);
+          expect(focused()).toBe(trigger);
+        });
       });
 
       it("walks the row move menu with its keys, then asks before it moves", async () => {
@@ -177,9 +186,7 @@ export function panelFocusTests(
         document.body.append(elsewhere);
         const fire = (type: string) =>
           elsewhere.dispatchEvent(
-            type.startsWith("pointer")
-              ? new PointerEvent(type, { bubbles: true, cancelable: true })
-              : new MouseEvent(type, { bubbles: true, cancelable: true })
+            new MouseEvent(type, { bubbles: true, cancelable: true })
           );
         fire("pointerdown");
         fire("mousedown");

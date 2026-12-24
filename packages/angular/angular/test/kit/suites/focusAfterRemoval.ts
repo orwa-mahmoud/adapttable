@@ -253,6 +253,47 @@ export function focusAfterRemovalTests(
         });
       });
 
+      it("goes back to the Saved views button when a view is applied", async () => {
+        const held = JSON.stringify([{ name: "Mine", search: "" }]);
+        const press = await mount([
+          savedViews({
+            storageKey: "views",
+            storage: {
+              getItem: () => held,
+              setItem: () => undefined,
+              removeItem: () => undefined,
+            },
+          }),
+        ]);
+        const opener = first("views-button");
+        await press(opener);
+        await press(first("views-item"));
+        await vi.waitFor(() => {
+          expect(opener.getAttribute("aria-expanded")).toBe("false");
+          expect(document.activeElement).toBe(opener);
+        });
+      });
+
+      it("goes back to the Filters button from Done", async () => {
+        const press = await mount([
+          filters([{ key: "name", type: "text", label: "Name" }]),
+        ]);
+        const opener = first("filters-button");
+        await press(opener);
+        const done = () =>
+          document.querySelector<HTMLElement>(
+            '[data-adapttable-part="filters-done"]'
+          );
+        await vi.waitFor(() => {
+          expect(done()).not.toBeNull();
+        });
+        await press(done()!);
+        await vi.waitFor(() => {
+          expect(done()).toBeNull();
+          expect(document.activeElement).toBe(opener);
+        });
+      });
+
       it("goes back to where find was opened from", async () => {
         const press = await mount([findInTable({ button: true })]);
         const opener = first("find-button");

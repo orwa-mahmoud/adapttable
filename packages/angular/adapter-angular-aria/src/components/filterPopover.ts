@@ -117,7 +117,7 @@ import {
             <button
               data-adapttable-part="filters-done"
               type="button"
-              (click)="p.onClose()"
+              (click)="done()"
             >
               {{ p.labels.filtersDone }}
             </button>
@@ -219,5 +219,11 @@ export class AdaptFilterPopover {
     event.preventDefault();
     this.props().onClose();
     this.anchor().nativeElement.querySelector("button")?.focus();
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
+    this.props().onClose();
+    this.anchor().nativeElement.querySelector<HTMLElement>("button")?.focus();
   }
 }

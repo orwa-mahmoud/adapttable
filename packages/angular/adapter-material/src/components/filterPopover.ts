@@ -86,7 +86,7 @@ import { AdaptMaterialPopover } from "./materialPopover";
               data-adapttable-part="filters-done"
               mat-flat-button
               type="button"
-              (click)="p.onClose()"
+              (click)="done(anchor)"
             >
               {{ p.labels.filtersDone }}
             </button>
@@ -98,4 +98,10 @@ import { AdaptMaterialPopover } from "./materialPopover";
 export class AdaptFilterPopover {
   readonly props =
     input.required<FilterOverlaySlotProps<TemplateRef<unknown>>>();
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(anchor: HTMLElement): void {
+    this.props().onClose();
+    anchor.querySelector<HTMLElement>("button")?.focus();
+  }
 }

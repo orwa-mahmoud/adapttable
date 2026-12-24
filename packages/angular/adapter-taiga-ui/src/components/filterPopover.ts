@@ -119,7 +119,7 @@ const MIN_ROOM_BELOW = 160;
               size="s"
               appearance="primary"
               type="button"
-              (click)="p.onClose()"
+              (click)="done()"
             >
               {{ p.labels.filtersDone }}
             </button>
@@ -194,6 +194,12 @@ export class AdaptFilterPopover {
 
   protected onOpenChange(open: boolean): void {
     if (open || !this.props().open) return;
+    this.props().onClose();
+    this.anchor().nativeElement.querySelector<HTMLElement>("button")?.focus();
+  }
+
+  /** Done goes away with the card, so the focus goes back to the button. */
+  protected done(): void {
     this.props().onClose();
     this.anchor().nativeElement.querySelector<HTMLElement>("button")?.focus();
   }
