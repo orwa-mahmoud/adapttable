@@ -27,6 +27,8 @@ Vue tables answer as the React and Angular ones do.
 - "All matching" stays selected when a row gets a new id and when the app hands the same selected ids in a new list, and selecting it is said to a screen reader.
 - A boolean cell saves on the tick, and focus goes back to its cell.
 - A custom layout counts its items per line again when the host resizes the items, so the arrow keys keep to the lines on screen.
+- `window.print()` called from a button prints every row of a windowed table.
+- `useFilter`, `useSort`, `useSearch`, `usePagination` and `useViews` hold a value from the moment it is set, so one handler can set it, read it and change it again.
 - A sparkline column keeps the header given in its `column` options.
 - A live feed the app closes reports `closed`, and opens again when its address or `enabled` changes.
 - A relative date filter offers its days by name, with a number box for "last" and "next" days. The two bounds of a range filter are named From and To, in the header row too, a text filter shows its `placeholder`, and the empty choice of a select filter reads All.
@@ -39,6 +41,7 @@ Vue tables answer as the React and Angular ones do.
 - The command palette keeps the active command in view, and a screen reader hears when nothing matches.
 - The assistant's receipt says each change in words to a screen reader, and its arrow points the way the table reads.
 - `useSavedViews()` returns `error`: why the last change was not kept, or the list did not load.
+- `SavedViewsPanel` takes the `error` of `useSavedViews()` and says under the views that they could not be updated.
 - A column layout or editing feature added to or taken from `features` applies at once.
 - A windowed table counts the real height of the rows it drew first, in Naive UI and Nuxt UI too.
 - A tree branch that is loading keeps its spinner, and a failed load closes it, when the app passes a new `onLoadChildren` meanwhile.

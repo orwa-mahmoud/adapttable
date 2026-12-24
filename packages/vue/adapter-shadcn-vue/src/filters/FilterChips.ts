@@ -20,7 +20,7 @@ const remove = (control: FilterChipButtonProps) =>
       ...shadcnControlAttrs(control.attrs),
       variant: "ghost",
       size: "icon",
-      class: cn("size-11 sm:size-8", control.attrs.class as string | undefined),
+      class: cn("size-11 md:size-8", control.attrs.class as string | undefined),
     },
     () => h(X, { class: "size-3.5", "aria-hidden": true })
   );
@@ -48,7 +48,7 @@ export const FilterChips = defineComponent(
               ...shadcnControlAttrs(control.attrs),
               variant: "ghost",
               class: cn(
-                "min-h-11 sm:min-h-9",
+                "min-h-11 md:min-h-9",
                 control.attrs.class as string | undefined
               ),
             },

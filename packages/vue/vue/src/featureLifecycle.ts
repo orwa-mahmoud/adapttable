@@ -48,7 +48,7 @@ export function useFeatureLifecycle<TRow>(options: {
   readonly scrollToColumn?: NonNullable<
     FeatureMountContext<TRow>["scrollToColumn"]
   >;
-
+  readonly drawNow?: NonNullable<FeatureMountContext<TRow>["drawNow"]>;
   readonly bodyProjection?: NonNullable<
     FeatureMountContext<TRow>["bodyProjection"]
   >;

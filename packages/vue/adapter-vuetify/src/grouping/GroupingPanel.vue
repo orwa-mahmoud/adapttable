@@ -110,6 +110,15 @@ Render.props = renderProps;
   min-inline-size: 2rem;
   min-block-size: 2rem;
 }
+@media (max-width: 767px), (pointer: coarse) {
+  .adapttable-vuetify-grouping-layout
+    [data-adapttable-part="grouping-chip-remove"],
+  .adapttable-vuetify-grouping-layout
+    [data-adapttable-part="grouping-aggregation-remove"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
 .adapttable-vuetify-grouping-layout
   [data-adapttable-part="grouping-drop-zone"]:not([data-empty]):not(
     [data-dragging]

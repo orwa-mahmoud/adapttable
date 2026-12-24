@@ -55,6 +55,7 @@ export const SavedViewsPanel = /*#__PURE__*/ defineComponent(
       "onRemove",
       "labels",
       "footer",
+      "error",
       "className",
       "classNames",
     ],

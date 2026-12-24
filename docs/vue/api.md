@@ -1043,8 +1043,9 @@ three exist for the type checker alone.
 `active`, `reconcile()`, `flushAdmission()` and `flush(run)`. It also exposes
 `root`, `urlAdapter`, `source`, optional `density`/`rowInventory`,
 `flushViewState()` and `registerViewStateFlush(flush)` for state writers that
-need to finish before Saved Views capture/apply. Setup/mount may
-return cleanup callbacks. Guard external effects using `active`: mount runs
+need to finish before Saved Views capture/apply. In a component `drawNow()`
+brings the page up to date before it returns, for a `beforeprint` listener.
+Setup/mount may return cleanup callbacks. Guard external effects using `active`: mount runs
 while composing the feature, including server setup, rather than being an alias
 for Vue's `onMounted`.
 

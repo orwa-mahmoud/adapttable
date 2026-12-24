@@ -45,6 +45,8 @@ export interface FirstScreenfulInput<TRow> {
   readonly cards: () => boolean;
   /** The table's window options. */
   readonly options: () => WindowSizeOptions;
+  /** Brings the page up to date at once, for a print. */
+  readonly drawNow?: () => void;
   /** The dataset's row count, for the positions the drawn rows state. */
   readonly rowCount: () => number;
 }
@@ -204,6 +206,7 @@ export function useFirstScreenful<TRow>(
       if (!pending || typeof window === "undefined") return;
       const drawAll = (): void => {
         printing.value = true;
+        input.drawNow?.();
       };
       window.addEventListener("beforeprint", drawAll);
       onCleanup(() => {

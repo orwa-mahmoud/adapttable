@@ -18,6 +18,7 @@ export const naiveLoadingState: DataTableSurfaceSlots<unknown>["Loading"] = ({
   rows,
   columns,
   mobile,
+  underHeader,
   classNames: names,
 }) => {
   const count = Math.max(1, Math.floor(rows));
@@ -98,7 +99,7 @@ export const naiveLoadingState: DataTableSurfaceSlots<unknown>["Loading"] = ({
       "aria-hidden": "true",
     },
     () => [
-      naiveElement(NThead, {}, () => header),
+      underHeader ? null : naiveElement(NThead, {}, () => header),
       naiveElement(NTbody, {}, () => placeholders),
     ]
   );

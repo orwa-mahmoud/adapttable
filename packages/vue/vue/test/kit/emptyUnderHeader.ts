@@ -2,8 +2,10 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
+import { useQuerySource } from "@adapttable/vue";
 import type { filters, headerFilters } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
+import { effectScope, shallowRef } from "vue";
 
 import {
   find,
@@ -50,6 +52,51 @@ const rowIds = (root: ParentNode) =>
   [...root.querySelectorAll<HTMLElement>("tbody [data-row-id]")].map(
     (row) => row.dataset.rowId
   );
+
+/** A query library that drops the rows it held with every new request. */
+function queryTable() {
+  const data = shallowRef<{
+    pages: { rows: Row[]; total: number; page: number; limit: number }[];
+    pageParams: unknown[];
+  }>();
+  const asking = () => data.value === undefined;
+  const scope = effectScope(true);
+  const source = scope.run(() =>
+    useQuerySource<Row>({
+      urlSync: false,
+      forceMobile: false,
+      paginationMode: "paged",
+      query: () => ({
+        data,
+        isLoading: asking,
+        isFetching: asking,
+        isFetchingNextPage: false,
+        hasNextPage: false,
+        error: null,
+        fetchNextPage: () => undefined,
+        refetch: () => undefined,
+      }),
+    })
+  );
+  if (!source) throw new Error("the query source was not made");
+  return {
+    source,
+    stop: () => {
+      scope.stop();
+    },
+    async ask(): Promise<void> {
+      data.value = undefined;
+      await settle();
+    },
+    async answer(rows: readonly Row[]): Promise<void> {
+      data.value = {
+        pages: [{ rows: [...rows], total: rows.length, page: 1, limit: 25 }],
+        pageParams: [1],
+      };
+      await settle();
+    },
+  };
+}
 
 async function type(field: HTMLInputElement, value: string): Promise<void> {
   field.value = value;
@@ -118,6 +165,56 @@ export function emptyUnderHeaderTests(
       expect(root.querySelector("thead")).toBe(thead);
       expect(document.querySelector(FIELD)).toBe(field);
       expect(document.activeElement).toBe(field);
+    });
+
+    it("keeps the header, the field and the focus while a request without rows runs", async () => {
+      const query = queryTable();
+      cleanup.push(query.stop);
+      const table = await mountTable(kit, {
+        // Read as the table is drawn, so each answer draws it again.
+        get source() {
+          return query.source.value;
+        },
+        columns: COLUMNS,
+        features: [
+          kit.filters([{ key: "name", type: "text", label: "Name" }]),
+          kit.headerFilters(),
+        ],
+      });
+      cleanup.push(table.unmount);
+      const { root } = table;
+      expect(root.querySelector(part("loading-header-row"))).not.toBeNull();
+      expect(root.querySelector(part("filter-header-trigger"))).toBeNull();
+
+      await query.answer(ROWS);
+      const thead = find(root, "thead");
+      const field = await openField(root);
+      await new Promise((resolve) => setTimeout(resolve, OVERLAY_FOCUS_MS));
+      field.focus();
+      const stands = () => {
+        expect(root.querySelector("thead")).toBe(thead);
+        expect(document.querySelector(FIELD)).toBe(field);
+        expect(document.activeElement).toBe(field);
+      };
+
+      for (const [value, rows] of [
+        ["z", []],
+        ["zz", []],
+        ["", ROWS],
+      ] as const) {
+        await type(field, value);
+        await query.ask();
+        stands();
+        expect(root.querySelectorAll(part("loading"))).toHaveLength(1);
+        expect(root.querySelector(part("loading-row"))).not.toBeNull();
+        expect(root.querySelector(part("loading-header-row"))).toBeNull();
+        await query.answer(rows);
+        stands();
+        expect(root.querySelector(part("loading"))).toBeNull();
+        expect(root.querySelectorAll(part("empty"))).toHaveLength(
+          rows.length ? 0 : 1
+        );
+      }
     });
 
     it("brings the rows back from the empty view's own button under the header", async () => {

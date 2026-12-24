@@ -284,6 +284,15 @@ describe("a long table while its row window is on the way", () => {
     expect(drawnIds(root)).toHaveLength(data.length);
   });
 
+  it("has every row on the page when a script's print reads it", async () => {
+    const data = rowsOf(1000);
+    const { root } = mountTable(() => data);
+    await nextTick();
+    // `window.print()` returns to its caller only after the page was read.
+    window.dispatchEvent(new Event("beforeprint"));
+    expect(drawnIds(root)).toHaveLength(data.length);
+  });
+
   it("draws every row of a table that turned the window off", async () => {
     const data = rowsOf(1000);
     const { root } = mountTable(() => data, {

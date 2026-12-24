@@ -10,6 +10,8 @@ export interface SkeletonLoadingProps {
   readonly columns: number;
   /** Whether cards stand in place of the table. */
   readonly mobile: boolean;
+  /** Whether the table's own header stands above, so only rows are drawn. */
+  readonly underHeader?: boolean;
   /** The table's class names. */
   readonly classNames: DataTableClassNames;
 }
@@ -91,22 +93,24 @@ export function skeletonLoading(
           class: names.loadingTable,
         },
         [
-          h("thead", [
-            part(
-              "tr",
-              "loading-header-row",
-              names.loadingHeaderRow,
-              columns.map((column) =>
+          props.underHeader
+            ? null
+            : h("thead", [
                 part(
-                  "th",
-                  "loading-header-cell",
-                  names.loadingHeaderCell,
-                  [line(column)],
-                  column
-                )
-              )
-            ),
-          ]),
+                  "tr",
+                  "loading-header-row",
+                  names.loadingHeaderRow,
+                  columns.map((column) =>
+                    part(
+                      "th",
+                      "loading-header-cell",
+                      names.loadingHeaderCell,
+                      [line(column)],
+                      column
+                    )
+                  )
+                ),
+              ]),
           h(
             "tbody",
             rows.map((row) =>
