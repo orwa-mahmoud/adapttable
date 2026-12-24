@@ -8,6 +8,7 @@ const props = defineProps<{
   readonly rows: number;
   readonly columns: number;
   readonly mobile: boolean;
+  readonly underHeader?: boolean;
   readonly classNames: DataTableClassNames;
 }>();
 const rowCount = computed(() =>
@@ -43,7 +44,7 @@ const columnCount = computed(() => Math.max(1, props.columns));
     :class="classNames.loadingTable"
     aria-hidden="true"
   >
-    <thead>
+    <thead v-if="!underHeader">
       <tr
         data-adapttable-part="loading-header-row"
         :class="classNames.loadingHeaderRow"

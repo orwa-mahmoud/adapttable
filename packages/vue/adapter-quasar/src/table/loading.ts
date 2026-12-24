@@ -10,6 +10,7 @@ export function quasarLoading({
   rows,
   columns,
   mobile,
+  underHeader,
   classNames: names,
 }: LoadingProps) {
   const rowKeys = Array.from(
@@ -58,26 +59,28 @@ export function quasarLoading({
       style: { width: "100%", tableLayout: "fixed" },
     },
     [
-      h("thead", [
-        part(
-          "row",
-          {
-            "data-adapttable-part": "loading-header-row",
-            class: names.loadingHeaderRow,
-          },
-          columnKeys.map((key) =>
+      underHeader
+        ? null
+        : h("thead", [
             part(
-              "header",
+              "row",
               {
-                key,
-                "data-adapttable-part": "loading-header-cell",
-                class: names.loadingHeaderCell,
+                "data-adapttable-part": "loading-header-row",
+                class: names.loadingHeaderRow,
               },
-              line(key)
-            )
-          )
-        ),
-      ]),
+              columnKeys.map((key) =>
+                part(
+                  "header",
+                  {
+                    key,
+                    "data-adapttable-part": "loading-header-cell",
+                    class: names.loadingHeaderCell,
+                  },
+                  line(key)
+                )
+              )
+            ),
+          ]),
       h(
         "tbody",
         rowKeys.map((key) =>

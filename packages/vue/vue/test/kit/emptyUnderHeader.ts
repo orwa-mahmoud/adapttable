@@ -183,7 +183,7 @@ export function emptyUnderHeaderTests(
       });
       cleanup.push(table.unmount);
       const { root } = table;
-      expect(root.querySelector(part("loading"))).not.toBeNull();
+      expect(root.querySelector(part("loading-header-row"))).not.toBeNull();
       expect(root.querySelector(part("filter-header-trigger"))).toBeNull();
 
       await query.answer(ROWS);
@@ -206,6 +206,8 @@ export function emptyUnderHeaderTests(
         await query.ask();
         stands();
         expect(root.querySelectorAll(part("loading"))).toHaveLength(1);
+        expect(root.querySelector(part("loading-row"))).not.toBeNull();
+        expect(root.querySelector(part("loading-header-row"))).toBeNull();
         await query.answer(rows);
         stands();
         expect(root.querySelector(part("loading"))).toBeNull();

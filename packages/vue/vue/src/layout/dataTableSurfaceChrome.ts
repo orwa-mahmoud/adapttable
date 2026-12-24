@@ -73,6 +73,8 @@ export interface DataTableSurfaceSlots<TRow> {
     readonly rows: number;
     readonly columns: number;
     readonly mobile: boolean;
+    /** Whether the table's own header stands above, so only rows are drawn. */
+    readonly underHeader?: boolean;
     readonly classNames: DataTableClassNames;
   }) => VNodeChild;
   readonly Desktop: (props: {
@@ -259,6 +261,7 @@ function loadingState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
             rows: options.skeletonRows ?? shell.source.value.limit,
             columns: shell.desktop.value.columnCount,
             mobile: table.isMobile.value,
+            underHeader: shell.emptyUnderHeader.value,
             classNames: names,
           }),
         ]),
