@@ -17,5 +17,6 @@ An Angular table does less work each time it draws.
 - Selection, expand, drag and action rails are measured when one appears, leaves or changes size, not on every render, and the table gives the room back when a rail goes away.
 - A table without row reorder no longer listens for drags on its rows.
 - Material, NG-ZORRO and Spartan checkboxes, selects and row menus are looked up and listened to only while they change or are open.
+- A table loads the state of filters, groups, trees, open rows, pinned rows, row reorder, column resizing, density and fullscreen only when it composes the feature.
 - An Angular pivot loads about 4.1 KiB gzip less of strings.
 - A windowed table whose rows differ in height places them by their own heights after a sort or a live change.
