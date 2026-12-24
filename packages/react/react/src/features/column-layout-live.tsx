@@ -6,10 +6,19 @@
  * is composed.
  */
 
-import { autoSizeColumns as autoSizeAllColumns } from "@adapttable/core";
-import { columnPinInsets } from "@adapttable/core/binding";
+import {
+  autoSizeColumns as autoSizeAllColumns,
+  type Props,
+} from "@adapttable/core";
+import {
+  columnFlexShares,
+  columnPinInsets,
+  columnSizeStyle,
+  mergeProps,
+} from "@adapttable/core/binding";
 import { type ReactNode, useCallback, useMemo } from "react";
 
+import type { ColumnDef } from "../columnDef";
 import { flattenColumns } from "../columns/flattenColumnTree";
 import {
   applyReactColumnNames,
@@ -74,6 +83,28 @@ function LiveColumnLayout<TRow>({
     });
     return (key: string) => insets.get(key);
   }, [columns, state.pinned, state.widths]);
+  // The table sized its cells before this layout: a width the user dragged, and
+  // the shares of the columns still shown, are known only here.
+  const { table: declaredTable } = chrome;
+  const table = useMemo(() => {
+    const shares = columnFlexShares({
+      columns,
+      fitColumns: props.fitColumns,
+      widths: state.widths,
+    });
+    const sized = (column: ColumnDef<TRow>, cell: Props | undefined) => {
+      const style = columnSizeStyle(column, shares, state.widths[column.key]);
+      return style ? mergeProps({ style }, cell) : cell;
+    };
+    const live: typeof declaredTable = {
+      ...declaredTable,
+      getCellProps: (column, cell) =>
+        declaredTable.getCellProps(column, sized(column, cell)),
+      getHeaderCellProps: (column, cell) =>
+        declaredTable.getHeaderCellProps(column, sized(column, cell)),
+    };
+    return live;
+  }, [declaredTable, columns, props.fitColumns, state.widths]);
   const root = chrome.rootRef;
   const autoSizeColumns = useCallback(() => {
     if (!root.current) return;
@@ -98,6 +129,7 @@ function LiveColumnLayout<TRow>({
     <FeatureStateScope stateKey={COLUMN_SIZING_STATE} value={sizing}>
       {children({
         ...chrome,
+        table,
         allColumns,
         columns,
         columnLayout: { ...columnLayout, pinOffset },
