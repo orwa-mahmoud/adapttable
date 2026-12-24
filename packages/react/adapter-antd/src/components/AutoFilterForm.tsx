@@ -407,9 +407,11 @@ export function FilterFields({
   registry,
   widgets,
 }: Readonly<FilterFieldsProps>) {
+  // A type the table did not declare has no field, so it gets no heading.
+  const drawn = defs.filter((def) => registry.get(def.type) !== undefined);
   return (
     <Space orientation="vertical" size="large" style={{ width: "100%" }}>
-      {defs.map((def) => (
+      {drawn.map((def) => (
         <Space
           key={def.key}
           data-adapttable-part="filter-field"
