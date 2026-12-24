@@ -935,8 +935,8 @@ Menus:
 Moving rows:
 
 - `rowReorderControls(kit)` returns the grip, the up and down buttons and the
-  move menu, drawn with your `RowReorderKit`: a button, a menu and, if the grip
-  is not that button, a grip.
+  move menu, drawn with your `RowReorderKit`: a button, which holds a caption or
+  the six-dot icon, and a menu.
 - `useRowMoveSession(props)` returns a function that starts a `RowMoveTicket` for
   each draw of a move menu. An answer given to an earlier confirmation moves
   nothing.

@@ -14,7 +14,7 @@ import {
 import { h } from "vue";
 
 import { withProps } from "../functionalProps";
-import { assistantIcon } from "./assistantIcon";
+import { coreIcon } from "../layout/coreIcon";
 import type { TableAssistantProps, TableAssistantSlots } from "./contracts";
 
 const ASSISTANT_GROUPS = [ASSISTANT_LABELS] as const;
@@ -66,7 +66,7 @@ function speechButton(props: AssistantComposerProps, usable: boolean) {
   return props.slots.Button({
     label: listening ? copy.assistantVoiceStop : copy.assistantVoiceStart,
     part: "assistant-voice",
-    icon: assistantIcon(assistantMicIcon(listening)),
+    icon: coreIcon(assistantMicIcon(listening)),
     iconOnly: true,
     variant: listening ? "primary" : "subtle",
     disabled: !usable && !listening,
@@ -135,7 +135,7 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
               ? slots.Menu({
                   label: copy.assistantExamples,
                   part: "assistant-examples-menu",
-                  icon: assistantIcon(ASSISTANT_EXAMPLES_ICON),
+                  icon: coreIcon(ASSISTANT_EXAMPLES_ICON),
                   disabled: !usable || busy,
                   maxHeight: "min(22em, 50vh)",
                   items: examplesItems(assistant.suggestions),
@@ -196,7 +196,7 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
               ? slots.Button({
                   label: copy.assistantStop,
                   part: "assistant-stop",
-                  icon: assistantIcon(ASSISTANT_STOP_ICON),
+                  icon: coreIcon(ASSISTANT_STOP_ICON),
                   iconOnly: true,
                   variant: "secondary",
                   onClick: assistant.stop,
@@ -206,7 +206,7 @@ export const AssistantComposer = /* @__PURE__ */ withProps(
                     ? copy.assistantAnswerSend
                     : copy.assistantSend,
                   part: "assistant-send",
-                  icon: assistantIcon(ASSISTANT_SEND_ICON),
+                  icon: coreIcon(ASSISTANT_SEND_ICON),
                   iconOnly: true,
                   variant: "primary",
                   disabled: !usable || !assistant.draft.trim(),

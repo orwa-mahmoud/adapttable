@@ -4,6 +4,7 @@ import { h } from "vue";
 import { NativeRowMoveMenu } from "./NativeRowMoveMenu";
 
 export const nativeReorderControls = /* @__PURE__ */ rowReorderControls({
-  button: (attrs, label) => h("button", { type: "button", ...attrs }, label),
+  button: (attrs, content) =>
+    h("button", { type: "button", ...attrs }, content),
   menu: (props) => h(NativeRowMoveMenu, props),
 });

@@ -38,7 +38,7 @@ import { useScopeActivity } from "../store";
 import { approvalIdentity } from "./approvalIdentity";
 import { ApprovalReviewChrome } from "./approvalReviewChrome";
 import { AssistantComposer } from "./assistantComposer";
-import { assistantIcon } from "./assistantIcon";
+import { coreIcon } from "../layout/coreIcon";
 import { AssistantMessage, speakerMark } from "./assistantMessages";
 import type {
   ApprovalReviewSlots,
@@ -302,7 +302,7 @@ function header(props: TableAssistantChromeProps, state: ChromeState) {
                 label: copy.assistantSettings,
                 tooltip: copy.assistantSettings,
                 part: "assistant-settings",
-                icon: assistantIcon(ASSISTANT_SETTINGS_ICON),
+                icon: coreIcon(ASSISTANT_SETTINGS_ICON),
                 iconOnly: true,
                 variant: "subtle",
                 onClick: props.onSettings,
@@ -312,7 +312,7 @@ function header(props: TableAssistantChromeProps, state: ChromeState) {
             label: copy.assistantClose,
             tooltip: copy.assistantClose,
             part: "assistant-close",
-            icon: assistantIcon(ASSISTANT_CLOSE_ICON),
+            icon: coreIcon(ASSISTANT_CLOSE_ICON),
             iconOnly: true,
             variant: "subtle",
             onClick: state.close,

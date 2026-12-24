@@ -91,6 +91,15 @@ describe("the row reorder controls every kit draws", () => {
     );
   });
 
+  it("draws the grip as six dots a screen reader passes over", () => {
+    const { grip: button } = grip();
+    expect(button.getAttribute("aria-label")).toBe("Move Ada");
+    expect(button.textContent).toBe("");
+    const icon = part<SVGElement>(button, "svg");
+    expect(icon.getAttribute("aria-hidden")).toBe("true");
+    expect(icon.querySelectorAll("circle")).toHaveLength(6);
+  });
+
   it("leaves a key that an input method is composing with alone", () => {
     const { grip: button, onKeyDown } = grip();
     button.dispatchEvent(
