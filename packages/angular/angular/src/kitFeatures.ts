@@ -5,19 +5,15 @@
 import {
   FEATURE_IMPLEMENTATIONS,
   FIND_IN_TABLE_IMPLEMENTATION,
-  injectDensity,
   injectExportCsv,
-  injectFullscreen,
   withFeatureImplementation,
 } from "@adapttable/angular";
 import { type ExportWriter, type FilterDef } from "@adapttable/core";
 import {
-  coreDensityChooser as neutralDensityChooser,
   coreExportCsv as neutralExportCsv,
   type CoreFeature,
   coreFilters as neutralFilters,
   coreFindInTable as neutralFindInTable,
-  coreFullscreen as neutralFullscreen,
   coreHeaderFilters as neutralHeaderFilters,
   FILTER_ENGINE,
   FILTER_ENGINE_IMPL,
@@ -122,35 +118,5 @@ export function coreFindInTable(): CoreFeature {
     neutralFindInTable(),
     FEATURE_IMPLEMENTATIONS.findInTable,
     FIND_IN_TABLE_IMPLEMENTATION
-  );
-}
-
-/**
- * The row-density chooser, with the density it keeps in the URL.
- *
- * @returns The feature.
- *
- * @public
- */
-export function coreDensityChooser(): CoreFeature {
-  return withFeatureImplementation(
-    neutralDensityChooser(),
-    FEATURE_IMPLEMENTATIONS.density,
-    injectDensity
-  );
-}
-
-/**
- * The fullscreen toggle.
- *
- * @returns The feature.
- *
- * @public
- */
-export function coreFullscreen(): CoreFeature {
-  return withFeatureImplementation(
-    neutralFullscreen(),
-    FEATURE_IMPLEMENTATIONS.fullscreen,
-    injectFullscreen
   );
 }

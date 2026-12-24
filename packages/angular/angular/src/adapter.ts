@@ -507,6 +507,8 @@ export {
   copyContextMenuSelection,
   coreBulkActions,
   coreColumnMenu,
+  coreDensityChooser,
+  coreFullscreen,
   coreGrouping,
   coreGroupingPanel,
   coreRowActions,
@@ -691,12 +693,10 @@ export { resolveLabels } from "@adapttable/core/locale";
 // Types this entry's own signatures hand back, named from their owning entry.
 export type { FilterPanelOptions, HeaderFilterOptions } from "./kitFeatures";
 export {
-  coreDensityChooser,
   coreExportCsv,
   coreFilters,
   coreFiltersOn,
   coreFindInTable,
-  coreFullscreen,
   coreHeaderFilters,
 } from "./kitFeatures";
 export type {

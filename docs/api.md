@@ -4239,18 +4239,16 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   filed as `FIND_IN_TABLE_IMPLEMENTATION`), `exportCsv` (`injectExportCsv`),
   `rowReorder` (`RowReorderImplementation`), `grouping`
   (`GroupingImplementation`), `groupingPanel` (`GroupingPanelImplementation`),
-  `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`),
-  `virtualize` (`VirtualizeImplementation`), `density` (`injectDensity`) and
-  `fullscreen` (`injectFullscreen`). What the table draws from is built by the
-  feature too, under `filtersView`, `groupingModel`, `groupingPanelModel`,
-  `rowPinningModel`, `rowReorderModel` and `treeModel`; the built-in factories
-  file these. `feature(id, patch)` files the code of the options its patch sets:
-  `densityChooser`, `filters`, `fullscreen`, `headerFilters` and
-  `resizableColumns`.
+  `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`) and
+  `virtualize` (`VirtualizeImplementation`). What the table draws from is built
+  by the feature too, under `filtersView`, `groupingModel`,
+  `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`; the
+  built-in factories file these. `feature(id, patch)` files the code of the
+  options its patch sets: `filters`, `headerFilters` and `resizableColumns`.
   The filter engine travels under core's `FILTER_ENGINE` key. The adapter
-  entry's `coreDensityChooser`, `coreExportCsv`, `coreFilters`,
-  `coreFindInTable`, `coreFullscreen` and `coreHeaderFilters` are the core
-  factories with their implementations filed, for a kit to extend.
+  entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
+  `coreFindInTable` are the core factories with their implementations filed,
+  for a kit to extend.
 - Angular kits turn the keyboard grid on by composing `cellNavigation()`.
   Filter placement is a feature option: `filters(defs, { mode })` and
   `headerFilters({ closeOnSelect })`.

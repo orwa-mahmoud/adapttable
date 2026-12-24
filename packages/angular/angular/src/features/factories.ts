@@ -9,8 +9,6 @@ import {
   type AdaptTableFeature,
   columnLayoutFor,
   FEATURE_IMPLEMENTATIONS,
-  injectDensity,
-  injectFullscreen,
   type MaybeSignalOptional,
   withFeatureImplementation,
 } from "@adapttable/angular";
@@ -165,19 +163,7 @@ function filtersFeature(base: AdaptTableFeature): AdaptTableFeature {
 const OPTION_CODE: Readonly<
   Record<string, (base: AdaptTableFeature) => AdaptTableFeature>
 > = {
-  densityChooser: (base) =>
-    withFeatureImplementation(
-      base,
-      FEATURE_IMPLEMENTATIONS.density,
-      injectDensity
-    ),
   filters: filtersFeature,
-  fullscreen: (base) =>
-    withFeatureImplementation(
-      base,
-      FEATURE_IMPLEMENTATIONS.fullscreen,
-      injectFullscreen
-    ),
   headerFilters: filtersFeature,
   resizableColumns: layoutFeature,
 };

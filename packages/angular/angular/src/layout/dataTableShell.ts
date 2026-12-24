@@ -31,7 +31,9 @@ import {
   type FullscreenToolbar,
   type GridFocus,
   injectDataTableLean,
+  injectDensity,
   type injectEditHistory,
+  injectFullscreen,
   injectIsMobile,
   injectPrefersReducedMotion,
   injectRowMutations,
@@ -1773,16 +1775,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const defaultDensity = resources.use("default-density", [], () =>
       this.defaultDensity()
     );
-    const densityCode = featureImplementation(
-      features,
-      FEATURE_IMPLEMENTATIONS.density
-    );
     const densityState = resources.use(
       "density",
       [featureOptions.densityChooser, urlAdapter, this.urlKey()],
       (injector) =>
         featureOptions.densityChooser === true
-          ? densityCode?.({
+          ? injectDensity({
               urlAdapter,
               urlKey: this.urlKey(),
               defaultDensity,
@@ -1796,16 +1794,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         densityState?.density() ?? defaultDensity
       )
     );
-    const fullscreenCode = featureImplementation(
-      features,
-      FEATURE_IMPLEMENTATIONS.fullscreen
-    );
     const fullscreen = resources.use(
       "fullscreen",
       [featureOptions.fullscreen],
       (injector) =>
         featureOptions.fullscreen === true
-          ? fullscreenCode?.(
+          ? injectFullscreen(
               computed(() => this.root()?.nativeElement),
               { injector: injector }
             )

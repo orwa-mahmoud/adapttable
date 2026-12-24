@@ -50,7 +50,6 @@ import type {
 import type { GridFocus, GridFocusInjectOptions } from "./focus/gridFocus";
 import type { injectGroupCollapse } from "./grouping/groupCollapse";
 import type { injectGroupPaging } from "./grouping/groupPaging";
-import type { injectDensity, injectFullscreen } from "./layout/toolbar";
 import type { injectRowPinning } from "./rows/rowPinning";
 import type { injectLazyChildren } from "./tree/lazyChildren";
 import type { injectTreeExpansion } from "./tree/treeExpansion";
@@ -262,10 +261,6 @@ export const FEATURE_IMPLEMENTATIONS = {
   views: featureStateKey<ViewsImplementation>("views"),
   /** Builds what the table draws for filters, from the filter features. */
   filtersView: featureStateKey<(...inputs: never[]) => unknown>("filters-view"),
-  /** Row density kept in the URL, from `densityChooser()`. */
-  density: featureStateKey<typeof injectDensity>("density-state"),
-  /** The fullscreen toggle, from `fullscreen()`. */
-  fullscreen: featureStateKey<typeof injectFullscreen>("fullscreen-state"),
   /** Keyboard grid focus, from `cellNavigation()`. */
   gridFocus:
     featureStateKey<
