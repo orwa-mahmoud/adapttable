@@ -10,6 +10,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type CSSProperties, forwardRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { expectPressArea } from "../../test/kit/pressArea";
 import { MOBILE_MEDIA_QUERY } from "../hooks/useIsMobile";
 import {
   SavedViewsPanelChrome,
@@ -405,14 +406,28 @@ describe("SavedViewsPanelChrome", () => {
     expect(layout.control).toMatchObject({ flex: "0 0 auto" });
   });
 
-  it("sizes every control for a pointer, and for a finger on a phone", () => {
+  it("gives a pointer a press area and leaves the button's size to the host, and a finger 44 px", () => {
     const seen: CSSProperties[] = [];
-    const Row: SavedViewsPanelSlots["Row"] = ({ name, layout }) => {
+    const Row: SavedViewsPanelSlots["Row"] = ({ name, layout, controls }) => {
       seen.push(layout.control);
-      return <div>{name}</div>;
+      return (
+        <div>
+          {name}
+          {controls.map((control) => (
+            <button
+              key={control.key}
+              type="button"
+              aria-label={control.label}
+              style={layout.control}
+            >
+              {control.icon}
+            </button>
+          ))}
+        </div>
+      );
     };
     renderPanel({ slots: { ...slots, Row } });
-    expect(seen.at(-1)).toMatchObject({ minWidth: 24, minHeight: 24 });
+    expectPressArea(document.querySelector("button"));
 
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: query === MOBILE_MEDIA_QUERY,

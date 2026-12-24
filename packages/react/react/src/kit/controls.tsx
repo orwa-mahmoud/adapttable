@@ -25,10 +25,12 @@ import type {
   RowReorderMoveButtonProps,
   TreeToggleButtonProps,
 } from "@adapttable/core/binding";
+import { isFromPopup } from "@adapttable/core/binding";
 import {
   type CSSProperties,
   type ReactElement,
   type ReactNode,
+  type SyntheticEvent,
   useRef,
 } from "react";
 
@@ -593,6 +595,15 @@ export function createRowReorderButtons(
   };
 }
 
+/** A popup the value opens keeps its clicks and keys: they open no editor. */
+function outsidePopups<TEvent extends SyntheticEvent>(
+  handler: (event: TEvent) => void
+): (event: TEvent) => void {
+  return (event) => {
+    if (!isFromPopup(event.currentTarget, event.target)) handler(event);
+  };
+}
+
 function ActivateCell({
   title,
   className,
@@ -617,9 +628,9 @@ function ActivateCell({
       data-dirty={dirty ? "" : undefined}
       aria-busy={saveStatus === "saving" ? true : undefined}
       data-adapttable-part="edit-cell-activate"
-      onDoubleClick={onDoubleClick}
-      onClick={onClick}
-      onKeyDown={onKeyDown}
+      onDoubleClick={outsidePopups(onDoubleClick)}
+      onClick={outsidePopups(onClick)}
+      onKeyDown={outsidePopups(onKeyDown)}
       style={
         touchHeight === undefined
           ? ACTIVATE_STYLE

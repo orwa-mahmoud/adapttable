@@ -21,11 +21,15 @@ const TOUCH = { minWidth: "44px", minHeight: "44px" };
  * @param kit - The kit under test.
  * @param hostStyled - Whether a filter chip's button takes its size from the
  *   host's class, so its glyph carries the 24 px.
+ * @param clips - Whether the library's icon button clips what overflows it.
  * @returns The tests, for the kit's runner to register.
  */
 export function removeTargetsTests(
   kit: ReactKitUnderTest,
-  { hostStyled }: { readonly hostStyled: boolean } = { hostStyled: false }
+  {
+    hostStyled = false,
+    clips = false,
+  }: { readonly hostStyled?: boolean; readonly clips?: boolean } = {}
 ): readonly ConformanceTest[] {
   const { DataTable, render } = kit;
   const { filters, savedViews } = kit.features;
@@ -101,7 +105,7 @@ export function removeTargetsTests(
       });
 
       it("gives a saved view's delete button 24 px on the desktop", async () => {
-        expect(await openViews(false)).toHaveStyle(POINTER);
+        expectPressArea(await openViews(false), { clips });
       });
 
       it("gives a saved view's delete button 44 px on a phone", async () => {

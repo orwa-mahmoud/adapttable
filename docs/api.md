@@ -955,6 +955,9 @@ remember)` reads a group's rows once and again only when they or a value the
   opens an independent table and a nested one. `LifecycleHarness` is the
   runner's `expect`. `LifecycleDeclaration` is one feature the driver mounts.
   `LifecycleObservation` is what the driver can see after a reconcile.
+- `savedViewConformanceTests(driver, harness)` — a binding's saved views on a
+  filter and folded groups too long for the URL. `SavedViewDriver` opens a
+  `SavedViewTable` for a `SavedViewScenario`; `SavedViewState` is what it shows.
 
 ### Table options and runtime contracts
 
@@ -1471,6 +1474,10 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   (`SavedViewRenameSnapshot`) — a saved view's row controls.
 - `savedViewsErrorText(error, labels): string | undefined` — the line a
   saved-views menu shows while the views carry an `error`.
+- `forwardUrlAdapter(adapter, given)` — says that a binding's own URL adapter
+  forwards to the host's, so a saved view finds the table on either.
+- `showsNothing(column, row): boolean` — whether a column's accessor leaves the
+  cell of a row empty.
 - `exportProgressView` (`ExportProgressView`), `exportProgressHeading` and
   `focusExportTrigger` — the export progress panel.
 - `statusBarItems(input: StatusBarItemsInput)` and `selectionStatParts` —
@@ -1482,8 +1489,9 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
 - `stickyToolbarStyle` (`StickyToolbarStyle`), `stickyHeaderOffset` and
   `measuredToolbarHeight` — the sticky toolbar rule. `shouldEscapeClose`
   and `isElementShowing` — the Escape-close rule. `isComposingKey` — whether a
-  key belongs to an input method composing a word. `restoreFocusSoon` and
-  `focusWasDropped` — restore-focus timing. `watchClickedOpener`
+  key belongs to an input method composing a word. `isFromPopup` — whether an
+  event belongs to a popup opened from the element that hears it.
+  `restoreFocusSoon` and `focusWasDropped` — restore-focus timing. `watchClickedOpener`
   (`ClickedOpener`) — the button a click pressed, so an overlay that opens
   with focus on the document can return focus there. `resolveDensity`,
   `requestDensityChange` and `DEFAULT_DENSITY` — density.
@@ -2997,8 +3005,8 @@ the caption is `labels.print`. See
 as a string for anything that cannot render JSX. It resolves
 `formatValue` → `exportValue` → `accessor` when that yields a primitive or a
 `Date` → `sortValue` → the key's data path, and never returns `undefined`. A
-column whose accessor draws nothing still reads its data path; give it a
-`formatValue` to say something else. See [columns](./columns.md).
+cell whose accessor returns `null`, `undefined` or an empty text reads as `""`;
+give the column a `formatValue` to say something else. See [columns](./columns.md).
 
 **Odds and ends.** `ComputedColumnSpec` is the declaration
 [`computedColumn`](./columns.md) takes. `TableQueryKeyOptions` options the cache-key
@@ -3420,6 +3428,8 @@ operator, yes/no and relative-date selects offer and store),
 `toggledItem(items, item)` (a list with an item added or taken out),
 `isComposingKey(event)` (whether a key belongs to an input method, in Safari
 too),
+`isFromPopup(element, target)` (whether an event that reached an element comes
+from a dialog, menu or list opened there, drawn inside it or through a portal),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a
 context menu drawn in an element with no menu keyboard of its own),
 `placeMenuAtPoint(menu, at)` (opens a menu at the pointer, moved back inside the

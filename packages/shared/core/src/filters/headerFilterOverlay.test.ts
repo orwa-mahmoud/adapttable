@@ -232,6 +232,38 @@ describe("watchOverlayDismiss", () => {
     stop();
   });
 
+  it("marks the Escape it answers as handled", () => {
+    const { overlay } = mount();
+    const stop = watchOverlayDismiss(document, selector, vi.fn());
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    overlay.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    stop();
+  });
+
+  it("closes the overlay opened last, one Escape at a time", () => {
+    mount();
+    const first = vi.fn();
+    const last = vi.fn();
+    const stopFirst = watchOverlayDismiss(document, selector, first);
+    const stopLast = watchOverlayDismiss(document, selector, last);
+    const press = () =>
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", cancelable: true })
+      );
+    press();
+    expect(last).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+    stopLast();
+    press();
+    expect(first).toHaveBeenCalledTimes(1);
+    stopFirst();
+  });
+
   it("treats what contains says is inside as inside", async () => {
     const { outside } = mount();
     const dismiss = vi.fn();

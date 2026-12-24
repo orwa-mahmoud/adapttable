@@ -20,7 +20,7 @@ Angular tables use more of their library's own components, and phone cards read 
 - **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the menu or dialog around the field closes on the next one. `AdaptFieldEscape` from `@adapttable/angular/adapter` does the same for a field of your own.
 - A checkbox shows the selection the host holds: when `onSelectionChange` leaves `selectedIds` as it was, the checkbox that was clicked goes back.
 - NG-ZORRO's column resize line takes the theme's primary colour, its column separators and a header filter's list of choices follow dark mode, and a selected range over a pinned cell keeps the theme's surface. A Taiga UI table paints its background inside its own box.
-- The chevrons that open a tree branch or a column group are at least 24 px in every kit.
+- The chevrons that open a tree branch or a column group have a press area of at least 24 px in every kit, and your own classes still set the button's size and margin. On a phone, a group's checkbox and the row move menu's button are 44 px targets, and a long group name wraps inside its card.
 - **Taiga UI**: the table and its cards use Taiga's own body fonts, 16 px with 14 px card labels. `--tui-typography-family-text` on the table's root sets another family.
 
 With the new cards and the long-list window, a plain table's first load is 2.5 to 3.5 KiB gzip larger, and 4.2 KiB in an app built with the Angular CLI (87.8 → 92.0 KiB for the native kit).

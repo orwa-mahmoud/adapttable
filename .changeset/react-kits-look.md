@@ -26,7 +26,7 @@ React tables use more of their library's own components, and phone cards read at
 - A blocked row action states its reason as text in the row menu of every kit, on touch screens too. In Base UI, Chakra, Radix, MUI and Mantine a blocked button, in a row or on the selection bar, shows its reason on hover, and a screen reader reads it.
 - **Radix, Base UI and MUI**: an action with `color: "red"`, `"danger"` or `"error"` is drawn as a destructive one, in a row, in its menu and on the selection bar.
 - **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the menu, dialog or drawer around the field closes on the next one.
-- The button that removes a filter chip, takes a column or an aggregation out of the grouping or deletes a saved view has a target of at least 24 px, and 44 px on a phone, and a long filter value wraps inside its chip.
+- The button that removes a filter chip, takes a column or an aggregation out of the grouping or deletes a saved view has a target of at least 24 px, and 44 px on a phone, and a long filter value wraps inside its chip. In Unstyled and shadcn your own classes still set such a button's size and margin on a desktop.
 - **Ant Design** 6.0 to 6.3: a filter chip's close icon has the same sizes, and Tab reaches it and Enter or Space removes the filter.
 - Tree and column group toggles draw the same chevron as detail and group toggles. All four point the way the table reads, and turn at once for a reader who asked for less motion.
 - In Unstyled and shadcn, an Escape that drops a word being composed leaves a header's filter open.
@@ -42,3 +42,4 @@ React tables use more of their library's own components, and phone cards read at
 - **MUI**: in a right-to-left table, the space beside a phone card's checkbox and expand button is on their inner side, also without MUI's own right-to-left plugin.
 - **Ant Design**: a phone card shows a long title whole instead of cutting it to one line.
 - **MUI, Chakra, Radix and Base UI**: a screen reader counts a group's card among the cards of the list.
+- The assistant's examples menu marks the entry the arrow keys are on in **Base UI**, and follows the dark part of the page it opens from in **Chakra**.

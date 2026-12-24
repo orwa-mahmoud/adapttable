@@ -85,7 +85,11 @@ export function EditingCellFrame(
     inRowForm?: boolean;
   }>
 ): ReactElement {
-  const layer = useRowFocus<HTMLSpanElement>(props.inRowForm === true);
+  const {
+    ref: layer,
+    onFocus,
+    onBlur,
+  } = useRowFocus<HTMLSpanElement>(props.inRowForm === true);
   useLayoutEffect(() => {
     mountLayer(layer.current);
   }, [layer]);
@@ -96,6 +100,8 @@ export function EditingCellFrame(
       </span>
       <span
         ref={layer}
+        onFocus={onFocus}
+        onBlur={onBlur}
         style={LAYER}
         onMouseDownCapture={holdOpeningPress}
         onClickCapture={holdOpeningPress}

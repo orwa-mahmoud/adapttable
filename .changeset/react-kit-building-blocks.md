@@ -22,3 +22,4 @@ For a kit of your own: `createDesktopTable` takes an optional `HeaderCaption` th
 - `createGroupHeader` puts a card's checkbox in a 44 px label. Set `touchCheckbox` when your checkbox is that large by itself.
 - `isComposingKey(event)`, on `@adapttable/react/adapter`, tells a key that belongs to an input method, in Safari too.
 - `KitTable` and `DataTableShellView` take `windowsLongLists`, for a kit whose table draws a window of the rows: a long plain list then windows without `virtualize()`. A kit that leaves it out is handed every row, as before.
+- `isFromPopup(element, target)`, on `@adapttable/react/adapter`, tells an event of a dialog, menu or list that a cell, row or header opened, so a handler of your own on that element can leave it alone. React passes a portal's events on to where it was rendered.

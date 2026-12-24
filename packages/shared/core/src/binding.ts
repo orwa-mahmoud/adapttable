@@ -1992,6 +1992,7 @@ export {
 export type { ClickedOpener } from "./overlays/clickedOpener";
 export { watchClickedOpener } from "./overlays/clickedOpener";
 export { isElementShowing, shouldEscapeClose } from "./overlays/escapeClose";
+export { isFromPopup } from "./overlays/popupEvent";
 export type { PlaceFloatingMenu } from "./overlays/floatingMenu";
 export {
   FLOATING_MENU_STYLE,

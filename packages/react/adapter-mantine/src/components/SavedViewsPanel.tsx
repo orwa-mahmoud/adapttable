@@ -21,6 +21,8 @@ import {
   Tooltip,
 } from "@mantine/core";
 
+import { unclipped } from "./primitives";
+
 const slots: SavedViewsPanelSlots = {
   Surface: ({
     children,
@@ -145,7 +147,7 @@ const slots: SavedViewsPanelSlots = {
               size="sm"
               variant={control.pressed ? "light" : "subtle"}
               color={control.danger ? "red" : "gray"}
-              style={layout.control}
+              style={unclipped(layout.control)}
               aria-label={control.label}
               aria-pressed={control.pressed}
               disabled={!control.onPress}
