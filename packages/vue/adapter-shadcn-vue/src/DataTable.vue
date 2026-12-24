@@ -21,9 +21,9 @@ import {
   useHostSlots,
   useTableSurface,
   withKitEnvironment,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
-import { h } from "vue";
 
 import { resolveShadcnClassNames } from "./classNames";
 import { shadcnSelectionCheckbox } from "./controls";
@@ -70,20 +70,7 @@ function controls(): TableChromeSlots<TRow> {
     ...shadcnTableControls<TRow>(),
     SelectionCheckbox: (control) =>
       shell.table.isMobile.value
-        ? h(
-            "label",
-            {
-              style: {
-                display: "inline-flex",
-                minWidth: "44px",
-                minHeight: "44px",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              },
-            },
-            [shadcnSelectionCheckbox(control)]
-          )
+        ? touchTarget(shadcnSelectionCheckbox(control))
         : shadcnSelectionCheckbox(control),
     RowActions: ({ controls }) =>
       renderRequiredSlot(

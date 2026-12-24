@@ -37,6 +37,7 @@ import {
 } from "react";
 
 import { useKept } from "../hooks/useKept";
+import { leaveEscapeToOpenList } from "../overlays/openList";
 import type { FilterFormSource } from "./filterForm";
 
 export {
@@ -118,11 +119,21 @@ export function usePointerDismiss(
   const nestedSelector = options?.nestedSelector;
   useEffect(() => {
     if (!open) return undefined;
-    return watchOverlayDismiss(document, insideSelector, dismiss, {
-      contains: (node) => latest.current?.contains?.(node) === true,
-      nestedSelector,
-      afterEscape: () => latest.current?.afterEscape?.(),
-    });
+    const stopLeaving = leaveEscapeToOpenList();
+    const stopWatching = watchOverlayDismiss(
+      document,
+      insideSelector,
+      dismiss,
+      {
+        contains: (node) => latest.current?.contains?.(node) === true,
+        nestedSelector,
+        afterEscape: () => latest.current?.afterEscape?.(),
+      }
+    );
+    return () => {
+      stopLeaving();
+      stopWatching();
+    };
   }, [open, dismiss, insideSelector, nestedSelector]);
 }
 

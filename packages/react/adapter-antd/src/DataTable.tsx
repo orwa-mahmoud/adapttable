@@ -2559,7 +2559,6 @@ function antdToolbar<TRow>(props: KitToolbarProps<TRow>): ReactNode {
 }
 
 const ANTD_KIT: KitTable = {
-  windowsItself: true,
   emptyInTable: true,
   loadsItself: <TRow,>(
     view: DataTableShellResult<TRow>,

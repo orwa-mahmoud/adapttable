@@ -306,7 +306,10 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   padding: var(--adapttable-ant-design-vue-padding-sm);
 }
 
-.adapttable-ant-design-vue [data-adapttable-part="card"] {
+.adapttable-ant-design-vue [data-adapttable-part="card"],
+.adapttable-ant-design-vue
+  :where([data-adapttable-part="cards"])
+  > [data-row-id] {
   padding: var(--adapttable-ant-design-vue-padding);
   border: 1px solid var(--adapttable-ant-design-vue-border-secondary);
   border-radius: var(--adapttable-ant-design-vue-radius);
@@ -406,7 +409,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   overflow: visible;
 }
 
-.adapttable-ant-design-vue-mobile-card[data-adapttable-part="card"] {
+.adapttable-ant-design-vue-mobile-card[data-row-id] {
   padding: 0;
 }
 
@@ -823,8 +826,26 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   margin-block: var(--adapttable-ant-design-vue-padding-xxs);
 }
 
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.adapttable-ant-design-vue
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--adapttable-ant-design-vue-padding-xs);
+}
+/* The detail stands apart from what is above it. */
+.adapttable-ant-design-vue [data-adapttable-part="card-detail"] {
+  margin-block-start: var(--adapttable-ant-design-vue-padding-sm);
+}
 /* A selected card takes the primary border on the card itself. */
-.adapttable-ant-design-vue [data-adapttable-part="card"][data-selected] {
+.adapttable-ant-design-vue [data-adapttable-part="card"][data-selected],
+.adapttable-ant-design-vue
+  :where([data-adapttable-part="cards"])
+  > [data-row-id][data-selected] {
   border-color: var(--adapttable-ant-design-vue-primary);
   box-shadow: 0 0 0 1px var(--adapttable-ant-design-vue-primary);
 }
@@ -845,7 +866,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 
 /* Every control in a card is a 44 px target, whatever the viewport. */
 .adapttable-ant-design-vue
-  :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])
+  [data-adapttable-part="cards"]
   :is(
     .ant-btn,
     [data-adapttable-part="action-button"],
@@ -862,7 +883,9 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   min-inline-size: 44px;
   min-block-size: 44px;
 }
-.adapttable-ant-design-vue [data-adapttable-part="card"] .ant-checkbox-wrapper {
+.adapttable-ant-design-vue
+  [data-adapttable-part="cards"]
+  .ant-checkbox-wrapper {
   min-width: 44px;
   min-height: 44px;
   justify-content: center;

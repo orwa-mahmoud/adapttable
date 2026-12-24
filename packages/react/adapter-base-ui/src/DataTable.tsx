@@ -159,6 +159,7 @@ const NO_RESULTS: CSSProperties = {
 const NO_DATA: CSSProperties = { display: "block", padding: "1.5rem 0" };
 
 const kit: KitTable = {
+  windowsLongLists: true,
   Frame,
   toolbar: (props) => <Toolbar {...props} />,
   body: (view, headerOffset, props) => (

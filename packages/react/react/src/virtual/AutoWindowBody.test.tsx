@@ -87,7 +87,7 @@ interface TableOptions {
   readonly columns?: ColumnDef<Row>[];
   readonly features?: readonly TableFeature<Row>[];
   readonly maxHeight?: number;
-  readonly windowsItself?: boolean;
+  readonly windowsLongLists?: boolean;
 }
 
 function Rows({ body }: { readonly body: ChromeBodyData<Row> }): ReactNode {
@@ -123,7 +123,7 @@ function Table({
   columns = COLUMNS,
   features = [],
   maxHeight,
-  windowsItself,
+  windowsLongLists = true,
 }: TableOptions): ReactNode {
   const applied = applyTableFeatures({ features });
   return (
@@ -133,7 +133,7 @@ function Table({
         data={data}
         columns={columns}
         maxHeight={maxHeight}
-        windowsItself={windowsItself}
+        windowsLongLists={windowsLongLists}
       />
     </FeatureProviders>
   );
@@ -149,9 +149,9 @@ function Inner({
   data,
   columns,
   maxHeight,
-  windowsItself,
+  windowsLongLists,
 }: Required<Pick<TableOptions, "data" | "columns">> &
-  Pick<TableOptions, "maxHeight" | "windowsItself"> & {
+  Pick<TableOptions, "maxHeight" | "windowsLongLists"> & {
     readonly applied: object;
   }): ReactNode {
   const source = useFrontendData<Row>({
@@ -170,7 +170,7 @@ function Inner({
           <ChromeBodyGate
             chrome={chrome}
             props={props}
-            windowsItself={windowsItself}
+            windowsLongLists={windowsLongLists}
           >
             {(body) =>
               // As in every kit, the empty message is drawn in place of the box.
@@ -370,7 +370,7 @@ describe("a long table that never windows by itself", () => {
     everyRow({ features: [lines] });
   });
 
-  it("is drawn by a kit whose library windows the rows", () => {
-    everyRow({ windowsItself: true });
+  it("is drawn by a kit that does not say it draws a window", () => {
+    everyRow({ windowsLongLists: false });
   });
 });

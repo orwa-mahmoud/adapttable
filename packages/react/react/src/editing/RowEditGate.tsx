@@ -30,8 +30,15 @@ import {
   rowEditorControl,
   rowEditSaveBlocked,
 } from "@adapttable/core/editing";
-import { type ReactElement, type ReactNode, useCallback, useRef } from "react";
+import {
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+} from "react";
 
+import { keepFocusNear, useRowFocus } from "../overlays/keepFocusNear";
 import type { BatchEditingState } from "./batchEditing";
 import {
   type EditableCellEditing,
@@ -192,7 +199,7 @@ export function RowEditCell<TRow>({
 
   if (isCustomEditor(editor)) {
     return (
-      <EditingCellFrame display={display}>
+      <EditingCellFrame display={display} inRowForm>
         {
           editor.render({
             draft: ctrl.draft,
@@ -224,7 +231,7 @@ export function RowEditCell<TRow>({
     );
   }
   return (
-    <EditingCellFrame display={display}>
+    <EditingCellFrame display={display} inRowForm>
       {renderEditor(ctrl)}
       {slots ? (
         <CellConflictNotice
@@ -249,6 +256,24 @@ export interface RowEditActionsChromeProps<
 > extends RowEditActionsProps<TRow> {
   /** The kit's components for each part. */
   readonly slots: RowEditActionsSlots;
+}
+
+/** The controls of an open row; the focus in them stays in the row. */
+function OpenRowControls({
+  className,
+  children,
+}: Readonly<{ className?: string; children: ReactNode }>): ReactElement {
+  const controls = useRowFocus<HTMLSpanElement>();
+  return (
+    <span
+      ref={controls}
+      data-adapttable-part="row-edit-actions"
+      className={className}
+      style={{ display: "inline-flex", flexWrap: "wrap", gap: 4, minWidth: 0 }}
+    >
+      {children}
+    </span>
+  );
 }
 
 /**
@@ -295,11 +320,7 @@ export function RowEditActionsChrome<TRow>({
     );
   }
   return (
-    <span
-      data-adapttable-part="row-edit-actions"
-      className={className}
-      style={{ display: "inline-flex", flexWrap: "wrap", gap: 4, minWidth: 0 }}
-    >
+    <OpenRowControls className={className}>
       {layout.showSave ? (
         <Button
           label={controls.saveLabel}
@@ -330,7 +351,7 @@ export function RowEditActionsChrome<TRow>({
           {options.rowEditing.commit.error}
         </output>
       ) : null}
-    </span>
+    </OpenRowControls>
   );
 }
 
@@ -473,6 +494,37 @@ export interface BatchEditBarChromeProps<TRow> extends BatchEditBarProps<TRow> {
   readonly slots: BatchEditBarSlots;
 }
 
+/** The bar's element, on the page while something is pending. */
+function PendingBar({
+  className,
+  busy,
+  children,
+}: Readonly<{
+  className?: string;
+  busy: boolean;
+  children: ReactNode;
+}>): ReactElement {
+  // It goes once the batch is saved or dropped, often by its own button. The
+  // cleanup runs before the bar leaves the page, while the button still holds
+  // the focus.
+  useLayoutEffect(() => () => keepFocusNear("batch-edit-bar"), []);
+  return (
+    <div
+      data-adapttable-part="batch-edit-bar"
+      className={className}
+      aria-busy={busy || undefined}
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "0.5em",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 /**
  * The bar that ends a batch: how many rows are waiting, save all, cancel all.
  *
@@ -499,17 +551,7 @@ export function BatchEditBarChrome<TRow>({
   const busy =
     batch.commit?.phase === "saving" || batch.commit?.phase === "validating";
   return (
-    <div
-      data-adapttable-part="batch-edit-bar"
-      className={className}
-      aria-busy={busy || undefined}
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        gap: "0.5em",
-      }}
-    >
+    <PendingBar className={className} busy={busy}>
       <output data-adapttable-part="batch-edit-count">{model.count}</output>
       {model.conflictMessage !== undefined ? (
         <output data-adapttable-part="batch-edit-conflict">
@@ -537,6 +579,6 @@ export function BatchEditBarChrome<TRow>({
           {batch.commit.error}
         </output>
       ) : null}
-    </div>
+    </PendingBar>
   );
 }

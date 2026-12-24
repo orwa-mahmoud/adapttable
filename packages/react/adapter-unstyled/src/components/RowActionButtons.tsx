@@ -82,7 +82,8 @@ function Menu({
     if (!open) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
       const menu = detailsRef.current;
-      if (event.key !== "Escape" || !menu?.open) return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (!menu?.open) return;
       event.preventDefault();
       menu.open = false;
       menu.querySelector("summary")?.focus();
@@ -138,7 +139,11 @@ function Menu({
             className={classNames.actionButton}
             onClick={(event: MouseEvent) => {
               event.stopPropagation();
-              detailsRef.current?.removeAttribute("open");
+              const menu = detailsRef.current;
+              menu?.removeAttribute("open");
+              // The closed list cannot hold the focus. The action comes after,
+              // so a dialog it opens still takes it.
+              menu?.querySelector("summary")?.focus();
               item.onSelect();
             }}
           >

@@ -28,6 +28,9 @@ function Surface({
   return (
     <Dialog.Root
       open
+      // Core hands the focus back before a command runs; Chakra would do it a
+      // moment after, over what the command focused.
+      restoreFocus={false}
       onOpenChange={(event) => {
         if (!event.open) onClose();
       }}

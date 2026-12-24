@@ -42,12 +42,17 @@ import {
 import {
   type KeyboardEvent,
   type ReactNode,
+  useCallback,
   useEffect,
   useId,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+import { flushSync } from "react-dom";
+
+import { outsideComposition } from "../editing/composition";
+import { useFieldEscape } from "../overlays/useFieldEscape";
 
 const ACTION_GROUPS = [ACTION_LABELS] as const;
 
@@ -135,6 +140,12 @@ export function CommandPaletteChrome(
     list.getSnapshot
   );
   const surface = useRef<HTMLDivElement | null>(null);
+  // The kit's dialog around it, title and padding included.
+  const dialog = useRef<HTMLElement | null>(null);
+  const takeSurface = useCallback((node: HTMLDivElement | null) => {
+    surface.current = node;
+    dialog.current = node?.closest<HTMLElement>('[role="dialog"]') ?? node;
+  }, []);
 
   // Clicking away closes it — decided here, beside Escape, rather than by
   // each kit hanging a handler on its scrim. A scrim that listens has to
@@ -144,7 +155,7 @@ export function CommandPaletteChrome(
   useEffect(() => {
     if (!open) return undefined;
     const onDown = (event: PointerEvent) => {
-      const node = surface.current;
+      const node = dialog.current;
       if (node && !node.contains(event.target as Node)) onClose();
     };
     document.addEventListener("pointerdown", onDown);
@@ -156,14 +167,28 @@ export function CommandPaletteChrome(
   const opener = useRef<Element | null>(null);
   const listId = useId();
 
+  // Answered ahead of every library, and from anywhere in the dialog: one
+  // Escape closes the palette and leaves what is open under it.
+  useFieldEscape(open, dialog, onClose);
+
   useEffect(() => {
     if (!open) return;
     list.reset();
+    // An effect that runs a second time for the same input, as StrictMode has
+    // it, enters the palette again: its cleanup has just left it.
+    if (opener.current === null && input.current?.isConnected) {
+      rememberFocused(opener);
+      input.current.focus();
+    }
     return () => {
       const back = opener.current;
       opener.current = null;
-      input.current = null;
-      if (back instanceof HTMLElement) back.focus();
+      const now = document.activeElement;
+      const left =
+        now === null || now === document.body || now === input.current;
+      // What already took the focus, such as a dialog a command opened, keeps
+      // it.
+      if (left && back instanceof HTMLElement) back.focus();
     };
   }, [open, list]);
 
@@ -173,10 +198,12 @@ export function CommandPaletteChrome(
   const activeId = matches[clamped] && optionId(matches[clamped]);
 
   const run = (command: Command | undefined) => {
-    runCommand(command, onClose);
+    // Gone before the command runs, with the focus back at the opener: where
+    // the command then puts the focus is where it stays.
+    runCommand(command, () => flushSync(onClose));
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+  const onKeyDown = outsideComposition((event: KeyboardEvent<HTMLElement>) => {
     const action = commandListKeyAction(event.key, view);
     if (action) {
       event.preventDefault();
@@ -202,7 +229,7 @@ export function CommandPaletteChrome(
     if (!target) return;
     event.preventDefault();
     target.focus();
-  };
+  });
 
   if (!open) return null;
   const labels = resolveFeatureLabels(props.labels, ACTION_GROUPS);
@@ -214,7 +241,7 @@ export function CommandPaletteChrome(
     >
       {/* A layout wrapper for the focus trap's bounds — the kit's
           surface around it is the element worth a part name. */}
-      <div ref={surface}>
+      <div ref={takeSurface}>
         <slots.Input
           inputProps={{
             value: snapshot.query,

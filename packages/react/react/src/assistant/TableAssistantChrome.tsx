@@ -46,6 +46,7 @@ import {
   type ApprovalReviewSlots,
 } from "../editing/ApprovalReviewChrome";
 import { useLatest } from "../hooks/useLatest";
+import { useFieldEscape } from "../overlays/useFieldEscape";
 import { AssistantComposer } from "./AssistantComposer";
 import { CloseIcon, SettingsIcon, SuggestionIcon } from "./assistantIcons";
 import {
@@ -950,6 +951,10 @@ export function TableAssistantChrome({
     const frame = requestAnimationFrame(() => trigger?.focus());
     return () => cancelAnimationFrame(frame);
   }, [open]);
+
+  // An input method's Escape ends a word, not the conversation: neither the
+  // pane nor the kit's sheet around it hears the key.
+  useFieldEscape(open, surfaceRef, undefined);
 
   useEffect(() => {
     if (!open || !mountedSurface) return;

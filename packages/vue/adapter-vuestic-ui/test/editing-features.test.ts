@@ -266,7 +266,20 @@ describe("Vuestic UI editing feature", () => {
     await settle();
     expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "name", "Grace");
   });
-  it("saves when focus leaves an open list for the rest of the page", async () => {
+  /** Presses the page as a pointer does: the press, then the move of focus. */
+  async function pressOutside(field: Element) {
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    stops.push(() => outside.remove());
+    outside.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    await nextTick();
+    await nextTick();
+    // The popup held focus and is gone, so the field has it again.
+    expect(document.activeElement).toBe(field);
+    outside.focus();
+    await settle();
+  }
+  it("saves when the page is pressed while the list is open", async () => {
     const save = vi.fn();
     const root = table(
       [editing<Row>(save)],
@@ -281,24 +294,37 @@ describe("Vuestic UI editing feature", () => {
     const editor = await activate(root);
     key(editor, "ArrowDown");
     await settle();
-    const list = target(document, '[role="listbox"]');
     const option = Array.from(
       document.querySelectorAll<HTMLElement>(".va-select-option")
     ).find((node) => optionText(node) === "b");
     if (!option) throw new Error("Missing option b");
     pickOption(option);
     await settle();
+    target(document, '[role="listbox"]').focus();
     expect(save).not.toHaveBeenCalled();
-    const outside = document.createElement("button");
-    document.body.append(outside);
-    stops.push(() => outside.remove());
-    outside.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
-    outside.focus();
-    list.dispatchEvent(
-      new FocusEvent("focusout", { bubbles: true, relatedTarget: outside })
-    );
-    await settle();
+    await pressOutside(editor);
     expect(save).toHaveBeenCalledTimes(1);
+    expect(root.querySelector(part("edit-cell-editor"))).toBeNull();
+  });
+  it("saves when the page is pressed while the calendar is open", async () => {
+    const save = vi.fn();
+    const root = table(
+      [editing<Row>(save)],
+      [{ key: "name", editable: true, editor: "date" }]
+    );
+    const editor = (await activate(root)) as HTMLInputElement;
+    editor.value = "2024-04-09";
+    editor.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    // The field is typed in; the button beside it opens the calendar.
+    target(root, ".va-date-input .va-icon").click();
+    await settle();
+    const day = target(document, ".va-date-picker [tabindex]");
+    day.focus();
+    expect(document.activeElement).toBe(day);
+    expect(save).not.toHaveBeenCalled();
+    await pressOutside(editor);
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "name", "2024-04-09");
     expect(root.querySelector(part("edit-cell-editor"))).toBeNull();
   });
   it("focuses the actual boolean checkbox, saves its tick at once and keeps focus in the table", async () => {

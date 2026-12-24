@@ -292,7 +292,9 @@
 .adapttable-shadcn-vue
   article[data-slot="card"]
   button:not([data-slot="checkbox"]),
-.adapttable-shadcn-vue [data-adapttable-part="group-card"] button,
+.adapttable-shadcn-vue
+  [data-adapttable-part="group-card"]
+  button:not([data-slot="checkbox"]),
 .adapttable-shadcn-vue
   article[data-slot="card"]
   :is(

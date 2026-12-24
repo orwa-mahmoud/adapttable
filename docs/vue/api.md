@@ -853,6 +853,8 @@ See the [managed panel contract](./column-menu.md#building-a-vue-kit).
   guessing is performed.
 - `composeElementRefs(...refs)` returns one `ElementRef` and releases the previous
   target with `null` before publishing a replacement to all refs.
+- `touchTarget(control)` draws a control smaller than a finger, such as a
+  checkbox, in a 44 px label: a press anywhere in it reaches the control.
 - `useElementClass(target, className)` is a setup composable that keeps a
   host's class on a native element a UI library draws inside its own wrapper.
   Supply getters for the element and the class; the class leaves the element
@@ -1054,8 +1056,8 @@ while composing the feature, including server setup, rather than being an alias
 for Vue's `onMounted`.
 
 `feature(id, patch?, setup?)` creates a declaration, with the code the patch's
-options run on: `feature("mine", { selectable: true })` selects rows. An object
-written without it brings no code, so compose `selection()` with it; a
+options run on: `feature("mine", { selectable: true })` selects rows. For an
+object written without it the table loads that code after its first draw; a
 development warning says so. `extendFeature(base, renders)` appends typed render fills. `normalizeFeatures(features)` validates
 IDs/callbacks and resolves duplicates before application: the last declaration
 wins, with a development warning. `featureOptionsOf(features)` merges patches;

@@ -19,3 +19,4 @@ For a kit of your own: `createDesktopTable` takes an optional `HeaderCaption` th
 - `KitTable.windowsItself` says that your library windows long lists, and `KitTable.loadsItself` that its scroller loads the next rows.
 - `createGroupHeader` puts a card's checkbox in a 44 px label. Set `touchCheckbox` when your checkbox is that large by itself.
 - `isComposingKey(event)`, on `@adapttable/react/adapter`, tells a key that belongs to an input method, in Safari too.
+- `KitTable` and `DataTableShellView` take `windowsLongLists`, for a kit whose table draws a window of the rows: a long plain list then windows without `virtualize()`. A kit that leaves it out is handed every row, as before.

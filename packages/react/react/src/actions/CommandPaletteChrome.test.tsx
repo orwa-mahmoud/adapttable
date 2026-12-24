@@ -8,6 +8,7 @@
  * completely fine in a screenshot.
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -304,6 +305,85 @@ describe("CommandPaletteChrome", () => {
     rerender(palette(false));
     expect(screen.getByTestId("opener")).toHaveFocus();
     rerender(palette(true));
+    expect(input()).toHaveFocus();
+  });
+});
+
+describe("the palette among other layers", () => {
+  it("leaves Enter and Escape to an input method", () => {
+    run.print.mockClear();
+    const { onClose } = setup();
+    fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input(), { key: "Escape", isComposing: true });
+    fireEvent.keyDown(input(), { key: "Escape", keyCode: 229 });
+
+    expect(run.print).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("answers Escape alone, from anywhere in its dialog", () => {
+    const under = vi.fn();
+    document.addEventListener("keydown", under, true);
+    const { onClose } = setup({
+      slots: { ...slots, Surface: SurfaceWithClose },
+    });
+    fireEvent.keyDown(screen.getByRole("button", { name: "Close" }), {
+      key: "Escape",
+    });
+    document.removeEventListener("keydown", under, true);
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(under).not.toHaveBeenCalled();
+  });
+
+  it("leaves the focus where the command put it", () => {
+    function Host() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button
+            type="button"
+            data-testid="opener"
+            onClick={() => setOpen(true)}
+          >
+            open
+          </button>
+          <input aria-label="note" />
+          <CommandPaletteChrome
+            commands={[
+              {
+                key: "note",
+                label: "Write a note",
+                onSelect: () => screen.getByLabelText("note").focus(),
+              },
+            ]}
+            open={open}
+            onClose={() => setOpen(false)}
+            slots={slots}
+          />
+        </>
+      );
+    }
+    render(<Host />);
+    act(() => screen.getByTestId("opener").focus());
+    fireEvent.click(screen.getByTestId("opener"));
+    fireEvent.keyDown(input(), { key: "Enter" });
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByLabelText("note")).toHaveFocus();
+  });
+
+  it("holds the focus when StrictMode runs its effects twice", () => {
+    render(
+      <StrictMode>
+        <CommandPaletteChrome
+          commands={COMMANDS}
+          open
+          onClose={vi.fn()}
+          slots={slots}
+        />
+      </StrictMode>
+    );
     expect(input()).toHaveFocus();
   });
 });

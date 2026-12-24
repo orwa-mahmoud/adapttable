@@ -586,6 +586,48 @@ describe("complete composed editing factories", () => {
     );
     view.stop();
   });
+  it.each(["row", "batch"] as const)(
+    "comes back to the saved %s, without a conflict and with its undo",
+    async (unit) => {
+      const save = deferred<void>();
+      const conflict = vi.fn();
+      const options = { onEditConflict: conflict };
+      const view = mount([
+        native(editing<Row>(vi.fn(), options)),
+        native(
+          unit === "row"
+            ? rowEditing<Row>(() => save.promise, options)
+            : batchEditing<Row>(() => save.promise, options)
+        ),
+        editHistory(),
+      ]);
+      await tick();
+      if (unit === "row") {
+        view.click("row-edit-begin");
+        await tick();
+      }
+      view.type(0, "new");
+      await tick();
+      view.click(unit === "row" ? "row-edit-save" : "batch-edit-save");
+      view.shown.value = false;
+      await tick();
+      save.resolve();
+      await tick();
+      // The host stores the name in its own spelling.
+      view.rows.value = [{ ...original, name: "NEW" }];
+      await tick();
+      view.shown.value = true;
+      await tick();
+      const bundle = view.shell.editing.value;
+      expect(bundle?.rowEditing?.activeRowId ?? null).toBeNull();
+      expect(bundle?.batch?.pending ?? false).toBe(false);
+      expect(conflict).not.toHaveBeenCalled();
+      expect(
+        view.shell.state.get(editHistoryModelKey<Row>()).value?.canUndo
+      ).toBe(true);
+      view.stop();
+    }
+  );
   it("rejects missing row/batch kit controls", () => {
     const create = (feature: TableFeature<Row>) =>
       defineComponent({
