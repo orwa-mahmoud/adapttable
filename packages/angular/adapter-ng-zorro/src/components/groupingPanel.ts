@@ -150,6 +150,14 @@ class AdaptGroupingDropZone {
   imports: [NzButtonModule, NzTagModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="grouping-chip-remove"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let p = props();
     <nz-tag
@@ -311,6 +319,14 @@ class AdaptGroupingAggregationItem {
   imports: [NzButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let p = props();
     <button

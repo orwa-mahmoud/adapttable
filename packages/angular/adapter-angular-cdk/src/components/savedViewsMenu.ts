@@ -44,6 +44,14 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
   imports: [AdaptFieldEscape, AdaptPanelFocus, OverlayModule, A11yModule],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    @media (max-width: 767px) {
+      button[data-adapttable-part="views-delete"] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `
     @let l = props().labels;
     <div #root data-adapttable-part="views-menu" style="position: relative">

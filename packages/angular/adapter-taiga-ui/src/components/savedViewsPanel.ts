@@ -159,6 +159,14 @@ class AdaptSavedViewsSurface {
     AdaptSavedViewGlyph,
     NgTemplateOutlet,
   ],
+  styles: `
+    @media (max-width: 767px) {
+      [data-adapttable-part="saved-view-controls"] button {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  `,
   template: `<div
     data-adapttable-part="saved-view-row"
     [style]="props().layout.row"
