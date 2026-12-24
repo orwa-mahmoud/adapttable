@@ -92,7 +92,7 @@ function SortSelect({
 const NO_WRAP: CSSProperties = { flexShrink: 0, whiteSpace: "nowrap" };
 
 /** The toolbar's buttons; add-row keeps its caption on one line. */
-const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
+const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, KitButtonProps>(
   function Button(props, ref) {
     const part = props["data-adapttable-part"];
     return (

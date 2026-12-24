@@ -56,57 +56,59 @@ const toneColor = (tone: KitButtonProps["tone"]) =>
   tone === "danger" ? "red" : undefined;
 
 /** A captioned button: soft unless the binding asks otherwise. */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    { elementRef, variant, tone, fullWidth, justify, busy, style, ...rest },
-    ref
-  ) {
-    return (
-      <UiButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="1"
-        variant={variant ? BUTTON_VARIANT[variant] : "soft"}
-        color={toneColor(tone)}
-        loading={busy}
-        style={{
-          ...(fullWidth ? { width: "100%" } : undefined),
-          ...(justify ? { justifyContent: "flex-start" } : undefined),
-          ...style,
-        }}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  { elementRef, variant, tone, fullWidth, justify, busy, style, ...rest },
+  ref
+) {
+  return (
+    <UiButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="1"
+      variant={variant ? BUTTON_VARIANT[variant] : "soft"}
+      color={toneColor(tone)}
+      loading={busy}
+      style={{
+        ...(fullWidth ? { width: "100%" } : undefined),
+        ...(justify ? { justifyContent: "flex-start" } : undefined),
+        ...style,
+      }}
+      {...rest}
+    />
+  );
+});
 
 /** A glyph button: quiet unless the binding asks otherwise. */
-export const IconButton = forwardRef<HTMLButtonElement, KitIconButtonProps>(
-  function IconButton(
-    {
-      elementRef,
-      variant,
-      tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy,
-      ...rest
-    },
-    ref
-  ) {
-    return (
-      <UiIconButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="1"
-        variant={variant ? ICON_VARIANT[variant] : "ghost"}
-        color={toneColor(tone)}
-        disabled={rest.disabled === true || busy === true}
-        {...rest}
-      />
-    );
-  }
-);
+export const IconButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitIconButtonProps
+>(function IconButton(
+  {
+    elementRef,
+    variant,
+    tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy,
+    ...rest
+  },
+  ref
+) {
+  return (
+    <UiIconButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="1"
+      variant={variant ? ICON_VARIANT[variant] : "ghost"}
+      color={toneColor(tone)}
+      disabled={rest.disabled === true || busy === true}
+      {...rest}
+    />
+  );
+});
 
 /** A single-line input; the part lands on the input, which is its root. */
 export function TextInput({

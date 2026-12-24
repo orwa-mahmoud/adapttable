@@ -51,29 +51,30 @@ const toneColor = (tone: KitButtonProps["tone"]) =>
   tone === "danger" ? "red" : undefined;
 
 /** A captioned button: soft unless the binding asks otherwise. */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    { elementRef, variant, tone, fullWidth, justify, busy, style, ...rest },
-    ref
-  ) {
-    return (
-      <UiButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="1"
-        variant={variant ? BUTTON_VARIANT[variant] : "soft"}
-        color={toneColor(tone)}
-        loading={busy}
-        style={{
-          ...(fullWidth ? { width: "100%" } : undefined),
-          ...(justify ? { justifyContent: "flex-start" } : undefined),
-          ...style,
-        }}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  { elementRef, variant, tone, fullWidth, justify, busy, style, ...rest },
+  ref
+) {
+  return (
+    <UiButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
+      size="1"
+      variant={variant ? BUTTON_VARIANT[variant] : "soft"}
+      color={toneColor(tone)}
+      loading={busy}
+      style={{
+        ...(fullWidth ? { width: "100%" } : undefined),
+        ...(justify ? { justifyContent: "flex-start" } : undefined),
+        ...style,
+      }}
+      {...rest}
+    />
+  );
+});
 
 // Radix's `.rt-reset` unsets every property on a button, Chrome's own
 // `-webkit-user-drag: element` for [draggable] included, which leaves a drag

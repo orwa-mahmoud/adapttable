@@ -109,7 +109,7 @@ const INLINE_FLEX = { display: "inline-flex" } as const;
  * it anchors through the forwarded ref and adds its own ARIA (popup, controls,
  * id) on top of the button's.
  */
-export const FiltersButton = forwardRef(function FiltersButton(
+export const FiltersButton = /* @__PURE__ */ forwardRef(function FiltersButton(
   {
     elementRef,
     label,

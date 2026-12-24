@@ -1506,7 +1506,7 @@ function useVirtualDropRedraw(
  * redraws the rows it crosses instead of the whole table. A window measures
  * the row through its ref.
  */
-const DropTargetRow = forwardRef<
+const DropTargetRow = /* @__PURE__ */ forwardRef<
   HTMLTableRowElement,
   Readonly<HTMLAttributes<HTMLTableRowElement> & { "data-row-id"?: string }>
 >(function DropTargetRow(props, ref) {
@@ -1545,7 +1545,7 @@ function GridBodyCell(props: Readonly<TdHTMLAttributes<HTMLTableCellElement>>) {
  * antd's list measures and scrolls this element through its ref, which React 18
  * hands only to a component that forwards it.
  */
-const VirtualTbodyWrapper = forwardRef<
+const VirtualTbodyWrapper = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   Readonly<HTMLAttributes<HTMLDivElement>>
 >(function VirtualTbodyWrapper(props, ref) {

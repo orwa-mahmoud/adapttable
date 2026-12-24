@@ -24,33 +24,34 @@ import { usePortalContainer } from "./portalContainer";
 const NO_WRAP: CSSProperties = { flexShrink: 0, whiteSpace: "nowrap" };
 
 /** A native button with its part's class; the trigger keeps one line. */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    {
-      elementRef,
-      variant: _variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy: _busy,
-      style: _style,
-      type = "button",
-      ...rest
-    },
-    ref
-  ) {
-    const part = rest["data-adapttable-part"];
-    return (
-      <button
-        ref={mergeRefs(ref, elementRef)}
-        type={type}
-        className={useClassOfPart(part)}
-        style={part === "column-menu-button" ? NO_WRAP : undefined}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  {
+    elementRef,
+    variant: _variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy: _busy,
+    style: _style,
+    type = "button",
+    ...rest
+  },
+  ref
+) {
+  const part = rest["data-adapttable-part"];
+  return (
+    <button
+      ref={mergeRefs(ref, elementRef)}
+      type={type}
+      className={useClassOfPart(part)}
+      style={part === "column-menu-button" ? NO_WRAP : undefined}
+      {...rest}
+    />
+  );
+});
 
 /** A native glyph button; the grip is a handle, not a button. */
 export function IconButton({

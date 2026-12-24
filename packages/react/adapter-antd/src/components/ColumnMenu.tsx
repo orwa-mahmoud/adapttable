@@ -50,39 +50,40 @@ const DEFAULT_PARTS = new Set(["views-save"]);
  * small and default, a rename's save primary, the rest small text buttons at
  * their own width (a saved view fills its row, starting at its edge).
  */
-export const Button = forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    {
-      elementRef,
-      variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy,
-      style,
-      type: htmlType = "button",
-      ...rest
-    },
-    ref
-  ) {
-    const part = rest["data-adapttable-part"] ?? "";
-    const trigger = TRIGGER_PARTS.has(part);
-    let type: "default" | "primary" | "text" = "text";
-    if (trigger || DEFAULT_PARTS.has(part)) type = "default";
-    else if (variant === "filled") type = "primary";
-    return (
-      <AntButton
-        ref={mergeRefs(ref, elementRef)}
-        htmlType={htmlType}
-        size={trigger ? undefined : "small"}
-        type={type}
-        loading={busy}
-        style={part === "views-item" ? { ...VIEW_ITEM, ...style } : style}
-        {...rest}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  {
+    elementRef,
+    variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy,
+    style,
+    type: htmlType = "button",
+    ...rest
+  },
+  ref
+) {
+  const part = rest["data-adapttable-part"] ?? "";
+  const trigger = TRIGGER_PARTS.has(part);
+  let type: "default" | "primary" | "text" = "text";
+  if (trigger || DEFAULT_PARTS.has(part)) type = "default";
+  else if (variant === "filled") type = "primary";
+  return (
+    <AntButton
+      ref={mergeRefs(ref, elementRef)}
+      htmlType={htmlType}
+      size={trigger ? undefined : "small"}
+      type={type}
+      loading={busy}
+      style={part === "views-item" ? { ...VIEW_ITEM, ...style } : style}
+      {...rest}
+    />
+  );
+});
 
 const VIEW_ITEM: CSSProperties = { flex: 1, justifyContent: "flex-start" };
 

@@ -14,7 +14,6 @@ const CHIP_RADIUS = "22px";
  * adds, so the tag keeps its size.
  */
 const REMOVE: CSSProperties = {
-  ...POINTER_TARGET,
   marginBlock: -2,
   marginInline: "-6px -4px",
 };
@@ -49,7 +48,7 @@ export function Chips({
               <Tag.CloseTrigger
                 data-adapttable-part="chip-remove"
                 aria-label={labels.removeFilter(chip.label)}
-                style={{ ...REMOVE, ...touchTarget }}
+                style={{ ...POINTER_TARGET, ...REMOVE, ...touchTarget }}
                 _icon={{ boxSize: "var(--tag-element-size)" }}
                 onClick={chip.onRemove}
               />
