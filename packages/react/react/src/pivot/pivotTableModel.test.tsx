@@ -290,7 +290,7 @@ describe("pivotTableModel", () => {
   it("captions a measure from its key when no fields are given", () => {
     const model = pivotTableModel(pivot(SALES, base));
 
-    expect(model.columns[1]?.header).toBe("sum amount");
+    expect(model.columns[1]?.header).toBe("Sum amount");
   });
 
   it("groups nothing when nothing splits the columns", () => {
