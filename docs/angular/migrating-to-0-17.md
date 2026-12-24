@@ -24,7 +24,8 @@ such feature, in components with an inline template or a template file. It draws
 no control, so the table looks as it did. Each table of a component is read on its
 own. A table whose features the command cannot find is listed with its file, its
 line and the reason, and `--check` lists the changes without
-writing them.
+writing them. It does not see a table in a file that imports nothing from a kit,
+in a template file it cannot read, or in a template joined from several strings.
 
 ```diff
 + import { columnLayout } from "@adapttable/angular-unstyled/column-layout";
