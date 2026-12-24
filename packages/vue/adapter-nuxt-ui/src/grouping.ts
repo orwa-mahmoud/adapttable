@@ -3,6 +3,7 @@ import {
   GROUP_ROW,
   GroupRowChrome,
   slotRender,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import {
   grouping as bindingGrouping,
@@ -31,7 +32,10 @@ export const grouping = (<TRow>(
                 : h("span", { "aria-hidden": true }, glyph)
             );
           },
-          Checkbox: nuxtSelection,
+          Checkbox: (control) =>
+            props.mobile
+              ? touchTarget(nuxtSelection(control))
+              : nuxtSelection(control),
         },
       })
     ),

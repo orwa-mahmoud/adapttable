@@ -39,6 +39,7 @@ Vue tables answer as the React and Angular ones do.
 - Focus stays in the table when a filter chip, a grouping chip, a saved view, a condition of the AND/OR builder, a pivot field, the selection bar or the batch bar goes away. It returns to the row when its editing ends, and to where the reader was once a change of the assistant is decided.
 - `getView().neutralTable` shows a search, filter, sort or page change as soon as the action returns, together with the rows of the same view.
 - A pivot field keeps the focus as its buttons move it, so pressing one again moves the same field on.
+- A row or batch save that ends while `KeepAlive` has put the table away counts: the table comes back with the edit closed and its undo recorded, or with the draft and the error when the host refused.
 - `useTableVirtualization` rests while `KeepAlive` has put its component away, and asks for no more rows.
 - In row and batch editing each open field is named by its column, such as "Edit cell: Price".
 - The command palette keeps the active command in view, and a screen reader hears when nothing matches.

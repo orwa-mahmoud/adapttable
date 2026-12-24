@@ -24,6 +24,7 @@ import {
   useTableSurface,
   withKitEnvironment,
   sortGlyph,
+  touchTarget,
 } from "@adapttable/vue/adapter";
 import UApp from "@nuxt/ui/components/App.vue";
 import { h } from "vue";
@@ -108,20 +109,7 @@ function controls(): TableChromeSlots<TRow> {
       ),
     SelectionCheckbox: (control) =>
       shell.table.isMobile.value
-        ? h(
-            "label",
-            {
-              style: {
-                display: "inline-flex",
-                minWidth: "44px",
-                minHeight: "44px",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              },
-            },
-            [nuxtSelection(control)]
-          )
+        ? touchTarget(nuxtSelection(control))
         : nuxtSelection(control),
     Card: nuxtRowCard<TRow>,
     ColumnGroupToggle: (control) =>
@@ -472,7 +460,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.adapttable-nuxt-card dl {
+.adapttable-nuxt-cards dl {
   display: grid;
   gap: 0.5rem;
   margin: 0;
@@ -482,31 +470,32 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   flex: 1 1 auto;
   min-inline-size: 0;
 }
-.adapttable-nuxt-card dl > [data-adapttable-part="card-row"] {
+.adapttable-nuxt-cards dl > [data-adapttable-part="card-row"] {
   display: grid;
   grid-template-columns: minmax(6rem, 2fr) 3fr;
   align-items: baseline;
   column-gap: 0.75rem;
   min-inline-size: 0;
 }
-.adapttable-nuxt-card [data-adapttable-part="card-label"] {
+.adapttable-nuxt-cards [data-adapttable-part="card-label"] {
+  overflow-wrap: anywhere;
   color: var(--ui-text-muted);
   font-size: 0.8125rem;
   line-height: 1.5;
 }
-.adapttable-nuxt-card [data-adapttable-part="card-value"] {
+.adapttable-nuxt-cards [data-adapttable-part="card-value"] {
   min-inline-size: 0;
   margin: 0;
   overflow-wrap: anywhere;
 }
 /* A second field without a label sits under the title, the card's width. */
-.adapttable-nuxt-card
+.adapttable-nuxt-cards
   [data-adapttable-part="card-row"]:has(
     > [data-adapttable-part="card-label"]:empty
   ) {
   display: block;
 }
-.adapttable-nuxt-card [data-adapttable-part="card-label"]:empty {
+.adapttable-nuxt-cards [data-adapttable-part="card-label"]:empty {
   display: none;
 }
 .adapttable-nuxt-card-footer {
@@ -521,6 +510,17 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   gap: 0.5rem;
   margin-inline-start: auto;
 }
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.adapttable-nuxt
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
 .adapttable-nuxt-card [data-adapttable-part="card-detail"] {
   margin-block-start: 0.75rem;
 }
@@ -528,6 +528,9 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 .adapttable-nuxt-cards
   > :is(
     [data-adapttable-part="summary-card"],
+    [data-adapttable-part="group-card"],
+    [data-adapttable-part="group-footer-card"],
+    [data-adapttable-part="group-more-card"],
     [data-adapttable-part="full-width-row"],
     [data-adapttable-part="separator-row"]
   ) {
@@ -536,16 +539,15 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   border-radius: calc(var(--ui-radius) * 2);
   background: var(--ui-bg);
 }
-.adapttable-nuxt[data-density="compact"] .adapttable-nuxt-card dl {
+.adapttable-nuxt[data-density="compact"] .adapttable-nuxt-cards dl {
   gap: 0.25rem;
   font-size: 0.8125rem;
 }
 
 /* Every control in a card is a 44 px touch target, whatever the viewport:
    the list shows on tablets and in narrow panes too. */
-.adapttable-nuxt-card button:not([role="checkbox"]),
-.adapttable-nuxt [data-adapttable-part="group-card"] button,
-.adapttable-nuxt-card
+.adapttable-nuxt-cards button:not([role="checkbox"]),
+.adapttable-nuxt-cards
   :is(
     [data-adapttable-part="action-button"],
     [data-adapttable-part="row-actions-trigger"],

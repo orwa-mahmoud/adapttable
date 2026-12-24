@@ -304,7 +304,7 @@ for (const kind of ["row", "batch"] as const)
       expect(view.text("status")).toBe("idle");
       view.stop();
     });
-    it("does not treat deactivation as cancellation of host work already sent", async () => {
+    it("closes a save its host accepts while KeepAlive has put the table away", async () => {
       const request = deferred<void>();
       const host = vi.fn(() => request.promise);
       const view = mount(kind, { onCommit: host }, true);
@@ -315,13 +315,46 @@ for (const kind of ["row", "batch"] as const)
       view.visible.value = false;
       await tick();
       expect(host).toHaveBeenCalledOnce();
+      const saved = { ...original, name: "pending" };
+      view.rows.value = [saved];
       request.resolve();
       await tick();
       view.visible.value = true;
       await tick();
+      expect(view.surface.value.open).toBe(false);
+      expect(view.text("status")).toBe("idle");
+      expect(view.text("host")).toBe("pending");
+      view.click("begin");
+      await tick();
       expect(view.surface.value.draft).toBe("pending");
+      view.stop();
+    });
+    it("keeps the draft and its error when its host refuses while the table is put away", async () => {
+      const request = deferred<void>();
+      const host = vi.fn(() => request.promise);
+      const view = mount(
+        kind,
+        { onCommit: host, formatEditError: () => "Save failed" },
+        true
+      );
+      await tick();
+      view.click("begin");
+      view.type("pending");
+      view.click("save");
+      view.visible.value = false;
+      await tick();
+      // Nothing starts while the table is away, and nothing disturbs the save.
+      view.surface.value.setDraft("hidden");
+      view.surface.value.save();
+      request.reject(new Error("offline"));
+      await tick();
+      view.visible.value = true;
+      await tick();
+      expect(host).toHaveBeenCalledOnce();
       expect(view.surface.value.open).toBe(true);
-      expect(view.rows.value[0]).toBe(original);
+      expect(view.surface.value.draft).toBe("pending");
+      expect(view.text("status")).toBe("failed");
+      expect(view.text("error")).toBe("Save failed");
       view.stop();
     });
     it("blocks stale validation after unmount and retained actions after disposal", async () => {

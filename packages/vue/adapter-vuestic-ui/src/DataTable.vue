@@ -357,7 +357,8 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   margin-block-start: 0.5rem;
 }
 
-.adapttable-vuestic-ui [data-adapttable-part="card"] {
+.adapttable-vuestic-ui [data-adapttable-part="card"],
+.adapttable-vuestic-ui :where([data-adapttable-part="cards"]) > [data-row-id] {
   padding: 1rem;
   border: 1px solid var(--adapttable-vuestic-ui-border-secondary);
   border-radius: var(--adapttable-vuestic-ui-radius);
@@ -468,7 +469,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   overflow: visible;
 }
 
-.adapttable-vuestic-ui-mobile-card[data-adapttable-part="card"] {
+.adapttable-vuestic-ui-mobile-card[data-row-id] {
   padding: 0;
 }
 
@@ -905,8 +906,26 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   margin-inline-start: auto;
 }
 
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.adapttable-vuestic-ui
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* The detail stands apart from what is above it. */
+.adapttable-vuestic-ui [data-adapttable-part="card-detail"] {
+  margin-block-start: 0.75rem;
+}
 /* A selected card takes the primary border on the card itself. */
-.adapttable-vuestic-ui [data-adapttable-part="card"][data-selected] {
+.adapttable-vuestic-ui [data-adapttable-part="card"][data-selected],
+.adapttable-vuestic-ui
+  :where([data-adapttable-part="cards"])
+  > [data-row-id][data-selected] {
   box-shadow: 0 0 0 2px var(--adapttable-vuestic-ui-primary);
 }
 
@@ -926,7 +945,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 
 /* Every control in a card is a 44 px target, whatever the viewport. */
 .adapttable-vuestic-ui
-  :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])
+  [data-adapttable-part="cards"]
   :is(
     .va-button,
     [data-adapttable-part="action-button"],
@@ -943,7 +962,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   min-inline-size: 44px;
   min-block-size: 44px;
 }
-.adapttable-vuestic-ui [data-adapttable-part="card"] .va-checkbox {
+.adapttable-vuestic-ui [data-adapttable-part="cards"] .va-checkbox {
   position: relative;
   min-width: 44px;
   min-height: 44px;
@@ -952,7 +971,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 /* The real input stretches over that whole target rather than the square, so
  * a press anywhere in it toggles the box. */
 .adapttable-vuestic-ui
-  [data-adapttable-part="card"]
+  [data-adapttable-part="cards"]
   .adapttable-vuestic-ui-checkbox
   .va-checkbox__square {
   position: static;

@@ -283,7 +283,10 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   margin-block-start: 0.5rem;
 }
 
-.adapttable-element-plus [data-adapttable-part="card"] {
+.adapttable-element-plus [data-adapttable-part="card"],
+.adapttable-element-plus
+  :where([data-adapttable-part="cards"])
+  > [data-row-id] {
   padding: 1rem;
   border: 1px solid var(--el-border-color-light);
   border-radius: var(--el-border-radius-base);
@@ -358,7 +361,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   overflow: visible;
 }
 
-.adapttable-element-plus-mobile-card[data-adapttable-part="card"] {
+.adapttable-element-plus-mobile-card[data-row-id] {
   padding: 0;
 }
 
@@ -789,8 +792,26 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   padding-block: 0.25rem;
 }
 
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.adapttable-element-plus
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* The detail stands apart from what is above it. */
+.adapttable-element-plus [data-adapttable-part="card-detail"] {
+  margin-block-start: 0.75rem;
+}
 /* A selected card takes the primary border on the card itself. */
-.adapttable-element-plus [data-adapttable-part="card"][data-selected] {
+.adapttable-element-plus [data-adapttable-part="card"][data-selected],
+.adapttable-element-plus
+  :where([data-adapttable-part="cards"])
+  > [data-row-id][data-selected] {
   border-color: var(--el-color-primary);
   box-shadow: 0 0 0 1px var(--el-color-primary);
 }
@@ -816,7 +837,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 
 /* Every control in a card is a 44 px target, whatever the viewport. */
 .adapttable-element-plus
-  :is([data-adapttable-part="card"], [data-adapttable-part="group-card"])
+  [data-adapttable-part="cards"]
   :is(
     .el-button,
     [data-adapttable-part="action-button"],
@@ -833,7 +854,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   min-inline-size: 44px;
   min-block-size: 44px;
 }
-.adapttable-element-plus [data-adapttable-part="card"] .el-checkbox {
+.adapttable-element-plus [data-adapttable-part="cards"] .el-checkbox {
   min-width: 44px;
   min-height: 44px;
   justify-content: center;

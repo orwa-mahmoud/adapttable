@@ -23,7 +23,13 @@ export const grouping = (<TRow>(
       GroupRowChrome({
         ...props,
         slots: {
-          Checkbox: arkSelectionCheckbox,
+          Checkbox: (control) =>
+            arkSelectionCheckbox(
+              control,
+              props.mobile
+                ? { class: "adapttable-ark-ui-checkbox-touch" }
+                : undefined
+            ),
           Button: ({ attrs, content, expanded }) => {
             let caption = content;
             if (expanded !== undefined)
