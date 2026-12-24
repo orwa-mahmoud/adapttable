@@ -5,6 +5,7 @@
 import type { ChecklistValue } from "../contracts/query";
 import { pathReader } from "../utils/path";
 import type { FilterDef, FilterOption } from "./filterDefs";
+import { choiceTest } from "./shownValues";
 
 export type { ChecklistValue } from "../contracts/query";
 
@@ -38,7 +39,8 @@ function optionLabels(
 
 /**
  * Distinct values + counts from a row set. Static `options` only supply
- * labels — the values themselves always come from the rows.
+ * labels — the values themselves always come from the rows. A value no cell
+ * of its column shows is left out.
  *
  * @public
  */
@@ -51,11 +53,19 @@ export function collectChecklistValues<TRow>(
   const read = getValue
     ? (row: TRow) => getValue.call(def, row)
     : pathReader(def.key);
+  const shows = choiceTest(def);
+  const shown = new Set<string>();
   const counts = new Map<string, number>();
   for (const row of rows) {
     const text = valueText(read(row));
     if (text === "") continue;
     counts.set(text, (counts.get(text) ?? 0) + 1);
+    if (shows && !shown.has(text) && shows(row)) shown.add(text);
+  }
+  if (shows) {
+    for (const value of counts.keys()) {
+      if (!shown.has(value)) counts.delete(value);
+    }
   }
   for (const value of selected) {
     if (value !== "" && !counts.has(value)) counts.set(value, 0);
