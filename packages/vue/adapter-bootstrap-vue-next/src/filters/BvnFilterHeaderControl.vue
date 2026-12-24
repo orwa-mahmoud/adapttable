@@ -3,9 +3,8 @@ import {
   FilterHeaderControlChrome,
   type FilterHeaderControlOptions,
   type FilterHeaderSlots,
-  FULLSCREEN_MODEL,
-  useFeatureState,
   useFilterHeaderControl,
+  useFullscreenContainer,
   useHeaderFilterPopup,
   useOutsideDismiss,
 } from "@adapttable/vue/adapter";
@@ -24,7 +23,7 @@ defineOptions({ name: "BvnFilterHeaderControl" });
 const { closeOnSelect = undefined, ...props } =
   defineProps<FilterHeaderControlOptions<TRow>>();
 const model = useFilterHeaderControl(() => ({ ...props, closeOnSelect }));
-const fullscreen = useFeatureState(FULLSCREEN_MODEL);
+const container = useFullscreenContainer();
 const { active, open, trigger, setTrigger, direction, readDirection, dismiss } =
   useHeaderFilterPopup<TRow>(props);
 // A cached table that leaves the page takes its open popup with it.
@@ -114,7 +113,7 @@ const controls: FilterHeaderSlots = {
         {
           open: active.value && open.value,
           anchor: trigger.value,
-          container: fullscreen.value?.container ?? undefined,
+          container: container(),
           placement: direction.value === "rtl" ? "bottom-end" : "bottom-start",
           overlayStyle: { direction: direction.value },
           afterOpen: readDirection,

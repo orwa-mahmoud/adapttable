@@ -1,12 +1,12 @@
 import type {
   DataTableClassNames,
   FilterFieldSlots,
+  PopupLayer,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
 import AntdCheckbox from "../controls/AntdCheckbox.vue";
 import AntdSelect from "../controls/AntdSelect.vue";
-import type { PopupLayer } from "../controls/popupContainer";
 import { antdValueField } from "../controls/valueField";
 
 /**

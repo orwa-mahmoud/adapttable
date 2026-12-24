@@ -5,9 +5,9 @@ import {
   type FilterFieldOptions,
   type FilterFieldPart,
   useFilterFieldWith,
+  usePopupLayer,
 } from "@adapttable/vue/adapter";
 
-import { usePopupLayer } from "../controls/popupContainer";
 import { antdFilterControls } from "./fieldControls";
 
 defineOptions({ name: "AntdBasicFilterField" });

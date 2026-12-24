@@ -3,6 +3,7 @@ import {
   cellEditorFields,
   type EditableCellEditorProps,
   useCellEditorHost,
+  usePopupLayer,
   withProps,
 } from "@adapttable/vue/adapter";
 import { createVNode, defineComponent, h } from "vue";
@@ -11,7 +12,6 @@ import AntdCheckbox from "../controls/AntdCheckbox.vue";
 import AntdMultiSelect from "../controls/AntdMultiSelect.vue";
 import AntdSelect from "../controls/AntdSelect.vue";
 import { focusControlRef } from "../controls/focusRef";
-import { usePopupLayer } from "../controls/popupContainer";
 import { antdValueField } from "../controls/valueField";
 
 /** The kit owns its nested popup; draft and commit transitions stay in Chrome. */

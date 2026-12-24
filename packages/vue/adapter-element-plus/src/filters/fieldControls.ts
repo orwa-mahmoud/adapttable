@@ -1,12 +1,12 @@
 import type {
   DataTableClassNames,
   FilterFieldSlots,
+  PopupLayer,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
 import ElementCheckbox from "../controls/ElementCheckbox.vue";
 import ElementSelect from "../controls/ElementSelect.vue";
-import type { PopupLayer } from "../controls/teleported";
 import { elementValueField } from "../controls/valueField";
 
 /**

@@ -1,15 +1,10 @@
 <script setup lang="ts">
-import { scheduleTick } from "@adapttable/vue/adapter";
+import { scheduleTick, usePopupDirection } from "@adapttable/vue/adapter";
 import { Select as AntDesignSelect } from "ant-design-vue";
 import { shallowRef } from "vue";
 
 import { useComboboxNaming } from "./comboboxNaming";
-import {
-  popupContainer,
-  usePopupAlign,
-  usePopupDirection,
-  usePopupKey,
-} from "./popupContainer";
+import { popupContainer, usePopupAlign, usePopupKey } from "./popupContainer";
 
 defineOptions({ inheritAttrs: false });
 const {

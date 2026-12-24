@@ -1,16 +1,4 @@
-import {
-  FULLSCREEN_MODEL,
-  useFeatureState,
-  useInheritedDirection,
-} from "@adapttable/vue/adapter";
-import {
-  computed,
-  type ComputedRef,
-  type CSSProperties,
-  type Ref,
-  shallowRef,
-  watch,
-} from "vue";
+import { computed, type ComputedRef, type Ref, shallowRef, watch } from "vue";
 
 /**
  * Ant Design Vue hands these overflow options to its aligner as they are, and
@@ -23,27 +11,6 @@ export const VIEWPORT_OVERFLOW = {
   adjustY: 1,
   alwaysByViewport: true,
 } as const;
-
-/** Where a list or a calendar mounts when it leaves its field. */
-export interface PopupLayer {
-  readonly teleported: true;
-  readonly appendTo: HTMLElement | undefined;
-}
-
-/**
- * The layer the table's overlays mount on: Ant Design Vue's own, or the table
- * in fullscreen. A list or a calendar there is cut off by no scroll box, pinned
- * cell or filter panel.
- *
- * @returns Reads the layer as it is now.
- */
-export function usePopupLayer(): () => PopupLayer {
-  const fullscreen = useFeatureState(FULLSCREEN_MODEL);
-  return () => ({
-    teleported: true,
-    appendTo: fullscreen.value?.container ?? undefined,
-  });
-}
 
 /**
  * Where an Ant Design Vue overlay mounts. By default it stays beside its
@@ -65,25 +32,6 @@ export function popupContainer(
   }
   return (trigger) =>
     trigger?.parentElement ?? trigger?.ownerDocument.body ?? document.body;
-}
-
-/**
- * The direction of a popup away from its field, which stands in the page's
- * direction and not in the table's.
- *
- * @param field - The popup's field.
- * @param away - Whether the popup is away from it.
- * @returns The popup's style, and what reads the field's direction.
- */
-export function usePopupDirection(
-  field: () => HTMLElement | null,
-  away: () => boolean
-): readonly [ComputedRef<CSSProperties | undefined>, () => void] {
-  const [direction, read] = useInheritedDirection(field, () => undefined);
-  return [
-    computed(() => (away() ? { direction: direction.value } : undefined)),
-    read,
-  ];
 }
 
 /**
