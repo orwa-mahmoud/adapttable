@@ -122,6 +122,38 @@ describe("rowClickProps", () => {
     expect(onRowClick).not.toHaveBeenCalled();
   });
 
+  it("leaves a click on the text of an overlay drawn outside the row to it", () => {
+    const onRowClick = vi.fn();
+    const [row] = list(1);
+    const overlay = document.createElement("div");
+    overlay.innerHTML = "<p>Details</p>";
+    document.body.append(overlay);
+    rowClickProps(ROW, onRowClick)?.onClick({
+      target: overlay.querySelector("p"),
+      currentTarget: row,
+    } as never);
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("activates a row inside a dialog, and leaves a dialog inside the row alone", () => {
+    const onRowClick = vi.fn();
+    const holder = document.createElement("div");
+    holder.innerHTML =
+      "<div role='dialog'><div data-row><b>Ada</b><dialog open><p>Details</p></dialog></div></div>";
+    const currentTarget = holder.querySelector("[data-row]");
+    const props = rowClickProps(ROW, onRowClick);
+    props?.onClick({
+      target: holder.querySelector("p"),
+      currentTarget,
+    } as never);
+    expect(onRowClick).not.toHaveBeenCalled();
+    props?.onClick({
+      target: holder.querySelector("b"),
+      currentTarget,
+    } as never);
+    expect(onRowClick).toHaveBeenCalledExactlyOnceWith(ROW);
+  });
+
   it("activates on Enter and Space, and on nothing else", () => {
     const onRowClick = vi.fn();
     const props = rowClickProps(ROW, onRowClick);
