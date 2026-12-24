@@ -42,6 +42,16 @@ export const filesDir = (dir) => join(dir, "files");
 export const workDir = (dir) => join(dir, "work");
 
 /**
+ * The working folder of a run that records no clip, apart from the recorder's
+ * own: the results there tell which clips are left to record.
+ *
+ * @param {string} work The recorder's working folder.
+ * @param {"dry-run" | "answers"} mode
+ * @returns {string}
+ */
+export const trialDir = (work, mode) => join(work, mode);
+
+/**
  * A name that is safe as one folder or file name.
  *
  * @param {string} text A kit id or a feature, `vue/element-plus`.
