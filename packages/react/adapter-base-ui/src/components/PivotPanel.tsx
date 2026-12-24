@@ -1,8 +1,8 @@
 /** The pivot configuration panel, in Base UI. */
 import {
+  createPivotField,
   type PivotAddProps,
   type PivotAggProps,
-  type PivotFieldProps,
   PivotPanelChrome,
   type PivotPanelChromeProps,
   type PivotPanelSlots,
@@ -53,49 +53,16 @@ const slots: PivotPanelSlots = {
       </Flex>
     </fieldset>
   ),
-  Field: ({
-    label,
-    onMoveUp,
-    onMoveDown,
-    onRemove,
-    moveUpLabel,
-    moveDownLabel,
-    removeLabel,
-    aggregation,
-    ...rest
-  }: PivotFieldProps) => (
-    <Flex gap="1" align="center" wrap="wrap" {...rest}>
-      <Text size="2" style={{ flex: "1 1 auto", minWidth: 0 }}>
-        {label}
-      </Text>
-      {aggregation}
-      <Button
-        size="1"
-        variant="soft"
-        aria-label={`${moveUpLabel}: ${label}`}
-        disabled={!onMoveUp}
-        onClick={onMoveUp}
-      >
-        {"\u2191"}
-      </Button>
-      <Button
-        size="1"
-        variant="soft"
-        aria-label={`${moveDownLabel}: ${label}`}
-        disabled={!onMoveDown}
-        onClick={onMoveDown}
-      >
-        {"\u2193"}
-      </Button>
-      <Button
-        size="1"
-        variant="soft"
-        aria-label={`${removeLabel}: ${label}`}
-        onClick={onRemove}
-      >
-        {"\u2715"}
-      </Button>
-    </Flex>
+  Field: /* @__PURE__ */ createPivotField(
+    ({ label, children, ...rest }) => (
+      <Flex gap="1" align="center" wrap="wrap" {...rest}>
+        <Text size="2" style={{ flex: "1 1 auto", minWidth: 0 }}>
+          {label}
+        </Text>
+        {children}
+      </Flex>
+    ),
+    (props) => <Button size="1" variant="soft" {...props} />
   ),
   Add: ({ label, options, onAdd }: PivotAddProps) => (
     <NativeSelect

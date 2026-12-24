@@ -676,6 +676,11 @@ export {
   selectedRowStyle,
   tintedSurface,
 } from "./kit/pinnedPaint";
+export {
+  createPivotField,
+  type KitPivotFieldButtonProps,
+  type KitPivotFieldRowProps,
+} from "./kit/pivotField";
 export type {
   KitButtonProps,
   KitButtonVariant,

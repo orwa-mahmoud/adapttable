@@ -2820,8 +2820,10 @@ an `onChange`. `PivotPanelSlots` names the five kit-supplied pieces —
 `PivotPanelSurfaceProps` (the body), `PivotZoneProps` (a titled zone),
 `PivotFieldProps` (one field with its move and remove controls),
 `PivotAddProps` (the add control) and `PivotAggProps` (a measure's aggregation
-chooser). Keyboard-first by construction: the move controls are buttons, so
-the panel needs no pointer. See [pivot tables](./pivot.md).
+chooser). `createPivotField(Row, Button)` builds the field piece from your
+kit's row (`KitPivotFieldRowProps`) and compact button
+(`KitPivotFieldButtonProps`). Keyboard-first by construction: the move controls
+are buttons, so the panel needs no pointer. See [pivot tables](./pivot.md).
 
 **A pivot, as table props.** `pivotTableModel(result, options)` from
 `@adapttable/react/pivot` turns a `PivotResult` into a `PivotTableModel` — the
