@@ -22,7 +22,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  ElementRef,
+  type ElementRef,
   input,
   signal,
   viewChild,
@@ -96,7 +96,6 @@ export class AdaptRowActions<TRow> {
   );
 
   private readonly menu = viewChild(BsDropdownDirective);
-  private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly menuOpen = signal(false);
   private readonly list = viewChild<ElementRef<HTMLElement>>("list");
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
