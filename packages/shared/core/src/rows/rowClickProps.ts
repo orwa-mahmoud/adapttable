@@ -22,7 +22,8 @@ export interface RowClickProps {
 
 /** What a click or a key belongs to before it belongs to the row around it. */
 const CONTROLS =
-  "button,a,input,select,textarea,label,summary,[contenteditable='true']," +
+  "button,a,input,select,textarea,label,summary," +
+  "[contenteditable]:not([contenteditable='false'])," +
   "[role='button'],[role='checkbox'],[role='switch'],[role='combobox']," +
   "[role='option'],[role='menuitem']";
 
@@ -32,8 +33,17 @@ const CONTROLS =
  * click on the row-actions button or the selection checkbox is never a
  * navigation.
  */
-export function fromInteractiveChild(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest(CONTROLS) !== null;
+export function fromInteractiveChild(
+  target: EventTarget | null,
+  row?: Element
+): boolean {
+  if (!(target instanceof Element)) return false;
+  const control = target.closest(CONTROLS);
+  // The row may be an option of a list itself, or sit in a document that is
+  // being edited. An event from outside the row came out of an overlay of its
+  // own, drawn elsewhere on the page.
+  if (!row?.contains(target)) return control !== null;
+  return control !== null && control !== row && row.contains(control);
 }
 
 /** The stops among an element's siblings, in reading order. */
@@ -154,7 +164,9 @@ export function rowClickProps<TRow>(
     tabIndex: index === undefined || index === 0 ? 0 : -1,
     "data-adapttable-row": "",
     onClick: (event) => {
-      if (!fromInteractiveChild(event.target)) onRowClick(row);
+      if (!fromInteractiveChild(event.target, event.currentTarget)) {
+        onRowClick(row);
+      }
     },
     onKeyDown: (event) => {
       if (event.target !== event.currentTarget) return;
