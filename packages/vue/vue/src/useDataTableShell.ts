@@ -14,6 +14,7 @@ import {
   createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
+  devWarn,
   type FeatureHostState,
   featureLabelsOf,
   type FeatureStateKey,
@@ -68,6 +69,7 @@ import {
 import { mergeVueAttrs, toVueAttrs } from "./attrs";
 import { COLUMN_HEADER_RENAME } from "./columns/columnMenuContracts";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
+import { missingCode } from "./features/missingCode";
 import {
   assertRequiredSlots,
   featureOptionsOf,
@@ -1104,6 +1106,7 @@ export function useDataTableShell<TRow>(
     if (reconciling || disposed) return;
     reconciling = true;
     try {
+      devWarn(() => missingCode({ ...patches.value, ...options.value }));
       assertRequiredSlots(declarations.value, slotFills.value);
       publish();
       withTableStore(tableStore, () => {
