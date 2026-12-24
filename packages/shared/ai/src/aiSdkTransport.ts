@@ -30,6 +30,7 @@ import type {
 import { subjectFor } from "./assistantSubjects";
 import { buildAgentContext } from "./context";
 import type { AgentContextView } from "./contextSnapshot";
+import { withDoneWork } from "./doneWork";
 import { createTurnRevision } from "./turnRevision";
 import type { AgentSession } from "./types";
 
@@ -263,54 +264,60 @@ export function aiSdkTransport(options: AiSdkOptions): AssistantTransport {
       };
       let unresolved: AssistantUnresolved | undefined;
 
-      for (let attempt = 0; attempt < maxRequests; attempt += 1) {
-        // The view this request carries, and the step its tool calls belong
-        // to. Both move on with the request, so a call is bound to the state
-        // the model was actually shown.
-        const view = viewOf(session);
-        turn.bound.opens(view.revision);
-        turn.step = `${runId}:${String(attempt)}`;
-        const request: AiSdkRequest = {
-          message: text,
-          messages: conversation.map((entry) => ({
-            role: entry.role,
-            content: entry.text,
-          })),
-          ...(turn.outputs.length > 0
-            ? { toolOutputs: [...turn.outputs] }
-            : {}),
-          ...(turn.approvals.length > 0
-            ? { approvals: [...turn.approvals] }
-            : {}),
-          data: { "data-adapttable-view": view },
-        };
-        // Carried once: a second request repeats only what is new.
-        turn.outputs.length = 0;
-        turn.approvals.length = 0;
-
-        const parts = await options.connection.run(request, signal);
-        const outcome = await consume(
-          session,
-          turn,
-          parts,
-          onPartialText,
-          signal
-        );
-        if ("code" in outcome) {
-          unresolved = outcome;
-          break;
-        }
-        if (!outcome.continues) {
-          return {
-            text: turn.text,
-            results: turn.results,
-            keys: turn.keys,
-            subjects: turn.subjects,
-            ...(turn.denied.length > 0
-              ? { unresolved: deniedTurn(turn.denied) }
+      try {
+        for (let attempt = 0; attempt < maxRequests; attempt += 1) {
+          // The view this request carries, and the step its tool calls belong
+          // to. Both move on with the request, so a call is bound to the state
+          // the model was actually shown.
+          const view = viewOf(session);
+          turn.bound.opens(view.revision);
+          turn.step = `${runId}:${String(attempt)}`;
+          const request: AiSdkRequest = {
+            message: text,
+            messages: conversation.map((entry) => ({
+              role: entry.role,
+              content: entry.text,
+            })),
+            ...(turn.outputs.length > 0
+              ? { toolOutputs: [...turn.outputs] }
               : {}),
+            ...(turn.approvals.length > 0
+              ? { approvals: [...turn.approvals] }
+              : {}),
+            data: { "data-adapttable-view": view },
           };
+          // Carried once: a second request repeats only what is new.
+          turn.outputs.length = 0;
+          turn.approvals.length = 0;
+
+          const parts = await options.connection.run(request, signal);
+          const outcome = await consume(
+            session,
+            turn,
+            parts,
+            onPartialText,
+            signal
+          );
+          if ("code" in outcome) {
+            unresolved = outcome;
+            break;
+          }
+          if (!outcome.continues) {
+            return {
+              text: turn.text,
+              results: turn.results,
+              keys: turn.keys,
+              subjects: turn.subjects,
+              ...(turn.denied.length > 0
+                ? { unresolved: deniedTurn(turn.denied) }
+                : {}),
+            };
+          }
         }
+      } catch (error) {
+        // Calls run as they arrive, so some may have run before it broke.
+        const { text: said, results, keys, subjects } = turn;
+        throw withDoneWork(error, { text: said, results, keys, subjects });
       }
 
       return {

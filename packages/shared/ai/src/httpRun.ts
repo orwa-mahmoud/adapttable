@@ -3,6 +3,7 @@
  * ask.
  */
 import type { AssistantReceiptSubject } from "./assistantReceipts";
+import { withDoneWork } from "./doneWork";
 import {
   connectionIdOf,
   guideCache,
@@ -290,74 +291,79 @@ async function runTurnPhases(
 
   // Each pass is one dependent phase: ask until the backend settles, run what
   // it settled on, and only continue when it asked for the receipts.
-  for (;;) {
-    const pass = await runPhase(session, options, turn, {
-      message: trimmed,
-      conversation: extras.conversation,
-      signal: extras.signal,
-      phaseId,
-      toolResults,
-      voice,
-    });
-    if (!pass.last)
-      throw technical(new Error("agent HTTP returned no response"));
-    assertTurnContext(session, turn);
-    text = pass.text || text;
-    fulfilled.describe += pass.fulfilled.describe;
-    fulfilled.read += pass.fulfilled.read;
+  try {
+    for (;;) {
+      const pass = await runPhase(session, options, turn, {
+        message: trimmed,
+        conversation: extras.conversation,
+        signal: extras.signal,
+        phaseId,
+        toolResults,
+        voice,
+      });
+      if (!pass.last)
+        throw technical(new Error("agent HTTP returned no response"));
+      assertTurnContext(session, turn);
+      text = pass.text || text;
+      fulfilled.describe += pass.fulfilled.describe;
+      fulfilled.read += pass.fulfilled.read;
 
-    // A phase that asks for exactly what the phase before it already ran has
-    // nothing to add, and running it would apply that work a second time. The
-    // turn keeps what it has and says why it stopped, rather than repeating
-    // the work or waiting for a backend to notice.
-    const signature = planSignature(pass.plan);
-    const same = samePlanAfter(signature, lastPlan, hidden, repairs);
-    if (same === "retry") {
-      repairs += 1;
-      phaseId += 1;
-      continue;
-    }
-    if (same === "show" && hidden) {
-      results.push(...hidden.results);
-      keys.push(...hidden.keys);
-      subjects.push(...hidden.subjects);
-      break;
-    }
-    if (same === "repeat") {
-      unresolved = {
-        code: "repeated-plan",
-        message: "the backend asked for the same calls it had just run",
-        pending: pass.plan.map((call) => call.key),
-      };
-      break;
-    }
-    lastPlan = signature;
+      // A phase that asks for exactly what the phase before it already ran has
+      // nothing to add, and running it would apply that work a second time. The
+      // turn keeps what it has and says why it stopped, rather than repeating
+      // the work or waiting for a backend to notice.
+      const signature = planSignature(pass.plan);
+      const same = samePlanAfter(signature, lastPlan, hidden, repairs);
+      if (same === "retry") {
+        repairs += 1;
+        phaseId += 1;
+        continue;
+      }
+      if (same === "show" && hidden) {
+        results.push(...hidden.results);
+        keys.push(...hidden.keys);
+        subjects.push(...hidden.subjects);
+        break;
+      }
+      if (same === "repeat") {
+        unresolved = {
+          code: "repeated-plan",
+          message: "the backend asked for the same calls it had just run",
+          pending: pass.plan.map((call) => call.key),
+        };
+        break;
+      }
+      lastPlan = signature;
 
-    const ran = await runPhasePlan(execution, pass, extras.signal);
-    const step = advanceTurn({
-      allowed: extras.returnResults === true,
-      asked: pass.last.continueWithResults === true,
-      halted: pass.unresolved,
-      ran,
-      plan: pass.plan,
-      phaseId,
-      repairsLeft: MAX_REPAIRS - repairs,
-    });
-    const recorded = receiptsForPhase(
-      ran,
-      pass.plan,
-      step.repaired,
-      session.manifest().columns
-    );
-    results.push(...recorded.shown.results);
-    keys.push(...recorded.shown.keys);
-    subjects.push(...recorded.shown.subjects);
-    hidden = recorded.hidden;
-    unresolved = step.unresolved ?? unresolved;
-    if (step.stop) break;
-    repairs += step.repaired ? 1 : 0;
-    phaseId = step.phaseId;
-    toolResults = step.toolResults;
+      const ran = await runPhasePlan(execution, pass, extras.signal);
+      const step = advanceTurn({
+        allowed: extras.returnResults === true,
+        asked: pass.last.continueWithResults === true,
+        halted: pass.unresolved,
+        ran,
+        plan: pass.plan,
+        phaseId,
+        repairsLeft: MAX_REPAIRS - repairs,
+      });
+      const recorded = receiptsForPhase(
+        ran,
+        pass.plan,
+        step.repaired,
+        session.manifest().columns
+      );
+      results.push(...recorded.shown.results);
+      keys.push(...recorded.shown.keys);
+      subjects.push(...recorded.shown.subjects);
+      hidden = recorded.hidden;
+      unresolved = step.unresolved ?? unresolved;
+      if (step.stop) break;
+      repairs += step.repaired ? 1 : 0;
+      phaseId = step.phaseId;
+      toolResults = step.toolResults;
+    }
+  } catch (error) {
+    // A later round failed; what the earlier ones ran is done.
+    throw withDoneWork(error, { text, results, keys, subjects });
   }
 
   return {
