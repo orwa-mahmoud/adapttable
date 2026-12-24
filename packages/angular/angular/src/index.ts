@@ -185,8 +185,8 @@ export {
 } from "./grouping/groupCollapse";
 export {
   groupHeaders,
-  type GroupHeaderSlots,
   type GroupHeadersInput,
+  type GroupHeaderSlots,
 } from "./grouping/groupHeaders";
 export { groupingModel } from "./grouping/groupingModel";
 export { groupingPanelModel } from "./grouping/groupingPanelModel";
