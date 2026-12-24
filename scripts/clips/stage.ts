@@ -193,6 +193,29 @@ export class Stage {
     return this.page.locator(partSelector(name)).filter({ visible: true });
   }
 
+  /**
+   * Hide what the page shows after the demo, in its place: a table that gets
+   * shorter would otherwise pull the page's own text into the picture. What
+   * takes no room, such as the place a kit draws its popups in, stays.
+   */
+  async hideRest(): Promise<void> {
+    await this.demo.evaluate((demo) => {
+      const { body } = document;
+      for (
+        let element: Element | null = demo;
+        element?.parentElement && element.parentElement !== body;
+        element = element.parentElement
+      ) {
+        let next = element.nextElementSibling;
+        while (next) {
+          if (next instanceof HTMLElement && next.offsetHeight > 0)
+            next.style.visibility = "hidden";
+          next = next.nextElementSibling;
+        }
+      }
+    });
+  }
+
   /** Wait for the page to be ready to record, and put it in place. */
   async ready(): Promise<void> {
     await expect(this.root).toBeVisible();

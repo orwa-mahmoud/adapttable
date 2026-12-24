@@ -118,6 +118,7 @@ async function playOnce(
   try {
     await page.goto(`${play.page}?${step.query}`);
     await stage.ready();
+    await stage.hideRest();
     await step.prepare?.(stage);
     // Preparing may have moved the page, and what stands above the root may
     // have taken its size only now.
