@@ -1231,10 +1231,14 @@ describe("useSummaryCells", () => {
     const doubled: Build = (rows) => ({
       amount: 2 * spy(rows).amount,
     });
+    interface Inputs {
+      readonly rows: readonly SummaryRow[];
+      readonly build: Build;
+    }
+    const start: Inputs = { rows: SUM_ROWS, build: spy };
     const { result, rerender } = renderHook(
-      ({ rows, build }: { rows: readonly SummaryRow[]; build: Build }) =>
-        useSummaryCells(build, rows),
-      { initialProps: { rows: SUM_ROWS, build: spy } }
+      ({ rows, build }: Inputs) => useSummaryCells(build, rows),
+      { initialProps: start }
     );
     expect(result.current).toEqual({ amount: 5 });
     expect(spy).toHaveBeenCalledTimes(1);

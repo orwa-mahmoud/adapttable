@@ -11,6 +11,7 @@
 
 import type { ExtraFilters } from "../contracts/columns";
 import type { TableSource } from "../source/TableSource";
+import { isComposingKey } from "../utils/composingKey";
 import type { FilterDef } from "./filterDefs";
 import { type FilterTypeRegistry, filterWidgetKind } from "./filterRegistry";
 import { filterOpKey, isValuelessFilterOp, parseDateOp } from "./operators";
@@ -206,9 +207,8 @@ export function watchOverlayDismiss(
     dismiss();
   };
   const onKey = (event: KeyboardEvent): void => {
-    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) {
-      return;
-    }
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (isComposingKey(event)) return;
     const nested = options.nestedSelector;
     if (
       nested !== undefined &&

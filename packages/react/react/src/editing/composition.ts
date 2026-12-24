@@ -7,6 +7,8 @@
 
 import { isComposingKey } from "@adapttable/core/binding";
 
+export { isComposingKey };
+
 /**
  * An editor's key handler that leaves a composition's keys to the input
  * method.
