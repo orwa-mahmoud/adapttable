@@ -232,7 +232,6 @@ export type {
 } from "./tableSurfaceHost";
 import { injectGroupingPanelState } from "../grouping/groupingPanelState";
 import type { TableGrouping } from "../grouping/tableGrouping";
-import { rowReorderOver } from "../rows/rowReorder";
 import { injectTableRowPinning } from "../rows/tableRowPinning";
 import { frontendRowModelOf } from "../source/rowModel";
 import { rowDetailOver } from "../tree/tableRowDetail";
@@ -2152,11 +2151,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "reorder",
       [features.some((feature) => feature.id === "row-reorder"), grouping],
       (injector) =>
-        rowReorderOver({
-          table,
-          source: viewSource,
+        featureModel(
+          features,
+          "rowReorderModel"
+        )?.({
           features: liveFeatures,
-          grouping,
+          runtime: () =>
+            tableRuntimeFor(table, viewSource, liveFeatures, grouping),
           injector,
         })
     );

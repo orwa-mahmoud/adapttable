@@ -226,6 +226,9 @@ export const FEATURE_IMPLEMENTATIONS = {
   exportCsv: featureStateKey<typeof injectExportCsv>("export-csv"),
   /** Row drag and keyboard reorder, from `rowReorder()`. */
   rowReorder: featureStateKey<RowReorderImplementation>("row-reorder"),
+  /** Builds the live reorder state over that code, from `rowReorder()`. */
+  rowReorderModel:
+    featureStateKey<(...inputs: never[]) => unknown>("row-reorder-model"),
   /** The grouped model, from `grouping()` and `groupingPanel()`. */
   grouping: featureStateKey<GroupingImplementation>("grouping"),
   /** Builds the live grouped rows over that code, from the same features. */
