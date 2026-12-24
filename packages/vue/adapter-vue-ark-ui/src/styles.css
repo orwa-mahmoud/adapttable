@@ -770,10 +770,14 @@
 
 .adapttable-ark-ui-assistant-panel,
 .adapttable-ark-ui-assistant-window {
+  box-sizing: border-box;
   inline-size: min(28rem, 100%);
-  min-block-size: 24rem;
   overflow: hidden;
   padding: 0.75rem;
+}
+/* The window takes its height from the space there is over the page. */
+.adapttable-ark-ui-assistant-panel {
+  min-block-size: 24rem;
 }
 .adapttable-ark-ui-assistant-sheet {
   position: fixed;
