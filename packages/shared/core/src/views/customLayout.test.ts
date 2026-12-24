@@ -11,7 +11,7 @@ const rect = (box: Partial<DOMRect>) => () => box as DOMRect;
 /** An item at a place, as a browser would lay it out. */
 function item(box: Partial<DOMRect>): HTMLElement {
   const node = document.createElement("div");
-  node.dataset["adapttablePart"] = "view-item";
+  node.dataset.adapttablePart = "view-item";
   node.getBoundingClientRect = rect(box);
   return node;
 }
@@ -36,7 +36,7 @@ describe("measuredItemsPerLine", () => {
 
   it("reads a windowed line's width against an item's, gaps included", () => {
     const line = holding(item({ width: 100 }));
-    line.dataset["adapttablePart"] = "view-line";
+    line.dataset.adapttablePart = "view-line";
     line.style.columnGap = "10px";
     line.getBoundingClientRect = rect({ width: 320 });
     expect(measuredItemsPerLine(holding(line), true)).toBe(3);

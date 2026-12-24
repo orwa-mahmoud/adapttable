@@ -2,9 +2,9 @@
  * What every framework's custom view layout shares: the view a host draws
  * from, and how the drawn items are measured for the keyboard.
  */
+import type { RowCallback } from "../contracts/rowCallback";
 import { measureItemsPerLine } from "../focus/itemNavigation";
 import { itemsPerLineByWidth } from "../focus/itemsPerLine";
-import type { RowCallback } from "../contracts/rowCallback";
 import type { TableLabels } from "../types";
 
 /**
