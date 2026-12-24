@@ -5,7 +5,7 @@ import {
   type KitCardSelectProps,
   type KitCardsLook,
   type KitCardTextProps,
-  type KitSummaryField,
+  type KitSummaryCardProps,
 } from "@adapttable/react/adapter";
 import {
   Box,
@@ -167,11 +167,7 @@ function Select({
   );
 }
 
-function SummaryCard({
-  fields,
-  compact,
-}: Readonly<{ fields: readonly KitSummaryField[]; compact: boolean }>) {
-  const look = useLook();
+function SummaryCard({ compact, totals }: Readonly<KitSummaryCardProps>) {
   return (
     <Card
       data-adapttable-part="summary-card"
@@ -179,27 +175,7 @@ function SummaryCard({
       role="listitem"
     >
       <CardContent sx={compact ? COMPACT_CONTENT : undefined}>
-        <div style={look.grid(compact)}>
-          {fields.map(({ key, label, value }) => (
-            <div
-              key={key}
-              data-adapttable-part="card-row"
-              style={look.field(Boolean(label), compact)}
-            >
-              {label && (
-                <FieldLabel labelled data-adapttable-part="card-label">
-                  {label}
-                </FieldLabel>
-              )}
-              <FieldValue
-                labelled={Boolean(label)}
-                data-adapttable-part="card-value"
-              >
-                {value}
-              </FieldValue>
-            </div>
-          ))}
-        </div>
+        {totals}
       </CardContent>
     </Card>
   );

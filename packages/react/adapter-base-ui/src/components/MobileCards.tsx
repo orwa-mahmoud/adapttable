@@ -6,7 +6,7 @@ import {
   type KitCardsLook,
   type KitCardTextProps,
   type KitMobileCardsProps,
-  type KitSummaryField,
+  type KitSummaryCardProps,
 } from "@adapttable/react/adapter";
 import {
   createContext,
@@ -129,13 +129,7 @@ function Select({
   );
 }
 
-/** A total stands out from the rows' values. */
-const TOTAL: CSSProperties = { fontWeight: 600 };
-
-function SummaryCard({
-  fields,
-  compact,
-}: Readonly<{ fields: readonly KitSummaryField[]; compact: boolean }>) {
+function SummaryCard({ compact, totals }: Readonly<KitSummaryCardProps>) {
   return (
     <Card
       data-adapttable-part="summary-card"
@@ -143,27 +137,7 @@ function SummaryCard({
       role="listitem"
       className={useContext(CardClass)}
     >
-      <div style={LOOK.grid(compact)}>
-        {fields.map(({ key, label, value }) => (
-          <div
-            key={key}
-            data-adapttable-part="card-row"
-            style={LOOK.field(Boolean(label), compact)}
-          >
-            {label && (
-              <FieldLabel labelled data-adapttable-part="card-label">
-                {label}
-              </FieldLabel>
-            )}
-            <FieldValue
-              labelled={Boolean(label)}
-              data-adapttable-part="card-value"
-            >
-              <div style={TOTAL}>{value}</div>
-            </FieldValue>
-          </div>
-        ))}
-      </div>
+      {totals}
     </Card>
   );
 }
@@ -190,6 +164,8 @@ const LOOK: KitCardsLook = {
       : { minWidth: 0, overflowWrap: "anywhere" },
   actions: { display: "flex", flexWrap: "wrap", gap: "var(--adapttable-gap)" },
   detail: {},
+  // A total stands out from the rows' values.
+  total: { fontWeight: 600 },
 };
 
 const useLook = (): KitCardsLook => LOOK;

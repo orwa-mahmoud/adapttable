@@ -5,7 +5,7 @@ import {
   type KitCardSelectProps,
   type KitCardsLook,
   type KitCardTextProps,
-  type KitSummaryField,
+  type KitSummaryCardProps,
 } from "@adapttable/react/adapter";
 import type { CSSProperties, LiHTMLAttributes, ReactNode } from "react";
 
@@ -128,9 +128,7 @@ function Select({
 const BLOCK: CSSProperties = { display: "block" };
 
 /** The totals, after the cards, with a row for each column that has one. */
-function SummaryCard({
-  fields,
-}: Readonly<{ fields: readonly KitSummaryField[]; compact: boolean }>) {
+function SummaryCard({ fields }: Readonly<KitSummaryCardProps>) {
   const classNames = useClassNames();
   return (
     <li

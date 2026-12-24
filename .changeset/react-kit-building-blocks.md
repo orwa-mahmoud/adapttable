@@ -16,6 +16,7 @@ For a kit of your own: `createDesktopTable` takes an optional `HeaderCaption` th
 - `@adapttable/react/adapter` has `useLatest` and `useEventCallback`, for a handler or an effect that reads the last committed render, and `useOpenForQuestion`, for a panel that opens when there is something to ask.
 - `PressArea`, on `@adapttable/react/adapter`, goes around the glyph of a small button and gives it a press area of 24 px without a style on the button.
 - `createMobileCards` with `splitTitle` hands your card frame the row's title as `title`, apart from the other fields.
+- `createMobileCards` hands your summary card its `totals` laid out as a card's fields are, in the style of `KitCardsLook.total`. Your card can still draw the `fields` itself.
 - `KitTable.windowsItself` says that your library windows long lists, and `KitTable.loadsItself` that its scroller loads the next rows.
 - `createGroupHeader` puts a card's checkbox in a 44 px label. Set `touchCheckbox` when your checkbox is that large by itself.
 - `isComposingKey(event)`, on `@adapttable/react/adapter`, tells a key that belongs to an input method, in Safari too.

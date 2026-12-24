@@ -656,6 +656,7 @@ export {
   type KitCardTextProps,
   type KitMobileCards,
   type KitMobileCardsProps,
+  type KitSummaryCardProps,
   type KitSummaryField,
 } from "./kit/mobileCards";
 export { MobileTarget, useMobileTarget } from "./kit/mobileTarget";

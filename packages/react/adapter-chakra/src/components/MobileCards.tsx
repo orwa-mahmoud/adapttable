@@ -6,7 +6,7 @@ import {
   type KitCardsLook,
   type KitCardTextProps,
   type KitMobileCardsProps,
-  type KitSummaryField,
+  type KitSummaryCardProps,
 } from "@adapttable/react/adapter";
 import { Box, Card, HStack, Stack, Text } from "@chakra-ui/react";
 import {
@@ -128,13 +128,7 @@ function Select({
   return <Checkbox aria-label={label} checked={checked} onToggle={onToggle} />;
 }
 
-/** A total stands out from the rows' values. */
-const TOTAL = { fontWeight: 600 } as const;
-
-function SummaryCard({
-  fields,
-  compact,
-}: Readonly<{ fields: readonly KitSummaryField[]; compact: boolean }>) {
+function SummaryCard({ compact, totals }: Readonly<KitSummaryCardProps>) {
   return (
     <Card.Root
       data-adapttable-part="summary-card"
@@ -142,29 +136,7 @@ function SummaryCard({
       role="listitem"
       className={useContext(CardClass)}
     >
-      <Card.Body p={compact ? 3 : 4}>
-        <div style={LOOK.grid(compact)}>
-          {fields.map(({ key, label, value }) => (
-            <div
-              key={key}
-              data-adapttable-part="card-row"
-              style={LOOK.field(Boolean(label), compact)}
-            >
-              {label && (
-                <FieldLabel labelled data-adapttable-part="card-label">
-                  {label}
-                </FieldLabel>
-              )}
-              <FieldValue
-                labelled={Boolean(label)}
-                data-adapttable-part="card-value"
-              >
-                <div style={TOTAL}>{value}</div>
-              </FieldValue>
-            </div>
-          ))}
-        </div>
-      </Card.Body>
+      <Card.Body p={compact ? 3 : 4}>{totals}</Card.Body>
     </Card.Root>
   );
 }
@@ -191,6 +163,8 @@ const LOOK: KitCardsLook = {
       : { minWidth: 0, overflowWrap: "anywhere" },
   actions: { display: "flex", flexWrap: "wrap", gap: "0.5rem" },
   detail: {},
+  // A total stands out from the rows' values.
+  total: { fontWeight: 600 },
 };
 
 const useLook = (): KitCardsLook => LOOK;

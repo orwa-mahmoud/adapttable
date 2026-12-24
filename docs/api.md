@@ -3566,7 +3566,8 @@ regions (`KitCardRegions`: tree, select, expand, the fields or the host's
 card, reorder, row editor, actions, detail) and the field grid. A
 `KitMobileCards` gives the kit's `CardFrame`, `FieldLabel` and `FieldValue`
 (`KitCardTextProps`), card `Select` (`KitCardSelectProps`), `RowActions`,
-`SummaryCard` (fields as `KitSummaryField`) and where it goes, a `useLook`
+`SummaryCard` (`KitSummaryCardProps`: the `totals` laid out as a card's
+fields are, and the `fields` as `KitSummaryField`) and where it goes, a `useLook`
 hook returning `KitCardsLook`, the card element's props and the list
 elements; the component takes `KitMobileCardsProps`.
 
