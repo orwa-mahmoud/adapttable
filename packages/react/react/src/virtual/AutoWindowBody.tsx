@@ -11,6 +11,7 @@ import {
   BUILT_IN_VIEW_MODES,
   estimateBodyItemSize,
   firstWindow,
+  pinnedScrollRows,
   VIRTUAL_OVERSCAN,
   windowByDefault,
 } from "@adapttable/core/binding";
@@ -37,7 +38,6 @@ import {
   type BodyChrome,
   type ChromeBodyData,
   useBodyChrome,
-  usePinnedScrollRows,
 } from "./chromeBodyShared";
 import { RowScrollContext } from "./rowScroll";
 import { usePlainChromeBodyData } from "./usePlainChromeBodyData";
@@ -127,12 +127,12 @@ function useFirstScreenful<TRow>(
   plain: ChromeBodyData<TRow>,
   cut: boolean
 ): ChromeBodyData<TRow> {
-  const { scroll } = usePinnedScrollRows(chrome, props.rowKey);
-  const pinned = useFeatureState(ROW_PINNING_STATE)?.state !== undefined;
+  const pinState = useFeatureState(ROW_PINNING_STATE)?.state;
   const { rowKey } = props;
   const sourceRows = chrome.source.rows;
   return useMemo(() => {
     if (!cut) return plain;
+    const { scroll } = pinnedScrollRows(sourceRows, pinState, rowKey);
     const first = firstWindow({
       count: scroll.length,
       estimate: estimateBodyItemSize(chrome, props, scroll),
@@ -142,7 +142,7 @@ function useFirstScreenful<TRow>(
       row,
       index,
       key: rowKey(row),
-      sourceIndex: pinned ? sourceRows.indexOf(row) : index,
+      sourceIndex: pinState ? sourceRows.indexOf(row) : index,
     }));
     return {
       ...plain,
@@ -155,7 +155,7 @@ function useFirstScreenful<TRow>(
         paddingBottom: first.paddingBottom,
       },
     };
-  }, [chrome, cut, pinned, plain, props, rowKey, scroll, sourceRows]);
+  }, [chrome, cut, pinState, plain, props, rowKey, sourceRows]);
 }
 
 interface BodyRowsProps<TRow> {
