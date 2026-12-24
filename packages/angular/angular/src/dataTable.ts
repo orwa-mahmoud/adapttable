@@ -24,6 +24,7 @@ import {
   cardPositionAttributes,
   cardSetSize,
   cellAttributes,
+  cellsDrawnOutside,
   type ChromeBodyRegion,
   chromeBodyRegion,
   chromeEmptyVariant,
@@ -464,12 +465,13 @@ function dataTableWith<TRow>(
       const template = templates.find(
         (candidate) => candidate.key() === column.key
       );
-      return template
-        ? {
-            ...column,
-            cell: template.template as TemplateRef<CellContext<TRow>>,
-          }
-        : column;
+      if (!template) return column;
+      // The source reads the column as declared, without the template.
+      cellsDrawnOutside([column]);
+      return {
+        ...column,
+        cell: template.template as TemplateRef<CellContext<TRow>>,
+      };
     });
     return resolveColumns(
       declared,

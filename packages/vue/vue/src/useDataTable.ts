@@ -14,6 +14,7 @@ import {
   cardPositionAttributes,
   cardSetSize,
   cellAttributes,
+  cellsDrawnOutside,
   chromeBodyRegion,
   chromeEmptyVariant,
   chromeIsRefreshing,
@@ -57,6 +58,7 @@ import {
 import {
   computed,
   type ComputedRef,
+  getCurrentInstance,
   type MaybeRefOrGetter,
   shallowReadonly,
   type ShallowRef,
@@ -182,9 +184,13 @@ export function useDataTable<TRow>(
   const columnLocale = computed(() => toValue(options.value.locale));
   const flattened = computed(() => flattenColumns(columnInputs.value));
   const columnGroups = computed(() => flattened.value.groups);
-  const allColumns = computed(() =>
-    resolveColumns(flattened.value.leaves, columnLocale.value)
-  );
+  const instance = getCurrentInstance();
+  const allColumns = computed(() => {
+    const { leaves } = flattened.value;
+    // The table's `cell` slot draws every column that has no `cell` of its own.
+    if (instance?.slots.cell) cellsDrawnOutside(leaves);
+    return resolveColumns(leaves, columnLocale.value);
+  });
   watch(
     allColumns,
     (columns) => {

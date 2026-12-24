@@ -54,6 +54,8 @@ describe("prepared cell readers", () => {
       expect(cellValueReader(column)(row)).toBeNull();
       expect(cellSortReader(column)(row)).toBe(12);
     }
+    const drawn = { key: "budget", accessor: () => null, cell: () => "drawn" };
+    expect(cellValueReader(drawn)(row)).toBe(12);
     const stated: ColumnMetadata<Row> = {
       key: "budget",
       accessor: () => null,

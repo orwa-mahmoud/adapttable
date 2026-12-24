@@ -58,27 +58,56 @@ export function columnValue<TRow, TValue>(
   return read ? (read(row) as TValue) : column.accessor?.(row);
 }
 
-/** A column, as far as hiding a value goes. */
-export interface HidingColumn<TRow> {
+/** A column, as far as leaving its cell empty goes. */
+interface EmptyingColumn<TRow> {
   readonly accessor?: (row: TRow) => unknown;
+}
+
+/** The accessors of columns whose cells the host draws outside the column. */
+const drawnOutside = /* @__PURE__ */ new WeakSet<object>();
+
+/**
+ * Say that the host draws these columns' cells itself, in a slot or a template
+ * that is not on the column: an accessor that answers nothing then leaves no
+ * cell empty.
+ *
+ * @param columns - The columns, as declared.
+ *
+ * @public
+ */
+export function cellsDrawnOutside(
+  columns: readonly { readonly accessor?: object }[]
+): void {
+  for (const { accessor } of columns) if (accessor) drawnOutside.add(accessor);
+}
+
+/** Whether something else than the accessor draws the column's cells. */
+function drawsItsCell(column: object, accessor: object): boolean {
+  const { Cell, cell } = column as {
+    readonly Cell?: unknown;
+    readonly cell?: unknown;
+  };
+  return Boolean(Cell ?? cell) || drawnOutside.has(accessor);
 }
 
 /**
  * Whether what the host's own accessor answered leaves the cell empty. The
  * host says so for this row, whatever the row holds at the column's key, and
- * no other reader of the column names the value. A generated accessor hides
- * nothing: it answers `null` for a value that has no text of its own.
+ * no text made from the column names the value. A column whose cell something
+ * else draws is not empty. Neither is one with a generated accessor, which
+ * answers `null` for a value that has no text of its own.
  *
  * @param column - The column.
  * @param shown - What its accessor answered.
  */
 export function hidesValue<TRow>(
-  column: HidingColumn<TRow>,
+  column: EmptyingColumn<TRow>,
   shown: unknown
 ): boolean {
+  if (shown !== undefined && shown !== null && shown !== "") return false;
   const accessor: Accessor<TRow, unknown> | undefined = column.accessor;
   if (!accessor || accessor[VALUE]) return false;
-  return shown === undefined || shown === null || shown === "";
+  return !drawsItsCell(column, accessor);
 }
 
 /**
@@ -91,7 +120,7 @@ export function hidesValue<TRow>(
  * @public
  */
 export function showsNothing<TRow>(
-  column: HidingColumn<TRow>,
+  column: EmptyingColumn<TRow>,
   row: TRow
 ): boolean {
   return hidesValue(column, column.accessor?.(row));

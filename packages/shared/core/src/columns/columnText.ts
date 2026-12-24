@@ -24,7 +24,7 @@ function asText(value: unknown): string | undefined {
 /**
  * The text for one cell — never `undefined`, so a caller never has to decide
  * what to say when a column declines to answer. A cell the column's own
- * accessor leaves empty reads as empty.
+ * accessor leaves empty, and nothing else draws, reads as empty.
  *
  * @public
  */
