@@ -30,7 +30,15 @@ import {
   provideServerRendering,
   renderApplication,
 } from "@angular/platform-server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 
 import { WINDOW_ROW_THRESHOLDS } from "../../angular/test/kit/core";
 import { AdaptDataTable } from "./dataTable";
@@ -74,10 +82,12 @@ class App {
   ];
 }
 
-const MANY: City[] = Array.from(
-  { length: WINDOW_ROW_THRESHOLDS.angular.desktop! },
-  (_, index) => ({ id: String(index), name: `City ${String(index)}` })
-);
+/** Rows a table windows from here: enough to scroll, few enough to draw twice. */
+const WINDOWED_FROM = 100;
+const MANY: City[] = Array.from({ length: WINDOWED_FROM }, (_, index) => ({
+  id: String(index),
+  name: `City ${String(index)}`,
+}));
 
 /** A table long enough to window its rows without being asked. */
 @Component({
@@ -264,6 +274,12 @@ describe("the unstyled Angular table hydrating over its server render", () => {
   });
 
   it("keeps every row the server sent of a table long enough to window", async () => {
+    const thresholds = WINDOW_ROW_THRESHOLDS.angular;
+    const measured = thresholds.desktop;
+    onTestFinished(() => {
+      thresholds.desktop = measured;
+    });
+    thresholds.desktop = WINDOWED_FROM;
     await loadServerPage("/cities", LongApp);
     const server = rows();
     expect(server).toHaveLength(MANY.length);

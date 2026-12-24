@@ -309,7 +309,7 @@ describe("the actions on selected rows", () => {
   });
 
   it("keeps the rows selected when an action fails, and says what failed", async () => {
-    let refuse: (reason: Error) => void = () => undefined;
+    let refuse!: (reason: Error) => void;
     const archive = vi.fn(
       () =>
         new Promise<void>((_resolve, reject) => {
@@ -461,7 +461,7 @@ describe("a row's actions", () => {
 });
 
 describe("the cell editors", () => {
-  const open = async (column: ColumnDef<Person>, shown: string) => {
+  const open = (column: ColumnDef<Person>, shown: string) => {
     const onCellEdit = vi.fn();
     const view = mount({
       columns: [{ ...column, editable: true }],
@@ -474,10 +474,7 @@ describe("the cell editors", () => {
   };
 
   it("saves a number as a number", async () => {
-    const { onCellEdit } = await open(
-      { ...COLUMNS[1]!, editor: "number" },
-      "30"
-    );
+    const { onCellEdit } = open({ ...COLUMNS[1]!, editor: "number" }, "30");
     const field = await screen.findByRole("spinbutton", {
       name: labels.editCell,
     });
@@ -490,7 +487,7 @@ describe("the cell editors", () => {
   });
 
   it("saves a tick at once", async () => {
-    const { onCellEdit } = await open(
+    const { onCellEdit } = open(
       {
         key: "active",
         header: "Active",
@@ -512,7 +509,7 @@ describe("the cell editors", () => {
   });
 
   it("saves the choice the reader makes", async () => {
-    const { onCellEdit } = await open(
+    const { onCellEdit } = open(
       {
         key: "team",
         header: "Team",
@@ -543,7 +540,7 @@ describe("the cell editors", () => {
   });
 
   it("saves several choices together", async () => {
-    const { onCellEdit } = await open(
+    const { onCellEdit } = open(
       {
         key: "tags",
         header: "Tags",
@@ -655,7 +652,7 @@ describe("the group rows", () => {
     mount({
       columns: TEAMED,
       features: [
-        grouping<Person>("team"),
+        grouping<Person>("team", {}),
         bulkActions([{ key: "x", label: "X", onClick: vi.fn() }]),
       ],
     });

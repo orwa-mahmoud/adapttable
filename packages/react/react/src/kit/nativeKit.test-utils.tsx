@@ -91,8 +91,12 @@ const RowActions = createRowActionButtons({
   Menu: ({ label, items }) => (
     <ul aria-label={label}>
       {items.map((item) => (
-        <li key={item.key} aria-disabled={item.disabled} title={item.reason}>
-          <button type="button" onClick={item.onSelect}>
+        <li key={item.key} title={item.reason}>
+          <button
+            type="button"
+            aria-disabled={item.disabled}
+            onClick={item.onSelect}
+          >
             {item.label}
           </button>
         </li>
@@ -515,7 +519,7 @@ export type NativeTableProps = Partial<
   /** The rows. */
   readonly rows: readonly Person[];
   /** The columns. */
-  readonly columns: readonly ColumnDef<Person>[];
+  readonly columns: ColumnDef<Person>[];
   /** The address the table opens at. */
   readonly url?: string;
   /** Filters anchored to their button, wrapped around it, or a page size too. */
