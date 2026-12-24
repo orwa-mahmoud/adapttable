@@ -303,6 +303,12 @@ export function viewsTests(
       throw new Error("the table did not reach the expected state");
     }
 
+    /** How many items the view's first line holds. */
+    const itemsOnFirstLine = (root: ParentNode): number | undefined =>
+      root
+        .querySelector("[data-adapttable-part='view-line']")
+        ?.querySelectorAll("[data-adapttable-part='view-item']").length;
+
     async function layout(
       search: string,
       inputs: Partial<{
@@ -666,10 +672,7 @@ export function viewsTests(
           itemsPerLine: undefined,
           limit: 30,
         });
-        const firstLine = () =>
-          root
-            .querySelector("[data-adapttable-part='view-line']")
-            ?.querySelectorAll("[data-adapttable-part='view-item']").length;
+        const firstLine = () => itemsOnFirstLine(root);
         await until(fixture, () => firstLine() === 3);
         width = 640;
         resize();
@@ -695,14 +698,11 @@ export function viewsTests(
           itemsPerLine: undefined,
           limit: 30,
         });
-        const firstLine = () =>
-          root
-            .querySelector("[data-adapttable-part='view-line']")
-            ?.querySelectorAll("[data-adapttable-part='view-item']").length;
+        const firstLine = () => itemsOnFirstLine(root);
         await until(fixture, () => firstLine() === 3);
         width = 470;
         resize("view-item");
-        await until(fixture, () => firstLine() === 2);
+        await expect.poll(firstLine).toBe(2);
       });
     });
   });

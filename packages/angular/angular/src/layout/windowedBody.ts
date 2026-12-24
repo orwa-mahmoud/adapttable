@@ -17,7 +17,6 @@ import {
   VIRTUAL_OVERSCAN,
 } from "@adapttable/core/binding";
 import {
-  windowGroupedEntries,
   bodyWindowKind,
   type CardGrid,
   cardLineEstimate,
@@ -33,6 +32,7 @@ import {
   planCardLines,
   resolveBodyVirtualization,
   sameCardGrid,
+  windowGroupedEntries,
 } from "@adapttable/core/window";
 import {
   afterRenderEffect,
