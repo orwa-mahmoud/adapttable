@@ -195,9 +195,11 @@
   padding: 16px;
 }
 
+/* Its dialog follows it on the page. It dims the panel or the drawer the dialog
+ * was opened from too, which stands on the same layer. */
 .adapttable-ark-ui-backdrop {
   position: fixed;
-  z-index: 1099;
+  z-index: 1100;
   inset: 0;
   background: rgb(12 18 31 / 42%);
 }
