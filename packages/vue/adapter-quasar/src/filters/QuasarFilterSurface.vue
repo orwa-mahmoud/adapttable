@@ -42,7 +42,8 @@ const drawer = shallowRef<InstanceType<typeof QCard> | null>(null);
 /** QDialog draws its own backdrop beside the drawer it holds. */
 function backdrop(): HTMLElement | null {
   const card: unknown = drawer.value?.$el;
-  if (!(card instanceof HTMLElement)) return null;
+  // The server renders without elements, and without their classes.
+  if (!card || !(card instanceof HTMLElement)) return null;
   return (
     card
       .closest(".q-dialog")

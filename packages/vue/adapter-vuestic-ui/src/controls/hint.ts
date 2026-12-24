@@ -5,8 +5,8 @@ type HintAttrs = Record<string, unknown>;
 
 /** Where the hint mounts: the fullscreen table, else Vuestic UI's own layer. */
 function hintContainer(): HTMLElement | undefined {
-  const fullscreen =
-    typeof document === "undefined" ? null : document.fullscreenElement;
+  if (typeof document === "undefined") return undefined;
+  const fullscreen = document.fullscreenElement;
   return fullscreen instanceof HTMLElement ? fullscreen : undefined;
 }
 
