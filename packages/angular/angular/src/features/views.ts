@@ -78,6 +78,16 @@ function tableNameOf(named: unknown, fallback: string): string {
   return typeof named === "string" && named.trim() !== "" ? named : fallback;
 }
 
+/** Every line, with no space around them: what a print holds. */
+function everyLine(count: number): KeyedVirtualization {
+  return {
+    enabled: false,
+    indices: Array.from({ length: count }, (_, line) => line),
+    paddingTop: 0,
+    paddingBottom: 0,
+  };
+}
+
 /** What a windowed line's element carries: its measure ref and its index. */
 function linePropsOf(
   window: KeyedVirtualization,
@@ -157,7 +167,9 @@ function attachViews<TRow>(
       scrollMargin: computed(() => input.virtualScrollMargin() ?? margin()),
       getScrollElement: inBox ? () => box() : undefined,
       onEndReached: () => {
-        if (table.canLoadMore()) table.loadMore();
+        if (input.printing?.() !== true && table.canLoadMore()) {
+          table.loadMore();
+        }
       },
       // A key is a line of rows: the end of the list is counted in rows.
       itemCount: computed(() => rows().length),
@@ -324,7 +336,10 @@ function attachViews<TRow>(
 
     const virtual = computed((): CustomLayoutVirtual<TRow> | undefined => {
       if (!windowed() || lines === undefined) return undefined;
-      const window = lines.virtualization();
+      const window =
+        input.printing?.() === true
+          ? everyLine(keys().length)
+          : lines.virtualization();
       return {
         lines: window.indices.map((line) => ({
           key: keys()[line] ?? String(line),

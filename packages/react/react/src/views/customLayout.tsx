@@ -83,9 +83,19 @@ function itemAt(
   );
 }
 
+/** Every line, with no space around them: what a print holds. */
+function everyLine(lines: KeyedWindow, count: number): KeyedWindow {
+  return {
+    ...lines,
+    indices: Array.from({ length: count }, (_, line) => line),
+    paddingTop: 0,
+    paddingBottom: 0,
+  };
+}
+
 /** Draw the window and publish the committed scroll and focus targets. */
 function CustomLayoutWindow<TRow>({
-  lines,
+  lines: windowed,
   windowRef,
   keys,
   rows,
@@ -98,6 +108,8 @@ function CustomLayoutWindow<TRow>({
   render,
   layoutOf,
 }: CustomLayoutWindowProps<TRow>): ReactNode {
+  const lines =
+    windowed.printing === true ? everyLine(windowed, keys.length) : windowed;
   const bindBox = useCallback(
     (node: HTMLDivElement | null) => {
       boxRef.current = node;
@@ -444,6 +456,7 @@ export function CustomLayout<TRow>({
         itemCount: rows.length,
         lastItemOf: (line) => Math.min((line + 1) * perLine, rows.length) - 1,
         listRoot: boxRef,
+        printBox: () => (inBox ? boxRef.current : null),
         children: drawLayoutWindow({
           windowRef,
           keys,

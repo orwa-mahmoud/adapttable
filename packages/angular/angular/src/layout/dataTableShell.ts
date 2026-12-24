@@ -751,6 +751,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   private readonly filtersTrigger =
     viewChild<TemplateRef<unknown>>("filtersTrigger");
   private scrollToGridRow: ((rowIndex: number) => void) | undefined;
+  /** The box a host's own layout scrolls in, while one is drawn. */
+  private layoutScrollBox: () => HTMLElement | null = () => null;
   private readonly injector = inject(Injector);
   private readonly hostDocument = inject(DOCUMENT);
   private readonly pendingTasks = inject(PendingTasks);
@@ -1023,6 +1025,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         observePrint(
           owner,
           () =>
+            this.layoutScrollBox() ??
             this.mobileCards()?.scrollElement() ??
             this.desktopTable()?.scrollElement() ??
             null,
@@ -2177,10 +2180,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       virtualScrollMargin: () =>
         featureOptions.virtualScrollMargin as number | undefined,
       phone,
+      printing: this.nativePrinting,
       lines: virtualizer?.lines,
       pageOffset: injectMeasuredWindowScrollMargin,
     });
     this.viewBodySlot?.set(viewsLayout?.body ?? null);
+    this.layoutScrollBox = () =>
+      viewsLayout?.body() ? viewsLayout.scrollBox() : null;
     const scrollRows = computed(
       () => pinnedRows()?.scroll ?? table.source().rows
     );

@@ -558,7 +558,10 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     () => context.state.set(bodyWindowModelKey<TRow>(), model.value),
     { flush: "sync" }
   );
-  watchEffect(() => context.state.set(keyedWindowKey(), useKeyedWindow), {
+  // A layout of the host's own prints whole too.
+  const makeKeyedWindow = (input: KeyedWindowInput) =>
+    useKeyedWindow(input, () => printing.value);
+  watchEffect(() => context.state.set(keyedWindowKey(), makeKeyedWindow), {
     flush: "sync",
   });
   onScopeDispose(() => {
@@ -573,8 +576,15 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
  * A window over a keyed list — the lines of a custom view layout — on the
  * same virtualizers the table body uses. Call it in an effect scope; stopping
  * the scope releases it.
+ *
+ * @param input - The list and where it scrolls.
+ * @param printing - Whether the page is being printed: the window then holds
+ *   every entry.
  */
-export function useKeyedWindow(input: KeyedWindowInput): {
+export function useKeyedWindow(
+  input: KeyedWindowInput,
+  printing: () => boolean = () => false
+): {
   readonly value: KeyedWindowModel;
 } {
   let disposed = false;
@@ -612,6 +622,7 @@ export function useKeyedWindow(input: KeyedWindowInput): {
     const last = items.value.at(-1)?.index;
     const itemCount = input.itemCount?.();
     if (
+      !printing() &&
       endLatch.check(
         active.value,
         itemCount ?? input.keys().length,
@@ -628,7 +639,7 @@ export function useKeyedWindow(input: KeyedWindowInput): {
   });
   return computed(() => ({
     ...keyedWindow({
-      enabled: active.value,
+      enabled: active.value && !printing(),
       count: input.keys().length,
       virtualizer: pair.current(),
       items: items.value,

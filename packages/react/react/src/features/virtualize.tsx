@@ -111,6 +111,8 @@ export function KeyedWindow({
   const lineKeys = useMemo(() => lines.map((line) => line.key), [lines]);
   const { virtualization, scrollToIndex } = useKeyedVirtualizer({
     ...options,
+    // A print draws what is loaded, and asks for no more.
+    onEndReached: printing ? undefined : options.onEndReached,
     scrollMargin: options.scrollMargin ?? measured.scrollMargin,
     ...(lined
       ? {

@@ -619,6 +619,26 @@ export function viewsTests(
         ).toBeLessThan(200);
       });
 
+      it("prints every line, and goes back to its window after", async () => {
+        stubLayout(() => 960);
+        const { fixture, root } = await layout("view=list", {
+          rows: MANY.slice(0, 600),
+          paginationMode: "infinite",
+          maxHeight: 400,
+          windowed: true,
+          limit: 600,
+        });
+        const drawn = () =>
+          root.querySelectorAll("[data-adapttable-part='view-item']").length;
+        await until(fixture, () => drawn() > 0);
+        expect(drawn()).toBeLessThan(200);
+        globalThis.dispatchEvent(new Event("beforeprint"));
+        // `window.print()` reads the page as soon as its listeners return.
+        expect(drawn()).toBe(600);
+        globalThis.dispatchEvent(new Event("afterprint"));
+        await until(fixture, () => drawn() < 200);
+      });
+
       it("measures its items again when the rows change, not on every render", async () => {
         stubLayout(() => 960);
         const { fixture, root } = await layout("view=list", {
