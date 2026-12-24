@@ -171,17 +171,17 @@ every filter lives on a column, or pass standalone defs as above. See
 | `external`    | `boolean`                                                   | `false`               | Leave the filter out of the table's own filter UI, to draw it yourself with `useFilter`.                                                                                                                                                                        |
 | `ai`          | `false \| FilterAiOptions`                                  | visible, options ≤ 50 | Assistant catalog. `false` hides the filter. `{ options: false }` keeps it and omits values. A number sends values only when the static list is that long or shorter (`FILTER_AI_OPTIONS_LIMIT`). `"auto"` and async loaders are never fetched into the prompt. |
 
-| Factory / prop                     | Type                                | Default     | Description                                                                                                                                                                  |
-| ---------------------------------- | ----------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filters([…])`                     | `FilterDef[] \| ReactNode`          | —           | Declarative array → the adapter builds the form; JSX → you draw it (escape hatch). Use `filters([])` when every filter is on a column.                                       |
-| `filters(defs, { mode })`          | `"popover" \| "drawer" \| "header"` | `"popover"` | One container. Popover: anchored card, no backdrop. Drawer: panel + backdrop. Header: the per-column funnel from `headerFilters()`, which alone already selects header mode. |
-| `onClearFilters`                   | `() => void`                        | —           | Notification after the table clears the filters (drawer, chip strip, no-results action).                                                                                     |
-| `filters(defs, { filterLabels })`  | `Record<string, ChipLabelResolver>` | derived     | Per-key chip label resolvers. Derived automatically by declarative filters; needed only for JSX filters (or to override a derived label).                                    |
-| `filters(defs, { extraChips })`    | `ActiveFilterChip[]`                | —           | Extra chips driven by non-URL state, merged with the derived chips.                                                                                                          |
-| `headerFilters({ closeOnSelect })` | `boolean`                           | `false`     | Close a header-filter overlay after a finished single-control write (select/boolean, or a valueless operator). Off by default.                                               |
-| `filters(defs, { fields })`        | `boolean`                           | `true`      | Mount the per-field form inside Filters; `false` leaves only the AND/OR tree. With `headerFilters()` the default is `false`, and `true` keeps the fields in the panel too.   |
-| `filterTypes([…])`                 | `FilterTypeSpec[]`                  | built-ins   | Factory from `@adapttable/<kit>/filters`; extra or replacement filter types merged onto `defaultFilterRegistry`. Same `type` replaces.                                       |
-| `headerFilters()`                  | factory                             | off         | Factory from `@adapttable/<kit>/header-filters`; per-column header filter funnel. Composing it selects header mode. Desktop only. Never stacked with the popover or drawer.  |
+| Factory / prop                     | Type                                | Default     | Description                                                                                                                                                                                          |
+| ---------------------------------- | ----------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filters([…])`                     | `FilterDef[] \| ReactNode`          | —           | Declarative array → the adapter builds the form; JSX → you draw it (escape hatch). Use `filters([])` when every filter is on a column.                                                               |
+| `filters(defs, { mode })`          | `"popover" \| "drawer" \| "header"` | `"popover"` | One container. Popover: anchored card, no backdrop. Drawer: panel + backdrop. Header: the per-column funnel from `headerFilters()`, which alone already selects header mode.                         |
+| `onClearFilters`                   | `() => void`                        | —           | Notification after the table clears the filters (drawer, chip strip, no-results action).                                                                                                             |
+| `filters(defs, { filterLabels })`  | `Record<string, ChipLabelResolver>` | derived     | Per-key chip label resolvers. Derived automatically by declarative filters; needed only for JSX filters (or to override a derived label).                                                            |
+| `filters(defs, { extraChips })`    | `ActiveFilterChip[]`                | —           | Extra chips driven by non-URL state, merged with the derived chips.                                                                                                                                  |
+| `headerFilters({ closeOnSelect })` | `boolean`                           | `false`     | Close a header-filter overlay after a finished single-control write (select/boolean, or a valueless operator). Off by default.                                                                       |
+| `filters(defs, { fields })`        | `boolean`                           | `true`      | Mount the per-field form inside Filters; `false` leaves only the AND/OR tree. With `headerFilters()` the fields leave the panel while the table draws header cells, and `true` keeps them there too. |
+| `filterTypes([…])`                 | `FilterTypeSpec[]`                  | built-ins   | Factory from `@adapttable/<kit>/filters`; extra or replacement filter types merged onto `defaultFilterRegistry`. Same `type` replaces.                                                               |
+| `headerFilters()`                  | factory                             | off         | Factory from `@adapttable/<kit>/header-filters`; per-column header filter funnel. Composing it selects header mode. Desktop only. Never stacked with the popover or drawer.                          |
 
 ## Draw only the widgets you use
 
@@ -325,8 +325,10 @@ The pieces behind the auto-built forms are exported for custom filter UIs:
   are the types.
 - **Header filters**: compose `headerFilters()` and each filterable column
   header gains a funnel that opens that column's field; composing it selects
-  header mode on its own and hides the toolbar Filters button unless the
-  AND/OR tree needs it (`resolveFilterMode` / `FilterChromeMode`). See
+  header mode on its own and hides the toolbar Filters button beside the header
+  cells unless the AND/OR tree needs it (`resolveFilterMode` /
+  `FilterChromeMode`). Cards have no header cells, so the button stays and the
+  panel holds the fields. See
   [header filters](./header-filters.md). `FilterHeaderRow` /
   `FilterHeaderControl` over `FilterHeaderChrome` / `FilterHeaderControlChrome`
   are the building blocks for a custom header. Helpers `filterDefForColumn`

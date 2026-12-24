@@ -13,7 +13,7 @@
 
 Features of an Angular table work together the way they do on their own.
 
-- With `filters()` and `headerFilters()` together, the filters panel opens on the condition builder; `filters(defs, { fields: true })` draws the fields there as well.
+- With `filters()` and `headerFilters()` together, the filters panel of a desktop table opens on the condition builder; `filters(defs, { fields: true })` draws the fields there as well.
 - The column menu opens the filters for its column, groups and ungroups beside `groupingPanel()`, and lists the reorder column to hide or pin.
 - With cell navigation, Ctrl or Cmd with a click on a header selects the column, and so does a plain click on a header that does not sort.
 - Exporting the selected rows follows `selection({ getId })`, nested rows included, and a right-click opens the menu of a child row.

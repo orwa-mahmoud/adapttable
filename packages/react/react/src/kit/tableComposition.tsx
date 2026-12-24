@@ -14,10 +14,7 @@ import {
   type TableErrorState,
   type TableLabels,
 } from "@adapttable/core";
-import {
-  type FiltersFormSlotProps,
-  showSimpleFilterFields,
-} from "@adapttable/core/binding";
+import type { FiltersFormSlotProps } from "@adapttable/core/binding";
 import type { CSSProperties, ReactNode, RefCallback, RefObject } from "react";
 
 import { TableStatusAnnouncer } from "../a11y/TableStatusAnnouncer";
@@ -28,6 +25,8 @@ import { FeatureStateScope } from "../features/featureState";
 import { FeatureSlot } from "../features/providers";
 import { FILTERS_FORM, VIEW_BODY } from "../features/slotKeys";
 import { TABLE_REGION_STATE } from "../features/stateKeys";
+import { panelDrawsFields } from "../filters/panelFields";
+import { useDrawsCards } from "../layout/useDrawsCards";
 import {
   resolveStickyToolbar,
   useStickyToolbarLayout,
@@ -339,7 +338,8 @@ function toolbarOf<TRow>(
 ): ReactNode {
   const toolbar = kit.toolbar<TRow>({
     ...view.toolbarProps,
-    filtersMode: props.filtersMode ?? "popover",
+    // Header mode names no container of its own for the panel: the popover.
+    filtersMode: props.filtersMode === "drawer" ? "drawer" : "popover",
     loadsMore: view.canLoadMore && !view.tableProps.grouping,
     filtersOpen: view.filtersOpen,
     onToggleFilters: view.filtersTrigger.onClick,
@@ -375,10 +375,7 @@ export function TableComposition<TRow>({
   readonly kit: KitTable;
 }): ReactNode {
   const { classNames, sidePanel } = props;
-  const simpleFields = showSimpleFilterFields(
-    props.headerFilters === true || props.filtersMode === "header",
-    props.filterFields
-  );
+  const simpleFields = panelDrawsFields(props, useDrawsCards(props));
   const shell = useDataTableShell<TRow>(
     props,
     (defs, source, registry, labels) => {

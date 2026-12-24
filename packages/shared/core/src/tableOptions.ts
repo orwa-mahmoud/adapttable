@@ -450,6 +450,7 @@ export interface TableOptions<TRow, TNode = unknown> {
   /**
    * Mount the per-field Filters form. Default on. Pass `false` to keep only
    * the AND/OR tree in that chrome — the field list is gone, not hidden.
+   * With header filters the default is off while the table draws header cells.
    */
   filterFields?: boolean;
 

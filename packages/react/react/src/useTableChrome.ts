@@ -10,9 +10,7 @@ import {
   clearSearchAndFilters as clearSearchAndFiltersOf,
   defaultConfirm,
   responsiveColumns,
-  showsCards,
   tableErrorState,
-  VIEWS_STATE,
   warnEditableWithoutWriter,
 } from "@adapttable/core/binding";
 import { parseGroupBy } from "@adapttable/core/grouping";
@@ -30,7 +28,7 @@ import { resolveColumns } from "./columns/resolveColumns";
 import { useFeatureSlotFilled, useFeatureState } from "./features/providers";
 import { ROW_REORDER } from "./features/rowReorderKey";
 import { SELECTION_LIVE } from "./features/slotKeys";
-import { useIsMobile } from "./hooks/useIsMobile";
+import { useDrawsCards } from "./layout/useDrawsCards";
 import { useElementWidth } from "./layout/useElementWidth";
 import type { ComposedTableProps } from "./props";
 import { useStartingSelection } from "./selection/useStartingSelection";
@@ -71,10 +69,7 @@ export function useTableChrome<TRow>(
     confirm: confirmProp,
   } = props;
 
-  const autoMobile = useIsMobile(mobileBreakpoint);
-  // The `views` feature's `cards` mode is the mobile layout at any width.
-  const isMobile =
-    showsCards(useFeatureState(VIEWS_STATE)) || (forceMobile ?? autoMobile);
+  const isMobile = useDrawsCards({ forceMobile, mobileBreakpoint });
   const confirm = confirmProp ?? defaultConfirm;
   // Composed selection holds the ids below the chrome and tells the host there.
   const onSelectionChange = useFeatureSlotFilled(SELECTION_LIVE)

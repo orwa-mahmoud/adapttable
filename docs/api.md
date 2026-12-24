@@ -84,7 +84,7 @@ Options of the `filters` feature from `@adapttable/<kit>/filters`.
 | `mode`         | `"popover" \| "drawer" \| "header"` | `"popover"` | Container for a composed `filters()` feature. Popover: anchored card, no backdrop. Drawer: panel + backdrop. Header: per-column icons; hides the Filters button unless the AND/OR tree is on (`toolbarShowsFilters`). |
 | `filterLabels` | `Record<string, ChipLabelResolver>` | —           | Per-filter-key chip label resolvers. Declarative `filters()` definitions derive them automatically; needed only for hand-drawn JSX filters (or to override a derived label).                                          |
 | `extraChips`   | `ActiveFilterChip[]`                | —           | Extra chips driven by non-URL state, merged with the derived chips.                                                                                                                                                   |
-| `fields`       | `boolean`                           | `true`      | Mount the per-field Filters form; `false` keeps only the AND/OR tree in that chrome.                                                                                                                                  |
+| `fields`       | `boolean`                           | `true`      | Mount the per-field Filters form; `false` keeps only the AND/OR tree in that chrome. With `headerFilters()` the form leaves the panel while the table draws header cells; `true` keeps it.                            |
 
 #### `headerFilters(options?)`
 
@@ -592,7 +592,8 @@ the same map on the page (`PaginatedResponse.facets`,
 `FilterChromeMode` / `toolbarShowsFilters`): each adapter mounts a
 per-column filter icon (the `FILTER_HEADER` slot) on the same extra bag and
 hides the toolbar Filters button unless `source.setFilterTree` is set, so
-the AND/OR tree still has a chrome. The shared layout is `FilterHeaderChrome`
+the AND/OR tree still has a chrome. On cards, which have no header cells, the
+button stays and its panel draws the fields. The shared layout is `FilterHeaderChrome`
 / `FilterHeaderControlChrome` / `FilterHeaderChromeProps` /
 `FilterHeaderControlChromeProps` / `FilterHeaderClassNames` /
 `FilterHeaderSlots` / `FilterHeaderSearchProps` / `FilterHeaderSelectProps`

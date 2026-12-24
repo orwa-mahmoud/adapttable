@@ -8,6 +8,7 @@ import { resolveFilterMode, toolbarShowsFilters } from "@adapttable/core";
 import type { ReactNode } from "react";
 
 import type { TableChrome } from "../chrome/tableChromeContract";
+import { panelDrawsFields } from "../filters/panelFields";
 import type {
   DataTableShellProps,
   DataTableShellToolbarProps,
@@ -34,7 +35,10 @@ export function shellToolbarProps<TRow>(
     toolbar: props.toolbar,
     toolbarSlots: props.toolbarSlots,
     hasFilters: toolbarShowsFilters(
-      resolveFilterMode(props.filtersMode, props.headerFilters),
+      // With the fields in it, the panel is worth opening in every mode.
+      panelDrawsFields(props, chrome.isMobile)
+        ? "popover"
+        : resolveFilterMode(props.filtersMode, props.headerFilters),
       Boolean(filtersNode),
       Boolean(chrome.table.source.setFilterTree)
     ),

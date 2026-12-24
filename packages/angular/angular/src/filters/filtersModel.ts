@@ -72,8 +72,8 @@ export interface FiltersViewInput<TRow> {
   readonly header: boolean;
   /**
    * Mount the per-field form in the Filters panel. Off keeps only the AND/OR
-   * tree there, opened. Not given, the fields show unless the headers carry
-   * them.
+   * tree there, opened. Not given, the fields show unless header cells carry
+   * them; a table drawn as cards has none.
    */
   readonly fields?: boolean;
   readonly closeHeaderFilterOnSelect: boolean;
@@ -105,7 +105,10 @@ export function filtersViewFor<TRow>(
   const keepFocus = (): void => {
     if (input.injector) keepFocusNear("chips", input.injector);
   };
-  const simpleFields = showSimpleFilterFields(input.header, input.fields);
+  // Header filters own the fields while there are header cells to hold them.
+  const simpleFields = computed(() =>
+    showSimpleFilterFields(input.header && !table.isMobile(), input.fields)
+  );
 
   return {
     // Hidden only once every declared filter is drawn by the host.
@@ -132,8 +135,8 @@ export function filtersViewFor<TRow>(
       source: source() as never,
       registry: runtime().registry,
       labels: table.labels(),
-      defaultExpanded: !simpleFields,
-      showSimpleFields: simpleFields,
+      defaultExpanded: !simpleFields(),
+      showSimpleFields: simpleFields(),
     })),
     overlay: computed(() => ({
       open: open(),
