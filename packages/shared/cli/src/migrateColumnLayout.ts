@@ -14,8 +14,8 @@ import {
   afterNext,
   blank,
   expressionEnd,
-  type ImportStatement,
   importsOf,
+  type ImportStatement,
   literally,
   readSource,
   type SourceText,
@@ -80,9 +80,9 @@ const TAG_LAYOUT = new RegExp(
   "g"
 );
 
-/** A layout named in the props of a render call. */
+/** A layout named in the props of a render call, the name held. */
 const PROPS_LAYOUT = new RegExp(
-  String.raw`(?<=[{,]\s*)${LAYOUT_PROP}(?=\s*[:,}])`
+  String.raw`[{,]\s*(${LAYOUT_PROP})(?=\s*[:,}])`
 );
 
 /** The features a tag binds in a template, up to their expression. */
@@ -92,14 +92,14 @@ const BOUND_FEATURES =
 const NAMED_FEATURES = /(?<!\w):features(?=[\s/>])/;
 const JSX_FEATURES = /(?<![\w:.-])features=(?=\{)/;
 /** The features in the props of a render call, up to their expression. */
-const PROPS_FEATURES = /(?<=[{,]\s*)features\s*(?::|(?=[,}]))/;
+const PROPS_FEATURES = /[{,]\s*features\s*(?::|(?=[,}]))/;
 
 /** What may stand between a table's features and their array. */
 const HOLDER = String.raw`(?:(?:computed|signal|shallowRef|ref)(?:<[^()]*>)?\(\s*(?:\(\)\s*=>\s*)?)?`;
 const ARRAY_OPENING = new RegExp(String.raw`^\s*${HOLDER}\[`);
 
 /** The type a variable or a class member declares. */
-const DECLARED_TYPE = String.raw`(?:\s*!?\s*:[^=;,{}()<>\r\n]*(?:<[^=;(){}]*>[^=;,{}()<>\r\n]*)?)?`;
+const DECLARED_TYPE = String.raw`(?:(?:\s*!)?\s*:[^=;,{}()<>\r\n]*(?:<[^=;(){}]*>[^=;,{}()<>\r\n]*)?)?`;
 
 /** A name read or called, and a property of it: `list()`, `state.features`. */
 const NAME_PATH = new RegExp(
@@ -108,7 +108,7 @@ const NAME_PATH = new RegExp(
 
 /** An array entry that is a name, spread or not. */
 const NAMED_ENTRY = new RegExp(
-  String.raw`(?<=(?:^|[[,]|\.\.\.)\s*)(?:this\.)?(${NAME})(?:\(\)|\.value)?(?=\s*(?:[,\]]|$))`,
+  String.raw`(?:^|[[,]|\.\.\.)\s*(?:this\.)?(${NAME})(?:\(\)|\.value)?(?=\s*(?:[,\]]|$))`,
   "g"
 );
 
@@ -149,7 +149,9 @@ const HOST_NAMES = [
 ];
 /** The same read by a Vue template, which finds an import before a prop. */
 const TEMPLATE_NAMES = [
-  /(?<![\w$.:-])columnLayout\b(?!\s*=)/,
+  // Not `{ columnLayout: … }`, where it is a key.
+  /(?<![\w$.:-])columnLayout\b(?!\s*[=:])/,
+  /\?\s*columnLayout\s*:/,
   /(?<!\w):(?:columnLayout|column-layout)(?=[\s/>])/,
 ];
 
@@ -381,7 +383,9 @@ function layoutInProps(
 ): number | undefined {
   for (const range of props) {
     const passed = PROPS_LAYOUT.exec(ownText(text, range, tables));
-    if (passed) return range.start + passed.index;
+    if (!passed) continue;
+    const [found, name = ""] = passed;
+    return range.start + passed.index + found.length - name.length;
   }
   return undefined;
 }
@@ -597,7 +601,10 @@ function readTables(
 }
 
 /** What the command does with a table: nothing, an edit, or a report. */
-type Verdict = "composed" | { readonly at: number } | "not found";
+type Verdict =
+  | { readonly kind: "composed" }
+  | { readonly kind: "add"; readonly at: number }
+  | { readonly kind: "left" };
 
 /** Whether a table needs the feature, and the array that would gain it. */
 function verdictOn(
@@ -609,11 +616,13 @@ function verdictOn(
   const at = features && featuresArrayAt(host, features);
   if (at !== undefined) {
     const entries = markup.slice(at, afterBracket(markup, at - 1) - 1);
-    return appliesLayout(host, entries) ? "composed" : { at };
+    return appliesLayout(host, entries)
+      ? { kind: "composed" }
+      : { kind: "add", at };
   }
   // A layout feature anywhere in the file is its only table's.
   const written = `${code}\n${features?.text ?? ""}`;
-  return alone && host.layoutCall.test(written) ? "composed" : "not found";
+  return { kind: alone && host.layoutCall.test(written) ? "composed" : "left" };
 }
 
 /**
@@ -656,12 +665,12 @@ export function migrateColumnLayoutFile(
   const issues: MigrationIssue[] = [];
   for (const table of laidOut) {
     const verdict = verdictOn(host, table, count === 1);
-    if (verdict === "composed") continue;
-    if (verdict !== "not found" && !mixesKits) {
+    if (verdict.kind === "composed") continue;
+    if (verdict.kind === "add" && !mixesKits) {
       arrays.add(verdict.at);
       continue;
     }
-    const reason = verdict === "not found" ? NOT_ONE_ARRAY : TWO_KITS;
+    const reason = verdict.kind === "left" ? NOT_ONE_ARRAY : TWO_KITS;
     issues.push(
       leftTable(source, table.markup, table.layoutAt, feature.entry, reason)
     );
