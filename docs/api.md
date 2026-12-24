@@ -4154,8 +4154,8 @@ header filter funnel draws (`HeaderFilterTrigger`), and
 `syncNativeDialog` opens and closes a native `<dialog>`.
 `rowActionItems(actions, row)` and `bulkActionItems(actions, ids)` list what a
 kit draws as `ActionItem`s — icon, danger colour, reason and whether it is
-disabled — and `AdaptActionIcon` draws the icon. `rowEditButtonFace`
-(`RowEditButtonFace`) is the glyph and label of a row edit button, and
+disabled — and `AdaptActionIcon` draws the icon. `RowEditButtonSlotProps`
+gives a row edit button its glyph or label (`RowEditButtonFace`), and
 `FIND_GLYPH` the glyphs of the find bar. A kit's slots read
 `ContextMenuSurfaceSlotProps`, `ContextMenuItemSlotProps`,
 `CommandInputSlotProps`, `CommandItemSlotProps`, `SidePanelFrameSlotProps`,

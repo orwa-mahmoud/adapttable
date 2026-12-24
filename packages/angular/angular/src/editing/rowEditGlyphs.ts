@@ -41,14 +41,22 @@ export type RowEditButtonFace =
   | { readonly kind: "label" };
 
 /**
+ * What a kit's row-mode button is given: the control, and what to draw in it.
+ *
+ * @public
+ */
+export interface RowEditButtonSlotProps extends RowEditButtonProps {
+  /** The glyph, the host's icon, or the label. */
+  readonly face: RowEditButtonFace;
+}
+
+/**
  * Resolve what a row-mode control draws. The host's `icon` wins: a value
  * replaces the glyph and `false` asks for the label as text; with neither, the
  * part's own glyph is drawn and the label becomes the tooltip.
  *
  * @param props - The control's props.
  * @returns What to draw inside the button.
- *
- * @public
  */
 export function rowEditButtonFace({
   icon,

@@ -46,6 +46,10 @@ import {
   type EditableCellSlots,
   type LabeledEditableCellEditorCtrl,
 } from "./editableCellShared";
+import {
+  rowEditButtonFace,
+  type RowEditButtonSlotProps,
+} from "./rowEditGlyphs";
 
 export type { LabeledEditableCellEditorCtrl } from "./editableCellShared";
 export type { BatchEditingState, RowEditingState } from "@adapttable/angular";
@@ -167,50 +171,45 @@ export class AdaptRowEditActionsChrome<TRow> {
     rowEditActionsLayout(this.controls(), this.conflict(), this.showBegin())
   );
 
-  protected readonly beginProps = computed((): RowEditButtonProps => {
-    const controls = this.controls();
-    const icons = this.icons();
-    return {
-      label: controls.editLabel,
-      part: "row-edit-begin",
-      icon: icons?.begin,
-      className: this.buttonClassName(),
-      onClick: (event: { stopPropagation: () => void }) => {
-        event.stopPropagation();
-        controls.begin();
-      },
-    };
+  protected readonly beginProps = computed(() => {
+    const { editLabel, begin } = this.controls();
+    return this.button("row-edit-begin", editLabel, this.icons()?.begin, begin);
   });
 
-  protected readonly saveProps = computed((): RowEditButtonProps => {
-    const controls = this.controls();
-    const icons = this.icons();
-    return {
-      label: controls.saveLabel,
-      part: "row-edit-save",
-      icon: icons?.save,
-      className: this.buttonClassName(),
-      onClick: (event: { stopPropagation: () => void }) => {
-        event.stopPropagation();
-        controls.save();
-      },
-    };
+  protected readonly saveProps = computed(() => {
+    const { saveLabel, save } = this.controls();
+    return this.button("row-edit-save", saveLabel, this.icons()?.save, save);
   });
 
-  protected readonly cancelProps = computed((): RowEditButtonProps => {
-    const controls = this.controls();
-    const icons = this.icons();
-    return {
-      label: controls.cancelLabel,
-      part: "row-edit-cancel",
-      icon: icons?.cancel,
+  protected readonly cancelProps = computed(() => {
+    const { cancelLabel, cancel } = this.controls();
+    return this.button(
+      "row-edit-cancel",
+      cancelLabel,
+      this.icons()?.cancel,
+      cancel
+    );
+  });
+
+  /** One control. Its press is not also a press on the row. */
+  private button(
+    part: RowEditButtonProps["part"],
+    label: string,
+    icon: RowEditButtonProps["icon"],
+    press: () => void
+  ): RowEditButtonSlotProps {
+    const props: RowEditButtonProps = {
+      label,
+      part,
+      icon,
       className: this.buttonClassName(),
       onClick: (event: { stopPropagation: () => void }) => {
         event.stopPropagation();
-        controls.cancel();
+        press();
       },
     };
-  });
+    return { ...props, face: rowEditButtonFace(props) };
+  }
 }
 
 /**

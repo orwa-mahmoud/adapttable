@@ -3,16 +3,10 @@ import {
   AdaptRowEditActionsChrome,
   type RowEditActionsProps,
   type RowEditActionsSlots,
-  rowEditButtonFace,
-  type RowEditButtonProps,
+  type RowEditButtonSlotProps,
 } from "@adapttable/angular/adapter";
 import { ɵTAIGA_CONTROLS as TAIGA_CONTROLS } from "@adapttable/taiga-ui";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 /**
  * Native row-edit actions — the kit fill for {@link ROW_EDIT_ACTIONS}.
@@ -33,7 +27,7 @@ import {
   `,
   template: `
     @let p = props();
-    @let face = content();
+    @let face = p.face;
     <button
       tuiButton
       size="s"
@@ -60,9 +54,7 @@ import {
   `,
 })
 class AdaptRowEditButton {
-  readonly props = input.required<RowEditButtonProps>();
-
-  protected readonly content = computed(() => rowEditButtonFace(this.props()));
+  readonly props = input.required<RowEditButtonSlotProps>();
 }
 
 /**

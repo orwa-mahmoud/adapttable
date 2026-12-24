@@ -178,7 +178,7 @@ export {
 } from "./editing/rowEditGate";
 export {
   type RowEditButtonFace,
-  rowEditButtonFace,
+  type RowEditButtonSlotProps,
 } from "./editing/rowEditGlyphs";
 export { rowEditingSignature, rowIsDirty } from "./editing/rowEditingHelpers";
 export { AdaptExportAnnouncer } from "./export/exportAnnouncer";

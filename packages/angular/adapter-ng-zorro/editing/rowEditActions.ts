@@ -6,15 +6,9 @@ import {
   AdaptRowEditActionsChrome,
   type RowEditActionsProps,
   type RowEditActionsSlots,
-  rowEditButtonFace,
-  type RowEditButtonProps,
+  type RowEditButtonSlotProps,
 } from "@adapttable/angular/adapter";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { NzButtonModule } from "ng-zorro-antd/button";
 
 /** One row-mode control: its glyph, the host's icon, or its label. */
@@ -32,7 +26,7 @@ import { NzButtonModule } from "ng-zorro-antd/button";
   `,
   template: `
     @let p = props();
-    @let face = content();
+    @let face = p.face;
     <button
       nz-button
       nzSize="small"
@@ -59,9 +53,7 @@ import { NzButtonModule } from "ng-zorro-antd/button";
   `,
 })
 class AdaptRowEditButton {
-  readonly props = input.required<RowEditButtonProps>();
-
-  protected readonly content = computed(() => rowEditButtonFace(this.props()));
+  readonly props = input.required<RowEditButtonSlotProps>();
 }
 
 /**
