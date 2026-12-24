@@ -4130,6 +4130,10 @@ room below an open origin, updating on resize and scroll; it does not position
 or draw the overlay. `placeMenuAtPoint`, `floatMenu`, `FLOATING_MENU_STYLE` and
 `PlaceFloatingMenu` place a kit's menus, and `injectTableHostDisplay()` is the
 `display` of a part that may sit on a native table element.
+`AdaptFilterHeaderRowModel` and `AdaptFilterHeaderControlModel` hold the inputs of
+a kit's filter header row and of one compact header filter; the kit gives them its
+`FilterHeaderSlots` and a template over `AdaptFilterHeaderChrome` or
+`AdaptFilterHeaderControlChrome`.
 `injectBulkBarRunner(props)` returns a `BulkBarRunner`: it reads live bulk-action
 labels and confirmation options when invoked and clears selection only on
 success. `keepFocusNear(part, injector)`, called before a pressed control goes

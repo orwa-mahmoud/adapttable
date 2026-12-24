@@ -8,18 +8,14 @@ import {
   type BooleanChoice,
   defaultFilterRegistry,
   type FilterDef,
-  type FilterFormSource,
   type FilterOption,
-  type FilterTypeRegistry,
   renderRegisteredFilter,
-  type TableLabels,
   type TextOp,
 } from "@adapttable/core";
 import {
   booleanFilterWidget,
   drawnFilterDefs,
   filterDefForColumn,
-  type FilterHeaderClassNames,
   type FilterHeaderMultiProps,
   type FilterHeaderRangeProps,
   type FilterHeaderSearchProps,
@@ -40,7 +36,6 @@ import {
   Component,
   computed,
   effect,
-  ElementRef,
   inject,
   Injector,
   input,
@@ -54,6 +49,10 @@ import { resolveRenderer } from "../cell";
 import { isComponentType } from "../componentType";
 import { AdaptControl } from "../control";
 import { AdaptColumnSpacer } from "../virtual/columnSpacer";
+import {
+  AdaptFilterHeaderControlModel,
+  AdaptFilterHeaderRowModel,
+} from "./filterHeaderModels";
 
 /**
  * The kit's controls for one header-filter cell. Each is a standalone
@@ -92,7 +91,6 @@ function joinClass(
   selector: "adapt-filter-header-control-chrome",
   imports: [AdaptControl, NgComponentOutlet, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
   template: `
     @let content = custom();
     @if (content.renderer?.template; as template) {
@@ -158,21 +156,14 @@ function joinClass(
     }
   `,
 })
-export class AdaptFilterHeaderControlChrome<TRow> implements OnInit {
-  /** The filter this control edits. */
-  readonly def = input.required<FilterDef<TRow>>();
-  /** Reads and writes the active filter values. */
-  readonly source = input.required<FilterFormSource<TRow>>();
-  /** Resolved labels, every key filled. */
-  readonly labels = input.required<Required<TableLabels>>();
+export class AdaptFilterHeaderControlChrome<TRow>
+  extends AdaptFilterHeaderControlModel<TRow>
+  implements OnInit
+{
   /** The kit's controls for each filter shape. */
   readonly slots = input.required<FilterHeaderSlots>();
-  /** Class for the control. */
-  readonly className = input<string>();
   /** Class for a multi-select menu. */
   readonly menuClassName = input<string>();
-  /** Custom filter types, beyond the built-ins. */
-  readonly registry = input<FilterTypeRegistry>();
 
   /** Choices for a select or multi cell. Empty until `ngOnInit`. */
   protected readonly options = signal<readonly FilterOption[]>([]);
@@ -335,21 +326,6 @@ export class AdaptFilterHeaderControlChrome<TRow> implements OnInit {
 }
 
 /**
- * How a part that may sit on its own tag or on a native table element lays
- * out. Its own tag has no box, so the rows and cells inside it join the table
- * around it; a `<thead>` or `<tr>` keeps the display the table gives it.
- *
- * @returns The host's `display`, or null to leave it alone.
- *
- * @public
- */
-export function injectTableHostDisplay(): "contents" | null {
-  const { localName } =
-    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  return localName.includes("-") ? "contents" : null;
-}
-
-/**
  * Second header row of per-column quick filters. Pads and spacers match the
  * leaf header so sticky, pin offsets and column windowing stay aligned.
  * Renders nothing when the row is disabled or there is no definition.
@@ -369,7 +345,6 @@ export function injectTableHostDisplay(): "contents" | null {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    "[style.display]": "display",
     "[attr.data-adapttable-part]": "isRow() ? 'filter-header-row' : null",
     "[attr.aria-label]": "isRow() ? labels().headerFilters : null",
     "[attr.hidden]": "display === null && !shown() ? '' : null",
@@ -451,52 +426,11 @@ export function injectTableHostDisplay(): "contents" | null {
     </ng-template>
   `,
 })
-export class AdaptFilterHeaderChrome<TRow> {
-  /** When false the row does not render, even if definitions exist. */
-  readonly enabled = input(true);
-  /** Visible columns, so each filter lands under its own header. */
-  readonly columns = input.required<readonly { readonly key: string }[]>();
-  /** Filter definitions to render. */
-  readonly defs = input.required<readonly FilterDef<TRow>[]>();
-  /** Reads and writes the active filter values. */
-  readonly source = input.required<FilterFormSource<TRow>>();
-  /** Resolved labels, every key filled. */
-  readonly labels = input.required<Required<TableLabels>>();
+export class AdaptFilterHeaderChrome<
+  TRow,
+> extends AdaptFilterHeaderRowModel<TRow> {
   /** The kit's controls for each filter shape. */
   readonly slots = input.required<FilterHeaderSlots>();
-  /** Custom filter types, beyond the built-ins. */
-  readonly registry = input<FilterTypeRegistry>();
-  /** Whether an expansion column is injected. */
-  readonly expandable = input(false);
-  /** Whether a reorder column is injected. */
-  readonly showReorder = input(false);
-  /** Whether a selection column is injected. */
-  readonly selection = input(false);
-  /** Whether an actions column is injected. */
-  readonly showActions = input(false);
-  /** Widths standing in for columns outside the window. */
-  readonly columnSpacers = input<{
-    readonly start: number;
-    readonly end: number;
-  }>();
-  /** Width and sticky offsets for a column's filter cell. */
-  readonly cellStyle =
-    input<
-      (column: {
-        readonly key: string;
-      }) => Readonly<Record<string, string>> | undefined
-    >();
-  /** Edge a column is pinned to, absent when it floats. */
-  readonly pinSide = input<(key: string) => "start" | "end" | undefined>();
-  /** Style for the spacer cells at either end. */
-  readonly padStyle = input<Readonly<Record<string, string>>>();
-  /** Present only when the row sticks, for styling hooks. */
-  readonly stickyAttr = input<true>();
-  /** Per-part classes for the row. */
-  readonly classNames = input<FilterHeaderClassNames>();
-
-  /** The host's `display`: null when the host is a table row. */
-  protected readonly display = injectTableHostDisplay();
 
   /** The row is drawn only when it is enabled and has a definition. */
   protected readonly shown = computed(

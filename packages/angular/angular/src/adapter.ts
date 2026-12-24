@@ -201,10 +201,14 @@ export {
   createFilterFieldId,
 } from "./filters/filterFieldModels";
 export {
+  AdaptFilterHeaderControlModel,
+  AdaptFilterHeaderRowModel,
+  injectTableHostDisplay,
+} from "./filters/filterHeaderModels";
+export {
   AdaptFilterHeaderChrome,
   AdaptFilterHeaderControlChrome,
   type FilterHeaderSlots,
-  injectTableHostDisplay,
 } from "./filters/filterHeaderRow";
 export {
   AdaptFilterTreeChrome,
