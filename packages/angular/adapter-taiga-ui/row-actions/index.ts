@@ -53,7 +53,6 @@ export function rowActions<TRow>(
   return {
     ...base,
     implementations: {
-      ...base.implementations,
       [FEATURE_IMPLEMENTATIONS.rowActionHint.id]: AdaptRowActionHint,
     },
     apply: (input) => ({
