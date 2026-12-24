@@ -45,9 +45,9 @@ export function observeEdit<TRow>(
   try {
     handler(event);
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
     devWarn(
-      `an onEdit* handler threw (${detail}) — the table ignored it so the commit could finish`
+      "an onEdit* handler threw — the table ignored it so the commit could finish",
+      error
     );
   }
 }

@@ -87,7 +87,8 @@ export function deferredExportWriter(
       whenIdle(() => {
         load().catch((error: unknown) => {
           devWarn(
-            `Preloading the ${extension} export writer failed; the next export loads it again. Reason: ${String(error)}`
+            `Preloading the ${extension} export writer failed; the next export loads it again.`,
+            error
           );
         });
       }),

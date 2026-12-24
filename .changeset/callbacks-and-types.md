@@ -35,3 +35,4 @@ Your own types flow through a table's features.
 - Every entry exports the types its own functions take and return. React's `tree()` options are `TreeFeatureOptions`, from `@adapttable/react/features`, the name Vue and Angular use.
 - A `groupFilter` or `groupSort` function that reads your own state, such as a threshold, is asked again when you hand over a new one, over the same rows.
 - A tree says how many rows it holds without its header row, as every other table does, so a screen reader ends on "row 61 of 61".
+- A development warning about a handler that threw, an export that was refused or filter options that did not load carries the error itself, with its stack.

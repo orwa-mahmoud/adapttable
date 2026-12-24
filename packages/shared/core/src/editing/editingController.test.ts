@@ -58,16 +58,18 @@ describe("observeEdit", () => {
     const handler = vi.fn();
     observeEdit(handler, event);
     expect(handler).toHaveBeenCalledWith(event);
+    const boom = new Error("boom");
     observeEdit(() => {
-      throw new Error("boom");
+      throw boom;
     }, event);
     // A host may throw anything, not only an Error.
     const notAnError: unknown = "plain";
     observeEdit(() => {
       throw notAnError;
     }, event);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("(boom)"));
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("(plain)"));
+    const said: unknown = expect.stringContaining("onEdit* handler threw");
+    expect(warn).toHaveBeenCalledWith(said, boom);
+    expect(warn).toHaveBeenCalledWith(said, "plain");
   });
 });
 

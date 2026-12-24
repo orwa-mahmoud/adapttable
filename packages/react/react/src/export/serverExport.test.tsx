@@ -778,7 +778,8 @@ describe("useExportHandler", () => {
     // …and the failure is reported rather than swallowed or left to float as
     // an unhandled rejection in the host's error reporting.
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("exportCsv.request rejected")
+      expect.stringContaining("exportCsv.request rejected"),
+      expect.objectContaining({ message: "backend said no" })
     );
   });
 

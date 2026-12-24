@@ -38,10 +38,9 @@ function loadWindowFeature(): Promise<StaticTableFeature | undefined> {
     .then((mod) => mod.virtualize())
     .catch((error: unknown) => {
       windowFailed.value = true;
-      const detail =
-        error instanceof Error ? (error.stack ?? error.message) : String(error);
       devWarn(
-        `The row window did not load. Reload the page to try again.\n${detail}`
+        "The row window did not load. Reload the page to try again.",
+        error
       );
       return undefined;
     });
