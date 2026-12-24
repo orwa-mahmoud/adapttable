@@ -85,8 +85,8 @@ function LiveColumnLayout<TRow>({
   }, [columns, state.pinned, state.widths]);
   // The table sized its cells before this layout: a width the user dragged, and
   // the shares of the columns still shown, are known only here.
-  const { table: declaredTable } = chrome;
-  const table = useMemo(() => {
+  const { getCellProps, getHeaderCellProps } = chrome.table;
+  const cellSizing = useMemo(() => {
     const shares = columnFlexShares({
       columns,
       fitColumns: props.fitColumns,
@@ -96,15 +96,22 @@ function LiveColumnLayout<TRow>({
       const style = columnSizeStyle(column, shares, state.widths[column.key]);
       return style ? mergeProps({ style }, cell) : cell;
     };
-    const live: typeof declaredTable = {
-      ...declaredTable,
-      getCellProps: (column, cell) =>
-        declaredTable.getCellProps(column, sized(column, cell)),
+    const live: Pick<
+      ChromeExtraSlotProps<TRow>["chrome"]["table"],
+      "getCellProps" | "getHeaderCellProps"
+    > = {
+      getCellProps: (column, cell) => getCellProps(column, sized(column, cell)),
       getHeaderCellProps: (column, cell) =>
-        declaredTable.getHeaderCellProps(column, sized(column, cell)),
+        getHeaderCellProps(column, sized(column, cell)),
     };
     return live;
-  }, [declaredTable, columns, props.fitColumns, state.widths]);
+  }, [
+    getCellProps,
+    getHeaderCellProps,
+    columns,
+    props.fitColumns,
+    state.widths,
+  ]);
   const root = chrome.rootRef;
   const autoSizeColumns = useCallback(() => {
     if (!root.current) return;
@@ -129,7 +136,7 @@ function LiveColumnLayout<TRow>({
     <FeatureStateScope stateKey={COLUMN_SIZING_STATE} value={sizing}>
       {children({
         ...chrome,
-        table,
+        table: { ...chrome.table, ...cellSizing },
         allColumns,
         columns,
         columnLayout: { ...columnLayout, pinOffset },
