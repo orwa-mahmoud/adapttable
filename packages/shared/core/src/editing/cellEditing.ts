@@ -1,7 +1,7 @@
 import type { ColumnModelEditor, SortableValue } from "../contracts/columns";
 import type { RowCallback } from "../contracts/rowCallback";
 import type { DisplayValue } from "../display";
-import { dateTimeText } from "../export/dateText";
+import { dateDayText, localDateTimeInput } from "../export/dateText";
 import {
   currentFeatureHost,
   type FeatureHostState,
@@ -401,18 +401,23 @@ export function readEditableCellValue<TRow>(
   column: EditableColumnLike<TRow>,
   host?: FeatureHostState
 ): string {
-  const seed = readSeed(row, column);
+  const editor = resolveCellEditor(column, host);
+  const seed = readSeed(row, column, editor);
   // A date editor holds a day, a time editor holds a time of day: trim the
   // stored value to the part its own input can hold, or the browser rejects it
   // and the editor opens empty.
-  return trimToEditor(seed, resolveCellEditor(column, host));
+  return trimToEditor(seed, editor);
 }
 
 /** The raw seed, before the editor's own shape is applied. */
-function readSeed<TRow>(row: TRow, column: EditableColumnLike<TRow>): string {
+function readSeed<TRow>(
+  row: TRow,
+  column: EditableColumnLike<TRow>,
+  editor: CellEditor | null
+): string {
   if (column.editValue) return column.editValue(row);
-  if (column.sortValue) return stringifyEditSeed(column.sortValue(row));
-  return stringifyEditSeed(getPath(row, column.key));
+  if (column.sortValue) return stringifyEditSeed(column.sortValue(row), editor);
+  return stringifyEditSeed(getPath(row, column.key), editor);
 }
 
 /** Cut a `YYYY-MM-DDTHH:mm` seed down to what a date or time input holds. */
@@ -425,7 +430,7 @@ function trimToEditor(seed: string, editor: CellEditor | null): string {
   return seed;
 }
 
-function stringifyEditSeed(value: unknown): string {
+function stringifyEditSeed(value: unknown, editor: CellEditor | null): string {
   if (value === null || value === undefined) return "";
   if (
     typeof value === "string" ||
@@ -439,10 +444,10 @@ function stringifyEditSeed(value: unknown): string {
   if (Array.isArray(value)) {
     return formatMultiDraft(value.map(String));
   }
-  // A Date seeds the date editors with the day and time every other cell text
-  // gives it, in the `YYYY-MM-DDTHH:mm` shape their inputs hold.
+  // A Date seeds a day editor with the day every other cell text gives it, and
+  // an editor with a clock with its local time.
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    return dateTimeText(value).replace(" ", "T");
+    return editor === "date" ? dateDayText(value) : localDateTimeInput(value);
   }
   return "";
 }

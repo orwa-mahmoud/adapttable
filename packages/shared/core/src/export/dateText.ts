@@ -42,6 +42,11 @@ export function isDateOnly(date: Date): boolean {
  */
 export function wallClockMs(date: Date): number {
   if (isUtcMidnight(date) && !isLocalMidnight(date)) return date.getTime();
+  return localClockMs(date);
+}
+
+/** The local day and time, whatever the clock says, as {@link wallClockMs}. */
+function localClockMs(date: Date): number {
   return Date.UTC(
     date.getFullYear(),
     date.getMonth(),
@@ -69,4 +74,13 @@ export function dateTimeText(date: Date): string {
     .toISOString()
     .slice(0, 16)
     .replace("T", " ");
+}
+
+/**
+ * The local day and time in the `YYYY-MM-DDTHH:mm` shape of a date-and-time
+ * input. A moment that is midnight in UTC is no day of its own here: the
+ * reader edits its clock.
+ */
+export function localDateTimeInput(date: Date): string {
+  return new Date(localClockMs(date)).toISOString().slice(0, 16);
 }
