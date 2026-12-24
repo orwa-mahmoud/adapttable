@@ -1,6 +1,6 @@
 import { h, type VNode } from "vue";
 
-import { ElementDateInput } from "./ElementDateInput";
+import { ElementDateField } from "./ElementDateField";
 import ElementInput from "./ElementInput.vue";
 
 /** What a filter or an editor hands the field that holds its value. */
@@ -28,5 +28,5 @@ export function elementValueField(
 ): VNode {
   const { type, ...field } = props;
   if (type !== "date") return h(ElementInput, props);
-  return h(ElementDateInput, { ...field, ...date });
+  return h(ElementDateField, { ...field, ...date });
 }
