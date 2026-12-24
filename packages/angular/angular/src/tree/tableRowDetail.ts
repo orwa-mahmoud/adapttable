@@ -4,6 +4,7 @@ import {
   injectRowExpansion,
   type MaybeSignal,
   type NestedTableFor,
+  readMaybe,
   type Renderer,
   type RowDetailContext,
 } from "@adapttable/angular";
@@ -16,8 +17,6 @@ import {
   type Signal,
   untracked,
 } from "@angular/core";
-
-import { readMaybe } from "../store";
 
 /**
  * The live row detail while `rowDetail()` or `nestedTable()` is composed.

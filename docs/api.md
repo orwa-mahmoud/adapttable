@@ -4243,9 +4243,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `virtualize` (`VirtualizeImplementation`), `density` (`injectDensity`) and
   `fullscreen` (`injectFullscreen`). What the table draws from is built by the
   feature too, under `filtersView`, `groupingModel`, `groupingPanelModel`,
-  `rowDetailModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`: the
-  built-in factories file these, so extend a built-in feature rather than
-  writing one with its id.
+  `rowPinningModel`, `rowReorderModel` and `treeModel`; the built-in factories
+  file these. `feature(id, patch)` files the code of the options its patch sets:
+  `densityChooser`, `filters`, `fullscreen`, `headerFilters` and
+  `resizableColumns`.
   The filter engine travels under core's `FILTER_ENGINE` key. The adapter
   entry's `coreDensityChooser`, `coreExportCsv`, `coreFilters`,
   `coreFindInTable`, `coreFullscreen` and `coreHeaderFilters` are the core

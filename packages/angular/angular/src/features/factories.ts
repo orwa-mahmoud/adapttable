@@ -9,6 +9,8 @@ import {
   type AdaptTableFeature,
   columnLayoutFor,
   FEATURE_IMPLEMENTATIONS,
+  injectDensity,
+  injectFullscreen,
   type MaybeSignalOptional,
   withFeatureImplementation,
 } from "@adapttable/angular";
@@ -29,6 +31,7 @@ import {
 } from "@adapttable/core";
 import {
   type ColumnMenuOptions,
+  columnResizeHandleProps,
   coreBulkActions,
   coreCellSpan,
   coreCollapsibleColumnGroups,
@@ -149,6 +152,45 @@ export interface RowAppearanceOptions<TRow> {
   readonly rowHeight?: RowHeight<TRow>;
 }
 
+/** A feature that turns filters on brings the view the table draws from. */
+function filtersFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureModel(base, "filtersView", filtersViewFor);
+}
+
+/**
+ * The code an option runs on, for a patch that sets the option without its
+ * factory. A filter patch brings no engine: its filters run on the one a
+ * filters feature beside it brings.
+ */
+const OPTION_CODE: Readonly<
+  Record<string, (base: AdaptTableFeature) => AdaptTableFeature>
+> = {
+  densityChooser: (base) =>
+    withFeatureImplementation(
+      base,
+      FEATURE_IMPLEMENTATIONS.density,
+      injectDensity
+    ),
+  filters: filtersFeature,
+  fullscreen: (base) =>
+    withFeatureImplementation(
+      base,
+      FEATURE_IMPLEMENTATIONS.fullscreen,
+      injectFullscreen
+    ),
+  headerFilters: filtersFeature,
+  resizableColumns: layoutFeature,
+};
+
+/** A patch that resizes columns, with the handle the table draws for it. */
+function withResizeHandle(patch: FeaturePatch): FeaturePatch {
+  if (patch.resizableColumns !== true) return patch;
+  return {
+    ...patch,
+    assembly: { columnResizeHandleProps, ...(patch.assembly as object) },
+  };
+}
+
 /**
  * A host plugin or an ad-hoc patch, on the same surface as the built-ins.
  *
@@ -168,7 +210,10 @@ export function feature(
   patch: FeaturePatch = {},
   setup?: AdaptTableFeature["setup"]
 ): AdaptTableFeature {
-  const base: AdaptTableFeature = coreFeature(id, patch);
+  let base: AdaptTableFeature = coreFeature(id, withResizeHandle(patch));
+  for (const [option, withCode] of Object.entries(OPTION_CODE)) {
+    if (patch[option]) base = withCode(base);
+  }
   return setup ? { ...base, setup } : base;
 }
 
@@ -409,14 +454,12 @@ export function selection<TRow = unknown>(
 export function headerFilters(
   options?: HeaderFilterOptions
 ): AdaptTableFeature {
-  return withFeatureModel(
+  return filtersFeature(
     withFeatureImplementation(
       coreHeaderFilters(options),
       FILTER_ENGINE,
       FILTER_ENGINE_IMPL
-    ),
-    "filtersView",
-    filtersViewFor
+    )
   );
 }
 
