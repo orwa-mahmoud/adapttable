@@ -97,6 +97,20 @@
   padding: 0 0.75rem 0.5rem;
   list-style: none;
 }
+/* A long value wraps, and Taiga's chip height is a floor. */
+[data-adapttable-kit="taiga-ui"] [data-adapttable-part="chip"][tuiChip] {
+  block-size: auto;
+  min-block-size: var(--t-size);
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  [data-adapttable-kit="taiga-ui"] [data-adapttable-part="chip-remove"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
 [data-adapttable-kit="taiga-ui"] [data-adapttable-part="scroll-box"] {
   max-inline-size: 100%;
   overflow: auto;
