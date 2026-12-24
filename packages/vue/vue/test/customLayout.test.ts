@@ -637,6 +637,23 @@ describe("views: a windowed host layout", () => {
     await until(() => part("view-item") !== null);
   });
 
+  it("lets Tab enter the list when the item it left is scrolled out of the window", async () => {
+    stubLayout(() => 960);
+    let latest: CustomLayoutView<Invoice> | undefined;
+    linesTable((view) => (latest = view), { limit: 2000 });
+    await until(() => part("view-line") !== null);
+    latest?.virtual?.scrollToIndex(1500);
+    await until(
+      () =>
+        document.querySelector("[data-adapttable-item-index='0']") === null &&
+        part("view-item") !== null
+    );
+    const entries = document.querySelectorAll<HTMLElement>(
+      "[data-adapttable-part='view-item'][tabindex='0']"
+    );
+    expect(entries).toHaveLength(1);
+  });
+
   it("loads the next page when the window reaches the last line", async () => {
     stubLayout(() => 960);
     const counts: number[] = [];
