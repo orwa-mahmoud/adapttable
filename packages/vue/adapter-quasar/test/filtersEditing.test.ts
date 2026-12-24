@@ -356,7 +356,10 @@ describe("Quasar filters and editors", () => {
   });
   it("opens the kit popover, filters the actual table, and removes active chips", async () => {
     const wrapper = table([
-      filters<Row>([{ key: "name", type: "text" }], { tree: true }),
+      filters<Row>([{ key: "name", type: "text" }], {
+        tree: true,
+        fields: true,
+      }),
       headerFilters(),
     ]);
     await wrapper.get(part("filters-button")).trigger("click");

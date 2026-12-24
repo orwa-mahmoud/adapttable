@@ -424,7 +424,7 @@ it.each(["popover", "drawer"] as const)(
           features: [
             filters<{ id: string; name: string }>(
               [{ key: "name", type: "text", label: "Person" }],
-              { mode }
+              { mode, fields: true }
             ),
             headerFilters(),
           ],

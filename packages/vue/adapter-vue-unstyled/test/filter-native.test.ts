@@ -227,7 +227,10 @@ describe("native filter controls", () => {
         urlSync: false,
         dir: "rtl",
         features: [
-          filters<Row>([{ key: "name", type: "text" }], { tree: true }),
+          filters<Row>([{ key: "name", type: "text" }], {
+            tree: true,
+            fields: true,
+          }),
           headerFilters(),
         ],
       })
