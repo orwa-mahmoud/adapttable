@@ -110,7 +110,6 @@ import {
   BATCH_EDIT_BAR,
   BULK_BAR,
   type BulkBarSlotProps,
-  chromeEmptyUnderHeader,
   chromeFeatureNotices,
   COLUMN_MENU,
   type ColumnMenuSlotProps,
@@ -472,9 +471,10 @@ function cellAttrsWithFind<TRow>(
  */
 export interface TableView<TRow> extends TableSurfaceView<TRow> {
   /**
-   * The empty view stands under the header, in the place of the rows: the
-   * columns' filters are in the header and one of them, or the search, matched
-   * nothing. The table's `bodyRegion` is `"empty"` then too.
+   * The header stays over a table with no rows: the columns' filters are in
+   * it, and one of them, or the search, took the rows away. Under it stands
+   * what `bodyRegion` names: the empty view for `"empty"`, the loading view
+   * for `"skeleton"`, while the answer to the new filter is on its way.
    */
   readonly emptyUnderHeader?: Signal<boolean>;
   /** A host template or component replacing the resolved row actions. */
@@ -854,7 +854,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     () => this.view()?.table.emptyVariant() === "noResults"
   );
   /**
-   * Whether the empty view stands under a header that stays.
+   * Whether the empty or the loading view stands under a header that stays.
    *
    * @internal
    */
@@ -862,8 +862,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     () => this.view()?.emptyUnderHeader?.() ?? false
   );
   /**
-   * The body region the template draws. A table that keeps its header over the
-   * empty view stays the desktop table, so the header, its open filter and the
+   * The body region the template draws. A table that keeps its header over no
+   * rows stays the desktop table, so the header, its open filter and the
    * focus in it stay the same elements.
    *
    * @internal
@@ -2456,14 +2456,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const stickyToolbar = resources.use("sticky-toolbar", [], (injector) =>
       this.stickyToolbarLayout(injector)
     );
-    const emptyUnderHeader = computed(() =>
-      chromeEmptyUnderHeader({
-        body: table.bodyRegion(),
-        emptyVariant: table.emptyVariant(),
-        headerFilters: headerOn,
-        isMobile: table.isMobile(),
-      })
-    );
+    const emptyUnderHeader = filters?.keepsHeader;
     const surface = buildSurfaceBody({
       emptyUnderHeader,
       table,

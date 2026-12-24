@@ -297,19 +297,22 @@
             </output>
           }
         </ng-template>
+        <ng-template #loadingState>
+          @if (loadingView(); as template) {
+            <ng-container [ngTemplateOutlet]="template" />
+          } @else {
+            <adapt-table-skeleton
+              [rows]="skeletonRows() ?? v.table.source().limit"
+              [columns]="v.table.columns().length"
+              [variant]="v.table.isMobile() ? 'cards' : 'table'"
+              [labels]="v.table.labels()"
+              [hasActions]="v.showActions()"
+            />
+          }
+        </ng-template>
         @switch (drawnRegion()) {
           @case ("skeleton") {
-            @if (loadingView(); as template) {
-              <ng-container [ngTemplateOutlet]="template" />
-            } @else {
-              <adapt-table-skeleton
-                [rows]="skeletonRows() ?? v.table.source().limit"
-                [columns]="v.table.columns().length"
-                [variant]="v.table.isMobile() ? 'cards' : 'table'"
-                [labels]="v.table.labels()"
-                [hasActions]="v.showActions()"
-              />
-            }
+            <ng-container [ngTemplateOutlet]="loadingState" />
           }
           @case ("empty") {
             <ng-container [ngTemplateOutlet]="emptyState" />
@@ -332,7 +335,11 @@
           }
         }
         @if (emptyUnderHeader()) {
-          <ng-container [ngTemplateOutlet]="emptyState" />
+          <ng-container
+            [ngTemplateOutlet]="
+              v.table.bodyRegion() === 'skeleton' ? loadingState : emptyState
+            "
+          />
         }
       }
     </adapt-table-region>
