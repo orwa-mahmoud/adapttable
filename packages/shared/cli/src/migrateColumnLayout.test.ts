@@ -476,6 +476,38 @@ export class People {
       expect(result.issues).toHaveLength(1);
     });
 
+    it("writes no call into the template of a Vue options component", () => {
+      const source = `<template>
+  <DataTable :features="[picker]" :column-layout="layout" />
+  <DataTable :features="[picker, columnMenu()]" :column-layout="layout" />
+</template>
+<script>
+import { DataTable } from "@adapttable/quasar";
+import { columnMenu } from "@adapttable/quasar/column-menu";
+export default {
+  components: { DataTable },
+  methods: { columnMenu },
+  data: () => ({ picker: selection(), layout: {} }),
+};
+</script>
+`;
+      const result = migrate(source);
+      expect(result.code).toBe(source);
+      // Its import is not in the template's reach; the second table has one.
+      expect(result.issues.map(({ line }) => line)).toEqual([2]);
+      expect(result.issues[0]?.message).toContain("written in a template");
+    });
+
+    it("finds setup after an attribute that holds a bracket", () => {
+      const { code } =
+        migrate(`<script lang="ts" generic="T extends Record<string, unknown>" setup>
+import { DataTable } from "@adapttable/quasar";
+</script>
+<template><DataTable :features="[]" :column-layout="layout" /></template>
+`);
+      expect(code).toContain(':features="[columnLayout()]"');
+    });
+
     it("reads a table's own props, not those of a table inside it", () => {
       const { code, issues } =
         migrate(`import { DataTable } from "@adapttable/naive-ui";
