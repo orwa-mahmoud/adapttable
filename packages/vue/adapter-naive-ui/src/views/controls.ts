@@ -9,8 +9,8 @@ import { h } from "vue";
 
 import { NaiveManagedPopover } from "../columns/NaiveManagedPopover";
 import { naiveButton } from "../controls/button";
-import { withNaiveHint } from "../controls/hint";
 import { naiveInput } from "../controls/input";
+import { naiveTooltip } from "../controls/tooltip";
 import type { DataTableClassNames } from "../types";
 
 type Row = Parameters<SavedViewsPanelSlots["Row"]>[0];
@@ -24,17 +24,15 @@ function caption(props: Row, names: DataTableClassNames) {
     [
       props.isEditing
         ? props.name
-        : withNaiveHint(
-            { text: props.applyLabel, name: props.viewName },
-            (hint) =>
-              naiveButton(
-                {
-                  ...hint,
-                  class: names.viewsItem,
-                  onClick: props.onApply,
-                },
-                props.name
-              )
+        : naiveTooltip(props.applyLabel, () =>
+            naiveButton(
+              {
+                "aria-description": props.applyLabel,
+                class: names.viewsItem,
+                onClick: props.onApply,
+              },
+              props.name
+            )
           ),
       props.isDefault
         ? h(
@@ -61,18 +59,15 @@ function controls(props: Row, names: DataTableClassNames) {
       style: props.layout.controls,
     },
     props.controls.map((control) =>
-      withNaiveHint(
-        {
-          key: control.key,
-          text: control.label,
-          name: control.label,
-          disabled: !control.onPress,
-        },
-        (hint) =>
+      naiveTooltip(
+        control.label,
+        () =>
           naiveButton(
             {
-              ...hint,
               class: names.viewsDelete,
+              // A disabled button takes no pointer, so its hint stays the
+              // native one.
+              title: control.onPress ? undefined : control.label,
               "aria-label": control.label,
               "aria-pressed": control.pressed,
               disabled: !control.onPress,
@@ -80,7 +75,8 @@ function controls(props: Row, names: DataTableClassNames) {
               style: props.layout.control,
             },
             control.icon
-          )
+          ),
+        { key: control.key, disabled: !control.onPress }
       )
     )
   );

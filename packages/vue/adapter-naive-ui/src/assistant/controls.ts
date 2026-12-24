@@ -7,9 +7,9 @@ import { NCard, NTag } from "naive-ui";
 import { h, type StyleValue, type VNodeChild } from "vue";
 
 import { naiveButton } from "../controls/button";
-import { withNaiveHint } from "../controls/hint";
 import { naiveInput } from "../controls/input";
 import { naiveSelect } from "../controls/select";
+import { naiveTooltip } from "../controls/tooltip";
 import { NaiveExamplesMenu } from "./ExamplesMenu";
 import { NaiveAssistantSheet } from "./Sheet";
 
@@ -45,30 +45,31 @@ const surface = (
   );
 
 export const naiveAssistantControls: TableAssistantSlots = {
-  Button: (props) =>
-    withNaiveHint(
-      { text: props.tooltip, name: props.label, disabled: props.disabled },
-      (hint) =>
-        naiveButton(
-          {
-            ...hint,
-            "data-adapttable-part": props.part,
-            "aria-label": props.label,
-            "aria-expanded": props.expanded,
-            style: assistantButtonStyle(props.part),
-            class: props.className,
-            disabled: props.disabled,
-            onClick: props.onClick,
-          },
-          [
-            props.icon,
-            props.iconOnly && props.icon
-              ? null
-              : (props.children ?? props.label),
-          ],
-          { size: props.part === "assistant-launcher" ? "medium" : "small" }
-        )
-    ),
+  Button: (props) => {
+    const button = () =>
+      naiveButton(
+        {
+          "data-adapttable-part": props.part,
+          "aria-label": props.label,
+          "aria-expanded": props.expanded,
+          style: assistantButtonStyle(props.part),
+          "aria-description":
+            props.tooltip === props.label ? undefined : props.tooltip,
+          title: props.disabled ? props.tooltip : undefined,
+          class: props.className,
+          disabled: props.disabled,
+          onClick: props.onClick,
+        },
+        [
+          props.icon,
+          props.iconOnly && props.icon ? null : (props.children ?? props.label),
+        ],
+        { size: props.part === "assistant-launcher" ? "medium" : "small" }
+      );
+    return props.tooltip && !props.disabled
+      ? naiveTooltip(props.tooltip, button)
+      : button();
+  },
   Composer: (props) =>
     naiveInput({
       type: "textarea",

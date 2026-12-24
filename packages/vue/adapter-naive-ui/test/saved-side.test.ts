@@ -203,13 +203,13 @@ it("says what a saved view's buttons do in Naive UI's tooltip", async () => {
   ];
   // The view's name stays the button's name; what it does is its description.
   expect(apply?.textContent).toBe("Personal");
-  expect(apply?.title).toBeTruthy();
+  expect(apply?.getAttribute("aria-description")).toBeTruthy();
+  expect(apply?.hasAttribute("title")).toBe(false);
   const label = rename?.getAttribute("aria-label") ?? "";
   expect(label).not.toBe("");
-  // The native hint, until the kit's tooltip is here.
-  expect(rename?.title).toBe(label);
+  expect(rename?.hasAttribute("title")).toBe(false);
   expect(document.querySelector(".n-tooltip")).toBeNull();
-  rename?.dispatchEvent(new MouseEvent("pointerenter"));
+  rename?.dispatchEvent(new MouseEvent("mouseenter"));
   await vi.waitFor(() =>
     expect(document.querySelector(".n-tooltip")?.textContent).toContain(label)
   );
