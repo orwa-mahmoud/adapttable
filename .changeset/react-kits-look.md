@@ -26,6 +26,7 @@ React tables use more of their library's own components, and phone cards read at
 - **MUI and Mantine**: a cell that refuses a tick says why beside the box, and MUI's multi-select editor shows its validation message.
 - **Ant Design**: a boolean cell opened from the keyboard has the focus, so Space ticks it.
 - **Mantine**: a blocked row action shows its reason on hover, with an icon or without.
+- **Base UI, Chakra, Radix, MUI and Mantine**: a blocked button, in a row or on the selection bar, carries its reason itself, so it shows on hover and a screen reader reads it.
 - **Radix, Base UI and MUI**: an action with `color: "red"`, `"danger"` or `"error"` is drawn as a destructive one, in a row, in its menu and on the selection bar.
 - The number of selected rows is announced as it changes in every kit.
 - Group and detail chevrons turn without an animation in Ant Design, Mantine, MUI and Unstyled for a reader who asked for less motion.

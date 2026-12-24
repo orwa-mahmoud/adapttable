@@ -19,6 +19,7 @@ import {
 import {
   type ReactElement,
   type ReactNode,
+  type RefObject,
   useLayoutEffect,
   useRef,
 } from "react";
@@ -264,6 +265,28 @@ export function multiDraftFromSelect(select: HTMLSelectElement): string {
 }
 
 /**
+ * Hand the focus back to the cell's button once the editor has closed.
+ *
+ * @returns The button's ref, and what asks for the focus to come back.
+ */
+function useFocusReturn(
+  mode: string
+): readonly [RefObject<HTMLButtonElement | null>, () => void] {
+  const activateRef = useRef<HTMLButtonElement>(null);
+  const wanted = useRef(false);
+  useLayoutEffect(() => {
+    if (!wanted.current || mode !== "activatable") return;
+    wanted.current = false;
+    activateRef.current?.focus();
+  });
+  // A plain function: this runs in every editable cell, and nothing keeps it.
+  const returnFocus = (): void => {
+    wanted.current = true;
+  };
+  return [activateRef, returnFocus];
+}
+
+/**
  * One editable cell: the value with its edit button, or the open editor.
  *
  * @public
@@ -271,9 +294,6 @@ export function multiDraftFromSelect(select: HTMLSelectElement): string {
 export function EditableCellGate<TRow>(
   props: EditableCellGateProps<TRow>
 ): ReactElement {
-  const activateRef = useRef<HTMLButtonElement>(null);
-  const restoreFocusRef = useRef(false);
-
   const ctrl = editableCellController({
     editing: props.editing,
     row: props.row,
@@ -284,11 +304,7 @@ export function EditableCellGate<TRow>(
     rowKey: props.rowKey,
   });
 
-  useLayoutEffect(() => {
-    if (!restoreFocusRef.current || ctrl.mode !== "activatable") return;
-    restoreFocusRef.current = false;
-    activateRef.current?.focus();
-  });
+  const [activateRef, returnFocus] = useFocusReturn(ctrl.mode);
 
   // Which unit owns this cell — a batch, then an open row form, then the
   // cell's own controller.
@@ -354,9 +370,7 @@ export function EditableCellGate<TRow>(
     // Escape cancels, Enter commits — BOTH must hand keyboard focus
     // back to the activate button, or it falls to <body>. (Tab moves
     // to the next editable cell, which manages its own focus.)
-    if (editorKeyRestoresFocus(event.key)) {
-      restoreFocusRef.current = true;
-    }
+    if (editorKeyRestoresFocus(event.key)) returnFocus();
     ctrl.onEditorKeyDown(event);
   });
 
@@ -386,11 +400,11 @@ export function EditableCellGate<TRow>(
       draft: ctrl.draft,
       setDraft: ctrl.setDraft,
       commit: () => {
-        restoreFocusRef.current = true;
+        returnFocus();
         ctrl.commit();
       },
       cancel: () => {
-        restoreFocusRef.current = true;
+        returnFocus();
         ctrl.cancel();
       },
       onKeyDown: onEditorKeyDown,

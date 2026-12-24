@@ -169,6 +169,22 @@ export function statusChromeTests(
         expect(part("retry-button")).toBeNull();
       });
 
+      it("holds the retry back while one is on its way", async () => {
+        const fixture = await mount();
+        const host = fixture.componentInstance;
+        const retry = () =>
+          document.querySelector<HTMLButtonElement>(
+            '[data-adapttable-part="retry-button"]'
+          );
+        host.loading.set(false);
+        host.error.set(new Error("offline"));
+        await fixture.whenStable();
+        expect(retry()?.disabled).toBe(false);
+        host.loading.set(true);
+        await fixture.whenStable();
+        expect(retry()?.disabled).toBe(true);
+      });
+
       it("marks a background refresh without replacing the rows", async () => {
         const fixture = await mount();
         const host = fixture.componentInstance;
@@ -186,7 +202,7 @@ export function statusChromeTests(
         expect(part("root")?.getAttribute("data-refreshing")).toBe("");
       });
 
-      it("renders a footer under the pager and a panel beside the body", async () => {
+      it("renders a footer between the rows and the pager, and a panel beside the body", async () => {
         const fixture = await mount();
         const host = fixture.componentInstance;
         host.rows.set(CITIES);
@@ -198,6 +214,10 @@ export function statusChromeTests(
         await fixture.whenStable();
 
         expect(part("table-footer")?.textContent).toContain("Under the table");
+        expect(
+          part("table-footer")!.compareDocumentPosition(part("footer")!) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
         expect(part("table-region")).not.toBeNull();
         expect(part("table-region")?.style.flexDirection).toBe("row-reverse");
         expect(part("table-region-main")?.textContent).toContain("Amman");

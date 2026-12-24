@@ -245,13 +245,13 @@ const STAMPED = new WeakSet<Element>();
  * The measure callback of a list windowed by lines.
  *
  * The cards of a line are equally tall, so only a line's first card is
- * measured, and it says which line it is in {@link CARD_LINE_ATTRIBUTE}. The
+ * measured, and it says which line it is in `CARD_LINE_ATTRIBUTE`. The
  * callback knows which key begins which line; {@link cardLineMark} reads that
  * for a card. A card drawn without the attribute is read by its `data-index`,
  * its place among `items`.
  *
  * @param measure - The virtualizer's own callback, which reads
- *   {@link CARD_LINE_ATTRIBUTE}.
+ *   `CARD_LINE_ATTRIBUTE`.
  * @param lines - The planned lines.
  * @param items - The entries the lines were planned from.
  * @returns A callback to use for this plan. Make a new one when the plan
@@ -297,7 +297,7 @@ export function cardLineMeasure(
 export interface CardLineMark {
   /** The measure callback, for the one card of its line that is measured. */
   readonly measure: Measure | undefined;
-  /** The line this card begins, for {@link CARD_LINE_ATTRIBUTE}. */
+  /** The line this card begins, for `CARD_LINE_ATTRIBUTE`. */
   readonly line: number | undefined;
 }
 

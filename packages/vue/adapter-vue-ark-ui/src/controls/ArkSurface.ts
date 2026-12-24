@@ -14,7 +14,6 @@ import {
   h,
   mergeProps,
   onMounted,
-  type PropType,
   shallowRef,
   watch,
 } from "vue";
@@ -109,8 +108,8 @@ export const ArkSurface = defineComponent(
       // The surface returns focus itself: an outside click keeps the focus it made.
       restoreFocus: false,
       onOpenChange: changed,
-      onEscapeKeyDown: () => {
-        reason = "escape";
+      onEscapeKeyDown: (event: KeyboardEvent) => {
+        if (!event.defaultPrevented) reason = "escape";
       },
       onInteractOutside: interactOutside,
       onRequestDismiss: parentClosed,
@@ -181,36 +180,21 @@ export const ArkSurface = defineComponent(
   },
   {
     name: "ArkSurface",
-    props: {
-      open: {
-        type: Boolean as PropType<SurfaceProps["open"]>,
-        default: undefined,
-      },
-      label: { type: String as PropType<SurfaceProps["label"]> },
-      dir: { type: String as PropType<SurfaceProps["dir"]> },
-      anchor: { type: Object as PropType<SurfaceProps["anchor"]> },
-      container: { type: Object as PropType<SurfaceProps["container"]> },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          SurfaceProps["children"]
-        >,
-        default: undefined,
-      },
-      onClose: { type: Function as PropType<SurfaceProps["onClose"]> },
-      modal: {
-        type: Boolean as PropType<SurfaceProps["modal"]>,
-        default: undefined,
-      },
-      part: { type: String as PropType<SurfaceProps["part"]> },
-      className: { type: String as PropType<SurfaceProps["className"]> },
-      backdropClassName: {
-        type: String as PropType<SurfaceProps["backdropClassName"]>,
-      },
-      drawerClassName: {
-        type: String as PropType<SurfaceProps["drawerClassName"]>,
-      },
-      contentAttrs: { type: Object as PropType<SurfaceProps["contentAttrs"]> },
-      isCurrent: { type: Function as PropType<SurfaceProps["isCurrent"]> },
-    },
+    props: [
+      "open",
+      "label",
+      "dir",
+      "anchor",
+      "container",
+      "children",
+      "onClose",
+      "modal",
+      "part",
+      "className",
+      "backdropClassName",
+      "drawerClassName",
+      "contentAttrs",
+      "isCurrent",
+    ],
   }
 );

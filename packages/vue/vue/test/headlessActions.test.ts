@@ -10,9 +10,9 @@ import {
   toValue,
 } from "vue";
 
+import { useDataTable } from "../src/headlessDataTable";
 import { useRowSelection } from "../src/selection/selection";
 import { useFrontendData } from "../src/source/useFrontendData";
-import { useDataTable } from "../src/headlessDataTable";
 import { useDataTableShell } from "../src/useDataTableShell";
 interface Row {
   id: string;

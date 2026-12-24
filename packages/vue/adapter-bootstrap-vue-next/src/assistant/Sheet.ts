@@ -3,7 +3,7 @@ import {
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { BOffcanvas } from "bootstrap-vue-next";
-import { defineComponent, h, type PropType, shallowRef } from "vue";
+import { defineComponent, h, shallowRef } from "vue";
 
 import { firstTabbable, trapTab } from "../controls/focusTrap";
 import { drawerPlacement } from "../overlays/drawerPlacement";
@@ -128,26 +128,6 @@ export const BvnAssistantSheet = defineComponent(
   },
   {
     name: "BvnAssistantSheet",
-    props: {
-      label: { type: String as PropType<TableAssistantSheetProps["label"]> },
-      part: { type: String as PropType<TableAssistantSheetProps["part"]> },
-      className: {
-        type: String as PropType<TableAssistantSheetProps["className"]>,
-      },
-      dir: { type: String as PropType<TableAssistantSheetProps["dir"]> },
-      open: {
-        type: Boolean as PropType<TableAssistantSheetProps["open"]>,
-        default: undefined,
-      },
-      onClose: {
-        type: Function as PropType<TableAssistantSheetProps["onClose"]>,
-      },
-      children: {
-        type: [String, Number, Boolean, Array, Object] as PropType<
-          TableAssistantSheetProps["children"]
-        >,
-        default: undefined,
-      },
-    },
+    props: ["label", "part", "className", "dir", "open", "onClose", "children"],
   }
 );

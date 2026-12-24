@@ -118,6 +118,8 @@ export function actionsTests(
         part<HTMLButtonElement>("select-all-button")!.click();
         await settle();
         expect(part("select-all-text")?.textContent).toContain("12");
+        // The line a screen reader hears, without the button beside it.
+        expect(part("select-all-text")?.getAttribute("role")).toBe("status");
         parts<HTMLButtonElement>("bulk-button")[0]!.click();
         await settle();
         expect(seen).toEqual([5, { allMatching: true, total: 12 }]);
@@ -147,6 +149,72 @@ export function actionsTests(
         await settle();
         expect(ran).toEqual([1]);
         expect(part("bulk-bar")).toBeNull();
+      });
+    });
+
+    describe(`the ${kit.name} Angular action icons and colours`, () => {
+      const styled: RowAction<Person>[] = [
+        { key: "open", label: "Open", icon: "✎", onClick: () => undefined },
+        { key: "drop", label: "Drop", color: "red", onClick: () => undefined },
+        { key: "keep", label: "Keep", onClick: () => undefined },
+      ];
+      /** What the kit's look hangs on, without the colour the host named. */
+      const look = (button: HTMLElement) =>
+        [
+          button.className,
+          button.style.cssText,
+          button.dataset.appearance,
+          button.hasAttribute("data-danger"),
+        ].join("|");
+
+      function expectDrawn(buttons: readonly HTMLElement[], strip: boolean) {
+        const [open, drop, keep] = buttons;
+        const shown = open!.textContent.replaceAll(/\s+/g, " ").trim();
+        expect(shown).toBe(strip ? "✎" : "✎ Open");
+        expect(open!.getAttribute("aria-label") ?? "Open").toBe("Open");
+        // Unstyled leaves every look to the host, which reads the colour.
+        expect(drop!.dataset.color).toBe("red");
+        if (kit.name !== "angular-unstyled") {
+          expect(look(drop!)).not.toBe(look(keep!));
+        }
+      }
+
+      it("draws them in the row's strip and in its menu", async () => {
+        const strip = await mount([rowActions(styled)]);
+        expectDrawn(
+          strip.parts("action-button", strip.part("actions-cell")!),
+          true
+        );
+        strip.fixture.destroy();
+        document.body.innerHTML = "";
+
+        const menu = await mount([rowActions(styled, { layout: "menu" })]);
+        const trigger = menu.part("row-actions-trigger")!;
+        trigger.focus();
+        trigger.click();
+        await menu.settle();
+        await vi.waitFor(() => {
+          const items = menu.parts("action-button");
+          expect(items.length).toBeGreaterThanOrEqual(3);
+          expectDrawn(items.slice(0, 3), false);
+        });
+      });
+
+      it("draws them in the selection bar", async () => {
+        const { part, parts, settle } = await mount([
+          bulkActions(
+            styled.map(({ key, label, icon, color }) => ({
+              key,
+              label,
+              icon,
+              color,
+              onClick: () => undefined,
+            }))
+          ),
+        ]);
+        part<HTMLInputElement>("checkbox")!.click();
+        await settle();
+        expectDrawn(parts("bulk-button"), false);
       });
     });
 

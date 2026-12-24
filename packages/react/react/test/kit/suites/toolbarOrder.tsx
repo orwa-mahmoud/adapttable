@@ -73,6 +73,35 @@ export function toolbarOrderTests(
 
         expect(seen).toEqual(wanted);
       });
+      for (const forceMobile of [false, true]) {
+        const layout = forceMobile ? "a phone" : "a desktop";
+        it(`places the host's own controls around the built-in ones on ${layout}`, () => {
+          render(
+            <DataTable
+              data={rows}
+              columns={columns}
+              rowKey={(r) => r.id}
+              urlSync={false}
+              forceMobile={forceMobile}
+              toolbarSlots={{
+                start: <button type="button">Team</button>,
+                end: <button type="button">Settings</button>,
+              }}
+            />
+          );
+
+          const search = screen.getByRole("searchbox");
+          const comesAfter = (earlier: Element, later: Element) =>
+            earlier.compareDocumentPosition(later) &
+            Node.DOCUMENT_POSITION_FOLLOWING;
+          expect(
+            comesAfter(screen.getByRole("button", { name: "Team" }), search)
+          ).toBeTruthy();
+          expect(
+            comesAfter(search, screen.getByRole("button", { name: "Settings" }))
+          ).toBeTruthy();
+        });
+      }
       it("names the Filters button by its part and marks it while open", () => {
         render(
           <DataTable

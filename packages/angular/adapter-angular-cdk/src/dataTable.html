@@ -104,6 +104,7 @@
             data-adapttable-part="filters-button"
             style="flex-shrink: 0; white-space: nowrap"
             [attr.aria-expanded]="f.mode === 'popover' ? f.open() : null"
+            aria-haspopup="dialog"
             [attr.data-active]="f.open() ? '' : null"
             (pointerdown)="f.pointerDown()"
             (click)="f.click()"
@@ -234,6 +235,7 @@
           [error]="failure.error"
           [labels]="v.table.labels()"
           [retry]="failure.retry"
+          [retrying]="failure.retrying"
         />
       } @else {
         @switch (v.table.bodyRegion()) {
@@ -302,18 +304,18 @@
       </div>
     }
 
+    @if (tableFooter(); as footer) {
+      <div data-adapttable-part="table-footer">
+        <ng-container [ngTemplateOutlet]="footer" />
+      </div>
+    }
+
     @if (v.table.showFooter()) {
       <adapt-pagination-footer
         [pagination]="v.table.paging()"
         [labels]="v.table.labels()"
         [dir]="v.table.dir()"
       />
-    }
-
-    @if (tableFooter(); as footer) {
-      <div data-adapttable-part="table-footer">
-        <ng-container [ngTemplateOutlet]="footer" />
-      </div>
     }
 
     @if (assistant(); as props) {

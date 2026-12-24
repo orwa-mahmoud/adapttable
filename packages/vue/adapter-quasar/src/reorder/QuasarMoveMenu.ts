@@ -14,14 +14,7 @@ import {
   QList,
   QMenu,
 } from "quasar";
-import {
-  defineComponent,
-  h,
-  type PropType,
-  shallowRef,
-  useId,
-  watch,
-} from "vue";
+import { defineComponent, h, shallowRef, useId, watch } from "vue";
 
 import { focusMenuItem, moveMenuFocus } from "../actions/menuFocus";
 
@@ -201,8 +194,6 @@ export const QuasarMoveMenu = defineComponent(
   },
   {
     name: "QuasarMoveMenu",
-    props: {
-      control: { type: Object as PropType<RowMoveMenuSlotProps> },
-    },
+    props: ["control"],
   }
 );

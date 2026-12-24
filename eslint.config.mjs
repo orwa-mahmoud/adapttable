@@ -122,9 +122,6 @@ export default defineConfig(
     rules: {
       ...react.configs.recommended.rules,
       ...react.configs["jsx-runtime"].rules,
-      // Classic Rules of Hooks. The packages ship without the React Compiler
-      // and memoize by hand, so v7's compiler rule set, which flags manual
-      // memos, stays off.
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
       // TypeScript props are the contract. This rule still fires on
@@ -132,6 +129,41 @@ export default defineConfig(
       "react/prop-types": "off",
       ...jsxA11y.flatConfigs.recommended.rules,
     },
+  },
+  {
+    // The packages ship without the React Compiler's output, and an app that
+    // uses it compiles its own components around them. Its rules keep the
+    // sources ready for it.
+    files: ["packages/react/*/src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}", "**/*test-utils*"],
+    rules: reactHooks.configs["recommended-latest"].rules,
+  },
+  {
+    // The compiler leaves these hooks as they are, and each says why where it
+    // stands: an engine that moves in step with the render, and a drawn row
+    // measured once as it mounts.
+    files: [
+      "packages/react/react/src/engine/useTableEngine.ts",
+      "packages/react/react/src/source/useFrontendData.ts",
+      "packages/react/react/src/source/useServerData.ts",
+      "packages/react/react/src/virtual/AutoWindow.tsx",
+      "packages/react/react/src/virtual/useVirtualChromeBodyData.ts",
+    ],
+    rules: { "react-hooks/refs": "off" },
+  },
+  {
+    // TanStack Virtual changes in place; the compiler knows it and steps aside.
+    files: ["packages/react/react/src/virtual/useTableVirtualization.ts"],
+    rules: { "react-hooks/incompatible-library": "off" },
+  },
+  {
+    // State that arrives after the first paint on purpose: a saved layout read
+    // once hydration is over, and the engine of a feature composed later.
+    files: [
+      "packages/react/react/src/columns/useColumnLayoutStorageState.ts",
+      "packages/react/react/src/source/useFrontendData.ts",
+    ],
+    rules: { "react-hooks/set-state-in-effect": "off" },
   },
   {
     // Keep one project-service shape for Vue TS imports and SFC scripts.

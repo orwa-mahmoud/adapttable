@@ -5,7 +5,6 @@ import {
   type ComponentPublicInstance,
   defineComponent,
   h,
-  type PropType,
   shallowRef,
 } from "vue";
 
@@ -37,10 +36,7 @@ export const VuetifySurface = defineComponent(
       );
   },
   {
-    props: {
-      component: { type: [Object, Function] as PropType<Component> },
-      attrs: { type: Object as PropType<Attrs> },
-    },
+    props: ["component", "attrs"],
     inheritAttrs: false,
   }
 );

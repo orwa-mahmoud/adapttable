@@ -38,7 +38,7 @@ import {
   sidePanelTabId,
   type SidePanelTabProps as NeutralSidePanelTabProps,
 } from "@adapttable/core/binding";
-import { type KeyboardEvent, type ReactNode, useCallback, useRef } from "react";
+import { type KeyboardEvent, type ReactNode, useRef } from "react";
 
 export type { SidePanelCloseProps } from "@adapttable/core/binding";
 
@@ -122,22 +122,19 @@ export function SidePanelChrome(props: Readonly<SidePanelChromeProps>) {
   // The keys are handled on the tabs rather than on the strip around them:
   // the tab is what has focus, and a `tablist` that listens for keys is a
   // container the user can never be inside of.
-  const onKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLElement>) => {
-      const key = handleSidePanelTabKey(event, {
-        panels,
-        selectedIndex,
-        onOpenPanel,
-        onClose,
-      });
-      if (key === undefined) return;
-      // Focus follows selection in an automatic tablist, and the newly
-      // selected tab is the only one still in the tab order.
-      const id = CSS.escape(sidePanelTabId(prefix, key));
-      tabsRef.current?.querySelector<HTMLElement>(`#${id}`)?.focus();
-    },
-    [onClose, onOpenPanel, panels, prefix, selectedIndex]
-  );
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const key = handleSidePanelTabKey(event, {
+      panels,
+      selectedIndex,
+      onOpenPanel,
+      onClose,
+    });
+    if (key === undefined) return;
+    // Focus follows selection in an automatic tablist, and the newly
+    // selected tab is the only one still in the tab order.
+    const id = CSS.escape(sidePanelTabId(prefix, key));
+    tabsRef.current?.querySelector<HTMLElement>(`#${id}`)?.focus();
+  };
 
   if (!model) return null;
 

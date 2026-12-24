@@ -165,6 +165,8 @@ export function quasarSavedViewsPanelSlots(
             class: names().viewsInput,
             "data-adapttable-part": "saved-view-rename-input",
             onKeydown: (event: KeyboardEvent) => {
+              // What stands around the field closes on the Escape after this one.
+              if (event.key === "Escape") event.stopPropagation();
               if (event.isComposing) return;
               if (event.key === "Enter") {
                 event.preventDefault();
@@ -173,7 +175,6 @@ export function quasarSavedViewsPanelSlots(
               }
               if (event.key === "Escape") {
                 event.preventDefault();
-                event.stopPropagation();
                 control.onCancel();
               }
             },

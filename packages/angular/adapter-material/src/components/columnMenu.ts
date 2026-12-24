@@ -10,6 +10,7 @@ import {
   AdaptColumnMenuRowModel,
   AdaptIcon,
   AdaptLiveRegion,
+  AdaptPanelFocus,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
@@ -267,6 +268,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptPanelFocus,
     AdaptMaterialPopover,
     MatButtonModule,
     MatDivider,
@@ -284,7 +286,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         #trigger
         type="button"
         data-adapttable-part="column-menu-button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -297,8 +299,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
           [origin]="triggerElement()!.nativeElement"
           (dismiss)="popover.close()"
         >
-          <fieldset
+          <div
+            role="dialog"
             #panel
+            adaptPanelFocus
             class="adapt-material-column-menu-panel"
             [attr.aria-label]="p.labels.columns"
             [attr.dir]="p.dir ?? null"
@@ -394,7 +398,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
             >
               {{ p.labels.resetColumns }}
             </button>
-          </fieldset>
+          </div>
         </adapt-material-popover>
       }
     </div>

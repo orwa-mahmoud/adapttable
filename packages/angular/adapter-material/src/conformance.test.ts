@@ -263,7 +263,7 @@ describe("every bundled locale through native Angular controls", () => {
             screen.getByRole("button", { name: labels.columns }).click();
             await settleLocale(fixture);
             const menu = within(
-              within(document.body).getByRole("group", {
+              within(document.body).getByRole("dialog", {
                 name: labels.columns,
               })
             );

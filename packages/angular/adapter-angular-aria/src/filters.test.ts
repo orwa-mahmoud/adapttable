@@ -240,6 +240,8 @@ describe("the Angular Aria Angular filters", () => {
     expect(part("filters-popover")).toBeNull();
     expect(document.activeElement).toBe(button);
     await openFilters();
+    // A press outside takes the focus out of the panel before it clicks.
+    (document.activeElement as HTMLElement).blur();
     document.body.click();
     await settle();
     expect(part("filters-popover")).toBeNull();
@@ -390,7 +392,9 @@ describe("the Angular Aria Angular filters", () => {
     await openFilters();
     await type(part("filter-select", field("City")), "Amman");
     expect(ids()).toEqual(["2"]);
-    parts<HTMLButtonElement>("chip-remove")[0]!.click();
+    const remove = parts<HTMLButtonElement>("chip-remove")[0]!;
+    remove.focus();
+    remove.click();
     await settle();
     expect(ids()).toEqual(["1", "2", "3"]);
     // The chip sits outside the popover, so removing one closed it.

@@ -19,7 +19,6 @@ import {
   defineComponent,
   h,
   mergeProps,
-  type PropType,
   shallowRef,
   watch,
 } from "vue";
@@ -197,9 +196,7 @@ const ArkSelect = defineComponent(
   },
   {
     name: "ArkSelect",
-    props: {
-      control: { type: Object as PropType<ArkSelectControl> },
-    },
+    props: ["control"],
     inheritAttrs: false,
   }
 );

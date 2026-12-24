@@ -3,6 +3,8 @@
  * dialog when the move policy asks for one.
  */
 import {
+  AdaptMenuKeys,
+  AdaptPanelFocus,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
@@ -38,7 +40,12 @@ const REORDER_BUTTON = {
  * @public
  */
 @Component({
-  imports: [MatButtonModule, AdaptMaterialPopover],
+  imports: [
+    AdaptMenuKeys,
+    AdaptPanelFocus,
+    MatButtonModule,
+    AdaptMaterialPopover,
+  ],
   selector: "adapt-row-move-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -66,52 +73,57 @@ const REORDER_BUTTON = {
           [open]="open()"
           (dismiss)="dismiss()"
         >
-          <div
-            role="menu"
-            [attr.aria-label]="p.label"
-            data-adapttable-part="row-move-menu-content"
-            style="min-width: 12rem"
-          >
-            @if (p.confirmation; as confirmation) {
-              <div
-                role="alertdialog"
-                [attr.aria-label]="confirmation.title"
-                data-adapttable-part="row-move-confirmation"
-              >
-                <strong>{{ confirmation.title }}</strong>
-                <p>{{ confirmation.description }}</p>
-                <button
-                  mat-button
-                  type="button"
-                  (click)="finish(confirmation.onConfirm)"
+          @if (open()) {
+            <div
+              [attr.role]="p.confirmation ? null : 'menu'"
+              [attr.aria-label]="p.confirmation ? null : p.label"
+              data-adapttable-part="row-move-menu-content"
+              adaptMenuKeys
+              adaptPanelFocus
+              style="min-width: 12rem"
+            >
+              @if (p.confirmation; as confirmation) {
+                <div
+                  role="alertdialog"
+                  [attr.aria-label]="confirmation.title"
+                  data-adapttable-part="row-move-confirmation"
                 >
-                  {{ confirmation.confirmLabel }}
-                </button>
-                <button
-                  mat-button
-                  type="button"
-                  (click)="finish(confirmation.onCancel)"
-                >
-                  {{ confirmation.cancelLabel }}
-                </button>
-              </div>
-            } @else {
-              @for (item of p.items; track item.id) {
-                <button
-                  mat-button
-                  type="button"
-                  role="menuitem"
-                  [disabled]="item.disabled"
-                  [attr.title]="item.disabledReason ?? null"
-                  data-adapttable-part="row-move-menu-item"
-                  style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-                  (click)="item.onSelect()"
-                >
-                  {{ item.label }}
-                </button>
+                  <strong>{{ confirmation.title }}</strong>
+                  <p>{{ confirmation.description }}</p>
+                  <button
+                    mat-button
+                    type="button"
+                    (click)="finish(confirmation.onConfirm)"
+                  >
+                    {{ confirmation.confirmLabel }}
+                  </button>
+                  <button
+                    adaptPanelFocus
+                    mat-button
+                    type="button"
+                    (click)="finish(confirmation.onCancel)"
+                  >
+                    {{ confirmation.cancelLabel }}
+                  </button>
+                </div>
+              } @else {
+                @for (item of p.items; track item.id) {
+                  <button
+                    mat-button
+                    type="button"
+                    role="menuitem"
+                    [disabled]="item.disabled"
+                    [attr.title]="item.disabledReason ?? null"
+                    data-adapttable-part="row-move-menu-item"
+                    style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
+                    (click)="item.onSelect()"
+                  >
+                    {{ item.label }}
+                  </button>
+                }
               }
-            }
-          </div>
+            </div>
+          }
         </adapt-material-popover>
       }
     </span>

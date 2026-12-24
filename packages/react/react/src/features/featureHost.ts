@@ -16,7 +16,7 @@ import {
   planFeatureRegistration,
   projectFeatureHosts,
 } from "@adapttable/core/binding";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import type { SidePanelEntry } from "../layout/SidePanelChrome";
 import type { FeatureProps } from "../props";
@@ -112,13 +112,10 @@ function registerPlanned(
   return next;
 }
 
-function ownedRecord(cache: { current: OwnedRecord | null }): OwnedRecord {
-  const existing = cache.current;
-  if (existing) return existing;
-  const created: OwnedRecord = { owned: new Map(), host: EMPTY_FEATURE_HOST };
-  cache.current = created;
-  return created;
-}
+const createOwnedRecord = (): OwnedRecord => ({
+  owned: new Map(),
+  host: EMPTY_FEATURE_HOST,
+});
 
 /**
  * The registrations of the composed features. Registration is pure, so this
@@ -193,8 +190,7 @@ export function useTableFeatures<P extends object>(
   const reused = hostOf.get(incoming);
   const applied = reused ? incoming : applyTableFeatures(incoming);
   const resolved = getAppliedFeatures(applied) ?? [];
-  const cache = useRef<OwnedRecord | null>(null);
-  const record = ownedRecord(cache);
+  const [record] = useState(createOwnedRecord);
   useFeatureMounts(resolved, reused === undefined);
 
   const host = reused ?? commitFeaturePlan(record, resolved);

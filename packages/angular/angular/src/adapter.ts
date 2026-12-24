@@ -216,7 +216,6 @@ export {
   type FiltersViewInput,
 } from "./filters/tableFilters";
 export { AdaptFindBarChrome, type FindBarSlots } from "./find/findBar";
-export { keepFocusNear } from "./focus/keepFocusNear";
 export {
   AdaptColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxProps,
@@ -234,6 +233,8 @@ export {
   AdaptGridFocusAnnouncer,
   type GridFocusAnnouncement,
 } from "./focus/gridFocusAnnouncer";
+export { keepFocusNear } from "./focus/keepFocusNear";
+export { AdaptMenuKeys, AdaptPanelFocus } from "./focus/panelFocus";
 export { selectionStatsOf } from "./focus/selectionStats";
 export {
   AdaptSelectionStatsChrome,
@@ -319,7 +320,14 @@ export {
   type TableSurfaceView,
 } from "./layout/tableSurfaceHost";
 export { AdaptExtraRowContent } from "./rows/extraRowContent";
-export { type RowActionIcon, rowActionIcon } from "./rows/rowActionIcon";
+export {
+  type ActionItem,
+  AdaptActionIcon,
+  bulkActionItems,
+  type RowActionIcon,
+  rowActionIcon,
+  rowActionItems,
+} from "./rows/rowActionIcon";
 export {
   injectRowReorder,
   type RowReorderState,

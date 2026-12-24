@@ -38,6 +38,7 @@
       ⋮</button
     ><ng-template #menuContent>
       <div
+        adaptPanelFocus
         style="display: grid; padding: 0.25rem"
         [class]="classNames().rowActionsList"
       >
@@ -45,7 +46,7 @@
           <button
             tuiButton
             size="s"
-            appearance="flat"
+            [appearance]="item.danger ? 'flat-destructive' : 'flat'"
             style="justify-content: start"
             type="button"
             data-adapttable-part="action-button"
@@ -60,6 +61,9 @@
             (click)="run($event, item.action)"
           >
             <span style="text-align: start">
+              @if (item.icon; as icon) {
+                <adapt-action-icon [icon]="icon" />
+              }
               {{ item.action.label }}
               @if (item.reason) {
                 <small style="display: block; white-space: normal">{{
@@ -77,7 +81,7 @@
     <button
       tuiButton
       size="s"
-      appearance="secondary"
+      [appearance]="item.danger ? 'secondary-destructive' : 'secondary'"
       type="button"
       data-adapttable-part="action-button"
       [style.min-width.px]="minTargetSize()"
@@ -91,12 +95,8 @@
       [disabled]="item.disabled"
       (click)="run($event, item.action)"
     >
-      @if (actionIcon(item.action); as icon) {
-        @if (icon.template; as template) {
-          <ng-container [ngTemplateOutlet]="template" />
-        } @else if (icon.component; as component) {
-          <ng-container [ngComponentOutlet]="component" />
-        }
+      @if (item.icon; as icon) {
+        <adapt-action-icon [icon]="icon" />
       } @else {
         {{ item.action.label }}
       }

@@ -18,11 +18,16 @@
         nzGap="small"
         data-adapttable-part="select-all-banner"
       >
-        <span nz-typography data-adapttable-part="select-all-text">{{
-          s.allMatching
-            ? p.labels.allMatchingSelected(p.total)
-            : p.labels.pageSelected(s.visibleIds.length)
-        }}</span>
+        <span
+          nz-typography
+          role="status"
+          data-adapttable-part="select-all-text"
+          >{{
+            s.allMatching
+              ? p.labels.allMatchingSelected(p.total)
+              : p.labels.pageSelected(s.visibleIds.length)
+          }}</span
+        >
         <button
           nz-button
           nzSize="small"
@@ -66,15 +71,16 @@
           [style.pointer-events]="action.reason ? 'none' : null"
           [attr.title]="action.reason ?? null"
           [attr.data-color]="action.action.color ?? null"
-          [nzDanger]="
-            action.action.color === 'red' ||
-            action.action.color === 'danger' ||
-            action.action.color === 'error'
-          "
+          [nzDanger]="action.danger"
           [disabled]="action.reason !== undefined || runner.pending() !== null"
           (click)="run(action.action)"
         >
-          <span>{{ action.action.label }} </span>
+          <span>
+            @if (action.icon; as icon) {
+              <adapt-action-icon [icon]="icon" />
+            }
+            {{ action.action.label }}
+          </span>
         </button>
       </span>
     }

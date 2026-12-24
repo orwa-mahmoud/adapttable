@@ -293,7 +293,7 @@ const LONG: Row[] = Array.from({ length: 200 }, (_, index) =>
 );
 
 describe.each([
-  { kind: "grouped", data: LONG, feature: () => grouping<Row>("team") },
+  { kind: "grouped", data: LONG, feature: () => grouping("team") },
   {
     kind: "tree",
     data: [{ ...row("p", "Core", 0), children: LONG.slice(1) }],

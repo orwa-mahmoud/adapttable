@@ -128,6 +128,27 @@ export interface RowEditCellProps<TRow> {
   slots?: EditableCellSlots;
 }
 
+/** The ref for a form's editor: its first field takes the focus, once. */
+function useFormFocus(
+  takesFocus: boolean | undefined
+): (node: { focus(): void } | null) => void {
+  const focused = useRef(false);
+  return useCallback(
+    (node: { focus(): void } | null) => {
+      if (!node) {
+        preserveEditorFocusOnLayoutChange();
+        return;
+      }
+      // Kit imperative refs may be reissued after any render. Enter the form once.
+      if (takesFocus && !focused.current) {
+        focused.current = true;
+        focusEditorOnMount(node);
+      }
+    },
+    [takesFocus]
+  );
+}
+
 /**
  * One cell of a row being edited: the kit's editor bound to the row's draft, or
  * the plain display when the column is not editable.
@@ -151,21 +172,7 @@ export function RowEditCell<TRow>({
   errorClassName,
   slots,
 }: Readonly<RowEditCellProps<TRow>>): ReactElement {
-  const focused = useRef(false);
-  const focusRef = useCallback(
-    (node: { focus(): void } | null) => {
-      if (!node) {
-        preserveEditorFocusOnLayoutChange();
-        return;
-      }
-      // Kit imperative refs may be reissued after any render. Enter the form once.
-      if (takesFocus && !focused.current) {
-        focused.current = true;
-        focusEditorOnMount(node);
-      }
-    },
-    [takesFocus]
-  );
+  const focusRef = useFormFocus(takesFocus);
   const editor = resolveCellEditor(column, rowEditing.featureHost);
   if (!editor) return <>{display}</>;
   const errorId = rowEditErrorId(column.key);

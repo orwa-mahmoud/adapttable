@@ -5,6 +5,7 @@
   --adapt-aria-ink: #202333;
   --adapt-aria-line: #d8dbe6;
   --adapt-aria-accent: #6540cb;
+  --adapt-aria-danger: #b3261e;
   --adapt-aria-space: 0.65rem 0.85rem;
   font:
     400 0.875rem/1.5 system-ui,
@@ -21,6 +22,7 @@
   --adapt-aria-ink: #f0edf8;
   --adapt-aria-line: #494b60;
   --adapt-aria-accent: #bca4ff;
+  --adapt-aria-danger: #ffb4ab;
 }
 .adapt-aria [data-density="compact"],
 .adapt-aria [data-density="compact"] .adapt-aria {
@@ -40,6 +42,9 @@
   padding: 0.4rem 0.65rem;
   min-inline-size: 0;
   max-inline-size: 100%;
+}
+.adapt-aria button[data-danger] {
+  color: var(--adapt-aria-danger);
 }
 .adapt-aria :is(button, summary, [role="combobox"], [role="option"]) {
   cursor: pointer;

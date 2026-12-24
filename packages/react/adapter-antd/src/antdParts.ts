@@ -1,3 +1,4 @@
+import { mergeRefs } from "@adapttable/react/adapter";
 import { ConfigProvider } from "antd";
 import { type Ref, useCallback, useContext, useRef } from "react";
 
@@ -104,7 +105,7 @@ export function useAntdTableParts(
           };
         }
       } else if (forwardedRef) {
-        forwardedRef.current = table;
+        mergeRefs(forwardedRef)(table);
       }
     },
     [forwardedRef, prefix, named]

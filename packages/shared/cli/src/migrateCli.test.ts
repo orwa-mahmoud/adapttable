@@ -295,6 +295,58 @@ describe("adapttable commands", () => {
     vi.restoreAllMocks();
   });
 
+  it.each([
+    [["--kti", "mui"], "Unknown init option: --kti"],
+    [["--kit", "not-a-kit"], "Unknown kit: not-a-kit"],
+    [["--kit"], "missing --kit value"],
+    [
+      ["--kit", "angular-material"],
+      'Kit "angular-material" is not supported for the detected react project.',
+    ],
+  ])(
+    "names what is wrong with init %j and writes nothing",
+    async (options, message) => {
+      const root = project();
+      write(root, "package.json", '{"dependencies":{"react":"18"}}\n');
+      const errors: string[] = [];
+      vi.spyOn(console, "error").mockImplementation((line: string) => {
+        errors.push(String(line));
+      });
+      expect(await runCli(["init", ...options], root)).toBe(1);
+      expect(errors.join("\n")).toContain(message);
+      expect(existsSync(join(root, "src"))).toBe(false);
+      vi.restoreAllMocks();
+    }
+  );
+
+  it("migrates what it can and counts what it leaves for the reader", async () => {
+    const root = project();
+    write(
+      root,
+      "good.ts",
+      'import { selectionStats } from "@adapttable/mui/features";\n'
+    );
+    write(
+      root,
+      "review.ts",
+      'import { /* kept */ selectionStats } from "@adapttable/mui/features";\n'
+    );
+    const errors: string[] = [];
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    vi.spyOn(console, "error").mockImplementation((line: string) => {
+      errors.push(String(line));
+    });
+    expect(await runCli(["migrate-v4", "."], root)).toBe(1);
+    expect(readFileSync(join(root, "good.ts"), "utf8")).toContain(
+      "@adapttable/react/features"
+    );
+    expect(readFileSync(join(root, "review.ts"), "utf8")).toContain(
+      "@adapttable/mui/features"
+    );
+    expect(errors.join("\n")).toContain("1 ambiguous migration(s)");
+    vi.restoreAllMocks();
+  });
+
   it("prints usage for --help after a command, and runs nothing", async () => {
     const root = project();
     write(root, "package.json", '{"dependencies":{"react":"18"}}\n');

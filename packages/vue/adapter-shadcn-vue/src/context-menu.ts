@@ -13,7 +13,7 @@ import {
   type ContextMenuOptions,
 } from "@adapttable/vue/features";
 import { ContextMenuItem, ContextMenuSeparator } from "reka-ui";
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h } from "vue";
 
 import { ShadcnContextSurface } from "./actions/ContextSurface";
 import { menuItemClass } from "./actions/controls";
@@ -66,37 +66,7 @@ const ShadcnContextMenuControl = /*#__PURE__*/ defineComponent(
   },
   {
     name: "ShadcnContextMenuControl",
-    props: {
-      model: {
-        type: Object as PropType<
-          (ActionPresentation & { readonly model: ContextMenuModel })["model"]
-        >,
-      },
-      labels: {
-        type: Object as PropType<
-          (ActionPresentation & { readonly model: ContextMenuModel })["labels"]
-        >,
-      },
-      dir: {
-        type: String as PropType<
-          (ActionPresentation & { readonly model: ContextMenuModel })["dir"]
-        >,
-      },
-      container: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: ContextMenuModel;
-          })["container"]
-        >,
-      },
-      classNames: {
-        type: Object as PropType<
-          (ActionPresentation & {
-            readonly model: ContextMenuModel;
-          })["classNames"]
-        >,
-      },
-    },
+    props: ["model", "labels", "dir", "container", "classNames"],
   }
 );
 /** The row is the table's own when the feature is written inside it. @public */

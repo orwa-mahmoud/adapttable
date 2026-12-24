@@ -103,9 +103,10 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
+  const { focusRef } = ctrl;
   return (
     <ChakraInput
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}

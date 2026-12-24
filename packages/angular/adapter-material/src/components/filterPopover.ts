@@ -1,5 +1,8 @@
 /** Backdrop-free Material filter card, anchored and dismissed by CDK. */
-import type { FilterOverlaySlotProps } from "@adapttable/angular/adapter";
+import {
+  AdaptPanelFocus,
+  type FilterOverlaySlotProps,
+} from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
@@ -14,7 +17,12 @@ import { AdaptMaterialPopover } from "./materialPopover";
 /** @internal */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [NgTemplateOutlet, MatButtonModule, AdaptMaterialPopover],
+  imports: [
+    AdaptPanelFocus,
+    NgTemplateOutlet,
+    MatButtonModule,
+    AdaptMaterialPopover,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let p = props();
     <span
@@ -36,9 +44,12 @@ import { AdaptMaterialPopover } from "./materialPopover";
       @if (p.open) {
         <div
           #card
+          adaptPanelFocus
           class="adapt-material-filters-popover"
           [attr.dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
           [style.width]="'100%'"
           [style.max-width]="'calc(100vw - 48px)'"
           style="display: flex; flex-direction: column; min-height: 0; max-height: calc(var(--adapt-material-popover-height, 560px) - 32px)"

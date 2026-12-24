@@ -4,18 +4,18 @@
  */
 import type { SelectionState } from "@adapttable/angular";
 import {
+  AdaptActionIcon,
   bulkActionErrorMessage,
+  bulkActionItems,
   type BulkBarSlotProps,
   injectBulkBarRunner,
   offersAllMatching,
-  resolveDisabledReason,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   input,
-  type Signal,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatTooltip } from "@angular/material/tooltip";
@@ -27,7 +27,7 @@ import { MatTooltip } from "@angular/material/tooltip";
  * @internal
  */
 @Component({
-  imports: [MatButtonModule, MatTooltip],
+  imports: [AdaptActionIcon, MatButtonModule, MatTooltip],
   selector: "adapt-bulk-bar",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -38,7 +38,7 @@ import { MatTooltip } from "@angular/material/tooltip";
         <output>{{ p.labels.selectedCount(s.selectedCount) }}</output>
         @if (banner()) {
           <div data-adapttable-part="select-all-banner">
-            <span data-adapttable-part="select-all-text">{{
+            <span role="status" data-adapttable-part="select-all-text">{{
               s.allMatching
                 ? p.labels.allMatchingSelected(p.total)
                 : p.labels.pageSelected(s.visibleIds.length)
@@ -76,11 +76,19 @@ import { MatTooltip } from "@angular/material/tooltip";
               data-adapttable-part="bulk-button"
               [attr.title]="action.reason ?? null"
               [attr.data-color]="action.action.color ?? null"
+              [style.color]="
+                action.danger && !action.disabled
+                  ? 'var(--mat-sys-error, #b3261e)'
+                  : null
+              "
               [disabled]="
                 action.reason !== undefined || runner.pending() !== null
               "
               (click)="run(action.action)"
             >
+              @if (action.icon; as icon) {
+                <adapt-action-icon [icon]="icon" />
+              }
               {{ action.action.label }}
             </button>
           </span>
@@ -110,16 +118,8 @@ export class AdaptBulkBar {
   protected readonly errorMessage = computed(() =>
     bulkActionErrorMessage(this.runner.error())
   );
-  protected readonly actions: Signal<
-    {
-      action: BulkBarSlotProps<SelectionState>["bulkActions"][number];
-      reason: string | undefined;
-    }[]
-  > = computed(() =>
-    this.props().bulkActions.map((action) => ({
-      action,
-      reason: resolveDisabledReason(action.disabledReason?.(this.ids())),
-    }))
+  protected readonly actions = computed(() =>
+    bulkActionItems(this.props().bulkActions, this.ids())
   );
 
   protected run(

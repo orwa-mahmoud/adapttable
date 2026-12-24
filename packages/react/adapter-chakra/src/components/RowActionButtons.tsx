@@ -40,12 +40,14 @@ function Action({
     variant: "ghost",
     colorPalette: color ?? accent,
     disabled,
+    // A disabled button opens no tooltip: the browser's own title says why.
+    title: reason,
     style: targetOf(minTargetSize),
     "data-adapttable-part": "action-button",
     onClick,
   } as const;
   return (
-    <Tooltip label={reason ?? label}>
+    <Tooltip label={label} disabled={reason !== undefined}>
       {icon ? (
         <IconButton {...shared} aria-label={label}>
           {icon}

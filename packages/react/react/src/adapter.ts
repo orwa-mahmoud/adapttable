@@ -560,10 +560,13 @@ export {
   useLocaleLabels,
   withKitEnvironment,
 } from "./hooks/kitEnvironment";
+export { useEventCallback } from "./hooks/useEventCallback";
+export { useLatest } from "./hooks/useLatest";
 export {
   type MountStaggerOptions,
   useMountStagger,
 } from "./hooks/useMountStagger";
+export { useOpenForQuestion } from "./hooks/useOpenForQuestion";
 export {
   OVERLAY_MOTION,
   type OverlayTransition,

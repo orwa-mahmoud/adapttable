@@ -17,6 +17,7 @@ import {
   createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
+  devWarn,
   editFieldName,
   type FeatureHostState,
   featureLabelsOf,
@@ -33,6 +34,7 @@ import {
   rowPositions,
   type RuntimeChromeInput,
   sameFilterTree,
+  scrollResetKeys,
   showsCards,
   STATUS_BAR,
   TABLE_ASSISTANT,
@@ -40,8 +42,6 @@ import {
   TableRuntimePublisher,
   type TableRuntimeView,
   withRowPinActions,
-  scrollResetKeys,
-  devWarn,
 } from "@adapttable/core/binding";
 import { type EditingBundle, isCellEditable } from "@adapttable/core/editing";
 import {
@@ -110,6 +110,7 @@ import {
   rowPinningModelKey,
   type TableBodyProjection,
 } from "./layout/modelChannels";
+import { useScrollReset } from "./layout/scrollReset";
 import {
   lazily,
   type TableBodySlot,
@@ -140,7 +141,6 @@ import type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./shell/shellContract";
-import { useScrollReset } from "./layout/scrollReset";
 import { useShellDataTier } from "./shell/shellDataTier";
 import { useViewportMobile } from "./source/sourceLifecycle";
 import { sourceRows } from "./source/sourceRows";
@@ -628,7 +628,12 @@ export function useDataTableShell<TRow>(
   const filterPanel = state.get(filterViewKey<TRow>());
   useScrollReset({
     root,
-    keys: () => scrollResetKeys(source.value, filterPanel.value?.count ?? 0),
+    // The filters count by value: another value in the same filter shows other
+    // rows, and a source may hand equal values over anew.
+    keys: () => [
+      ...scrollResetKeys(source.value, filterPanel.value?.count ?? 0),
+      stableKey([source.value.extra, source.value.filterTree]),
+    ],
     enabled: () => resolved.value.scrollToTopOnChange ?? true,
     offset: () => toValue(resolved.value.stickyTop) ?? 0,
     gap: () => resolved.value.scrollTopGap ?? 8,

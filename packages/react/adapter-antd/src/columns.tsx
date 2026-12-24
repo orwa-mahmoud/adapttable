@@ -315,14 +315,14 @@ function nestGroupLevel<TRow>(
     }
     // A collapsedRender / stub group has no child header to show — flatten
     // so antd rowspans the title like an ungrouped leaf.
+    const first = children[0];
     if (
-      children.length > 0 &&
+      first !== undefined &&
       children.every((child) =>
         isColumnGroupSummaryKey(String(child.key ?? ""))
       )
     ) {
-      const leaf = children[0];
-      if (leaf) out.push({ ...leaf, title: titleFor(cell) });
+      out.push({ ...first, title: titleFor(cell) });
       continue;
     }
     out.push({
@@ -424,12 +424,12 @@ export interface BuildColumnsOptions<TRow> {
   labels: Required<TableLabels>;
   /** Opt-in editing bundle — omit and cells stay display-only. */
   editing?: EditableCellEditing<TRow>;
-  /** Current page rows (Tab advance); required when editing is set. */
-  rows?: readonly TRow[];
+  /** The rows Tab moves an editor through. */
+  rows: readonly TRow[];
   /** Interactive grouping drag state for the data-column headers. */
   groupingPanel?: GroupingPanelState;
   /** Row identity function. */
-  getRowId?: (row: TRow) => string;
+  getRowId: (row: TRow) => string;
   /** Per-column edge pinning (logical start/end), mapped to antd's native
    *  physical `fixed` via {@link antdFixed}. */
   pinned?: Readonly<Record<string, PinSide>>;
@@ -448,7 +448,7 @@ export interface BuildColumnsOptions<TRow> {
   /** Per-column pixel widths from the layout state. */
   columnWidths?: Readonly<Record<string, number>>;
   /** Accessible label prefix for the resize handle. */
-  resizeLabel?: string;
+  resizeLabel: string;
   /** The active multi-sort chain (drives badges + chain-aware sort state). */
   sortLevels?: readonly SortLevel[];
   /** Shift-click chain toggler; provided only when `multiSort` is on. */
@@ -465,12 +465,12 @@ export interface BuildColumnsOptions<TRow> {
   /** Data-leaf indexes from the binding, excluding native synthetic rows. */
   reorderIndices?: ReadonlyMap<string, number>;
   /** Dataset offset of the first rendered row (page / virtual window). */
-  windowStart?: number;
+  windowStart: number;
   /** Per-row body cells so `onCell` can apply col/row spans. */
   cellsByRow?: ReadonlyMap<string, readonly BodyCell<TRow>[]>;
   /** Host-owned summary objects, keyed separately from data-row ids. */
-  pinnedSummaryTop?: readonly TRow[];
-  pinnedSummaryBottom?: readonly TRow[];
+  pinnedSummaryTop: readonly TRow[];
+  pinnedSummaryBottom: readonly TRow[];
   /** Spreadsheet merge paint; omit / `"merged"` is the default look. */
   cellSpanAppearance?: CellSpanAppearance;
   /** When true, group parents render a collapse toggle. */
@@ -720,15 +720,15 @@ export function buildColumns<TRow>({
   confirm,
   labels,
   editing,
-  rows = [],
+  rows,
   groupingPanel,
-  getRowId = () => "",
+  getRowId,
   pinned,
   setWidth,
   announce,
   onRenameColumn,
   columnWidths,
-  resizeLabel = "Resize column",
+  resizeLabel,
   sortLevels = [],
   onToggleSortLevel,
   grouping,
@@ -736,10 +736,10 @@ export function buildColumns<TRow>({
   tree,
   rowReorder,
   reorderIndices,
-  windowStart = 0,
+  windowStart,
   cellsByRow,
-  pinnedSummaryTop = [],
-  pinnedSummaryBottom = [],
+  pinnedSummaryTop,
+  pinnedSummaryBottom,
   cellSpanAppearance,
   collapsibleColumnGroups,
   groupedHeaderRows,

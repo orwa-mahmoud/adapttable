@@ -23,8 +23,8 @@ import {
 
 import { type Attrs, mergeVueAttrs } from "../attrs";
 import {
-  columnGroupCaption,
   type CellContext,
+  columnGroupCaption,
   type FooterContext,
   type HeaderContext,
   renderCell,

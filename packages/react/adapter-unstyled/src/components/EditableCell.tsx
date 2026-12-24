@@ -20,9 +20,10 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
+  const { focusRef } = ctrl;
   return (
     <input
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       className={className}
@@ -43,9 +44,10 @@ function MultiSelect({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
+  const { focusRef } = ctrl;
   return (
     <select
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       className={className}
@@ -73,9 +75,10 @@ function Select({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
+  const { focusRef } = ctrl;
   return (
     <select
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       className={className}
@@ -102,9 +105,10 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
+  const { focusRef } = ctrl;
   return (
     <input
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       className={className}

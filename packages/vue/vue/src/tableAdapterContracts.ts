@@ -4,13 +4,13 @@ import type {
   Direction,
   PaginationMode,
   RowActionsLayout,
+  SortByOption,
   TableErrorState,
   TableLabels,
   TableQueryListener,
   TableSource,
   TableViewStateConfig,
   UrlStateAdapter,
-  SortByOption,
 } from "@adapttable/core";
 import {
   type FeatureListEntry,
@@ -438,6 +438,10 @@ export interface DataTableSlots<TRow> {
   /** Free content below the table and above pagination. */
   tableFooter?: () => VNodeChild;
   toolbar?: () => VNodeChild;
+  /** The toolbar's first place, before the search box. */
+  toolbarStart?: () => VNodeChild;
+  /** The toolbar's last place, after the built-in buttons. */
+  toolbarEnd?: () => VNodeChild;
   loading?: () => VNodeChild;
   empty?: (state: {
     readonly noResults: boolean;

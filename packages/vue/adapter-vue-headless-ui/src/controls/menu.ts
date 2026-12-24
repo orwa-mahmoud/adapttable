@@ -1,14 +1,7 @@
 import type { Attrs } from "@adapttable/vue";
 import { scheduleTick } from "@adapttable/vue/adapter";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/vue";
-import {
-  defineComponent,
-  h,
-  mergeProps,
-  type PropType,
-  shallowRef,
-  watch,
-} from "vue";
+import { defineComponent, h, mergeProps, shallowRef, watch } from "vue";
 
 import { useHeadlessDirection } from "./direction";
 import { closeList, elementOf, focusChoice, usePlacement } from "./overlay";
@@ -111,12 +104,6 @@ export const HeadlessMenu = defineComponent(
   {
     name: "HeadlessMenu",
     inheritAttrs: false,
-    props: {
-      triggerAttrs: { type: Object as PropType<Attrs> },
-      itemsAttrs: { type: Object as PropType<Attrs> },
-      dir: { type: String as PropType<"ltr" | "rtl"> },
-      onOpen: { type: Function as PropType<(open: boolean) => void> },
-      epoch: { type: Number },
-    },
+    props: ["triggerAttrs", "itemsAttrs", "dir", "onOpen", "epoch"],
   }
 );

@@ -3,7 +3,7 @@ import {
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import { Modal } from "ant-design-vue";
-import { defineComponent, h, type PropType, shallowRef } from "vue";
+import { defineComponent, h, shallowRef } from "vue";
 /** The Ant Design Vue modal owns focus trapping, Escape and outside dismissal. */
 export const AntdCommandSurface = defineComponent(
   (props: {
@@ -44,10 +44,6 @@ export const AntdCommandSurface = defineComponent(
   },
   {
     name: "AntdCommandSurface",
-    props: {
-      control: { type: Object as PropType<ManagedCommandPaletteSurfaceProps> },
-      container: { type: Object as PropType<HTMLElement | undefined> },
-      dir: { type: String as PropType<("ltr" | "rtl") | undefined> },
-    },
+    props: ["control", "container", "dir"],
   }
 );

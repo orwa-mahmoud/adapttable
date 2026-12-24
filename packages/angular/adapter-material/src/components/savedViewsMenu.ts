@@ -9,6 +9,7 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptPanelFocus,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -39,6 +40,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  */
 @Component({
   imports: [
+    AdaptPanelFocus,
     AdaptMaterialPopover,
     MatButtonModule,
     MatDivider,
@@ -54,7 +56,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         mat-button
         #trigger
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         class="adapt-material-views-button"
         style="flex-shrink: 0; white-space: nowrap"
@@ -71,6 +73,9 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         >
           <div
             #panel
+            role="dialog"
+            [attr.aria-label]="l.savedViews"
+            adaptPanelFocus
             data-adapttable-part="views-panel"
             class="adapt-material-views-panel"
             [style]="panelStyle"
@@ -97,6 +102,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                   data-adapttable-part="views-delete"
                   class="adapt-material-views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
+                  [disabled]="view.readOnly === true"
                   (click)="remove(view.name)"
                 >
                   ×
@@ -122,6 +128,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                   [attr.placeholder]="l.viewName"
                   [value]="name()"
                   (input)="name.set($any($event.target).value)"
+                  (keydown.enter)="saveOnEnter($event)"
               /></mat-form-field>
               <button
                 mat-button
@@ -189,6 +196,13 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected remove(name: string): void {
     keepFocusNear("views-panel", this.injector);
     this.views()?.remove(name);
+  }
+
+  /** Enter saves, except where it picks a word in an input method. */
+  protected saveOnEnter(event: Event): void {
+    if ((event as KeyboardEvent).isComposing) return;
+    event.preventDefault();
+    if (this.trimmed() !== "") this.save();
   }
 
   protected save(): void {

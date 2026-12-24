@@ -1,10 +1,23 @@
 import {
   afterNextRender,
   DestroyRef,
+  Directive,
   ElementRef,
   inject,
   signal,
 } from "@angular/core";
+import { BsDropdownToggleDirective } from "ngx-bootstrap/dropdown";
+
+/**
+ * A dropdown button that opens a dialog. The library's own toggle announces a
+ * menu, and a host's binding wins over the one of its host directive.
+ */
+@Directive({
+  selector: "button[adaptDialogToggle]",
+  hostDirectives: [BsDropdownToggleDirective],
+  host: { "[attr.aria-haspopup]": "'dialog'" },
+})
+export class AdaptDialogToggle {}
 
 let nextOverlayId = 0;
 

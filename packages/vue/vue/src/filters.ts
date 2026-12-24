@@ -1,7 +1,9 @@
 import { type FilterDef, type FilterTypeSpec } from "@adapttable/core";
 import {
   ACTIVE_FILTER_CHIPS,
+  type ActiveFilterChip,
   activeFilterChips,
+  type ChipLabelResolver,
   coreFilters,
   coreFilterTypes,
   drawnFilterDefs,
@@ -11,11 +13,10 @@ import {
   filterTreeConditionChips,
   filterTreeSnapshot,
   FilterTriggerToggleState,
+  mergeFilterChips,
   removeFilterTreeNode,
   sameFilterTree,
-  mergeFilterChips,
-  type ActiveFilterChip,
-  type ChipLabelResolver,
+  showSimpleFilterFields,
 } from "@adapttable/core/binding";
 import type {
   FeatureMountContext,
@@ -36,6 +37,18 @@ export const FILTER_VIEW =
   featureStateKey<FilterPanelModel<unknown>>("vue-filter-view");
 export { filterViewKey } from "./layout/modelChannels";
 import { filterViewKey } from "./layout/modelChannels";
+/**
+ * Whether the panel draws the per-field form. Header filters own the fields
+ * where there is a header to hold them; the panel then keeps the AND/OR
+ * builder.
+ */
+function panelDrawsFields<TRow>(context: FeatureMountContext<TRow>): boolean {
+  const { headerFilters, filterFields } = context.options.value;
+  return showSimpleFilterFields(
+    headerFilters === true && !context.table.isMobile.value,
+    filterFields
+  );
+}
 function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
   const open = shallowRef(false);
   const fullscreen = context.state.get(FULLSCREEN_MODEL);
@@ -66,6 +79,9 @@ function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
     if (element === null || !disposed) mountedAnchor.value = element;
   };
   const toggle = new FilterTriggerToggleState();
+  const openPanel = () => {
+    if (enabled()) open.value = true;
+  };
   const close = (reason?: "escape" | "outside" | "done") => {
     if (!enabled()) return;
     open.value = false;
@@ -135,12 +151,11 @@ function mountFilters<TRow>(context: FeatureMountContext<TRow>): void {
       }),
     ];
     const count = chips.length;
-    const fields = context.options.value.filterFields !== false;
+    const fields = panelDrawsFields(context);
     return {
       open: open.value,
-      openPanel: () => {
-        if (enabled()) open.value = true;
-      },
+      // A panel with neither the fields nor the builder has nothing to open.
+      openPanel: fields || source.setFilterTree ? openPanel : undefined,
       mode:
         context.options.value.filtersMode === "drawer" ? "drawer" : "popover",
       dir: context.table.dir.value,

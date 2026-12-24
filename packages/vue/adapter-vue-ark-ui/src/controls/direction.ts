@@ -8,7 +8,6 @@ import {
   type ComputedRef,
   defineComponent,
   h,
-  type PropType,
   type VNodeChild,
 } from "vue";
 
@@ -75,10 +74,7 @@ export const ArkLocale = defineComponent(
   },
   {
     name: "ArkLocale",
-    props: {
-      dir: { type: String as PropType<ArkDirection | undefined> },
-      locale: { type: String as PropType<string | undefined> },
-    },
+    props: ["dir", "locale"],
   }
 );
 

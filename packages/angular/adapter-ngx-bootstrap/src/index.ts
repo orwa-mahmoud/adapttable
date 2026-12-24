@@ -83,4 +83,7 @@ export type { DataTableClassNames } from "./types";
 /** @internal Native modal bridge shared by secondary entries. */
 export { bootstrapModal as ɵbootstrapModal } from "./components/bootstrapModal";
 /** @internal Scoped overlay containers shared by secondary entries. */
-export { injectBootstrapOverlayContainer as ɵinjectBootstrapOverlayContainer } from "./components/bootstrapOverlay";
+export {
+  AdaptDialogToggle as ɵAdaptDialogToggle,
+  injectBootstrapOverlayContainer as ɵinjectBootstrapOverlayContainer,
+} from "./components/bootstrapOverlay";

@@ -47,6 +47,7 @@ import {
   type PrintToolbar,
   readMaybe,
   type RowActionsRenderer,
+  type RowEditHandler,
   type RowSelection,
   SAVED_VIEWS_TOOLBAR_STATE,
   type SummaryRowFn,
@@ -94,6 +95,7 @@ import {
   type SavedViewsControllerOptions,
   type SortByOption,
   sourceCapabilities,
+  stableKey,
   type TableDensity,
   type TableLabels,
   type TableQueryParams,
@@ -274,16 +276,29 @@ function historyFor<TRow>(
   );
 }
 
-/** Record inline and batch writes as their respective core gestures. */
+/** Record inline, row and batch writes as their respective core gestures. */
 function editingOptionsFor<TRow>(
   featureOptions: Readonly<Record<string, unknown>>,
   history: ReturnType<typeof injectEditHistory<TRow>> | undefined,
-  implementation: EditHistoryImplementation | undefined
+  implementation: EditHistoryImplementation | undefined,
+  rowKey: (row: TRow) => string
 ): Readonly<Record<string, unknown>> {
-  if (!history || !implementation) return featureOptions;
+  // An undo goes back through the cell channel: without one there is nothing
+  // to record for.
+  if (!history || !implementation || !featureOptions.onCellEdit)
+    return featureOptions;
+  const onRowEdit = featureOptions.onRowEdit as
+    RowEditHandler<TRow> | undefined;
   return {
     ...featureOptions,
     onCellEdit: history().onCellEdit,
+    onRowEdit:
+      onRowEdit &&
+      ((row: TRow, patch: Parameters<RowEditHandler<TRow>>[1]) =>
+        implementation.batchGesture<TRow>(
+          () => onRowEdit(row, patch),
+          history().history.record
+        )?.([{ row, rowId: rowKey(row), patch }])),
     onBatchEdit: implementation.batchGesture(
       featureOptions.onBatchEdit as BatchEditHandler<TRow> | undefined,
       history().history.record
@@ -697,7 +712,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * @internal
    */
   protected readonly view = signal<TableView<TRow> | undefined>(undefined);
-  /** A host template rendered under the pager. */
+  /** A host template rendered between the rows and the pager. */
   readonly tableFooter = contentChild<TemplateRef<unknown>>("tableFooter");
   /**
    * A host template drawn in the middle of the toolbar: after search and the
@@ -1712,7 +1727,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     resources.use("scroll-reset", [], (injector) => {
       wireScrollReset({
         root,
-        keys: () => scrollResetKeys(table.source(), filtersRef()?.count() ?? 0),
+        keys: () => {
+          const source = table.source();
+          return [
+            ...scrollResetKeys(source, filtersRef()?.count() ?? 0),
+            // By value: a source may hand equal filters over anew.
+            stableKey([source.extra, source.filterTree]),
+          ];
+        },
         enabled: () => this.scrollToTopOnChange(),
         offset: () => this.stickyTop(),
         gap: () => this.scrollTopGap(),
@@ -2142,7 +2164,12 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 EditConflictHandler<TRow> | undefined,
             };
           }),
-          featureOptions: editingOptionsFor(lasting, history, editHistoryCode),
+          featureOptions: editingOptionsFor(
+            lasting,
+            history,
+            editHistoryCode,
+            table.rowKey
+          ),
           activation: computed(
             () =>
               featureOptionsOf(

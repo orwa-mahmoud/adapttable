@@ -9,6 +9,7 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptPanelFocus,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -28,10 +29,12 @@ import {
 import {
   BsDropdownDirective,
   BsDropdownMenuDirective,
-  BsDropdownToggleDirective,
 } from "ngx-bootstrap/dropdown";
 
-import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
+import {
+  AdaptDialogToggle,
+  injectBootstrapOverlayContainer,
+} from "./bootstrapOverlay";
 import { directionOf, followBootstrapPane } from "./bootstrapPopoverGeometry";
 import { keepRemovedContentInside } from "./removedContent";
 
@@ -43,9 +46,10 @@ import { keepRemovedContentInside } from "./removedContent";
 @Component({
   selector: "adapt-saved-views-menu",
   imports: [
+    AdaptDialogToggle,
+    AdaptPanelFocus,
     BsDropdownDirective,
     BsDropdownMenuDirective,
-    BsDropdownToggleDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -65,9 +69,8 @@ import { keepRemovedContentInside } from "./removedContent";
       <button
         class="btn btn-outline-secondary btn-sm"
         #trigger
-        dropdownToggle
+        adaptDialogToggle
         type="button"
-        aria-haspopup="true"
         data-adapttable-part="views-button"
         data-ngx-bootstrap-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
@@ -89,6 +92,9 @@ import { keepRemovedContentInside } from "./removedContent";
         @if (popover.open()) {
           <div
             #panel
+            role="dialog"
+            [attr.aria-label]="l.savedViews"
+            adaptPanelFocus
             (click)="keepRemovedContentInside($event)"
             data-adapttable-part="views-panel"
             data-ngx-bootstrap-part="views-panel"
@@ -116,6 +122,7 @@ import { keepRemovedContentInside } from "./removedContent";
                   data-adapttable-part="views-delete"
                   data-ngx-bootstrap-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
+                  [disabled]="view.readOnly === true"
                   (click)="remove(view.name)"
                 >
                   ×
@@ -141,6 +148,7 @@ import { keepRemovedContentInside } from "./removedContent";
                 [attr.placeholder]="l.viewName"
                 [value]="name()"
                 (input)="name.set($any($event.target).value)"
+                (keydown.enter)="saveOnEnter($event)"
               />
               <button
                 class="btn btn-outline-secondary btn-sm"
@@ -225,6 +233,13 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected remove(name: string): void {
     keepFocusNear("views-panel", this.injector);
     this.views()?.remove(name);
+  }
+
+  /** Enter saves, except where it picks a word in an input method. */
+  protected saveOnEnter(event: Event): void {
+    if ((event as KeyboardEvent).isComposing) return;
+    event.preventDefault();
+    if (this.trimmed() !== "") this.save();
   }
 
   protected save(): void {

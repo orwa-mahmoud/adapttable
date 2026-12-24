@@ -1,5 +1,5 @@
 import type { ColumnMenuSlots } from "@adapttable/vue/adapter";
-import { defineComponent, h, inject, type PropType } from "vue";
+import { defineComponent, h, inject } from "vue";
 
 import VuesticSelect from "../controls/VuesticSelect.vue";
 import { handledInside } from "../overlays/escape";
@@ -41,8 +41,6 @@ export const VuesticColumnChoice = defineComponent(
   },
   {
     name: "VuesticColumnChoice",
-    props: {
-      control: { type: Object as PropType<ChoiceControl> },
-    },
+    props: ["control"],
   }
 );

@@ -14,6 +14,7 @@ import {
   windowByDefault,
 } from "@adapttable/core/binding";
 import {
+  createElement,
   memo,
   type ReactNode,
   useCallback,
@@ -30,6 +31,7 @@ import type { TableChrome } from "../chrome/tableChromeContract";
 import { useFeatureState, useFeatureStates } from "../features/featureState";
 import { ROW_PINNING_STATE } from "../features/stateKeys";
 import type { ComposedTableProps } from "../props";
+import type { AutoWindowProps } from "./AutoWindow";
 import {
   type BodyChrome,
   type ChromeBodyData,
@@ -84,16 +86,19 @@ function windowsByItself<TRow>(
   });
 }
 
+/** A listener that puts a value on screen before the event goes on. */
+const flushTo =
+  <T,>(set: (next: T) => void, next: T) =>
+  (): void =>
+    flushSync(() => set(next));
+
 /** Whether the page is being printed. A print holds every row. */
 function usePrinting(armed: boolean): boolean {
   const [printing, setPrinting] = useState(false);
   useEffect(() => {
     if (!armed) return undefined;
-    const show = (next: boolean) => () => {
-      flushSync(() => setPrinting(next));
-    };
-    const before = show(true);
-    const after = show(false);
+    const before = flushTo(setPrinting, true);
+    const after = flushTo(setPrinting, false);
     window.addEventListener("beforeprint", before);
     window.addEventListener("afterprint", after);
     return () => {
@@ -226,15 +231,15 @@ export function AutoWindowBody<TRow>({
     (props.maxHeight == null || scrollBox !== null);
   return (
     <>
-      {armed ? (
-        <Window
-          chrome={chrome}
-          props={props}
-          scrollBox={scrollBox}
-          bodies={bodies}
-          featureStates={featureStates}
-        />
-      ) : null}
+      {armed
+        ? createElement<AutoWindowProps<TRow>>(Window, {
+            chrome,
+            props,
+            scrollBox,
+            bodies,
+            featureStates,
+          })
+        : null}
       <BodyRows
         chrome={chrome}
         fallback={fallback}

@@ -333,18 +333,19 @@ describe("SummaryCellsCache", () => {
     ).toBeUndefined();
   });
 
-  it("runs the builder once per row set, whatever its identity", () => {
+  it("runs a builder once per row set, and a new builder at once", () => {
     const cache = new SummaryCellsCache<string>();
-    const first = vi.fn(() => "sum-1");
-    expect(cache.read(first, ROWS)).toBe("sum-1");
-    // A fresh inline builder on the same rows must not re-walk them.
-    const second = vi.fn(() => "sum-2");
-    expect(cache.read(second, ROWS)).toBe("sum-1");
-    expect(second).not.toHaveBeenCalled();
+    const euros = vi.fn(() => "10 EUR");
+    expect(cache.read(euros, ROWS)).toBe("10 EUR");
+    expect(cache.read(euros, ROWS)).toBe("10 EUR");
+    expect(euros).toHaveBeenCalledTimes(1);
+    // The host's own state moved: the same rows read otherwise.
+    const dollars = vi.fn(() => "11 USD");
+    expect(cache.read(dollars, ROWS)).toBe("11 USD");
     const next = [...ROWS];
-    expect(cache.read(second, next)).toBe("sum-2");
-    expect(first).toHaveBeenCalledTimes(1);
-    expect(second).toHaveBeenCalledWith(next);
+    expect(cache.read(dollars, next)).toBe("11 USD");
+    expect(dollars).toHaveBeenCalledTimes(2);
+    expect(dollars).toHaveBeenLastCalledWith(next);
   });
 
   it("recomputes when the builder is switched off", () => {

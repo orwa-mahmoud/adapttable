@@ -42,7 +42,9 @@ function AutoWindowRows<TRow>({
 }: Omit<AutoWindowProps<TRow>, "featureStates">): ReactNode {
   const { isMobile, rootRef } = chrome;
   // The rows on the page say how tall a row is, so the space held for the rest
-  // is right from the start and what the reader looks at stays in place.
+  // is right from the start and what the reader looks at stays in place. The
+  // React Compiler leaves this component as it is for that one read: the rows
+  // were committed before it mounts, and the size is kept.
   const [drawn] = useState(() => ({
     isMobile,
     size: drawnItemSize(rootRef.current, isMobile ? "card" : "row"),

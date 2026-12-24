@@ -1,5 +1,6 @@
 /** Saved-view disclosure and keyboard wiring, shared by every Vue kit. */
 /** Saved-view disclosure and keyboard wiring, shared by every Vue kit. */
+import { isComposingKey } from "@adapttable/core/binding";
 import {
   defineComponent,
   h,
@@ -244,7 +245,15 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
                 "aria-label": props.labels.viewName,
                 placeholder: props.labels.viewName,
                 onKeydown: (event: KeyboardEvent) => {
-                  if (event.key === "Enter" && !event.isComposing) {
+                  const composing = isComposingKey(event);
+                  if (event.key === "Escape" && (composing || name.value)) {
+                    // The menu closes on the Escape after this one.
+                    event.stopPropagation();
+                    if (composing) return;
+                    event.preventDefault();
+                    if (canAct()) name.value = "";
+                  }
+                  if (event.key === "Enter" && !composing) {
                     event.preventDefault();
                     save();
                   }

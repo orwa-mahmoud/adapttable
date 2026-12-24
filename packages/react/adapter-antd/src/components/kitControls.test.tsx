@@ -108,12 +108,24 @@ function TriggerHarness({ extra: initial = {} }: { extra?: ExtraFilters }) {
   );
 }
 
-function TreeHarness() {
+function TreeHarness({
+  defs = DEFS,
+  onTree,
+}: {
+  readonly defs?: typeof DEFS;
+  readonly onTree?: (tree: QueryFilterGroup | undefined) => void;
+}) {
   const [filterTree, setFilterTree] = useState<QueryFilterGroup | undefined>();
   return (
     <FilterTreeBuilder
-      defs={DEFS}
-      source={{ filterTree, setFilterTree }}
+      defs={defs}
+      source={{
+        filterTree,
+        setFilterTree: (next) => {
+          onTree?.(next);
+          setFilterTree(next);
+        },
+      }}
       registry={defaultFilterRegistry}
     />
   );
@@ -201,6 +213,26 @@ describe("kit filter tree (antd)", () => {
     const field = screen.getByRole("combobox", { name: "Field" });
     expect(field).toBeInTheDocument();
     expect(screen.getByTitle("Name")).toHaveTextContent("Name");
+  });
+
+  it("empties a number condition when its field is cleared", () => {
+    const onTree = vi.fn();
+    renderAntd(
+      <TreeHarness
+        defs={[{ key: "age", label: "Age", type: "numberRange" }]}
+        onTree={onTree}
+      />
+    );
+    fireEvent.click(screen.getByText("Advanced"));
+    fireEvent.click(screen.getByRole("button", { name: "Add condition" }));
+    const value = screen.getByRole("spinbutton", { name: "Value" });
+    fireEvent.change(value, { target: { value: "30" } });
+    expect(value).toHaveValue("30");
+    expect(JSON.stringify(onTree.mock.lastCall)).toContain("30");
+
+    fireEvent.change(value, { target: { value: "" } });
+    expect(value).toHaveValue("");
+    expect(JSON.stringify(onTree.mock.lastCall)).not.toContain('"null"');
   });
 });
 

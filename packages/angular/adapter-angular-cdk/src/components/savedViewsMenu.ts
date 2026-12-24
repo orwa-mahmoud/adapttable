@@ -9,6 +9,7 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptPanelFocus,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -37,7 +38,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  * @internal
  */
 @Component({
-  imports: [OverlayModule, A11yModule],
+  imports: [AdaptPanelFocus, OverlayModule, A11yModule],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -50,7 +51,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         cdkOverlayOrigin
         #origin="cdkOverlayOrigin"
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
@@ -71,6 +72,9 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
       >
         <div
           #panel
+          role="dialog"
+          [attr.aria-label]="l.savedViews"
+          adaptPanelFocus
           class="adapt-cdk-surface"
           data-adapttable-part="views-panel"
           [style]="panelStyle"
@@ -93,6 +97,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                 type="button"
                 data-adapttable-part="views-delete"
                 [attr.aria-label]="l.deleteView + ': ' + view.name"
+                [disabled]="view.readOnly === true"
                 (click)="remove(view.name)"
               >
                 ×
@@ -109,6 +114,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
               [attr.placeholder]="l.viewName"
               [value]="name()"
               (input)="name.set($any($event.target).value)"
+              (keydown.enter)="saveOnEnter($event)"
             />
             <button
               cdkMonitorElementFocus
@@ -186,6 +192,13 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected remove(name: string): void {
     keepFocusNear("views-panel", this.injector);
     this.views()?.remove(name);
+  }
+
+  /** Enter saves, except where it picks a word in an input method. */
+  protected saveOnEnter(event: Event): void {
+    if ((event as KeyboardEvent).isComposing) return;
+    event.preventDefault();
+    if (this.trimmed() !== "") this.save();
   }
 
   protected save(): void {

@@ -43,15 +43,21 @@ const USER_SIZED = new WeakMap<Attrs, Attrs>();
 function userSizedAttrs<TRow>(attrs: Attrs, column: ColumnDef<TRow>): Attrs {
   let sized = USER_SIZED.get(attrs);
   if (!sized) {
-    sized = userSizedStyle(attrs, column);
+    const floor = userSizedFloor(attrs, column);
+    sized = floor ? mergeVueAttrs(attrs, { style: floor }) : attrs;
     USER_SIZED.set(attrs, sized);
   }
   return sized;
 }
 
-function userSizedStyle<TRow>(attrs: Attrs, column: ColumnDef<TRow>): Attrs {
+/** The least width a user's own column width asks for, when there is one. */
+function userSizedFloor<TRow>(
+  attrs: Attrs,
+  column: ColumnDef<TRow>
+): { readonly minWidth: number } | undefined {
   const style = normalizeStyle(attrs.style);
-  if (!style || typeof style !== "object" || !("width" in style)) return attrs;
+  if (!style || typeof style !== "object" || !("width" in style))
+    return undefined;
   const raw = style.width;
   let width: number | undefined;
   if (typeof raw === "number") width = raw;
@@ -62,10 +68,8 @@ function userSizedStyle<TRow>(attrs: Attrs, column: ColumnDef<TRow>): Attrs {
     raw === column.width ||
     raw === `${String(column.width)}px`
   )
-    return attrs;
-  return mergeVueAttrs(attrs, {
-    style: { minWidth: Math.max(width, column.minWidth ?? 0) },
-  });
+    return undefined;
+  return { minWidth: Math.max(width, column.minWidth ?? 0) };
 }
 
 /** A kit-owned semantic renderer over the binding's already-prepared table model. */
@@ -201,9 +205,10 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
         ? renderContent(item.column.headerActions, item.context)
         : controls.headerActions?.(item.context);
       return head(
-        mergeVueAttrs(userSizedAttrs(item.attrs, item.column), {
+        mergeVueAttrs(item.attrs, {
           ...extra,
           key,
+          style: userSizedFloor(item.attrs, item.column),
           class: [names.th, names.headerCell],
           "data-adapttable-part": "header-cell",
         }),

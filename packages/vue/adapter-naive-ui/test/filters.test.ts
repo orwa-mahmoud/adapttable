@@ -202,7 +202,11 @@ describe("Naive filter contributions", () => {
       const modal = mode === "drawer";
       const surfacePart = modal ? "filters-panel" : "filters-popover";
       const features = [
-        filters<Row>([{ key: "name", type: "text" }], { tree: true, mode }),
+        filters<Row>([{ key: "name", type: "text" }], {
+          tree: true,
+          fields: true,
+          mode,
+        }),
         headerFilters(),
       ];
       const view = mount(() =>

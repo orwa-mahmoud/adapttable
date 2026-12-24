@@ -4,20 +4,21 @@
  */
 import type { SelectionState } from "@adapttable/angular";
 import {
+  AdaptActionIcon,
   bulkActionErrorMessage,
+  bulkActionItems,
   type BulkBarSlotProps,
   injectBulkBarRunner,
   offersAllMatching,
-  resolveDisabledReason,
 } from "@adapttable/angular/adapter";
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   input,
-  type Signal,
 } from "@angular/core";
 
+import { DANGER_BUTTON_STYLE } from "./dangerStyle";
 import { AdaptTooltip } from "./kitTooltip";
 
 /**
@@ -28,7 +29,7 @@ import { AdaptTooltip } from "./kitTooltip";
  */
 @Component({
   selector: "adapt-bulk-bar",
-  imports: [AdaptTooltip],
+  imports: [AdaptActionIcon, AdaptTooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -38,7 +39,7 @@ import { AdaptTooltip } from "./kitTooltip";
         <output>{{ p.labels.selectedCount(s.selectedCount) }}</output>
         @if (banner()) {
           <div data-adapttable-part="select-all-banner">
-            <span data-adapttable-part="select-all-text">{{
+            <span role="status" data-adapttable-part="select-all-text">{{
               s.allMatching
                 ? p.labels.allMatchingSelected(p.total)
                 : p.labels.pageSelected(s.visibleIds.length)
@@ -76,11 +77,15 @@ import { AdaptTooltip } from "./kitTooltip";
               data-adapttable-part="bulk-button"
               [attr.title]="action.reason ?? null"
               [attr.data-color]="action.action.color ?? null"
+              [style]="action.danger ? dangerButton : null"
               [disabled]="
                 action.reason !== undefined || runner.pending() !== null
               "
               (click)="run(action.action)"
             >
+              @if (action.icon; as icon) {
+                <adapt-action-icon [icon]="icon" />
+              }
               {{ action.action.label }}
             </button>
           </span>
@@ -98,6 +103,7 @@ export class AdaptBulkBar {
   /** The slot's props. */
   readonly props = input.required<BulkBarSlotProps<SelectionState>>();
 
+  protected readonly dangerButton = DANGER_BUTTON_STYLE;
   // The runner reads its options when an action runs, after the props
   // have arrived.
   protected readonly runner = injectBulkBarRunner(this.props);
@@ -110,16 +116,8 @@ export class AdaptBulkBar {
   protected readonly errorMessage = computed(() =>
     bulkActionErrorMessage(this.runner.error())
   );
-  protected readonly actions: Signal<
-    {
-      action: BulkBarSlotProps<SelectionState>["bulkActions"][number];
-      reason: string | undefined;
-    }[]
-  > = computed(() =>
-    this.props().bulkActions.map((action) => ({
-      action,
-      reason: resolveDisabledReason(action.disabledReason?.(this.ids())),
-    }))
+  protected readonly actions = computed(() =>
+    bulkActionItems(this.props().bulkActions, this.ids())
   );
 
   protected run(

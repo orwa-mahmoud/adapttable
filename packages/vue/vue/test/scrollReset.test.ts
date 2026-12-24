@@ -1,9 +1,10 @@
+import type { QueryFilterGroup } from "@adapttable/core";
 import { ACTIVE_FILTER_CHIPS, slotRender } from "@adapttable/core/binding";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp, nextTick, shallowRef } from "vue";
 
-import { FILTERS_PANEL } from "../src/features/toolbarEntries";
 import { extendFeature } from "../src/features/tableFeature";
+import { FILTERS_PANEL } from "../src/features/toolbarEntries";
 import { filters } from "../src/filters";
 import {
   type ResolvedTableOptions,
@@ -83,6 +84,36 @@ it("scrolls back to the table's top when the reader changes the view", async () 
   shell.source.value.setExtra("team", "Core");
   await nextTick();
   expect(scrollBy).toHaveBeenCalledTimes(3);
+});
+
+it("scrolls back when a filter takes another value, not when it is handed anew", async () => {
+  const slots = [
+    slotRender(FILTERS_PANEL, () => null),
+    slotRender(ACTIVE_FILTER_CHIPS, () => null),
+  ];
+  const teams = filters<Row>([{ key: "team", type: "text" }], { tree: true });
+  const { scrollBy, shell } = await mount(-500, {
+    features: [extendFeature(teams, slots)],
+  });
+  shell.source.value.setExtra("team", "Core");
+  await nextTick();
+  expect(scrollBy).toHaveBeenCalledTimes(1);
+  shell.source.value.setExtra("team", "Web");
+  await nextTick();
+  expect(scrollBy).toHaveBeenCalledTimes(2);
+  const byTeam = (value: string): QueryFilterGroup => ({
+    combinator: "and",
+    conditions: [{ key: "team", op: "contains", value }],
+  });
+  shell.source.value.setFilterTree?.(byTeam("Core"));
+  await nextTick();
+  expect(scrollBy).toHaveBeenCalledTimes(3);
+  shell.source.value.setFilterTree?.(byTeam("Web"));
+  await nextTick();
+  expect(scrollBy).toHaveBeenCalledTimes(4);
+  shell.source.value.setFilterTree?.(byTeam("Web"));
+  await nextTick();
+  expect(scrollBy).toHaveBeenCalledTimes(4);
 });
 
 it("stays where it is while the table's top is in view, or when told to", async () => {

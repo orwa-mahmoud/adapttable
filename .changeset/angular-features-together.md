@@ -14,3 +14,9 @@ Features of an Angular table work together the way they do on their own.
 - Undo and redo write to the row an edit was made in, also after its id changed.
 - A custom layout counts its items per line again when you resize the items.
 - In the Taiga UI kit, a multi-select cell saves its choices when the reader leaves it.
+- `#tableFooter` draws between the rows and the pager.
+- The pivot panel names each aggregation in the table's language.
+- Enter saves a view under the name typed, and a view marked `readOnly` cannot be deleted.
+- The Retry button of a failed load rests while the retry is on its way.
+- `icon` and `color` of row and bulk actions are drawn in the row, in its menu and in the selection bar: an icon may be a text glyph, and a red action takes the library's own danger look. Unstyled carries `data-color` for your stylesheet.
+- `dirtyIndicators()` marks the cells a row save or a batch save has on its way.

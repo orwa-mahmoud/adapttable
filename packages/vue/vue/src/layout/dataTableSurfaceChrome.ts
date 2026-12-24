@@ -180,14 +180,71 @@ function contentSlot<TProps>(
   );
 }
 
+/**
+ * The empty state: the kit's own when it has one and the host fills no slot of
+ * its own, else a plain line with a button that clears the search and filters.
+ */
+function emptyState<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
+  const { model: shell, options, slots, content } = props;
+  const { table } = shell;
+  const names = options.classNames ?? NO_CLASS_NAMES;
+  const labels = table.labels.value;
+  const noResults = table.emptyVariant.value === "noResults";
+  const message = noResults ? labels.noResults : labels.noData;
+  const clear = noResults
+    ? {
+        attrs: {
+          type: "button",
+          "data-adapttable-part": "empty-clear",
+          class: names.emptyClear,
+          onClick: table.clearSearchAndFilters,
+        },
+        label: labels.clearAll,
+      }
+    : undefined;
+  // The kit's own empty state is its root: the part sits on it, with the
+  // role the plain `output` has by itself.
+  if (slots.Empty && !content.empty)
+    return h(Fragment, null, [
+      slots.Empty({
+        attrs: {
+          role: "status",
+          "data-adapttable-part": "empty",
+          class: names.empty,
+        },
+        message,
+        clear,
+      }),
+    ]);
+  return h(
+    "output",
+    {
+      "data-adapttable-part": "empty",
+      class: names.empty,
+    },
+    [
+      contentSlot(
+        content.empty,
+        { noResults, clear: table.clearSearchAndFilters },
+        () => [
+          h(Fragment, null, [
+            message,
+            clear
+              ? slots.Button({ attrs: clear.attrs, content: clear.label })
+              : null,
+          ]),
+        ]
+      ),
+    ]
+  );
+}
+
 function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
   const { model: shell, options, slots, content } = props;
   const { table } = shell;
   const names = options.classNames ?? NO_CLASS_NAMES;
   const labels = table.labels.value;
   const source = shell.source.value;
-  const button = (attrs: Attrs, child: VNodeChild) =>
-    slots.Button({ attrs, content: child });
   // A host view mode replaces the body; the error state stays the kit's.
   const custom = shell.state.get(viewsModelKey()).value?.body;
   if (custom !== undefined && !table.errorState.value)
@@ -215,67 +272,8 @@ function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
         ]),
       ]
     );
-  if (table.bodyRegion.value === "empty" && !table.errorState.value) {
-    const noResults = table.emptyVariant.value === "noResults";
-    // The kit's own empty state is its root: the part sits on it, with the
-    // role the plain `output` has by itself.
-    if (slots.Empty && !content.empty)
-      return h(Fragment, null, [
-        slots.Empty({
-          attrs: {
-            role: "status",
-            "data-adapttable-part": "empty",
-            class: names.empty,
-          },
-          message: noResults ? labels.noResults : labels.noData,
-          clear: noResults
-            ? {
-                attrs: {
-                  type: "button",
-                  "data-adapttable-part": "empty-clear",
-                  class: names.emptyClear,
-                  onClick: table.clearSearchAndFilters,
-                },
-                label: labels.clearAll,
-              }
-            : undefined,
-        }),
-      ]);
-    return h(
-      "output",
-      {
-        "data-adapttable-part": "empty",
-        class: names.empty,
-      },
-      [
-        contentSlot(
-          content.empty,
-          {
-            noResults: table.emptyVariant.value === "noResults",
-            clear: table.clearSearchAndFilters,
-          },
-          () => [
-            h(Fragment, null, [
-              table.emptyVariant.value === "noResults"
-                ? labels.noResults
-                : labels.noData,
-              table.emptyVariant.value === "noResults"
-                ? button(
-                    {
-                      type: "button",
-                      "data-adapttable-part": "empty-clear",
-                      class: names.emptyClear,
-                      onClick: table.clearSearchAndFilters,
-                    },
-                    labels.clearAll
-                  )
-                : null,
-            ]),
-          ]
-        ),
-      ]
-    );
-  }
+  if (table.bodyRegion.value === "empty" && !table.errorState.value)
+    return emptyState(props);
   if (!table.rows.value.length) return createCommentVNode();
   const body = table.isMobile.value
     ? slots.Mobile({ model: shell.mobile.value, classNames: names })
@@ -307,9 +305,12 @@ function toolbarContent<TRow>(
     table.isMobile.value ||
     sortOptions.length > 0 ||
     content.toolbar ||
+    content.toolbarStart ||
+    content.toolbarEnd ||
     drawsSomething(entries) ||
     shell.rowActions.value?.canAdd
     ? h("div", { "data-adapttable-part": "toolbar", class: names.toolbar }, [
+        content.toolbarStart ? contentSlot(content.toolbarStart, {}) : null,
         options.searchable !== false
           ? slots.Search({
               attrs: {
@@ -375,6 +376,7 @@ function toolbarContent<TRow>(
               labels.addRow
             )
           : null,
+        content.toolbarEnd ? contentSlot(content.toolbarEnd, {}) : null,
       ])
     : null;
 }
@@ -405,20 +407,20 @@ function errorState<TRow>(
     class: names.retry,
     onClick: () => table.errorState.value?.retry?.(),
   };
-  if (slots.Error && !content.error)
-    return slots.Error({
-      attrs,
-      title: labels.errorTitle,
-      message: labels.errorMessage,
-      retry: error.retry ? { attrs: retry, label: labels.retry } : undefined,
-    });
-  return h("div", attrs, [
-    contentSlot(content.error, error, () => [
-      h("strong", labels.errorTitle),
-      h("p", labels.errorMessage),
-      h(Fragment, null, [error.retry ? button(retry, labels.retry) : null]),
-    ]),
-  ]);
+  return slots.Error && !content.error
+    ? slots.Error({
+        attrs,
+        title: labels.errorTitle,
+        message: labels.errorMessage,
+        retry: error.retry ? { attrs: retry, label: labels.retry } : undefined,
+      })
+    : h("div", attrs, [
+        contentSlot(content.error, error, () => [
+          h("strong", labels.errorTitle),
+          h("p", labels.errorMessage),
+          h(Fragment, null, [error.retry ? button(retry, labels.retry) : null]),
+        ]),
+      ]);
 }
 
 /** The line shown while rows load again: the kit's own, or its plain label. */

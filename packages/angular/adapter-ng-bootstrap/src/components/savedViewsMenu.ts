@@ -57,7 +57,7 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
         #trigger
         ngbDropdownToggle
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         data-ng-bootstrap-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
@@ -70,6 +70,8 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
         @if (popover.open()) {
           <div
             #panel
+            role="dialog"
+            [attr.aria-label]="l.savedViews"
             data-adapttable-part="views-panel"
             data-ng-bootstrap-part="views-panel"
             [style]="panelStyle"
@@ -96,6 +98,7 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
                   data-adapttable-part="views-delete"
                   data-ng-bootstrap-part="views-delete"
                   [attr.aria-label]="l.deleteView + ': ' + view.name"
+                  [disabled]="view.readOnly === true"
                   (click)="remove(view.name)"
                 >
                   ×
@@ -120,6 +123,7 @@ import { bootstrapPopperOptions } from "./bootstrapPositioning";
                 [attr.placeholder]="l.viewName"
                 [value]="name()"
                 (input)="name.set($any($event.target).value)"
+                (keydown.enter)="saveOnEnter($event)"
               />
               <button
                 class="btn btn-outline-secondary btn-sm"
@@ -187,6 +191,13 @@ export class AdaptSavedViewsMenu implements OnInit {
   protected remove(name: string): void {
     keepFocusNear("views-panel", this.injector);
     this.views()?.remove(name);
+  }
+
+  /** Enter saves, except where it picks a word in an input method. */
+  protected saveOnEnter(event: Event): void {
+    if ((event as KeyboardEvent).isComposing) return;
+    event.preventDefault();
+    if (this.trimmed() !== "") this.save();
   }
 
   protected save(): void {

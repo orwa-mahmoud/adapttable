@@ -200,7 +200,7 @@ jobs:
 
       - name: Format check
         if: needs.detect.outputs.skipAll != 'true'
-        run: pnpm format:check --cache --cache-strategy content
+        run: pnpm format:check
 
       - name: Check adapter READMEs advertise every feature
         if: needs.detect.outputs.skipAll != 'true'

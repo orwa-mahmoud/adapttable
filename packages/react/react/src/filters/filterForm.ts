@@ -12,9 +12,10 @@ import {
   initialRangeFilterOp,
   initialTextFilterOp,
   rangeFilterWidget,
+  sameItems,
   textFilterWidget,
 } from "@adapttable/core/binding";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 export type {
   BooleanChoice,
@@ -61,9 +62,12 @@ export function useRangeFilterWidget<TRow>(
   // A mounted filter also receives URL, Saved View and AI changes. Re-seed
   // from its own persisted values without erasing an unfinished operator
   // choice when an unrelated filter changes or the host merely rerenders.
-  useEffect(() => {
+  const persisted = [def.key, def.type, storedOp, stored.a, stored.b];
+  const [seededFrom, setSeededFrom] = useState<readonly unknown[]>(persisted);
+  if (!sameItems(persisted, seededFrom)) {
+    setSeededFrom(persisted);
     setOp(storedOp);
-  }, [def.key, def.type, storedOp, stored.a, stored.b]);
+  }
   return useMemo(
     () => ({ ...rangeFilterWidget(def, source, op), setOp }),
     [def, source, op]

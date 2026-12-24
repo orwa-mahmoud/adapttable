@@ -6,8 +6,8 @@ import {
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
-import { FILTERS_PANEL } from "../src/features/toolbarEntries";
 import { extendFeature } from "../src/features/tableFeature";
+import { FILTERS_PANEL } from "../src/features/toolbarEntries";
 import { filters, type FiltersOptions } from "../src/filters";
 import { headerFilters } from "../src/header-filters";
 import {
@@ -122,9 +122,9 @@ it("offers the app's own sort choices on a desktop table too", async () => {
     "By team"
   );
   const none = await mount({});
-  expect(none.host.querySelector('[data-adapttable-part="sort-select"]')).toBe(
-    null
-  );
+  expect(
+    none.host.querySelector('[data-adapttable-part="sort-select"]')
+  ).toBeNull();
 });
 
 it("draws the app's chips and chip labels with the filter chips", async () => {
@@ -165,4 +165,17 @@ it("closes a column's filter on a choice when told to", async () => {
   };
   expect(await close(true)).toBe(true);
   expect(await close()).toBe(false);
+});
+
+it("puts the app's controls at both ends of the toolbar", async () => {
+  const { host } = await mount(
+    {},
+    {
+      toolbarStart: () => h("app-back"),
+      toolbarEnd: () => h("app-help"),
+    }
+  );
+  const toolbar = host.querySelector('[data-adapttable-part="toolbar"]');
+  expect(toolbar?.firstElementChild?.localName).toBe("app-back");
+  expect(toolbar?.lastElementChild?.localName).toBe("app-help");
 });

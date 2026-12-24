@@ -11,7 +11,6 @@ import {
   createVNode,
   defineComponent,
   h,
-  type PropType,
   type SetupContext,
   shallowRef,
   watch,
@@ -68,31 +67,20 @@ const Trigger = defineComponent(
   },
   {
     name: "ShadcnHeaderFilterTrigger",
-    props: {
-      control: { type: Object as PropType<FilterTriggerProps> },
-    },
+    props: ["control"],
   }
 );
-const propNames = {
-  id: { type: String as PropType<HeaderFilterProps<unknown>["id"]> },
-  def: { type: Object as PropType<HeaderFilterProps<unknown>["def"]> },
-  source: { type: Object as PropType<HeaderFilterProps<unknown>["source"]> },
-  labels: { type: Object as PropType<HeaderFilterProps<unknown>["labels"]> },
-  registry: {
-    type: Object as PropType<HeaderFilterProps<unknown>["registry"]>,
-  },
-  className: {
-    type: String as PropType<HeaderFilterProps<unknown>["className"]>,
-  },
-  classNames: {
-    type: Object as PropType<HeaderFilterProps<unknown>["classNames"]>,
-  },
-  closeOnSelect: {
-    type: Boolean as PropType<HeaderFilterProps<unknown>["closeOnSelect"]>,
-    default: undefined,
-  },
-  dir: { type: String as PropType<HeaderFilterProps<unknown>["dir"]> },
-};
+const propNames: (keyof HeaderFilterProps<unknown>)[] = [
+  "id",
+  "def",
+  "source",
+  "labels",
+  "registry",
+  "className",
+  "classNames",
+  "closeOnSelect",
+  "dir",
+];
 const HeaderPresentation = defineComponent(
   (props: HeaderFilterProps<unknown>) => {
     const model = useHeaderFilter(() => ({
@@ -129,12 +117,8 @@ const HeaderPresentation = defineComponent(
   { name: "ShadcnHeaderFilter", props: propNames }
 );
 
-export const HeaderFilter = /* @__PURE__ */ withProps(
-  function HeaderFilter<TRow>(
-    props: HeaderFilterProps<TRow>,
-    context: Pick<SetupContext, "attrs">
-  ) {
-    return createVNode(HeaderPresentation, { ...context.attrs, ...props });
-  },
-  Object.keys(propNames) as (keyof HeaderFilterProps<unknown>)[]
-);
+export const HeaderFilter = /* @__PURE__ */ withProps(function HeaderFilter<
+  TRow,
+>(props: HeaderFilterProps<TRow>, context: Pick<SetupContext, "attrs">) {
+  return createVNode(HeaderPresentation, { ...context.attrs, ...props });
+}, propNames);

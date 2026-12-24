@@ -1,18 +1,16 @@
-import {
-  type CellEditHandler,
-  type NoCall,
-  type RowTypedFeature,
-  type RowTypedFeatureList,
-  type StaticTableFeature,
-  type TableEditingOptions,
-  type TableFeature,
-} from "@adapttable/vue";
+import { type CellEditHandler, type StaticTableFeature } from "@adapttable/vue";
 import {
   batchEditBarSlotKey,
+  type BatchEditingFactory,
   editableCellSlotKey,
-  editingFamilyList,
+  type EditingFactory,
+  type EditingFamilyFactory,
   extendFeature,
+  kitEditingFamily,
   rowEditActionsSlotKey,
+  type RowEditingFactory,
+  type RowTypedFactory,
+  type RowTypedListFactory,
   slotRender,
   UNDO_REDO_CONTROL,
 } from "@adapttable/vue/adapter";
@@ -42,52 +40,27 @@ const ROW_ACTIONS_DRAW = /* @__PURE__ */ slotRender(
   (props) => h(VuetifyRowEditActions<unknown>, { ...props })
 );
 
-/** The row is the table's own when the feature is written inside it. @public */
-export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
-export function editing<TRow>(
-  onCellEdit: CellEditHandler<TRow>,
-  extras?: EditingOptions<TRow>
-): TableFeature<TRow>;
-export function editing<TRow>(
-  onCellEdit: CellEditHandler<TRow>,
-  extras: EditingOptions<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingEditing(onCellEdit, extras), [CELL_DRAW]);
-}
+/** Cell editing with this kit's editors. @public */
+export const editing = ((onCellEdit, extras) =>
+  extendFeature(bindingEditing(onCellEdit, extras), [
+    CELL_DRAW,
+  ])) satisfies EditingFactory as RowTypedFactory<EditingFactory>;
 
-/** The row is the table's own when the feature is written inside it. @public */
-export function rowEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
-export function rowEditing<TRow>(
-  onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
-  extras?: EditingOptions<TRow>
-): TableFeature<TRow>;
-export function rowEditing<TRow>(
-  onRowEdit: NonNullable<TableEditingOptions<TRow>["onRowEdit"]>,
-  extras: EditingOptions<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingRowEditing(onRowEdit, extras), [
+/** Row editing with this kit's editors, Save and Cancel. @public */
+export const rowEditing = ((onRowEdit, extras) =>
+  extendFeature(bindingRowEditing(onRowEdit, extras), [
     CELL_DRAW,
     ROW_ACTIONS_DRAW,
-  ]);
-}
+  ])) satisfies RowEditingFactory as RowTypedFactory<RowEditingFactory>;
 
-/** The row is the table's own when the feature is written inside it. @public */
-export function batchEditing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
-export function batchEditing<TRow>(
-  onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
-  extras?: EditingOptions<TRow>
-): TableFeature<TRow>;
-export function batchEditing<TRow>(
-  onBatchEdit: NonNullable<TableEditingOptions<TRow>["onBatchEdit"]>,
-  extras: EditingOptions<TRow> = {}
-): TableFeature<TRow> {
-  return extendFeature(bindingBatchEditing(onBatchEdit, extras), [
+/** Batch editing with this kit's editors and its bar. @public */
+export const batchEditing = ((onBatchEdit, extras) =>
+  extendFeature(bindingBatchEditing(onBatchEdit, extras), [
     CELL_DRAW,
-    slotRender(batchEditBarSlotKey<TRow>(), (props) =>
-      h(VuetifyBatchEditBar<TRow>, { ...props })
+    slotRender(batchEditBarSlotKey<unknown>(), (props) =>
+      h(VuetifyBatchEditBar<unknown>, { ...props })
     ),
-  ]);
-}
+  ])) satisfies BatchEditingFactory as RowTypedFactory<BatchEditingFactory>;
 
 export function undoRedoButtons(): StaticTableFeature {
   return extendFeature(bindingUndoRedoButtons(), [
@@ -109,8 +82,6 @@ export type { RowEditIcons } from "@adapttable/vue/adapter";
 export type { EditingOptions } from "@adapttable/vue/features";
 export { dirtyIndicators, editHistory };
 
-/** The row is the table's own when the feature is written inside it. @public */
-export function editingFamily<TRow>(...form: NoCall): RowTypedFeatureList<TRow>;
 /**
  * All of editing — cell editing, dirty marks, edit history and undo
  * controls — with this kit's controls, passed to `features` as one entry.
@@ -118,19 +89,11 @@ export function editingFamily<TRow>(...form: NoCall): RowTypedFeatureList<TRow>;
  *
  * @public
  */
-export function editingFamily<TRow>(
+export const editingFamily = (<TRow>(
   onCellEdit: CellEditHandler<TRow>,
   extras?: EditingOptions<TRow>
-): readonly TableFeature<TRow>[];
-export function editingFamily<TRow>(
-  onCellEdit: CellEditHandler<TRow>,
-  extras?: EditingOptions<TRow>
-): readonly TableFeature<TRow>[] {
-  return editingFamilyList<
-    TableFeature<TRow>,
-    CellEditHandler<TRow>,
-    EditingOptions<TRow> | undefined
-  >(
+) =>
+  kitEditingFamily<TRow>(
     {
       editing: (save, more) => editing(save, more),
       dirtyIndicators,
@@ -139,5 +102,4 @@ export function editingFamily<TRow>(
     },
     onCellEdit,
     extras
-  );
-}
+  )) satisfies EditingFamilyFactory as RowTypedListFactory<EditingFamilyFactory>;

@@ -530,6 +530,10 @@ shell to draw the cards), publish them on the chrome through the
 `VIEWS_LIVE` stage, and draw a host mode through the `VIEW_BODY` slot
 (`ViewBodySlotProps`, `ViewBodyDraw`). `itemsPerLineByWidth` reads items per
 line from a line's width when the layout is drawn line by line.
+`CoreCustomLayoutView` is what a host layout draws from in every binding.
+`measuredItemsPerLine` counts the items on a drawn line (found by
+`VIEW_ITEM_SELECTOR`), and `pageItemsOf` is how many of them Page Up and Page
+Down move by.
 
 React and Vue compose `views` (`ViewsOptions`, `ViewModeDef`) from their
 `./features` entry; a host mode's `CustomLayoutRender` (a React render
@@ -3354,6 +3358,11 @@ focus is, since kits disagree about when they do it themselves — pass
 one Escape closes one layer),
 `commitOrCancelKeys(onCommit, onCancel)` (Enter and Escape of a one-line
 field, left to an input method while it composes),
+`rowActionIcon(action, glyphs)` and `rowEditIcon(part, icon, glyphs)` (the
+glyph of a row's control: the host's own first, then the kit's),
+`filtersFormOf(Tree, Fields, widgets)` with `FiltersFormTreeProps` and
+`FiltersFormFieldsProps` (the filters panel's body, from the kit's condition
+builder and its simple fields),
 `isComposingKey(event)` (whether a key belongs to an input method, in Safari
 too),
 `useMenuKeyboard` / `MenuKeyboard` (focus, arrows, Home, End and Escape for a

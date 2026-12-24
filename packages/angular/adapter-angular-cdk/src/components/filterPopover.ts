@@ -1,5 +1,6 @@
 /** CDK connected filter card, intentionally without a backdrop. */
 import {
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
@@ -20,7 +21,13 @@ import {
 /** @internal */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [A11yModule, BidiModule, OverlayModule, NgTemplateOutlet],
+  imports: [
+    AdaptPanelFocus,
+    A11yModule,
+    BidiModule,
+    OverlayModule,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -52,12 +59,15 @@ import {
       >
         <section
           #card
+          adaptPanelFocus
           [style.max-height.px]="availableHeight()"
           style="display: flex; flex-direction: column; overflow: hidden; width: 100%; max-width: calc(100vw - 16px)"
           data-adapttable-part="filters-popover"
           class="adapt-cdk-surface adapt-cdk-filter-card"
           [dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"
+          role="dialog"
+          [attr.aria-label]="p.labels.filters"
         >
           <header
             data-adapttable-part="filters-header"

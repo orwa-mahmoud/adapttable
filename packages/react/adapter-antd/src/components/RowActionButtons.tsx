@@ -12,6 +12,7 @@ import {
   isValidElement,
   type ReactNode,
   type RefAttributes,
+  type RefObject,
   useEffect,
   useRef,
 } from "react";
@@ -74,15 +75,21 @@ const MENU_PART: KitDataAttributes = {
 };
 const MENU_SELECTOR = '[data-adapttable-part="row-actions-menu"]';
 
+/** A ref whose menu takes the focus once, as it mounts. */
+function useFocusOnMount(): RefObject<MenuRef | null> {
+  const menuRef = useRef<MenuRef>(null);
+  useEffect(() => {
+    menuRef.current?.focus({ preventScroll: true });
+  }, []);
+  return menuRef;
+}
+
 /**
  * antd's menu, taking the focus as it opens. It mounts with each opening and
  * adds no element of its own.
  */
 function FocusedMenu({ menu }: Readonly<{ menu: ReactNode }>) {
-  const menuRef = useRef<MenuRef>(null);
-  useEffect(() => {
-    menuRef.current?.focus({ preventScroll: true });
-  }, []);
+  const menuRef = useFocusOnMount();
   return isValidElement<RefAttributes<MenuRef>>(menu)
     ? cloneElement(menu, { ref: menuRef })
     : menu;
