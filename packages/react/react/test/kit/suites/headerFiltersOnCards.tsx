@@ -54,6 +54,11 @@ export function headerFiltersOnCardsTests(
       document.querySelectorAll<HTMLElement>(
         `[data-adapttable-part="${name}"]`
       );
+    // The panel's own: a kit may keep a header cell's closed field in the page.
+    const panelFields = () =>
+      document.querySelectorAll(
+        '[data-adapttable-part="filters-form"] [data-adapttable-part="filter-field"]'
+      );
     const openPanel = async () => {
       fireEvent.click(parts("filters-button")[0]!);
       await waitFor(() => {
@@ -65,23 +70,23 @@ export function headerFiltersOnCardsTests(
       it("follows the table between cards and rows", async () => {
         const view = render(<People cards />);
         await openPanel();
-        expect(parts("filter-field")).toHaveLength(1);
+        expect(panelFields()).toHaveLength(1);
 
         view.rerender(<People cards={false} />);
         await waitFor(() => {
-          expect(parts("filter-field")).toHaveLength(0);
+          expect(panelFields()).toHaveLength(0);
         });
 
         view.rerender(<People cards />);
         await waitFor(() => {
-          expect(parts("filter-field")).toHaveLength(1);
+          expect(panelFields()).toHaveLength(1);
         });
       });
 
       it("keeps the fields beside the header cells when they are asked for", async () => {
         render(<People cards={false} fields />);
         await openPanel();
-        expect(parts("filter-field")).toHaveLength(1);
+        expect(panelFields()).toHaveLength(1);
       });
     });
   });
