@@ -227,7 +227,7 @@ Then define the shadcn/ui colours in the CSS file your entry imports:
 `data-adapttable-part` and `className` hooks for your own CSS or Tailwind. A
 few rules give the table its lines and spacing; the
 [unstyled starter](https://github.com/orwa-mahmoud/adapttable/tree/main/starters/unstyled)
-styles every part:
+has a longer stylesheet:
 
 ```css
 [data-adapttable-part="root"],
@@ -422,7 +422,8 @@ your kit:
 - [Radix Themes](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/radix)
 - [Base UI](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/base-ui)
 - [shadcn/ui](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/shadcn)
-- [Unstyled / Tailwind](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled)
+- [Unstyled, with your own CSS](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled)
+- [Unstyled with Tailwind](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled-tailwind)
 
 The source for each lives in
 [`starters/`](https://github.com/orwa-mahmoud/adapttable/tree/main/starters).
