@@ -25,6 +25,19 @@ import AntdSelect from "../controls/AntdSelect.vue";
 import { antdButton } from "../controls/button";
 import { antdValueField } from "../controls/valueField";
 
+/** A text of the builder, in the library's own type. */
+const caption = (text: string, part: string, className?: string): VNodeChild =>
+  h(
+    TypographyText,
+    { class: className, "data-adapttable-part": part },
+    { default: () => text }
+  );
+const fieldLabel = (control: {
+  readonly label: string;
+  readonly labelClassName?: string;
+}): VNodeChild =>
+  caption(control.label, "filter-label", control.labelClassName);
+
 const treeControls = (
   layer: () => PopupLayer
 ): FilterTreeSlots<VNodeChild> => ({
@@ -33,15 +46,7 @@ const treeControls = (
       FormItem,
       { class: control.fieldClassName, "data-adapttable-part": "filter-field" },
       {
-        label: () =>
-          h(
-            TypographyText,
-            {
-              class: control.labelClassName,
-              "data-adapttable-part": "filter-label",
-            },
-            { default: () => control.label }
-          ),
+        label: () => fieldLabel(control),
         default: () =>
           h(AntdSelect, {
             value: control.value,
@@ -59,15 +64,7 @@ const treeControls = (
       FormItem,
       { class: control.fieldClassName, "data-adapttable-part": "filter-field" },
       {
-        label: () =>
-          h(
-            TypographyText,
-            {
-              class: control.labelClassName,
-              "data-adapttable-part": "filter-label",
-            },
-            { default: () => control.label }
-          ),
+        label: () => fieldLabel(control),
         default: () =>
           antdValueField(
             {
@@ -110,13 +107,10 @@ const treeControls = (
             { key: "query" },
             {
               header: () =>
-                h(
-                  TypographyText,
-                  {
-                    class: control.summaryClassName,
-                    "data-adapttable-part": "filter-tree-summary",
-                  },
-                  { default: () => control.label }
+                caption(
+                  control.label,
+                  "filter-tree-summary",
+                  control.summaryClassName
                 ),
               default: () => control.children,
             }

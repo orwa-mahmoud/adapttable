@@ -16,7 +16,7 @@ const TOUCH = sized("44px");
  * @returns The button's style.
  */
 export function useViewControlTarget(): Readonly<
-  ShallowRef<typeof POINTER | typeof TOUCH>
+  ShallowRef<ReturnType<typeof sized>>
 > {
   const mobile = useViewportMobile({});
   return computed(() => (mobile.value ? TOUCH : POINTER));

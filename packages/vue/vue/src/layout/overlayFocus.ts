@@ -218,7 +218,7 @@ export function inOwnPopup(
   return [...panel.querySelectorAll("[aria-controls]")].some((field) => {
     const id = field.getAttribute("aria-controls") ?? "";
     const named = id ? field.ownerDocument.getElementById(id) : null;
-    const root = (popup && named?.closest(popup)) || named;
+    const root = popup ? (named?.closest(popup) ?? named) : named;
     return root?.contains(target) === true;
   });
 }

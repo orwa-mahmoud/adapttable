@@ -238,13 +238,13 @@ export function FilterHeaderControlChrome(props: {
         break;
     }
   }
-  if (!model || !("errorText" in model) || model.errorText === undefined)
-    return content;
   // One root, which the attributes of the kit's control fall through to.
-  return h("span", { style: { display: "grid", minWidth: 0 } }, [
-    content,
-    optionsErrorLine(model.errorText, {}),
-  ]);
+  if (model && "errorText" in model && model.errorText !== undefined)
+    content = h("span", { style: { display: "grid", minWidth: 0 } }, [
+      content,
+      optionsErrorLine(model.errorText, {}),
+    ]);
+  return content;
 }
 
 export type {
