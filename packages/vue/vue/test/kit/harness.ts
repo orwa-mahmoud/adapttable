@@ -114,9 +114,7 @@ export function textOfIds(ids: string): string {
 /** What a screen reader adds to a control's name. */
 export function descriptionOf(control: HTMLElement): string {
   const ids = control.getAttribute("aria-describedby");
-  return (
-    (ids ? textOfIds(ids) : "") ||
-    control.getAttribute("aria-description") ||
-    control.title
-  );
+  const described = ids ? textOfIds(ids) : "";
+  if (described !== "") return described;
+  return control.getAttribute("aria-description") ?? control.title;
 }

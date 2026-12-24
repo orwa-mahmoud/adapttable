@@ -31,9 +31,9 @@ export {
 } from "./virtual/cardLines";
 export { observeTablePrint } from "./virtual/nativePrint";
 export {
-  shownItemSize,
   type MeasuringVirtualizer,
   RowPairMeasureController,
+  shownItemSize,
   trimItemSizes,
 } from "./virtual/rowMeasurement";
 export {

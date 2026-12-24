@@ -14,11 +14,11 @@ import {
 import {
   asSizeEstimator,
   DEFAULT_ROW_SIZE_PX,
-  shownItemSize,
   EndReachedLatch,
   keyedWindow,
   materializeWindowRows,
   rowWindow,
+  shownItemSize,
   trimItemSizes,
   VIRTUAL_OVERSCAN,
   virtualItemMeta,

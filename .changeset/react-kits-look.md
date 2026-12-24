@@ -27,17 +27,6 @@ React tables use more of their library's own components, and phone cards read at
 - **Radix, Base UI and MUI**: an action with `color: "red"`, `"danger"` or `"error"` is drawn as a destructive one, in a row, in its menu and on the selection bar.
 - **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the menu, dialog or drawer around the field closes on the next one.
 - Detail, group, tree and column group chevrons point the way the table reads, and turn at once for a reader who asked for less motion.
-- The number of selected rows is announced as it changes in every kit.
-- Group and detail chevrons turn without an animation in Ant Design, Mantine, MUI and Unstyled for a reader who asked for less motion.
-- A group's toggle and its checkbox say which group they act on: "Collapse group: Asia", "Select all: Asia".
-- The density button is named with its value, "Density: Compact".
-- The Columns and Saved views buttons tell a screen reader that they open a dialog. A column's eye and pin say their state once, in their name.
-- The command palette scrolls the highlighted command into view and says when no command matches.
-- Detail, group, tree and column group chevrons point the way the table reads and turn at once where motion is reduced.
-- A sort by several columns is announced level by level in React.
-- In the Columns panel of a React table, moving a column with the arrow keys says where it went: "Price moved to 3 of 6".
-- In React, each field of a row or batch being edited is named after its column: "Edit cell: Price".
-- On a phone, the sort direction button of a React table shows the direction it is named after.
-- The multiple choice in a React header row opens a dialog named after its column, so a screen reader finds its checkboxes.
 - In Unstyled and shadcn, an Escape that drops a word being composed leaves a header's filter open.
 - **Radix**: stepping through the find matches leaves the focus on the match.
+- A group's toggle and its checkbox say which group they act on: "Collapse group: Asia", "Select all: Asia".

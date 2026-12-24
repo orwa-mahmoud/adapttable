@@ -278,7 +278,7 @@ describe("the Columns menu beside other features", () => {
         item.textContent.includes(label)
       );
     const act = async (label: string) => {
-      await click(parts("column-menu-more", row("Country")!)[0]);
+      await click(parts("column-menu-more", row("Country"))[0]);
       await click(
         parts("column-menu-action").find((item) =>
           item.textContent.includes(label)

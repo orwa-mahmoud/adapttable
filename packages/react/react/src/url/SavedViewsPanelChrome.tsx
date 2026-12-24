@@ -214,8 +214,8 @@ function RenameField({
 }: Readonly<{
   draw: SavedViewsPanelSlots["Input"];
   input: Parameters<SavedViewsPanelSlots["Input"]>[0];
-}>): ReactNode {
-  if (typeof draw === "function") return draw(input);
+}>) {
+  if (typeof draw === "function") return <>{draw(input)}</>;
   const Field = draw as ComponentType<typeof input>;
   return <Field {...input} />;
 }

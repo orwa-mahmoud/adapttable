@@ -87,9 +87,9 @@ it.each(
   document.body.append(root);
   fixture.autoDetectChanges();
   await fixture.whenStable();
-  const body = root.querySelector(
+  const body = root.querySelector<HTMLElement>(
     "tbody, [data-adapttable-part='cards']"
-  ) as HTMLElement;
+  )!;
   expect(body.querySelectorAll("[data-row-id]")).toHaveLength(3);
   const before = [...body.querySelectorAll("*")];
   const changes: MutationRecord[] = [];

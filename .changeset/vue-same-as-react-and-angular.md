@@ -29,16 +29,9 @@ Vue tables answer as the React and Angular ones do.
 - A custom layout counts its items per line again when the host resizes the items, so the arrow keys keep to the lines on screen.
 - A sparkline column keeps the header given in its `column` options.
 - A live feed the app closes reports `closed`, and opens again when its address or `enabled` changes.
-- A relative date filter offers its days by name, with a number box for "last" and "next" days. The two bounds of a range filter are named From and To, a text filter shows its `placeholder`, and the empty choice of a select filter reads All.
+- A relative date filter offers its days by name, with a number box for "last" and "next" days. The two bounds of a range filter are named From and To, in the header row too, a text filter shows its `placeholder`, and the empty choice of a select filter reads All.
 - A narrow table gives up the columns that set `responsivePriority`, highest number first; the cards keep every field.
 - A sort by several columns is announced level by level. Moving or sizing a column with the keyboard says where it went, or how wide it is, and the phone's sort button says what a press does, such as "Sort descending".
-- A relative date filter offers its days by name, with a number box for "last" and "next" days.
-- The two bounds of a range filter are named From and To, for screen readers and as a hint, in the header row too.
-- A text filter shows its `placeholder`.
-- The empty choice of a select filter reads All.
-- `responsivePriority` gives up columns, lowest priority first, when the table is too narrow for them; the cards keep every field.
-- Undo and redo follow a row that got a new id.
-- A sort by several columns is announced level by level.
 - A row held by the pointer or the keyboard stays held while live rows arrive around it.
 - Focus stays in the table when a filter chip, a grouping chip, a saved view or the selection bar goes away.
 - In row and batch editing each open field is named by its column, such as "Edit cell: Price".
@@ -62,6 +55,5 @@ Vue tables answer as the React and Angular ones do.
 - A composed feature that cannot run says so: the root lists the active kinds in `data-adapttable-notices`, and the status strip prints each notice when `statusBar()` or `selectionStats()` is composed.
 - `statusBar()` shows the row range before anything is selected. A group's checkbox names its group: "Select all: Asia". A sparkline's line is 1.25 wide over a 25% fill.
 - `useTableData` filters its rows by the `filters` it is given without an `engine` option, and a checklist counts only the rows an advanced filter keeps.
-- A save clears the changed marks of a row that got its new id while it was saving, and a filter whose options do not load says so in development.
 - `@adapttable/vue/adapter` gains `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH` and `PIN_PATH`.
 - The `multiSort`, `fitColumns` and `collapsibleColumnGroups` table props are deprecated in favour of the features of the same name.

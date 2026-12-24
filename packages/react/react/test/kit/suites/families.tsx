@@ -126,7 +126,7 @@ export function familiesTests(
             rowKey={(r) => r.id}
             urlSync={false}
             labels={{ filters: "Filtres" }}
-            features={teamFilter() as never}
+            features={teamFilter()}
           />
         );
         expect(funnelName()).toBe("Filtres: Team");

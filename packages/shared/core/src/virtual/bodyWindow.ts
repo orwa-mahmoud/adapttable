@@ -269,9 +269,9 @@ export function chromeRenderModel<
 
 export { estimateBodyItemSize } from "./itemSize";
 export {
-  shownItemSize,
   type MeasuringVirtualizer,
   RowPairMeasureController,
+  shownItemSize,
   trimItemSizes,
 } from "./rowMeasurement";
 export { withSourceIndices } from "./sourceIndices";
