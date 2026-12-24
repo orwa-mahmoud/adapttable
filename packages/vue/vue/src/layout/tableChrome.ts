@@ -45,7 +45,6 @@ import type { RowActionControl } from "./modelChannels";
 import { desktopRowContext, tableRowView } from "./rowView";
 import {
   type DesktopTableModel,
-  dropEdgeCellAttrs,
   type MobileCardsModel,
   railCellAttrs,
   type TableBodySlot,
@@ -294,16 +293,17 @@ const CELL_PROPS = new WeakMap<
  *
  * @param cell - The cell's model.
  * @param className - The kit's class for a body cell.
- * @param row - The row the cell is in, whose drop line it draws.
+ * @param row - The row the cell is in, for what it draws on its cells.
  *
  * @public
  */
 export function tableCellProps<TRow>(
   cell: Pick<TableCellModel<TRow>, "key" | "attrs">,
   className?: string,
-  row?: Pick<TableRowModel<TRow>, "attrs">
+  row?: Pick<TableRowModel<TRow>, "drawCell">
 ): Record<string, unknown> {
-  return dropEdgeCellAttrs(row, cellProps(cell, className));
+  const props = cellProps(cell, className);
+  return row?.drawCell?.(props) ?? props;
 }
 function cellProps<TRow>(
   cell: Pick<TableCellModel<TRow>, "key" | "attrs">,

@@ -9,17 +9,10 @@ import {
   desktopTableStyle,
   type HeaderGroupCell,
   type HtmlGroupedHeaderCell,
-  rowReorderDropCellStyle,
   sortIndexOf,
   sortLevelOf,
 } from "@adapttable/core/binding";
-import {
-  computed,
-  type ComputedRef,
-  type CSSProperties,
-  normalizeStyle,
-  type VNodeChild,
-} from "vue";
+import { computed, type ComputedRef, type VNodeChild } from "vue";
 
 import { type Attrs, keptAttrs, mergeVueAttrs, toVueAttrs } from "../attrs";
 import type { CellContext, ColumnDef, HeaderContext } from "../columnDef";
@@ -57,6 +50,11 @@ export interface TableRowModel<TRow> {
   readonly row: TRow;
   readonly summary?: boolean;
   readonly reorder?: (mobile: boolean) => VNodeChild;
+  /**
+   * What the row draws on every cell of it, such as the line where a dragged
+   * row would drop: the cell's attributes with that added.
+   */
+  readonly drawCell?: (attrs: Attrs) => Attrs;
   readonly detail?: RowDetailModel;
   readonly expandCellAttrs?: Attrs;
   readonly actionControls?: readonly RowActionControl<TRow>[];
@@ -250,34 +248,6 @@ function keptRowModels<TRow>(
   );
 }
 
-/** The edge a dragged row would drop at, on the row under it. */
-type DropEdge = Parameters<typeof rowReorderDropCellStyle>[0];
-
-/**
- * A body cell's attributes with its row's drop line, while a dragged row is
- * over that row; any other row's cell keeps the attributes it has. The line
- * sits on the cell because a cell with a background covers its row's.
- *
- * @param row - The row the cell is in.
- * @param attrs - The cell's attributes.
- * @returns The attributes to draw.
- */
-export function dropEdgeCellAttrs(
-  row: Pick<TableRowModel<unknown>, "attrs"> | undefined,
-  attrs: Attrs
-): Attrs {
-  const line = rowReorderDropCellStyle(row?.attrs["data-drop"] as DropEdge);
-  if (!line) return attrs;
-  const own = normalizeStyle(attrs.style) as CSSProperties | undefined;
-  return {
-    ...attrs,
-    style: {
-      ...own,
-      boxShadow: [line.boxShadow, own?.boxShadow].filter(Boolean).join(", "),
-    },
-  };
-}
-
 /**
  * A rail cell's attributes: the table's pin attributes for that rail under
  * the kit's own. Every kit draws its rails through this, so a pinned column
@@ -287,7 +257,7 @@ export function dropEdgeCellAttrs(
  * @param rail - Which rail.
  * @param header - Whether the cell is in the header.
  * @param attrs - The kit's attributes for the cell.
- * @param row - The body row the cell is in, whose drop line it draws.
+ * @param row - The body row the cell is in, for what it draws on its cells.
  *
  * @public
  */
@@ -296,12 +266,10 @@ export function railCellAttrs<TRow>(
   rail: TableRail,
   header: boolean,
   attrs: Attrs,
-  row?: Pick<TableRowModel<TRow>, "attrs">
+  row?: Pick<TableRowModel<TRow>, "drawCell">
 ): Record<string, unknown> {
-  return dropEdgeCellAttrs(
-    row,
-    mergeVueAttrs(model.railAttrs?.(rail, header) ?? {}, attrs)
-  );
+  const props = mergeVueAttrs(model.railAttrs?.(rail, header) ?? {}, attrs);
+  return row?.drawCell?.(props) ?? props;
 }
 
 export function useDesktopTableModel<TRow>(

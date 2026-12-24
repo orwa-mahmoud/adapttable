@@ -1057,17 +1057,16 @@ export function useDataTableShell<TRow>(
     if (reorder && !original.summary) {
       const localIndex = reorderIndex(original.key);
       const model = original;
+      const reorderAttrs = reorder.rowAttrs(
+        model.key,
+        localIndex,
+        model.row,
+        table.windowStart.value
+      );
       original = {
         ...model,
-        attrs: mergeVueAttrs(
-          model.attrs,
-          reorder.rowAttrs(
-            model.key,
-            localIndex,
-            model.row,
-            table.windowStart.value
-          )
-        ),
+        attrs: mergeVueAttrs(model.attrs, reorderAttrs),
+        drawCell: reorder.cellLine?.(reorderAttrs),
         reorder: (mobile) =>
           renderFeatureSlot(rowReorderControlKey<TRow>(), rowFills.value, {
             model: reorder,
