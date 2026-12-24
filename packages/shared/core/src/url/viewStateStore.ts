@@ -109,11 +109,9 @@ export interface ViewStateSubscription<TSnapshot> {
   readonly subscribe: (listener: () => void) => () => void;
 }
 
-/** Say in development that a change is on screen and not in the URL. */
-function warnNoRoom(ns: string): void {
-  devWarn(
-    `a table's state has no room in the URL (namespace "${ns || "(bare)"}"): the last change stays on screen, but a reload, a shared link or a saved view will not have it.`
-  );
+/** What development hears of a change that is on screen and not in the URL. */
+function noRoom(ns: string): string {
+  return `a table's state has no room in the URL (namespace "${ns || "(bare)"}"): the last change stays on screen, but a reload or a shared link will not have it.`;
 }
 
 function namespaceOf(urlKey: string | undefined): string {
@@ -148,11 +146,11 @@ export interface TableViewStore
   setGroupAggregateOverrides: (overrides: GroupAggregateOverrides) => void;
 }
 
-/** Mounted namespaces per adapter, for the duplicate-urlKey dev warning. */
-const namespaceRegistry = /* @__PURE__ */ new WeakMap<
-  UrlStateAdapter,
-  Map<string, number>
->();
+/** The namespace each mounted table reads, for the duplicate-urlKey warning. */
+const claims = /* @__PURE__ */ new Set<{
+  readonly adapter: UrlStateAdapter;
+  readonly ns: string;
+}>();
 
 /** Stable default for the key registries. */
 const NO_KEYS: readonly string[] = [];
@@ -451,7 +449,7 @@ export function createTableViewStore(
       (params) => writeOverrides(params, before, after, written, ns, configured)
     );
     kept = accepted ? undefined : overridesOf(search, configured);
-    if (kept) warnNoRoom(ns);
+    devWarn(() => (accepted ? [] : [noRoom(ns)]));
     adapter.setSearch(search);
     synced = { search: adapter.getSearch(), overrides: after };
   };
@@ -563,24 +561,22 @@ export function createTableViewStore(
       rereadUrl = true;
     },
     claimNamespace() {
-      const counts =
-        namespaceRegistry.get(adapter) ?? new Map<string, number>();
-      namespaceRegistry.set(adapter, counts);
-      const claimed = (counts.get(ns) ?? 0) + 1;
-      counts.set(ns, claimed);
-      if (claimed > 1) {
-        devWarn(
-          `two tables share the URL namespace "${ns || "(bare)"}" — give each table a distinct \`urlKey\` or their state will clobber each other.`
-        );
-      }
+      const claim = { adapter, ns };
+      claims.add(claim);
+      devWarn(() =>
+        [...claims].some(
+          (other) =>
+            other !== claim && other.adapter === adapter && other.ns === ns
+        )
+          ? [
+              `two tables share the URL namespace "${ns || "(bare)"}" — give each table a distinct \`urlKey\` or their state will clobber each other.`,
+            ]
+          : []
+      );
       const release = follow();
       return () => {
         release();
-        // The claim above guarantees an entry; drop it at zero so the
-        // registry never grows.
-        const remaining = counts.get(ns)! - 1;
-        if (remaining === 0) counts.delete(ns);
-        else counts.set(ns, remaining);
+        claims.delete(claim);
       };
     },
     ...viewStoreActions(store, act),
@@ -692,7 +688,7 @@ export function createUrlSliceStore<T, TConfig extends object>(
     );
     if (!accepted) {
       unwritten = { value, over: client(search, version) };
-      warnNoRoom(ns);
+      devWarn(noRoom(ns));
     }
     adapter.setSearch(search);
     if (!accepted) notify();
