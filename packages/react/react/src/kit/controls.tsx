@@ -596,9 +596,9 @@ export function createRowReorderButtons(
 }
 
 /** A popup the value opens keeps its clicks and keys: they open no editor. */
-function outsidePopups<TEvent extends SyntheticEvent>(
+function outsidePopups<TEvent>(
   handler: (event: TEvent) => void
-): (event: TEvent) => void {
+): (event: TEvent & SyntheticEvent) => void {
   return (event) => {
     if (!isFromPopup(event.currentTarget, event.target)) handler(event);
   };

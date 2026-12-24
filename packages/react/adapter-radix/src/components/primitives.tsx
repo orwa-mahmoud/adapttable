@@ -127,6 +127,8 @@ export interface SelectOption {
   disabled?: boolean;
 }
 
+const LIST_LAYER = { zIndex: 10050 } as const;
+
 /**
  * Sentinel that stands in for the empty value: Radix's `Select.Item` forbids
  * an empty-string `value`, so the wrapper maps `""` (the "no selection" /
@@ -223,6 +225,9 @@ export function NativeSelect({
       <Select.Content
         position="popper"
         container={container ?? portalContainer}
+        // As high as the kit's panels: a list opened inside one comes later
+        // in the page, so it stands on top.
+        style={LIST_LAYER}
       >
         {options.map((option) => (
           <Select.Item
