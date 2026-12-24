@@ -72,7 +72,13 @@ export class AdaptFindField {
 
   constructor() {
     afterNextRender(() => {
-      this.adaptFindField().focusRef(this.field);
+      // Not the element itself: core holds a focus back from an editor when the
+      // reader is outside the table, and a host may open find from there.
+      this.adaptFindField().focusRef({
+        focus: () => {
+          this.field.focus();
+        },
+      });
     });
   }
 }
