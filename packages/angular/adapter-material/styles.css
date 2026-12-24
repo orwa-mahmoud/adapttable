@@ -43,10 +43,8 @@
 .adapt-material
   [data-adapttable-part="chip-remove"].mat-mdc-chip-remove::after {
   inset: calc((100% - 24px) / 2);
-  inline-size: auto;
-  block-size: auto;
-  min-inline-size: 0;
-  min-block-size: 0;
+  margin: 0;
+  padding: 0;
 }
 @media (max-width: 767px) {
   .adapt-material [data-adapttable-part="chip-remove"].mat-mdc-chip-remove {
