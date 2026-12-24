@@ -4144,8 +4144,11 @@ pressed, so a kit dialog or drawer hands focus back to it on close.
 A panel drawn away from its button takes `adaptPanelFocus` (`AdaptPanelFocus`),
 which focuses its first control once it shows, and a menu `adaptMenuKeys`
 (`AdaptMenuKeys`), which walks its enabled entries with the arrows, Home and
-End. `onOutsidePress(root, close)` closes on a press outside `root` and returns
-its cleanup. `placeUnderTrigger` places a native panel under its button, and
+End. `injectOutsidePress(root, close)` closes on a press outside `root`, and
+`closeOnEscape(event, close)` on an Escape that then goes no further.
+`injectLiveContextMenu(props)` is a kit's live context menu, and
+`injectMenuAtPoint(menu, props)` keeps a menu element the kit draws itself at
+the point it was opened. `placeUnderTrigger` places a native panel under its button, and
 `syncNativeDialog` opens and closes a native `<dialog>`.
 `rowActionItems(actions, row)` and `bulkActionItems(actions, ids)` list what a
 kit draws as `ActionItem`s — icon, danger colour, reason and whether it is

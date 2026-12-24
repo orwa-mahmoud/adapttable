@@ -22,6 +22,7 @@ export {
   type ContextMenuRow,
   type ContextMenuSlots,
   type ContextMenuSurfaceSlotProps,
+  injectMenuAtPoint,
 } from "./actions/contextMenuChrome";
 export {
   AdaptCommandEmpty,
@@ -40,6 +41,7 @@ export {
 export { rowActionsFor, type RowActionsOptions } from "./actions/rowActions";
 export {
   ADAPTTABLE_CONTEXT_MENU,
+  injectLiveContextMenu,
   injectTableContextMenu,
   type TableContextMenu,
   type TableContextMenuOptions,
@@ -241,6 +243,7 @@ export {
   columnSelectLabel,
   type ColumnSelectSlots,
 } from "./focus/columnSelectCheckbox";
+export { closeOnEscape, injectOutsidePress } from "./focus/dismiss";
 export {
   AdaptFillHandleChrome,
   type FillHandleChromeProps,
@@ -253,7 +256,6 @@ export {
   type GridFocusAnnouncement,
 } from "./focus/gridFocusAnnouncer";
 export { keepFocusNear } from "./focus/keepFocusNear";
-export { onOutsidePress } from "./focus/outsidePress";
 export { AdaptMenuKeys, AdaptPanelFocus } from "./focus/panelFocus";
 export { selectionStatsOf } from "./focus/selectionStats";
 export {

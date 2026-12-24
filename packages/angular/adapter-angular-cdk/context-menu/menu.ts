@@ -6,11 +6,11 @@ import {
   AdaptControl,
   AdaptMenuKeys,
   AdaptPanelFocus,
-  ADAPTTABLE_CONTEXT_MENU,
+  closeOnEscape,
   type ContextMenuItemSlotProps,
   type ContextMenuSlots,
   type ContextMenuSurfaceSlotProps,
-  injectTableContextMenu,
+  injectLiveContextMenu,
   type TableContextMenuOptions,
 } from "@adapttable/angular/adapter";
 import { A11yModule } from "@angular/cdk/a11y";
@@ -24,8 +24,6 @@ import {
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
-  computed,
-  effect,
   inject,
   input,
   viewChild,
@@ -155,9 +153,7 @@ export class AdaptContextMenuSurface {
 
   /** Escape closes the menu and goes no further. */
   protected escape(event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
-    this.props().onClose();
+    closeOnEscape(event, this.props().onClose);
   }
 }
 
@@ -168,8 +164,8 @@ const SLOTS: ContextMenuSlots = {
 };
 
 /**
- * The live menu: it follows `injectTableContextMenu`, publishes the
- * region handlers, and draws the chrome.
+ * The live menu: `injectLiveContextMenu` hands the table its region
+ * handlers, and the chrome draws what is open.
  */
 @Component({
   selector: "adapt-context-menu-live",
@@ -188,19 +184,8 @@ const SLOTS: ContextMenuSlots = {
 export class AdaptContextMenuLive<TRow> {
   /** The table's menu options. */
   readonly props = input.required<TableContextMenuOptions<TRow>>();
-  private readonly options = computed(() => this.props());
   /** The open state, the entries and the region handlers. */
-  readonly menu = injectTableContextMenu(this.options);
+  readonly menu = injectLiveContextMenu(this.props);
   /** The kit's surface, entries and divider. */
   readonly slots = SLOTS;
-  private readonly region = inject(ADAPTTABLE_CONTEXT_MENU, { optional: true });
-
-  constructor() {
-    effect((onCleanup) => {
-      this.region?.set(this.menu().region);
-      onCleanup(() => {
-        this.region?.set(null);
-      });
-    });
-  }
 }
