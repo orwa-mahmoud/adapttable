@@ -71,6 +71,9 @@
               (click)="run($event, item.action)"
             >
               <span style="text-align: start">
+                @if (item.icon; as icon) {
+                  <adapt-action-icon [icon]="icon" />
+                }
                 {{ item.action.label }}
                 @if (item.reason) {
                   <small style="display: block; white-space: normal">{{
@@ -104,12 +107,8 @@
       [disabled]="item.disabled"
       (click)="run($event, item.action)"
     >
-      @if (actionIcon(item.action); as icon) {
-        @if (icon.template; as template) {
-          <ng-container [ngTemplateOutlet]="template" />
-        } @else if (icon.component; as component) {
-          <ng-container [ngComponentOutlet]="component" />
-        }
+      @if (item.icon; as icon) {
+        <adapt-action-icon [icon]="icon" />
       } @else {
         <span>{{ item.action.label }} </span>
       }

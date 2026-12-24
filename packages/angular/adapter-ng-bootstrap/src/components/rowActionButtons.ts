@@ -10,11 +10,10 @@ import type {
   TableLabels,
 } from "@adapttable/angular";
 import {
-  resolveDisabledReason,
+  AdaptActionIcon,
   resolveRenderer,
-  rowActionIcon,
+  rowActionItems,
   runRowAction,
-  visibleRowActions,
 } from "@adapttable/angular/adapter";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
@@ -36,6 +35,7 @@ import {
 
 import type { DataTableClassNames } from "../types";
 import { bootstrapPopperOptions } from "./bootstrapPositioning";
+import { DANGER_BUTTON_STYLE, DANGER_ITEM_STYLE } from "./dangerStyle";
 import { AdaptTooltip } from "./kitTooltip";
 
 let nextRowActionsId = 0;
@@ -48,6 +48,7 @@ let nextRowActionsId = 0;
 @Component({
   selector: "adapt-row-actions",
   imports: [
+    AdaptActionIcon,
     AdaptTooltip,
     NgComponentOutlet,
     NgTemplateOutlet,
@@ -62,8 +63,8 @@ let nextRowActionsId = 0;
   templateUrl: "./rowActionButtons.html",
 })
 export class AdaptRowActions<TRow> {
-  /** The host's icon for an action, drawn in place of its label. */
-  protected readonly actionIcon = rowActionIcon;
+  protected readonly dangerItem = DANGER_ITEM_STYLE;
+  protected readonly dangerButton = DANGER_BUTTON_STYLE;
   /** Minimum native control size for the mobile card surface. */
   readonly minTargetSize = input<number>();
   protected readonly menuId = `adapt-ng-bootstrap-row-actions-${nextRowActionsId++}`;
@@ -105,15 +106,7 @@ export class AdaptRowActions<TRow> {
   protected readonly menuDrawn = signal(false);
 
   protected readonly items = computed(() =>
-    visibleRowActions(this.actions(), this.row()).map((action) => {
-      const reason = resolveDisabledReason(action.disabledReason?.(this.row()));
-      return {
-        action,
-        reason,
-        disabled:
-          reason !== undefined || (action.isDisabled?.(this.row()) ?? false),
-      };
-    })
+    rowActionItems(this.actions(), this.row())
   );
 
   protected run(event: Event, action: RowAction<TRow>): void {
