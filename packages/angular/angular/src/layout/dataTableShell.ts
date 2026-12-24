@@ -231,7 +231,6 @@ export type {
   RowActionsCell,
 } from "./tableSurfaceHost";
 import type { TableGrouping } from "../grouping/tableGrouping";
-import { injectTableRowPinning } from "../rows/tableRowPinning";
 import { frontendRowModelOf } from "../source/rowModel";
 import { rowDetailOver } from "../tree/tableRowDetail";
 import { injectColumnWindow } from "../virtual/columnWindow";
@@ -1931,7 +1930,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         this.urlKey(),
       ],
       (injector) =>
-        injectTableRowPinning<TRow>({
+        featureModel(
+          features,
+          "rowPinningModel"
+        )?.<TRow>({
           features,
           getRowId: (row) => this.rowKey()(row),
           labels: table.labels,

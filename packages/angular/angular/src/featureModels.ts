@@ -16,6 +16,7 @@ import type { FeatureStateKey } from "@adapttable/core/binding";
 import type { filtersViewFor } from "./filters/filtersModel";
 import type { groupingOver } from "./grouping/groupingModel";
 import type { groupingPanelOver } from "./grouping/groupingPanelModel";
+import type { rowPinningOver } from "./rows/rowPinningModel";
 import type { rowReorderOver } from "./rows/rowReorderModel";
 import type { treeOver } from "./tree/treeModel";
 
@@ -24,6 +25,7 @@ interface FeatureModels {
   readonly filtersView: typeof filtersViewFor;
   readonly groupingModel: typeof groupingOver;
   readonly groupingPanelModel: typeof groupingPanelOver;
+  readonly rowPinningModel: typeof rowPinningOver;
   readonly rowReorderModel: typeof rowReorderOver;
   readonly treeModel: typeof treeOver;
 }

@@ -242,6 +242,9 @@ export const FEATURE_IMPLEMENTATIONS = {
   ),
   /** Pinned rows, from `rowPinning()`. */
   rowPinning: featureStateKey<RowPinningImplementation>("row-pinning"),
+  /** Builds the live pins over that code, from `rowPinning()`. */
+  rowPinningModel:
+    featureStateKey<(...inputs: never[]) => unknown>("row-pinning-model"),
   /** The expandable tree, from `tree()`. */
   tree: featureStateKey<TreeImplementation>("tree"),
   /** Builds the live tree over that code, from `tree()`. */

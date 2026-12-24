@@ -14,6 +14,9 @@ import {
   rowPinningControl,
 } from "@adapttable/core/binding";
 
+import { withFeatureModel } from "../featureModels";
+import { rowPinningOver } from "../rows/rowPinningModel";
+
 /** Pinning's code, filed by {@link rowPinning}. */
 const ROW_PINNING_IMPLEMENTATION: RowPinningImplementation = {
   url: injectRowPinningUrlState,
@@ -51,9 +54,13 @@ export interface RowPinningFeatureOptions {
 export function rowPinning(
   options: RowPinningFeatureOptions = {}
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    coreRowPinning({ ...options }),
-    FEATURE_IMPLEMENTATIONS.rowPinning,
-    ROW_PINNING_IMPLEMENTATION
+  return withFeatureModel(
+    withFeatureImplementation(
+      coreRowPinning({ ...options }),
+      FEATURE_IMPLEMENTATIONS.rowPinning,
+      ROW_PINNING_IMPLEMENTATION
+    ),
+    "rowPinningModel",
+    rowPinningOver
   );
 }
