@@ -687,6 +687,23 @@ describe("a store instead of this browser", () => {
     expect(controller.getSnapshot().views).toHaveLength(0);
   });
 
+  it("skips what is no view in the store's list, and says when it is no list", async () => {
+    const store = server();
+    const replies: unknown[] = [[A, null, { name: "Broken" }], { views: [A] }];
+    store.list.mockImplementation(() =>
+      Promise.resolve(replies.shift() as readonly SavedView[])
+    );
+    const { controller } = setup({ store });
+    await settle();
+    expect(names(controller)).toEqual(["A"]);
+    expect(controller.getSnapshot().error).toBeUndefined();
+
+    controller.reload();
+    await settle();
+    expect(names(controller)).toEqual([]);
+    expect(controller.getSnapshot().error).toBeInstanceOf(TypeError);
+  });
+
   it("ignores a reply that arrives after teardown", async () => {
     const answered = deferred<readonly SavedView[]>();
     const refused = deferred<readonly SavedView[]>();
