@@ -1,16 +1,10 @@
 import type { Attrs } from "@adapttable/vue";
-import {
-  isDangerColor,
-  isElementRef,
-  useElementRef,
-} from "@adapttable/vue/adapter";
+import { isDangerColor, useControlRoot } from "@adapttable/vue/adapter";
 import { Button } from "ant-design-vue";
 import {
-  type ComponentPublicInstance,
   defineComponent,
   h,
   mergeProps,
-  shallowRef,
   type VNode,
   type VNodeChild,
 } from "vue";
@@ -32,14 +26,9 @@ const AntdButton = defineComponent(
     },
     { attrs }
   ) => {
-    const control = shallowRef<ComponentPublicInstance>();
-    useElementRef(
-      () => {
-        const target: unknown = control.value?.$el;
-        if (target == null) return null;
-        return target instanceof HTMLButtonElement ? target : null;
-      },
-      () => (isElementRef(props.attrs.ref) ? props.attrs.ref : undefined)
+    const control = useControlRoot(
+      () => props.attrs,
+      (target) => target instanceof HTMLButtonElement
     );
     return () => {
       const incoming = mergeProps(props.attrs, attrs);

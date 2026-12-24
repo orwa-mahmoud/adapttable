@@ -41,3 +41,4 @@ The first load and a dragged row look right in every kit.
 - In React, the line that shows where a dragged row lands also crosses the handle and pinned cells.
 - MUI's loading table no longer makes the page scroll sideways.
 - A row being dragged, or moved from the keyboard, stays in hand when a live change adds or removes rows above it, and a move whose row is gone is said to be cancelled.
+- In every Vue kit, a key the page has already handled, or one that belongs to a word being composed, leaves a row where it is.

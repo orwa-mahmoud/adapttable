@@ -10,18 +10,14 @@ import {
   DataTableSurfaceChrome,
   keepTableControls,
   keptAttrs,
-  renderFeatureSlot,
+  renderRequiredSlot,
   type TableChromeSlots,
   useDataTableShell,
+  useHostSlots,
+  useTableSurface,
   withKitEnvironment,
 } from "@adapttable/vue/adapter";
-import {
-  getCurrentInstance,
-  onBeforeUnmount,
-  onBeforeUpdate,
-  shallowRef,
-  watch,
-} from "vue";
+import { getCurrentInstance } from "vue";
 
 import { useAntdConfirm } from "./antdConfirm";
 import {
@@ -36,7 +32,7 @@ import { antdButton } from "./controls/button";
 import { antdSelectionCheckbox } from "./controls/checkbox";
 import { useAntDesignVueLibrary } from "./libraryEnvironment";
 import { antdCard } from "./presentation/AntdMobileCards";
-import { ROW_ACTIONS_CONTROL, rowActionsControlKey } from "./rowActionsSlot";
+import { rowActionsControlKey } from "./rowActionsSlot";
 
 defineOptions({ inheritAttrs: false });
 const {
@@ -57,21 +53,15 @@ const emit = defineEmits<{
   "update:density": [density: TableDensity];
 }>();
 const slots = defineSlots<DataTableSlots<TRow>>();
-const cardSlot = shallowRef(slots.card);
-const footerSlot = shallowRef(slots.footer);
-onBeforeUpdate(() => {
-  cardSlot.value = slots.card;
-  footerSlot.value = slots.footer;
-});
-const rootElement = shallowRef<HTMLElement | null>(null);
-const scrollElement = shallowRef<HTMLElement | null>(null);
+const { card, footer } = useHostSlots(slots);
+const { root, attach, rootRef, scrollRef } = useTableSurface();
 const appContext = getCurrentInstance()?.appContext;
 const kit = useAntDesignVueLibrary();
 const tokenStyle = useAntdTokenStyle();
 const confirmRequest = useAntdConfirm(() => ({
   active: shell.active.value,
   appContext,
-  container: rootElement.value ?? undefined,
+  container: root.value ?? undefined,
   dir: props.dir ?? kit.value.dir,
 }));
 const shell = useDataTableShell<TRow>(() =>
@@ -88,7 +78,7 @@ const shell = useDataTableShell<TRow>(() =>
       scrollToTopOnChange,
       isLoading,
       isFetching,
-      footer: footerSlot.value,
+      footer: footer.value,
       confirm: props.confirm ?? confirmRequest,
       onDensityChange: (density: TableDensity) => {
         props.onDensityChange?.(density);
@@ -115,12 +105,8 @@ function controls(): TableChromeSlots<TRow> {
     Card: antdCard,
     ColumnGroupToggle: antdColumnGroupToggle,
     ResizeHandle: ({ attrs }) => antdButton(attrs, null),
-    RowActions: ({ controls: actions }) => {
-      if (!shell.slotFills.value.get(ROW_ACTIONS_CONTROL.id)?.length)
-        throw new Error(
-          "AdaptTable: Ant Design Vue row actions require rowActions() or rowPinning() from @adapttable/ant-design-vue."
-        );
-      return renderFeatureSlot(
+    RowActions: ({ controls: actions }) =>
+      renderRequiredSlot(
         rowActionsControlKey<TRow>(),
         shell.slotFills.value,
         {
@@ -128,18 +114,18 @@ function controls(): TableChromeSlots<TRow> {
           layout: props.rowActionsLayout,
           label: table.labels.value.rowActionsMenu,
           classNames: names.value,
-        }
-      );
-    },
+        },
+        "AdaptTable: Ant Design Vue row actions require rowActions() or rowPinning() from @adapttable/ant-design-vue."
+      ),
     ...antdHierarchyControls<TRow>(),
-    GroupRow: (props) => {
-      if (!shell.slotFills.value.get(ANTD_GROUP_ROW.id)?.length)
-        throw new Error(
-          "AdaptTable: Ant Design Vue grouping rows require grouping() from @adapttable/ant-design-vue/grouping."
-        );
-      return renderFeatureSlot(ANTD_GROUP_ROW, shell.slotFills.value, props);
-    },
-    card: cardSlot.value,
+    GroupRow: (props) =>
+      renderRequiredSlot(
+        ANTD_GROUP_ROW,
+        shell.slotFills.value,
+        props,
+        "AdaptTable: Ant Design Vue grouping rows require grouping() from @adapttable/ant-design-vue/grouping."
+      ),
+    card: card.value,
     cell: slots.cell,
     header: slots.header,
     headerActions: slots.headerActions,
@@ -147,32 +133,10 @@ function controls(): TableChromeSlots<TRow> {
   };
 }
 /** One controls object while the host's slots stay the same. */
-const tableControls = keepTableControls(controls, (kept) => [
-  kept.card,
-  kept.cell,
-  kept.header,
-  kept.headerActions,
-  kept.footer,
-]);
+const tableControls = keepTableControls(controls);
 
-const surface = {
-  rootElement: () => rootElement.value,
-  scrollElement: () => scrollElement.value,
-};
-watch([rootElement, scrollElement], () => shell.setSurface(surface), {
-  immediate: true,
-  flush: "sync",
-});
-onBeforeUnmount(() => {
-  shell.setSurface(null);
-});
+attach(shell);
 defineExpose<DataTableHandle<TRow>>(shell.handle);
-function setRootElement(element: HTMLElement | null): void {
-  rootElement.value = element;
-}
-function setScrollElement(element: HTMLElement | null): void {
-  scrollElement.value = element;
-}
 </script>
 
 <template>
@@ -187,8 +151,8 @@ function setScrollElement(element: HTMLElement | null): void {
     }"
     :slots="antdSurfaceControls(tableControls())"
     :content="slots"
-    :root-ref="setRootElement"
-    :scroll-ref="setScrollElement"
+    :root-ref="rootRef"
+    :scroll-ref="scrollRef"
   />
 </template>
 
