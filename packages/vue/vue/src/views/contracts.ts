@@ -3,12 +3,9 @@
  * layout receives. The keys live here so the shell reads them without
  * importing the feature.
  */
-import type {
-  KeyedVirtualization,
-  RowCallback,
-  TableLabels,
-} from "@adapttable/core";
+import type { KeyedVirtualization, RowCallback } from "@adapttable/core";
 import {
+  type CoreCustomLayoutView,
   type FeatureStateKey,
   featureStateKey,
   type ViewsContribution,
@@ -151,34 +148,11 @@ export interface CustomLayoutVirtual<TRow> {
  *
  * @public
  */
-export interface CustomLayoutView<TRow> {
-  /** The rows to draw: after search, filters, sort and paging. */
-  readonly rows: readonly TRow[];
-  readonly rowId: RowCallback<[row: TRow], string>;
-  readonly containerProps: CustomLayoutContainerProps;
-  readonly itemProps: RowCallback<
-    [row: TRow, index: number],
-    CustomLayoutItemProps
-  >;
-  /** Present only when the table composes selection. */
-  readonly selection:
-    | {
-        readonly isSelected: RowCallback<[row: TRow], boolean>;
-        readonly toggle: RowCallback<[row: TRow], void>;
-      }
-    | undefined;
-  readonly activeRowId: string | undefined;
-  readonly setActiveRow: (id: string | undefined) => void;
-  /** The first page is still loading. */
-  readonly loading: boolean;
-  /** Nothing is loading and there are no rows. */
-  readonly empty: boolean;
-  /** The rows are empty because search or filters hid them. */
-  readonly noResults: boolean;
-  readonly clearSearchAndFilters: () => void;
-  readonly labels: Required<TableLabels>;
-  /** Whether the viewport is a phone's, before the `cards` mode applies. */
-  readonly phone: boolean;
+export interface CustomLayoutView<TRow> extends CoreCustomLayoutView<
+  TRow,
+  CustomLayoutContainerProps,
+  CustomLayoutItemProps
+> {
   /** The column's cell content for `row`, exactly as the table renders it. */
   readonly cell: RowCallback<[row: TRow, key: string], VNodeChild>;
   /** The window, when the table composes `virtualize()`; else `undefined`. */
