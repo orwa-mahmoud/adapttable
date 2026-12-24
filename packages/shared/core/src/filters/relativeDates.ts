@@ -193,11 +193,13 @@ export type RelativePreset = (typeof RELATIVE_NAMED)[number] | "last" | "next";
  *
  * @public
  */
-export const RELATIVE_PRESETS: readonly RelativePreset[] = [
-  ...RELATIVE_NAMED,
-  "last",
-  "next",
-];
+export const RELATIVE_PRESETS: readonly RelativePreset[] =
+  /* @__PURE__ */ relativePresets();
+
+// A call a bundler may drop: a table without date filters lists none.
+function relativePresets(): readonly RelativePreset[] {
+  return [...RELATIVE_NAMED, "last", "next"];
+}
 
 /**
  * `TableLabels` key for each relative preset.

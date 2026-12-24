@@ -3,10 +3,13 @@ import { focusAfterRemoval } from "@adapttable/core/binding";
 const part = (name: string): string => `[data-adapttable-part="${name}"]`;
 
 /** The surface a control belongs to: focus stays inside it. */
-const SURFACE = `[role="dialog"],${part("root")}`;
+const SURFACE = '[role="dialog"],[data-adapttable-part="root"]';
 
 /** Where focus goes when nothing of its own group is left. */
-const NEARBY = [part("toolbar"), "input,button,select,textarea,[tabindex]"];
+const NEARBY = [
+  '[data-adapttable-part="toolbar"]',
+  "input,button,select,textarea,[tabindex]",
+];
 
 /**
  * Keep focus near a control that takes itself off the page. Call it as the
