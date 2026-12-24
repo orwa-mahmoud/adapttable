@@ -123,6 +123,10 @@ const expandButtons = () =>
 beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
 afterEach(() => vi.useRealTimers());
 
+/** How far a toggle's glyph is turned. */
+const turnOf = (button: HTMLElement) =>
+  getComputedStyle(button.querySelector("svg")!).transform;
+
 describe("row expansion (MUI)", () => {
   it("expands and collapses a desktop row detail panel with aria wiring", () => {
     renderTable({ renderRowDetail: detailFor });
@@ -163,8 +167,6 @@ describe("row expansion (MUI)", () => {
   it("points the collapsed chevron at the reading end and down when open", () => {
     renderTable({ dir: "rtl", renderRowDetail: detailFor });
     const btn = expandButtons()[0]!;
-    const turnOf = (button: HTMLElement) =>
-      getComputedStyle(button.querySelector("svg")!).transform;
     expect(turnOf(btn)).toBe("rotate(180deg)");
     fireEvent.click(btn);
     const open = screen.getByRole("button", { name: "Collapse row" });
@@ -177,7 +179,7 @@ describe("row expansion (MUI)", () => {
     const btn = within(card).getByRole("button", { name: "Expand row" });
     expect(btn).toHaveAttribute("aria-expanded", "false");
     // Collapsed LTR chevron carries no rotation.
-    expect(getComputedStyle(btn.querySelector("svg")!).transform).toBe("none");
+    expect(turnOf(btn)).toBe("none");
 
     fireEvent.click(btn);
     expect(within(card).getByText("detail Alice")).toBeInTheDocument();

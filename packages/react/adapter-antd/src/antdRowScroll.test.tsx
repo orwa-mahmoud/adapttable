@@ -7,6 +7,7 @@ import {
   KeyedScrollRegistration,
   scrollAntdRow,
   useAntdRowScroll,
+  useAntdRowScrollHandles,
 } from "./antdRowScroll";
 
 /** antd's table handle, holding the rows its window rendered. */
@@ -22,6 +23,14 @@ function tableWith(renderedKeys: readonly string[]) {
 }
 
 describe("find's row scroll in antd", () => {
+  it("names the mistake when a part of the table is drawn outside it", () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(() => renderHook(() => useAntdRowScrollHandles())).toThrow(
+      /outside its DataTable/
+    );
+    vi.mocked(console.error).mockRestore();
+  });
+
   it("scrolls antd's virtual table to a row outside its window, by key", () => {
     const { result } = renderHook(() => useAntdRowScroll());
     const { handle, scrollTo } = tableWith(["1", "2", "3"]);

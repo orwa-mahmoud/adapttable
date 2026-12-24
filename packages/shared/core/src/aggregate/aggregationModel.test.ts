@@ -121,6 +121,29 @@ describe("what a column offers", () => {
     ).toEqual(["count"]);
   });
 
+  it("leaves out an operation it does not know, and names it", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const resolved = resolveAggregatable({
+      key: "budget",
+      aggregatable: {
+        operations: [
+          "sum",
+          "medain" as never,
+          { id: "spread", label: "", calculate: () => 0 },
+        ],
+      },
+    });
+    expect(resolved?.operations.map((operation) => operation.id)).toEqual([
+      "sum",
+    ]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"medain"'));
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("without an id and a label")
+    );
+    warn.mockRestore();
+    resetDevWarnings();
+  });
+
   it("refuses a default the column does not offer, and says so", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const resolved = resolveAggregatable({

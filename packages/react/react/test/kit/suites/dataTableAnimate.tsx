@@ -54,6 +54,7 @@ export function dataTableAnimateTests(
     describe(`${kit.name} DataTable — animate`, () => {
       afterEach(() => {
         delete (Element.prototype as { animate?: unknown }).animate;
+        vi.unstubAllGlobals();
       });
 
       it("tags every row with data-stagger regardless of the animate flag", () => {
@@ -70,6 +71,23 @@ export function dataTableAnimateTests(
           render(<Harness animate />);
         });
         expect(animate).toHaveBeenCalledTimes(ROWS.length);
+      });
+
+      it("stands still for a reader who asked for less motion", () => {
+        const animate = vi.fn();
+        (Element.prototype as { animate?: unknown }).animate = animate;
+        vi.stubGlobal("matchMedia", (query: string) => ({
+          matches: query === "(prefers-reduced-motion: reduce)",
+          media: query,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          addListener: () => undefined,
+          removeListener: () => undefined,
+        }));
+        act(() => {
+          render(<Harness animate />);
+        });
+        expect(animate).not.toHaveBeenCalled();
       });
     });
   });

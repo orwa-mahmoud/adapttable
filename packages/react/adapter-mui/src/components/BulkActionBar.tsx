@@ -82,6 +82,7 @@ function Button({
           color={isDangerColor(color) ? "error" : (color as "primary")}
           startIcon={icon}
           sx={START_ICON}
+          aria-description={reason}
           {...rest}
         />
       </span>

@@ -44,6 +44,7 @@ function Action({
             size="small"
             color={tone}
             disabled={disabled}
+            aria-description={reason}
             aria-label={label}
             style={targetOf(minTargetSize)}
             data-adapttable-part="action-button"
@@ -56,6 +57,7 @@ function Action({
             size="small"
             color={tone === "error" ? "error" : "inherit"}
             disabled={disabled}
+            aria-description={reason}
             style={targetOf(minTargetSize)}
             data-adapttable-part="action-button"
             onClick={onClick}
