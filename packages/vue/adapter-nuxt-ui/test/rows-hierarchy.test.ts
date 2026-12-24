@@ -118,9 +118,9 @@ it("renders binding-calculated spans around extra rows and keeps complete mobile
   expect(card.textContent).toContain("Bea");
   expect(card.querySelectorAll("dd")).toHaveLength(2);
   expect(host.querySelector("[rowspan]")).toBeNull();
-  expect(
-    node(host, part("full-width-row")).querySelector('[data-slot="body"]')
-  ).not.toBeNull();
+  const note = node(host, part("full-width-row"));
+  expect(note.getAttribute("role")).toBe("listitem");
+  expect(note.textContent).toBe("Team note");
 });
 
 it.each([false, true])(
