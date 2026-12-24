@@ -33,15 +33,16 @@ import { TAIGA_CONTROLS } from "../taigaControls";
   styles: `
     .column-group-chevron {
       display: inline-flex;
+      position: relative;
+    }
+    /* A 24px target around the glyph; the button keeps its own box. */
+    .column-group-chevron::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc((100% - 24px) / 2));
     }
     .column-group-chevron:dir(rtl) {
       transform: scaleX(-1);
-    }
-    /* A 24px target that takes the room of a 1.5em one. */
-    button[data-adapttable-part="column-group-toggle"] {
-      min-width: 24px;
-      min-height: 24px;
-      margin: calc((1.5em - max(1.5em, 24px)) / 2);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,6 +59,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
       [attr.aria-expanded]="p.expanded"
       [attr.aria-label]="p.label"
       style="
+        overflow: visible;
         display: inline-flex;
         align-items: center;
         justify-content: center;

@@ -138,3 +138,13 @@
   [data-adapttable-part="card-row"] {
   column-gap: 6px;
 }
+/* In a card the tree's chevron takes a whole fingertip, unless a class of the
+   host's sizes it. */
+:where(
+  .adapt-ng-zorro-mobile
+    [data-adapttable-part="card"]
+    [data-adapttable-part="tree-toggle"]
+) {
+  min-width: 44px;
+  min-height: 44px;
+}
