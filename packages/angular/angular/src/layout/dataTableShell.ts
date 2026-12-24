@@ -2389,7 +2389,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       }),
     });
     // The grid paints find's marks itself; without one, find marks the cells.
-    const cellAttrs =
+    const cellAttrs: (
+      column: ColumnDef<TRow>,
+      index: number,
+      col: number
+    ) => Attrs =
       grid?.cellAttrs ??
       (find && findCode?.wiring?.markedAttrs<TRow>(findCode, table, find)) ??
       table.cellAttrs;
