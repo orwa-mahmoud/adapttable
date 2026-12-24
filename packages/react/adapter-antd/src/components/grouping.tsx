@@ -219,6 +219,7 @@ export function GroupHeaderCell({
   labels,
   onToggle,
   onShowMore,
+  columnKey,
   aggregate,
 }: Readonly<{
   group: AdaptTableGroupRow;
@@ -226,6 +227,8 @@ export function GroupHeaderCell({
   onToggle: () => void;
   /** Reveal the next page of groups, or of one group's rows. */
   onShowMore?: (entry: { scope: "groups" | "rows"; groupKey?: string }) => void;
+  /** The column the total belongs to. */
+  columnKey?: string;
   aggregate?: ReactNode;
 }>) {
   return (
@@ -276,6 +279,7 @@ export function GroupHeaderCell({
           type="secondary"
           style={GROUP_FIGURE_STYLE}
           data-adapttable-part="group-aggregate"
+          data-column={columnKey}
         >
           {aggregate}
         </Typography.Text>
