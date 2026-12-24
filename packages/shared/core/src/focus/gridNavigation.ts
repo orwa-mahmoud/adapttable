@@ -623,8 +623,10 @@ export function composeGridNavigation<TRow>(
     const row = rowNow(held);
     if (row === undefined || row === active.row) return active;
     const next = { row, col: active.col };
-    // A row sent far away by a sort is not drawn: the reader keeps the place.
-    return session.container && !cellElement(next) ? active : next;
+    // A row sent far away by a sort is not drawn: the reader keeps the place,
+    // unless a window has scrolled it out of view, where only the row is left.
+    const lost = !cellElement(next) && cellElement(active) !== null;
+    return lost ? active : next;
   };
   /** Whether a row that stood outside `range` is now inside `next`. */
   const tookInOthers = (range: CellRange, next: CellRange): boolean => {
