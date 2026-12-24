@@ -73,6 +73,30 @@ describe("approval review", () => {
       );
     expect(reject).toHaveBeenCalledTimes(1);
   });
+  it("hands focus back to where the reader was once the change is decided", async () => {
+    const field = document.createElement("input");
+    document.body.append(field);
+    stops.push(() => field.remove());
+    const view = mount();
+    document.body.append(view.root);
+    stops.push(() => view.root.remove());
+    const pending: AgentApprovalPending = {
+      presentation: "table",
+      proposals: [{ rowKey: "1", column: "x", before: 1, after: 2 }],
+      decisions: ["pending"],
+      approve: vi.fn(),
+      reject: vi.fn(),
+    };
+    field.focus();
+    view.input.value = { ...view.input.value, pending };
+    await nextTick();
+    await nextTick();
+    expect(document.activeElement).toBe(view.find("agent-approval-reject"));
+    view.input.value = { ...view.input.value, pending: undefined };
+    await nextTick();
+    await nextTick();
+    expect(document.activeElement).toBe(field);
+  });
   it("only owns table approvals, renders exact values, expands and settles per-item and all decisions", async () => {
     const approve = vi.fn();
     const reject = vi.fn();

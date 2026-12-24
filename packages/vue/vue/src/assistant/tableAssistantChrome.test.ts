@@ -479,6 +479,17 @@ describe("TableAssistantChrome", () => {
     expect(host.find("assistant-sheet")).not.toBeNull();
     await host.click("assistant-back");
     expect(onOpenChange).toHaveBeenCalledWith(false);
+    // The Escape of an input method, as Safari sends it and as others do.
+    for (const composing of [{ keyCode: 229 }, { isComposing: true }])
+      host.find("assistant-input")?.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+          ...composing,
+        })
+      );
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
     host.find("assistant-surface")?.dispatchEvent(
       new KeyboardEvent("keydown", {
         key: "Escape",
