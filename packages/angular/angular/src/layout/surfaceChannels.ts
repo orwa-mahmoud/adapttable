@@ -74,6 +74,6 @@ export interface SurfaceHandles<TRow> {
 }
 
 /** Provided by `injectTableSurfaceHost` for the mounts it runs. @public */
-export const SURFACE_HANDLES = new InjectionToken<SurfaceHandles<unknown>>(
-  "adapttable.surface-handles"
-);
+export const SURFACE_HANDLES = /* @__PURE__ */ new InjectionToken<
+  SurfaceHandles<unknown>
+>("adapttable.surface-handles");
