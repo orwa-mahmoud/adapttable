@@ -48,6 +48,15 @@ function placeAtTriggerStart(
 @Component({
   imports: [AdaptMenuKeys, AdaptNativeMoveMenu, AdaptPanelFocus],
   selector: "adapt-row-move-menu",
+  styles: `
+    /* In a card the menu's button takes a whole fingertip, as its
+       neighbours do. */
+    :host-context([data-adapttable-part="card"])
+      [data-adapttable-part="row-move-menu-trigger"] {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "adapt-aria", style: "display: contents" },
   template: `

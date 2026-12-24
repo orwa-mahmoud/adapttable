@@ -219,17 +219,22 @@ export class AdaptGroupHeaderRow extends AdaptGroupHeaderRowModel {
             </span>
           </button>
           @if (p.selection; as selection) {
-            <brn-checkbox
-              [adaptHlmCheckbox]="selectionAttrs()"
-              data-adapttable-part="group-select"
-              [aria-label]="selectionAttrs()['aria-label']"
-              [checked]="view.selectState() === 'all'"
-              [indeterminate]="view.selectState() === 'some'"
-              (checkedChange)="selection.toggleGroupLeaves(group.leafIds)"
-            />
+            <label
+              style="display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; cursor: pointer"
+              ><brn-checkbox
+                [adaptHlmCheckbox]="selectionAttrs()"
+                data-adapttable-part="group-select"
+                [aria-label]="selectionAttrs()['aria-label']"
+                [checked]="view.selectState() === 'all'"
+                [indeterminate]="view.selectState() === 'some'"
+                (checkedChange)="selection.toggleGroupLeaves(group.leafIds)"
+            /></label>
           }
         }
-        <span [attr.data-adapttable-part]="view.parts().label">
+        <span
+          [attr.data-adapttable-part]="view.parts().label"
+          style="min-width: 0; overflow-wrap: anywhere"
+        >
           @if (view.more(); as more) {
             <adapt-group-more-button-chrome
               [scope]="more.scope"
