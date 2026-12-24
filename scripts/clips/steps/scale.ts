@@ -74,7 +74,9 @@ export const scale: ClipStep = {
         { message: "no row is drawn at the end of the table" }
       )
       .toBe(true);
+    // The picture follows the page by a few frames.
+    await stage.hold(400);
     stage.mark("poster");
-    await stage.hold(1400);
+    await stage.hold(1000);
   },
 };

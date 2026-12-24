@@ -23,6 +23,8 @@
  * React and the UI kits are external because an application already ships
  * them; counting them would drown the number the budget is about. Vue fixtures
  * externalize the same way — the Vue runtime and each kit's peer UI library.
+ * Every kit's plain table and its table with a text filter are measured once
+ * more as a complete application, so a library part they start to load shows.
  *
  * Every emitted chunk and asset is counted once, gzipped on its own, and
  * reported as initial (the entries' complete static closure and the styles
@@ -501,6 +503,53 @@ async function bundleFixture(fixture, entry, dir, externals, plugins) {
   }
 }
 
+/** Style sheets, fonts and pictures, which an application serves apart. */
+const ASSETS = /\.(?:css|scss|sass|svg|png|woff2?)(?:\?.*)?$/;
+
+/**
+ * A React or Vue consumer with its framework and UI library bundled in, as an
+ * application ships it. The budgets above leave the library out, so they
+ * cannot see a library part a plain table starts to load; this can.
+ */
+async function bundleApplication(fixture, entry, dir) {
+  if (fixture.consumerHost) {
+    return buildVueNativeConsumer(fixture, entry, dir, true, [], []);
+  }
+  const bundle = await Rolldown.rolldown({
+    input: entry,
+    platform: "browser",
+    logLevel: "silent",
+    transform: {
+      define: {
+        "process.env.NODE_ENV": '"production"',
+        __VUE_OPTIONS_API__: "true",
+        __VUE_PROD_DEVTOOLS__: "false",
+        __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
+      },
+    },
+    plugins: [
+      {
+        name: "assets-served-apart",
+        load: (id) =>
+          ASSETS.test(id)
+            ? { code: "export default ''", moduleType: "js" }
+            : null,
+      },
+    ],
+  });
+  try {
+    return await bundle.generate({ format: "esm", minify: true });
+  } finally {
+    await bundle.close();
+  }
+}
+
+/** The tables whose complete application is held to a ceiling of its own. */
+export const holdsApplication = ({ kind, id, pkg }) =>
+  kind === "adapter-base" ||
+  (kind === "vue-consumer" && pkg !== "vue" && id.endsWith("-table")) ||
+  id.endsWith("-plus-text-filters");
+
 /**
  * Bundle one fixture: its emitted-file ledger and per-phase bytes, plus any
  * names that were supposed to be shaken out and were not.
@@ -545,9 +594,13 @@ export async function measure(fixture, dir, install, angular) {
   const [min, readable] = compiled
     ? await bundled(externals)
     : await bundleFixture(fixture, entry, dir, externals, [recorder.plugin]);
-  // The complete application bundles the framework too, so its bytes are
-  // reported beside AdaptTable's own share and never checked against it.
-  const application = compiled && (await bundled([]));
+  // The complete application bundles the framework and the UI library too. Its
+  // first load is held to a ceiling of its own, beside AdaptTable's share.
+  const application = compiled
+    ? await bundled([])
+    : holdsApplication(fixture) && [
+        await bundleApplication(fixture, entry, dir),
+      ];
   const buildMs = Math.round(performance.now() - started);
 
   const esbuildEntry = compiled?.entry ?? entry;
@@ -563,10 +616,11 @@ export async function measure(fixture, dir, install, angular) {
   const accounted = accountOutputs(min.output, readable.output);
   const modules = packedModules(recorder.ids, dir);
   const app =
-    application && accountOutputs(application[0].output, application[1].output);
+    application &&
+    accountOutputs(application[0].output, application.at(-1).output);
   return {
     ...accounted,
-    ...(app && { application: app.total }),
+    ...(app && { application: app.initial }),
     entryCode: code,
     entryImports: imports,
     resolvedFiles: modules.files,
@@ -986,9 +1040,10 @@ async function measuredRow(fixture, install, angular) {
     : [fixture];
   const ceilings = fixtureCeilings(held);
   const problems = resolutionProblems(fixture, measured);
+  // Without a ceiling of its own a complete application fails too.
   const appOver =
     measured.application &&
-    kib(measured.application.gzipBytes) > ceilings.appKB;
+    !(kib(measured.application.gzipBytes) <= ceilings.appKB);
   const esbuildCeiling = ceilings.esbuildKB;
   const esbuildMarkers =
     measured.esbuild && esbuildCeiling

@@ -9,8 +9,8 @@
  *
  * `initialKB` and `totalKB` hold AdaptTable's own share — the Angular
  * framework and each kit's UI library stay external, the same peer policy the
- * React and Vue budgets use. `appKB` holds the complete application, framework
- * included, and is reported beside the own share, never mixed into it.
+ * React and Vue budgets use. `appKB` holds the first load of the complete
+ * application, framework and UI library included, beside the own share.
  *
  * The ceilings in `bundle-ceilings.json` are this toolchain's: a CLI build
  * uses a different minifier, so its bytes are not comparable.

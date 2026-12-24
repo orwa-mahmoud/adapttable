@@ -14,6 +14,7 @@ import {
   emittedLedger,
   entryModule,
   fixtureCeilings,
+  holdsApplication,
   inspectOutputs,
   measure,
   requestedCases,
@@ -23,6 +24,7 @@ import {
 import { ceilingOf, withCeilings, writeCeilings } from "./bundle-ceilings.mjs";
 import { caseId, FIXTURES } from "./consumer-fixtures.mjs";
 import { ESBUILD_CASES } from "./esbuild-budget.mjs";
+import { KITS } from "./kits.mjs";
 import { vueNativeConsumerConfig } from "./vue-native-consumer.mjs";
 
 let dir;
@@ -555,6 +557,19 @@ describe("ceilings", () => {
         ESBUILD_CASES.has(fixture.name),
         fixture.name
       );
+    }
+  });
+
+  it("holds each kit's plain and text-filter tables as complete applications", () => {
+    const held = withCeilings(FIXTURES).filter(
+      (fixture) => holdsApplication(fixture) || fixture.appKB
+    );
+    const folders = KITS.map(({ name }) => name);
+    for (const kit of folders) {
+      const own = held.filter((fixture) => fixture.pkg === kit);
+      assert.ok(own.length >= 2, `${kit} has ${own.length} complete tables`);
+      for (const { name, appKB, initialKB } of own)
+        assert.ok(appKB > initialKB, `${name} has no application ceiling`);
     }
   });
 

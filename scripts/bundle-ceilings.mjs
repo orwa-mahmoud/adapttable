@@ -3,9 +3,10 @@
  *
  * `bundle-ceilings.json` is the one place a ceiling is written, by case ID, in
  * KiB of gzip: `initial` holds the first load, `total` adds everything behind
- * a dynamic import, `app` holds a complete Angular application, and `esbuild`
- * holds the same two of the second bundler. Each ceiling is the measured size
- * plus a small headroom, so a cut stays cut. `node scripts/bundle-budget.mjs
+ * a dynamic import, `app` holds the first load of a complete application, its
+ * framework and UI library included, and `esbuild` holds the first two of the
+ * second bundler. Each ceiling is the measured size plus a small headroom, so
+ * a cut stays cut. `node scripts/bundle-budget.mjs
  * --update` rewrites the ceilings of the cases it measured.
  */
 import { readFileSync, writeFileSync } from "node:fs";

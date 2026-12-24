@@ -6,6 +6,9 @@ import { BODY, type ClipStep, ENGLISH } from "./step";
 /** The record whose row is pinned. */
 const PINNED_ROW = "313";
 
+/** Wide enough for every column, so opening a menu scrolls nothing sideways. */
+const VIEWPORT = { width: 1200, height: 900 };
+
 /** How far the table is scrolled down and back, in CSS pixels. */
 const SCROLL_BY = 300;
 
@@ -17,6 +20,7 @@ const SCROLL_BY = 300;
 export const rowsClip: ClipStep = {
   crop: BODY,
   query: ENGLISH,
+  viewport: VIEWPORT,
   async play(stage) {
     await stage.hold(600);
 
