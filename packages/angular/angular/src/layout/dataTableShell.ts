@@ -231,7 +231,7 @@ export type {
   RowActionsCell,
 } from "./tableSurfaceHost";
 import { injectGroupingPanelState } from "../grouping/groupingPanelState";
-import { groupingOver, type TableGrouping } from "../grouping/tableGrouping";
+import type { TableGrouping } from "../grouping/tableGrouping";
 import { rowReorderOver } from "../rows/rowReorder";
 import { injectTableRowPinning } from "../rows/tableRowPinning";
 import { frontendRowModelOf } from "../source/rowModel";
@@ -1854,7 +1854,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         featureOptions.onCollapsedGroupIdsChange === undefined,
       ],
       (injector) =>
-        groupingOver<TRow>({
+        featureModel(
+          features,
+          "groupingModel"
+        )?.<TRow>({
           table,
           source,
           features: liveFeatures,

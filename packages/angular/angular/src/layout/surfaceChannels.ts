@@ -67,9 +67,8 @@ export interface SurfaceHandles<TRow> {
   /** Publish the grouping signal the widen and the body both read. */
   publishGrouping(grouping: Signal<unknown> | undefined): void;
   /**
-   * Create this table's grouping state in `injector`, or `undefined` when its
-   * features compose no grouping. The host owns the grouping implementation,
-   * so a feature never imports it.
+   * Create this table's grouping state in `injector`, with the code its
+   * features bring, or `undefined` when they compose no grouping.
    */
   createGrouping(injector: Injector): Signal<unknown> | undefined;
 }

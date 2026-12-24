@@ -228,6 +228,9 @@ export const FEATURE_IMPLEMENTATIONS = {
   rowReorder: featureStateKey<RowReorderImplementation>("row-reorder"),
   /** The grouped model, from `grouping()` and `groupingPanel()`. */
   grouping: featureStateKey<GroupingImplementation>("grouping"),
+  /** Builds the live grouped rows over that code, from the same features. */
+  groupingModel:
+    featureStateKey<(...inputs: never[]) => unknown>("grouping-model"),
   /** The grouping strip, from `groupingPanel()`. */
   groupingPanel: featureStateKey<GroupingPanelImplementation>("grouping-panel"),
   /** Pinned rows, from `rowPinning()`. */

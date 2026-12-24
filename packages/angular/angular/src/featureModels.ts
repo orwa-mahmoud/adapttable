@@ -14,11 +14,13 @@ import {
 import type { FeatureStateKey } from "@adapttable/core/binding";
 
 import type { filtersViewFor } from "./filters/filtersModel";
+import type { groupingOver } from "./grouping/groupingModel";
 import type { treeOver } from "./tree/treeModel";
 
 /** Each feature's function, by its key in `FEATURE_IMPLEMENTATIONS`. */
 interface FeatureModels {
   readonly filtersView: typeof filtersViewFor;
+  readonly groupingModel: typeof groupingOver;
   readonly treeModel: typeof treeOver;
 }
 
