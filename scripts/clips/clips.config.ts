@@ -25,6 +25,8 @@ export default defineConfig({
   // A page is played twice and encoded; saving a model's answers waits for
   // the model.
   timeout: 600_000,
+  // Two pages are played and encoded at once, so a check may wait its turn.
+  expect: { timeout: 15_000 },
   reporter: "list",
   use: { browserName: "chromium" },
   webServer: {

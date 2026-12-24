@@ -87,7 +87,8 @@ export const ai: ClipStep = {
     await ask(stage, questions.edit);
     const approval = stage.surfacePart("assistant-approval").first();
     await expect(approval).toContainText("185", answerWait(stage));
-    await stage.show(approval);
+    // Inside the assistant, which is in the crop already.
+    await stage.settle(approval);
     await stage.hold(1000);
 
     await stage.step("approve the change");

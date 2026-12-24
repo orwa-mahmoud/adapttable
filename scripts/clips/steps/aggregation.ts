@@ -1,4 +1,4 @@
-import { choose } from "../kit";
+import { changing, choose } from "../kit";
 import { partSelector } from "../stage";
 import { BODY, type ClipStep, ENGLISH } from "./step";
 
@@ -12,15 +12,20 @@ export const aggregation: ClipStep = {
         `[data-adapttable-aggregation="budget"] ${partSelector("grouping-aggregation-operation")}`
       )
       .first();
+    const totals = stage.part("group-aggregate").filter({ visible: true });
     await stage.hold(1000);
 
     await stage.step("total the budget as an average");
-    await choose(stage, operation, { value: "avg", label: "Average" });
+    await changing(totals, "the totals", () =>
+      choose(stage, operation, { value: "avg", label: "Average" })
+    );
     stage.mark("poster");
     await stage.hold(1400);
 
     await stage.step("total the budget as a count");
-    await choose(stage, operation, { value: "count", label: "Count" });
+    await changing(totals, "the totals", () =>
+      choose(stage, operation, { value: "count", label: "Count" })
+    );
     await stage.hold(1400);
   },
 };

@@ -38,6 +38,11 @@ export const rtl: ClipStep = {
         ? sort.first()
         : stage.demo.getByRole("columnheader").filter({ visible: true }).nth(1);
     await stage.click(target);
+    await expect(
+      stage.demo
+        .locator('[aria-sort="ascending"], [aria-sort="descending"]')
+        .filter({ visible: true })
+    ).not.toHaveCount(0);
     await stage.hold(1300);
   },
 };

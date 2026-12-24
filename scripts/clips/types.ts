@@ -90,6 +90,8 @@ export interface PlayResult {
   readonly kit: string;
   readonly feature: string;
   readonly ok: boolean;
+  /** Whether the play was to write the clip, and not only a cut of the tour. */
+  readonly forClip: boolean;
   /** The step that failed, when one did. */
   readonly failedStep?: string;
   /** What went wrong, one line each. */

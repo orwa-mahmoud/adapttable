@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { headerCheckbox, nextPage, rowCheckbox } from "../kit";
+import { changing, headerCheckbox, nextPage, rowCheckbox, rows } from "../kit";
 import { BODY, type ClipStep, ENGLISH } from "./step";
 
 /** Select rows on two pages, then act on all of them at once. */
@@ -16,15 +16,19 @@ export const selection: ClipStep = {
     await stage.pressOn(rowCheckbox(stage, 0));
     await stage.hold(250);
     await stage.pressOn(rowCheckbox(stage, 1));
-    await expect(bar).toContainText("2");
+    await expect(bar).toContainText("2 selected");
     await stage.hold(700);
 
     await stage.step("go to the next page");
-    await stage.click(nextPage(stage));
+    await changing(rows(stage).first(), "the page", () =>
+      stage.click(nextPage(stage))
+    );
     await stage.hold(500);
 
     await stage.step("select the whole page");
+    const onPage = await rows(stage).count();
     await stage.pressOn(headerCheckbox(stage));
+    await expect(bar).toContainText(`${String(2 + onPage)} selected`);
     stage.mark("poster");
     await stage.hold(800);
 
