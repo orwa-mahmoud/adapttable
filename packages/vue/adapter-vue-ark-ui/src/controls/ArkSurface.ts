@@ -108,8 +108,8 @@ export const ArkSurface = defineComponent(
       // The surface returns focus itself: an outside click keeps the focus it made.
       restoreFocus: false,
       onOpenChange: changed,
-      onEscapeKeyDown: () => {
-        reason = "escape";
+      onEscapeKeyDown: (event: KeyboardEvent) => {
+        if (!event.defaultPrevented) reason = "escape";
       },
       onInteractOutside: interactOutside,
       onRequestDismiss: parentClosed,

@@ -23,7 +23,7 @@ export function openEditorFromCell(
     const target = event.target as Element;
     const cell = target.closest<HTMLElement>("[data-adapttable-part]");
     if (cell?.dataset.adapttablePart !== "cell") return;
-    if (fromInteractiveChild(target)) return;
+    if (fromInteractiveChild(target, cell)) return;
     const button = cell.querySelector(
       '[data-adapttable-part="edit-cell-activate"]'
     );

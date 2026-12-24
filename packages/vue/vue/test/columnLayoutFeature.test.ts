@@ -1,7 +1,7 @@
 import type { ColumnLayoutState } from "@adapttable/core";
 import { resetDevWarnings } from "@adapttable/core/binding";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { effectScope, type EffectScope, nextTick, shallowRef } from "vue";
+import { type EffectScope, effectScope, nextTick, shallowRef } from "vue";
 
 import {
   columnLayout,

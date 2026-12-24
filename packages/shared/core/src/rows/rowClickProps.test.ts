@@ -93,6 +93,35 @@ describe("rowClickProps", () => {
     expect(onRowClick).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["is an option of a list", "<div role='option' data-row><b>Ada</b></div>"],
+    [
+      "sits in a document being edited",
+      "<div contenteditable='true'><div data-row><b>Ada</b></div></div>",
+    ],
+  ])("activates a row that %s", (_, html) => {
+    const onRowClick = vi.fn();
+    const holder = document.createElement("div");
+    holder.innerHTML = html;
+    rowClickProps(ROW, onRowClick)?.onClick({
+      target: holder.querySelector("b"),
+      currentTarget: holder.querySelector("[data-row]"),
+    } as never);
+    expect(onRowClick).toHaveBeenCalledExactlyOnceWith(ROW);
+  });
+
+  it("leaves a click in a menu drawn outside the row to the menu", () => {
+    const onRowClick = vi.fn();
+    const row = document.createElement("div");
+    const entry = document.createElement("span");
+    entry.setAttribute("role", "menuitem");
+    rowClickProps(ROW, onRowClick)?.onClick({
+      target: entry,
+      currentTarget: row,
+    } as never);
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
   it("activates on Enter and Space, and on nothing else", () => {
     const onRowClick = vi.fn();
     const props = rowClickProps(ROW, onRowClick);

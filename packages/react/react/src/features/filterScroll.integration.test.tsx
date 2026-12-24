@@ -53,9 +53,9 @@ function mount(scrollToTopOnChange?: boolean) {
   return () => latest!;
 }
 
-const filterByTeam = (view: () => DataTableShellResult<Row>) =>
+const filterByTeam = (view: () => DataTableShellResult<Row>, team = "Core") =>
   act(async () => {
-    view().source.setExtra("team", "Core");
+    view().source.setExtra("team", team);
     await Promise.resolve();
   });
 
@@ -73,6 +73,14 @@ describe("a filter set on the first page", () => {
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ top: -408 })
     );
+  });
+
+  it("scrolls again when the filter takes another value", async () => {
+    const scrollBy = vi.spyOn(window, "scrollBy").mockReturnValue(undefined);
+    const view = mount();
+    await filterByTeam(view);
+    await filterByTeam(view, "Web");
+    expect(scrollBy).toHaveBeenCalledTimes(2);
   });
 
   it("leaves the page where it is when the table is told to", async () => {

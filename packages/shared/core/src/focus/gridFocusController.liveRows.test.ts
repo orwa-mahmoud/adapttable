@@ -124,6 +124,14 @@ it("keeps its place when the row's new cell is not on the page", () => {
   expect(controller.getSnapshot().active).toEqual(at(0));
 });
 
+it("follows its row while neither place is drawn", () => {
+  const { controller, update } = grid([row("a"), row("b")]);
+  controller.attach(document.createElement("div"));
+  controller.trackFocus(at(1));
+  update([row("new"), row("a"), row("b")]);
+  expect(controller.getSnapshot().active).toEqual(at(2));
+});
+
 it("holds a selection while its rows are outside the loaded window", () => {
   const { controller, update } = grid([row("a"), row("b")]);
   controller.selectRange({ anchor: at(0), head: at(1) });

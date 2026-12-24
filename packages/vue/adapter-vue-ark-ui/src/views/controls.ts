@@ -4,14 +4,16 @@ import type {
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
-import { arkButton, arkInput } from "../controls/basic";
+import { arkButton } from "../controls/basic";
 import { arkManagedPanel } from "../controls/managedPanel";
 import type { DataTableClassNames } from "../types";
+import { arkNameInput } from "./nameInput";
 
 export const arkSavedMenuSlots: SavedViewsMenuSlots = {
   Trigger: ({ attrs, label }) => arkButton(attrs, label),
   Button: ({ attrs, label }) => arkButton(attrs, label),
-  Input: arkInput,
+  // An empty field has no name to clear, so its Escape closes the menu.
+  Input: (control) => arkNameInput(control, control.value !== ""),
   Panel: arkManagedPanel,
 };
 
@@ -108,26 +110,31 @@ export function arkSavedPanelSlots(
         ]
       ),
     Input: (control) =>
-      arkInput({
-        value: control.value,
-        onChange: control.onChange,
-        attrs: {
-          ref: control.ref,
-          class: names().viewsInput,
-          "aria-label": control.label,
-          onKeydown: (event: KeyboardEvent) => {
-            if (event.isComposing) return;
-            if (event.key === "Enter") {
-              event.preventDefault();
-              control.onCommit();
-            }
-            if (event.key === "Escape") {
-              event.preventDefault();
-              control.onCancel();
-            }
+      arkNameInput(
+        {
+          value: control.value,
+          onChange: control.onChange,
+          attrs: {
+            ref: control.ref,
+            class: names().viewsInput,
+            "aria-label": control.label,
+            onKeydown: (event: KeyboardEvent) => {
+              // What stands around the field closes on the Escape after this one.
+              if (event.key === "Escape") event.stopPropagation();
+              if (event.isComposing) return;
+              if (event.key === "Enter") {
+                event.preventDefault();
+                control.onCommit();
+              }
+              if (event.key === "Escape") {
+                event.preventDefault();
+                control.onCancel();
+              }
+            },
           },
         },
-      }),
+        true
+      ),
     Empty: ({ message }) => h("p", message),
   };
 }

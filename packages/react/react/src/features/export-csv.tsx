@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
 
 import { drawnColumns } from "../chrome/drawnColumns";
 import { useExportHandler } from "../export/useExportHandler";
-import { useDrawnSource } from "./drawnRows";
+import { useDrawnSource, useEveryEntry } from "./drawnRows";
 import { FeatureStateScope } from "./featureState";
 import type { LiveStageProps } from "./liveStage";
 import { slotRender } from "./providers";
@@ -66,6 +66,7 @@ function ExportStage<TRow>({
   const props = shell.chromeProps;
   const chrome = shell.chrome;
   const drawn = useDrawnSource(shell);
+  const { grouping, tree } = useEveryEntry(shell.tableProps);
   const exportProps = {
     exportCsv: props.exportCsv,
     // A selected range counts rows as they are drawn.
@@ -82,8 +83,8 @@ function ExportStage<TRow>({
       rangeColumns: drawnColumns(chrome),
       firstRowIndex: sourceWindowStart(chrome.source),
       getCellSpan: props.getCellSpan,
-      grouping: shell.tableProps.grouping,
-      tree: shell.tableProps.tree,
+      grouping,
+      tree,
       groupTotal: shell.labels.groupTotal,
       summaryRow: props.summaryRow,
     },

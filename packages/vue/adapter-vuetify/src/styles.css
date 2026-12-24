@@ -492,7 +492,8 @@
 .adapttable-vuetify-card-header + .adapttable-vuetify-card-body {
   padding-block-start: 0.75rem;
 }
-.adapttable-vuetify-card-body dl {
+.adapttable-vuetify-card-body dl,
+.adapttable-vuetify-cards > [data-adapttable-part="summary-card"] dl {
   display: grid;
   gap: 0.5rem;
   margin: 0;
@@ -502,19 +503,29 @@
   flex: 1 1 auto;
   min-inline-size: 0;
 }
-.adapttable-vuetify-card dl > [data-adapttable-part="card-row"] {
+.adapttable-vuetify-card dl > [data-adapttable-part="card-row"],
+.adapttable-vuetify-cards
+  > [data-adapttable-part="summary-card"]
+  dl
+  > [data-adapttable-part="card-row"] {
   display: grid;
   grid-template-columns: minmax(6rem, 2fr) 3fr;
   align-items: baseline;
   column-gap: 0.75rem;
   min-inline-size: 0;
 }
-.adapttable-vuetify-card [data-adapttable-part="card-label"] {
+.adapttable-vuetify-card [data-adapttable-part="card-label"],
+.adapttable-vuetify-cards
+  > [data-adapttable-part="summary-card"]
+  [data-adapttable-part="card-label"] {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.8125rem;
   line-height: 1.5;
 }
-.adapttable-vuetify-card [data-adapttable-part="card-value"] {
+.adapttable-vuetify-card [data-adapttable-part="card-value"],
+.adapttable-vuetify-cards
+  > [data-adapttable-part="summary-card"]
+  [data-adapttable-part="card-value"] {
   min-inline-size: 0;
   margin: 0;
   font-size: 0.875rem;
@@ -545,9 +556,14 @@
 .adapttable-vuetify-card [data-adapttable-part="card-detail"] {
   padding: 0 1rem 1rem;
 }
-/* A row that takes the whole line of the list sits on Vuetify's surface. */
+/* The totals and a row that takes the whole line of the list sit on Vuetify's
+ * surface; the totals take the border of the rows' cards. */
+.adapttable-vuetify-cards > [data-adapttable-part="summary-card"] {
+  border: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
 .adapttable-vuetify-cards
   > :is(
+    [data-adapttable-part="summary-card"],
     [data-adapttable-part="full-width-row"],
     [data-adapttable-part="separator-row"]
   ) {
@@ -560,7 +576,11 @@
   gap: 6px;
   padding: 6px;
 }
-.adapttable-vuetify[data-density="compact"] .adapttable-vuetify-card-body dl {
+.adapttable-vuetify[data-density="compact"] .adapttable-vuetify-card-body dl,
+.adapttable-vuetify[data-density="compact"]
+  .adapttable-vuetify-cards
+  > [data-adapttable-part="summary-card"]
+  dl {
   gap: 0.25rem;
 }
 

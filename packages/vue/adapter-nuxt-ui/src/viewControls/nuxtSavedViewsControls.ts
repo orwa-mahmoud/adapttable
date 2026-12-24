@@ -186,6 +186,8 @@ export function nuxtSavedViewsPanelSlots(
           attrs: {
             ref: props.ref,
             onKeydown: (event: KeyboardEvent) => {
+              // What stands around the field closes on the Escape after this one.
+              if (event.key === "Escape") event.stopPropagation();
               if (event.isComposing) return;
               if (event.key === "Enter") {
                 event.preventDefault();

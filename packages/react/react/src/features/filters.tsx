@@ -6,7 +6,7 @@
  * `FILTER_CHIPS_LIVE`.
  */
 
-import { type FilterDef } from "@adapttable/core";
+import { type FilterDef, stableKey } from "@adapttable/core";
 import {
   coreFilters,
   FILTER_ENGINE_IMPL,
@@ -99,11 +99,15 @@ function LiveFilterChips<TRow>({
       ),
     };
   }, [extraChips, hostChips, treeChips, props.activeFilterCount]);
-  // The shell above scrolls for the search, the sort and the page; the count
-  // of active filters is known only from here.
+  // The shell above scrolls for the search, the sort and the page. The filters
+  // are read here by value: another choice in the same filter changes the rows
+  // and not the count, and a source may hand the same values over anew.
   useScrollToTableTop({
     ref: chrome.rootRef,
-    deps: [state.activeFilterCount],
+    deps: [
+      state.activeFilterCount,
+      stableKey([chrome.source.extra, chrome.source.filterTree]),
+    ],
     enabled: props.scrollToTopOnChange,
     offset: props.stickyTop,
     gap: props.scrollTopGap,

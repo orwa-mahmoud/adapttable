@@ -849,10 +849,11 @@ function setScrollElement(element: HTMLElement | null): void {
   box-shadow: 0 0 0 1px var(--bs-primary);
 }
 
-/* What spans the card list, drawn as a card of its own. */
+/* The totals and what spans the card list, each drawn as a card of its own. */
 .adapttable-bootstrap-vue-next
   [data-adapttable-part="cards"]
   > :is(
+    [data-adapttable-part="summary-card"],
     [data-adapttable-part="separator-row"],
     [data-adapttable-part="full-width-row"]
   ) {

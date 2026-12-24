@@ -349,3 +349,50 @@ export function treeDataTests(
     });
   });
 }
+
+/**
+ * A tree that draws a window of its rows still states how many it has. For the
+ * kits that draw the window themselves: Ant Design's virtual body is its own.
+ *
+ * @param kit - The kit under test.
+ * @returns The tests, for the kit's runner to register.
+ */
+export function windowedTreeTests(
+  kit: ReactKitUnderTest
+): readonly ConformanceTest[] {
+  const { DataTable, render } = kit;
+  interface Node {
+    id: string;
+    name: string;
+    children?: Node[];
+  }
+  const many = Array.from({ length: 200 }, (_, index): Node => ({
+    id: `n${String(index)}`,
+    name: `Node ${String(index)}`,
+  }));
+  return collectConformanceTests(({ it }) => {
+    it("counts every row of a tree that draws a window of them", () => {
+      render(
+        <DataTable<Node>
+          data={[{ id: "all", name: "All", children: many }]}
+          columns={[{ key: "name", header: "Name" }]}
+          rowKey={(row) => row.id}
+          urlSync={false}
+          forceMobile={false}
+          paginationMode="infinite"
+          getChildren={(row) => row.children}
+          expandedIds={["all"]}
+          features={[kit.features.virtualize()]}
+        />
+      );
+      const drawn = document.querySelectorAll(
+        'tbody [data-adapttable-part="row"]'
+      );
+      expect(drawn.length).toBeLessThan(200);
+      // The branch, its 200 children, and the header row.
+      expect(
+        document.querySelector('[data-adapttable-part="table"]')
+      ).toHaveAttribute("aria-rowcount", "202");
+    });
+  });
+}
