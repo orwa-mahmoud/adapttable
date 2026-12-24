@@ -24,11 +24,11 @@ import {
   DataTableSurfaceChrome,
   type DataTableSurfaceSlots,
 } from "../src/layout/dataTableSurfaceChrome";
+import { tableRowView } from "../src/layout/rowView";
 import {
   MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
-import { tableRowView } from "../src/layout/rowView";
 import type { TableBodySlot, TableRowModel } from "../src/layout/tableModels";
 import { useKeyedWindow, windowBodySlots } from "../src/specialized/virtualize";
 import type {
@@ -515,7 +515,7 @@ describe("a kit's own chip", () => {
 
   it("is the label beside the remove control without one", () => {
     controls.Remove.mockClear();
-    const element = draw(undefined);
+    const element = draw();
     const item = element.querySelector('li[data-adapttable-part="chip"]');
     expect(item?.textContent).toBe("Team: Corex");
     expect(controls.Remove).toHaveBeenCalledTimes(1);
