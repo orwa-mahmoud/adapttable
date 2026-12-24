@@ -63,9 +63,6 @@ group's caption:
 }
 ```
 
-A group whose rows all leave the grouped cell empty has the blank caption;
-`groupValue` names it.
-
 Every layout also provides **Add grouping column**. Beside the grouping chips,
 every active aggregate is its own item — column name, operation selector, and
 remove — plus **Add aggregation column** and **Restore defaults** when the
