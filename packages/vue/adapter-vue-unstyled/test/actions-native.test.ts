@@ -18,6 +18,7 @@ import { xlsxWriter } from "../src/export-xlsx";
 import { print } from "../src/print";
 import { selection } from "../src/selection";
 import { sidePanel } from "../src/side-panel";
+import { statusBar } from "../src/status-bar";
 import {
   click,
   deferred,
@@ -117,7 +118,7 @@ describe("native action controls in the real DataTable", () => {
         confirm: (request) => {
           confirmation = request;
         },
-        features: [selection(), bulkActions([action])],
+        features: [selection(), bulkActions([action]), statusBar()],
       })
     );
     await tick();
@@ -125,6 +126,8 @@ describe("native action controls in the real DataTable", () => {
     await tick();
     expect(find(host, part("select-all-banner")).textContent).toContain("9");
     await click(host, "select-all-button");
+    for (const bar of ["bulk-bar", "status-bar"])
+      expect(find(host, part(bar)).textContent).toContain("9 selected");
     await click(host, "bulk-button");
     expect(run).not.toHaveBeenCalled();
     expect(confirmation?.message).toBe("Delete 9");

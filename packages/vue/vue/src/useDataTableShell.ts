@@ -734,7 +734,9 @@ export function useDataTableShell<TRow>(
       page: source.value.page,
       limit: source.value.limit,
       total: source.value.total,
-      selected: selection.value?.selectedIds.value.size ?? 0,
+      selected: selection.value?.allMatching.value
+        ? source.value.total
+        : (selection.value?.selectedIds.value.size ?? 0),
       stats: selectionStats.value ?? null,
       notices: featureNotices.value?.value,
       labels: table.labels.value,

@@ -2603,7 +2603,9 @@ function statusBarSlotProps<TRow>(
     page: source.page,
     limit: source.limit,
     total: source.total,
-    selected: view.selection?.selectedCount() ?? 0,
+    selected: view.selection?.state().allMatching
+      ? source.total
+      : (view.selection?.selectedCount() ?? 0),
     stats:
       options.selectionStats === true
         ? selectionStatsOf({

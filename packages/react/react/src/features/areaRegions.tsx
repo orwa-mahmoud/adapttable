@@ -145,6 +145,7 @@ function FilterDrawer<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
 
 function StatusBar<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
   const { chrome, source, table } = view;
+  const { selection } = table;
   return (
     <FeatureSlot
       slot={STATUS_BAR}
@@ -155,7 +156,9 @@ function StatusBar<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
         page: source.page,
         limit: source.limit,
         total: source.total,
-        selected: table.selection?.selectedCount ?? 0,
+        selected: selection?.allMatching
+          ? source.total
+          : (selection?.selectedCount ?? 0),
         stats: view.selectionStats,
         labels: view.labels,
         locale: props.locale,

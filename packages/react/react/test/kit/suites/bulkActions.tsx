@@ -33,7 +33,7 @@ export function bulkActionsTests(
 ): readonly ConformanceTest[] {
   const { DataTable, render } = kit;
   return collectConformanceTests(({ describe, it }) => {
-    const table = (bulkActions: BulkAction[]): void => {
+    const table = (bulkActions: BulkAction[], statusBar = false): void => {
       render(
         <DataTable
           data={ROWS}
@@ -42,6 +42,7 @@ export function bulkActionsTests(
           urlSync={false}
           defaults={{ limit: 5 }}
           bulkActions={bulkActions}
+          statusBar={statusBar}
         />
       );
     };
@@ -137,14 +138,17 @@ export function bulkActionsTests(
 
       it("extends a full page to every matching row", async () => {
         const onClick = vi.fn();
-        table([{ key: "archive", label: "Archive", onClick }]);
+        table([{ key: "archive", label: "Archive", onClick }], true);
         fireEvent.click(screen.getByRole("checkbox", { name: "Select all" }));
         const extend = document.querySelector<HTMLElement>(
           '[data-adapttable-part="select-all-button"]'
         );
         expect(extend).not.toBeNull();
         fireEvent.click(extend!);
-        expect(screen.getByText(`${ROWS.length} selected`)).toBeInTheDocument();
+        expect(bar()).toHaveTextContent(`${ROWS.length} selected`);
+        expect(
+          document.querySelector('[data-adapttable-part="status-bar"]')
+        ).toHaveTextContent(`${ROWS.length} selected`);
         fireEvent.click(button("Archive"));
         await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
         expect(onClick.mock.calls[0]?.[1]).toMatchObject({

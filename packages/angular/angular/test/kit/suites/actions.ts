@@ -23,7 +23,7 @@ export function actionsTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { bulkActions, rowActions } = kit.features;
+  const { bulkActions, rowActions, statusBar } = kit.features;
   return collectConformanceTests(({ describe, it, beforeEach, afterEach }) => {
     interface Person {
       id: string;
@@ -114,6 +114,7 @@ export function actionsTests(
               },
             },
           ]),
+          statusBar(),
         ]);
         part<HTMLInputElement>("checkbox")!.click();
         await settle();
@@ -122,6 +123,7 @@ export function actionsTests(
         await settle();
         expect(part("select-all-text")?.textContent).toContain("12");
         expect(part("bulk-bar")?.textContent).toContain("12 selected");
+        expect(part("status-bar")?.textContent).toContain("12 selected");
         // The line a screen reader hears, without the button beside it.
         expect(part("select-all-text")?.getAttribute("role")).toBe("status");
         parts<HTMLButtonElement>("bulk-button")[0]!.click();
