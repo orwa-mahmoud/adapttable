@@ -198,6 +198,16 @@ export function useDataTableShell<TRow>(
     isDeclarativeFilters(props.filters) || props.filters === undefined
       ? autoForm
       : props.filters;
+  // One bound function per function of the app: the totals are worked out again
+  // only when the app hands over another one.
+  const summaryRow = useMemo(
+    () => bindFeatureHostFn(featureHost, props.summaryRow),
+    [featureHost, props.summaryRow]
+  );
+  const groupAggregates = useMemo(
+    () => bindFeatureHostFn(featureHost, props.groupAggregates),
+    [featureHost, props.groupAggregates]
+  );
   const chromeProps: DataTableShellChromeProps<TRow> = {
     ...props,
     density,
@@ -209,8 +219,8 @@ export function useDataTableShell<TRow>(
     filterDefs: runtime.defs,
     filterRegistry: runtime.registry,
     filterLabels: { ...runtime.filterLabels, ...props.filterLabels },
-    summaryRow: bindFeatureHostFn(featureHost, props.summaryRow),
-    groupAggregates: bindFeatureHostFn(featureHost, props.groupAggregates),
+    summaryRow,
+    groupAggregates,
   };
   rememberFeatureHost(chromeProps, featureHost);
   const chrome = useTableChrome<TRow>(chromeProps);
