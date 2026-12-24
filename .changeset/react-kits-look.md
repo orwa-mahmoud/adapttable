@@ -28,6 +28,7 @@ React tables use more of their library's own components, and phone cards read at
 - **Mantine**: a blocked row action shows its reason on hover, with an icon or without.
 - **Base UI, Chakra, Radix, MUI and Mantine**: a blocked button, in a row or on the selection bar, carries its reason itself, so it shows on hover and a screen reader reads it.
 - **Radix, Base UI and MUI**: an action with `color: "red"`, `"danger"` or `"error"` is drawn as a destructive one, in a row, in its menu and on the selection bar.
+- **Saved views**: one Escape closes one layer. It ends a rename, or clears the name typed for a new view, and the menu, dialog or drawer around the field closes on the next one.
 - The number of selected rows is announced as it changes in every kit.
 - Group and detail chevrons turn without an animation in Ant Design, Mantine, MUI and Unstyled for a reader who asked for less motion.
 - A group's toggle says which group it opens or closes: "Collapse group: Asia".

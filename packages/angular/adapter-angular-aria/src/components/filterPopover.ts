@@ -4,6 +4,7 @@
  * the button on Escape.
  */
 import {
+  AdaptComposingKeys,
   AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
@@ -39,6 +40,7 @@ import {
   host: { class: "adapt-aria" },
   selector: "adapt-filter-popover",
   imports: [
+    AdaptComposingKeys,
     AdaptPanelFocus,
     NgTemplateOutlet,
     CdkConnectedOverlay,
@@ -74,6 +76,7 @@ import {
       >
         <div
           #card
+          adaptComposingKeys
           adaptPanelFocus
           [style.max-height.px]="availableHeight()"
           style="box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; width: 100%; max-width: calc(100vw - 16px)"

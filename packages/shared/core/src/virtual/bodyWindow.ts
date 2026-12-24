@@ -268,7 +268,7 @@ export function chromeRenderModel<
 }
 
 export { estimateBodyItemSize } from "./itemSize";
-export { RowPairMeasureController } from "./rowMeasurement";
+export { RowPairMeasureController, trimItemSizes } from "./rowMeasurement";
 export { withSourceIndices } from "./sourceIndices";
 export { SummaryCellsCache } from "./summaryCells";
 export type { BodyChrome } from "./viewportState";

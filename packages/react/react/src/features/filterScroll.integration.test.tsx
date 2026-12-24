@@ -83,6 +83,24 @@ describe("a filter set on the first page", () => {
     expect(scrollBy).toHaveBeenCalledTimes(2);
   });
 
+  it("never writes out a filter tree's own values", async () => {
+    const scrollBy = vi.spyOn(window, "scrollBy").mockReturnValue(undefined);
+    const view = mount();
+    const loop: Record<string, unknown> = {};
+    loop.self = loop;
+    const filterBy = (value: unknown) =>
+      act(async () => {
+        view().source.setFilterTree?.({
+          combinator: "and",
+          conditions: [{ key: "team", op: "eq", value }],
+        });
+        await Promise.resolve();
+      });
+    await filterBy(loop);
+    await filterBy(10n);
+    expect(scrollBy).toHaveBeenCalledTimes(2);
+  });
+
   it("leaves the page where it is when the table is told to", async () => {
     const scrollBy = vi.spyOn(window, "scrollBy").mockReturnValue(undefined);
     await filterByTeam(mount(false));

@@ -1,0 +1,160 @@
+import {
+  collectConformanceTests,
+  type ConformanceTest,
+} from "@adapttable/core/conformance";
+import type { cellNavigation, editing } from "@adapttable/vue/features";
+import { expect, vi } from "vitest";
+
+import {
+  find,
+  type MountedTable,
+  mountTable,
+  settle,
+  type VueKitTable,
+} from "./harness";
+
+/** A Vue kit as the shared grid-gesture suite drives it. */
+export interface VueGridGesturesKit extends VueKitTable {
+  /** The kit's cell-navigation factory. */
+  readonly cellNavigation: typeof cellNavigation;
+  /** The kit's editing factory. */
+  readonly editing: typeof editing;
+}
+
+interface Row {
+  id: string;
+  name: string;
+  status: string;
+  code: string;
+}
+
+const ROWS: readonly Row[] = [
+  { id: "a", name: "Ada", status: "open", code: "A1" },
+  { id: "g", name: "Grace", status: "open", code: "G1" },
+];
+const COLUMNS = [
+  { key: "name", header: "Name", editable: true },
+  {
+    key: "status",
+    header: "Status",
+    editable: true,
+    editor: {
+      type: "select",
+      options: [
+        { value: "open", label: "Open" },
+        { value: "review", label: "In review" },
+      ],
+    },
+  },
+  { key: "code", header: "Code" },
+];
+
+async function press(cell: HTMLElement, key: string, init: KeyboardEventInit) {
+  cell.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    })
+  );
+  await settle();
+}
+
+/** Holds `text` on the clipboard and returns how to put the old one back. */
+function holdClipboard(text: string): () => void {
+  const before = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { readText: () => Promise.resolve(text) },
+  });
+  return () => {
+    if (before) Object.defineProperty(navigator, "clipboard", before);
+    else Reflect.deleteProperty(navigator, "clipboard");
+  };
+}
+
+/**
+ * The shared grid-gesture suite: a paste and a fill write through the kit's
+ * own cells, once for the whole gesture.
+ *
+ * @param kit - The kit under test.
+ * @returns The tests, for the kit's runner to register.
+ */
+export function gridGestureTests(
+  kit: VueGridGesturesKit
+): readonly ConformanceTest[] {
+  return collectConformanceTests(({ it, afterEach }) => {
+    const cleanup: (() => void)[] = [];
+    afterEach(() => {
+      for (const stop of cleanup.splice(0)) stop();
+    });
+
+    async function mount() {
+      const onPaste = vi.fn();
+      const onFill = vi.fn();
+      const table = await mountTable(kit, {
+        data: ROWS,
+        columns: COLUMNS,
+        features: [
+          kit.cellNavigation<Row>({ onPaste, onFill }),
+          kit.editing<Row>(vi.fn()),
+        ],
+      });
+      cleanup.push(table.unmount);
+      return { ...table, onPaste, onFill };
+    }
+    const cell = ({ root }: Pick<MountedTable, "root">, address: string) =>
+      find(root, `[data-grid-cell="${address}"]`);
+    async function paste(
+      table: Pick<MountedTable, "root">,
+      address: string,
+      text: string
+    ) {
+      cleanup.push(holdClipboard(text));
+      const target = cell(table, address);
+      target.focus();
+      await press(target, "v", { ctrlKey: true });
+    }
+
+    it("pastes a line across the cells in one write, a choice by its label", async () => {
+      const table = await mount();
+      await paste(table, "0:0", "Zoe\tIn review\tZ9");
+      expect(table.onPaste).toHaveBeenCalledOnce();
+      expect(table.onPaste.mock.calls[0]?.[0]).toEqual([
+        expect.objectContaining({
+          row: ROWS[0],
+          columnKey: "name",
+          value: "Zoe",
+        }),
+        expect.objectContaining({
+          row: ROWS[0],
+          columnKey: "status",
+          value: "review",
+        }),
+      ]);
+    });
+
+    it("leaves a column nobody can edit as it is", async () => {
+      const table = await mount();
+      await paste(table, "0:2", "Z9");
+      expect(table.onPaste).not.toHaveBeenCalled();
+    });
+
+    it("fills the selected cells below from the first one", async () => {
+      const table = await mount();
+      const first = cell(table, "0:0");
+      first.focus();
+      await press(first, "ArrowDown", { shiftKey: true });
+      await press(cell(table, "1:0"), "d", { ctrlKey: true });
+      expect(table.onFill).toHaveBeenCalledOnce();
+      expect(table.onFill.mock.calls[0]?.[0]).toEqual([
+        expect.objectContaining({
+          row: ROWS[1],
+          columnKey: "name",
+          value: "Ada",
+        }),
+      ]);
+    });
+  });
+}

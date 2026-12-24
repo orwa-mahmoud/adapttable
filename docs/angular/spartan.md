@@ -121,7 +121,7 @@ The host owns writes; callbacks remain the only way rows change.
 - Filter popovers and menus use Brain Popover without a backdrop.
 - Drawers and modal surfaces use Brain Dialog with a real backdrop and focus trap.
 - The Advanced filter section uses Brain Collapsible.
-- Small screens use the Angular binding's labelled cards. RTL uses logical
+- Small screens draw each row in the owned Helm card. RTL uses logical
   properties and direction-aware overlay alignment.
 
 State serialization, localized labels, live announcements and keyboard models

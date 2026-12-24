@@ -118,7 +118,6 @@ const rowKey = (row: { id: string }): string => row.id;
       :features="features"
       :density="controlled ? density : undefined"
       :column-layout="columnLayout"
-      collapsible-column-groups
       :searchable="searchable"
       :labels="labels"
       :dir="rtl ? 'rtl' : 'ltr'"

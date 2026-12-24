@@ -9,6 +9,7 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptFieldEscape,
   AdaptPanelFocus,
   isComposingKey,
   keepFocusNear,
@@ -41,6 +42,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  */
 @Component({
   imports: [
+    AdaptFieldEscape,
     AdaptPanelFocus,
     AdaptMaterialPopover,
     MatButtonModule,
@@ -129,6 +131,8 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                   [attr.placeholder]="l.viewName"
                   [value]="name()"
                   (input)="name.set($any($event.target).value)"
+                  [adaptFieldEscape]="name() !== ''"
+                  (fieldEscape)="name.set('')"
                   (keydown.enter)="saveOnEnter($event)"
               /></mat-form-field>
               <button

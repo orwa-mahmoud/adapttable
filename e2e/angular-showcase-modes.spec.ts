@@ -337,11 +337,11 @@ for (const kit of ANGULAR_KITS) {
         name: "Show column: Team",
         exact: true,
       });
-      await expect(showTeam).toHaveAttribute("aria-pressed", "false");
+      await expect(showTeam).not.toHaveAttribute("data-active");
       await showTeam.click();
       await expect(
         menu.getByRole("button", { name: "Hide column: Team", exact: true })
-      ).toHaveAttribute("aria-pressed", "true");
+      ).toHaveAttribute("data-active");
       await page.keyboard.press("Escape");
       await expect(menu).toBeHidden();
       await expect(columns).toBeFocused();

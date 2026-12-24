@@ -266,6 +266,54 @@ export function toolbarTests(
         ).toContain("Late");
         expect(name.value).toBe("");
       });
+
+      it("clears a typed name on Escape and closes the menu on the next one", async () => {
+        const { part, settle } = await mount([
+          savedViews({
+            storageKey: "views",
+            storage: {
+              getItem: () => null,
+              setItem: () => undefined,
+              removeItem: () => undefined,
+            },
+          }),
+        ]);
+        part("views-button")!.click();
+        await settle();
+        const name = await vi.waitFor(() => {
+          const field = part<HTMLInputElement>("views-input");
+          expect(field).not.toBeNull();
+          return field!;
+        });
+        name.focus();
+        const expanded = () =>
+          part("views-button")!.getAttribute("aria-expanded");
+        const escape = async (keyCode = 27) => {
+          name.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "Escape",
+              keyCode,
+              bubbles: true,
+              cancelable: true,
+            })
+          );
+          await settle();
+        };
+        name.value = "Draft";
+        name.dispatchEvent(new Event("input", { bubbles: true }));
+        await settle();
+        // The Escape that drops a composed word, as Safari reports it.
+        await escape(229);
+        expect(name.value).toBe("Draft");
+        expect(expanded()).toBe("true");
+        await escape();
+        expect(name.value).toBe("");
+        expect(expanded()).toBe("true");
+        await escape();
+        await vi.waitFor(() => {
+          expect(expanded()).toBe("false");
+        });
+      });
     });
 
     describe(`the ${kit.name} Angular sticky toolbar`, () => {

@@ -1721,7 +1721,9 @@ shares, so a new binding calls them rather than re-deriving them.
   `readColumnViewport` and `columnWindowPlan` (`ColumnViewport`,
   `ColumnWindowPlan`) window the columns, and a `ColumnSpacerSide` names the
   side of the window a spacer cell holds open; `RowPairMeasureController`
-  measures a row with its open detail panel.
+  measures a row with its open detail panel, and
+  `trimItemSizes(sizes, count, keyAt)` drops the sizes a virtualizer keeps for
+  rows that left.
   `columnScrollTarget({ columns, columnKey, viewport, widths, pinnedKeys,
 leadingWidth, trailingWidth })` returns a logical scroll offset that reveals
   an unpinned column in the space left by pinned columns and reserved controls,
@@ -4168,6 +4170,9 @@ they take the focus, and hand on what is typed and pressed. A kit's slots read
 `isComposingKey(event)` says whether a key belongs to an input method, so an
 overlay leaves its Enter and Escape alone, and `AdaptComposingKeys` keeps such a
 key inside a panel whose library closes on any Escape.
+`AdaptFieldEscape` makes a text field the innermost layer: its `(fieldEscape)`
+answers an Escape while `[adaptFieldEscape]` is true, and the menu or dialog
+around it closes on the next one.
 See [building an Angular adapter](./angular/building-an-adapter.md).
 
 - What starts open: `rowDetail` and `nestedTable` take `RowDetailFeatureOptions`
@@ -5489,7 +5494,9 @@ behaviour and structure; a kit draws every control. See
 | `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`, `RowReorderFactory`                     | Signatures of the editing and reorder factories a kit's feature entry exports.                                     |
 | `EditingFamilyFactory`, `FilteringFamilyFactory`, `StandardFeaturesFactory`, `StandardFeatureOptions` | Signatures of the factories that return several features, and the options of the standard ones.                    |
 | `RowTypedFactory`, `RowTypedListFactory`                                                              | A factory typed by its row, returning one feature or a list.                                                       |
-| `kitEditingFamily`, `kitFilteringFamily`, `kitStandardFeatures`                                       | A family's members, or the standard table's, in the order a table takes them.                                      |
+| `kitFilteringFamily`, `kitStandardFeatures`                                                           | A family's members, or the standard table's, in the order a table takes them.                                      |
+| `createKitEditing`, `createKitRowEditing`, `createKitBatchEditing`, `createKitEditingFamily`          | Build a kit's editing factories from the renders of its cell, buttons and bar.                                     |
+| `createKitContextMenu`, `ContextMenuFactory`, `KitContextMenuSlots`                                   | Build a kit's `contextMenu()` from its surface, entry and separator.                                               |
 
 ### Vue navigation channels
 

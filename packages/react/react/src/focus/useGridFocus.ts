@@ -24,6 +24,7 @@ import {
   gridContainerAttributes,
   gridFillHandleCell,
   type GridFocusState,
+  type GridHeaderClick,
   gridRowAttributes,
   gridRowFocusSignature,
   isGridColumnSelected,
@@ -203,7 +204,7 @@ export function useGridFocus<TRow>(
       if (!enabled) return { ...position };
       return {
         ...position,
-        onClick: (event: { ctrlKey?: boolean; metaKey?: boolean }) => {
+        onClick: (event: GridHeaderClick) => {
           controller.clickHeader(col, event, headerOptions?.sortable);
         },
       };

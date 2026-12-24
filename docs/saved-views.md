@@ -213,7 +213,8 @@ The panel is a card with a title, and each view is one row inside it. The row
 has a single primary action: **applying a view is clicking its name**, which is
 the widest target on the row and the thing a reader wants nine times out of
 ten. Rename, move up, move down, set-default and delete are icons in a compact
-cluster at the end of the line, each with its own localized accessible name.
+cluster at the end of the line, each named for the view it acts on in the
+table's language, such as "Delete view: Overdue".
 `SavedViewRowControl` describes one of them and `SavedViewControlKey` names
 which — an adapter maps over `controls` rather than hand-writing five buttons,
 so no kit can render four of them or put them in a different order.

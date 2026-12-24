@@ -103,7 +103,7 @@ export const FilterEditingDemo = defineComponent({
         formatEditError: () => "Offline",
       });
     const features = [
-      filters<Person>([], { mode, tree: true }),
+      filters<Person>([], { mode, tree: true, fields: true }),
       headerFilters(),
       editor,
       dirtyIndicators(),

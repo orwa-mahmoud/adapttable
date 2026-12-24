@@ -395,7 +395,8 @@ Each row grows an **Edit** control; opening one turns every editable column of
 that row into its editor at once, seeded from the row. **Save** hands over one
 patch of only the fields that actually changed — an untouched row reports
 nothing at all — and **Cancel** throws the drafts away. Enter and Escape do the
-same from any field, because in row mode the unit is the row.
+same from any field, because in row mode the unit is the row. Each field is
+named for its column, such as "Edit cell: Price".
 
 Only one row is open at a time: opening another closes the first. The same
 editors, the same `parseValue`, the same column-level `editable` predicate. The

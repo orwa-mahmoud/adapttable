@@ -11,6 +11,7 @@ import {
 } from "@adapttable/angular";
 import {
   AdaptComposingKeys,
+  AdaptFieldEscape,
   AdaptPanelFocus,
   isComposingKey,
   keepFocusNear,
@@ -47,6 +48,7 @@ import { OVERLAY_Z } from "./overlayPlacement";
   selector: "adapt-saved-views-menu",
   imports: [
     AdaptComposingKeys,
+    AdaptFieldEscape,
     AdaptPanelFocus,
     NzButtonModule,
     NzCardModule,
@@ -128,6 +130,8 @@ import { OVERLAY_Z } from "./overlayPlacement";
                 [attr.placeholder]="l.viewName"
                 [value]="name()"
                 (input)="name.set($any($event.target).value)"
+                [adaptFieldEscape]="name() !== ''"
+                (fieldEscape)="name.set('')"
                 (keydown.enter)="saveOnEnter($event)"
               />
               <button

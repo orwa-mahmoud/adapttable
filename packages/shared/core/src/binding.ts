@@ -1151,6 +1151,7 @@ export {
   rowScrollTarget,
   rowWindow,
   SummaryCellsCache,
+  trimItemSizes,
   virtualItemMeta,
   virtualizeIgnoredOnPage,
   virtualListElement,
@@ -1838,6 +1839,7 @@ export { createGridFocusController } from "./focus/gridFocusController";
 export type {
   GridFocusController,
   GridFocusSnapshot,
+  GridHeaderClick,
   GridKeyEvent,
   PointerReleaseTarget,
 } from "./focus/gridNavigation";

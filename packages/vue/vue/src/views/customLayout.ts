@@ -284,6 +284,10 @@ export function useCustomLayout<TRow>(input: {
     };
   };
 
+  // Where each row is, read for every cell a layout draws.
+  const rowPlaces = computed(
+    () => new Map(rows.value.map((row, index) => [row, index]))
+  );
   const cell = (row: TRow, key: string): VNodeChild => {
     const columns = context.table.allColumns.value;
     const column = columns.find((candidate) => candidate.key === key);
@@ -297,7 +301,7 @@ export function useCustomLayout<TRow>(input: {
     }
     return renderCell({
       row,
-      rowIndex: rows.value.indexOf(row),
+      rowIndex: rowPlaces.value.get(row) ?? rows.value.indexOf(row),
       column,
       value: context.table.cellValue(column, row),
     });

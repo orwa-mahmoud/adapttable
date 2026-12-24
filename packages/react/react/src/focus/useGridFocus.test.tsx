@@ -15,6 +15,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
@@ -718,6 +719,36 @@ describe("useGridFocus — drag, columns and the range announcement", () => {
     fireEvent.click(headers()[0]!);
     fireEvent.click(headers()[1]!, { ctrlKey: true });
     expect(selectionSize()).toBe("8");
+  });
+
+  it("leaves the cells alone while a header's button or its open panel is used", () => {
+    function Header() {
+      const rows = makeRows(4);
+      const focus = useGridFocus<Row>({
+        enabled: true,
+        rowCount: rows.length,
+        columns: COLUMNS,
+        rows,
+      });
+      return (
+        <table data-selected={focus.range !== null}>
+          <thead>
+            <tr>
+              <th {...focus.getColumnHeaderProps(0)}>
+                <button type="button">Filter</button>
+                {createPortal(<p>Filter panel</p>, document.body)}
+              </th>
+            </tr>
+          </thead>
+        </table>
+      );
+    }
+    render(<Header />);
+    fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+    fireEvent.click(screen.getByText("Filter panel"));
+    expect(screen.getByRole("table")).toHaveAttribute("data-selected", "false");
+    fireEvent.click(headers()[0]!);
+    expect(screen.getByRole("table")).toHaveAttribute("data-selected", "true");
   });
 
   it("announces the rectangle's edges and size, not just the cell", () => {
