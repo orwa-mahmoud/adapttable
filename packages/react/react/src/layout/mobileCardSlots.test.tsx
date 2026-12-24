@@ -193,6 +193,44 @@ describe("mobileCardSlots", () => {
     });
     expect(cards[1]?.key).toBe("a");
   });
+
+  it("nests a group's rows, and the button for more of them, as deep as its heading", () => {
+    const kit = recordingKit();
+    const levels = [
+      { key: "team", value: "Core", label: "Core" },
+      { key: "status", value: "active", label: "active" },
+    ];
+    const cards = slots(
+      {
+        grouping: {
+          entries: [
+            { kind: "group", key: "g1", level: 0 },
+            { kind: "group", key: "g2", level: 1 },
+            {
+              kind: "row",
+              key: "a",
+              row: ROWS[0]!,
+              index: 0,
+              group: { id: "g2", label: "Core / active", levels },
+            },
+            { kind: "groupMore", key: "more", scope: "rows", level: 2 },
+            { kind: "groupMore", key: "groups", scope: "groups", level: 0 },
+          ] as unknown as NonNullable<
+            MobileCardListProps<Row>["grouping"]
+          >["entries"],
+          collapsed: { toggle: vi.fn() },
+          showMore: vi.fn(),
+        },
+      },
+      kit
+    );
+    const at = (key: string) => cards.find((card) => card.key === key)?.level;
+    expect([at("g1"), at("g2"), at("more"), at("groups")]).toEqual([
+      0, 1, 1, 0,
+    ]);
+    expect(kit.entries[0]?.level).toBe(1);
+    expect(kit.entries[0]?.itemProps.style.marginInlineStart).toBe("1.25rem");
+  });
 });
 
 describe("a card list laid out in lines", () => {

@@ -213,6 +213,8 @@ describe("what the reader can act on", () => {
     );
     // Pairs a reader can read, not the JSON the capability will receive.
     const args = part("approval-review-operation-arguments")!;
+    // A long value wraps in its own column.
+    expect(args).toHaveStyle({ overflowWrap: "anywhere" });
     expect(args).toHaveTextContent("Status");
     expect(args).toHaveTextContent("Active");
     expect(args.textContent).not.toContain("{");

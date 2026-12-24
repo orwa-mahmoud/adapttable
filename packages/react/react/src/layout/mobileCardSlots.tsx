@@ -24,6 +24,7 @@ import {
   cardLineMark,
   cardPositionAttributes,
   EXTRA_ROW_PARTS,
+  type ExtraEntry,
   FULL_LINE_STYLE,
   type GroupedFlatEntry,
   isExtraEntry,
@@ -176,6 +177,8 @@ export interface MobileCardEntry<TRow> {
   readonly selected: boolean;
   /** `rowClassName`'s answer for this row. */
   readonly rowClass: string | undefined;
+  /** How deep the row is nested, in a tree or in groups. */
+  readonly level?: number;
   /** The list-item attributes every card host carries. */
   readonly itemProps: Record<string, unknown> & { style: CSSProperties };
   /** The memoized body's inputs. */
@@ -272,6 +275,18 @@ export type MobileCardListProps<TRow> = Pick<
   };
 };
 
+/**
+ * How far a card steps in under its group: a row, and the button for more of
+ * them, as far as the heading above.
+ */
+function cardLevel<TRow>(
+  entry: Exclude<GroupedFlatEntry<TRow>, ExtraEntry>
+): number {
+  if (entry.kind === "row") return (entry.group?.levels.length ?? 1) - 1;
+  const deeper = entry.kind === "groupMore" && entry.scope === "rows";
+  return deeper ? entry.level - 1 : entry.level;
+}
+
 /** An open card takes a whole line: a detail often holds a table. */
 function cardPlace(
   expanded: boolean,
@@ -359,7 +374,8 @@ export function mobileCardSlots<TRow>(
     key: string,
     treeEntry?: TreeEntry<TRow>,
     sourceIndex = index,
-    startsLine = false
+    startsLine = false,
+    level = treeEntry?.level ?? 0
   ): MobileCardSlot => {
     const side = pinnedSummarySideFromId(key);
     const pinned = side !== undefined;
@@ -382,6 +398,7 @@ export function mobileCardSlots<TRow>(
       pinned,
       selected,
       rowClass,
+      level,
       itemProps: {
         ref: mark.measure,
         "data-index": index,
@@ -406,7 +423,7 @@ export function mobileCardSlots<TRow>(
           minHeight: "max-content",
           ...CARD_CELL_STYLE,
           ...cardPlace(expanded, startsLine),
-          ...treeCardStyle(treeEntry?.level ?? 0),
+          ...treeCardStyle(level),
           ...rowStyleValue,
         },
       },
@@ -491,6 +508,7 @@ export function mobileCardSlots<TRow>(
         slots.push({
           key: entry.key,
           fullLine: true,
+          level: cardLevel(entry),
           ...lineOf(entry.key),
           props: kit.groupProps ?? { "data-passthrough": "" },
           content: kit.groupCard(entry, grouping),
@@ -503,7 +521,8 @@ export function mobileCardSlots<TRow>(
             entry.key,
             undefined,
             entry.index,
-            startsLine
+            startsLine,
+            cardLevel(entry)
           )
         );
       }

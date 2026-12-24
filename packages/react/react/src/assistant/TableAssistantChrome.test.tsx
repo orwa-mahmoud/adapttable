@@ -101,6 +101,39 @@ describe("while a turn is running", () => {
 });
 
 describe("a long conversation", () => {
+  it("offers what is new in the middle of the panel", () => {
+    const said = (count: number) => (
+      <TableAssistantChrome
+        slots={tableAssistantTestSlots}
+        labels={defaultLabels}
+        assistant={view({
+          messages: Array.from({ length: count }, (_, at) => ({
+            id: `m${String(at)}`,
+            role: "assistant" as const,
+            text: "Sorted.",
+          })),
+        })}
+        open
+        onOpenChange={() => undefined}
+        greeting=""
+      />
+    );
+    const { rerender } = render(said(1));
+    const conversation = part("assistant-conversation")!;
+    Object.defineProperties(conversation, {
+      scrollHeight: { value: 1000 },
+      clientHeight: { value: 200 },
+    });
+    conversation.scrollTop = 100;
+    fireEvent.scroll(conversation);
+    rerender(said(2));
+
+    // Equal room on both sides, whichever way the page reads.
+    const { style } = part("assistant-jump-latest")!.parentElement!;
+    expect(style.width).toBe("fit-content");
+    expect(style.marginInline).toBe("auto");
+  });
+
   it("scrolls its hidden speaker names with it, not the surface around it", () => {
     mount({
       assistant: view({
@@ -1247,6 +1280,12 @@ describe("the composer", () => {
 
     expect(part("assistant-error")).toHaveTextContent("backend down");
     expect(part("assistant-error")).toHaveAttribute("role", "alert");
+  });
+
+  it("wraps an error that has nowhere to break", () => {
+    mount({ assistant: view({ status: "error", error: "x".repeat(400) }) });
+
+    expect(part("assistant-error")).toHaveStyle({ overflowWrap: "anywhere" });
   });
 
   it("announces status, not the whole conversation", () => {
