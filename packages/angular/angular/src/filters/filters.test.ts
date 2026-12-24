@@ -288,10 +288,7 @@ describe("injectFilterOptions", () => {
     const failed = injectFilterOptions(
       {
         key: "f",
-        options: () =>
-          new Promise((_resolve, reject: (reason?: Error) => void) => {
-            reject();
-          }),
+        options: () => Promise.reject(undefined as unknown as Error),
       },
       { injector: injector() }
     );
