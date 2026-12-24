@@ -1830,6 +1830,8 @@ so an editor can put the choice inside its own surface; the table draws its
 notice either way, in cell, row and batch editing alike.
 `EditableColumnLike` is the minimal column shape editing reads, and
 `isCellEditable` / `hasEditableColumns` are the two predicates the chrome uses.
+`warnEditableWithoutWriter` says in development that a table's `editable` columns
+have no handler for a new value: an edit, paste or fill handler is one.
 
 **A save the reader can see.** `onCellEdit` may return a promise;
 `useCellSaveState(options)` (`UseCellSaveStateOptions` in, `CellSaveState` out)
@@ -3358,8 +3360,10 @@ focus is, since kits disagree about when they do it themselves — pass
 one Escape closes one layer),
 `commitOrCancelKeys(onCommit, onCancel)` (Enter and Escape of a one-line
 field, left to an input method while it composes),
-`rowActionIcon(action, glyphs)` and `rowEditIcon(part, icon, glyphs)` (the
-glyph of a row's control: the host's own first, then the kit's),
+`createRowActionIcons(glyphs)` with `RowActionGlyphs` and
+`createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
+control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`
+(a glyph of paths in the kit's own SVG frame),
 `filtersFormOf(Tree, Fields, widgets)` with `FiltersFormTreeProps` and
 `FiltersFormFieldsProps` (the filters panel's body, from the kit's condition
 builder and its simple fields),

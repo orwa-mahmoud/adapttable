@@ -1,25 +1,73 @@
+import {
+  DELETE_ROW_ACTION_KEY,
+  PIN_TOP_ACTION_KEY,
+} from "@adapttable/core/binding";
+import { render } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
-import { rowActionIcon, rowEditIcon } from "./rowGlyphs";
+import {
+  createRowActionIcons,
+  createRowEditIcons,
+  pathGlyph,
+} from "./rowGlyphs";
 
-const GLYPHS = { remove: "kit remove", "row-edit-save": "kit save" };
+const Frame = ({
+  size = 16,
+  children,
+}: Readonly<{ size?: number; children: ReactNode }>) => (
+  <svg width={size}>{children}</svg>
+);
+const named = (name: string) =>
+  function Named() {
+    return <i>{name}</i>;
+  };
+const textOf = (node: ReactNode) => render(<>{node}</>).container.textContent;
 
-describe("rowActionIcon", () => {
-  it("takes the host's icon, then the kit's for that key", () => {
-    expect(rowActionIcon({ key: "remove", icon: "mine" }, GLYPHS)).toBe("mine");
-    expect(rowActionIcon({ key: "remove" }, GLYPHS)).toBe("kit remove");
-    expect(rowActionIcon({ key: "archive" }, GLYPHS)).toBeUndefined();
+describe("pathGlyph", () => {
+  it("draws its paths in the kit's frame, at the size asked for", () => {
+    const Glyph = pathGlyph<{ size?: number }>(Frame, "M1 1", "M2 2");
+    const { container } = render(<Glyph size={24} />);
+    expect(container.querySelector("svg")).toHaveAttribute("width", "24");
+    expect(
+      [...container.querySelectorAll("path")].map((path) =>
+        path.getAttribute("d")
+      )
+    ).toEqual(["M1 1", "M2 2"]);
   });
 });
 
-describe("rowEditIcon", () => {
-  it("takes the host's icon, then the kit's for that part", () => {
-    expect(rowEditIcon("row-edit-save", "mine", GLYPHS)).toBe("mine");
-    expect(rowEditIcon("row-edit-save", undefined, GLYPHS)).toBe("kit save");
-    expect(rowEditIcon("other", undefined, GLYPHS)).toBeUndefined();
+describe("createRowActionIcons", () => {
+  const iconFor = createRowActionIcons({
+    Duplicate: named("copy"),
+    Delete: named("bin"),
+    PinTop: named("up"),
+    PinBottom: named("down"),
+    Unpin: named("off"),
+  });
+
+  it("takes the host's icon, then the kit's for that action", () => {
+    expect(iconFor({ key: DELETE_ROW_ACTION_KEY, icon: "mine" })).toBe("mine");
+    expect(textOf(iconFor({ key: DELETE_ROW_ACTION_KEY }))).toBe("bin");
+    expect(textOf(iconFor({ key: PIN_TOP_ACTION_KEY }))).toBe("up");
+    expect(iconFor({ key: "archive" })).toBeUndefined();
+  });
+});
+
+describe("createRowEditIcons", () => {
+  const iconFor = createRowEditIcons({
+    Edit: named("pencil"),
+    Save: named("tick"),
+    Cancel: named("cross"),
+  });
+
+  it("takes the host's icon, then the kit's for that control", () => {
+    expect(iconFor("row-edit-save", "mine")).toBe("mine");
+    expect(textOf(iconFor("row-edit-save"))).toBe("tick");
+    expect(iconFor("other")).toBeUndefined();
   });
 
   it("shows the caption when the host turns the icon off", () => {
-    expect(rowEditIcon("row-edit-save", false, GLYPHS)).toBeUndefined();
+    expect(iconFor("row-edit-save", false)).toBeUndefined();
   });
 });
