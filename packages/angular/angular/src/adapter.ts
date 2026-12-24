@@ -223,7 +223,11 @@ export {
   filtersViewFor,
   type FiltersViewInput,
 } from "./filters/tableFilters";
-export { AdaptFindBarChrome, type FindBarSlots } from "./find/findBar";
+export {
+  AdaptFindBarChrome,
+  FIND_GLYPH,
+  type FindBarSlots,
+} from "./find/findBar";
 export {
   AdaptColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxProps,
