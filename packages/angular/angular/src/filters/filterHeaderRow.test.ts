@@ -310,6 +310,38 @@ describe("AdaptFilterHeaderChrome", () => {
     expect(host.extra()).toMatchObject({ team: ["new"], tags: ["new"] });
   });
 
+  it.each(["team", "tags"])(
+    "says under the %s control that its choices did not load",
+    async (key) => {
+      const warn = vi
+        .spyOn(console, "warn")
+        .mockImplementation(() => undefined);
+      const { fixture, element, host } = await mount();
+      const lines = () =>
+        [
+          ...element.querySelectorAll(
+            '[data-adapttable-part="filter-options-error"]'
+          ),
+        ].map(
+          (line) =>
+            `${line.closest("th")?.dataset.columnKey ?? ""}: ${line.textContent}`
+        );
+      expect(lines()).toEqual([]);
+      host.defs.set(
+        DEFS.map((def) =>
+          def.key === key
+            ? { ...def, options: () => Promise.reject(new Error("offline")) }
+            : def
+        )
+      );
+      await fixture.whenStable();
+      await vi.waitFor(() => {
+        expect(lines()).toEqual([`${key}: ${defaultLabels.errorMessage}`]);
+      });
+      warn.mockRestore();
+    }
+  );
+
   it("writes every compact header widget", async () => {
     const { element, labeled, typeInto, choose, fixture } = await mount();
     expect(row(element)?.getAttribute("aria-label")).toBe(

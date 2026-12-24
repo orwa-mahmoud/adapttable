@@ -232,6 +232,7 @@ export {
   type HeaderFilterTrigger,
   injectHeaderFilterTrigger,
 } from "./filters/headerFilterTrigger";
+export { AdaptFilterOptionsError } from "./filters/filterOptionsError";
 export { AdaptUnderTrigger } from "./filters/placeUnderTrigger";
 export {
   type FiltersMode,

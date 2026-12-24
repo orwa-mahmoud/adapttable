@@ -8,6 +8,7 @@ import {
   AdaptBooleanFilterFieldModel,
   AdaptChecklistChrome,
   AdaptChecklistFilterFieldModel,
+  AdaptFilterOptionsError,
   AdaptFilterWidgetFormModel,
   AdaptMultiSelectFilterFieldModel,
   AdaptRangeFilterFieldModel,
@@ -122,6 +123,7 @@ export class AdaptBooleanFilterField<
 
 /** A single-choice filter. @internal */
 @Component({
+  imports: [AdaptFilterOptionsError],
   selector: "adapt-select-filter-field",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -150,6 +152,10 @@ export class AdaptBooleanFilterField<
           }
         }
       </select>
+      <adapt-filter-options-error
+        [error]="options().error"
+        [labels]="labels()"
+      />
     </label>
   `,
 })
@@ -161,6 +167,7 @@ export class AdaptSelectFilterField<
 
 /** A multi-choice filter drawn as checkboxes. @internal */
 @Component({
+  imports: [AdaptFilterOptionsError],
   selector: "adapt-multi-select-filter-field",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -193,6 +200,10 @@ export class AdaptSelectFilterField<
             </label>
           }
         }
+        <adapt-filter-options-error
+          [error]="options().error"
+          [labels]="labels()"
+        />
       </div>
     </fieldset>
   `,
@@ -373,7 +384,11 @@ export class AdaptRangeFilterField<
             />
           }
           @case ("multiSelect") {
-            <adapt-multi-select-filter-field [def]="def" [source]="source()" />
+            <adapt-multi-select-filter-field
+              [def]="def"
+              [source]="source()"
+              [labels]="labels()"
+            />
           }
           @case ("checklist") {
             <adapt-checklist-chrome
