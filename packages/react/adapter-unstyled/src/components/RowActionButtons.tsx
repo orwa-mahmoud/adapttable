@@ -2,21 +2,15 @@
 import {
   createRowActionButtons,
   FLOATING_MENU_STYLE,
-  floatMenu,
   type KitRowActionMenuProps,
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
-import {
-  type MouseEvent,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
 
 import { useClassNames } from "./classNamesContext";
 import { iconForRowAction, MoreVerticalIcon } from "./icons";
 import { placeOverlayBelowTrigger } from "./overlayPlacement";
+import { useFloatingMenu } from "./useFloatingMenu";
 
 const targetOf = (size: number | undefined) => ({
   minWidth: size,
@@ -73,15 +67,14 @@ function Menu({
   items,
 }: Readonly<KitRowActionMenuProps>) {
   const classNames = useClassNames();
-  const detailsRef = useRef<HTMLDetailsElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const { menuRef, listRef } = useFloatingMenu(open, placeOverlayBelowTrigger);
   // Escape closes the open menu wherever focus sits inside it, and hands focus
   // back to the trigger, as this kit's other disclosures do.
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
-      const menu = detailsRef.current;
+      const menu = menuRef.current;
       if (event.key !== "Escape" || event.defaultPrevented) return;
       if (!menu?.open) return;
       event.preventDefault();
@@ -89,20 +82,11 @@ function Menu({
       menu.querySelector("summary")?.focus();
     };
     document.addEventListener("keydown", onKeyDown);
-    const menu = detailsRef.current;
-    const list = listRef.current;
-    const settle =
-      menu && list
-        ? floatMenu(menu, list, placeOverlayBelowTrigger)
-        : undefined;
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      settle?.();
-    };
-  }, [open]);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, menuRef]);
   return (
     <details
-      ref={detailsRef}
+      ref={menuRef}
       data-adapttable-part="row-actions-menu"
       className={classNames.rowActionsMenu}
       onPointerDown={(event) => event.stopPropagation()}
@@ -139,7 +123,7 @@ function Menu({
             className={classNames.actionButton}
             onClick={(event: MouseEvent) => {
               event.stopPropagation();
-              const menu = detailsRef.current;
+              const menu = menuRef.current;
               menu?.removeAttribute("open");
               // The closed list cannot hold the focus. The action comes after,
               // so a dialog it opens still takes it.

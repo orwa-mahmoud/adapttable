@@ -21,10 +21,10 @@ import {
   type EditableCellSlots,
   type FilterHeaderControlProps,
   type FilterHeaderMultiProps,
-  floatMenu,
   hasActiveHeaderFilter,
   headerFilterLabel,
   isComposingKey,
+  mergeRefs,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
   useLatest,
@@ -34,7 +34,9 @@ import {
 import {
   type ChangeEvent,
   type CSSProperties,
+  type RefObject,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -57,6 +59,7 @@ import {
   TextInput,
 } from "./kitPrimitives";
 import { placeOverlayFromTriggerStart } from "./overlayPlacement";
+import { useFloatingMenu } from "./useFloatingMenu";
 
 export type {
   AgentApprovalProps,
@@ -73,6 +76,16 @@ export type {
 } from "@adapttable/react/adapter";
 export type { FilterHeaderControlProps };
 
+/** Under its field, at least as wide as it and at most 220 px tall. */
+function placeUnderField(
+  list: HTMLElement,
+  field: HTMLElement,
+  dir: "ltr" | "rtl"
+): void {
+  list.style.minWidth = `${String(field.offsetWidth)}px`;
+  placeOverlayFromTriggerStart(list, field, dir, 220);
+}
+
 function HeaderMulti({
   label,
   summary,
@@ -82,8 +95,24 @@ function HeaderMulti({
   menuClassName,
   onToggle,
 }: Readonly<FilterHeaderMultiProps>) {
+  const [open, setOpen] = useState(false);
+  const { menuRef, listRef } = useFloatingMenu<HTMLFieldSetElement>(
+    open,
+    placeUnderField
+  );
   return (
-    <details style={{ position: "relative", width: "100%" }}>
+    <details
+      ref={menuRef}
+      style={{ position: "relative", width: "100%" }}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+      onKeyDown={(event) => {
+        const menu = event.currentTarget;
+        if (event.key !== "Escape" || !menu.open) return;
+        event.preventDefault();
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }}
+    >
       <summary
         aria-label={label}
         data-adapttable-part="filter-header-input"
@@ -117,17 +146,12 @@ function HeaderMulti({
         <span aria-hidden>▾</span>
       </summary>
       <fieldset
+        ref={listRef}
         aria-label={label}
         data-adapttable-part="filter-header-menu"
         className={menuClassName}
         style={{
-          position: "absolute",
-          zIndex: 8,
-          top: "100%",
-          insetInlineStart: 0,
-          minWidth: "100%",
-          minInlineSize: 0,
-          maxHeight: 220,
+          position: "fixed",
           overflow: "auto",
           margin: 0,
           padding: 8,
@@ -179,16 +203,11 @@ export function FilterHeaderTrigger<TRow>(
   const active = hasActiveHeaderFilter(props);
   const { open, setOpen, source, sessionProps, resetKey } =
     useHeaderFilterOverlay(props);
-  const detailsRef = useRef<HTMLDetailsElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  // The panel floats over the table: inside the header cell the next column's
-  // sticky heading would cover its edge.
-  useEffect(() => {
-    const menu = detailsRef.current;
-    const panel = panelRef.current;
-    if (!open || !menu || !panel) return undefined;
-    return floatMenu(menu, panel, placeOverlayFromTriggerStart);
-  }, [open, resetKey]);
+  const { menuRef, listRef } = useFloatingMenu(
+    open,
+    placeOverlayFromTriggerStart,
+    resetKey
+  );
   // Escape is bound to the document, like the row-move confirm below, so it
   // works wherever focus sits. It runs in the capture phase, ahead of the
   // shared dismiss that remounts the panel, and closes in place so focus can
@@ -200,15 +219,15 @@ export function FilterHeaderTrigger<TRow>(
       event.preventDefault();
       event.stopImmediatePropagation();
       setOpen(false);
-      detailsRef.current?.querySelector("summary")?.focus();
+      menuRef.current?.querySelector("summary")?.focus();
     };
     document.addEventListener("keydown", onKeyDown, true);
     return () => document.removeEventListener("keydown", onKeyDown, true);
-  }, [open, setOpen]);
+  }, [open, setOpen, menuRef]);
   return (
     <details
       key={resetKey}
-      ref={detailsRef}
+      ref={menuRef}
       {...sessionProps}
       open={open}
       onToggle={(event) => setOpen(event.currentTarget.open)}
@@ -230,7 +249,7 @@ export function FilterHeaderTrigger<TRow>(
         <FiltersIcon size={14} />
       </summary>
       <div
-        ref={panelRef}
+        ref={listRef}
         role="dialog"
         aria-label={headerFilterLabel(props.def, props.labels)}
         data-adapttable-part="filter-header-cell"
@@ -293,9 +312,10 @@ export const GroupMoreButton = /* @__PURE__ */ createGroupMoreButton({
 });
 
 const MOVE_PANEL: CSSProperties = {
-  position: "absolute",
-  zIndex: 20,
-  insetInlineStart: 0,
+  position: "fixed",
+  boxSizing: "border-box",
+  margin: 0,
+  overflowY: "auto",
   minWidth: "12rem",
   padding: "0.5rem",
   border: SURFACE_BORDER,
@@ -306,16 +326,22 @@ const MOVE_PANEL: CSSProperties = {
 
 /** The places a row can move to, walked with the arrow keys. */
 function MoveEntries({
+  panelRef,
   label,
   items,
+  onChoose,
   onClose,
 }: Readonly<
-  Pick<RowMoveMenuSlotProps, "label" | "items"> & { onClose: () => void }
+  Pick<RowMoveMenuSlotProps, "label" | "items"> & {
+    panelRef: RefObject<HTMLDivElement | null>;
+    onChoose: (select: () => void) => void;
+    onClose: () => void;
+  }
 >) {
   const { ref, onKeyDown } = useMenuKeyboard(onClose);
   return (
     <div
-      ref={ref}
+      ref={mergeRefs(panelRef, ref)}
       role="menu"
       aria-label={label}
       tabIndex={-1}
@@ -338,7 +364,7 @@ function MoveEntries({
             minHeight: "2.75rem",
             textAlign: "start",
           }}
-          onClick={item.onSelect}
+          onClick={() => onChoose(item.onSelect)}
         >
           {item.label}
           {item.disabledReason ? (
@@ -352,19 +378,24 @@ function MoveEntries({
 
 /** The question before a move; the focus starts on the answer that keeps. */
 function MoveConfirmation({
+  panelRef,
   confirmation,
   onFinish,
 }: Readonly<{
+  panelRef: RefObject<HTMLDivElement | null>;
   confirmation: NonNullable<RowMoveMenuSlotProps["confirmation"]>;
   onFinish: (action: () => void) => void;
 }>) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    // The disclosure around it opens in the parent's effect, after this one.
-    queueMicrotask(() => cancelRef.current?.focus());
+    cancelRef.current?.focus();
   }, []);
   return (
-    <div data-adapttable-part="row-move-menu-content" style={MOVE_PANEL}>
+    <div
+      ref={panelRef}
+      data-adapttable-part="row-move-menu-content"
+      style={MOVE_PANEL}
+    >
       <div
         role="alertdialog"
         aria-label={confirmation.title}
@@ -393,16 +424,43 @@ function RowMoveMenu({
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
   const targetStyle = useMobileTarget();
-  const detailsRef = useRef<HTMLDetailsElement>(null);
-  const triggerRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (confirmation && detailsRef.current) detailsRef.current.open = true;
-  }, [confirmation]);
-  const finish = (action: () => void) => {
-    action();
-    if (detailsRef.current) detailsRef.current.open = false;
+  const asking = confirmation !== undefined;
+  const { menuRef, listRef } = useFloatingMenu(
+    open,
+    placeOverlayFromTriggerStart,
+    asking
+  );
+  const triggerRef = useRef<HTMLElement>(null);
+  // A question is answered once: the menu that closes on an answer is not
+  // another one.
+  const answered = useRef(false);
+  // A question opens the menu it is asked in, before its panel takes the focus.
+  useLayoutEffect(() => {
+    if (!asking || !menuRef.current) return;
+    answered.current = false;
+    menuRef.current.open = true;
+  }, [asking, menuRef]);
+  const shut = () => {
+    setOpen(false);
+    if (menuRef.current) menuRef.current.open = false;
+  };
+  const leave = () => {
+    shut();
     queueMicrotask(() => restoreFocusSoon(triggerRef.current));
+  };
+  const finish = (answer: () => void) => {
+    if (answered.current) return;
+    answered.current = true;
+    answer();
+    leave();
+  };
+  const choose = (select: () => void) => {
+    // The closed list cannot hold the focus. The move comes after, so what it
+    // opens, the question or a dialog of the host's, still takes it.
+    triggerRef.current?.focus();
+    shut();
+    select();
   };
   const finishRef = useLatest(finish);
   // Escape abandons the pending move. It is bound to the document rather than
@@ -422,10 +480,20 @@ function RowMoveMenu({
   }, [confirmation, finishRef]);
   return (
     <details
-      ref={detailsRef}
+      ref={menuRef}
       data-adapttable-part="row-move-menu"
       style={{ display: "inline-block", position: "relative" }}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
+      onToggle={(event) => {
+        const shown = event.currentTarget.open;
+        setOpen(shown);
+        if (shown) {
+          answered.current = false;
+        } else if (confirmation && !answered.current) {
+          // Closed without an answer, by a press outside: the row stays.
+          answered.current = true;
+          confirmation.onCancel();
+        }
+      }}
     >
       <summary
         ref={triggerRef}
@@ -441,13 +509,19 @@ function RowMoveMenu({
         ⋮
       </summary>
       {confirmation ? (
-        <MoveConfirmation confirmation={confirmation} onFinish={finish} />
+        <MoveConfirmation
+          panelRef={listRef}
+          confirmation={confirmation}
+          onFinish={finish}
+        />
       ) : null}
       {open && !confirmation ? (
         <MoveEntries
+          panelRef={listRef}
           label={label}
           items={items}
-          onClose={() => finish(() => undefined)}
+          onChoose={choose}
+          onClose={leave}
         />
       ) : null}
     </details>

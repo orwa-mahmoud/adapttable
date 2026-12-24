@@ -7,12 +7,14 @@ export const VIEWPORT_GUTTER = 8;
 /**
  * Pin a `position: fixed` overlay under `trigger`, aligned to the inline-end
  * edge. Prefer the room below, flip above when it fits better, and constrain
- * a tall panel to the viewport so all its controls remain reachable.
+ * a tall panel to the viewport so all its controls remain reachable, and to
+ * `tallest` in any case.
  */
 export function placeOverlayBelowTrigger(
   overlay: HTMLElement,
   trigger: HTMLElement,
-  dir: "ltr" | "rtl" = "ltr"
+  dir: "ltr" | "rtl" = "ltr",
+  tallest = 560
 ): void {
   overlay.style.transform = "";
   const triggerRect = trigger.getBoundingClientRect();
@@ -21,7 +23,7 @@ export function placeOverlayBelowTrigger(
   overlay.style.boxSizing = "border-box";
   overlay.style.maxWidth = `calc(100vw - ${VIEWPORT_GUTTER * 2}px)`;
   const desiredHeight = Math.min(
-    560,
+    tallest,
     Math.max(overlay.scrollHeight, overlay.getBoundingClientRect().height || 0)
   );
   const below = Math.max(
@@ -30,7 +32,7 @@ export function placeOverlayBelowTrigger(
   );
   const above = Math.max(0, triggerRect.top - 4 - VIEWPORT_GUTTER);
   const placeBelow = below >= desiredHeight || below >= above;
-  overlay.style.maxHeight = `${Math.min(560, placeBelow ? below : above)}px`;
+  overlay.style.maxHeight = `${Math.min(tallest, placeBelow ? below : above)}px`;
   const height = overlay.getBoundingClientRect().height || 0;
   const proposedTop = placeBelow
     ? triggerRect.bottom + 4
@@ -71,7 +73,13 @@ export function placeOverlayBelowTrigger(
 export function placeOverlayFromTriggerStart(
   overlay: HTMLElement,
   trigger: HTMLElement,
-  dir: "ltr" | "rtl" = "ltr"
+  dir: "ltr" | "rtl" = "ltr",
+  tallest?: number
 ): void {
-  placeOverlayBelowTrigger(overlay, trigger, dir === "rtl" ? "ltr" : "rtl");
+  placeOverlayBelowTrigger(
+    overlay,
+    trigger,
+    dir === "rtl" ? "ltr" : "rtl",
+    tallest
+  );
 }
