@@ -6,12 +6,12 @@ import {
   type KitGroupLook,
   type KitGroupTextProps,
   type KitGroupToggleProps,
+  PressArea,
   useMobileTarget,
 } from "@adapttable/react/adapter";
 import { Card as UiCard, IconButton, Text as UiText } from "@radix-ui/themes";
 
 import { Cell, Row } from "./DesktopTable";
-import { ghostTarget } from "./ghostTarget";
 import { GroupMoreButton } from "./kitControls";
 import { Checkbox } from "./kitPrimitives";
 
@@ -22,13 +22,15 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
       variant="ghost"
       color="gray"
       // A touch target in a group card; the kit's size in the table.
-      style={ghostTarget(useMobileTarget())}
+      style={useMobileTarget()}
       data-adapttable-part="group-toggle"
       aria-expanded={expanded}
       aria-label={label}
       onClick={onToggle}
     >
-      <ExpandChevron open={expanded} />
+      <PressArea>
+        <ExpandChevron open={expanded} />
+      </PressArea>
     </IconButton>
   );
 }
