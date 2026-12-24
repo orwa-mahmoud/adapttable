@@ -7,7 +7,7 @@ import {
   resetDevWarnings,
 } from "@adapttable/core/binding";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { effectScope, shallowRef } from "vue";
+import { effectScope, reactive, shallowRef } from "vue";
 
 import { FIND_MODEL, rowReorderModelKey } from "../src/adapter";
 import { feature, selection } from "../src/features";
@@ -107,6 +107,17 @@ describe("rows made selectable without the selection() factory", () => {
       feature<Row>("mine", { selectable: true, defaultSelectedIds: ["a"] }),
     ];
     expect(shell.desktop.value.rows[0]?.checkboxAttrs?.checked).toBe(true);
+  });
+
+  it("follows a reactive patch that turns selection on", () => {
+    const patch = reactive({ selectable: false });
+    const shell = table([feature<Row>("mine", patch)]);
+    expect(shell.selection.value).toBeUndefined();
+    patch.selectable = true;
+    shell.selection.value?.toggle("b");
+    expect([...(shell.selection.value?.selectedIds.value ?? [])]).toEqual([
+      "b",
+    ]);
   });
 
   it("names the feature to compose for an object that leaves the code out", () => {

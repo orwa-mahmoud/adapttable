@@ -27,6 +27,6 @@ export function feature<TRow>(
   patch?: FeaturePatch<TRow>,
   setup?: TableFeature<TRow>["setup"]
 ): TableFeature<TRow> {
-  const complete = patch && withOptionCode(patch);
-  return { id, apply: complete && (() => complete), setup };
+  // Read each time the table asks, so a reactive patch stays live.
+  return { id, apply: patch && (() => withOptionCode(patch)), setup };
 }
