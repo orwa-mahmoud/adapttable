@@ -1,4 +1,8 @@
-import { type SavedView, type TableLabels } from "@adapttable/angular";
+import {
+  defaultLabels,
+  type SavedView,
+  type TableLabels,
+} from "@adapttable/angular";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -45,6 +49,7 @@ export function savedViewsPanelTests(
           [labels]="labels()"
           [footer]="footer()"
           [className]="className()"
+          [error]="error()"
         />
       `,
     })
@@ -55,6 +60,7 @@ export function savedViewsPanelTests(
         "Upgraded on load."
       );
       readonly className = signal<string | undefined>("views");
+      readonly error = signal<unknown>(undefined);
       readonly onApply = vi.fn<(name: string) => void>();
       readonly onRename = vi.fn<(from: string, to: string) => void>();
       readonly onMove = vi.fn<(name: string, delta: number) => void>();
@@ -103,6 +109,22 @@ export function savedViewsPanelTests(
         expect(part(root, "saved-views-footer")?.textContent).toContain(
           "Kept from last year."
         );
+      });
+
+      it("says a change was not kept while the views carry an error", () => {
+        const { root, host, detect } = mount();
+        const alert = () => root.querySelector<HTMLElement>('[role="alert"]');
+        expect(alert()).toBeNull();
+
+        host.error.set(new Error("QuotaExceededError"));
+        detect();
+        expect(alert()?.textContent.trim()).toBe(defaultLabels.savedViewsError);
+        expect(root.textContent).not.toContain("QuotaExceededError");
+        expect(root.textContent).toContain("Mine");
+
+        host.error.set(undefined);
+        detect();
+        expect(alert()).toBeNull();
       });
 
       it("renames on Enter, but not on the one that picks a composed word", () => {
