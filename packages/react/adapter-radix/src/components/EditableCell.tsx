@@ -122,10 +122,11 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
+  const { focusRef } = ctrl;
   const field = useFieldSize();
   return (
     <TextField.Root
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}

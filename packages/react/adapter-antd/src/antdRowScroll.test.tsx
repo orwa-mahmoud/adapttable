@@ -56,7 +56,7 @@ describe("find's row scroll in antd", () => {
     };
     render(
       <KeyedScrollRegistration
-        target={result.current.cards}
+        targetRef={result.current.cards}
         keys={["a", "b", "c", "d"]}
         keyed={keyed}
       />
@@ -80,7 +80,7 @@ describe("find's row scroll in antd", () => {
     };
     const view = render(
       <KeyedScrollRegistration
-        target={result.current.groups}
+        targetRef={result.current.groups}
         keys={["a", "b", "c"]}
         keyed={keyed}
       />
@@ -89,7 +89,7 @@ describe("find's row scroll in antd", () => {
 
     view.rerender(
       <KeyedScrollRegistration
-        target={result.current.groups}
+        targetRef={result.current.groups}
         keys={["a", "b", "c"]}
         keyed={{ ...keyed, enabled: true }}
       />

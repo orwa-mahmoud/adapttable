@@ -50,6 +50,7 @@ function Frame({
   overlays,
   labels,
 }: Readonly<KitTableFrameProps>) {
+  const loadMoreRef = loadMore?.ref;
   return (
     <FullscreenPortals container={fullscreenContainer}>
       <Paper {...rootProps} ref={rootRef} p="xs" radius="md" withBorder>
@@ -80,7 +81,7 @@ function Frame({
           {main}
           {loadMore && (
             <Group
-              ref={loadMore.ref}
+              ref={loadMoreRef}
               data-adapttable-part="load-more"
               justify="center"
               py="xs"

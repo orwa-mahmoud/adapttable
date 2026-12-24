@@ -24,7 +24,9 @@ import {
   headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
+  useLatest,
   useMenuKeyboard,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import {
   Button as AntButton,
@@ -40,7 +42,6 @@ import {
   useEffect,
   useId,
   useRef,
-  useState,
 } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
@@ -339,13 +340,9 @@ function RowMoveMenu({
   items,
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOpenForQuestion(confirmation);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const confirmationRef = useRef(confirmation);
-  confirmationRef.current = confirmation;
-  useEffect(() => {
-    if (confirmation) setOpen(true);
-  }, [confirmation]);
+  const confirmationRef = useLatest(confirmation);
 
   const restoreTriggerFocus = () => {
     queueMicrotask(() => restoreFocusSoon(triggerRef.current));
