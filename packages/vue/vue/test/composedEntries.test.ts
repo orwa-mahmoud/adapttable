@@ -8,8 +8,12 @@ import { resolveLabels } from "@adapttable/core/locale";
 import { afterEach, expect, it } from "vitest";
 import { createApp, nextTick } from "vue";
 
-import { CONTEXT_MENU_MODEL } from "../src/actions/contracts";
+import {
+  COMMAND_PALETTE_MODEL,
+  CONTEXT_MENU_MODEL,
+} from "../src/actions/contracts";
 import type { ColumnMenuSlotProps } from "../src/columns/columnMenuContracts";
+import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
 import { columnMenu } from "../src/features/columnMenu";
 import { extendFeature, type TableFeature } from "../src/features/tableFeature";
@@ -113,4 +117,25 @@ it("opens the filters from a header's right click", async () => {
     .value?.items.find((item) => item.label === labels.filterColumn);
   entry?.onSelect();
   expect(shell.state.get(filterViewKey<Row>()).value?.open).toBe(true);
+});
+
+it("clears a filter of the AND/OR builder from the palette", async () => {
+  const { shell } = mount([
+    filters<Row>([{ key: "team", type: "text" }], { tree: true }),
+    commandPalette(),
+  ]);
+  const clear = () =>
+    shell.state
+      .get(COMMAND_PALETTE_MODEL)
+      .value?.commands.find((command) => command.key === "clear-filters");
+  expect(clear()?.disabled).toBe(true);
+  shell.source.value.setFilterTree?.({
+    combinator: "and",
+    conditions: [{ key: "team", op: "contains", value: "Co" }],
+  });
+  await nextTick();
+  expect(clear()?.disabled).toBe(false);
+  clear()?.onSelect();
+  await nextTick();
+  expect(clear()?.disabled).toBe(true);
 });
