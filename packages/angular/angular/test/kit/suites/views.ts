@@ -704,6 +704,30 @@ export function viewsTests(
         await expect.poll(() => itemsOnFirstLine(root)).toBe(2);
       });
 
+      it("lets Tab enter the list when the item it left is scrolled out of the window", async () => {
+        stubLayout(() => 960);
+        const { fixture, root } = await layout("view=list", {
+          rows: MANY,
+          paginationMode: "infinite",
+          maxHeight: 400,
+          windowed: true,
+          limit: 2000,
+        });
+        await until(fixture, () => viewPart(root, "view-item") !== null);
+        viewPart(root, "view-body")!.scrollTo({ top: 8000 });
+        await until(
+          fixture,
+          () =>
+            root.querySelector("[data-adapttable-item-index='0']") === null &&
+            viewPart(root, "view-item") !== null
+        );
+        expect(
+          root.querySelectorAll(
+            "[data-adapttable-part='view-item'][tabindex='0']"
+          )
+        ).toHaveLength(1);
+      });
+
       it("measures the items a scroll has drawn when the host resizes them", async () => {
         let width = 304;
         const resize = stubLayout(

@@ -14,6 +14,7 @@ import {
   measureWindowScrollMargin,
   moveItemFocus,
   pageItemsOf,
+  tabStopItem,
   VIEW_ITEM_SELECTOR,
   type ViewModeDef,
 } from "@adapttable/core/binding";
@@ -216,17 +217,14 @@ export function useCustomLayout<TRow>(input: {
     window.value?.value.scrollToIndex(lineOfIndex(target, perLine.value));
   };
 
-  // The one item Tab stops at: the last one focused, else the first item drawn
-  // when a scroll has taken that one out of the window.
-  const rovingIndex = computed(() => {
-    const last = Math.min(focusIndex.value, Math.max(rows.value.length - 1, 0));
-    const lines = windowed.value ? window.value?.value.indices : undefined;
-    const first = lines?.[0];
-    return first === undefined ||
-      lines?.includes(lineOfIndex(last, perLine.value))
-      ? last
-      : first * perLine.value;
-  });
+  const rovingIndex = computed(() =>
+    tabStopItem(
+      focusIndex.value,
+      rows.value.length,
+      perLine.value,
+      windowed.value ? window.value?.value.indices : undefined
+    )
+  );
 
   const itemProps = (row: TRow, index: number): CustomLayoutItemProps => {
     const id = rowId(row);

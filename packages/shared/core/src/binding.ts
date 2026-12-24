@@ -1854,6 +1854,7 @@ export {
   lineOfIndex,
   measureItemsPerLine,
   moveItemFocus,
+  tabStopItem,
 } from "./focus/itemNavigation";
 export { itemsPerLineByWidth } from "./focus/itemsPerLine";
 export { cellFillHandler, cellPasteHandler } from "./focus/pasteRange";
