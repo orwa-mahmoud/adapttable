@@ -1,15 +1,23 @@
-import { ACTIVE_FILTER_CHIPS, slotRender } from "@adapttable/core/binding";
+import {
+  ACTIVE_FILTER_CHIPS,
+  FILTER_HEADER,
+  slotRender,
+} from "@adapttable/core/binding";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { FILTERS_PANEL } from "../src/features/toolbarEntries";
 import { extendFeature } from "../src/features/tableFeature";
 import { filters, type FiltersOptions } from "../src/filters";
+import { headerFilters } from "../src/header-filters";
 import {
   DataTableSurfaceChrome,
   type DataTableSurfaceSlots,
 } from "../src/layout/dataTableSurfaceChrome";
-import { filterViewKey } from "../src/layout/modelChannels";
+import {
+  filterViewKey,
+  headerFilterModelKey,
+} from "../src/layout/modelChannels";
 import type {
   DataTableProps,
   DataTableSlots,
@@ -139,4 +147,22 @@ it("draws the app's chips and chip labels with the filter chips", async () => {
   expect(model?.count).toBe(2);
   model?.chips?.[1]?.onRemove();
   expect(onRemove).toHaveBeenCalledOnce();
+});
+
+it("closes a column's filter on a choice when told to", async () => {
+  const close = async (closeOnSelect?: boolean) => {
+    const { shell } = await mount({
+      features: [
+        teamFilter(),
+        extendFeature(headerFilters({ closeOnSelect }), [
+          slotRender(FILTER_HEADER, () => null),
+        ]),
+      ],
+    });
+    return shell.state
+      .get(headerFilterModelKey<Row>())
+      .value?.controls.get("team")?.closeOnSelect;
+  };
+  expect(await close(true)).toBe(true);
+  expect(await close()).toBe(false);
 });
