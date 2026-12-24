@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  type KitCheckboxProps,
   scheduleTick,
   useElementRef,
   useScopeActivity,
@@ -26,15 +27,7 @@ const {
   labelVisible = false,
   inputRef = undefined,
   ...props
-} = defineProps<{
-  checked: boolean;
-  indeterminate?: boolean;
-  disabled?: boolean;
-  readonly?: boolean;
-  label: string;
-  labelVisible?: boolean;
-  inputRef?: (element: HTMLInputElement | null) => void;
-}>();
+} = defineProps<KitCheckboxProps>();
 const emit = defineEmits<{ change: [checked: boolean] }>();
 const attrs = useAttrs();
 const active = useScopeActivity();

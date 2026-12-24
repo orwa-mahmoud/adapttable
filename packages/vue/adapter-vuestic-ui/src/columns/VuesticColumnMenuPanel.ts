@@ -1,6 +1,6 @@
 import {
+  anchoredPanelStyle,
   type ManagedOverlayPanelProps,
-  rtlScrollbarGutter,
   scheduleTick,
   useManagedPanel,
 } from "@adapttable/vue/adapter";
@@ -55,10 +55,9 @@ export const VuesticColumnMenuPanel = defineComponent(
                   tabindex: -1,
                   class: "adapttable-vuestic-ui-column-panel",
                   style: {
-                    width: "min(28rem, calc(100vw - 1rem))",
+                    ...anchoredPanelStyle(dir, control.anchor),
                     overflow: "visible",
                     direction: dir,
-                    translate: `${rtlScrollbarGutter(dir, props.control.anchor?.ownerDocument.defaultView)} 0`,
                   },
                   onKeydown: managed.keydown,
                 }),

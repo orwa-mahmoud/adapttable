@@ -1,19 +1,15 @@
 import {
+  anchoredPanelStyle,
   type FilterPanelSurfaceProps,
-  FULLSCREEN_MODEL,
-  rtlScrollbarGutter,
   scheduleTick,
-  useFeatureState,
-  useScopeActivity,
+  useFilterSurface,
 } from "@adapttable/vue/adapter";
 import {
   type ComponentPublicInstance,
   defineComponent,
   h,
-  onMounted,
   shallowRef,
   type VNodeChild,
-  watch,
 } from "vue";
 import { VaCard, VaCardContent } from "vuestic-ui";
 
@@ -30,104 +26,23 @@ export const VuesticFilterSurface = defineComponent(
       readonly backdropClassName?: string;
     }
   ) => {
-    const mounted = shallowRef(false);
-    const active = useScopeActivity();
-    const fullscreen = useFeatureState(FULLSCREEN_MODEL);
     const panel = shallowRef<ComponentPublicInstance>();
-    onMounted(() => {
-      mounted.value = true;
-    });
-    const close: FilterPanelSurfaceProps["onClose"] = (reason) => {
-      if (!active.value || !props.open) return;
-      props.onClose(reason);
-    };
-    // The popover is the table's own surface, so a panel that closes while
-    // holding focus returns it to the anchor.
-    watch(
-      () => props.open,
-      (open, wasOpen) => {
-        if (open || !wasOpen || props.modal) return;
-        const element = panelElement();
-        const focused = element?.ownerDocument.activeElement ?? null;
-        const held =
-          !focused ||
-          element?.contains(focused) === true ||
-          focused.matches("body");
-        const anchor = props.anchor;
-        if (!held) return;
-        scheduleTick(() => {
-          const now = anchor?.ownerDocument.activeElement ?? null;
-          if (
-            active.value &&
-            !props.open &&
-            props.anchor === anchor &&
-            anchor?.isConnected &&
-            (now == null ||
-              now === anchor.ownerDocument.body ||
-              !now.isConnected ||
-              (element?.contains(now) ?? false))
-          )
-            anchor.focus();
-        });
-      },
-      { flush: "sync" }
-    );
-    const setPanel = (instance: unknown) => {
-      panel.value = (instance as ComponentPublicInstance | null) ?? undefined;
-      if (instance) scheduleTick(focusPanel);
-    };
     const panelElement = (): HTMLElement | null => {
       const element: unknown = panel.value?.$el;
       return element instanceof HTMLElement ? element : null;
     };
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      // A nested overlay or an IME composition owns its own Escape, so the
-      // panel keeps those inside itself.
-      if (handledInside(event) || event.isComposing) {
-        event.stopPropagation();
-        return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-      close("escape");
+    // The popover is the table's own surface; the drawer's dialog returns
+    // focus and hears the anchor's Escape itself.
+    const surface = useFilterSurface(props, {
+      panel: panelElement,
+      handled: handledInside,
+      managed: () => props.modal,
+    });
+    const { close, keydown, captureKeydown, focusPanel, container } = surface;
+    const setPanel = (instance: unknown) => {
+      panel.value = (instance as ComponentPublicInstance | null) ?? undefined;
+      if (instance) scheduleTick(focusPanel);
     };
-    // Escape also dismisses while focus is still on the external trigger,
-    // before the panel has taken it.
-    watch(
-      () => active.value && props.open && !props.modal,
-      (open, _previous, cleanup) => {
-        const document = props.anchor?.ownerDocument;
-        if (!open || !document) return;
-        document.addEventListener("keydown", keydown);
-        cleanup(() => document.removeEventListener("keydown", keydown));
-      },
-      { immediate: true }
-    );
-    // A closed combobox must not swallow the containing overlay's Escape.
-    // Open comboboxes keep the event so their own list closes first.
-    const captureKeydown = (event: KeyboardEvent) => {
-      const target = event.target;
-      if (
-        target instanceof Element &&
-        target.getAttribute("role") === "combobox" &&
-        target.getAttribute("aria-expanded") !== "true"
-      )
-        keydown(event);
-    };
-    const focusPanel = () => {
-      const element = panelElement();
-      if (!active.value || !props.open || !element) return;
-      const focused = element.ownerDocument.activeElement;
-      if (
-        focused === props.anchor ||
-        focused === element.ownerDocument.body ||
-        focused === null
-      )
-        element.focus({ preventScroll: true });
-    };
-    const container = () =>
-      props.container ?? fullscreen.value?.container ?? undefined;
     const card = (attrs: Record<string, unknown>, children: VNodeChild) =>
       h(
         VaCard,
@@ -143,7 +58,7 @@ export const VuesticFilterSurface = defineComponent(
         { default: () => h(VaCardContent, null, { default: () => children }) }
       );
     return () => {
-      if (!mounted.value || !active.value) return null;
+      if (!surface.shown()) return null;
       if (props.modal)
         return h(
           VuesticDialog,
@@ -194,10 +109,7 @@ export const VuesticFilterSurface = defineComponent(
               {
                 "data-adapttable-part": props.part ?? "filters-popover",
                 class: props.className,
-                style: {
-                  width: "min(28rem, calc(100vw - 1rem))",
-                  translate: `${rtlScrollbarGutter(props.dir, props.anchor?.ownerDocument.defaultView)} 0`,
-                },
+                style: anchoredPanelStyle(props.dir, props.anchor),
                 onKeydown: keydown,
               },
               props.children
