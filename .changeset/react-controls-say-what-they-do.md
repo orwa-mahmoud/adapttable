@@ -1,0 +1,28 @@
+---
+"@adapttable/antd": patch
+"@adapttable/base-ui": patch
+"@adapttable/chakra": patch
+"@adapttable/core": patch
+"@adapttable/i18n": patch
+"@adapttable/mantine": patch
+"@adapttable/mui": patch
+"@adapttable/radix": patch
+"@adapttable/react": patch
+"@adapttable/shadcn": patch
+"@adapttable/unstyled": patch
+---
+
+The controls of a React table say more to a screen reader, and the keyboard stays in the table.
+
+- A group's toggle names its group ("Collapse group: Asia"), the density button its value ("Density: Compact"), and each field of a row or batch being edited its column ("Edit cell: Price").
+- The Columns and Saved views buttons announce a dialog. A column's eye and pin say their state once, in their name: a stylesheet that reads `aria-pressed` on them reads `data-active` instead.
+- Moving a column with the arrow keys says where it stands now, "Price moved to 3 of 8", and resizing one says its new width, in all 20 languages.
+- A sort by several columns is announced level by level: "Sorted by Name, ascending. Sorted by Age, descending".
+- The number of selected rows is announced as it changes.
+- The command palette scrolls the highlighted command into view and says when no command matches.
+- On a phone, the sort direction button shows the direction it is named after.
+- The multiple choice in a header row opens a dialog named after its column, and MUI's text filter box is named after its filter.
+- Removing a filter chip, a grouping or a saved view, clearing the selection and closing find keep the keyboard focus in the table.
+- The Columns, Saved views, Filters and header filter panels take the focus when they open in Ant Design, Mantine, MUI, Unstyled and shadcn, so Tab goes on inside them, and Escape gives it back to their button.
+- The row move menu is walked with the arrow keys in Ant Design, Unstyled and shadcn, and the question before a move opens with the focus on the answer that keeps the row, in Mantine too.
+- Ant Design's row actions menu takes the focus when it opens, is walked with the arrow keys and gives the focus back to its button. Its entries are 44 px targets on a card.
