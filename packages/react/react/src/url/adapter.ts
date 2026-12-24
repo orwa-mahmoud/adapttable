@@ -19,7 +19,11 @@ export {
   getHistoryAdapter,
 } from "@adapttable/core";
 
-import { forwardUrlAdapter, resolveUrlAdapter } from "@adapttable/core/binding";
+import {
+  forwardUrlAdapter,
+  givenUrlAdapter,
+  resolveUrlAdapter,
+} from "@adapttable/core/binding";
 
 export { resetHistoryAdapter } from "@adapttable/core/binding";
 
@@ -31,26 +35,10 @@ interface LastingAdapter extends UrlStateAdapter {
   follow: () => () => void;
 }
 
-/** What each lasting adapter forwards to. */
-const forwardsTo = /* @__PURE__ */ new WeakMap<
-  UrlStateAdapter,
-  UrlStateAdapter
->();
-
-/** The app's own adapter behind the one a hook resolved. */
-export function givenAdapter(adapter: UrlStateAdapter): UrlStateAdapter {
-  return forwardsTo.get(adapter) ?? adapter;
-}
-
 function createLastingAdapter(first: UrlStateAdapter): LastingAdapter {
   let current = first;
   let heard = first.getSearch();
   const listeners = new Set<() => void>();
-  /** Say what this one forwards to, here and to core's saved views. */
-  const forward = (adapter: UrlStateAdapter): void => {
-    forwardsTo.set(lasting, adapter);
-    forwardUrlAdapter(lasting, adapter);
-  };
   const lasting: LastingAdapter = {
     getSearch: () => current.getSearch(),
     setSearch: (search, options) => {
@@ -68,7 +56,7 @@ function createLastingAdapter(first: UrlStateAdapter): LastingAdapter {
     },
     use(adapter) {
       current = adapter;
-      forward(adapter);
+      forwardUrlAdapter(lasting, adapter);
     },
     follow() {
       const tell = () => {
@@ -81,7 +69,7 @@ function createLastingAdapter(first: UrlStateAdapter): LastingAdapter {
       return current.subscribe(tell);
     },
   };
-  forward(first);
+  forwardUrlAdapter(lasting, first);
   return lasting;
 }
 
@@ -108,7 +96,8 @@ export function useResolvedAdapter(
   const [memory] = useState(() => createMemoryAdapter());
   const resolved = resolveUrlAdapter(adapter, enabled, memory);
   // An adapter another hook of the table already resolved lasts by itself.
-  const rebuilt = enabled && adapter !== undefined && !forwardsTo.has(adapter);
+  const rebuilt =
+    enabled && adapter !== undefined && givenUrlAdapter(adapter) === adapter;
   const [lasting] = useState(() => createLastingAdapter(resolved));
   if (rebuilt) lasting.use(resolved);
   const given = rebuilt ? resolved : undefined;

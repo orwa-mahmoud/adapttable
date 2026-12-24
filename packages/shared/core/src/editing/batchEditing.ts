@@ -25,6 +25,7 @@ import {
   createEditCommitLifecycle,
   type EditCommitSnapshot,
   type EditCommitValidationOptions,
+  savesAlike,
   validateEditCommit,
 } from "./editCommitLifecycle";
 import type { BatchRowEdit, EditEventHandler } from "./editContracts";
@@ -314,17 +315,7 @@ export function createBatchEditStore<TRow>(
     subscribe: state.subscribe,
     configure(next) {
       if (disposed) return;
-      // A host that writes its handlers and columns inline hands over new ones
-      // on every render, also on the one its own save causes: only what a save
-      // stands on ends it.
-      if (
-        next.enabled !== current.enabled ||
-        !next.onBatchEdit !== !current.onBatchEdit ||
-        !next.validateRow !== !current.validateRow ||
-        !next.applyEdit !== !current.applyEdit ||
-        next.featureHost !== current.featureHost
-      )
-        commit.invalidate();
+      if (!savesAlike(next, current, "onBatchEdit")) commit.invalidate();
       current = next;
     },
     dispose() {

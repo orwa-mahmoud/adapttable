@@ -7,17 +7,14 @@ import {
 } from "@adapttable/core";
 import {
   createTableViewStore,
+  givenUrlAdapter,
   type TableStore,
   type UseTableUrlStateResult,
 } from "@adapttable/core/binding";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { useKept } from "../hooks/useKept";
-import {
-  givenAdapter,
-  type UrlStateAdapter,
-  useResolvedAdapter,
-} from "./adapter";
+import { type UrlStateAdapter, useResolvedAdapter } from "./adapter";
 import { viewStateResult } from "./viewStateResult";
 export type { UseTableUrlStateResult } from "@adapttable/core/binding";
 
@@ -146,7 +143,7 @@ export function useTableUrlStateFor(
   // other's params — the store warns in development.
   useEffect(() => store.claimNamespace(), [store]);
   // Tables are compared by the app's own adapter, which each of them wraps.
-  const given = givenAdapter(resolved);
+  const given = givenUrlAdapter(resolved);
   useEffect(() => {
     if (given === resolved) return undefined;
     return createTableViewStore(
