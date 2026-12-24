@@ -9,8 +9,10 @@ import {
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 
-import { dirtyIndicators } from "../editing";
+import { batchEditing, dirtyIndicators, editing, rowEditing } from "../editing";
+import { groupingPanel } from "../specialized/groupingPanel";
 import { useDataTableShell } from "../useDataTableShell";
+import { mountForcedColorsStyles } from "./forcedColors";
 
 const FORCED_COLORS_STYLE_ID = "adapttable-forced-colors";
 
@@ -67,6 +69,29 @@ describe("mountForcedColorsStyles", () => {
     features.value = [dirtyIndicators()];
     await nextTick();
     expect(sheet()).toContain("[data-dirty],");
+    app.unmount();
+    host.remove();
+  });
+
+  it.each([
+    ["editing", editing(() => undefined), "[data-changed]"],
+    ["rowEditing", rowEditing(() => undefined), "[data-changed]"],
+    ["batchEditing", batchEditing(() => undefined), "[data-changed]"],
+    ["groupingPanel", groupingPanel(["name"]), '"grouping-panel"'],
+  ])("adds the rules %s brings", async (_name, feature, rule) => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const app = createApp({
+      setup() {
+        mountForcedColorsStyles(() => [feature]);
+        return () => h("div");
+      },
+    });
+    app.mount(host);
+    await nextTick();
+    expect(
+      document.getElementById(FORCED_COLORS_STYLE_ID)?.textContent
+    ).toContain(rule);
     app.unmount();
     host.remove();
   });

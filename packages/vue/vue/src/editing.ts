@@ -158,6 +158,7 @@ export function editing<TRow>(
   return {
     id: base.id,
     labels: base.labels,
+    contrast: base.contrast,
     apply: (input) => ({ ...base.apply?.(input), editingModel: useEditing }),
     requiredSlots: [EDITABLE_CELL],
   };
@@ -176,6 +177,7 @@ export function rowEditing<TRow>(
   return {
     id: base.id,
     labels: base.labels,
+    contrast: base.contrast,
     apply: (input) => ({ ...base.apply?.(input), editingModel: useEditing }),
     requiredSlots: [EDITABLE_CELL, ROW_EDIT_ACTIONS],
   };
@@ -194,6 +196,7 @@ export function batchEditing<TRow>(
   return {
     id: base.id,
     labels: base.labels,
+    contrast: base.contrast,
     apply: (input) => ({ ...base.apply?.(input), editingModel: useEditing }),
     requiredSlots: [EDITABLE_CELL, BATCH_EDIT_BAR],
   };

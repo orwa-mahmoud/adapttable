@@ -432,6 +432,7 @@ export function groupingPanel<TRow>(
     {
       id: base.id,
       labels: base.labels,
+      contrast: base.contrast,
       requiredSlots: [groupingPanelControlKey<never>()],
       apply: (input) => ({
         ...base.apply?.(input),

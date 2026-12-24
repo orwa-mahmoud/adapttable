@@ -63,6 +63,7 @@ function rowAware<TRow>(feature: CoreFeature<TRow>): TableFeature<TRow> {
   return {
     id: feature.id,
     labels: feature.labels,
+    contrast: feature.contrast,
     apply: (input) => feature.apply?.(input) ?? {},
     setup: feature.setup ? (host) => feature.setup?.(host) : undefined,
     mount: feature.mount?.bind(feature),
