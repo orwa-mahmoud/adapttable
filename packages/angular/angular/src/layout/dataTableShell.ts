@@ -1132,6 +1132,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     return {};
   }
 
+  /**
+   * The element the fullscreen button shows. A browser draws nothing outside
+   * it, so a kit whose menus open beside the table names the element that
+   * holds both.
+   */
+  protected fullscreenElement(root: HTMLElement): HTMLElement {
+    return root;
+  }
+
   /** The rows' selection, once per table; it reads the live options. */
   private rowSelection(
     resources: FeatureResources,
@@ -1672,7 +1681,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       (injector) =>
         featureOptions.fullscreen === true
           ? injectFullscreen(
-              computed(() => this.root()?.nativeElement),
+              computed(() => {
+                const root = this.root()?.nativeElement;
+                return root && this.fullscreenElement(root);
+              }),
               { injector: injector }
             )
           : undefined

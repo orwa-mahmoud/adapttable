@@ -1,4 +1,6 @@
 import { type AdaptTableFeature, type ColumnDef } from "@adapttable/angular";
+import { columnMenu } from "@adapttable/taiga-ui/column-menu";
+import { fullscreen } from "@adapttable/taiga-ui/fullscreen";
 import { savedViews } from "@adapttable/taiga-ui/saved-views";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -83,6 +85,38 @@ afterEach(() => {
 });
 
 describe("the Taiga UI Angular toolbar controls", () => {
+  it("opens its menus while the table is fullscreen", async () => {
+    const shown: Element[] = [];
+    Object.defineProperty(document, "fullscreenEnabled", {
+      configurable: true,
+      value: true,
+    });
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      get: () => shown.at(-1) ?? null,
+    });
+    HTMLElement.prototype.requestFullscreen = function request(
+      this: HTMLElement
+    ) {
+      shown.push(this);
+      document.dispatchEvent(new Event("fullscreenchange"));
+      return Promise.resolve();
+    };
+    onTestFinished(() => {
+      Reflect.deleteProperty(document, "fullscreenEnabled");
+      Reflect.deleteProperty(document, "fullscreenElement");
+      Reflect.deleteProperty(HTMLElement.prototype, "requestFullscreen");
+    });
+    const { part, settle } = await mount([columnMenu(), fullscreen()]);
+    part<HTMLButtonElement>("fullscreen-toggle")!.click();
+    await settle();
+    part<HTMLButtonElement>("column-menu-button")!.click();
+    await settle();
+    const panel = part("column-menu-panel", document);
+    expect(panel).not.toBeNull();
+    expect(shown[0]?.contains(panel)).toBe(true);
+  });
+
   it("closes the views on Escape, back on its button", async () => {
     const { part, settle } = await mount([
       savedViews({ storageKey: "esc-views", storage: null }),

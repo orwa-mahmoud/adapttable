@@ -187,6 +187,12 @@ describe("the unstyled Angular Columns menu", () => {
     ).toEqual(["Name", "Country", "Population"]);
     const search = part<HTMLInputElement>("column-menu-search")!;
     expect(search.closest("[data-ngx-bootstrap-overlay]")).not.toBeNull();
+    // A fullscreen table shows what its root holds and nothing beside it.
+    expect(
+      search
+        .closest("[data-ngx-bootstrap-overlay]")
+        ?.closest('[data-adapttable-part="root"]')
+    ).toBeTruthy();
     const documentKeydown = vi.fn();
     document.addEventListener("keydown", documentKeydown);
     expect(pressEscapeFrom(search).defaultPrevented).toBe(true);

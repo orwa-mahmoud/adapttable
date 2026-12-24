@@ -89,4 +89,9 @@ export class AdaptDataTable<TRow> extends AdaptDataTableShell<TRow> {
   protected override kitEnvironment(): KitEnvironment {
     return taigaLibrary(this.language().name);
   }
+
+  /** Taiga draws its popups in the root element that is fullscreen. */
+  protected override fullscreenElement(root: HTMLElement): HTMLElement {
+    return root.closest<HTMLElement>("tui-root") ?? root;
+  }
 }

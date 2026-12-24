@@ -547,7 +547,10 @@ export function toolbarTests(
         expect(toggle?.getAttribute("aria-label")).toBe("Enter fullscreen");
         toggle!.click();
         await settle();
-        expect(requests).toEqual([part("root")]);
+        // The table's root, or the kit's element around it and its menus.
+        expect(requests).toHaveLength(1);
+        expect(requests[0]!.contains(part("root"))).toBe(true);
+        expect(requests[0]).not.toBe(document.documentElement);
         expect(part("fullscreen-toggle")?.getAttribute("aria-label")).toBe(
           "Exit fullscreen"
         );
