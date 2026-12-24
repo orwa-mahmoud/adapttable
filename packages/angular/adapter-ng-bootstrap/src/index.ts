@@ -84,5 +84,5 @@ export type { DataTableClassNames } from "./types";
 export { bootstrapModal as ɵbootstrapModal } from "./components/bootstrapModal";
 /** @internal Fixed positioning shared by secondary entries. */
 export { bootstrapPopperOptions as ɵbootstrapPopperOptions } from "./components/bootstrapPositioning";
-/** @internal The hint `rowActions()` brings, from an entry of its own. */
-export { AdaptRowActionHint as ɵAdaptRowActionHint } from "./components/rowActionHint";
+/** @internal The parts `rowActions()` brings, from an entry of its own. */
+export { ROW_ACTION_PARTS as ɵROW_ACTION_PARTS } from "./components/rowActionParts";

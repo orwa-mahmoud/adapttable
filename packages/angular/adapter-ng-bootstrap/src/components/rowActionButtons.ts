@@ -1,15 +1,17 @@
 /**
- * One row's actions: a strip of buttons, or a menu behind a "more" button.
+ * One row's actions: a strip of buttons, or the menu `rowActions()` brings.
  */
 import type {
   ConfirmHandler,
   RowAction,
+  RowActionParts,
   RowActionsContext,
   RowActionsLayout,
   RowActionsRenderer,
   TableLabels,
 } from "@adapttable/angular";
 import {
+  type ActionItem,
   AdaptActionIcon,
   resolveRenderer,
   rowActionItems,
@@ -22,8 +24,8 @@ import {
   computed,
   type ElementRef,
   input,
+  type Signal,
   signal,
-  type Type,
   viewChild,
 } from "@angular/core";
 import {
@@ -41,33 +43,21 @@ import { DANGER_BUTTON_STYLE, DANGER_ITEM_STYLE } from "./dangerStyle";
 let nextRowActionsId = 0;
 
 /**
- * One row's actions: a strip of buttons, or a menu behind a "more" button.
+ * One row's actions: a strip of buttons, or the menu `rowActions()` brings.
  *
  * @internal
  */
 @Component({
   selector: "adapt-row-actions",
-  imports: [
-    AdaptActionIcon,
-    NgComponentOutlet,
-    NgTemplateOutlet,
-    NgbDropdown,
-    NgbDropdownMenu,
-    NgbDropdownButtonItem,
-    NgbDropdownItem,
-    NgbDropdownToggle,
-  ],
+  imports: [AdaptActionIcon, NgComponentOutlet, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   templateUrl: "./rowActionButtons.html",
 })
 export class AdaptRowActions<TRow> {
-  protected readonly dangerItem = DANGER_ITEM_STYLE;
   protected readonly dangerButton = DANGER_BUTTON_STYLE;
   /** Minimum native control size for the mobile card surface. */
   readonly minTargetSize = input<number>();
-  protected readonly menuId = `adapt-ng-bootstrap-row-actions-${nextRowActionsId++}`;
-  protected readonly popperOptions = bootstrapPopperOptions;
   /** The row. */
   readonly row = input.required<TRow>();
   /** Its actions. */
@@ -76,11 +66,14 @@ export class AdaptRowActions<TRow> {
   readonly confirm = input.required<ConfirmHandler>();
   /** Resolved labels. */
   readonly labels = input.required<Required<TableLabels>>();
-  /** A strip of buttons, or a menu. */
+  /** A strip of buttons, or the menu. */
   readonly layout = input<RowActionsLayout | undefined>();
-
-  /** Draws why an action is blocked; its button's title says so without one. */
-  readonly hint = input<Type<unknown>>();
+  /**
+   * What `rowActions()` brings: the menu, and the hint on a blocked action.
+   * Without it the actions are a strip of buttons, and a blocked one says why
+   * in its title.
+   */
+  readonly parts = input<RowActionParts>();
 
   /** Host override, handed the same resolved actions and confirmation gate. */
   readonly render = input<RowActionsRenderer<TRow>>();
@@ -99,6 +92,124 @@ export class AdaptRowActions<TRow> {
     resolveRenderer(this.render(), this.context())
   );
 
+  protected readonly items = computed(() =>
+    rowActionItems(this.actions(), this.row())
+  );
+
+  /** Run an action, behind its confirmation. */
+  protected readonly runAction = (action: RowAction<TRow>): void => {
+    runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
+  };
+
+  protected run(event: Event, action: RowAction<TRow>): void {
+    event.stopPropagation();
+    this.runAction(action);
+  }
+}
+
+/**
+ * One row's actions behind a "more" button.
+ *
+ * @internal
+ */
+@Component({
+  selector: "adapt-row-actions-menu",
+  imports: [
+    AdaptActionIcon,
+    NgbDropdown,
+    NgbDropdownMenu,
+    NgbDropdownButtonItem,
+    NgbDropdownItem,
+    NgbDropdownToggle,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { style: "display: contents" },
+  template: `
+    <div
+      ngbDropdown
+      [popperOptions]="popperOptions"
+      autoClose="outside"
+      #menu="ngbDropdown"
+      data-adapttable-part="row-actions-menu"
+      [class]="classNames().rowActionsMenu"
+      (focusin)="menuDrawn.set(true)"
+      (openChange)="menuDrawn.set(true)"
+      (pointerdown)="menuDrawn.set(true); $event.stopPropagation()"
+    >
+      <button
+        type="button"
+        ngbDropdownToggle
+        #trigger
+        class="btn btn-outline-secondary btn-sm"
+        data-adapttable-part="row-actions-trigger"
+        [style.min-width.px]="minTargetSize()"
+        [style.min-height.px]="minTargetSize()"
+        [attr.aria-controls]="menuId"
+        aria-haspopup="menu"
+        [class]="classNames().rowActionsTrigger"
+        [attr.aria-label]="labels().rowActionsMenu"
+        (click)="$event.stopPropagation()"
+      >
+        ⋮
+      </button>
+      <div
+        ngbDropdownMenu
+        role="menu"
+        [id]="menuId"
+        [class]="classNames().rowActionsList"
+      >
+        @if (menuDrawn()) {
+          @for (item of items()(); track item.action.key) {
+            <button
+              class="dropdown-item"
+              role="menuitem"
+              ngbDropdownItem
+              type="button"
+              data-adapttable-part="action-button"
+              [style.min-width.px]="minTargetSize()"
+              [style.min-height.px]="minTargetSize()"
+              [class]="classNames().actionButton"
+              [attr.aria-label]="item.action.label"
+              [attr.title]="item.reason ?? null"
+              [attr.data-color]="item.action.color ?? null"
+              [style]="item.danger ? dangerItem : null"
+              [disabled]="item.disabled"
+              (click)="run($event, item.action)"
+            >
+              <span style="text-align: start">
+                @if (item.icon; as icon) {
+                  <adapt-action-icon [icon]="icon" />
+                }
+                {{ item.action.label }}
+                @if (item.reason) {
+                  <small style="display: block; white-space: normal">{{
+                    item.reason
+                  }}</small>
+                }
+              </span>
+            </button>
+          }
+        }
+      </div>
+    </div>
+  `,
+})
+export class AdaptRowActionsMenu {
+  /** Minimum native control size for the mobile card surface. */
+  readonly minTargetSize = input<number>();
+  /** The row's actions, read once the menu draws them. */
+  readonly items =
+    input.required<Signal<readonly ActionItem<RowAction<never>>[]>>();
+  /** Resolved labels. */
+  readonly labels = input.required<Required<TableLabels>>();
+  /** Class hooks shared by desktop and mobile actions. */
+  readonly classNames = input<DataTableClassNames>({});
+  /** Runs an action, behind its confirmation. */
+  readonly onRun = input.required<(action: RowAction<never>) => void>();
+
+  protected readonly dangerItem = DANGER_ITEM_STYLE;
+  protected readonly menuId = `adapt-ng-bootstrap-row-actions-${nextRowActionsId++}`;
+  protected readonly popperOptions = bootstrapPopperOptions;
   private readonly menu = viewChild(NgbDropdown);
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   /**
@@ -107,14 +218,10 @@ export class AdaptRowActions<TRow> {
    */
   protected readonly menuDrawn = signal(false);
 
-  protected readonly items = computed(() =>
-    rowActionItems(this.actions(), this.row())
-  );
-
-  protected run(event: Event, action: RowAction<TRow>): void {
+  protected run(event: Event, action: RowAction<never>): void {
     event.stopPropagation();
     this.menu()?.close();
     this.trigger()?.nativeElement.focus();
-    runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
+    this.onRun()(action);
   }
 }

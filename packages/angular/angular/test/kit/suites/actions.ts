@@ -314,6 +314,28 @@ export function actionsTests(
         expect(native.closest("adapt-row-action-hint")).toBeNull();
       });
 
+      it("keeps every action in reach when a feature by hand asks for the menu", async () => {
+        const warned = vi.spyOn(console, "warn").mockReturnValue(undefined);
+        const { part, parts, settle } = await mount([
+          {
+            id: "mine",
+            apply: () => ({ rowActions: actions, rowActionsLayout: "menu" }),
+          },
+        ]);
+        // The menu comes with the kit's rowActions(); the strip needs nothing.
+        expect(part("row-actions-trigger")).toBeNull();
+        parts<HTMLButtonElement>(
+          "action-button",
+          part("actions-cell") ?? undefined
+        )[0]!.click();
+        await settle();
+        expect(edits).toEqual(["1"]);
+        expect(warned.mock.calls.flat().join(" ")).toContain(
+          'rowActions(actions, { layout: "menu" })'
+        );
+        warned.mockRestore();
+      });
+
       it("asks before deleting a row, and deletes only on yes", async () => {
         const deleted: string[] = [];
         const { fixture, parts, settle } = await mount([

@@ -5,7 +5,7 @@ import {
   type RowActionsLayout,
 } from "@adapttable/angular";
 import { coreRowActions } from "@adapttable/angular/adapter";
-import { ɵAdaptRowActionHint as AdaptRowActionHint } from "@adapttable/taiga-ui";
+import { ɵROW_ACTION_PARTS as ROW_ACTION_PARTS } from "@adapttable/taiga-ui";
 
 /**
  * Per-row actions — `@adapttable/taiga-ui/row-actions`.
@@ -54,7 +54,7 @@ export function rowActions<TRow>(
     ...base,
     implementations: {
       ...base.implementations,
-      [FEATURE_IMPLEMENTATIONS.rowActionHint.id]: AdaptRowActionHint,
+      [FEATURE_IMPLEMENTATIONS.rowActionParts.id]: ROW_ACTION_PARTS,
     },
     apply: (input) => ({
       ...base.apply?.(input),

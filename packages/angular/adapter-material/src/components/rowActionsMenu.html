@@ -1,0 +1,58 @@
+<span
+  data-adapttable-part="row-actions-menu"
+  [class]="classNames().rowActionsMenu"
+  (pointerdown)="$event.stopPropagation()"
+>
+  <button
+    mat-icon-button
+    type="button"
+    data-adapttable-part="row-actions-trigger"
+    [style.min-width.px]="minTargetSize()"
+    [style.min-height.px]="minTargetSize()"
+    [class]="classNames().rowActionsTrigger"
+    [attr.aria-label]="labels().rowActionsMenu"
+    [matMenuTriggerFor]="menu"
+    (click)="$event.stopPropagation()"
+  >
+    ⋮
+  </button>
+  <mat-menu
+    [class]="'adapt-material-overlay ' + (classNames().rowActionsList ?? '')"
+    #menu="matMenu"
+  >
+    <ng-template matMenuContent>
+      @for (item of items()(); track item.action.key) {
+        <button
+          mat-menu-item
+          type="button"
+          data-adapttable-part="action-button"
+          [style.min-width.px]="minTargetSize()"
+          [style.min-height.px]="minTargetSize()"
+          [class]="classNames().actionButton"
+          [attr.aria-label]="item.action.label"
+          [attr.title]="item.reason ?? null"
+          [attr.data-color]="item.action.color ?? null"
+          [style.color]="
+            item.danger && !item.disabled
+              ? 'var(--mat-sys-error, #b3261e)'
+              : null
+          "
+          [disabled]="item.disabled"
+          (click)="run($event, item.action)"
+        >
+          <span style="text-align: start">
+            @if (item.icon; as icon) {
+              <adapt-action-icon [icon]="icon" />
+            }
+            {{ item.action.label }}
+            @if (item.reason) {
+              <small style="display: block; white-space: normal">{{
+                item.reason
+              }}</small>
+            }
+          </span>
+        </button>
+      }
+    </ng-template>
+  </mat-menu>
+</span>

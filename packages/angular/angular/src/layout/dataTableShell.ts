@@ -2442,9 +2442,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       editableCells,
       showActions,
       actionsCells,
-      rowActionHint: featureImplementation(
+      rowActionParts: featureImplementation(
         features,
-        FEATURE_IMPLEMENTATIONS.rowActionHint
+        FEATURE_IMPLEMENTATIONS.rowActionParts
       ),
       batchBar,
       grouping,
