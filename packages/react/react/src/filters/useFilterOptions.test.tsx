@@ -111,10 +111,35 @@ describe("useFilterOptions", () => {
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.options).toEqual([]);
+    expect(result.current.error).toBe(nope);
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('async options for filter "broken"'),
       nope
     );
+    warn.mockRestore();
+  });
+
+  it("holds an error for a load that fails without a reason, until one succeeds", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { result, rerender } = renderHook(
+      ({ key, fails }: { key: string; fails: boolean }) =>
+        useFilterOptions({
+          key,
+          options: () =>
+            fails
+              ? Promise.reject<readonly FilterOption[]>(
+                  undefined as unknown as Error
+                )
+              : Promise.resolve([{ value: "a", label: "A" }]),
+        }),
+      { initialProps: { key: "first", fails: true } }
+    );
+    expect(result.current.error).toBeUndefined();
+    await waitFor(() => expect(result.current.error).toBeInstanceOf(Error));
+
+    rerender({ key: "second", fails: false });
+    await waitFor(() => expect(result.current.options).toHaveLength(1));
+    expect(result.current.error).toBeUndefined();
     warn.mockRestore();
   });
 

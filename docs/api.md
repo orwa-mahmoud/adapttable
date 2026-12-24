@@ -791,8 +791,9 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
 - `useActiveFilterChips(options)` / `useExtraChips(options)`
   (`@adapttable/react/adapter`) — removable
   chips from URL filter state / from non-URL state.
-- `useFilterOptions(def): { options, loading }` — resolves static, `"auto"`,
-  and async filter-option sources for custom forms.
+- `useFilterOptions(def): { options, loading, error }` — resolves static, `"auto"`,
+  and async filter-option sources for custom forms. `error` is why a loader
+  brought no choices, and is absent while none failed.
 - `useBulkActionRunner(options): BulkActionRunner` — runs bulk actions
   through the confirm handler.
 - `useColumnDragState()` (`@adapttable/react/adapter`) — drag-reorder state
@@ -4219,6 +4220,13 @@ the accessible name of a column's filter button.
 a kit's filter header row and of one compact header filter; the kit gives them its
 `FilterHeaderSlots` and a template over `AdaptFilterHeaderChrome` or
 `AdaptFilterHeaderControlChrome`.
+`AdaptFilterOptionsError`, an element that takes a field's `error` and `labels`,
+says under a filter that its choices did not load.
+`AdaptFloatingDetails` opens the content of a native `<details>` in a table cell
+above the table, and a press outside closes it.
+`injectRowMoveMenuSession(options)` takes `RowMoveMenuSessionOptions` and returns
+a `RowMoveMenuSession`, which closes a kit's row move menu after a choice and
+answers its question once.
 `injectBulkBarRunner(props)` returns a `BulkBarRunner`: it reads live bulk-action
 labels and confirmation options when invoked and clears selection only on
 success. `keepFocusNear(part, injector)`, called before a pressed control goes
@@ -5583,6 +5591,9 @@ behaviour and structure; a kit draws every control. See
 | `useManagedPanel`, `ManagedPanelOptions`, `ManagedPanel`                                              | A popover panel's element, direction, dismissal and focus.                                                         |
 | `useCellEditorHost`, `CellEditorHost`                                                                 | The element around a cell editor: validation state, the keys that reach the edit and the commit when focus leaves. |
 | `useInheritedDirection`                                                                               | A popup's direction, given or read from its trigger.                                                               |
+| `useFullscreenContainer`                                                                              | The table's element while it is in fullscreen, where a popup mounts to be seen.                                    |
+| `usePopupLayer`, `PopupLayer`                                                                         | Where a list or a calendar mounts when it leaves its field.                                                        |
+| `usePopupDirection`                                                                                   | The direction of its field, for a popup away from it.                                                              |
 | `skeletonLoading`, `SkeletonLoadingProps`                                                             | The loading table or cards, with the kit's skeleton class.                                                         |
 | `pivotSlots`, `PivotSelect`                                                                           | The pivot panel's slots around a kit's button and select, and what that select receives.                           |
 | `groupingRemoveZone`, `groupingAggregationItem`                                                       | The grouping panel's drop area and aggregation caption.                                                            |

@@ -45,6 +45,7 @@ Menus and filter panels open in place and read clearly.
 - A blocked row action or menu entry does not run when it is clicked in Chakra.
 - Renaming a saved view in the panel puts the cursor in the name on React 18.
 - The filter tree names a relative date's count in the reader's language, in React and Angular.
+- In React, a select or multiple choice filter whose options do not load says so where the filter is, with the words of `labels.errorMessage`, and `useFilterOptions` returns the `error`.
 - In React, Enter saves a view under the name typed, and a view that cannot be changed offers neither Delete nor saving over it.
 - In React, changing a filter in the table's own filter panel scrolls back to the top with `scrollToTopOnChange`.
 - A filter tree with a date, a list or an object as its value can be built on each render: the table keeps its selection and its scroll position while the value is the same.

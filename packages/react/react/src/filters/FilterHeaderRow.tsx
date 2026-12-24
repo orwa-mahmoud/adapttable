@@ -33,6 +33,7 @@ import {
   useRangeFilterWidget,
   useTextFilterWidget,
 } from "./filterForm";
+import { OptionsFailureLine } from "./optionsFailure";
 import { useFilterOptions } from "./useFilterOptions";
 
 export type { FilterFormSource, FilterTypeRegistry };
@@ -170,17 +171,20 @@ function SelectCell<TRow>({
   className?: string;
   slots: FilterHeaderSlots;
 }>): ReactElement {
-  const { options } = useFilterOptions(def);
+  const { options, error } = useFilterOptions(def);
   const model = headerFilterSelectModel(def, source, options, labels);
   const Select = slots.Select;
   return (
-    <Select
-      label={model.label}
-      value={model.value}
-      className={className}
-      options={model.options}
-      onChange={model.write}
-    />
+    <>
+      <Select
+        label={model.label}
+        value={model.value}
+        className={className}
+        options={model.options}
+        onChange={model.write}
+      />
+      {error === undefined ? null : <OptionsFailureLine labels={labels} />}
+    </>
   );
 }
 
@@ -199,19 +203,22 @@ function CompactMultiCell<TRow>({
   menuClassName?: string;
   slots: FilterHeaderSlots;
 }>): ReactElement {
-  const { options } = useFilterOptions(def);
+  const { options, error } = useFilterOptions(def);
   const model = headerFilterMultiModel(def, source, options, labels);
   const Multi = slots.Multi;
   return (
-    <Multi
-      label={model.label}
-      summary={model.summary}
-      options={model.options}
-      selected={model.selected}
-      className={className}
-      menuClassName={menuClassName}
-      onToggle={model.toggle}
-    />
+    <>
+      <Multi
+        label={model.label}
+        summary={model.summary}
+        options={model.options}
+        selected={model.selected}
+        className={className}
+        menuClassName={menuClassName}
+        onToggle={model.toggle}
+      />
+      {error === undefined ? null : <OptionsFailureLine labels={labels} />}
+    </>
   );
 }
 
