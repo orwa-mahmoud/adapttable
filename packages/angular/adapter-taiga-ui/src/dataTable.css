@@ -2,7 +2,7 @@
   --adapt-cell-pad: 0.75rem;
   color: var(--tui-text-primary);
   background: var(--tui-background-base);
-  font: var(--tui-font-text-m);
+  font: var(--tui-typography-body-m);
   min-inline-size: 0;
   max-inline-size: 100%;
 }
