@@ -143,6 +143,7 @@ class AdaptPivotZone {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div
     nz-flex
+    nzWrap="wrap"
     nzGap="small"
     nzAlign="center"
     data-adapttable-part="pivot-field"

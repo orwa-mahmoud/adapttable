@@ -13,11 +13,13 @@ import {
   Component,
   computed,
   type ElementRef,
+  inject,
   input,
   type TemplateRef,
   viewChild,
 } from "@angular/core";
 import { PopoverDirective } from "ngx-bootstrap/popover";
+import { PositioningService } from "ngx-bootstrap/positioning";
 
 import { injectBootstrapOverlayContainer } from "./bootstrapOverlay";
 import { followBootstrapPane } from "./bootstrapPopoverGeometry";
@@ -139,6 +141,7 @@ export class AdaptFilterPopover {
   protected readonly availableHeight = computed(() =>
     Math.min(560, this.viewportSpace())
   );
+  private readonly positioning = inject(PositioningService);
   private restoreFocus = false;
 
   constructor() {
@@ -146,7 +149,10 @@ export class AdaptFilterPopover {
       const pane =
         this.card()?.nativeElement.closest<HTMLElement>("popover-container");
       if (!this.props().open || !pane) return;
+      // The library chose a side by the height the card had. Once it has the
+      // height that fits, it is placed again.
       this.availableHeight();
+      this.positioning.calcPosition();
       const anchor = this.anchor().nativeElement;
       cleanup(followBootstrapPane(pane, { anchor, dir: this.props().dir }));
     });

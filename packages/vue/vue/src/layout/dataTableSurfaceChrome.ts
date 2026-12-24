@@ -287,6 +287,8 @@ const SORT_FIELD = {
   flex: "1 1 10rem",
   alignItems: "center",
   gap: "0.5rem",
+  // A library's select may be wide at rest: it shrinks before the page grows.
+  minWidth: 0,
 };
 const SORT_SELECT = { flex: "1 1 6rem", minWidth: "6rem" };
 
