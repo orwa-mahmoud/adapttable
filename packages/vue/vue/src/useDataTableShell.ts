@@ -346,7 +346,7 @@ export function useDataTableShell<TRow>(
     );
     return part;
   };
-  let tableActive: Readonly<ShallowRef<boolean>> | undefined;
+  const tableActive = shallowRef<Readonly<ShallowRef<boolean>>>();
   const selectionState = keptPart(
     () => resolved.value.rowSelectionModel,
     (useModel) =>
@@ -363,7 +363,7 @@ export function useDataTableShell<TRow>(
             acrossPages: sourceCapabilities(source.value).selectAcrossPages,
           }),
           // Unset during setup, where the selection follows the component.
-          tableActive
+          tableActive.value
         )
       )
   );
@@ -1010,7 +1010,7 @@ export function useDataTableShell<TRow>(
   );
   if (getCurrentInstance()) provideFeatureState(state);
   const active = useScopeActivity();
-  tableActive = active;
+  tableActive.value = active;
   watch(
     [() => active.value, rowSourceOwner],
     ([live, owner], [, previousOwner]) => {

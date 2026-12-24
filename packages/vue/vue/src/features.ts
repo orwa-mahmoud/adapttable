@@ -40,6 +40,7 @@ export {
   rowAppearance,
   selection,
 } from "./features/headlessFactories";
+export { feature } from "./features/hostFeature";
 export { rowActions } from "./features/rowActions";
 export {
   nestedTable,
@@ -49,7 +50,6 @@ export {
 export type { RowPinningFeatureOptions } from "./features/rowPinning";
 export { rowPinning } from "./features/rowPinning";
 export { savedViews } from "./features/savedViews";
-export { feature } from "./features/hostFeature";
 export type { TreeFeatureOptions } from "./features/tree";
 export { tree } from "./features/tree";
 export type { FiltersOptions } from "./filters";

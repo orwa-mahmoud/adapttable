@@ -16,8 +16,8 @@ import {
 import { computed, type ComputedRef, watch } from "vue";
 
 import { keptAttrs, mergeVueAttrs, sameAttrs } from "../attrs";
-import { pairedStateKey } from "../featureState";
 import { renderFeatureSlot } from "../features/tableFeature";
+import { pairedStateKey } from "../featureState";
 import type { RowNavigation, RowPartInput } from "../layout/modelChannels";
 import type { TableCellModel } from "../layout/tableModels";
 import { withRowFields } from "../rows/liveRowState";

@@ -29,6 +29,7 @@ import {
 } from "../src/adapter";
 import {
   clearPage,
+  element,
   find,
   mountPart,
   OpenModel,
@@ -342,7 +343,7 @@ describe("the buttons that open a filter", () => {
 
 describe("the advanced filter over a library's fields", () => {
   const controls = filterTreeControls({
-    label: "label",
+    label: element("label"),
     button: (attrs, label) => h("button", { ...attrs }, label),
     input: ({ attrs, onChange, type, value }) =>
       h("input", {
@@ -366,10 +367,10 @@ describe("the advanced filter over a library's fields", () => {
         )
       ),
     Disclosure: filterTreeDisclosure(
-      { root: OpenModel, trigger: "h3", content: "section" },
+      { root: OpenModel, trigger: element("h3"), content: element("section") },
       "kit-button"
     ),
-  } as unknown as Parameters<typeof filterTreeControls>[0]);
+  });
 
   it("labels each field, and passes on what the reader enters", async () => {
     const field = vi.fn();

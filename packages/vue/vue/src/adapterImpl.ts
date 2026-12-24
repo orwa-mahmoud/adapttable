@@ -908,9 +908,9 @@ export type {
 } from "./specialized/rowMoveMenu";
 export { useRowMoveFrame, useRowMoveSession } from "./specialized/rowMoveMenu";
 export type { VueRowReorderModel } from "./specialized/rowReorder";
-export { rowReorderModelKey } from "./specialized/rowReordering";
 export type { RowReorderKit } from "./specialized/rowReorderControls";
 export { rowReorderControls } from "./specialized/rowReorderControls";
+export { rowReorderModelKey } from "./specialized/rowReordering";
 export type { BodyWindowModel } from "./specialized/virtualize";
 export type { ExternalStoreOptions, MaybeRefOrGetterOptional } from "./store";
 export {

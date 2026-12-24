@@ -111,5 +111,18 @@ export const Portal = defineComponent({
   setup:
     (props, { slots }) =>
     () =>
-      h(Teleport, { to: props.to as string | HTMLElement }, slots.default?.()),
+      h(
+        Teleport,
+        { to: props.to as string | HTMLElement },
+        slots.default?.() ?? []
+      ),
 });
+
+/** A library's part that is one element of its own. */
+export const element = (name: string) =>
+  defineComponent({
+    setup:
+      (_, { slots }) =>
+      () =>
+        h(name, slots.default?.()),
+  });

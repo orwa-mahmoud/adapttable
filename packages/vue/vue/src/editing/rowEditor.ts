@@ -9,8 +9,8 @@ import { editFieldName, type FeatureStateKey } from "@adapttable/core/binding";
 import { type EditingBundle, isCellEditable } from "@adapttable/core/editing";
 import { computed, type ComputedRef, watch } from "vue";
 
-import { pairedStateKey } from "../featureState";
 import { renderFeatureSlot } from "../features/tableFeature";
+import { pairedStateKey } from "../featureState";
 import {
   editableCellSlotKey,
   editingStateKey,

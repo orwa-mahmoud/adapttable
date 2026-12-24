@@ -13,14 +13,14 @@ import {
 import { computed, type CSSProperties, normalizeStyle } from "vue";
 
 import { type Attrs, mergeVueAttrs } from "../attrs";
-import { pairedStateKey } from "../featureState";
 import { renderFeatureSlot } from "../features/tableFeature";
+import { pairedStateKey } from "../featureState";
 import type { RowPartInput } from "../layout/modelChannels";
 import type { TableRowModel } from "../layout/tableModels";
 import { keptByRow } from "../rows/keptByRow";
 import {
-  type RowReordering,
   rowReorderControlKey,
+  type RowReordering,
   rowReorderingKey,
   rowReorderStateKey,
 } from "./contracts";
