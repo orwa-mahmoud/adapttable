@@ -10,7 +10,7 @@ import {
   type RowActionsLayout,
 } from "@adapttable/angular";
 import { coreRowActions } from "@adapttable/angular/adapter";
-import { ɵROW_ACTION_PARTS as ROW_ACTION_PARTS } from "@adapttable/angular-material";
+import { ɵAdaptRowActionHint as AdaptRowActionHint } from "@adapttable/angular-material";
 
 /**
  * Options for {@link rowActions}.
@@ -53,7 +53,7 @@ export function rowActions<TRow>(
     ...base,
     implementations: {
       ...base.implementations,
-      [FEATURE_IMPLEMENTATIONS.rowActionParts.id]: ROW_ACTION_PARTS,
+      [FEATURE_IMPLEMENTATIONS.rowActionHint.id]: AdaptRowActionHint,
     },
     apply: (input) => ({
       ...base.apply?.(input),

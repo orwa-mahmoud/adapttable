@@ -64,11 +64,6 @@ export function warnMissingCode(
   for (const [code, model] of MODELS) {
     if (brought(code) && !brought(model)) warnFiledByHand(code);
   }
-  if (options.rowActionsLayout === "menu" && !brought("rowActionParts")) {
-    devWarn(
-      'a feature sets "rowActionsLayout" to "menu" and brings no menu, so the actions are a strip of buttons. Compose rowActions(actions, { layout: "menu" }) from the kit.'
-    );
-  }
   warnWithoutWiring(features);
 }
 

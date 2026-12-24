@@ -236,24 +236,6 @@ export interface VirtualizeImplementation {
 }
 
 /**
- * The components a kit's `rowActions()` draws a row's actions with.
- *
- * @public
- */
-export interface RowActionParts {
-  /**
-   * The actions behind one button. Its inputs are `minTargetSize`, `items`,
-   * `labels`, `classNames` and `onRun`.
-   */
-  readonly menu: Type<unknown>;
-  /**
-   * Why an action is blocked, around its button. Its inputs are `reason`,
-   * `button` and `item`. Without it the button's title says why.
-   */
-  readonly hint?: Type<unknown>;
-}
-
-/**
  * The keys a feature files its code under, and the table reads it from.
  *
  * @public
@@ -291,8 +273,11 @@ export const FEATURE_IMPLEMENTATIONS = {
   groupingPanelModel: featureStateKey<typeof groupingPanelModel>(
     "grouping-panel-model"
   ),
-  /** The menu and the hint of a row's actions, from a kit's `rowActions()`. */
-  rowActionParts: featureStateKey<RowActionParts>("row-action-parts"),
+  /**
+   * Draws the reason a row action is blocked beside its button, from a kit's
+   * `rowActions()`. Its inputs are `reason`, `button` and `item`.
+   */
+  rowActionHint: featureStateKey<Type<unknown>>("row-action-hint"),
   /** Pinned rows, from `rowPinning()`. */
   rowPinning: featureStateKey<RowPinningImplementation>("row-pinning"),
   /** Builds the live pins over that code, from `rowPinning()`. */

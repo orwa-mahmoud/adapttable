@@ -9,17 +9,64 @@
     [ngComponentOutlet]="component"
     [ngComponentOutletInputs]="content?.inputs"
   />
-} @else if (layout() === "menu" && parts()?.menu; as menu) {
-  <ng-container
-    [ngComponentOutlet]="menu"
-    [ngComponentOutletInputs]="{
-      minTargetSize: minTargetSize(),
-      items: items,
-      labels: labels(),
-      classNames: classNames(),
-      onRun: runAction,
-    }"
-  />
+} @else if (layout() === "menu") {
+  <div
+    brnPopover
+    [adaptHlmPopoverLabel]="labels().rowActionsMenu"
+    #menu="brnPopover"
+    [align]="'end'"
+    data-adapttable-part="row-actions-menu"
+    [class]="classNames().rowActionsMenu"
+    (pointerdown)="$event.stopPropagation()"
+  >
+    <button
+      adaptHlmButton
+      brnPopoverTrigger
+      data-adapttable-part="row-actions-trigger"
+      [style.min-width.px]="minTargetSize()"
+      [style.min-height.px]="minTargetSize()"
+      [class]="classNames().rowActionsTrigger"
+      [attr.aria-label]="labels().rowActionsMenu"
+      (click)="$event.stopPropagation()"
+    >
+      ⋮</button
+    ><ng-template brnPopoverContent
+      ><div
+        class="at-spartan-surface at-spartan-popover at-spartan-menu"
+        [class]="classNames().rowActionsList"
+        data-adapttable-kit="spartan"
+      >
+        @for (item of items(); track item.action.key) {
+          <button
+            adaptHlmButton
+            type="button"
+            data-adapttable-part="action-button"
+            [style.min-width.px]="minTargetSize()"
+            [style.min-height.px]="minTargetSize()"
+            [class]="classNames().actionButton"
+            [attr.aria-label]="item.action.label"
+            [attr.title]="item.reason ?? null"
+            [attr.data-color]="item.action.color ?? null"
+            [attr.data-danger]="item.danger ? '' : null"
+            [disabled]="item.disabled"
+            (click)="run($event, item.action)"
+          >
+            <span style="text-align: start">
+              @if (item.icon; as icon) {
+                <adapt-action-icon [icon]="icon" />
+              }
+              {{ item.action.label }}
+              @if (item.reason) {
+                <small style="display: block; white-space: normal">{{
+                  item.reason
+                }}</small>
+              }
+            </span>
+          </button>
+        }
+      </div></ng-template
+    >
+  </div>
 } @else {
   <ng-template #button let-item>
     <button
@@ -33,7 +80,7 @@
       [attr.title]="item.reason ?? null"
       [attr.data-color]="item.action.color ?? null"
       [attr.data-danger]="item.danger ? '' : null"
-      [style.pointer-events]="item.reason && parts()?.hint ? 'none' : null"
+      [style.pointer-events]="item.reason && hint() ? 'none' : null"
       [disabled]="item.disabled"
       (click)="run($event, item.action)"
     >
@@ -45,7 +92,7 @@
     </button>
   </ng-template>
   @for (item of items(); track item.action.key) {
-    @if (item.reason && parts()?.hint; as component) {
+    @if (item.reason && hint(); as component) {
       <ng-container
         [ngComponentOutlet]="component"
         [ngComponentOutletInputs]="{

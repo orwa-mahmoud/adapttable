@@ -131,7 +131,6 @@ export {
   type FindInTableImplementation,
   type GroupingImplementation,
   type GroupingPanelImplementation,
-  type RowActionParts,
   type RowPinningImplementation,
   type RowReorderImplementation,
   type TreeImplementation,

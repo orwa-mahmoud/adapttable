@@ -1,10 +1,9 @@
 /**
- * One row's actions: a strip of buttons, or the menu `rowActions()` brings.
+ * One row's actions: a strip of buttons, or a menu behind a "more" button.
  */
 import type {
   ConfirmHandler,
   RowAction,
-  RowActionParts,
   RowActionsContext,
   RowActionsLayout,
   RowActionsRenderer,
@@ -22,19 +21,36 @@ import {
   Component,
   computed,
   input,
+  type Type,
+  viewChild,
 } from "@angular/core";
+import {
+  BrnPopover,
+  BrnPopoverContent,
+  BrnPopoverTrigger,
+} from "@spartan-ng/brain/popover";
 
 import { HlmButton } from "../helm/controls";
+import { HlmPopoverLabel } from "../helm/popover";
 import type { DataTableClassNames } from "../types";
 
 /**
- * One row's actions: a strip of buttons, or the menu `rowActions()` brings.
+ * One row's actions: a strip of buttons, or a menu behind a "more" button.
  *
  * @internal
  */
 @Component({
   selector: "adapt-row-actions",
-  imports: [AdaptActionIcon, HlmButton, NgComponentOutlet, NgTemplateOutlet],
+  imports: [
+    AdaptActionIcon,
+    BrnPopover,
+    HlmPopoverLabel,
+    BrnPopoverContent,
+    BrnPopoverTrigger,
+    HlmButton,
+    NgComponentOutlet,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   templateUrl: "./rowActionButtons.html",
@@ -50,14 +66,11 @@ export class AdaptRowActions<TRow> {
   readonly confirm = input.required<ConfirmHandler>();
   /** Resolved labels. */
   readonly labels = input.required<Required<TableLabels>>();
-  /** A strip of buttons, or the menu. */
+  /** A strip of buttons, or a menu. */
   readonly layout = input<RowActionsLayout | undefined>();
-  /**
-   * What `rowActions()` brings: the menu, and the hint on a blocked action.
-   * Without it the actions are a strip of buttons, and a blocked one says why
-   * in its title.
-   */
-  readonly parts = input<RowActionParts>();
+
+  /** Draws why an action is blocked; its button's title says so without one. */
+  readonly hint = input<Type<unknown>>();
 
   /** Host override, handed the same resolved actions and confirmation gate. */
   readonly render = input<RowActionsRenderer<TRow>>();
@@ -76,17 +89,15 @@ export class AdaptRowActions<TRow> {
     resolveRenderer(this.render(), this.context())
   );
 
+  private readonly menu = viewChild<BrnPopover>("menu");
+
   protected readonly items = computed(() =>
     rowActionItems(this.actions(), this.row())
   );
 
-  /** Run an action, behind its confirmation. */
-  protected readonly runAction = (action: RowAction<TRow>): void => {
-    runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
-  };
-
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();
-    this.runAction(action);
+    this.menu()?.close();
+    runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
   }
 }
