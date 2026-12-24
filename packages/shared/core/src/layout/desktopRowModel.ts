@@ -479,6 +479,8 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
 ): DesktopRowWiringModel<TRow, C> {
   const { row, index, id, sourceIndex, rowPinSide, treeEntry, measure } = args;
   const summary = args.summary === true;
+  // A summary row is no row of the data: it takes no part in any of these.
+  const live = summary ? undefined : ctx;
   const bodyCells = cellsForRow(ctx.cellsByRow, id);
   const visualStyle = resolveRowStyle(
     ctx.rowStyle,
@@ -502,9 +504,7 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
     ctx.rowPinOffset
   );
   const edgeRowPin = pinnedRowCellStyle(rowPinSide, ctx.rowPinOffset, true);
-  const reorderAttrs = summary
-    ? undefined
-    : ctx.rowReorder?.rowAttrs?.(id, index);
+  const reorderAttrs = live?.rowReorder?.rowAttrs?.(id, index);
   const editing = ctx.editing as EditableCellEditing<TRow> | undefined;
   const { pinOffset, leads, rowPinOffset } = ctx;
   return {
@@ -520,10 +520,10 @@ export function desktopRowWiring<TRow, C extends DesktopRowWiringContext<TRow>>(
     bodyCells,
     spanSignature: rowSpanSignature(bodyCells),
     labels: ctx.labels,
-    selected: summary ? undefined : ctx.selection?.isSelected(id),
-    expanded: summary ? undefined : ctx.expansionState?.isExpanded(id),
-    showActions: !summary && ctx.showActions,
-    showReorder: !summary && ctx.showReorder,
+    selected: live?.selection?.isSelected(id),
+    expanded: live?.expansionState?.isExpanded(id),
+    showActions: live?.showActions === true,
+    showReorder: live?.showReorder === true,
     rowReorder: ctx.rowReorder,
     windowStart: ctx.windowStart,
     rowCount: ctx.rows.length,

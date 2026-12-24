@@ -198,14 +198,11 @@ export function desktopBodySlots<
       slots.push({ kind: "virtualPad", key, height, colSpan: columnSpan });
   };
 
-  summaries(input.pinnedSummaryTop, "top", 0);
-  pinned(input.pinnedTopRows, "top");
-  pad("pad-top", input.paddingTop);
-  if (input.grouping) {
-    for (const [offset, entry] of input.grouping.entries.entries()) {
+  const grouped = (entries: readonly GroupedFlatEntry<TRow>[]) => {
+    for (const [offset, entry] of entries.entries()) {
       const windowIndex =
         firstEntry === undefined ? undefined : firstEntry + offset;
-      if (entry.kind === "separator" || entry.kind === "fullWidth") {
+      if (isExtraEntry(entry)) {
         addExtra(entry, windowIndex);
       } else if (isGroupEntry(entry)) {
         slots.push({ kind: "group", key: entry.key, entry, windowIndex });
@@ -215,7 +212,13 @@ export function desktopBodySlots<
         addRow(key, { row, index, id, measure: true, windowIndex });
       }
     }
-  } else {
+  };
+
+  const scrolled = () => {
+    if (input.grouping) {
+      grouped(input.grouping.entries);
+      return;
+    }
     for (const slot of input.insertExtraRows(
       preparedBodyEntries(input.entries, input.tree, firstEntry),
       input.extraRows,
@@ -229,7 +232,12 @@ export function desktopBodySlots<
       const id = getRowId(row);
       addRow(key, { row, index, id, sourceIndex, treeEntry, measure: true });
     }
-  }
+  };
+
+  summaries(input.pinnedSummaryTop, "top", 0);
+  pinned(input.pinnedTopRows, "top");
+  pad("pad-top", input.paddingTop);
+  scrolled();
   pad("pad-bottom", input.paddingBottom);
   pinned(input.pinnedBottomRows, "bottom");
   summaries(

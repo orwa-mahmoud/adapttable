@@ -32,7 +32,7 @@ function identityOf<T>(
   return { "#": String(id) };
 }
 
-function numberData(value: number): number | Opaque {
+function numberData(value: number): unknown {
   if (Object.is(value, -0)) return { "#": "-0" };
   return Number.isFinite(value) ? value : { "#": `number:${String(value)}` };
 }
