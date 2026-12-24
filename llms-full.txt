@@ -236,7 +236,7 @@ Then define the shadcn/ui colours in the CSS file your entry imports:
 `data-adapttable-part` and `className` hooks for your own CSS or Tailwind. A
 few rules give the table its lines and spacing; the
 [unstyled starter](https://github.com/orwa-mahmoud/adapttable/tree/main/starters/unstyled)
-styles every part:
+has a longer stylesheet:
 
 ```css
 [data-adapttable-part="root"],
@@ -431,7 +431,8 @@ your kit:
 - [Radix Themes](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/radix)
 - [Base UI](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/base-ui)
 - [shadcn/ui](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/shadcn)
-- [Unstyled / Tailwind](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled)
+- [Unstyled, with your own CSS](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled)
+- [Unstyled with Tailwind](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled-tailwind)
 
 The source for each lives in
 [`starters/`](https://github.com/orwa-mahmoud/adapttable/tree/main/starters).
@@ -3886,7 +3887,10 @@ same model, each kit's pixels.
   `kit.body`, `kit.skeleton`, `kit.empty` or `kit.error` for the region the
   table is in, and hands `kit.Frame` the finished regions as
   `KitTableFrameProps`: `announcers`, `toolbar`, `bars`, `main`, `loadMore`,
-  `footers` and `overlays`, in reading order.
+  `footers` and `overlays`, in reading order. When a header filter matches no
+  row (`chrome.emptyUnderHeader`) it calls `kit.body` without rows and draws
+  `kit.empty` below it; a kit whose library shows an empty table itself sets
+  `emptyInTable: true` and draws that view inside its table.
 - **By hand, two components.** `DataTableContent` does the rendering inside
   the providers.
 - **`useDataTableShell(props, renderAutoForm)`** resolves the tier
@@ -5359,17 +5363,17 @@ every filter lives on a column, or pass standalone defs as above. See
 | `external`    | `boolean`                                                   | `false`               | Leave the filter out of the table's own filter UI, to draw it yourself with `useFilter`.                                                                                                                                                                        |
 | `ai`          | `false \| FilterAiOptions`                                  | visible, options ≤ 50 | Assistant catalog. `false` hides the filter. `{ options: false }` keeps it and omits values. A number sends values only when the static list is that long or shorter (`FILTER_AI_OPTIONS_LIMIT`). `"auto"` and async loaders are never fetched into the prompt. |
 
-| Factory / prop                     | Type                                | Default     | Description                                                                                                                                                                  |
-| ---------------------------------- | ----------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filters([…])`                     | `FilterDef[] \| ReactNode`          | —           | Declarative array → the adapter builds the form; JSX → you draw it (escape hatch). Use `filters([])` when every filter is on a column.                                       |
-| `filters(defs, { mode })`          | `"popover" \| "drawer" \| "header"` | `"popover"` | One container. Popover: anchored card, no backdrop. Drawer: panel + backdrop. Header: the per-column funnel from `headerFilters()`, which alone already selects header mode. |
-| `onClearFilters`                   | `() => void`                        | —           | Notification after the table clears the filters (drawer, chip strip, no-results action).                                                                                     |
-| `filters(defs, { filterLabels })`  | `Record<string, ChipLabelResolver>` | derived     | Per-key chip label resolvers. Derived automatically by declarative filters; needed only for JSX filters (or to override a derived label).                                    |
-| `filters(defs, { extraChips })`    | `ActiveFilterChip[]`                | —           | Extra chips driven by non-URL state, merged with the derived chips.                                                                                                          |
-| `headerFilters({ closeOnSelect })` | `boolean`                           | `false`     | Close a header-filter overlay after a finished single-control write (select/boolean, or a valueless operator). Off by default.                                               |
-| `filters(defs, { fields })`        | `boolean`                           | `true`      | Mount the per-field form inside Filters; `false` leaves only the AND/OR tree. With `headerFilters()` the default is `false`, and `true` keeps the fields in the panel too.   |
-| `filterTypes([…])`                 | `FilterTypeSpec[]`                  | built-ins   | Factory from `@adapttable/<kit>/filters`; extra or replacement filter types merged onto `defaultFilterRegistry`. Same `type` replaces.                                       |
-| `headerFilters()`                  | factory                             | off         | Factory from `@adapttable/<kit>/header-filters`; per-column header filter funnel. Composing it selects header mode. Desktop only. Never stacked with the popover or drawer.  |
+| Factory / prop                     | Type                                | Default     | Description                                                                                                                                                                                          |
+| ---------------------------------- | ----------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filters([…])`                     | `FilterDef[] \| ReactNode`          | —           | Declarative array → the adapter builds the form; JSX → you draw it (escape hatch). Use `filters([])` when every filter is on a column.                                                               |
+| `filters(defs, { mode })`          | `"popover" \| "drawer" \| "header"` | `"popover"` | One container. Popover: anchored card, no backdrop. Drawer: panel + backdrop. Header: the per-column funnel from `headerFilters()`, which alone already selects header mode.                         |
+| `onClearFilters`                   | `() => void`                        | —           | Notification after the table clears the filters (drawer, chip strip, no-results action).                                                                                                             |
+| `filters(defs, { filterLabels })`  | `Record<string, ChipLabelResolver>` | derived     | Per-key chip label resolvers. Derived automatically by declarative filters; needed only for JSX filters (or to override a derived label).                                                            |
+| `filters(defs, { extraChips })`    | `ActiveFilterChip[]`                | —           | Extra chips driven by non-URL state, merged with the derived chips.                                                                                                                                  |
+| `headerFilters({ closeOnSelect })` | `boolean`                           | `false`     | Close a header-filter overlay after a finished single-control write (select/boolean, or a valueless operator). Off by default.                                                                       |
+| `filters(defs, { fields })`        | `boolean`                           | `true`      | Mount the per-field form inside Filters; `false` leaves only the AND/OR tree. With `headerFilters()` the fields leave the panel while the table draws header cells, and `true` keeps them there too. |
+| `filterTypes([…])`                 | `FilterTypeSpec[]`                  | built-ins   | Factory from `@adapttable/<kit>/filters`; extra or replacement filter types merged onto `defaultFilterRegistry`. Same `type` replaces.                                                               |
+| `headerFilters()`                  | factory                             | off         | Factory from `@adapttable/<kit>/header-filters`; per-column header filter funnel. Composing it selects header mode. Desktop only. Never stacked with the popover or drawer.                          |
 
 ## Draw only the widgets you use
 
@@ -5513,8 +5517,11 @@ The pieces behind the auto-built forms are exported for custom filter UIs:
   are the types.
 - **Header filters**: compose `headerFilters()` and each filterable column
   header gains a funnel that opens that column's field; composing it selects
-  header mode on its own and hides the toolbar Filters button unless the
-  AND/OR tree needs it (`resolveFilterMode` / `FilterChromeMode`). See
+  header mode on its own and hides the toolbar Filters button beside the header
+  cells unless the AND/OR tree needs it (`resolveFilterMode` /
+  `FilterChromeMode`). Cards have no header cells, so the button stays and the
+  panel holds the fields. When no row matches, the header and its open filter
+  stay, with the empty view in the place of the rows. See
   [header filters](./header-filters.md). `FilterHeaderRow` /
   `FilterHeaderControl` over `FilterHeaderChrome` / `FilterHeaderControlChrome`
   are the building blocks for a custom header. Helpers `filterDefForColumn`
@@ -5804,6 +5811,11 @@ declarations and the standalone definitions into a filter runtime;
   dropdown the kit portals out of the overlay (a select menu, a date picker)
   is not treated as an outside click. A true outside press or **Escape**
   closes it.
+- **When nothing matches.** The header stays while a search or filter hides
+  every row, with the open overlay, its field and the focus, so a typo is
+  corrected where it was typed. The kit's empty view, or your `slots.noResults`,
+  stands in the place of the rows with its "Clear all"; column totals and extra
+  rows go with the rows. A table with no data at all shows the empty view alone.
 - **`headerFilters({ closeOnSelect: true })`.** Off by default. When set, the overlay also
   closes after a finished single-control write: a `select` or `boolean`
   value, or a valueless operator such as "Is empty". Typed text, range bounds
@@ -5813,9 +5825,10 @@ declarations and the standalone definitions into a filter runtime;
 
 ## The Filters button and the AND/OR tree
 
-In header mode the per-field list leaves the Filters panel — the funnels own
-those fields. `filters(defs, { fields: true })` keeps the list there as well.
-Without it, the toolbar keeps its Filters button for the
+In header mode the per-field list leaves the Filters panel while the table
+draws header cells — the funnels own those fields. A table drawn as cards has no
+funnels, so its panel shows the list. `filters(defs, { fields: true })` keeps the
+list there in both. Beside header cells, the toolbar keeps its Filters button for the
 [AND/OR filter tree](./filter-tree.md), which has no column of its own
 (`toolbarShowsFilters`). Every built-in source exposes
 `source.setFilterTree`, so the button stays and opens the tree builder
@@ -5827,7 +5840,7 @@ expanded.
 | ------------------------- | ------------------------------------ | ------------------ | --------------------------------------------------------------------------------------------------------------- |
 | `headerFilters(options?)` | factory                              | off                | From `@adapttable/<kit>/header-filters`. A funnel per filtered column; selects header mode. Needs `filters(…)`. |
 | `closeOnSelect`           | `boolean` (`headerFilters()` option) | `false`            | Close the overlay after a finished single-control write. Outside press and Escape always close it.              |
-| `filters(defs, { mode })` | `"popover" \| "drawer" \| "header"`  | `"popover"`        | Ignored for the fields while `headerFilters()` is composed; header mode wins.                                   |
+| `filters(defs, { mode })` | `"popover" \| "drawer" \| "header"`  | `"popover"`        | Beside header cells the funnels own the fields; the panel opens in this container.                              |
 | `FilterDef.column`        | `string`                             | `key`              | Column whose header carries this definition's funnel.                                                           |
 | `labels.headerFilters`    | `string`                             | `"Column filters"` | Accessible name of the exported compact filter row (`FilterHeaderRow`).                                         |
 
@@ -5859,10 +5872,9 @@ focus back to the trigger after Escape.
 ## Notes
 
 - **Desktop only.** Mobile cards have no column headers, so no funnel
-  renders below the mobile breakpoint. Active filters still show as removable
-  chips, and the Filters button still opens the AND/OR tree.
-  `filters(defs, { fields: true })` keeps the fields in the Filters panel, so
-  phones have them too.
+  renders below the mobile breakpoint. The Filters panel holds the fields there,
+  with the AND/OR tree, and a table that changes between cards and rows follows.
+  Active filters still show as removable chips.
 - **URL state and saved views.** Header filters write the same `f_<key>`
   params as the panel — `f_name` and `f_nameOp`, `f_budgetMin` /
   `f_budgetMax`, `f_dueAtFrom` / `f_dueAtTo`, `f_owner.name` above — so a
@@ -10843,7 +10855,8 @@ const median = (values: readonly unknown[]) => {
   `labels`; a custom label is yours to translate.
 - `calculate` runs in the browser. Leave it out for an operation only the
   backend can answer — the table then offers it only when the source lists
-  it in `supports.aggregateOperations`.
+  it in `supports.aggregateOperations`. It may read your own state, such as a
+  currency: a new function is asked again over the same rows.
 - `description` says what the operation means to anything reading the
   table rather than looking at it, such as an agent.
 
@@ -11101,7 +11114,8 @@ measure column carries its `PivotColumnLeaf` in `column.meta.pivotLeaf`, so a
 host can find the measure and the column path behind any cell.
 
 Options are all optional: `fields` captions the measures (the same list the
-panel takes), `labels` localizes the grand-total captions, `rowHeader` names the
+panel takes), `labels` localizes the aggregation names ("Sum Amount") and the grand-total
+captions, `rowHeader` names the
 corner cell — pass your row dimensions' captions, or take the localized "Rows" —
 and `indent` is the pixels per nesting level down the side.
 
@@ -12191,6 +12205,11 @@ const notice =
 A list that could not be loaded sets `error` too. The next change or load that
 succeeds clears it.
 
+The toolbar menu says it for you: while there is an `error`, one line above the
+save row reads "Saved views could not be updated" (`labels.savedViewsError`),
+in the kit's error text and announced to a screen reader. The store's own reason
+is never shown.
+
 ## Views outliving the table that saved them
 
 A saved view outlives the code that saved it — that is the point of saving one
@@ -12596,10 +12615,13 @@ real measured sizes (like the `140` above) when your cells differ.
   are rendered beyond the visible window to keep scrolling smooth.
 - Inside a `maxHeight` box the page-level **Load more** button and
   infinite-scroll sentinel are suppressed: the box never grows, so the virtual
-  window extends itself at the box's scroll end instead.
+  window extends itself at the box's scroll end instead. Without a window, a
+  `maxHeight` box loads the next page as it nears its own end too, with the
+  **Load more** button below it.
 - Ant Design maps `virtualize()` to antd's **native** virtual table mode on
   desktop; on mobile the cards window through the shared engine, just like
-  every other adapter, and the page-level sentinel keeps loading more.
+  every other adapter, and the page-level sentinel keeps loading more, or the
+  cards' own box under `maxHeight`.
   `virtualize({ virtualizeColumns: true })` has no effect there: antd owns its scroller, so there is
   no measured box for the horizontal window, and every column stays in the DOM.
 
@@ -12725,16 +12747,16 @@ on a phone it renders the card list. Everything below is tuning.
 
 ## What changes on mobile — and what deliberately doesn't
 
-| Surface                                                             | Desktop                                 | Mobile                                                                                                          |
-| ------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Rows                                                                | `<table>` rows                          | Cards — one per row, labels from the column headers                                                             |
-| Sorting                                                             | Clickable column headers                | Native sort-by select and ascending/descending button                                                           |
-| Pagination                                                          | Pager (or infinite)                     | `paginationMode="auto"` resolves to infinite scroll                                                             |
-| Row actions                                                         | Trailing icon buttons                   | Card buttons                                                                                                    |
-| Long lists                                                          | Row window, by itself or `virtualize()` | The same window over cards                                                                                      |
-| Filters, chips, search, selection, bulk bar, saved views, URL state | identical                               | identical                                                                                                       |
-| Header filter funnels                                               | In column headers                       | Absent on cards; the Filters panel holds the AND/OR tree, and the fields with `filters(defs, { fields: true })` |
-| Column menu                                                         | Toolbar button                          | Absent on cards (React)                                                                                         |
+| Surface                                                             | Desktop                                 | Mobile                                                                  |
+| ------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
+| Rows                                                                | `<table>` rows                          | Cards — one per row, labels from the column headers                     |
+| Sorting                                                             | Clickable column headers                | Native sort-by select and ascending/descending button                   |
+| Pagination                                                          | Pager (or infinite)                     | `paginationMode="auto"` resolves to infinite scroll                     |
+| Row actions                                                         | Trailing icon buttons                   | Card buttons                                                            |
+| Long lists                                                          | Row window, by itself or `virtualize()` | The same window over cards                                              |
+| Filters, chips, search, selection, bulk bar, saved views, URL state | identical                               | identical                                                               |
+| Header filter funnels                                               | In column headers                       | Absent on cards; the Filters panel holds the fields and the AND/OR tree |
+| Column menu                                                         | Toolbar button                          | Absent on cards (React)                                                 |
 
 The second half of that table is the point: behavior that took real work to
 get right — declarative filters, select-across-pages, shareable URL state —
@@ -17060,6 +17082,7 @@ plain CSS, Tailwind, and shadcn tokens all work. The main parts are below;
 | `viewsItem` / `viewsDelete`  | One view's apply button and its delete button.  |
 | `viewsInput` / `viewsSave`   | The view-name input and the save button.        |
 | `viewsBadge`                 | The "read-only" or "default" mark in the panel. |
+| `viewsError`                 | The line saying a change was not kept.          |
 
 ### Pivot panel
 
@@ -19630,7 +19653,7 @@ Options of the `filters` feature from `@adapttable/<kit>/filters`.
 | `mode`         | `"popover" \| "drawer" \| "header"` | `"popover"` | Container for a composed `filters()` feature. Popover: anchored card, no backdrop. Drawer: panel + backdrop. Header: per-column icons; hides the Filters button unless the AND/OR tree is on (`toolbarShowsFilters`). |
 | `filterLabels` | `Record<string, ChipLabelResolver>` | —           | Per-filter-key chip label resolvers. Declarative `filters()` definitions derive them automatically; needed only for hand-drawn JSX filters (or to override a derived label).                                          |
 | `extraChips`   | `ActiveFilterChip[]`                | —           | Extra chips driven by non-URL state, merged with the derived chips.                                                                                                                                                   |
-| `fields`       | `boolean`                           | `true`      | Mount the per-field Filters form; `false` keeps only the AND/OR tree in that chrome.                                                                                                                                  |
+| `fields`       | `boolean`                           | `true`      | Mount the per-field Filters form; `false` keeps only the AND/OR tree in that chrome. With `headerFilters()` the form leaves the panel while the table draws header cells; `true` keeps it.                            |
 
 #### `headerFilters(options?)`
 
@@ -20138,7 +20161,8 @@ the same map on the page (`PaginatedResponse.facets`,
 `FilterChromeMode` / `toolbarShowsFilters`): each adapter mounts a
 per-column filter icon (the `FILTER_HEADER` slot) on the same extra bag and
 hides the toolbar Filters button unless `source.setFilterTree` is set, so
-the AND/OR tree still has a chrome. The shared layout is `FilterHeaderChrome`
+the AND/OR tree still has a chrome. On cards, which have no header cells, the
+button stays and its panel draws the fields. The shared layout is `FilterHeaderChrome`
 / `FilterHeaderControlChrome` / `FilterHeaderChromeProps` /
 `FilterHeaderControlChromeProps` / `FilterHeaderClassNames` /
 `FilterHeaderSlots` / `FilterHeaderSearchProps` / `FilterHeaderSelectProps`
@@ -20305,7 +20329,7 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
   `getSearchInputProps`.
 - `useTableChrome<TRow>(props): TableChrome<TRow>` (`@adapttable/react/adapter`) — shared adapter
   orchestration: layout, confirm, chips, body region (`emptyVariant`,
-  `isRefreshing`), `clearFilters`, footer.
+  `emptyUnderHeader`, `isRefreshing`), `clearFilters`, footer.
 - `useVirtualChromeBodyData(chrome, props): ChromeBodyData<TRow>`
   (`@adapttable/react/adapter`) — body
   data-flow wiring: window virtualization + the infinite-scroll sentinel.
@@ -20614,6 +20638,10 @@ remember)` reads a group's rows once and again only when they or a value the
   searched rows when nothing answered them; `commit()` tells a frontend
   table's `onViewChange` about each change (never the mount), `loadOptions()` loads each filter's own option list once, and
   `dispose()` aborts a notification in flight. `useTableData` runs on it.
+- `createViewNotifier()` — a frontend table's change notices alone, as a
+  `ViewNotifier`: `note(source)` takes the view a frame shows, `commit(listener)`
+  tells `onViewChange` when it changed (never the mount), and `dispose()` aborts
+  a notice in flight. `createTableData()` runs on it.
   A row filter that sets `prepare` reads its values once per pass over the
   rows instead of once per row (`RowFilter`, whose `prepare` hands back a
   `RowTest`). `joinFilters` makes one filter
@@ -21010,6 +21038,8 @@ BulkActionRunnerController` (`BulkActionRunnerSnapshot`) and
   (`SavedViewRowControlModel`, `SavedViewGlyph`, `SAVED_VIEW_GLYPH_PATHS`)
   and `createSavedViewRenameController(): SavedViewRenameController`
   (`SavedViewRenameSnapshot`) — a saved view's row controls.
+- `savedViewsErrorText(error, labels): string | undefined` — the line a
+  saved-views menu shows while the views carry an `error`.
 - `exportProgressView` (`ExportProgressView`), `exportProgressHeading` and
   `focusExportTrigger` — the export progress panel.
 - `statusBarItems(input: StatusBarItemsInput)` and `selectionStatParts` —
@@ -21223,7 +21253,9 @@ shares, so a new binding calls them rather than re-deriving them.
   `finishShellBody` (`PipelineShell`, `OverlayChrome`, `ShellBodyInput`)
   finish the shell.
 - **Table chrome state.** `chromeBodyRegion` (`ChromeBodyRegion`),
-  `chromeEmptyVariant`, `chromeIsRefreshing`, `chromeShowFooter`,
+  `chromeEmptyVariant`, `chromeEmptyUnderHeader` (whether the header stays
+  over the empty view, for the filters in it), `chromeIsRefreshing`,
+  `chromeShowFooter`,
   `clearChromeFilters`, `clearSearchAndFilters` (the no-results view's clear,
   which takes the search too), `selectionObserverIds`, `rowReorderEnablement`,
   `groupingPanelState`, `chromeFeatureNotices` (`ChromeFeatureNoticesInput`),
@@ -21252,7 +21284,7 @@ shares, so a new binding calls them rather than re-deriving them.
   `ChromeRenderModelInput`) and `SummaryCellsCache` build what the body
   renders. `isBodyEligible`, `virtualizeIgnoredOnPage`,
   `estimateBodyItemSize`, `bodySentinelCount`, `bodyCanLoadMore`,
-  `fetchNextBodyPage`, `pinnedScrollRows`, `hasLoadedChildren`,
+  `fetchNextBodyPage`, `watchBoxEnd`, `pinnedScrollRows`, `hasLoadedChildren`,
   `bodyWindowKind` (`BodyWindowKind`, `BodyChrome`),
   `resolveBodyVirtualization`, `withSourceIndices` and `rowScrollTarget` plan
   which window is armed. `windowByDefault` (`WindowDefaultInput`,
@@ -22393,8 +22425,8 @@ are buttons, so the panel needs no pointer. See [pivot tables](./pivot.md).
 is rendered by your kit rather than by markup of your own. The column tree
 becomes `column.group`, the grand total becomes the footer, and the row-header
 column is keyed `PIVOT_ROW_COLUMN_KEY`. `PivotTableModelOptions` are the
-`fields` that caption the measures, the `labels` behind the grand-total
-captions, the corner cell's `rowHeader`, the per-level `indent`, and
+`fields` that caption the measures, the `labels` behind the aggregation names
+and the grand-total captions, the corner cell's `rowHeader`, the per-level `indent`, and
 `renderRowHeader` — where a fold control goes, since core ships no controls.
 See [pivot tables](./pivot.md#rendering-it-with-your-kit).
 
@@ -23048,13 +23080,17 @@ button's `editIcon`; `useLook` returns `KitHeaderRenameLook`, the spacing of
 the control, the form and its buttons, and `buttonFirst` to put the button before the caption; it also takes `usePartClass`. Enter in the field saves.
 
 `createSavedViewsMenu(kit, useLook)` returns the saved-views menu: a button
-that opens a panel listing the saved views — a click applies one and closes
-the panel, the trailing button deletes it — above a row that saves the
-table's current state under a typed name and keeps the name field focused for
-the next one. A rule separates the list from that row while there is a list.
-The kit gives its button, icon button, text input, popover and divider, and
-the delete button's `deleteIcon`; `useLook` returns `KitSavedViewsLook`, the
-spacing of the panel, the rows, the rule, the save row and the name field. An optional `usePartClass` gives the host's class to the panel, rows and save row; the rule is `views-divider`, and the button carries `data-active` while the panel is open.
+that opens a panel listing the saved views — a click applies one and closes the
+panel, the trailing button deletes it — above a row that saves the table's
+current state under a typed name and keeps the name field focused for the next
+one. A rule separates the list from that row while there is a list. A line
+above that row says when a change was not kept. The kit gives its button, icon
+button, text input, popover and divider, the delete button's `deleteIcon`, and
+an optional `Text` that draws that line; `useLook` returns `KitSavedViewsLook`,
+the spacing of the panel, the rows, the rule, the save row and the name field.
+An optional `usePartClass` gives the host's class to the panel, rows and save
+row; the rule is `views-divider`, and the button carries `data-active` while
+the panel is open.
 
 `createPaginationFooter(footer)` turns a kit's footer into the `PaginationFooter` an app places itself, fed by `usePagination(link)`; `KitRowActionsProps` is what a kit's row-actions cell receives.
 
@@ -23541,8 +23577,9 @@ speech input, taking `UseSpeechInputOptions`.
 `@adapttable/core` exports `ColumnAiOptions` — the per-column `ai` block a
 table author writes to describe a column to a model.
 `@adapttable/core/binding` exports
-`BUILTIN_AGGREGATE_LABELS`, the localized names of the built-in aggregate
-functions, so a surface naming an aggregate reads the same word the table
+`BUILTIN_AGGREGATE_LABELS`, the English names of the built-in aggregate
+functions, and `aggregationNames(labels)`, the same names in the table's
+language, so a surface naming an aggregate reads the same word the table
 shows.
 
 `@adapttable/react/adapter` exports what an adapter needs to render the
@@ -23724,6 +23761,8 @@ a kit's filter header row and of one compact header filter; the kit gives them i
 labels and confirmation options when invoked and clears selection only on
 success. `keepFocusNear(part, injector)`, called before a pressed control goes
 away, hands focus to the control that takes its place in that part.
+`savedViewsErrorText(error, labels)` is the line a kit's saved-views menu shows
+while the views carry an `error`, `undefined` otherwise.
 `watchClickedOpener(document)` (`ClickedOpener`) records the button a click
 pressed, so a kit dialog or drawer hands focus back to it on close.
 
@@ -23786,7 +23825,15 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `rowReorder` (`RowReorderImplementation`), `grouping`
   (`GroupingImplementation`), `groupingPanel` (`GroupingPanelImplementation`),
   `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`) and
-  `virtualize` (`VirtualizeImplementation`).
+  `virtualize` (`VirtualizeImplementation`). Functions that run an
+  implementation over the table travel under `groupingModel`,
+  `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`,
+  and what the table draws for filters under `filtersView`. The built-in
+  factories file these, and `withFeatureImplementation` adds the matching
+  function to an implementation of your own. `feature(id, patch)` files the
+  code of the options its patch sets: the filters' view for `filters` and
+  `headerFilters`, and the column layout for `resizableColumns`,
+  `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`.
   The filter engine travels under core's `FILTER_ENGINE` key. The adapter
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
@@ -25969,6 +26016,7 @@ function PeopleTable({ people }: { people: Person[] }) {
 
 ```tsx
 import { DataTable } from "@adapttable/mantine";
+import { filters } from "@adapttable/mantine/filters";
 
 function PeopleTable({ people }: { people: Person[] }) {
   return (
@@ -25980,6 +26028,7 @@ function PeopleTable({ people }: { people: Person[] }) {
         { key: "role" },
         { key: "status", filter: { type: "select", options: "auto" } },
       ]}
+      features={[filters([])]} // runs the column `filter` declarations
     />
   );
 }
@@ -26137,6 +26186,7 @@ for free:
 import { DataTable } from "@adapttable/mui";
 import { bulkActions } from "@adapttable/mui/bulk-actions";
 import { columnMenu } from "@adapttable/mui/column-menu";
+import { filters } from "@adapttable/mui/filters";
 import { resizableColumns } from "@adapttable/mui/resizable-columns";
 
 function PeopleTable({ people }: { people: Person[] }) {
@@ -26145,6 +26195,7 @@ function PeopleTable({ people }: { people: Person[] }) {
       data={people}
       rowKey={(r) => r.id}
       features={[
+        filters([]), // runs the column `filter` declarations
         columnMenu(), // show/hide, reorder, pin — no Pro licence
         resizableColumns(),
         bulkActions([]), // turns on multi-row selection; add your actions
@@ -26347,6 +26398,7 @@ URL state come built in:
 
 ```tsx
 import { DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, …
+import { filters } from "@adapttable/mantine/filters";
 
 function PeopleTable({ people }: { people: Person[] }) {
   return (
@@ -26357,6 +26409,7 @@ function PeopleTable({ people }: { people: Person[] }) {
         { key: "name", sortable: true },
         { key: "role", filter: { type: "select", options: "auto" } },
       ]}
+      features={[filters([])]} // runs the column `filter` declarations
     />
   );
 }
@@ -26570,6 +26623,7 @@ function PeopleTable({ people }) {
 ```tsx
 import { type CellProps, DataTable } from "@adapttable/mui";
 import { bulkActions } from "@adapttable/mui/bulk-actions";
+import { filters } from "@adapttable/mui/filters";
 
 function StatusCell({ row }: CellProps<Person>) {
   return <StatusChip value={row.status} />;
@@ -26580,7 +26634,7 @@ function PeopleTable({ people }: { people: Person[] }) {
     <DataTable
       data={people}
       rowKey={(r) => r.id}
-      features={[bulkActions([])]}
+      features={[filters([]), bulkActions([])]}
       columns={[
         { key: "name", sortable: true },
         { key: "role" },
@@ -26804,6 +26858,7 @@ function PeopleTable({ people }) {
 import { DataTable } from "@adapttable/mui";
 import { bulkActions } from "@adapttable/mui/bulk-actions";
 import { columnMenu } from "@adapttable/mui/column-menu";
+import { filters } from "@adapttable/mui/filters";
 import { rowActions } from "@adapttable/mui/row-actions";
 
 function PeopleTable({ people }: { people: Person[] }) {
@@ -26812,6 +26867,7 @@ function PeopleTable({ people }: { people: Person[] }) {
       data={people}
       rowKey={(r) => r.id}
       features={[
+        filters([]), // runs the column `filter` declarations
         columnMenu(),
         bulkActions([]),
         rowActions([
@@ -27018,6 +27074,7 @@ function PeopleGrid({ rows }: { rows: Person[] }) {
 import { DataTable } from "@adapttable/mui";
 import { bulkActions } from "@adapttable/mui/bulk-actions";
 import { columnMenu } from "@adapttable/mui/column-menu";
+import { filters } from "@adapttable/mui/filters";
 import { groupingPanel } from "@adapttable/mui/grouping-panel";
 
 function PeopleTable({ people }: { people: Person[] }) {
@@ -27025,7 +27082,12 @@ function PeopleTable({ people }: { people: Person[] }) {
     <DataTable
       data={people}
       rowKey={(r) => r.id}
-      features={[bulkActions([]), columnMenu(), groupingPanel()]}
+      features={[
+        filters([]), // runs the column `filter` declarations
+        bulkActions([]),
+        columnMenu(),
+        groupingPanel(),
+      ]}
       columns={[
         { key: "name", sortable: true },
         { key: "role" },
@@ -28319,7 +28381,7 @@ controls. Start with `AdaptDataTable`, an array of rows, column definitions and
 a stable row key. Add feature imports when the table needs them.
 
 Upgrading an existing binding? The [0.17 guide](migrating-to-0-17.md) covers
-column layouts. Coming from before 0.5, read the
+column layouts, header filters and the Columns menu. Coming from before 0.5, read the
 [0.5 migration guide](migrating-to-0-5.md) first: the new entry paths require
 that release. Moving
 from core v4 to v5? [Upgrading from v4](../migrate-from-v4.md) lists the Angular
@@ -28680,9 +28742,10 @@ Continue with [Data tiers](./data-tiers.md), [Columns](./columns.md),
 
 # Migrate Angular tables to 0.17
 
-`@adapttable/angular` 0.17 changes one thing: a passed column layout is applied
-by a layout feature. Kits have version numbers of their own; the release that
-depends on the 0.17 binding has the change.
+`@adapttable/angular` 0.17 changes three things: a passed column layout is
+applied by a layout feature, header filters own the filter fields, and the
+Columns menu marks its state with `data-active`. Kits have version numbers of
+their own; the release that depends on the 0.17 binding has all three.
 
 ## Add the feature that applies a column layout
 
@@ -28700,9 +28763,11 @@ npx @adapttable/cli migrate-column-layout src
 
 The command adds `columnLayout()` to each table that passes a layout and has no
 such feature, in components with an inline template or a template file. It draws
-no control, so the table looks as it did. A table whose features the command
-cannot find is listed with its line, and `--check` lists the changes without
-writing them.
+no control, so the table looks as it did. Each table of a component is read on its
+own. A table whose features the command cannot find is listed with its file, its
+line and the reason, and `--check` lists the changes without
+writing them. It does not see a table in a file that imports nothing from a kit,
+in a template file it cannot read, or in a template joined from several strings.
 
 ```diff
 + import { columnLayout } from "@adapttable/angular-unstyled/column-layout";
@@ -28746,6 +28811,30 @@ export class PeopleComponent {
   readonly features = [columnLayout(), selection()];
   readonly layout = { hidden: ["notes"] };
 }
+```
+
+## Keep the filter fields in the panel
+
+In a desktop table that composes `filters()` and `headerFilters()`, the filters
+panel holds the AND/OR builder and leaves the fields to the column headers. Phone
+cards keep the fields in the panel. `fields: true` draws them in the panel on
+desktop as well:
+
+```diff
+- readonly features = [filters<Person>(defs), headerFilters()];
++ readonly features = [filters<Person>(defs, { fields: true }), headerFilters()];
+```
+
+## Style the Columns menu by its state
+
+The show and pin buttons of the Columns menu say what a press does in their name
+and carry no `aria-pressed`. A stylesheet that marks them reads `data-active`:
+
+```diff
+- [data-adapttable-part="column-menu-item"] button[aria-pressed="true"] {
++ [data-adapttable-part="column-menu-item"] button[data-active] {
+    color: rebeccapurple;
+  }
 ```
 
 ---
@@ -31704,6 +31793,9 @@ available with mobile cards. Supply `[labels]` and `dir="rtl"` for translated co
 direction-aware placement, and `[locale]` so the choices of an `"auto"`
 select filter read the locale's field.
 
+When no row matches and [header filters](./header-filters.md) are on, the header
+and its open filter stay, with the empty view below them.
+
 Filters, operators and the nested tree participate in [URL state](./url-state.md)
 and [saved views](./saved-views.md). Removing a chip removes its own value;
 Clear all clears both simple filters and the tree. `[onClearFilters]` is told
@@ -31774,7 +31866,7 @@ condition names a filter `key`, an `op` supported by its registered type and,
 when needed, a `value`. Groups can contain other groups:
 
 ```ts
-import type { QueryFilterGroup } from "@adapttable/core";
+import type { QueryFilterGroup } from "@adapttable/angular";
 
 const rule: QueryFilterGroup = {
   combinator: "and",
@@ -31897,10 +31989,15 @@ label and the filter's own, for example "Filters: Name", and its overlay
 carries the same name. The column's sort button is announced as "Sort by: Name".
 
 Composing both features keeps the toolbar Filters button and the Advanced
-tree. The toolbar form leaves the simple field list to the headers in this
-mode; `filters(defs, { fields: true })` keeps the list in the panel as well.
-Mobile cards have no column-header funnels, so phones filter with the builder,
-or with the fields too when the table sets `fields: true`.
+tree. The toolbar form leaves the simple field list to the headers while the
+table draws them; `filters(defs, { fields: true })` keeps the list in the panel
+as well. Mobile cards have no column-header funnels, so their panel holds the
+fields beside the builder.
+
+When a search or filter hides every row, the header stays with the open
+overlay, its field and the focus, and the empty view with its "Clear all"
+stands below it, in the place of the rows. A table with no data at all shows
+the empty view alone.
 
 ## A compact row in a custom table
 
@@ -33851,8 +33948,7 @@ own rows.
 
 ```ts
 import { Component, signal } from "@angular/core";
-import { applyRowReorder } from "@adapttable/core";
-import type { ColumnDef } from "@adapttable/angular";
+import { applyRowReorder, type ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
 import { rowReorder } from "@adapttable/angular-unstyled/row-reorder";
 
@@ -35769,12 +35865,14 @@ the current session's order. `store` replaces the local-storage backend.
 and supply `readOnly` for views the reader cannot change.
 
 Updates appear immediately and write through in the background. A rejected
-write does not roll back the displayed list or produce a built-in save-error
-panel; the change is gone at the next load. A failed list load yields an empty
-list. In both cases, and when the browser's storage refuses a write, the `error`
-signal of `injectSavedViews()` holds the reason until a change is kept or a load
-succeeds. Show it beside a button that calls `reload()`. Late loads are ignored
-after a newer load or injector destruction.
+write does not roll back the displayed list; the change is gone at the next
+load. The toolbar menu shows and announces one line, `labels.savedViewsError`,
+until a change is kept, and never the store's own reason. A failed list load
+yields an empty list. In both cases, and when the browser's storage refuses a
+write, the `error` signal of `injectSavedViews()` holds the reason until a
+change is kept or a load succeeds. In a menu of your own, show it beside a
+button that calls `reload()`. Late loads are ignored after a newer load or
+injector destruction.
 
 ## A management panel
 
@@ -36525,7 +36623,7 @@ that covers your content through the neutral `pdfWriter` helper and use
 
 ```ts
 import { exportCsv } from "@adapttable/angular-unstyled/export";
-import { pdfWriter } from "@adapttable/core/pdf";
+import { pdfWriter } from "@adapttable/angular/pdf";
 
 export async function createArabicPdfFeature() {
   const response = await fetch("/fonts/NotoSansArabic-Regular.ttf");
@@ -39765,10 +39863,11 @@ README lists every feature entry point and its Vuetify control.
 
 # Migrate Vue tables to 0.13
 
-`@adapttable/vue` 0.13 changes two things: a passed column layout is applied by
-a layout feature, and a row is drawn again when its object changes. Kits have
-version numbers of their own; the release that depends on the 0.13 binding has
-both changes.
+`@adapttable/vue` 0.13 changes four things: a passed column layout is applied by
+a layout feature, a row is drawn again when its object changes, header filters
+own the filter fields, and the Columns menu marks its state with `data-active`.
+Kits have version numbers of their own; the release that depends on the 0.13
+binding has all four.
 
 ## Add the feature that applies a column layout
 
@@ -39779,18 +39878,23 @@ A kit table applies the hidden columns, order, pins and widths of
 none of them draws its declared columns under the layout's display names, and
 says so in development.
 
+The `collapsibleColumnGroups` table prop follows the same rule: beside
+`columnGroups()` alone it draws no toggle. Compose `collapsibleColumnGroups()`,
+which draws the headings and their toggles.
+
 ```bash
 npx @adapttable/cli migrate-column-layout src
 ```
 
 The command adds `columnLayout()` to each table that passes a layout and has no
-such feature. It draws no control, so the table looks as it did. A table whose
-features the command cannot find is listed with its line, and `--check` lists
-the changes without writing them.
+such feature. It draws no control, so the table looks as it did. Each
+table of a file is read on its own. A table whose features the command cannot
+find is listed with its file, its line and the reason, and `--check` lists
+the changes without writing them. It does not see a table in a file that imports
+nothing from a kit, or in a template joined from several strings.
 
 ```vue
 <script setup lang="ts">
-import type { ColumnLayoutState } from "@adapttable/core";
 import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 
@@ -39802,7 +39906,7 @@ interface Person {
 
 const rows: Person[] = [{ id: "ada", name: "Ada", email: "ada@example.com" }];
 const columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "email" }];
-const layout: Partial<ColumnLayoutState> = { hidden: ["email"] };
+const layout = { hidden: ["email"] };
 const features = [columnLayout()];
 </script>
 
@@ -39833,6 +39937,30 @@ that holds the same object leaves the row as it was drawn.
 ```
 
 Reactive row objects need no change: a write to one redraws its row.
+
+## Keep the filter fields in the panel
+
+In a desktop table that composes `headerFilters()`, the filter panel holds the
+AND/OR builder and leaves the fields to the column headers. Phone cards keep the
+fields in the panel. `fields: true` draws them in the panel on desktop as well:
+
+```diff
+- const features = [filters<Person>(defs), headerFilters()];
++ const features = [filters<Person>(defs, { fields: true }), headerFilters()];
+```
+
+## Style the Columns menu by its state
+
+The show and pin buttons of the Columns menu, and the fullscreen button, say what
+a press does in their name and carry no `aria-pressed`. A stylesheet that marks
+them reads `data-active`:
+
+```diff
+- [data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
++ [data-adapttable-part="column-menu-pin"][data-active] {
+    color: rebeccapurple;
+  }
+```
 
 ---
 
@@ -40822,11 +40950,13 @@ const features = [
 returns a row-typed feature. `FiltersOptions` accepts `mode: "popover" | "drawer"`,
 `tree: boolean` and `fields: boolean`. `fields: false` leaves only the AND/OR
 tree in the panel, opened on first paint. With `headerFilters()`, a desktop
-table does the same and leaves the fields to its headers; `fields: true` keeps
-them in the panel too. The popover is anchored with no backdrop; the drawer uses
-a native modal dialog. Escape closes an open surface and returns focus to its
+table does the same and leaves the fields to its headers; phone cards have no
+headers and keep them in the panel. `fields: true` keeps them there in both. The
+popover is anchored with no backdrop; the drawer uses a native modal dialog. Escape closes an open surface and returns focus to its
 trigger. Header filters are desktop-only; the toolbar filters remain available
-on mobile cards.
+on mobile cards. When no row matches a header filter, the header, the open
+filter and the focus in it stay, with the empty state and its "Clear all" below
+the header.
 
 `filterTypes(specs: readonly FilterTypeSpec[])` extends the filter registry.
 Custom filter types still need a supported widget kind or an adapter field
@@ -42193,6 +42323,10 @@ nothing by itself, so call `apply` with the name of `defaultView` when the table
 should start on it. Saving/applying through the installed feature flushes pending
 feature state writes first.
 
+`error` holds why the last change was not kept, or the list did not load. While
+it is set, the toolbar menu shows and announces one line,
+`labels.savedViewsError`; the store's own reason is never shown.
+
 `SavedViewsPanel` from the native entry takes `SavedViewsPanelProps`: `views`,
 `onApply`, `onRename`, `onMove`, `onSetDefault`, `onRemove`, optional labels,
 footer and class name. Connect these to `useSavedViews` for a separate
@@ -42353,7 +42487,9 @@ attrs, current value, localized options and `onChange`.
 `ViewControlButtonProps` with semantic attrs and label.
 `SavedViewsMenuChrome(props: SavedViewsMenuChromeProps)` requires
 `SavedViewsMenuSlots`: Trigger, Button, Input and Panel. It owns disclosure,
-keyboard and focus state; the kit draws each control/surface.
+keyboard and focus state; the kit draws each control/surface. An optional
+`Error` slot draws the line saying a change was not kept, from its attrs and
+text; without it the line is a plain element.
 
 ## Explore the implementation
 
@@ -42951,7 +43087,7 @@ Optional feature controls use these additional semantic class hooks:
   `actionsCell`, `cardActions`, `addRow`, `resizeHandle`.
 - View controls: `densitySelect`, `fullscreenButton`, `viewsMenu`, `viewsButton`,
   `viewsPanel`, `viewsRow`, `viewsItem`, `viewsDelete`, `viewsDivider`,
-  `viewsSaveRow`, `viewsInput`, `viewsSave`.
+  `viewsSaveRow`, `viewsInput`, `viewsSave`, `viewsError`.
 
 The standalone `SavedViewsPanel` accepts the same `DataTableClassNames` contract
 through its `classNames` prop. `SavedViewsPanelProps` and `DataTableClassNames` are available from
@@ -43301,8 +43437,8 @@ Menus:
 Moving rows:
 
 - `rowReorderControls(kit)` returns the grip, the up and down buttons and the
-  move menu, drawn with your `RowReorderKit`: a button, a menu and, if the grip
-  is not that button, a grip.
+  move menu, drawn with your `RowReorderKit`: a button, which holds a caption or
+  the six-dot icon, and a menu.
 - `useRowMoveSession(props)` returns a function that starts a `RowMoveTicket` for
   each draw of a move menu. An answer given to an earlier confirmation moves
   nothing.
@@ -43414,8 +43550,10 @@ return cleanup callbacks. Guard external effects using `active`: mount runs
 while composing the feature, including server setup, rather than being an alias
 for Vue's `onMounted`.
 
-`feature(id, patch?, setup?)` creates a declaration. `extendFeature(base,
-renders)` appends typed render fills. `normalizeFeatures(features)` validates
+`feature(id, patch?, setup?)` creates a declaration, with the code the patch's
+options run on: `feature("mine", { selectable: true })` selects rows. An object
+written without it brings no code, so compose `selection()` with it; a
+development warning says so. `extendFeature(base, renders)` appends typed render fills. `normalizeFeatures(features)` validates
 IDs/callbacks and resolves duplicates before application: the last declaration
 wins, with a development warning. `featureOptionsOf(features)` merges patches;
 call it after normalization. `featureSlotFillsOf(features)` returns slot fills
