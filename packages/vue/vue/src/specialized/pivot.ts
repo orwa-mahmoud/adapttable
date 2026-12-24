@@ -44,6 +44,8 @@ import type { MaybeRefOrGetterOptional } from "../store";
 import { type UrlSliceOptions, useUrlSlice } from "../url/useUrlSlice";
 
 const PIVOT_GROUPS = [PIVOT_LABELS] as const;
+const FIELD = '[data-adapttable-part="pivot-field"]';
+const ZONE = '[data-adapttable-part="pivot-zone"]';
 export type { ColumnDef } from "../columnDef";
 export type {
   PivotAddProps,
@@ -116,15 +118,23 @@ export const PivotPanelChrome = /* @__PURE__ */ withProps(
                         moveDownLabel: labels.pivotMoveDown,
                         removeLabel: labels.pivotRemove,
                         onMoveUp: entry.canMoveUp
-                          ? () =>
-                              onChange(moveField(config, zone, entry.index, -1))
+                          ? () => {
+                              followField(-1);
+                              onChange(
+                                moveField(config, zone, entry.index, -1)
+                              );
+                            }
                           : undefined,
                         onMoveDown: entry.canMoveDown
-                          ? () =>
-                              onChange(moveField(config, zone, entry.index, 1))
+                          ? () => {
+                              followField(1);
+                              onChange(moveField(config, zone, entry.index, 1));
+                            }
                           : undefined,
-                        onRemove: () =>
-                          onChange(removeField(config, zone, entry.index)),
+                        onRemove: () => {
+                          followField(0);
+                          onChange(removeField(config, zone, entry.index));
+                        },
                         aggregation:
                           entry.aggregation === undefined
                             ? undefined
@@ -155,6 +165,41 @@ export const PivotPanelChrome = /* @__PURE__ */ withProps(
   },
   ["fields", "config", "onChange", "labels", "slots", "className"]
 );
+/**
+ * Keep focus on the field a button of it moved, or where a removed one stood.
+ * Call it as the button is pressed: the panel draws the fields in place, so
+ * the button that was pressed belongs to another field after the change.
+ *
+ * @param step - How far the field moves in its zone; 0 when it is removed.
+ */
+function followField(step: -1 | 0 | 1): void {
+  const pressed = document.activeElement;
+  const field = pressed?.closest(FIELD);
+  const zone = field?.closest(ZONE);
+  if (!pressed || !field || !zone) return;
+  const index = [...zone.querySelectorAll(FIELD)].indexOf(field) + step;
+  const button = [...field.querySelectorAll("button")].findIndex(
+    (candidate) => candidate === pressed
+  );
+  requestAnimationFrame(() => {
+    const held = document.activeElement;
+    if (held !== null && held !== document.body && held !== pressed) return;
+    const fields = zone.querySelectorAll(FIELD);
+    const next = fields[index] ?? fields[index - 1];
+    const buttons = [...(next?.querySelectorAll("button") ?? [])];
+    // At the end of its zone the field moves the other way only: that button
+    // takes over, never the one that removes the field.
+    const usable = [buttons[button], buttons[button - step], ...buttons].find(
+      (candidate) => candidate?.disabled === false
+    );
+    (
+      usable ??
+      zone.querySelector<HTMLElement>(
+        "button:not(:disabled),select:not(:disabled),input:not(:disabled),[tabindex]"
+      )
+    )?.focus();
+  });
+}
 export interface PivotTableModelOptions {
   readonly fields?: readonly PivotField[];
   readonly labels?: TableLabels;

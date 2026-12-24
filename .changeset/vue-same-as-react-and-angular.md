@@ -23,7 +23,7 @@ Vue tables answer as the React and Angular ones do.
 - A server source with a `total` offers "select all matching" and reaches every page.
 - `columnMenu()` offers a rename only with `onRename`, the callback that keeps the new name.
 - `editHistory({ onChange })` hands the history to your own undo control: on mount and whenever it can undo or redo. With row or batch editing and no `editing()`, the table edits as usual and offers no undo.
-- Enter and Escape that end a composed word stay with the input method, in Safari too. `isComposingKey(event)`, on `@adapttable/vue/adapter`, tells such a key.
+- Enter and Escape that end a composed word stay with the input method, in the assistant and in Safari too. `isComposingKey(event)`, on `@adapttable/vue/adapter`, tells such a key.
 - "All matching" stays selected when a row gets a new id and when the app hands the same selected ids in a new list, and selecting it is said to a screen reader.
 - A boolean cell saves on the tick, and focus goes back to its cell.
 - A custom layout counts its items per line again when the host resizes the items, so the arrow keys keep to the lines on screen.
@@ -36,7 +36,9 @@ Vue tables answer as the React and Angular ones do.
 - `batchEditing()` outlines a changed cell, in a high-contrast theme too, and there the grouping panel keeps its frame.
 - A sort by several columns is announced level by level. Moving or sizing a column with the keyboard says where it went, or how wide it is, and the phone's sort button says what a press does, such as "Sort descending".
 - A row held by the pointer or the keyboard stays held while live rows arrive around it.
-- Focus stays in the table when a filter chip, a grouping chip, a saved view or the selection bar goes away.
+- Focus stays in the table when a filter chip, a grouping chip, a saved view, a condition of the AND/OR builder, a pivot field, the selection bar or the batch bar goes away. It returns to the row when its editing ends, and to where the reader was once a change of the assistant is decided.
+- A pivot field keeps the focus as its buttons move it, so pressing one again moves the same field on.
+- `useTableVirtualization` rests while `KeepAlive` has put its component away, and asks for no more rows.
 - In row and batch editing each open field is named by its column, such as "Edit cell: Price".
 - The command palette keeps the active command in view, and a screen reader hears when nothing matches.
 - The assistant's receipt says each change in words to a screen reader, and its arrow points the way the table reads.

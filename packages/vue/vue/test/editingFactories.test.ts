@@ -533,6 +533,34 @@ describe("complete composed editing factories", () => {
     expect(dirty.mock.lastCall?.[0].count).toBe(0);
     view.stop();
   });
+  it.each(["row-edit-cancel", "row-edit-save", "Escape", "Enter"])(
+    "keeps focus in the row when %s ends its editing",
+    async (way) => {
+      const view = mount([native(rowEditing<Row>(() => undefined))]);
+      await tick();
+      const begin = () =>
+        view.element.querySelector('[data-adapttable-part="row-edit-begin"]');
+      view.click("row-edit-begin");
+      await tick();
+      const field = view.element.querySelector("input")!;
+      expect(document.activeElement).toBe(field);
+      if (way.startsWith("row-edit")) {
+        const control = view.element.querySelector<HTMLElement>(
+          `[data-adapttable-part="${way}"]`
+        )!;
+        control.focus();
+        control.click();
+      } else
+        field.dispatchEvent(
+          new KeyboardEvent("keydown", { key: way, bubbles: true })
+        );
+      await tick();
+      await new Promise(requestAnimationFrame);
+      expect(begin()).not.toBeNull();
+      expect(document.activeElement).toBe(begin());
+      view.stop();
+    }
+  );
   it("owns factories added after mount through the table KeepAlive boundary", async () => {
     const gate = deferred<undefined>();
     const host = vi.fn();

@@ -24,6 +24,7 @@ import {
   type VNodeChild,
 } from "vue";
 
+import { keepFocusNear } from "../keepFocusNear";
 import { useFilterTree } from "./filterModels";
 
 const FILTER_GROUPS = [FILTER_LABELS] as const;
@@ -77,6 +78,10 @@ export function FilterTreeChrome<TRow>(props: {
       labelClassName: names.filterLabel,
       ...input,
     });
+  const remove = (path: readonly number[]): void => {
+    keepFocusNear("filter-tree-remove", "filter-tree-group");
+    model.actions.remove(path);
+  };
   const leaf = (
     condition: QueryCondition,
     path: readonly number[]
@@ -178,7 +183,7 @@ export function FilterTreeChrome<TRow>(props: {
           label: labels.filterRemoveCondition,
           part: "filter-tree-remove",
           className: names.filterTreeRemove,
-          onClick: () => model.actions.remove(path),
+          onClick: () => remove(path),
         }),
       ]
     );
@@ -229,7 +234,7 @@ export function FilterTreeChrome<TRow>(props: {
                   label: labels.filterRemoveGroup,
                   part: "filter-tree-remove",
                   className: names.filterTreeRemove,
-                  onClick: () => model.actions.remove(path),
+                  onClick: () => remove(path),
                 })
               : null,
           ]
