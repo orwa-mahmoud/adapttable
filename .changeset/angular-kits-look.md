@@ -26,4 +26,4 @@ Angular tables use more of their library's own components, and phone cards read 
 
 The library's tooltip on a blocked row action comes with `rowActions()`, and the refresh bar of Material, Spartan and Taiga UI loads at the first refresh, so a table without them carries neither.
 
-With the new cards and the long-list window, a plain table's first load is 0.5 to 2.1 KiB gzip larger, one with text filters 4.1 to 5.4 KiB, and one with `standardFeatures()` 10.8 to 12.6 KiB.
+With the new cards and the long-list window, a plain table's first load is 0.6 to 2.2 KiB gzip larger, one with text filters 4.2 to 5.5 KiB, and one with `standardFeatures()` 10.9 to 13.0 KiB.

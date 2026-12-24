@@ -545,7 +545,7 @@ async function bundleApplication(fixture, entry, dir) {
 }
 
 /** The tables whose complete application is held to a ceiling of its own. */
-export const holdsApplication = ({ kind, id, pkg }) =>
+export const holdsApplication = ({ kind, id = "", pkg }) =>
   kind === "adapter-base" ||
   (kind === "vue-consumer" && pkg !== "vue" && id.endsWith("-table")) ||
   id.endsWith("-plus-text-filters");
