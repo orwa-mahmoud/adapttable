@@ -121,7 +121,8 @@ export function useRowPatchStream<TRow>(
   const delayMs = reconnect?.delayMs;
   const maxAttempts = reconnect?.maxAttempts;
 
-  const wanted = enabled && Boolean(websocket ?? eventSource);
+  // An empty URL names no stream, so a host can pass both and fill in one.
+  const wanted = enabled && (Boolean(websocket) || Boolean(eventSource));
 
   useEffect(() => {
     if (!wanted) return;
@@ -158,6 +159,9 @@ export function useRowPatchStream<TRow>(
     return () => {
       stream.close();
       handle.current = null;
+      // Turned off is idle, not closed: that is where the next stream starts.
+      setStatus("idle");
+      setError(null);
     };
   }, [
     wanted,
