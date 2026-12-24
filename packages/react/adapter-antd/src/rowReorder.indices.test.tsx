@@ -43,7 +43,12 @@ const gripOf = (row: HTMLElement) =>
     '[data-adapttable-part="row-reorder-handle"]'
   )!;
 
-function pointerDrop(origin: HTMLElement, target: HTMLElement): void {
+function pointerDrop(
+  origin: HTMLElement,
+  target: HTMLElement,
+  // Over the middle of a row a flat list shows the side the row lands on.
+  zone: "before" | "inside" | "after" = "inside"
+): void {
   const grip = gripOf(origin);
   const data = new Map<string, string>();
   const dataTransfer = {
@@ -85,7 +90,7 @@ function pointerDrop(origin: HTMLElement, target: HTMLElement): void {
     (node) => node.dataset.rowId === target.dataset.rowId
   )!;
   expect(hoveredOrigin).toHaveAttribute("data-dragging");
-  expect(dropTarget).toHaveAttribute("data-drop", "inside");
+  expect(dropTarget).toHaveAttribute("data-drop", zone);
   vi.spyOn(dropTarget, "getBoundingClientRect").mockReturnValue(
     new DOMRect(0, 20, 300, 40)
   );
@@ -217,7 +222,7 @@ it("keeps the dataset offset for a flat paged drag", () => {
   );
   const inventory = leaves();
   expect(inventory.map((node) => node.dataset.rowId)).toEqual(["c", "d"]);
-  pointerDrop(inventory[0]!, inventory[1]!);
+  pointerDrop(inventory[0]!, inventory[1]!, "after");
   expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(2, 3, rows[2]);
 });
 
@@ -275,7 +280,7 @@ it("keeps source indexes when native pinning moves a row ahead of its source slo
   )!;
   expect(pinned).toHaveAttribute("data-row-id", "c");
   expect(pinned).toHaveAttribute("data-index", "0");
-  pointerDrop(pinned, leaves()[0]!);
+  pointerDrop(pinned, leaves()[0]!, "before");
   expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(2, 0, rows[2]);
   expect(leaves()[0]).toHaveAttribute("data-index", "1");
 });

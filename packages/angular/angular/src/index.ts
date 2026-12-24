@@ -370,7 +370,6 @@ export {
   type ViewsRuntime,
   type ViewsStateInput,
 } from "./views/contracts";
-export { withFeatureImplementation } from "./withFeatureImplementation";
 export type {
   ResizableVirtualizer,
   RowPairMeasurer,
@@ -380,6 +379,7 @@ export type {
   KeyedVirtualizationOptions,
   TableVirtualizationOptions,
 } from "./virtual/tableVirtualization";
+export { withFeatureImplementation } from "./withFeatureImplementation";
 export {
   ensureWindowMath,
   injectKeyedVirtualization,

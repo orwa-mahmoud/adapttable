@@ -1290,27 +1290,30 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     return {};
   }
 
+  /** The host's labels over the kit library's, with the search box's hint. */
+  private ownLabels(): TableLabels | undefined {
+    const placeholder = this.searchPlaceholder();
+    const environment = this.kitEnvironment();
+    const loaded = this.libraryLabels();
+    const kit =
+      environment.labels ??
+      (loaded !== undefined && loaded.locale === environment.locale
+        ? loaded.labels
+        : undefined);
+    const own = this.labels();
+    const merged =
+      own === undefined && kit === undefined ? undefined : { ...kit, ...own };
+    return placeholder === undefined
+      ? merged
+      : { ...merged, searchPlaceholder: placeholder };
+  }
+
   /** Compose current chrome while retaining each unchanged controller scope. */
   private assembleTable(
     features: readonly AdaptTableFeature[],
     resources: FeatureResources
   ): void {
-    const labels = computed((): TableLabels | undefined => {
-      const placeholder = this.searchPlaceholder();
-      const environment = this.kitEnvironment();
-      const loaded = this.libraryLabels();
-      const kit =
-        environment.labels ??
-        (loaded !== undefined && loaded.locale === environment.locale
-          ? loaded.labels
-          : undefined);
-      const own = this.labels();
-      const merged =
-        own === undefined && kit === undefined ? undefined : { ...kit, ...own };
-      return placeholder === undefined
-        ? merged
-        : { ...merged, searchPlaceholder: placeholder };
-    });
+    const labels = computed(() => this.ownLabels());
     const liveFeatures = resources.use("features", [], () =>
       computed(() => tableFeaturesOf(this.injector, this.activeFeatures()))
     );
