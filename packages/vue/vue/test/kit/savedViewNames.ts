@@ -246,6 +246,7 @@ export function savedViewNameTests(
 
       await save("Mine");
       said();
+      expect(input.isConnected).toBe(true);
 
       refuses = false;
       await save("Kept");

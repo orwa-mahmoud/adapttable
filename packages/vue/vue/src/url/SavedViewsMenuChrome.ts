@@ -232,7 +232,10 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
         )
       );
       const errorText = savedViewsErrorText(model.error.value, props.labels);
+      // Named, as a library may drop the empty place of a line that is not
+      // drawn: the field a reader types in must stay the same one.
       const errorAttrs: Attrs = {
+        key: "error",
         ...parts("views-error", names.viewsError),
         role: "alert",
       };
@@ -247,6 +250,7 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
         h(
           "div",
           {
+            key: "save",
             ...parts("views-save-row", names.viewsSaveRow),
             style: {
               display: "flex",
