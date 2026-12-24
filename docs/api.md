@@ -4150,8 +4150,9 @@ End. `injectOutsidePress(root, close)` closes on a press outside `root`, and
 `injectMenuAtPoint(menu, props)` keeps a menu element the kit draws itself at
 the point it was opened. `injectPanelUnderTrigger(open, trigger, panel)` keeps a
 native panel under its button, `injectHeaderFilterTrigger(props)` returns what a
-header filter funnel draws (`HeaderFilterTrigger`), and
-`syncNativeDialog` opens and closes a native `<dialog>`.
+header filter funnel draws (`HeaderFilterTrigger`), and `AdaptNativeSheet` and
+`AdaptNativeExamples` make a native `<dialog>` and `<details>` the assistant's
+sheet and examples menu.
 `rowActionItems(actions, row)` and `bulkActionItems(actions, ids)` list what a
 kit draws as `ActionItem`s — icon, danger colour, reason and whether it is
 disabled — and `AdaptActionIcon` draws the icon. `RowEditButtonSlotProps`

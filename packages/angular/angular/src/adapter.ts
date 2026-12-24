@@ -96,7 +96,10 @@ export {
   closeDialogOnEscape,
   tableAssistantButtonInlineStyle,
 } from "./assistant/kitAssistantShared";
-export { syncNativeDialog } from "./assistant/syncNativeDialog";
+export {
+  AdaptNativeExamples,
+  AdaptNativeSheet,
+} from "./assistant/nativeAssistant";
 export {
   AdaptTableAssistantChrome,
   type TableAssistantChromeProps,

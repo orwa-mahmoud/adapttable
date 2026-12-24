@@ -3,11 +3,12 @@ import type { TableAssistantProps } from "@adapttable/angular";
 import {
   accentTableAssistantProps,
   AdaptAssistantContent,
+  AdaptNativeExamples,
+  AdaptNativeSheet,
   AdaptTableAssistantChrome,
   assistantSelectValue,
   assistantTextareaValue,
   createAdapterTableAssistantFeature,
-  syncNativeDialog,
   type TableAssistantBadgeProps,
   tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
@@ -21,13 +22,10 @@ import {
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {
-  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
-  type ElementRef,
   input,
-  viewChild,
 } from "@angular/core";
 
 /** Every assistant action is a native button with an accessible name. @public */
@@ -124,41 +122,22 @@ export class AdaptAssistantPanel {
 /** Native modal owns top-layer stacking, focus containment and backdrop. @public */
 @Component({
   selector: "adapt-assistant-sheet",
-  imports: [NgTemplateOutlet],
+  imports: [AdaptNativeSheet, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "adapt-aria", style: "display: contents" },
   template: `<dialog
-    #dialog
+    [adaptNativeSheet]="props()"
     [attr.aria-label]="props().label"
     [attr.dir]="props().dir"
     [attr.data-adapttable-part]="props().part"
     [class]="props().className"
     style="inset: auto 0 0; margin: 0 auto; inline-size: min(420px, 100vw); block-size: 85dvh; max-inline-size: 100vw; max-block-size: 85dvh; padding: 16px; box-sizing: border-box; border-width: 1px; border-style: solid; border-color: color-mix(in srgb, CanvasText 16%, Canvas); border-radius: 12px 12px 0 0"
-    (cancel)="cancel($event)"
   >
     <ng-container [ngTemplateOutlet]="props().children" />
   </dialog>`,
 })
 export class AdaptAssistantSheet {
   readonly props = input.required<TableAssistantSheetProps>();
-  private readonly dialog =
-    viewChild.required<ElementRef<HTMLDialogElement>>("dialog");
-  constructor() {
-    afterRenderEffect(() => {
-      const dialog = this.dialog().nativeElement;
-      if (syncNativeDialog(dialog, this.props().open)) {
-        dialog
-          .querySelector<HTMLElement>(
-            '[data-adapttable-part="assistant-input"]'
-          )
-          ?.focus();
-      }
-    });
-  }
-  protected cancel(event: Event): void {
-    event.preventDefault();
-    this.props().onClose();
-  }
 }
 
 /** A nonmodal native dialog leaves the table behind it operable. @public */
@@ -273,23 +252,21 @@ export class AdaptAssistantLanguageChip {
       }
     `,
   ],
-  imports: [AdaptAssistantContent],
+  imports: [AdaptAssistantContent, AdaptNativeExamples],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "adapt-aria", style: "display: contents" },
   template: `<details
-    #details
+    #examples="adaptNativeExamples"
+    [adaptNativeExamples]="props()"
     data-adapttable-part="assistant-examples"
-    (keydown)="onKeyDown($event)"
   >
     <summary
       style="display: flex; align-items: center; justify-content: center; list-style: none"
-      #trigger
       [attr.aria-label]="props().label"
       [title]="props().label"
       [attr.data-adapttable-part]="props().part"
       [class]="props().className"
       [attr.aria-disabled]="props().disabled ? 'true' : null"
-      (click)="onTrigger($event)"
     >
       <adapt-assistant-content [content]="props().icon" />
     </summary>
@@ -304,7 +281,7 @@ export class AdaptAssistantLanguageChip {
             type="button"
             [attr.data-adapttable-part]="item.part"
             [disabled]="props().disabled === true"
-            (click)="select(item.id)"
+            (click)="examples.select(item.id)"
           >
             <adapt-assistant-content [content]="item.icon" /><span>{{
               item.title
@@ -320,28 +297,6 @@ export class AdaptAssistantLanguageChip {
 })
 export class AdaptAssistantMenu {
   readonly props = input.required<TableAssistantMenuProps>();
-  private readonly details =
-    viewChild.required<ElementRef<HTMLDetailsElement>>("details");
-  private readonly trigger =
-    viewChild.required<ElementRef<HTMLElement>>("trigger");
-  protected onTrigger(event: Event): void {
-    if (this.props().disabled) event.preventDefault();
-  }
-  protected select(id: string): void {
-    if (this.props().disabled) return;
-    this.details().nativeElement.open = false;
-    this.trigger().nativeElement.focus();
-    this.props().onSelect(id);
-  }
-  protected onKeyDown(event: KeyboardEvent): void {
-    const details = this.details().nativeElement;
-    if (event.key === "Escape" && details.open) {
-      event.preventDefault();
-      event.stopPropagation();
-      details.open = false;
-      this.trigger().nativeElement.focus();
-    }
-  }
 }
 
 /** Every control in the native assistant, including its optional voice and examples. @public */
