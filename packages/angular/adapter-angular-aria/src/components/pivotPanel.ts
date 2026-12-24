@@ -58,6 +58,7 @@ interface AggProps {
   readonly label: string;
   readonly value: AggregateName;
   readonly options: readonly AggregateName[];
+  readonly optionLabels: Readonly<Partial<Record<AggregateName, string>>>;
   readonly onChange: (next: AggregateName) => void;
 }
 
@@ -218,7 +219,9 @@ class AdaptPivotAdd {
     (change)="change($event)"
   >
     @for (option of props().options; track option) {
-      <option [value]="option">{{ option }}</option>
+      <option [value]="option">
+        {{ props().optionLabels[option] ?? option }}
+      </option>
     }
   </select>`,
 })

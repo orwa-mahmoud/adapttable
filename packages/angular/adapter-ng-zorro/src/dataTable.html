@@ -128,6 +128,7 @@
               (f.count() ? ' (' + f.count() + ')' : '')
             "
             [attr.aria-expanded]="f.mode === 'popover' ? f.open() : null"
+            aria-haspopup="dialog"
             [attr.data-active]="f.open() ? '' : null"
             (pointerdown)="f.pointerDown()"
             data-adapttable-part="filters-button"
@@ -339,18 +340,18 @@
       </div>
     }
 
+    @if (tableFooter(); as footer) {
+      <div data-adapttable-part="table-footer">
+        <ng-container [ngTemplateOutlet]="footer" />
+      </div>
+    }
+
     @if (v.table.showFooter()) {
       <adapt-pagination-footer
         [pagination]="v.table.paging()"
         [labels]="v.table.labels()"
         [dir]="v.table.dir()"
       />
-    }
-
-    @if (tableFooter(); as footer) {
-      <div data-adapttable-part="table-footer">
-        <ng-container [ngTemplateOutlet]="footer" />
-      </div>
     }
 
     @if (assistant(); as props) {

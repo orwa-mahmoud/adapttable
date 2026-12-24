@@ -9,6 +9,7 @@ import {
 } from "@adapttable/angular";
 import {
   AdaptIcon,
+  AdaptPanelFocus,
   defaultFilterRegistry,
   type FilterHeaderControlProps,
   FILTERS_ICON,
@@ -39,6 +40,7 @@ import { MatButtonModule } from "@angular/material/button";
 @Component({
   selector: "adapt-header-filter-trigger",
   imports: [
+    AdaptPanelFocus,
     MatButtonModule,
     AdaptMaterialPopover,
     AdaptAutoFilterForm,
@@ -75,6 +77,7 @@ import { MatButtonModule } from "@angular/material/button";
             role="dialog"
             [attr.aria-label]="caption()"
             data-adapttable-part="filter-header-cell"
+            adaptPanelFocus
             [attr.data-adapttable-header-filter]="overlay.sessionId"
             style="min-width: min(20rem, calc(100vw - 48px))"
           >

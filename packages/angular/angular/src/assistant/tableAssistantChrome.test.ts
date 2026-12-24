@@ -645,6 +645,10 @@ describe("AdaptTableAssistantChrome", () => {
     expect(part("assistant-input")?.getAttribute("placeholder")).toBe(
       "Type an answer"
     );
+    expect(part("assistant-input")?.getAttribute("aria-label")).toBe(
+      "Your answer"
+    );
+    expect(part("assistant-send")?.getAttribute("aria-label")).toBe("Answer");
     click("assistant-question-option");
     expect(answer).toHaveBeenCalledWith({ optionId: "first" });
     click("assistant-send");

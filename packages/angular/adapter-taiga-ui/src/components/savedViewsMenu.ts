@@ -4,6 +4,7 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptPanelFocus,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -35,7 +36,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
  * @internal
  */
 @Component({
-  imports: [...TAIGA_CONTROLS],
+  imports: [AdaptPanelFocus, ...TAIGA_CONTROLS],
   selector: "adapt-saved-views-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -58,7 +59,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         #trigger
         #tuiDropdownHost
         type="button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-adapttable-part="views-button"
         data-taiga-part="views-button"
         style="flex-shrink: 0; white-space: nowrap"
@@ -71,6 +72,7 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
         @if (popover.open()) {
           <div
             #panel
+            adaptPanelFocus
             data-adapttable-part="views-panel"
             data-taiga-part="views-panel"
             [style]="panelStyle"

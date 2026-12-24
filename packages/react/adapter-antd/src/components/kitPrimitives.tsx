@@ -128,9 +128,7 @@ export function TextInput({
   return (
     <Input
       ref={(input: InputRef | null) => {
-        const node = input?.input ?? null;
-        if (typeof elementRef === "function") elementRef(node);
-        else if (elementRef) elementRef.current = node;
+        mergeRefs(elementRef)(input?.input ?? null);
       }}
       size="small"
       value={value}

@@ -110,9 +110,12 @@ export class AdaptFindBarChrome {
       if (this.find().open || this.opener === null) return;
       const opener = this.opener;
       this.opener = null;
-      const now = document.activeElement;
-      if (now !== null && now !== document.body && now.isConnected) return;
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      // A grid takes the focus to the last match in this same render.
+      queueMicrotask(() => {
+        const now = document.activeElement;
+        if (now !== null && now !== document.body && now.isConnected) return;
+        if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      });
     });
   }
 

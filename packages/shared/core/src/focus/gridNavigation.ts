@@ -12,7 +12,12 @@ import { GRID_LABELS } from "../labelGroups/gridLabels";
 import type { TableStore } from "../state/tableStore";
 import type { Direction, TableLabels } from "../types";
 import type { CellEdit } from "./cellEdits";
-import { type CellRange, isSingleCell, singleCellRange } from "./cellRange";
+import {
+  type CellRange,
+  cellRangeBounds,
+  isSingleCell,
+  singleCellRange,
+} from "./cellRange";
 import {
   type GridBounds,
   type GridCell,
@@ -582,6 +587,10 @@ export function composeGridNavigation<TRow>(
   let heldActive: HeldRow | undefined;
   let heldAnchor: HeldRow | undefined;
   let heldHead: HeldRow | undefined;
+  /** The ids that were loaded when the grid last followed its rows. */
+  let before:
+    | { readonly ids: readonly (string | undefined)[]; readonly first: number }
+    | undefined;
   const rowIdAt = (row: number): string | undefined => {
     const item = session.options.rows[row - session.firstRow()];
     return item === undefined ? undefined : session.options.getRowId?.(item);
@@ -617,15 +626,36 @@ export function composeGridNavigation<TRow>(
     // A row sent far away by a sort is not drawn: the reader keeps the place.
     return session.container && !cellElement(next) ? active : next;
   };
+  /** Whether a row that stood outside `range` is now inside `next`. */
+  const tookInOthers = (range: CellRange, next: CellRange): boolean => {
+    if (!before) return false;
+    const { ids, first } = before;
+    const was = cellRangeBounds(range);
+    const now = cellRangeBounds(next);
+    const inside = new Set<string | undefined>();
+    for (let row = now.fromRow; row <= now.toRow; row++) {
+      inside.add(rowIdAt(row));
+    }
+    inside.delete(undefined);
+    return ids.some(
+      (id, index) =>
+        inside.has(id) &&
+        (index + first < was.fromRow || index + first > was.toRow)
+    );
+  };
   const rangeNow = (range: CellRange): CellRange | null => {
     const anchor = heldAnchor && rowNow(heldAnchor);
     const head = heldHead && rowNow(heldHead);
     if (anchor === undefined || head === undefined) return null;
-    if (anchor === range.anchor.row && head === range.head.row) return range;
-    return {
-      anchor: { row: anchor, col: range.anchor.col },
-      head: { row: head, col: range.head.col },
-    };
+    const same = anchor === range.anchor.row && head === range.head.row;
+    const next = same
+      ? range
+      : {
+          anchor: { row: anchor, col: range.anchor.col },
+          head: { row: head, col: range.head.col },
+        };
+    // A sort can put rows the reader never chose between the two ends.
+    return tookInOthers(range, next) ? null : next;
   };
   /** The selection after a change: one on the focused cell goes with it. */
   const rangeAfter = (
@@ -646,6 +676,7 @@ export function composeGridNavigation<TRow>(
     const nextActive =
       active && heldActive ? activeNow(active, heldActive) : active;
     const nextRange = rangeAfter(range, active, nextActive);
+    before = undefined;
     heldActive = unloaded(heldActive);
     heldAnchor = unloaded(heldAnchor);
     heldHead = unloaded(heldHead);
@@ -807,6 +838,7 @@ export function composeGridNavigation<TRow>(
           );
         });
       if (rowsChanged) {
+        before ??= { ids: session.clipboardRowIds, first: session.firstRow() };
         session.clipboardVersion += 1;
         session.clipboardRows = [...next.rows];
         session.clipboardRowIds = next.rows.map((row) => next.getRowId?.(row));

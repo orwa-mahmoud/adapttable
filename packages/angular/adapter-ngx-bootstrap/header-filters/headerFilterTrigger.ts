@@ -9,6 +9,7 @@ import {
 } from "@adapttable/angular";
 import {
   AdaptIcon,
+  AdaptPanelFocus,
   defaultFilterRegistry,
   type FilterHeaderControlProps,
   FILTERS_ICON,
@@ -17,6 +18,7 @@ import {
 } from "@adapttable/angular/adapter";
 import {
   AdaptAutoFilterForm,
+  ɵAdaptDialogToggle as AdaptDialogToggle,
   ɵinjectBootstrapOverlayContainer as injectBootstrapOverlayContainer,
 } from "@adapttable/ngx-bootstrap";
 import {
@@ -28,7 +30,6 @@ import {
 import {
   BsDropdownDirective,
   BsDropdownMenuDirective,
-  BsDropdownToggleDirective,
 } from "ngx-bootstrap/dropdown";
 
 /**
@@ -38,11 +39,12 @@ import {
 @Component({
   selector: "adapt-header-filter-trigger",
   imports: [
+    AdaptDialogToggle,
+    AdaptPanelFocus,
     AdaptAutoFilterForm,
     AdaptIcon,
     BsDropdownDirective,
     BsDropdownMenuDirective,
-    BsDropdownToggleDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -64,10 +66,9 @@ import {
         #trigger
         type="button"
         class="btn btn-outline-secondary btn-sm"
-        dropdownToggle
+        adaptDialogToggle
         style="list-style: none; cursor: pointer; display: inline-flex; align-items: center; padding: 2px"
         [attr.aria-label]="caption()"
-        aria-haspopup="dialog"
         [attr.aria-expanded]="overlay.open()"
         [attr.data-active]="active() ? '' : null"
       >
@@ -88,6 +89,7 @@ import {
             role="dialog"
             [attr.aria-label]="caption()"
             data-adapttable-part="filter-header-cell"
+            adaptPanelFocus
             style="inline-size: min(20rem, calc(100vw - 2rem)); padding: 0.5rem"
           >
             <adapt-auto-filter-form

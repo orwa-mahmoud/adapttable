@@ -9,7 +9,6 @@
 import {
   type AgentSession,
   type TableAgentBridge as NeutralBridge,
-  type TableAgentController,
   type TableAgentControllerOptions,
 } from "@adapttable/ai";
 import {
@@ -25,6 +24,7 @@ import {
   type FeatureProviderProps,
   FeatureStateScope,
   type StaticTableFeature,
+  useLatest,
   useTableRuntime,
 } from "@adapttable/react/adapter";
 import {
@@ -33,7 +33,7 @@ import {
   useDebugValue,
   useEffect,
   useLayoutEffect,
-  useRef,
+  useReducer,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -73,33 +73,23 @@ function TableAgentProvider({
 }: Readonly<FeatureProviderProps>): ReactNode {
   const options = (feature as TableAgentFeature).options;
   const runtime = useTableRuntime();
-  const optionsRef = useRef(options);
-  optionsRef.current = options;
-  const runtimeRef = useRef(runtime);
-  runtimeRef.current = runtime;
+  const optionsRef = useLatest(options);
+  const runtimeRef = useLatest(runtime);
   // A concrete provider update, rather than an empty `flushSync`, makes React
   // finish controlled-state work already queued by the reader before the
   // session takes its admission snapshot.
-  const [admissionTick, setAdmissionTick] = useState(0);
-  const flushAdmission = useRef<() => void>(() => undefined);
-  flushAdmission.current = () => {
-    flushSync(() => {
-      setAdmissionTick(admissionTick + 1);
-    });
-  };
+  const [, countAdmission] = useReducer((tick: number) => tick + 1, 0);
 
   // Built once and never during a render that is thrown away twice: the
   // controller opens nothing until `sync`, which only an effect calls.
-  const controllerRef = useRef<TableAgentController | null>(null);
-  controllerRef.current ??= createTableAgentController({
-    options: optionsRef,
-    runtime: runtimeRef,
-    flushAdmission: () => {
-      flushAdmission.current();
-    },
-    flush: flushSync,
-  });
-  const controller = controllerRef.current;
+  const [controller] = useState(() =>
+    createTableAgentController({
+      options: optionsRef,
+      runtime: runtimeRef,
+      flushAdmission: () => flushSync(countAdmission),
+      flush: flushSync,
+    })
+  );
 
   // The table as a store: subscribe where there is one to subscribe to, and
   // read the stamp on every render either way. React re-reads the stamp after

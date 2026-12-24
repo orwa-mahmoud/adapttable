@@ -187,12 +187,13 @@ export function DesktopTableChrome<TRow>(
       </Row>
     );
   });
-  const scroll = assembly.scroll;
+  const { bindScrollBox, boxStyle } = assembly.scroll;
+  const { theadRef } = header;
   const scrollBox = (
     <ScrollBox
-      ref={scroll.bindScrollBox}
+      ref={bindScrollBox}
       data-adapttable-part="scroll-box"
-      style={scroll.boxStyle}
+      style={boxStyle}
       {...withClass(names.scrollBox, props.scrollBoxProps)}
     >
       {props.beforeTable}
@@ -204,7 +205,7 @@ export function DesktopTableChrome<TRow>(
         {...withClass(names.table, props.tableProps)}
       >
         <Head
-          ref={header.theadRef}
+          ref={theadRef}
           data-adapttable-part="thead"
           {...withClass(names.thead, props.headProps)}
         >

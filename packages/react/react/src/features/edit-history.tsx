@@ -8,10 +8,11 @@
 
 import { type BatchEditHandler, type EditHistoryState } from "@adapttable/core";
 import { coreEditHistory } from "@adapttable/core/binding";
-import { type ReactNode, useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 
 import type { ColumnDef } from "../columnDef";
 import { asBatchGesture, useTableEditHistory } from "../editing/editHistory";
+import { useLatest } from "../hooks/useLatest";
 import type {
   ComposedTableProps,
   EditHistoryHandle,
@@ -145,10 +146,8 @@ function useReportHistory(
     readonly canRedo: boolean;
   }
 ): void {
-  const latest = useRef(history);
-  latest.current = history;
-  const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  const latest = useLatest(history);
+  const onChangeRef = useLatest(onChange);
   const actions = useMemo(
     () => ({
       undo: () => latest.current.undo(),
@@ -157,14 +156,14 @@ function useReportHistory(
         latest.current.clear();
       },
     }),
-    []
+    [latest]
   );
   const { canUndo, canRedo } = history;
   const wired = onChange !== undefined;
   useEffect(() => {
     if (!wired) return;
     onChangeRef.current?.({ ...actions, canUndo, canRedo });
-  }, [actions, canUndo, canRedo, wired]);
+  }, [actions, canUndo, canRedo, wired, onChangeRef]);
 }
 
 const DRAWS = [

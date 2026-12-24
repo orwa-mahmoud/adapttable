@@ -1,4 +1,8 @@
-import type { Direction, TableLabels } from "@adapttable/react/adapter";
+import {
+  type Direction,
+  type TableLabels,
+  useLatest,
+} from "@adapttable/react/adapter";
 import { type ReactNode, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
@@ -61,8 +65,7 @@ export function FilterPopover({
   children,
 }: Readonly<FilterPopoverProps>) {
   const portalContainer = usePortalContainer();
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const onCloseRef = useLatest(onClose);
   const rootRef = useRef<HTMLSpanElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -96,7 +99,7 @@ export function FilterPopover({
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, onCloseRef]);
 
   // The card sits at the end of the page: without the focus, the next Tab
   // would go on from the Filters button and miss it.

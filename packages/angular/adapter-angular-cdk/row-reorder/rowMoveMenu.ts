@@ -3,6 +3,8 @@
  * dialog when the move policy asks for one.
  */
 import {
+  AdaptMenuKeys,
+  AdaptPanelFocus,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
@@ -39,7 +41,7 @@ const REORDER_BUTTON = {
  * @public
  */
 @Component({
-  imports: [AdaptCdkPopover, A11yModule],
+  imports: [AdaptMenuKeys, AdaptPanelFocus, AdaptCdkPopover, A11yModule],
   selector: "adapt-row-move-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -70,9 +72,11 @@ const REORDER_BUTTON = {
       </ng-template>
       <ng-template #content>
         <div
-          role="menu"
-          [attr.aria-label]="p.label"
+          [attr.role]="p.confirmation ? null : 'menu'"
+          [attr.aria-label]="p.confirmation ? null : p.label"
           data-adapttable-part="row-move-menu-content"
+          adaptMenuKeys
+          adaptPanelFocus
           style="min-width: 12rem; padding: 0.5rem; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 0.375rem; background: Canvas; color: CanvasText"
         >
           @if (p.confirmation; as confirmation) {
@@ -94,6 +98,7 @@ const REORDER_BUTTON = {
                 {{ confirmation.confirmLabel }}
               </button>
               <button
+                cdkFocusInitial
                 cdkMonitorElementFocus
                 data-adapttable-cdk-control
                 type="button"

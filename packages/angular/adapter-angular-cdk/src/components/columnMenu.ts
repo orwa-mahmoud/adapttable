@@ -10,6 +10,7 @@ import {
   AdaptColumnMenuRowModel,
   AdaptIcon,
   AdaptLiveRegion,
+  AdaptPanelFocus,
 } from "@adapttable/angular/adapter";
 import { A11yModule } from "@angular/cdk/a11y";
 import { Dir, Directionality } from "@angular/cdk/bidi";
@@ -265,6 +266,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
 @Component({
   selector: "adapt-column-menu",
   imports: [
+    AdaptPanelFocus,
     Dir,
     OverlayModule,
     A11yModule,
@@ -289,7 +291,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         #origin="cdkOverlayOrigin"
         type="button"
         data-adapttable-part="column-menu-button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         style="flex-shrink: 0; white-space: nowrap"
         [attr.aria-expanded]="popover.open()"
         [attr.data-active]="popover.open() ? '' : null"
@@ -307,8 +309,10 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         [cdkConnectedOverlayPush]="true"
         cdkConnectedOverlayPanelClass="adapt-cdk-overlay"
       >
-        <fieldset
+        <div
+          role="dialog"
           #panel
+          adaptPanelFocus
           class="adapt-cdk-surface"
           data-adapttable-part="column-menu-panel"
           [attr.aria-label]="p.labels.columns"
@@ -407,7 +411,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
           >
             {{ p.labels.resetColumns }}
           </button>
-        </fieldset>
+        </div>
       </ng-template>
     </div>
   `,

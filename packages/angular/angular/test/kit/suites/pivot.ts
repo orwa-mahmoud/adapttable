@@ -23,6 +23,7 @@ export function pivotTests(
 ): readonly ConformanceTest[] {
   const { kitSelector } = kit;
   const pivotTableModel = kitComponent(kit, "pivotTableModel");
+  const AdaptPivotPanel = kitComponent(kit, "AdaptPivotPanel");
   return collectConformanceTests(({ describe, it }) => {
     /**
      * The native pivot panel, and the row header it draws for a pivot table.
@@ -36,6 +37,33 @@ export function pivotTests(
 
     const part = (name: string) =>
       document.querySelector<HTMLElement>(kitSelector(name));
+
+    describe("pivot panel", () => {
+      it("names an aggregation in the table's language", async () => {
+        const fixture = TestBed.createComponent(AdaptPivotPanel);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.componentRef.setInput("fields", FIELDS);
+        fixture.componentRef.setInput("config", {
+          rows: ["region"],
+          columns: [],
+          measures: [{ key: "amount", agg: "sum" }],
+        });
+        fixture.componentRef.setInput("onChange", () => undefined);
+        fixture.componentRef.setInput("labels", { selectionSum: "Summe" });
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        await fixture.whenStable();
+        const panel = part("pivot-panel")!;
+        const shown = [
+          panel.textContent,
+          ...[...panel.querySelectorAll("input")].map((input) => input.value),
+        ].join(" ");
+        // The measure's caption and the choice itself.
+        expect(shown.match(/Summe/g)?.length).toBeGreaterThan(1);
+        expect(shown).not.toMatch(/\bsum\b/);
+        fixture.destroy();
+      });
+    });
 
     describe("pivot row header", () => {
       it("names the part and indents a nested line", () => {

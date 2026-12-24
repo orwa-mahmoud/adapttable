@@ -49,6 +49,7 @@ function Frame({
   animate,
 }: Readonly<KitTableFrameProps>) {
   useMountStagger(rootRef, [rowCount, mobile], { enabled: animate });
+  const loadMoreRef = loadMore?.ref;
   return (
     <PortalContainerProvider value={fullscreenContainer}>
       <Box ref={rootRef} {...rootProps} p="3">
@@ -71,7 +72,7 @@ function Frame({
           {main}
           {loadMore && (
             <Flex
-              ref={loadMore.ref}
+              ref={loadMoreRef}
               data-adapttable-part="load-more"
               justify="center"
               py="2"

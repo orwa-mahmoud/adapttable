@@ -66,6 +66,7 @@ interface AggProps {
   readonly label: string;
   readonly value: AggregateName;
   readonly options: readonly AggregateName[];
+  readonly optionLabels: Readonly<Partial<Record<AggregateName, string>>>;
   readonly onChange: (next: AggregateName) => void;
 }
 
@@ -238,7 +239,9 @@ class AdaptPivotAdd {
   imports: [...TAIGA_CONTROLS],
   selector: "adapt-pivot-agg",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<tui-textfield [tuiTextfieldCleaner]="false"
+  template: `<tui-textfield
+    [tuiTextfieldCleaner]="false"
+    [stringify]="props().options | taigaLabels: props().optionLabels"
     ><input
       tuiSelect
       [attr.aria-label]="props().label"
@@ -246,7 +249,9 @@ class AdaptPivotAdd {
       (ngModelChange)="change($event)"
     /><tui-data-list *tuiDropdown>
       @for (option of props().options; track option) {
-        <button tuiOption type="button" [value]="option">{{ option }}</button>
+        <button tuiOption type="button" [value]="option">
+          {{ props().optionLabels[option] ?? option }}
+        </button>
       }
     </tui-data-list></tui-textfield
   >`,

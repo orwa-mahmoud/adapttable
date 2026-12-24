@@ -13,7 +13,7 @@ import {
   liveStageKey,
   sourceWindowStart,
 } from "@adapttable/core/binding";
-import { type ReactNode, useContext, useEffect, useRef } from "react";
+import { type ReactNode, useContext, useEffect } from "react";
 
 import { drawnColumns } from "../chrome/drawnColumns";
 import {
@@ -23,6 +23,7 @@ import {
   withFindMarks,
 } from "../find/findMarks";
 import { type FindInTableState, useFindInTable } from "../find/useFindInTable";
+import { useLatest } from "../hooks/useLatest";
 import { RowScrollContext } from "../virtual/rowScroll";
 import { FIND_BAR_RENDER } from "./areaRegions";
 import { useDrawnSource } from "./drawnRows";
@@ -104,8 +105,7 @@ function useScrollMatchIntoWindow<TRow>(
     ((row: TRow) => void) | null;
   // Keyed on the walk alone: rows arriving must not pull the reader back to a
   // match they scrolled away from, so the rest is read through a ref.
-  const latest = useRef({ rows, firstRowIndex, scrollToRow });
-  latest.current = { rows, firstRowIndex, scrollToRow };
+  const latest = useLatest({ rows, firstRowIndex, scrollToRow });
   useEffect(() => {
     const {
       rows: loaded,
@@ -115,7 +115,7 @@ function useScrollMatchIntoWindow<TRow>(
     if (!scroll) return;
     const row = findMatchRow(loaded, first, current);
     if (row !== undefined) scroll(row);
-  }, [current]);
+  }, [current, latest]);
 }
 
 /** Run find: the walk, its shortcut, and scrolling the match into view. */

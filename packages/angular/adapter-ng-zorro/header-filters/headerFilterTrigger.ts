@@ -5,6 +5,7 @@ import {
 } from "@adapttable/angular";
 import {
   AdaptIcon,
+  AdaptPanelFocus,
   defaultFilterRegistry,
   type FilterHeaderControlProps,
   FILTERS_ICON,
@@ -38,6 +39,7 @@ import { NzPopoverModule } from "ng-zorro-antd/popover";
 @Component({
   selector: "adapt-header-filter-trigger",
   imports: [
+    AdaptPanelFocus,
     AdaptAutoFilterForm,
     AdaptIcon,
     NzButtonModule,
@@ -87,6 +89,7 @@ import { NzPopoverModule } from "ng-zorro-antd/popover";
           [dir]="direction()"
           [attr.data-adapttable-header-filter]="overlay.sessionId"
           data-adapttable-part="filter-header-cell"
+          adaptPanelFocus
           style="min-width: 20rem; max-width: calc(100vw - 32px)"
         >
           <adapt-auto-filter-form

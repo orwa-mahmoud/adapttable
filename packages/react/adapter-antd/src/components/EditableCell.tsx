@@ -45,9 +45,10 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
+  const { focusRef } = ctrl;
   return (
     <AntCheckbox
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
       checked={checked}
@@ -71,11 +72,12 @@ function MultiSelect({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
+  const { focusRef } = ctrl;
   return (
     <AntSelect
       mode="multiple"
       status={statusOf(ctrl.error)}
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}
@@ -95,10 +97,11 @@ function Select({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
+  const { focusRef } = ctrl;
   return (
     <AntSelect
       status={statusOf(ctrl.error)}
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}
@@ -119,10 +122,11 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
+  const { focusRef } = ctrl;
   return (
     <AntInput
       status={statusOf(ctrl.error)}
-      ref={ctrl.focusRef}
+      ref={focusRef}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}

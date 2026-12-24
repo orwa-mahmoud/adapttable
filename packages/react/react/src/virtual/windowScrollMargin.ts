@@ -15,6 +15,9 @@ export {
   virtualListElement,
 } from "@adapttable/core/binding";
 
+const readElement = (ref: RefObject<Element | null> | undefined) =>
+  ref?.current ?? null;
+
 /**
  * Keep the window virtualizer's scroll margin equal to the list's document
  * offset. Call {@link UseMeasuredWindowScrollMargin.observe} with the desktop
@@ -34,9 +37,7 @@ export function useMeasuredWindowScrollMargin(
   const read = useCallback(() => {
     if (!enabled) return;
     setScrollMargin(
-      measureWindowScrollMargin(
-        nodeRef.current ?? fallbackRoot?.current ?? null
-      )
+      measureWindowScrollMargin(nodeRef.current ?? readElement(fallbackRoot))
     );
   }, [enabled, fallbackRoot, setScrollMargin]);
 

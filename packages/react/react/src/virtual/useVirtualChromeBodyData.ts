@@ -50,6 +50,7 @@ import { drawnColumns } from "../chrome/drawnColumns";
 import type { TableChrome } from "../chrome/tableChromeContract";
 import { useFeatureState } from "../features/featureState";
 import { ROW_DETAIL_STATE, ROW_PINNING_STATE } from "../features/stateKeys";
+import { useEventCallback } from "../hooks/useEventCallback";
 import type { ComposedTableProps } from "../props";
 import {
   type BodyChrome,
@@ -239,6 +240,9 @@ const ROW_ID_SEPARATOR = "\u0000";
  * the tree's, or the scrolled rows. Whatever is not a card takes a whole
  * line, and so does a card whose detail is open; the card after a separator
  * or a full-width row begins one.
+ *
+ * The React Compiler leaves this hook as it is: it reads `rowKey` through a
+ * ref while it renders, since only new rows can change what an id is.
  */
 function useCardLineItems<TRow>(
   cards: boolean,
@@ -476,7 +480,7 @@ const NO_KEYED_WINDOW: KeyedVirtualization = {
  * the row's index, a grouped or chrome.tree window by its entry key. A row already
  * in the window is left where it is, so a call never fights the reader.
  *
- * The callback is stable and reads the current window through a ref.
+ * The callback is stable and reads the committed window.
  */
 function useRowScroll<TRow>(options: {
   rowKey: (row: TRow) => string;
@@ -491,12 +495,10 @@ function useRowScroll<TRow>(options: {
     keys: readonly string[];
   };
 }): (row: TRow) => void {
-  const latest = useRef(options);
-  latest.current = options;
-  return useCallback((row: TRow) => {
-    const { rowKey, flat, keyed } = latest.current;
+  return useEventCallback((row: TRow) => {
+    const { rowKey, flat, keyed } = options;
     const target = rowScrollTarget(row, rowKey, flat, keyed);
     if (!target) return;
     (target.window === "flat" ? flat : keyed).scrollToIndex(target.index);
-  }, []);
+  });
 }

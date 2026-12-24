@@ -3,6 +3,8 @@
  * dialog when the move policy asks for one.
  */
 import {
+  AdaptMenuKeys,
+  AdaptPanelFocus,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
@@ -47,6 +49,8 @@ const REORDER_BUTTON = {
  */
 @Component({
   imports: [
+    AdaptMenuKeys,
+    AdaptPanelFocus,
     HlmButton,
     BrnPopover,
     BrnPopoverContent,
@@ -76,11 +80,13 @@ const REORDER_BUTTON = {
         ⋮</button
       ><ng-template brnPopoverContent>
         <div
-          role="menu"
-          [attr.aria-label]="p.label"
+          [attr.role]="p.confirmation ? null : 'menu'"
+          [attr.aria-label]="p.confirmation ? null : p.label"
           class="at-spartan-surface at-spartan-popover"
           data-adapttable-kit="spartan"
           data-adapttable-part="row-move-menu-content"
+          adaptMenuKeys
+          adaptPanelFocus
         >
           @if (p.confirmation; as confirmation) {
             <div
@@ -98,6 +104,7 @@ const REORDER_BUTTON = {
                 {{ confirmation.confirmLabel }}
               </button>
               <button
+                adaptPanelFocus
                 adaptHlmButton
                 type="button"
                 (click)="finish(confirmation.onCancel)"

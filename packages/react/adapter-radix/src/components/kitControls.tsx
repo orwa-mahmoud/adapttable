@@ -24,6 +24,8 @@ import {
   headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
+  useLatest,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import {
   Button as UiButton,
@@ -33,7 +35,7 @@ import {
   Popover as RadixPopover,
   Text,
 } from "@radix-ui/themes";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -161,14 +163,10 @@ function RowMoveMenu({
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
   const portalContainer = usePortalContainer();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOpenForQuestion(confirmation);
   const [direction, setDirection] = useState<"ltr" | "rtl">("ltr");
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const confirmationRef = useRef(confirmation);
-  confirmationRef.current = confirmation;
-  useEffect(() => {
-    if (confirmation) setOpen(true);
-  }, [confirmation]);
+  const confirmationRef = useLatest(confirmation);
 
   const restoreTriggerFocus = () => {
     queueMicrotask(() => restoreFocusSoon(triggerRef.current));

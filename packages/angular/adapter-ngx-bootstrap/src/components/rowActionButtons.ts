@@ -10,6 +10,8 @@ import type {
   TableLabels,
 } from "@adapttable/angular";
 import {
+  AdaptMenuKeys,
+  AdaptPanelFocus,
   resolveDisabledReason,
   resolveRenderer,
   rowActionIcon,
@@ -48,6 +50,8 @@ let nextRowActionsId = 0;
 @Component({
   selector: "adapt-row-actions",
   imports: [
+    AdaptMenuKeys,
+    AdaptPanelFocus,
     AdaptTooltip,
     NgComponentOutlet,
     NgTemplateOutlet,

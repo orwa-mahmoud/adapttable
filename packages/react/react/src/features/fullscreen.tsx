@@ -39,22 +39,31 @@ function renderWithFullscreen<TRow>(
   };
 }
 
+/**
+ * The table's root element, once there is one. Read from the ref during
+ * render it is still null, and the button would do nothing until something
+ * else happened to re-render the table. A passive effect runs after every ref
+ * in the commit is attached, wherever the root sits; it follows each shell
+ * render, since one can swap the root (loading to table).
+ */
+function useCommittedRoot<TRow>(
+  shell: LiveStageProps<TRow>["shell"]
+): HTMLElement | null {
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const { rootRef } = shell.chrome;
+    setElement(rootRef.current);
+  }, [shell]);
+  return element;
+}
+
 /** Hand the committed table root to the fullscreen slot. */
 function FullscreenStage<TRow>({
   shell,
   live,
   children,
 }: LiveStageProps<TRow>): ReactNode {
-  // The root exists only once the table has committed. Read from the ref
-  // during render it is still null, and the button would do nothing until
-  // something else happened to re-render the table. A passive effect runs
-  // after every ref in the commit is attached, wherever the root sits; it
-  // follows each shell render, since one can swap the root (loading to table).
-  const rootRef = shell.chrome.rootRef;
-  const [element, setElement] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    setElement(rootRef.current);
-  }, [rootRef, shell]);
+  const element = useCommittedRoot(shell);
   const fullscreenProps = {
     element,
     children: renderWithFullscreen(live, children),

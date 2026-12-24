@@ -1,4 +1,5 @@
 import {
+  AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
 } from "@adapttable/angular/adapter";
@@ -42,7 +43,7 @@ const MIN_ROOM_BELOW = 160;
  */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [...TAIGA_CONTROLS, NgTemplateOutlet],
+  imports: [AdaptPanelFocus, ...TAIGA_CONTROLS, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -66,6 +67,7 @@ const MIN_ROOM_BELOW = 160;
       @if (p.open) {
         <div
           #card
+          adaptPanelFocus
           [style.max-height.px]="availableHeight()"
           style="box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; width: 340px; max-width: calc(100vw - 32px)"
           data-taiga-part="filters-popover"

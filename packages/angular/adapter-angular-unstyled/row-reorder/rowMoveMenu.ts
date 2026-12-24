@@ -3,6 +3,8 @@
  * dialog when the move policy asks for one.
  */
 import {
+  AdaptMenuKeys,
+  AdaptPanelFocus,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
@@ -35,6 +37,7 @@ const REORDER_BUTTON = {
  * @public
  */
 @Component({
+  imports: [AdaptMenuKeys, AdaptPanelFocus],
   selector: "adapt-row-move-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
@@ -43,6 +46,7 @@ const REORDER_BUTTON = {
     <details
       #details
       data-adapttable-part="row-move-menu"
+      (toggle)="details.open && keys.focusFirst()"
       style="display: inline-block; position: relative"
     >
       <summary
@@ -54,9 +58,11 @@ const REORDER_BUTTON = {
         ⋮
       </summary>
       <div
-        role="menu"
-        [attr.aria-label]="p.label"
+        [attr.role]="p.confirmation ? null : 'menu'"
+        [attr.aria-label]="p.confirmation ? null : p.label"
         data-adapttable-part="row-move-menu-content"
+        adaptMenuKeys
+        #keys="adaptMenuKeys"
         style="position: absolute; z-index: 20; inset-inline-start: 0; min-width: 12rem; padding: 0.5rem; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 0.375rem; background: Canvas; color: CanvasText"
       >
         @if (p.confirmation; as confirmation) {
@@ -70,7 +76,11 @@ const REORDER_BUTTON = {
             <button type="button" (click)="finish(confirmation.onConfirm)">
               {{ confirmation.confirmLabel }}
             </button>
-            <button type="button" (click)="finish(confirmation.onCancel)">
+            <button
+              adaptPanelFocus
+              type="button"
+              (click)="finish(confirmation.onCancel)"
+            >
               {{ confirmation.cancelLabel }}
             </button>
           </div>
