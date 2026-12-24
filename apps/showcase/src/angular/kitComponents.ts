@@ -113,7 +113,6 @@ export class AdaptShowcaseTable<TRow> implements OnInit {
     const mode = this.filtersMode();
     const fields = this.filterFields();
     const policy = this.editConflictPolicy();
-    const flashing = this.isCellFlashing();
     const rest = this.features().map((feature) => {
       const editing =
         feature.id === "editing" ||
@@ -125,7 +124,6 @@ export class AdaptShowcaseTable<TRow> implements OnInit {
       } else if (editing) {
         extra = {
           ...(policy === undefined ? {} : { editConflictPolicy: policy }),
-          ...(flashing === undefined ? {} : { isCellFlashing: flashing }),
         };
       }
       if (!extra || Object.keys(extra).length === 0) return feature;
@@ -158,6 +156,7 @@ export class AdaptShowcaseTable<TRow> implements OnInit {
           : []),
         inputBinding("data", this.data),
         inputBinding("source", this.source),
+        inputBinding("isCellFlashing", this.isCellFlashing),
         inputBinding("onViewChange", this.onViewChange),
         inputBinding("loading", this.loading),
         inputBinding("error", this.error),
