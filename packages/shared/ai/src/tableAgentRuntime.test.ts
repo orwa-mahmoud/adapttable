@@ -1169,6 +1169,38 @@ describe("rows read and resolved from the runtime view", () => {
     ]);
   });
 
+  it("reads nested columns, and nothing of a cell its column leaves empty", async () => {
+    const rows = [
+      { id: "1", salary: 170, office: { city: "Paris" } },
+      { id: "2", salary: 150, office: { city: "Lyon" } },
+    ];
+    const columns = [
+      { key: "office.city" },
+      {
+        key: "salary",
+        accessor: (row: unknown) =>
+          fieldOf(row, "id") === "1" ? null : fieldOf(row, "salary"),
+      },
+    ];
+    const { groupingState } = wiredView();
+    const { session } = probed(
+      { columns: { "office.city": {}, salary: {} } },
+      bareView({
+        rows,
+        groupingState: groupingState && { ...groupingState, columns },
+      })
+    );
+
+    const window = valueOf(
+      await callApply(session, "readRows", { offset: 0, limit: 5 })
+    ) as RowWindow;
+
+    expect(window.rows.map((row) => row.cells)).toEqual([
+      { "office.city": "Paris", salary: null },
+      { "office.city": "Lyon", salary: 150 },
+    ]);
+  });
+
   it("reads nothing before there is a view", async () => {
     const { session } = probed({}, undefined);
 
@@ -1749,6 +1781,30 @@ describe("readerResolver", () => {
     expect(resolve.readable("name")).toBe(true);
     expect(resolve.columnLabel("name")).toBe("Full name");
     expect(resolve.columnLabel("team")).toBeUndefined();
+  });
+
+  it("shows no value of a cell its column leaves empty", () => {
+    const { table } = neutralTable([
+      { key: "name" },
+      { key: "salary", accessor: () => "" },
+    ]);
+    const { groupingState } = wiredView();
+    const resolve = readerResolver(
+      runtimeOver(
+        bareView({
+          neutralTable: table,
+          groupingState: groupingState && {
+            ...groupingState,
+            columns: table.columns,
+          },
+        })
+      ),
+      undefined
+    );
+
+    expect(resolve.cellValue("1", "name")).toBe("Ada");
+    expect(resolve.cellValue("1", "salary")).toBeUndefined();
+    expect(table.cellValue(ADA, "salary")).toBeNull();
   });
 
   it("reads every column as readable when the host restricts none", () => {
