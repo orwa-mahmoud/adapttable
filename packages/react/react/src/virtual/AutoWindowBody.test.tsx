@@ -16,6 +16,7 @@ import { virtualize } from "../features/virtualize";
 import { useFrontendData } from "../source/useFrontendData";
 import { createMemoryAdapter } from "../url/adapter";
 import { useTableChrome } from "../useTableChrome";
+import { views } from "../views/views";
 import { AutoWindow } from "./AutoWindow";
 import type { ChromeBodyData } from "./chromeBodyShared";
 import type { LoadedWindow } from "./windowLoader";
@@ -359,6 +360,14 @@ describe("a long table that never windows by itself", () => {
 
   it("has a column whose cells span rows", () => {
     everyRow({ columns: [{ key: "name", header: "Name", rowSpan: 2 }] });
+  });
+
+  it("is drawn by a layout of the host's own", () => {
+    const lines = views<Row>({
+      defaultMode: "lines",
+      modes: [{ key: "lines", label: "Lines", render: () => null }],
+    });
+    everyRow({ features: [lines] });
   });
 
   it("is drawn by a kit whose library windows the rows", () => {
