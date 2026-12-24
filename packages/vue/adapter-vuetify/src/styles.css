@@ -355,6 +355,17 @@
 .adapttable-vuetify [data-adapttable-part="chip"] {
   display: inline-flex;
   align-items: center;
+  max-inline-size: 100%;
+}
+/* A long value wraps, and the chip grows with it. */
+.adapttable-vuetify [data-adapttable-part="chip"] .v-chip {
+  block-size: auto;
+  min-block-size: calc(var(--v-chip-height) + 0px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.adapttable-vuetify [data-adapttable-part="chip"] .v-chip__content {
+  min-inline-size: 0;
 }
 .adapttable-vuetify [data-adapttable-part="chip"] .v-chip__append {
   margin-inline: 0.25rem -0.5rem;

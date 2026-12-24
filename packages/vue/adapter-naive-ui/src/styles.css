@@ -285,14 +285,19 @@
   align-items: center;
   max-inline-size: 100%;
 }
+/* A long value wraps, and the tag grows with it. */
 .adapttable-naive [data-adapttable-part="chip"] .n-tag {
+  block-size: auto;
+  min-block-size: var(--n-height);
   max-inline-size: 100%;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 .adapttable-naive [data-adapttable-part="chip"] .n-tag__content {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  min-inline-size: 0;
 }
 @media (pointer: coarse) {
   .adapttable-naive [data-adapttable-part="chip"] .n-tag {

@@ -347,6 +347,7 @@
 }
 .adapttable-quasar-chip .q-chip__content {
   gap: 0.25rem;
+  white-space: normal;
 }
 .adapttable-quasar [data-adapttable-part="chip-remove"] {
   flex: 0 0 auto;
@@ -355,7 +356,7 @@
   min-block-size: 2rem;
 }
 @media (max-width: 767px) {
-  .adapttable-quasar [data-adapttable-part="chip-remove"] {
+  .adapttable-quasar .q-btn[data-adapttable-part="chip-remove"] {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
