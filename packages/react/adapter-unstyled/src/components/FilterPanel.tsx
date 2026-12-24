@@ -76,13 +76,20 @@ export function FilterPanel({
     const trigger = document.activeElement as HTMLElement | null;
     panelRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
+      // A layer over the drawer has answered already.
+      if (event.defaultPrevented) return;
       if (event.key === "Escape" && !isComposingKey(event)) {
+        event.preventDefault();
         onCloseRef.current();
         return;
       }
       if (event.key !== "Tab") return;
       const panel = panelRef.current;
       if (!panel) return;
+      // A modal opened over the drawer, such as the command palette, keeps the
+      // focus in itself.
+      const modal = document.activeElement?.closest('[aria-modal="true"]');
+      if (modal && modal !== panel) return;
       const focusables = panel.querySelectorAll<HTMLElement>(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
       );

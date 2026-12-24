@@ -409,7 +409,7 @@ function RowMoveMenu({
   useEffect(() => {
     if (!confirmation) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
       finishRef.current(confirmation.onCancel);
     };
