@@ -13,9 +13,15 @@ import {
   type KitTextInputProps,
   type KitTextProps,
   mergeRefs,
+  OVERLAY_LAYER,
 } from "@adapttable/react/adapter";
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import { forwardRef, type ReactElement, useState } from "react";
+import {
+  type CSSProperties,
+  forwardRef,
+  type ReactElement,
+  useState,
+} from "react";
 
 import {
   Button as UiButton,
@@ -210,6 +216,12 @@ export function Divider({
 
 const noop = (): void => undefined;
 
+/**
+ * Base UI moves the positioner with a transform, so the layer goes there: on
+ * the popup inside it, sticky headers and pinned cells would cover the panel.
+ */
+const FLOATING: CSSProperties = { zIndex: OVERLAY_LAYER.panel };
+
 /** An anchored panel under its trigger, portalled into the table's theme. */
 export function Popover({
   trigger,
@@ -248,7 +260,12 @@ export function Popover({
         }
       />
       <BasePopover.Portal container={portalContainer}>
-        <BasePopover.Positioner side="bottom" align="start" sideOffset={4}>
+        <BasePopover.Positioner
+          style={FLOATING}
+          side="bottom"
+          align="start"
+          sideOffset={4}
+        >
           <BasePopover.Popup
             dir={dir}
             aria-label={ariaLabel}
