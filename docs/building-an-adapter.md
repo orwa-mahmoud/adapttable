@@ -432,7 +432,10 @@ same model, each kit's pixels.
   `kit.body`, `kit.skeleton`, `kit.empty` or `kit.error` for the region the
   table is in, and hands `kit.Frame` the finished regions as
   `KitTableFrameProps`: `announcers`, `toolbar`, `bars`, `main`, `loadMore`,
-  `footers` and `overlays`, in reading order.
+  `footers` and `overlays`, in reading order. When a header filter matches no
+  row (`chrome.emptyUnderHeader`) it calls `kit.body` without rows and draws
+  `kit.empty` below it; a kit whose library shows an empty table itself sets
+  `emptyInTable: true` and draws that view inside its table.
 - **By hand, two components.** `DataTableContent` does the rendering inside
   the providers.
 - **`useDataTableShell(props, renderAutoForm)`** resolves the tier

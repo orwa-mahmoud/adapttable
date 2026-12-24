@@ -328,7 +328,8 @@ The pieces behind the auto-built forms are exported for custom filter UIs:
   header mode on its own and hides the toolbar Filters button beside the header
   cells unless the AND/OR tree needs it (`resolveFilterMode` /
   `FilterChromeMode`). Cards have no header cells, so the button stays and the
-  panel holds the fields. See
+  panel holds the fields. When no row matches, the header and its open filter
+  stay, with the empty view in the place of the rows. See
   [header filters](./header-filters.md). `FilterHeaderRow` /
   `FilterHeaderControl` over `FilterHeaderChrome` / `FilterHeaderControlChrome`
   are the building blocks for a custom header. Helpers `filterDefForColumn`

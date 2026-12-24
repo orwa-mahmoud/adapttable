@@ -266,6 +266,11 @@ export interface KitTable {
     labels: Required<TableLabels>,
     shape: KitSkeletonShape
   ) => ReactNode;
+  /**
+   * The kit's own table draws the empty view in the place of its rows, so
+   * under a header that stays (`chrome.emptyUnderHeader`) none is added below.
+   */
+  readonly emptyInTable?: boolean;
   /** The no-data view; `onClear` is set when filters hid every row. */
   readonly empty: (
     labels: Required<TableLabels>,
@@ -328,15 +333,27 @@ function builtInBodyOf<TRow>(
       )
     );
   }
-  if (chrome.body === "empty") {
+  const { emptyUnderHeader = false } = chrome;
+  let empty: ReactNode;
+  if (
+    chrome.body === "empty" &&
+    !(emptyUnderHeader && kit.emptyInTable === true)
+  ) {
     const noResults = chrome.emptyVariant === "noResults";
-    return (
+    empty =
       (noResults ? slots?.noResults : undefined) ??
       slots?.empty ??
-      kit.empty(labels, noResults ? chrome.clearSearchAndFilters : undefined)
-    );
+      kit.empty(labels, noResults ? chrome.clearSearchAndFilters : undefined);
   }
-  return kit.body(view, headerOffset, props);
+  if (chrome.body === "empty" && !emptyUnderHeader) return empty;
+  // One shape with and without rows: the header, its open filter and the
+  // focus in it stay the same elements while the rows come and go.
+  return (
+    <>
+      {kit.body(view, headerOffset, props)}
+      {empty}
+    </>
+  );
 }
 
 /** Whether rows are left to load by a control or a marker below the table. */

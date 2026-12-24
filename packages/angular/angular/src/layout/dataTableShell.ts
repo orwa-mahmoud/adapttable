@@ -110,6 +110,7 @@ import {
   BATCH_EDIT_BAR,
   BULK_BAR,
   type BulkBarSlotProps,
+  chromeEmptyUnderHeader,
   chromeFeatureNotices,
   COLUMN_MENU,
   type ColumnMenuSlotProps,
@@ -470,6 +471,12 @@ function cellAttrsWithFind<TRow>(
  * @public
  */
 export interface TableView<TRow> extends TableSurfaceView<TRow> {
+  /**
+   * The empty view stands under the header, in the place of the rows: the
+   * columns' filters are in the header and one of them, or the search, matched
+   * nothing. The table's `bodyRegion` is `"empty"` then too.
+   */
+  readonly emptyUnderHeader?: Signal<boolean>;
   /** A host template or component replacing the resolved row actions. */
   readonly renderRowActions: Signal<RowActionsRenderer<TRow> | undefined>;
   /** The host's live changed-cell marks, shared by cells and card values. */
@@ -845,6 +852,24 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    */
   protected readonly noResults = computed(
     () => this.view()?.table.emptyVariant() === "noResults"
+  );
+  /**
+   * Whether the empty view stands under a header that stays.
+   *
+   * @internal
+   */
+  protected readonly emptyUnderHeader = computed(
+    () => this.view()?.emptyUnderHeader?.() ?? false
+  );
+  /**
+   * The body region the template draws. A table that keeps its header over the
+   * empty view stays the desktop table, so the header, its open filter and the
+   * focus in it stay the same elements.
+   *
+   * @internal
+   */
+  protected readonly drawnRegion = computed(() =>
+    this.emptyUnderHeader() ? "desktop" : this.view()?.table.bodyRegion()
   );
 
   /** The Columns menu's slot. @internal */
@@ -2431,7 +2456,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const stickyToolbar = resources.use("sticky-toolbar", [], (injector) =>
       this.stickyToolbarLayout(injector)
     );
+    const emptyUnderHeader = computed(() =>
+      chromeEmptyUnderHeader({
+        body: table.bodyRegion(),
+        emptyVariant: table.emptyVariant(),
+        headerFilters: headerOn,
+        isMobile: table.isMobile(),
+      })
+    );
     const surface = buildSurfaceBody({
+      emptyUnderHeader,
       table,
       bodyWindow,
       columnWindow,
@@ -2578,6 +2612,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       })
     );
     this.view.set({
+      emptyUnderHeader,
       table: viewTable,
       classNames: this.classNames,
       renderCard: this.renderCard,

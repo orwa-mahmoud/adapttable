@@ -248,6 +248,11 @@ export interface SharedTableRenderProps<TRow> {
    */
   fitColumns?: boolean;
   /**
+   * No row matched and the header stays for the filters in it: the table draws
+   * neither extra rows nor column totals, which belong to the rows.
+   */
+  emptyUnderHeader?: boolean;
+  /**
    * Compact per-column filter row under the header. Desktop only.
    * Driven by `filterDefs` and the source extra bag.
    */

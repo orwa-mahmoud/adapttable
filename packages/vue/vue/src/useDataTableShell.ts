@@ -10,6 +10,7 @@ import {
   ACTIVE_FILTER_CHIPS,
   AGENT_APPROVAL,
   AGENT_APPROVAL_STATE,
+  chromeEmptyUnderHeader,
   commitRowRekeys,
   createFillsKeeper,
   createTableStore,
@@ -945,9 +946,21 @@ export function useDataTableShell<TRow>(
   };
   const renameColumn = (key: string, name: string): void =>
     table.layout.value.setName(key, name);
+  // The empty view stands under the header: header filters are composed and
+  // one of them, or the search, matched nothing. A host view draws its own.
+  const emptyUnderHeader = computed(() =>
+    chromeEmptyUnderHeader({
+      body: table.bodyRegion.value,
+      emptyVariant: table.emptyVariant.value,
+      headerFilters:
+        headerFilters.value !== undefined && views.value?.body === undefined,
+      isMobile: table.isMobile.value,
+    })
+  );
+  // The host's totals describe rows; with none under the header, none is asked.
   const summaryCells = useSummaryCells(
     () => table.source.value.rows,
-    () => resolved.value.summaryRow
+    () => (emptyUnderHeader.value ? undefined : resolved.value.summaryRow)
   );
   const desktopSummary = useTableSummaryModel(
     table,
@@ -1243,6 +1256,7 @@ export function useDataTableShell<TRow>(
     mobile,
     bodyProjection: body,
     bodyWindow,
+    emptyUnderHeader,
     rowReorder,
     state,
     active,

@@ -60,6 +60,32 @@ export function chromeEmptyVariant(input: {
 }
 
 /**
+ * Whether an empty view stands under a header that stays, in the place of the
+ * rows, instead of replacing the table: only while the columns' filters live
+ * in the header and a search or filter matched nothing. The reader is typing
+ * in that header, so the field, its popover and the focus have to outlive the
+ * rows. A card list has no header, so a phone's empty view stands alone.
+ *
+ * @param input - The body region, why it is empty, and where the filters are.
+ * @returns Whether to draw the table without rows above the empty view.
+ *
+ * @public
+ */
+export function chromeEmptyUnderHeader(input: {
+  readonly body: ChromeBodyRegion;
+  readonly emptyVariant: "noData" | "noResults";
+  readonly headerFilters: boolean;
+  readonly isMobile: boolean;
+}): boolean {
+  return (
+    input.headerFilters &&
+    input.body === "empty" &&
+    input.emptyVariant === "noResults" &&
+    !input.isMobile
+  );
+}
+
+/**
  * Whether a background refresh is in flight: fetching, but neither the
  * first load nor a load-more, so the rows on screen may be stale.
  *

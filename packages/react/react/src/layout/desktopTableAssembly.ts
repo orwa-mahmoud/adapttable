@@ -704,7 +704,7 @@ export function useDesktopTableAssembly<TRow>(
     rowStyle,
     rowHeight,
     renderRowDetail,
-    summaryRow,
+    emptyUnderHeader = false,
     expansion,
     editing,
     grouping,
@@ -736,7 +736,6 @@ export function useDesktopTableAssembly<TRow>(
     fitColumns,
     tree,
     getCellSpan,
-    extraRows,
     headerFilters,
     filterDefs,
     rowActionsLayout,
@@ -744,6 +743,9 @@ export function useDesktopTableAssembly<TRow>(
     renderRowActions,
     assembly,
   } = props;
+  // The host's extra rows and totals describe rows; with none, neither is asked.
+  const extraRows = emptyUnderHeader ? undefined : props.extraRows;
+  const summaryRow = emptyUnderHeader ? undefined : props.summaryRow;
   // A window draws some of a tree's rows; the grid states how many there are.
   const everyNode = useFeatureState(TREE_STATE)?.entries;
   const assemblyFns = resolveAssembly(assembly);
@@ -899,7 +901,8 @@ export function useDesktopTableAssembly<TRow>(
   );
   const headerBand = headerPlan?.length ?? 1;
   const summary = useSummaryCells(summaryRow, rows);
-  const showColumnFooter = summary !== undefined || columnsHaveFooter(columns);
+  const showColumnFooter =
+    !emptyUnderHeader && (summary !== undefined || columnsHaveFooter(columns));
 
   const resolvedTableStyle: CSSProperties | undefined = desktopTableStyle(
     columns,

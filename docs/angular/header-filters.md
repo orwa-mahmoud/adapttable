@@ -74,6 +74,11 @@ table draws them; `filters(defs, { fields: true })` keeps the list in the panel
 as well. Mobile cards have no column-header funnels, so their panel holds the
 fields beside the builder.
 
+When a search or filter hides every row, the header stays with the open
+overlay, its field and the focus, and the empty view with its "Clear all"
+stands below it, in the place of the rows. A table with no data at all shows
+the empty view alone.
+
 ## A compact row in a custom table
 
 The same secondary entry exports `AdaptFilterHeaderRow` and

@@ -963,6 +963,7 @@ export {
   cardSetSize,
   type ChromeBodyRegion,
   chromeBodyRegion,
+  chromeEmptyUnderHeader,
   chromeEmptyVariant,
   chromeFeatureNotices,
   type ChromeFeatureNoticesInput,

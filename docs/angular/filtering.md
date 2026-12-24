@@ -167,6 +167,9 @@ available with mobile cards. Supply `[labels]` and `dir="rtl"` for translated co
 direction-aware placement, and `[locale]` so the choices of an `"auto"`
 select filter read the locale's field.
 
+When no row matches and [header filters](./header-filters.md) are on, the header
+and its open filter stay, with the empty view below them.
+
 Filters, operators and the nested tree participate in [URL state](./url-state.md)
 and [saved views](./saved-views.md). Removing a chip removes its own value;
 Clear all clears both simple filters and the tree. `[onClearFilters]` is told

@@ -282,7 +282,37 @@
           />
         }
       } @else {
-        @switch (v.table.bodyRegion()) {
+        <ng-template #emptyState>
+          @if (emptyView(); as template) {
+            <ng-container
+              [ngTemplateOutlet]="template"
+              [ngTemplateOutletContext]="{
+                $implicit: noResults(),
+                clear: v.table.clearSearchAndFilters,
+              }"
+            />
+          } @else {
+            <output data-adapttable-part="empty">
+              {{
+                noResults()
+                  ? v.table.labels().noResults
+                  : v.table.labels().noData
+              }}
+              @if (noResults()) {
+                <button
+                  mat-button
+                  type="button"
+                  class="adapt-material-empty-clear"
+                  data-adapttable-part="empty-clear"
+                  (click)="v.table.clearSearchAndFilters()"
+                >
+                  {{ v.table.labels().clearAll }}
+                </button>
+              }
+            </output>
+          }
+        </ng-template>
+        @switch (drawnRegion()) {
           @case ("skeleton") {
             @if (loadingView(); as template) {
               <ng-container [ngTemplateOutlet]="template" />
@@ -297,34 +327,7 @@
             }
           }
           @case ("empty") {
-            @if (emptyView(); as template) {
-              <ng-container
-                [ngTemplateOutlet]="template"
-                [ngTemplateOutletContext]="{
-                  $implicit: noResults(),
-                  clear: v.table.clearSearchAndFilters,
-                }"
-              />
-            } @else {
-              <output data-adapttable-part="empty">
-                {{
-                  noResults()
-                    ? v.table.labels().noResults
-                    : v.table.labels().noData
-                }}
-                @if (noResults()) {
-                  <button
-                    mat-button
-                    type="button"
-                    class="adapt-material-empty-clear"
-                    data-adapttable-part="empty-clear"
-                    (click)="v.table.clearSearchAndFilters()"
-                  >
-                    {{ v.table.labels().clearAll }}
-                  </button>
-                }
-              </output>
-            }
+            <ng-container [ngTemplateOutlet]="emptyState" />
           }
           @case ("mobile") {
             <adapt-mobile-cards
@@ -342,6 +345,9 @@
               [maxHeight]="maxHeight()"
             />
           }
+        }
+        @if (emptyUnderHeader()) {
+          <ng-container [ngTemplateOutlet]="emptyState" />
         }
       }
     </adapt-table-region>

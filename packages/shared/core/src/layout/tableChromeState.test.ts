@@ -15,6 +15,7 @@ import {
   applyFeatureNoticesAttribute,
   cardSetSize,
   chromeBodyRegion,
+  chromeEmptyUnderHeader,
   chromeEmptyVariant,
   chromeFeatureNotices,
   type ChromeFeatureNoticesInput,
@@ -91,6 +92,32 @@ describe("chromeEmptyVariant", () => {
     expect(chromeEmptyVariant({ activeFilterCount: 0, search: "ada" })).toBe(
       "noResults"
     );
+  });
+});
+
+describe("chromeEmptyUnderHeader", () => {
+  const filtered = {
+    body: "empty",
+    emptyVariant: "noResults",
+    headerFilters: true,
+    isMobile: false,
+  } as const;
+
+  it("keeps the header when a filter in it matched nothing", () => {
+    expect(chromeEmptyUnderHeader(filtered)).toBe(true);
+  });
+
+  it("leaves every other table as its body region says", () => {
+    expect(chromeEmptyUnderHeader({ ...filtered, headerFilters: false })).toBe(
+      false
+    );
+    expect(
+      chromeEmptyUnderHeader({ ...filtered, emptyVariant: "noData" })
+    ).toBe(false);
+    expect(chromeEmptyUnderHeader({ ...filtered, isMobile: true })).toBe(false);
+    for (const body of ["skeleton", "mobile", "desktop"] as const) {
+      expect(chromeEmptyUnderHeader({ ...filtered, body })).toBe(false);
+    }
   });
 });
 

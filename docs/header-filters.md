@@ -126,6 +126,11 @@ declarations and the standalone definitions into a filter runtime;
   dropdown the kit portals out of the overlay (a select menu, a date picker)
   is not treated as an outside click. A true outside press or **Escape**
   closes it.
+- **When nothing matches.** The header stays while a search or filter hides
+  every row, with the open overlay, its field and the focus, so a typo is
+  corrected where it was typed. The kit's empty view, or your `slots.noResults`,
+  stands in the place of the rows with its "Clear all"; column totals and extra
+  rows go with the rows. A table with no data at all shows the empty view alone.
 - **`headerFilters({ closeOnSelect: true })`.** Off by default. When set, the overlay also
   closes after a finished single-control write: a `select` or `boolean`
   value, or a valueless operator such as "Is empty". Typed text, range bounds
