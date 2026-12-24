@@ -1,11 +1,11 @@
 ---
-"@adapttable/angular": patch
+"@adapttable/angular": minor
 "@adapttable/ant-design-vue": patch
 "@adapttable/antd": patch
 "@adapttable/base-ui": patch
 "@adapttable/bootstrap-vue-next": patch
 "@adapttable/chakra": patch
-"@adapttable/core": patch
+"@adapttable/core": minor
 "@adapttable/element-plus": patch
 "@adapttable/i18n": patch
 "@adapttable/mantine": patch
@@ -14,12 +14,12 @@
 "@adapttable/nuxt-ui": patch
 "@adapttable/quasar": patch
 "@adapttable/radix": patch
-"@adapttable/react": patch
+"@adapttable/react": minor
 "@adapttable/reka-ui": patch
 "@adapttable/shadcn": patch
 "@adapttable/shadcn-vue": patch
 "@adapttable/unstyled": patch
-"@adapttable/vue": patch
+"@adapttable/vue": minor
 "@adapttable/vue-ark-ui": patch
 "@adapttable/vue-headless-ui": patch
 "@adapttable/vue-unstyled": patch

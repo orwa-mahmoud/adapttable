@@ -1,5 +1,5 @@
 ---
-"@adapttable/vue": patch
+"@adapttable/vue": minor
 ---
 
 Vue tables answer as the React and Angular ones do.

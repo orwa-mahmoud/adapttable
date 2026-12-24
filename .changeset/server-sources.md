@@ -4,6 +4,7 @@
 "@adapttable/ng-zorro": patch
 "@adapttable/ngx-bootstrap": patch
 "@adapttable/react": minor
+"@adapttable/server": patch
 "@adapttable/vue": minor
 ---
 
