@@ -29,6 +29,7 @@ import {
   useFilterOptions,
   useTextFilter,
 } from "./filterModels";
+import { optionsErrorLine } from "./optionsError";
 import { useBooleanFilter } from "./useBooleanFilter";
 import { useRangeFilter } from "./useRangeFilter";
 export interface FilterInputProps {
@@ -79,6 +80,8 @@ export interface FilterFieldModel {
   readonly checkboxGroupAttrs?: Readonly<Record<string, unknown>>;
   readonly loading: boolean;
   readonly error?: unknown;
+  /** What the field says while `error` is set, in the table's language. */
+  readonly errorText?: string;
 }
 export interface FilterFieldOptions<TRow> {
   readonly id?: string;
@@ -514,7 +517,15 @@ export function useFilterFieldWith<TRow>(
         error = state.error;
       },
     });
-    return { id, label, controls, checkboxGroupAttrs, loading, error };
+    return {
+      id,
+      label,
+      controls,
+      checkboxGroupAttrs,
+      loading,
+      error,
+      errorText: error === undefined ? undefined : options.labels.errorMessage,
+    };
   });
 }
 export interface FilterFieldClassNames {
@@ -523,6 +534,7 @@ export interface FilterFieldClassNames {
   readonly filterControl?: string;
   readonly filterCheckboxGroup?: string;
   readonly filterOptionsLoading?: string;
+  readonly filterOptionsError?: string;
 }
 export function FilterFieldChrome(props: {
   readonly classNames?: FilterFieldClassNames;
@@ -620,6 +632,11 @@ export function FilterFieldChrome(props: {
             checkboxFields
           )
         : fields,
+      model.errorText === undefined
+        ? null
+        : optionsErrorLine(model.errorText, {
+            class: props.classNames?.filterOptionsError,
+          }),
     ]
   );
 }

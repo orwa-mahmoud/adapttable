@@ -7,7 +7,14 @@ import {
 import { withFilterType } from "@adapttable/core/binding";
 import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
-import { computed, createSSRApp, effectScope, h, shallowRef } from "vue";
+import {
+  computed,
+  createApp,
+  createSSRApp,
+  effectScope,
+  h,
+  shallowRef,
+} from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import {
@@ -59,6 +66,29 @@ function fixture(
   return { definition, extra, setExtra, setExtras, source, scope, model };
 }
 describe("compact header filter models", () => {
+  it("says under the control that its choices did not load", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const f = fixture({
+      key: "name",
+      type: "select",
+      options: () => Promise.reject(new Error("offline")),
+    });
+    const root = document.createElement("div");
+    const app = createApp({
+      render: () =>
+        FilterHeaderControlChrome({ model: f.model.value, controls: slots }),
+    });
+    app.mount(root);
+    await vi.waitFor(() =>
+      expect(
+        root.querySelector('[data-adapttable-part="filter-options-error"]')
+          ?.textContent
+      ).toBe(labels.errorMessage)
+    );
+    app.unmount();
+    f.scope.stop();
+    warn.mockRestore();
+  });
   it("uses the neutral list representation for a single-choice header", () => {
     const f = fixture({
       key: "name",

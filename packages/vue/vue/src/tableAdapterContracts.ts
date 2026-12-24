@@ -53,6 +53,7 @@ export interface DataTableClassNames extends ColumnMenuClassNames {
   readonly filtersIcon?: string;
   readonly filtersCount?: string;
   readonly filterOptionsLoading?: string;
+  readonly filterOptionsError?: string;
   readonly filterHeaderTrigger?: string;
 
   readonly groupCell?: string;
