@@ -25,8 +25,12 @@ const DEFS: FilterDef<Row>[] = [
 
 function Harness({
   onTree,
-}: Readonly<{ onTree: (tree: QueryFilterGroup | undefined) => void }>) {
-  const [filterTree, setFilterTree] = useState<QueryFilterGroup | undefined>();
+  initial,
+}: Readonly<{
+  onTree: (tree: QueryFilterGroup | undefined) => void;
+  initial?: QueryFilterGroup;
+}>) {
+  const [filterTree, setFilterTree] = useState(initial);
   return (
     <FilterTreeBuilder
       defs={DEFS}
@@ -58,9 +62,20 @@ describe("choices in the advanced filter (antd)", () => {
         conditions: [expect.objectContaining({ key: "age", op: "between" })],
       })
     );
+  });
 
-    chooseOption("Field", "Hired");
-    chooseOption("Operator", "Relative");
+  it("asks how many days a relative date counts", () => {
+    const onTree = vi.fn();
+    renderAntd(
+      <Harness
+        onTree={onTree}
+        initial={{
+          combinator: "and",
+          conditions: [{ key: "hired", op: "relative", value: "today" }],
+        }}
+      />
+    );
+    fireEvent.click(screen.getByText("Advanced"));
     chooseOption("Relative", "Last N days");
     fireEvent.change(screen.getByRole("spinbutton", { name: "Value" }), {
       target: { value: "14" },

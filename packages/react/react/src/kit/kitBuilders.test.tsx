@@ -547,7 +547,7 @@ describe("the cell editors", () => {
       {
         key: "tags",
         header: "Tags",
-        editor: { type: "multiSelect", options: ["lead", "remote"] },
+        editor: { type: "multi-select", options: ["lead", "remote"] },
         Cell: ({ row }) => row.tags.join(" + "),
       },
       "lead"
