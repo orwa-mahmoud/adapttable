@@ -571,17 +571,18 @@ function Said({
           minWidth: 0,
           position: "relative",
           fontWeight: 400,
-          // Both sides get a surface. The reply used to be bare text on the
-          // panel's own ground, which made the one thing the reader asked for
-          // the only thing that did not look like a message.
+          borderRadius: "1.1em",
+          // Both sides get a surface, so the reply looks like a message as
+          // much as the question does. The small corner is beside the
+          // speaker's mark, whichever way the page reads.
           ...(mine
             ? {
                 background: "color-mix(in srgb, currentColor 10%, transparent)",
-                borderRadius: "1.1em 1.1em 0.35em 1.1em",
+                borderEndEndRadius: "0.35em",
               }
             : {
                 background: `color-mix(in srgb, ${ACCENT} 14%, transparent)`,
-                borderRadius: "1.1em 1.1em 1.1em 0.35em",
+                borderEndStartRadius: "0.35em",
                 fontSize: "1.05em",
                 lineHeight: 1.5,
               }),
