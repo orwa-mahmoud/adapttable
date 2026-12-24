@@ -17,7 +17,6 @@ import {
   createFillsKeeper,
   createTableStore,
   DENSITY_STATE,
-  warnEditableWithoutWriter,
   editFieldName,
   type FeatureHostState,
   featureLabelsOf,
@@ -41,6 +40,7 @@ import {
   type TableRuntime,
   TableRuntimePublisher,
   type TableRuntimeView,
+  warnEditableWithoutWriter,
   withRowPinActions,
 } from "@adapttable/core/binding";
 import { type EditingBundle, isCellEditable } from "@adapttable/core/editing";

@@ -1,26 +1,19 @@
-import { type CellEditHandler, type StaticTableFeature } from "@adapttable/vue";
+import type { StaticTableFeature } from "@adapttable/vue";
 import {
   batchEditBarSlotKey,
-  type BatchEditingFactory,
+  createKitBatchEditing,
+  createKitEditing,
+  createKitEditingFamily,
+  createKitRowEditing,
   editableCellSlotKey,
-  type EditingFactory,
-  type EditingFamilyFactory,
   extendFeature,
-  kitEditingFamily,
   rowEditActionsSlotKey,
-  type RowEditingFactory,
-  type RowTypedFactory,
-  type RowTypedListFactory,
   slotRender,
   UNDO_REDO_CONTROL,
 } from "@adapttable/vue/adapter";
 import {
-  batchEditing as bindingBatchEditing,
   dirtyIndicators,
   editHistory,
-  editing as bindingEditing,
-  type EditingOptions,
-  rowEditing as bindingRowEditing,
   undoRedoButtons as bindingUndoRedoButtons,
 } from "@adapttable/vue/features";
 import { h } from "vue";
@@ -43,24 +36,20 @@ const ROW_ACTIONS_DRAW = /* @__PURE__ */ slotRender(
 );
 
 /** Validation, drafts, save transitions and all host writes remain binding-owned. @public */
-export const editing = ((onCellEdit, extras) =>
-  extendFeature(bindingEditing(onCellEdit, extras), [
-    CELL_DRAW,
-  ])) satisfies EditingFactory as RowTypedFactory<EditingFactory>;
+export const editing = /* @__PURE__ */ createKitEditing(CELL_DRAW);
 /** Row editing with this kit's editors, Save and Cancel. @public */
-export const rowEditing = ((onRowEdit, extras) =>
-  extendFeature(bindingRowEditing(onRowEdit, extras), [
-    CELL_DRAW,
-    ROW_ACTIONS_DRAW,
-  ])) satisfies RowEditingFactory as RowTypedFactory<RowEditingFactory>;
+export const rowEditing = /* @__PURE__ */ createKitRowEditing(
+  CELL_DRAW,
+  ROW_ACTIONS_DRAW
+);
 /** Batch editing with this kit's editors and its bar. @public */
-export const batchEditing = ((onBatchEdit, extras) =>
-  extendFeature(bindingBatchEditing(onBatchEdit, extras), [
-    CELL_DRAW,
-    slotRender(batchEditBarSlotKey<unknown>(), (props) =>
-      h(BatchEditBar<unknown>, { ...props })
-    ),
-  ])) satisfies BatchEditingFactory as RowTypedFactory<BatchEditingFactory>;
+export const batchEditing = /* @__PURE__ */ createKitBatchEditing(
+  CELL_DRAW,
+  /* @__PURE__ */ slotRender(
+    /* @__PURE__ */ batchEditBarSlotKey<unknown>(),
+    (props) => h(BatchEditBar<unknown>, { ...props })
+  )
+);
 export function undoRedoButtons(): StaticTableFeature {
   return extendFeature(bindingUndoRedoButtons(), [
     slotRender(UNDO_REDO_CONTROL, (props) => h(HistoryButtons, { ...props })),
@@ -86,17 +75,7 @@ export { dirtyIndicators, editHistory };
  *
  * @public
  */
-export const editingFamily = (<TRow>(
-  onCellEdit: CellEditHandler<TRow>,
-  extras?: EditingOptions<TRow>
-) =>
-  kitEditingFamily<TRow>(
-    {
-      editing: (save, more) => editing(save, more),
-      dirtyIndicators,
-      editHistory: () => editHistory(),
-      undoRedoButtons,
-    },
-    onCellEdit,
-    extras
-  )) satisfies EditingFamilyFactory as RowTypedListFactory<EditingFamilyFactory>;
+export const editingFamily = /* @__PURE__ */ createKitEditingFamily(
+  editing,
+  undoRedoButtons
+);
