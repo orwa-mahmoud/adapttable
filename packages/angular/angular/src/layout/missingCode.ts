@@ -16,7 +16,10 @@ const OPTIONS: readonly (readonly [option: string, code: CodeName])[] = [
   ["headerFilters", "filtersView"],
 ];
 
-/** A feature's own code, and what builds the table's state over it. */
+/**
+ * Code that needs something to run it over the table, and what does.
+ * `withFeatureImplementation` brings both.
+ */
 const MODELS: readonly (readonly [code: CodeName, model: CodeName])[] = [
   ["tree", "treeModel"],
   ["grouping", "groupingModel"],
@@ -51,7 +54,7 @@ export function warnMissingCode(
   for (const [code, model] of MODELS) {
     if (brought(code) && !brought(model)) {
       devWarn(
-        `a feature files FEATURE_IMPLEMENTATIONS.${code} without the state built over it, so the table does not run it. Start from the built-in ${code}() feature and replace its code with withFeatureImplementation().`
+        `a feature files FEATURE_IMPLEMENTATIONS.${code} by hand, so the table does not run it. File it with withFeatureImplementation().`
       );
     }
   }

@@ -7,7 +7,7 @@
  * cells host. The kit's public `AdaptDesktopTable` keeps the same inputs
  * and forwards them here.
  */
-import type { Attrs } from "@adapttable/angular";
+import type { Attrs, rowReorderModel } from "@adapttable/angular";
 import type { CssProperties } from "@adapttable/core";
 import { PIN_Z } from "@adapttable/core/binding";
 import { NgTemplateOutlet } from "@angular/common";
@@ -34,7 +34,7 @@ import {
   AdaptHeaderActions,
 } from "../cell";
 import { AdaptExtraRowContent } from "../rows/extraRowContent";
-import type { DesktopDrag, DrawnRowReorder } from "../rows/rowReorderModel";
+import type { RowReorderState } from "../rows/rowReorder";
 import { AdaptSlot } from "../slots";
 import { AdaptRowDetail } from "../tree/nestedTable";
 import { AdaptColumnSpacer } from "../virtual/columnSpacer";
@@ -43,6 +43,14 @@ import { RAIL_ROOM_PROPERTY } from "./railRoom";
 import { type BodyRow } from "./tableSurfaceHost";
 
 type RailPart = "expand" | "reorder" | "selection";
+
+/** What `rowReorder()` brings for the rows drawn here. */
+type DesktopDrag<TRow> = ReturnType<
+  NonNullable<ReturnType<typeof rowReorderModel<TRow>>>
+>["desktop"];
+type DrawnRowReorder<TRow> = RowReorderState<TRow> & {
+  readonly desktop?: DesktopDrag<TRow>;
+};
 
 /** The row parts this structure writes, named once for its template. */
 const STRUCTURE_ROW_PARTS = {

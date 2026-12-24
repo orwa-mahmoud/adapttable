@@ -2,12 +2,12 @@ import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
   type GroupingImplementation,
+  groupingModel,
   injectGroupCollapse,
   injectGroupPaging,
   SURFACE_GROUPING,
   SURFACE_HANDLES,
   SURFACE_OCCUPIED,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import {
   coreGrouping,
@@ -21,8 +21,7 @@ import {
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 
-import { withFeatureModel } from "../featureModels";
-import { groupingOver } from "../grouping/groupingModel";
+import { withFeatureCode } from "../featureCode";
 import { withFrontendRowModel } from "../source/rowModel";
 import { type GroupingExtras } from "./groupingExtras";
 
@@ -47,14 +46,14 @@ const GROUPING_IMPLEMENTATION: GroupingImplementation = {
 export function withGrouping<
   TFeature extends Pick<AdaptTableFeature, "id" | "implementations">,
 >(feature: TFeature): TFeature {
-  return withFeatureModel(
-    withFeatureImplementation(
+  return withFeatureCode(
+    withFeatureCode(
       withFrontendRowModel(feature, createTableEngine),
       FEATURE_IMPLEMENTATIONS.grouping,
       GROUPING_IMPLEMENTATION
     ),
-    "groupingModel",
-    groupingOver
+    FEATURE_IMPLEMENTATIONS.groupingModel,
+    groupingModel
   );
 }
 

@@ -1,9 +1,48 @@
-import { featureOptionsOf } from "@adapttable/angular";
-import type { Signal } from "@angular/core";
+import {
+  type AdaptTableFeature,
+  type DataTable,
+  featureOptionsOf,
+  treeModel,
+} from "@adapttable/angular";
+import type { TableSource, TreeEntry } from "@adapttable/core";
+import type { TreeExpansionState } from "@adapttable/core/binding";
+import type { Injector, Signal } from "@angular/core";
 
-import { type TableTree, type TreeOptions, treeOver } from "./treeModel";
+/**
+ * The live tree while `tree()` is composed.
+ *
+ * @public
+ */
+export interface TableTree<TRow> {
+  /** The walked hierarchy the reader sees, in render order. */
+  readonly entries: readonly TreeEntry<TRow>[];
+  /** Every loaded node open — what an export of the whole tree walks. */
+  readonly allEntries: readonly TreeEntry<TRow>[];
+  /** Which nodes are open; `toggle` fetches a node's children as it opens. */
+  readonly expansion: TreeExpansionState;
+  /** Nodes fetching their children. */
+  readonly loadingIds: ReadonlySet<string>;
+  /** Nodes whose last fetch failed. */
+  readonly failedIds: ReadonlySet<string>;
+  /** The column that carries the chevron. */
+  readonly columnKey: string | undefined;
+}
 
-export type { TableTree, TreeOptions } from "./treeModel";
+/**
+ * Options for {@link injectTree}.
+ *
+ * @public
+ */
+export interface TreeOptions<TRow> {
+  /** The headless table: its shown columns and row identity. */
+  readonly table: Pick<DataTable<TRow>, "columns" | "rowKey">;
+  /** The live source. */
+  readonly source: Signal<TableSource<TRow>>;
+  /** The composed features; the tree arms on `tree`. */
+  readonly features: readonly AdaptTableFeature[];
+  /** The injector to run in. */
+  readonly injector?: Injector;
+}
 
 /**
  * The live tree while `tree()` is composed, `undefined` when it is not. The
@@ -18,5 +57,5 @@ export type { TableTree, TreeOptions } from "./treeModel";
 export function injectTree<TRow>(
   options: TreeOptions<TRow>
 ): Signal<TableTree<TRow> | undefined> | undefined {
-  return treeOver(options, featureOptionsOf(options.features), injectTree);
+  return treeModel(options, featureOptionsOf(options.features), injectTree);
 }

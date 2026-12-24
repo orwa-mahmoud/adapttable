@@ -1,17 +1,9 @@
 /**
  * The interactive grouping panel state for Angular: a core controller over
  * the live table, published as a signal the grouping strip and the
- * `GROUPING_PANEL` slot draw from. `groupingPanel()` carries this module, so
+ * `GROUPING_PANEL` slot draw from. `groupingPanel()` carries this function, so
  * a table without the strip never loads it.
  */
-import {
-  type AdaptTableFeature,
-  type ColumnDef,
-  type DataTable,
-  FEATURE_IMPLEMENTATIONS,
-  featureImplementation,
-  fromStore,
-} from "@adapttable/angular";
 import type {
   GroupedFlatEntry,
   TableRuntime,
@@ -28,7 +20,12 @@ import {
   untracked,
 } from "@angular/core";
 
+import type { ColumnDef } from "../columnDef";
+import type { DataTable } from "../dataTable";
+import { type AdaptTableFeature, featureImplementation } from "../featureHost";
+import { FEATURE_IMPLEMENTATIONS } from "../featureImplementations";
 import type { GroupingExtras } from "../features/groupingExtras";
+import { fromStore } from "../store";
 
 /**
  * A grouping-panel feature that also carries the seed keys and extras the
@@ -52,13 +49,16 @@ function groupingPanelFeatureOf(
 }
 
 /**
- * The strip's live state over the table it groups.
+ * Runs a grouping panel implementation over a table. The `groupingPanel`
+ * feature files it.
  *
  * @param options - The composed features, the table and source the strip
  *   reads, the runtime its controller drives, and the injector for effects.
  * @returns The state as a signal, or `undefined` when the feature is off.
+ *
+ * @public
  */
-export function groupingPanelOver<TRow>(options: {
+export function groupingPanelModel<TRow>(options: {
   readonly table: DataTable<TRow>;
   readonly source: Signal<TableSource<TRow>>;
   readonly features: readonly AdaptTableFeature[];

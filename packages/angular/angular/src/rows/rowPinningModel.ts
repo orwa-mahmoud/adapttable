@@ -1,15 +1,7 @@
 /**
  * The live pins a table draws, built by the code `rowPinning()` brings. The
- * feature carries this module, so a table without pins never loads it.
+ * feature carries this function, so a table without pins never loads it.
  */
-import {
-  type AdaptTableFeature,
-  FEATURE_IMPLEMENTATIONS,
-  featureImplementation,
-  featureOptionsOf,
-  type MaybeSignal,
-  readMaybe,
-} from "@adapttable/angular";
 import {
   type RowPinState,
   type TableLabels,
@@ -32,29 +24,13 @@ import {
   untracked,
 } from "@angular/core";
 
-/**
- * Options for {@link injectTableRowPinning}.
- *
- * @public
- */
-export interface TableRowPinningOptions<TRow> {
-  /** The composed features; pinning arms on `rowPinning`. */
-  readonly features: readonly AdaptTableFeature[];
-  /** Row identity. */
-  readonly getRowId: (row: TRow) => string;
-  /** The table's resolved labels, for the pin actions' names. */
-  readonly labels: Signal<Required<TableLabels>>;
-  /** Whether grouping or a tree is armed, which refuses pinning. */
-  readonly blocked: Signal<boolean>;
-  /** The table's URL backend. */
-  readonly urlAdapter?: UrlStateAdapter;
-  /** Whether the table syncs with the URL. */
-  readonly urlSync?: boolean;
-  /** The table's URL namespace. */
-  readonly urlKey?: string;
-  /** The injector to run in. */
-  readonly injector?: Injector;
-}
+import {
+  type AdaptTableFeature,
+  featureImplementation,
+  featureOptionsOf,
+} from "../featureHost";
+import { FEATURE_IMPLEMENTATIONS } from "../featureImplementations";
+import { type MaybeSignal, readMaybe } from "../store";
 
 /** The pin options the feature writes. */
 interface PinPatch {
@@ -64,15 +40,28 @@ interface PinPatch {
 }
 
 /**
- * The live pin state over the table's rows.
+ * Runs a row pinning implementation over a table. The `rowPinning` feature
+ * files it.
  *
- * @param options - See {@link TableRowPinningOptions}.
+ * @param options - The composed features, row identity, the labels, whether
+ *   groups or a tree refuse pins, and the URL the lists are kept in.
  * @param caller - The function an error outside an injection context names.
  * @returns The state as a signal, or `undefined` when pinning is not composed.
+ *
+ * @public
  */
-export function rowPinningOver<TRow>(
-  options: TableRowPinningOptions<TRow>,
-  caller: (...inputs: never[]) => unknown = rowPinningOver
+export function rowPinningModel<TRow>(
+  options: {
+    readonly features: readonly AdaptTableFeature[];
+    readonly getRowId: (row: TRow) => string;
+    readonly labels: Signal<Required<TableLabels>>;
+    readonly blocked: Signal<boolean>;
+    readonly urlAdapter?: UrlStateAdapter;
+    readonly urlSync?: boolean;
+    readonly urlKey?: string;
+    readonly injector?: Injector;
+  },
+  caller: (...inputs: never[]) => unknown = rowPinningModel
 ): Signal<RowPinningState<TRow> | undefined> | undefined {
   const declared = featureOptionsOf(options.features) as PinPatch;
   const pinnedRowIds = computed(() => readMaybe(declared.pinnedRowIds));

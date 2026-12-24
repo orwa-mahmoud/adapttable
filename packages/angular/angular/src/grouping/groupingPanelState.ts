@@ -1,14 +1,14 @@
-import type {
-  AdaptTableFeature,
-  ColumnDef,
-  DataTable,
+import {
+  type AdaptTableFeature,
+  type ColumnDef,
+  type DataTable,
+  groupingPanelModel,
 } from "@adapttable/angular";
 import type { TableSource } from "@adapttable/core";
 import type { GroupingPanelSlotProps } from "@adapttable/core/binding";
 import type { Injector, Signal } from "@angular/core";
 
 import { type RuntimeGrouping, tableRuntimeFor } from "../layout/tableRuntime";
-import { groupingPanelOver } from "./groupingPanelModel";
 
 /**
  * Options for {@link injectGroupingPanelState}.
@@ -41,7 +41,7 @@ export function injectGroupingPanelState<TRow>(
   options: GroupingPanelStateOptions<TRow>
 ): Signal<GroupingPanelSlotProps<ColumnDef<TRow>>> | undefined {
   const { table, source, features, grouping } = options;
-  return groupingPanelOver({
+  return groupingPanelModel({
     ...options,
     runtime: () => tableRuntimeFor(table, source, features, grouping),
   });

@@ -6,7 +6,6 @@ import {
   FEATURE_IMPLEMENTATIONS,
   FIND_IN_TABLE_IMPLEMENTATION,
   injectExportCsv,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import { type ExportWriter, type FilterDef } from "@adapttable/core";
 import {
@@ -22,7 +21,7 @@ import {
   type HeaderFilterOptions,
 } from "@adapttable/core/binding";
 
-import { withFeatureModel } from "./featureModels";
+import { withFeatureCode } from "./featureCode";
 import { filtersViewFor } from "./filters/filtersModel";
 
 export type { FilterPanelOptions, HeaderFilterOptions };
@@ -38,7 +37,7 @@ export type { FilterPanelOptions, HeaderFilterOptions };
 export function coreExportCsv<TRow>(
   options: boolean | { readonly writer?: ExportWriter } = true
 ): CoreFeature<TRow> {
-  return withFeatureImplementation(
+  return withFeatureCode(
     neutralExportCsv<TRow>(options),
     FEATURE_IMPLEMENTATIONS.exportCsv,
     injectExportCsv
@@ -50,9 +49,9 @@ function drawnFilters<TRow>(
   feature: CoreFeature<TRow>,
   engine: FilterEngine
 ): CoreFeature<TRow> {
-  return withFeatureModel(
-    withFeatureImplementation(feature, FILTER_ENGINE, engine),
-    "filtersView",
+  return withFeatureCode(
+    withFeatureCode(feature, FILTER_ENGINE, engine),
+    FEATURE_IMPLEMENTATIONS.filtersView,
     filtersViewFor
   );
 }
@@ -114,7 +113,7 @@ export function coreHeaderFilters(options?: HeaderFilterOptions): CoreFeature {
  * @public
  */
 export function coreFindInTable(): CoreFeature {
-  return withFeatureImplementation(
+  return withFeatureCode(
     neutralFindInTable(),
     FEATURE_IMPLEMENTATIONS.findInTable,
     FIND_IN_TABLE_IMPLEMENTATION

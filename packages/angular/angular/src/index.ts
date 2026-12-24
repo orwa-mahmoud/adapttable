@@ -121,7 +121,6 @@ export {
   provideAdaptTableFeatures,
   type SlotComponent,
   tableFeaturesOf,
-  withFeatureImplementation,
 } from "./featureHost";
 export {
   type EditHistoryImplementation,
@@ -180,6 +179,8 @@ export {
   type GroupCollapseState,
   injectGroupCollapse,
 } from "./grouping/groupCollapse";
+export { groupingModel } from "./grouping/groupingModel";
+export { groupingPanelModel } from "./grouping/groupingPanelModel";
 export {
   type GroupPagingOptions,
   type GroupPagingState,
@@ -259,6 +260,8 @@ export {
   type RowPinningState,
   type RowPinSide,
 } from "./rows/rowPinning";
+export { rowPinningModel } from "./rows/rowPinningModel";
+export { rowReorderModel } from "./rows/rowReorderModel";
 export {
   injectSelection,
   type RowSelection,
@@ -318,6 +321,7 @@ export {
   type TreeExpansionOptions,
   type TreeExpansionState,
 } from "./tree/treeExpansion";
+export { treeModel } from "./tree/treeModel";
 export {
   type ColumnLayoutUrlState,
   type ColumnLayoutUrlStateOptions,
@@ -366,6 +370,7 @@ export {
   type ViewsRuntime,
   type ViewsStateInput,
 } from "./views/contracts";
+export { withFeatureImplementation } from "./withFeatureImplementation";
 export type {
   ResizableVirtualizer,
   RowPairMeasurer,

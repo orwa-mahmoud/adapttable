@@ -1,27 +1,20 @@
 /**
  * Row reordering for Angular: core's grab / drag / keyboard model, published
  * as a signal so the grip and drop targets stay in sync with the table.
- * `rowReorder()` carries this module, so a table without it never loads it.
+ * `rowReorder()` carries this function, so a table without it never loads it.
  */
-import {
-  type AdaptTableFeature,
-  type Attrs,
-  FEATURE_IMPLEMENTATIONS,
-  featureImplementation,
-  fromStore,
-  type MaybeSignal,
-  readMaybe,
-} from "@adapttable/angular";
 import {
   type CssProperties,
   type RowDragEvent,
   type RowKeyEvent,
+  type RowReorderHandler,
+  type RowReorderOptions,
   type TableRuntime,
 } from "@adapttable/core";
 import {
   isRtlElement,
   rowReorderDropCellStyle,
-  type RowReorderState as NeutralRowReorderState,
+  type RowReorderState,
 } from "@adapttable/core/binding";
 import {
   assertInInjectionContext,
@@ -33,18 +26,16 @@ import {
   type Signal,
 } from "@angular/core";
 
-import type { RowReorderFeature } from "../features/rowReorderContracts";
+import type { Attrs } from "../attrContracts";
+import { type AdaptTableFeature, featureImplementation } from "../featureHost";
+import { FEATURE_IMPLEMENTATIONS } from "../featureImplementations";
+import { fromStore, type MaybeSignal, readMaybe } from "../store";
 
-/**
- * Headless reorder state — core's contract with Angular's drag and key events.
- *
- * @public
- */
-export type RowReorderState<TRow> = NeutralRowReorderState<
-  TRow,
-  DragEvent,
-  KeyboardEvent
->;
+/** The parts of the feature the state is built from. */
+interface RowReorderFeature<TRow> extends AdaptTableFeature {
+  readonly onRowReorder: RowReorderHandler<TRow>;
+  readonly options?: RowReorderOptions<TRow>;
+}
 
 /** One body row as the desktop table draws it. */
 interface DesktopRow<TRow> {
@@ -53,34 +44,10 @@ interface DesktopRow<TRow> {
   readonly rowAttrs: Attrs;
 }
 
-/** What the desktop table draws of a drag. */
-export interface DesktopDrag<TRow> {
-  /** A row's attributes with the handlers that take a drop. */
-  readonly rowAttrs: (
-    entry: DesktopRow<TRow>,
-    windowStart: () => number
-  ) => Attrs;
-  /**
-   * The marks and paint of one row. A cell with a background of its own
-   * covers what its row paints, so the cells take the drop edge too.
-   */
-  readonly marks: (
-    rowId: string,
-    localIndex: number
-  ) => {
-    readonly dragging: string | null;
-    readonly drop: string | null;
-    readonly paint: CssProperties | undefined;
-    readonly cells: CssProperties | undefined;
-  };
-  /** An element's attributes with a drag's paint over its own style. */
-  readonly painted: (attrs: Attrs, paint: CssProperties) => Attrs;
-}
-
-/** The reorder state with what the desktop table draws of it. */
-export type DrawnRowReorder<TRow> = RowReorderState<TRow> & {
-  readonly desktop?: DesktopDrag<TRow>;
-};
+type ReorderState<TRow> = RowReorderState<TRow, DragEvent, KeyboardEvent>;
+type DrawnReorder<TRow> = ReturnType<
+  NonNullable<ReturnType<typeof rowReorderModel<TRow>>>
+>;
 
 /** A drop line is drawn over the shadow the element already has. */
 function painted(attrs: Attrs, paint: CssProperties): Attrs {
@@ -138,22 +105,55 @@ function toRowKey(event: KeyboardEvent): RowKeyEvent {
 }
 
 /**
- * The reorder state over features that may be declared again: a lifted row
- * stays lifted, and its drop reaches the handler declared last.
+ * Runs a row reorder implementation over a table. The features may be
+ * declared again: a lifted row stays lifted, and its drop reaches the handler
+ * declared last. The `rowReorder` feature files it.
  *
  * @param options - The features, the live table they move rows of, and the
  *   injector to run effects in.
  * @param caller - The function an error outside an injection context names.
  * @returns The state as a signal, or `undefined` when the feature is off.
+ *   `desktop` is what the desktop table draws of a drag: a row's attributes
+ *   with the handlers that take a drop, one row's marks and paint, and an
+ *   element's attributes with that paint over its own style. A cell with a
+ *   background of its own covers what its row paints, so `cells` holds the
+ *   drop edge for them.
+ *
+ * @public
  */
-export function rowReorderOver<TRow>(
+export function rowReorderModel<TRow>(
   options: {
     readonly features: MaybeSignal<readonly AdaptTableFeature[]>;
     readonly runtime: () => TableRuntime<TRow>;
     readonly injector?: Injector;
   },
-  caller: (...inputs: never[]) => unknown = rowReorderOver
-): Signal<DrawnRowReorder<TRow>> | undefined {
+  caller: (...inputs: never[]) => unknown = rowReorderModel
+):
+  | Signal<
+      RowReorderState<TRow, DragEvent, KeyboardEvent> & {
+        readonly desktop: {
+          readonly rowAttrs: (
+            entry: {
+              readonly row: TRow;
+              readonly index: number;
+              readonly rowAttrs: Attrs;
+            },
+            windowStart: () => number
+          ) => Attrs;
+          readonly marks: (
+            rowId: string,
+            localIndex: number
+          ) => {
+            readonly dragging: string | null;
+            readonly drop: string | null;
+            readonly paint: CssProperties | undefined;
+            readonly cells: CssProperties | undefined;
+          };
+          readonly painted: (attrs: Attrs, paint: CssProperties) => Attrs;
+        };
+      }
+    >
+  | undefined {
   const features = readMaybe(options.features);
   const composed = rowReorderFeatureOf<TRow>(features);
   const code = featureImplementation(
@@ -182,7 +182,7 @@ export function rowReorderOver<TRow>(
   );
   destroyRef.onDestroy(controller.connect());
 
-  const dropProps: RowReorderState<TRow>["dropProps"] = (
+  const dropProps: ReorderState<TRow>["dropProps"] = (
     localIndex,
     row,
     windowStart
@@ -200,7 +200,10 @@ export function rowReorderOver<TRow>(
   });
   // Each row's attributes with its drop handlers, held while the row stands.
   const dropRows = new WeakMap<DesktopRow<TRow>, Attrs>();
-  const dropRow: DesktopDrag<TRow>["rowAttrs"] = (entry, windowStart) => {
+  const dropRow = (
+    entry: DesktopRow<TRow>,
+    windowStart: () => number
+  ): Attrs => {
     const held = dropRows.get(entry);
     if (held !== undefined) return held;
     const target = () => dropProps(entry.index, entry.row, windowStart());
@@ -218,7 +221,7 @@ export function rowReorderOver<TRow>(
   };
 
   const snapshot = fromStore(controller, { injector });
-  return computed((): DrawnRowReorder<TRow> => {
+  return computed((): DrawnReorder<TRow> => {
     const {
       lifted,
       overIndex,
@@ -227,7 +230,7 @@ export function rowReorderOver<TRow>(
       hostConfirmPending,
       announcement,
     } = snapshot();
-    const rowAttrs: RowReorderState<TRow>["rowAttrs"] = (rowId, localIndex) =>
+    const rowAttrs: ReorderState<TRow>["rowAttrs"] = (rowId, localIndex) =>
       code.rowAttributes(
         { lifted, overIndex, overPosition },
         rowId,

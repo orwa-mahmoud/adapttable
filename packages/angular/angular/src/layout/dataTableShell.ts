@@ -203,8 +203,11 @@ import {
   type TableContextMenuOptions,
 } from "../actions/tableContextMenu";
 import { type BatchEditBarProps } from "../editing/rowEditGate";
-import { featureModel } from "../featureModels";
-import type { FiltersMode, FiltersView } from "../filters/tableFilters";
+import type {
+  FiltersMode,
+  FiltersView,
+  filtersViewFor,
+} from "../filters/tableFilters";
 import { selectionStatsOf } from "../focus/selectionStats";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
@@ -1565,7 +1568,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       (featureOptions.filtersMode as FiltersMode | undefined) ?? "popover";
     const filterFields = featureOptions.filterFields as boolean | undefined;
     const closeHeaderFilter = featureOptions.closeHeaderFilterOnSelect === true;
-    const filtersView = featureModel(features, "filtersView");
+    const filtersView = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.filtersView
+    ) as typeof filtersViewFor | undefined;
     const filters =
       filtersView && (filtersOn || headerOn)
         ? resources.use(
@@ -1853,9 +1859,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         featureOptions.onCollapsedGroupIdsChange === undefined,
       ],
       (injector) =>
-        featureModel(
+        featureImplementation(
           features,
-          "groupingModel"
+          FEATURE_IMPLEMENTATIONS.groupingModel
         )?.<TRow>({
           table,
           source,
@@ -1877,7 +1883,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         lasting.onExpandedIdsChange,
       ],
       (injector) =>
-        featureModel(features, "treeModel")?.<TRow>(
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.treeModel
+        )?.<TRow>(
           { table, source, features, injector },
           {
             ...lasting,
@@ -1932,9 +1941,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         this.urlKey(),
       ],
       (injector) =>
-        featureModel(
+        featureImplementation(
           features,
-          "rowPinningModel"
+          FEATURE_IMPLEMENTATIONS.rowPinningModel
         )?.<TRow>({
           features,
           getRowId: (row) => this.rowKey()(row),
@@ -2142,9 +2151,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "grouping-panel",
       [features.find((feature) => feature.id === "grouping-panel"), grouping],
       (injector) =>
-        featureModel(
+        featureImplementation(
           features,
-          "groupingPanelModel"
+          FEATURE_IMPLEMENTATIONS.groupingPanelModel
         )?.({
           table,
           source: viewSource,
@@ -2158,9 +2167,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "reorder",
       [features.some((feature) => feature.id === "row-reorder"), grouping],
       (injector) =>
-        featureModel(
+        featureImplementation(
           features,
-          "rowReorderModel"
+          FEATURE_IMPLEMENTATIONS.rowReorderModel
         )?.({
           features: liveFeatures,
           runtime: () =>

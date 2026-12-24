@@ -10,11 +10,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import { injectDataTable } from "../dataTable";
-import { withFeatureImplementation } from "../featureHost";
 import { FEATURE_IMPLEMENTATIONS } from "../featureImplementations";
 import { groupingPanel } from "../features/groupingPanel";
 import { injectFrontendData } from "../source/frontendData";
 import { ADAPTTABLE_URL_ADAPTER } from "../url/tableUrlState";
+import { withFeatureImplementation } from "../withFeatureImplementation";
 import { injectGroupingPanelState } from "./groupingPanelState";
 
 const reconcile = vi.fn();

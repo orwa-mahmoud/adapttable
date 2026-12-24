@@ -5,7 +5,7 @@ import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
   type RowReorderImplementation,
-  withFeatureImplementation,
+  rowReorderModel,
 } from "@adapttable/angular";
 import {
   type RowReorderHandler,
@@ -20,8 +20,7 @@ import {
   rowReorderRuntimeOptions,
 } from "@adapttable/core/binding";
 
-import { withFeatureModel } from "../featureModels";
-import { rowReorderOver } from "../rows/rowReorderModel";
+import { withFeatureCode } from "../featureCode";
 import type { RowReorderFeature } from "./rowReorderContracts";
 
 /** The reorder state machine and its row helpers, filed by `rowReorder`. */
@@ -61,8 +60,8 @@ export function rowReorder<TRow>(
   onRowReorder: RowReorderHandler<TRow>,
   options?: RowReorderOptions<TRow>
 ): AdaptTableFeature {
-  return withFeatureModel(
-    withFeatureImplementation(
+  return withFeatureCode(
+    withFeatureCode(
       {
         id: "row-reorder",
         labels: ROW_LABELS,
@@ -72,7 +71,7 @@ export function rowReorder<TRow>(
       FEATURE_IMPLEMENTATIONS.rowReorder,
       ROW_REORDER_IMPLEMENTATION
     ),
-    "rowReorderModel",
-    rowReorderOver
+    FEATURE_IMPLEMENTATIONS.rowReorderModel,
+    rowReorderModel
   );
 }

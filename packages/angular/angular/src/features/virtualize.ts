@@ -5,7 +5,6 @@ import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
   type VirtualizeImplementation,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import {
   ensureWindowMath,
@@ -16,6 +15,7 @@ import {
 import { type VirtualizeInput } from "@adapttable/core/binding";
 import { observeTablePrint } from "@adapttable/core/window";
 
+import { withFeatureCode } from "../featureCode";
 import { coreVirtualize } from "./virtualizeFeature";
 
 type VirtualizePrintImplementation = VirtualizeImplementation & {
@@ -89,13 +89,13 @@ export function virtualize(
 ): AdaptTableFeature {
   const feature = coreVirtualize(options);
   if (isVirtualizeDisabled(options)) {
-    return withFeatureImplementation(
+    return withFeatureCode(
       feature,
       FEATURE_IMPLEMENTATIONS.virtualize,
       DISABLED_VIRTUALIZE_IMPLEMENTATION
     );
   }
-  return withFeatureImplementation(
+  return withFeatureCode(
     feature,
     FEATURE_IMPLEMENTATIONS.virtualize,
     virtualizeImplementation(ENABLED_VIRTUALIZE_RUNTIME)

@@ -1,14 +1,7 @@
 /**
  * The live tree a table renders, built by the code `tree()` brings. The
- * feature carries this module, so a table without a tree never loads it.
+ * feature carries this function, so a table without a tree never loads it.
  */
-import {
-  type AdaptTableFeature,
-  type DataTable,
-  FEATURE_IMPLEMENTATIONS,
-  featureImplementation,
-  type MaybeSignalOptional,
-} from "@adapttable/angular";
 import {
   type TableSource,
   treeColumnKey,
@@ -27,25 +20,14 @@ import {
   untracked,
 } from "@angular/core";
 
-/**
- * The live tree while `tree()` is composed.
- *
- * @public
- */
-export interface TableTree<TRow> {
-  /** The walked hierarchy the reader sees, in render order. */
-  readonly entries: readonly TreeEntry<TRow>[];
-  /** Every loaded node open — what an export of the whole tree walks. */
-  readonly allEntries: readonly TreeEntry<TRow>[];
-  /** Which nodes are open; `toggle` fetches a node's children as it opens. */
-  readonly expansion: TreeExpansionState;
-  /** Nodes fetching their children. */
-  readonly loadingIds: ReadonlySet<string>;
-  /** Nodes whose last fetch failed. */
-  readonly failedIds: ReadonlySet<string>;
-  /** The column that carries the chevron. */
-  readonly columnKey: string | undefined;
-}
+import type { DataTable } from "../dataTable";
+import { type AdaptTableFeature, featureImplementation } from "../featureHost";
+import { FEATURE_IMPLEMENTATIONS } from "../featureImplementations";
+import type { MaybeSignalOptional } from "../store";
+
+type LiveTree<TRow> = ReturnType<
+  NonNullable<ReturnType<typeof treeModel<TRow>>>
+>;
 
 /** The `tree` feature's options, read from the composed feature list. */
 interface DeclaredTree<TRow> {
@@ -60,35 +42,39 @@ interface DeclaredTree<TRow> {
 }
 
 /**
- * Options for {@link injectTree}.
+ * Runs a tree implementation over a table. The `tree` feature files it.
+ *
+ * @param options - The table, its source and the composed features.
+ * @param declaredOptions - The composed options the tree reads.
+ * @param caller - The function an error outside an injection context names.
+ * @returns The model as a signal, or `undefined` when the tree is not composed.
  *
  * @public
  */
-export interface TreeOptions<TRow> {
-  /** The headless table: its shown columns and row identity. */
-  readonly table: Pick<DataTable<TRow>, "columns" | "rowKey">;
-  /** The live source. */
-  readonly source: Signal<TableSource<TRow>>;
-  /** The composed features; the tree arms on `tree`. */
-  readonly features: readonly AdaptTableFeature[];
-  /** The injector to run in. */
-  readonly injector?: Injector;
-}
-
-/**
- * The live tree over options the caller keeps.
- *
- * @param options - See {@link TreeOptions}.
- * @param declared - The composed options the tree reads.
- * @param caller - The function an error outside an injection context names.
- * @returns The model as a signal, or `undefined` when the tree is not composed.
- */
-export function treeOver<TRow>(
-  options: TreeOptions<TRow>,
-  declared: DeclaredTree<TRow>,
-  caller: (...inputs: never[]) => unknown = treeOver
-): Signal<TableTree<TRow> | undefined> | undefined {
+export function treeModel<TRow>(
+  options: {
+    readonly table: Pick<DataTable<TRow>, "columns" | "rowKey">;
+    readonly source: Signal<TableSource<TRow>>;
+    readonly features: readonly AdaptTableFeature[];
+    readonly injector?: Injector;
+  },
+  declaredOptions: Readonly<Record<string, unknown>>,
+  caller: (...inputs: never[]) => unknown = treeModel
+):
+  | Signal<
+      | {
+          readonly entries: readonly TreeEntry<TRow>[];
+          readonly allEntries: readonly TreeEntry<TRow>[];
+          readonly expansion: TreeExpansionState;
+          readonly loadingIds: ReadonlySet<string>;
+          readonly failedIds: ReadonlySet<string>;
+          readonly columnKey: string | undefined;
+        }
+      | undefined
+    >
+  | undefined {
   const { features, table, source } = options;
+  const declared = declaredOptions as DeclaredTree<TRow>;
   const code = featureImplementation(features, FEATURE_IMPLEMENTATIONS.tree);
   if (!code || !features.some((feature) => feature.id === "tree")) {
     return undefined;
@@ -149,7 +135,7 @@ export function treeOver<TRow>(
   const columnKey = computed(() =>
     treeColumnKey(table.columns(), declared.treeColumn)
   );
-  return computed((): TableTree<TRow> => {
+  return computed((): LiveTree<TRow> => {
     const open = expansion();
     const { loadingIds, failedIds, loadIfNeeded } = lazy();
     return {

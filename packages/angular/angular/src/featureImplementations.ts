@@ -49,10 +49,15 @@ import type {
 } from "./find/findMarks";
 import type { GridFocus, GridFocusInjectOptions } from "./focus/gridFocus";
 import type { injectGroupCollapse } from "./grouping/groupCollapse";
+import type { groupingModel } from "./grouping/groupingModel";
+import type { groupingPanelModel } from "./grouping/groupingPanelModel";
 import type { injectGroupPaging } from "./grouping/groupPaging";
 import type { injectRowPinning } from "./rows/rowPinning";
+import type { rowPinningModel } from "./rows/rowPinningModel";
+import type { rowReorderModel } from "./rows/rowReorderModel";
 import type { injectLazyChildren } from "./tree/lazyChildren";
 import type { injectTreeExpansion } from "./tree/treeExpansion";
+import type { treeModel } from "./tree/treeModel";
 import type { injectRowPinningUrlState } from "./url/rowPinningUrlState";
 import type { ViewsImplementation } from "./views/contracts";
 import type {
@@ -124,10 +129,13 @@ export interface GroupingImplementation {
   readonly sourceOf: typeof groupingSourceOf;
   /** Why grouping cannot apply to a source, when it cannot. */
   readonly ignoredWarning: typeof groupingIgnoredWarning;
-  /** A totals mapper that reads a group's rows once per change. */
-  readonly totals: typeof rememberedGroupTotals;
-  /** The group functions, to be asked again. */
-  readonly anew: typeof groupFunctionsAnew;
+  /**
+   * A totals mapper that reads a group's rows once per change. Without it the
+   * host's own mapper is read.
+   */
+  readonly totals?: typeof rememberedGroupTotals;
+  /** The group functions, to be asked again. Without it they are read as given. */
+  readonly anew?: typeof groupFunctionsAnew;
   /** The grouped entries. */
   readonly project: typeof projectGrouping;
   /** The grouped model a kit renders. */
@@ -233,28 +241,25 @@ export const FEATURE_IMPLEMENTATIONS = {
   /** Row drag and keyboard reorder, from `rowReorder()`. */
   rowReorder: featureStateKey<RowReorderImplementation>("row-reorder"),
   /** Builds the live reorder state over that code, from `rowReorder()`. */
-  rowReorderModel:
-    featureStateKey<(...inputs: never[]) => unknown>("row-reorder-model"),
+  rowReorderModel: featureStateKey<typeof rowReorderModel>("row-reorder-model"),
   /** The grouped model, from `grouping()` and `groupingPanel()`. */
   grouping: featureStateKey<GroupingImplementation>("grouping"),
   /** Builds the live grouped rows over that code, from the same features. */
-  groupingModel:
-    featureStateKey<(...inputs: never[]) => unknown>("grouping-model"),
+  groupingModel: featureStateKey<typeof groupingModel>("grouping-model"),
   /** The grouping strip, from `groupingPanel()`. */
   groupingPanel: featureStateKey<GroupingPanelImplementation>("grouping-panel"),
   /** Builds the strip's live state over that code, from `groupingPanel()`. */
-  groupingPanelModel: featureStateKey<(...inputs: never[]) => unknown>(
+  groupingPanelModel: featureStateKey<typeof groupingPanelModel>(
     "grouping-panel-model"
   ),
   /** Pinned rows, from `rowPinning()`. */
   rowPinning: featureStateKey<RowPinningImplementation>("row-pinning"),
   /** Builds the live pins over that code, from `rowPinning()`. */
-  rowPinningModel:
-    featureStateKey<(...inputs: never[]) => unknown>("row-pinning-model"),
+  rowPinningModel: featureStateKey<typeof rowPinningModel>("row-pinning-model"),
   /** The expandable tree, from `tree()`. */
   tree: featureStateKey<TreeImplementation>("tree"),
   /** Builds the live tree over that code, from `tree()`. */
-  treeModel: featureStateKey<(...inputs: never[]) => unknown>("tree-model"),
+  treeModel: featureStateKey<typeof treeModel>("tree-model"),
   /** The row window, from `virtualize()`. */
   virtualize: featureStateKey<VirtualizeImplementation>("virtualize"),
   /** View modes and custom layouts, from `views()`. */

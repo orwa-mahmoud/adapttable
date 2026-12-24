@@ -17,7 +17,7 @@ import { injectGrouping } from "../grouping/tableGrouping";
 import { injectFrontendData } from "../source/frontendData";
 import { ADAPTTABLE_URL_ADAPTER } from "../url/tableUrlState";
 import { injectRowReorder } from "./rowReorder";
-import type { DrawnRowReorder } from "./rowReorderModel";
+import type { rowReorderModel } from "./rowReorderModel";
 
 interface Person {
   id: string;
@@ -164,14 +164,16 @@ describe("injectRowReorder", () => {
       .reorder()
       .dropProps(2, PEOPLE[2]!, 0)
       .onDragOver(drag("dragover", transfer));
-    const reorder: DrawnRowReorder<Person> = host.reorder();
-    const { cells } = reorder.desktop!.marks("3", 2);
+    const reorder = host.reorder() as ReturnType<
+      NonNullable<ReturnType<typeof rowReorderModel<Person>>>
+    >;
+    const { cells } = reorder.desktop.marks("3", 2);
     const cell = { style: { color: "red", boxShadow: "0 0 1px blue" } };
-    expect(reorder.desktop!.painted(cell, cells!).style).toEqual({
+    expect(reorder.desktop.painted(cell, cells!).style).toEqual({
       color: "red",
       boxShadow: "inset 0 -2px 0 0 currentColor, 0 0 1px blue",
     });
-    expect(reorder.desktop!.marks("2", 1).cells).toBeUndefined();
+    expect(reorder.desktop.marks("2", 1).cells).toBeUndefined();
   });
 
   it("cancels a lift on Escape without writing", async () => {

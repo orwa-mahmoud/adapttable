@@ -11,6 +11,8 @@ import {
   extendFeature,
   FEATURE_IMPLEMENTATIONS,
   type FilterDef,
+  injectLazyChildren,
+  injectTreeExpansion,
   type TreeImplementation,
   withFeatureImplementation,
 } from "@adapttable/angular";
@@ -205,14 +207,52 @@ describe("options that need code only feature() brings", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     await mount([
       { id: "mine", apply: () => ({ filters: DEFS }) },
-      withFeatureImplementation(
-        { id: "tree" },
-        FEATURE_IMPLEMENTATIONS.tree,
-        {} as TreeImplementation
-      ),
+      {
+        id: "tree",
+        implementations: { [FEATURE_IMPLEMENTATIONS.tree.id]: {} },
+      },
     ]);
     const said = warn.mock.calls.map((call) => String(call[0]));
     expect(said.some((text) => text.includes("filters()"))).toBe(true);
-    expect(said.some((text) => text.includes("tree()"))).toBe(true);
+    expect(
+      said.some((text) => text.includes("withFeatureImplementation()"))
+    ).toBe(true);
   });
+});
+
+/** A tree of one level, last row first. */
+const LAST_FIRST: TreeImplementation = {
+  expansion: injectTreeExpansion,
+  lazyChildren: injectLazyChildren,
+  entries: ({ rows, getRowId }) =>
+    rows
+      .map((row) => ({
+        row,
+        key: getRowId(row),
+        level: 0,
+        hasChildren: false,
+        expanded: false,
+        path: [],
+        descendantIds: [],
+      }))
+      .reverse(),
+  exportExpandedIds: () => new Set(),
+  toggle: (_entries, id, actions) => {
+    actions.toggle(id);
+  },
+  closeFailed: () => undefined,
+};
+
+it("draws the rows a host's own tree implementation orders", async () => {
+  const { element } = await mount([
+    withFeatureImplementation(
+      { id: "tree", apply: () => ({ getChildren: () => undefined }) },
+      FEATURE_IMPLEMENTATIONS.tree,
+      LAST_FIRST
+    ),
+  ]);
+  const rows = element.querySelectorAll<HTMLElement>(
+    '[data-adapttable-part="row"]'
+  );
+  expect([...rows].map((row) => row.dataset.rowId)).toEqual(["2", "1"]);
 });

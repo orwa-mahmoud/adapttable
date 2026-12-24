@@ -12,10 +12,11 @@ import {
   SURFACE_GRID,
   SURFACE_HANDLES,
   SURFACE_OCCUPIED,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import type { CellRange } from "@adapttable/core";
 import { coreCellNavigation } from "@adapttable/core/binding";
+
+import { withFeatureCode } from "../featureCode";
 
 /**
  * Options for {@link cellNavigation}.
@@ -96,7 +97,7 @@ export function cellNavigation(
       };
     },
   };
-  return withFeatureImplementation(
+  return withFeatureCode(
     feature,
     FEATURE_IMPLEMENTATIONS.gridFocus,
     injectGridFocus

@@ -1,17 +1,7 @@
 /**
  * The grouped rows a table renders, built by the code the grouping features
- * bring. They carry this module, so an ungrouped table never loads it.
+ * bring. They carry this function, so an ungrouped table never loads it.
  */
-import {
-  type AdaptTableFeature,
-  type DataTable,
-  FEATURE_IMPLEMENTATIONS,
-  featureImplementation,
-  featureOptionsOf,
-  type MaybeSignal,
-  type MaybeSignalOptional,
-  readMaybe,
-} from "@adapttable/angular";
 import {
   type ExtraRow,
   type GroupByInput,
@@ -35,34 +25,20 @@ import {
   untracked,
 } from "@angular/core";
 
+import type { DataTable } from "../dataTable";
+import {
+  type AdaptTableFeature,
+  featureImplementation,
+  featureOptionsOf,
+} from "../featureHost";
+import { FEATURE_IMPLEMENTATIONS } from "../featureImplementations";
 import type { GroupingExtras } from "../features/groupingExtras";
 import { sameFields } from "../layout/sameFields";
-
-/**
- * The grouped table a kit renders: its keys, collapse state and flat
- * entries, and the actions that change them.
- *
- * @public
- */
-export type TableGrouping<TRow> = GroupedTableView<TRow, GroupCollapseState>;
-
-/**
- * Options for {@link injectGrouping}.
- *
- * @public
- */
-export interface GroupingOptions<TRow> {
-  /** The headless table: its columns and row identity. */
-  readonly table: Pick<DataTable<TRow>, "allColumns" | "rowKey">;
-  /** The live source, before grouping widens it. */
-  readonly source: Signal<TableSource<TRow>>;
-  /** The composed features; grouping arms on `grouping` or `groupingPanel`. */
-  readonly features: readonly AdaptTableFeature[];
-  /** Active locale, for a grouped column's `i18n` path. */
-  readonly locale?: MaybeSignalOptional<string>;
-  /** The injector to run in. */
-  readonly injector?: Injector;
-}
+import {
+  type MaybeSignal,
+  type MaybeSignalOptional,
+  readMaybe,
+} from "../store";
 
 /** The grouping panel feature's own extras, for its declared aggregates. */
 interface PanelFeature extends AdaptTableFeature {
@@ -70,19 +46,26 @@ interface PanelFeature extends AdaptTableFeature {
 }
 
 /**
- * The grouped model over features that may be declared again: which groups
- * are closed stays, and the model follows the options declared last.
+ * Runs a grouping implementation over a table. The features may be declared
+ * again: which groups are closed stays, and the model follows the options
+ * declared last. The grouping features file it.
  *
- * @param options - {@link GroupingOptions}, whose features may be a signal.
+ * @param options - The table, its source and the composed features.
  * @param caller - The function an error outside an injection context names.
  * @returns The model as a signal, or `undefined` when grouping is not composed.
+ *
+ * @public
  */
-export function groupingOver<TRow>(
-  options: Omit<GroupingOptions<TRow>, "features"> & {
+export function groupingModel<TRow>(
+  options: {
+    readonly table: Pick<DataTable<TRow>, "allColumns" | "rowKey">;
+    readonly source: Signal<TableSource<TRow>>;
     readonly features: MaybeSignal<readonly AdaptTableFeature[]>;
+    readonly locale?: MaybeSignalOptional<string>;
+    readonly injector?: Injector;
   },
-  caller: (...inputs: never[]) => unknown = groupingOver
-): Signal<TableGrouping<TRow> | undefined> | undefined {
+  caller: (...inputs: never[]) => unknown = groupingModel
+): Signal<GroupedTableView<TRow, GroupCollapseState> | undefined> | undefined {
   const { table } = options;
   const features = readMaybe(options.features);
   const panelOf = (
@@ -153,12 +136,17 @@ export function groupingOver<TRow>(
   const groupAggregates = computed(() => live().groupAggregates);
   const groupTotals = computed(() => {
     const mapper = groupAggregates();
-    return mapper && code.totals(mapper, computed);
+    return mapper && (code.totals?.(mapper, computed) ?? mapper);
   });
   const projected = computed(() => {
     const collapsed = collapse();
     const pagingState = paging();
     const extras = live();
+    const functions = {
+      groupAggregates: groupTotals(),
+      groupSort: extras.groupSort,
+      groupFilter: extras.groupFilter,
+    };
     return code.project({
       groupByKeys: groupByKeys(),
       source: groupingSource(),
@@ -166,11 +154,7 @@ export function groupingOver<TRow>(
       locale: options.locale && readMaybe(options.locale),
       getRowId: (row) => table.rowKey(row),
       collapsedGroupIds: collapsed.collapsedGroupIds,
-      ...code.anew({
-        groupAggregates: groupTotals(),
-        groupSort: extras.groupSort,
-        groupFilter: extras.groupFilter,
-      }),
+      ...(code.anew?.(functions) ?? functions),
       panelDeclared: panelDeclared(),
       groupFooters: extras.groupFooters,
       groupPageSize: extras.groupPageSize,
@@ -180,19 +164,21 @@ export function groupingOver<TRow>(
     });
   });
 
-  return computed((): TableGrouping<TRow> | undefined => {
-    const collapsed = collapse();
-    const pagingState = paging();
-    const extras = live();
-    return code.bundle({
-      groupBy: groupByKeys(),
-      projection: projected(),
-      collapsed,
-      setGroupBy,
-      paging: pagingState,
-      groupPageSize: extras.groupPageSize,
-      groupRowPageSize: extras.groupRowPageSize,
-      onGroupLoadMore: extras.onGroupLoadMore,
-    });
-  });
+  return computed(
+    (): GroupedTableView<TRow, GroupCollapseState> | undefined => {
+      const collapsed = collapse();
+      const pagingState = paging();
+      const extras = live();
+      return code.bundle({
+        groupBy: groupByKeys(),
+        projection: projected(),
+        collapsed,
+        setGroupBy,
+        paging: pagingState,
+        groupPageSize: extras.groupPageSize,
+        groupRowPageSize: extras.groupRowPageSize,
+        onGroupLoadMore: extras.onGroupLoadMore,
+      });
+    }
+  );
 }

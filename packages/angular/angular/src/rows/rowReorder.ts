@@ -1,11 +1,24 @@
-import type { AdaptTableFeature, DataTable } from "@adapttable/angular";
+import {
+  type AdaptTableFeature,
+  type DataTable,
+  rowReorderModel,
+} from "@adapttable/angular";
 import type { TableSource } from "@adapttable/core";
+import type { RowReorderState as NeutralRowReorderState } from "@adapttable/core/binding";
 import type { Injector, Signal } from "@angular/core";
 
 import { type RuntimeGrouping, tableRuntimeFor } from "../layout/tableRuntime";
-import { rowReorderOver, type RowReorderState } from "./rowReorderModel";
 
-export type { RowReorderState } from "./rowReorderModel";
+/**
+ * Headless reorder state — core's contract with Angular's drag and key events.
+ *
+ * @public
+ */
+export type RowReorderState<TRow> = NeutralRowReorderState<
+  TRow,
+  DragEvent,
+  KeyboardEvent
+>;
 
 /**
  * Options for {@link injectRowReorder}.
@@ -38,7 +51,7 @@ export function injectRowReorder<TRow>(
   options: RowReorderStateOptions<TRow>
 ): Signal<RowReorderState<TRow>> | undefined {
   const { table, source, features, grouping, injector } = options;
-  return rowReorderOver(
+  return rowReorderModel(
     {
       features,
       runtime: () => tableRuntimeFor(table, source, features, grouping),

@@ -10,7 +10,6 @@ import {
   columnLayoutFor,
   FEATURE_IMPLEMENTATIONS,
   type MaybeSignalOptional,
-  withFeatureImplementation,
 } from "@adapttable/angular";
 import {
   type BulkAction,
@@ -59,7 +58,7 @@ import {
 } from "@adapttable/core/binding";
 import { type Signal, type TemplateRef } from "@angular/core";
 
-import { withFeatureModel } from "../featureModels";
+import { withFeatureCode } from "../featureCode";
 import { filtersViewFor } from "../filters/filtersModel";
 
 /**
@@ -151,7 +150,11 @@ export interface RowAppearanceOptions<TRow> {
 
 /** A feature that turns filters on brings the view the table draws from. */
 function filtersFeature(base: AdaptTableFeature): AdaptTableFeature {
-  return withFeatureModel(base, "filtersView", filtersViewFor);
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.filtersView,
+    filtersViewFor
+  );
 }
 
 /**
@@ -252,7 +255,7 @@ export function rowAppearance<TRow>(
 
 /** A feature that reads or changes the column layout brings what applies it. */
 function layoutFeature(base: AdaptTableFeature): AdaptTableFeature {
-  return withFeatureImplementation(
+  return withFeatureCode(
     base,
     FEATURE_IMPLEMENTATIONS.columnLayout,
     columnLayoutFor
@@ -431,7 +434,7 @@ export function headerFilters(
   options?: HeaderFilterOptions
 ): AdaptTableFeature {
   return filtersFeature(
-    withFeatureImplementation(
+    withFeatureCode(
       coreHeaderFilters(options),
       FILTER_ENGINE,
       FILTER_ENGINE_IMPL
