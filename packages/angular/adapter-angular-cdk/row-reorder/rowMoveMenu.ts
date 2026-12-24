@@ -12,11 +12,13 @@ import { AdaptCdkPopover } from "@adapttable/angular-cdk";
 import { A11yModule } from "@angular/cdk/a11y";
 import { Directionality } from "@angular/cdk/bidi";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   effect,
   type ElementRef,
   inject,
+  Injector,
   input,
   viewChild,
 } from "@angular/core";
@@ -118,7 +120,7 @@ const REORDER_BUTTON = {
                 [attr.title]="item.disabledReason ?? null"
                 data-adapttable-part="row-move-menu-item"
                 style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-                (click)="item.onSelect()"
+                (click)="select(item.onSelect)"
               >
                 {{ item.label }}
               </button>
@@ -144,6 +146,8 @@ export class AdaptRowMoveMenu {
 
   private readonly popover = viewChild(AdaptCdkPopover);
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
+
+  private readonly injector = inject(Injector);
 
   constructor() {
     effect(() => {
@@ -173,6 +177,17 @@ export class AdaptRowMoveMenu {
 
   protected openChanged(open: boolean): void {
     if (!open && !this.completing) this.props().confirmation?.onCancel();
+  }
+
+  /** Move to a chosen destination: the menu stays only to ask about it. */
+  protected select(action: () => void): void {
+    action();
+    afterNextRender(
+      () => {
+        if (!this.props().confirmation) this.finish(() => undefined);
+      },
+      { injector: this.injector }
+    );
   }
 
   protected finish(action: () => void): void {

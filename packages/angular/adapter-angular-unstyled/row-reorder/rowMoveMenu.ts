@@ -6,9 +6,16 @@ import {
   AdaptMenuKeys,
   AdaptNativeMoveMenu,
   AdaptPanelFocus,
+  floatMenu,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
-import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { placeOverlayBelowTrigger } from "@adapttable/angular-unstyled";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  type OnDestroy,
+} from "@angular/core";
 
 const REORDER_BUTTON = {
   display: "inline-flex",
@@ -23,6 +30,15 @@ const REORDER_BUTTON = {
   color: "inherit",
   cursor: "pointer",
 } as const;
+
+/** Put the menu at its button's start edge, where the row begins. */
+function placeAtTriggerStart(
+  list: HTMLElement,
+  trigger: HTMLElement,
+  dir: "ltr" | "rtl"
+): void {
+  placeOverlayBelowTrigger(list, trigger, dir === "rtl" ? "ltr" : "rtl");
+}
 
 /**
  * Nested-row destination menu and confirmation, drawn with native details.
@@ -40,7 +56,8 @@ const REORDER_BUTTON = {
       #menu="adaptNativeMoveMenu"
       [adaptNativeMoveMenu]="p"
       data-adapttable-part="row-move-menu"
-      (toggle)="$any($event.target).open && keys.focusFirst()"
+      #details
+      (toggle)="toggled(details, list, keys)"
       style="display: inline-block; position: relative"
     >
       <summary
@@ -56,7 +73,8 @@ const REORDER_BUTTON = {
         data-adapttable-part="row-move-menu-content"
         adaptMenuKeys
         #keys="adaptMenuKeys"
-        style="position: absolute; z-index: 20; inset-inline-start: 0; min-width: 12rem; padding: 0.5rem; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 0.375rem; background: Canvas; color: CanvasText"
+        #list
+        style="position: fixed; box-sizing: border-box; margin: 0; overflow-y: auto; min-width: 12rem; padding: 0.5rem; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 0.375rem; background: Canvas; color: CanvasText"
       >
         @if (p.confirmation; as confirmation) {
           <div
@@ -86,7 +104,7 @@ const REORDER_BUTTON = {
               [attr.title]="item.disabledReason ?? null"
               data-adapttable-part="row-move-menu-item"
               style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-              (click)="item.onSelect()"
+              (click)="menu.choose(item.onSelect)"
             >
               {{ item.label }}
             </button>
@@ -96,7 +114,7 @@ const REORDER_BUTTON = {
     </details>
   `,
 })
-export class AdaptRowMoveMenu {
+export class AdaptRowMoveMenu implements OnDestroy {
   /** Menu label, targets and optional confirmation. */
   readonly props = input.required<RowMoveMenuSlotProps>();
 
@@ -105,4 +123,24 @@ export class AdaptRowMoveMenu {
     cursor: "pointer",
     listStyle: "none",
   };
+
+  /** Ends the open menu's float. */
+  private settle: (() => void) | undefined;
+
+  /** Float the open menu: inside its cell the scroll box would clip it. */
+  protected toggled(
+    details: HTMLDetailsElement,
+    list: HTMLElement,
+    keys: AdaptMenuKeys
+  ): void {
+    this.settle?.();
+    this.settle = undefined;
+    if (!details.open) return;
+    this.settle = floatMenu(details, list, placeAtTriggerStart);
+    keys.focusFirst();
+  }
+
+  ngOnDestroy(): void {
+    this.settle?.();
+  }
 }

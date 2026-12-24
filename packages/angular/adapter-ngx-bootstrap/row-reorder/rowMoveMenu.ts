@@ -15,6 +15,8 @@ import {
   Component,
   effect,
   type ElementRef,
+  inject,
+  Injector,
   input,
   signal,
   viewChild,
@@ -64,6 +66,7 @@ const REORDER_BUTTON = {
       [autoClose]="true"
       [insideClick]="true"
       #details="bs-dropdown"
+      (isOpenChange)="openChanged($event)"
       [isOpen]="ready() && p.confirmation !== undefined"
       data-adapttable-part="row-move-menu"
       style="display: inline-block; position: relative"
@@ -129,7 +132,7 @@ const REORDER_BUTTON = {
               [attr.title]="item.disabledReason ?? null"
               data-adapttable-part="row-move-menu-item"
               style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-              (click)="item.onSelect()"
+              (click)="select(item.onSelect)"
             >
               {{ item.label }}
             </button>
@@ -154,6 +157,10 @@ export class AdaptRowMoveMenu {
   private readonly details = viewChild(BsDropdownDirective);
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
 
+  private readonly injector = inject(Injector);
+  /** The question already answered, until the menu opens again. */
+  private answered: RowMoveMenuSlotProps["confirmation"];
+
   constructor() {
     afterNextRender(() => this.ready.set(true));
     effect((onCleanup) => {
@@ -171,8 +178,33 @@ export class AdaptRowMoveMenu {
     });
   }
 
-  protected finish(action: () => void): void {
+  /** Move to a chosen destination: the menu stays only to ask about it. */
+  protected select(action: () => void): void {
     action();
+    afterNextRender(
+      () => {
+        if (!this.props().confirmation) this.finish(() => undefined);
+      },
+      { injector: this.injector }
+    );
+  }
+
+  /** A question the menu closes on, as a press outside it does, is answered no. */
+  protected openChanged(open: boolean): void {
+    const { confirmation } = this.props();
+    if (open) this.answered = undefined;
+    else if (confirmation && confirmation !== this.answered) {
+      this.answered = confirmation;
+      confirmation.onCancel();
+    }
+  }
+
+  protected finish(action: () => void): void {
+    const { confirmation } = this.props();
+    if (!confirmation || confirmation !== this.answered) {
+      this.answered = confirmation;
+      action();
+    }
     this.details()?.hide();
     const trigger = this.trigger()?.nativeElement ?? null;
     queueMicrotask(() => {

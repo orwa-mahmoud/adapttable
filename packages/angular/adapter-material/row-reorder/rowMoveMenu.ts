@@ -10,10 +10,13 @@ import {
 } from "@adapttable/angular/adapter";
 import { AdaptMaterialPopover } from "@adapttable/angular-material";
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   effect,
   ElementRef,
+  inject,
+  Injector,
   input,
   signal,
   viewChild,
@@ -116,7 +119,7 @@ const REORDER_BUTTON = {
                     [attr.title]="item.disabledReason ?? null"
                     data-adapttable-part="row-move-menu-item"
                     style="display: block; width: 100%; min-height: 2.75rem; text-align: start"
-                    (click)="item.onSelect()"
+                    (click)="select(item.onSelect)"
                   >
                     {{ item.label }}
                   </button>
@@ -145,6 +148,8 @@ export class AdaptRowMoveMenu {
     ElementRef<HTMLElement>
   >("trigger", { read: ElementRef });
 
+  private readonly injector = inject(Injector);
+
   constructor() {
     effect(() => {
       const confirmation = this.props().confirmation;
@@ -169,6 +174,17 @@ export class AdaptRowMoveMenu {
     const confirmation = this.props().confirmation;
     if (confirmation) this.finish(confirmation.onCancel);
     else this.open.set(false);
+  }
+
+  /** Move to a chosen destination: the menu stays only to ask about it. */
+  protected select(action: () => void): void {
+    action();
+    afterNextRender(
+      () => {
+        if (!this.props().confirmation) this.finish(() => undefined);
+      },
+      { injector: this.injector }
+    );
   }
 
   protected finish(action: () => void): void {

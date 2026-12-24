@@ -172,7 +172,66 @@ export function panelFocusTests(
           expect(asked.contains(focused())).toBe(true);
         });
         expect(onGroupMove).not.toHaveBeenCalled();
+        // A press elsewhere answers the question no.
+        const elsewhere = document.createElement("button");
+        document.body.append(elsewhere);
+        const fire = (type: string) =>
+          elsewhere.dispatchEvent(
+            type.startsWith("pointer")
+              ? new PointerEvent(type, { bubbles: true, cancelable: true })
+              : new MouseEvent(type, { bubbles: true, cancelable: true })
+          );
+        fire("pointerdown");
+        fire("mousedown");
+        elsewhere.focus();
+        fire("pointerup");
+        fire("mouseup");
+        fire("click");
+        await vi.waitFor(() => {
+          expect(all("row-move-confirmation")).toHaveLength(0);
+        });
+        expect(onGroupMove).not.toHaveBeenCalled();
       });
+
+      it.each(["Escape", "a destination"])(
+        "closes the row move menu on %s, back on its button",
+        async (end) => {
+          const onGroupMove = vi.fn();
+          const press = await mount([
+            groupingPanel("team"),
+            rowReorder<Row>(() => undefined, {
+              movePolicy: "auto",
+              onGroupMove,
+            }),
+          ]);
+          const trigger = all("row-move-menu-trigger")[0]!;
+          const isOpen = () => {
+            const details = trigger.closest("details");
+            return details
+              ? details.open
+              : trigger.getAttribute("aria-expanded") === "true";
+          };
+          await press(trigger);
+          await vi.waitFor(() => {
+            expect(isOpen()).toBe(true);
+            expect(all("row-move-menu-item").length).toBeGreaterThan(0);
+          });
+          const item = all("row-move-menu-item")[0]!;
+          if (end === "Escape") {
+            item.focus();
+            walk("Escape");
+          } else {
+            await press(item);
+            await vi.waitFor(() => {
+              expect(onGroupMove).toHaveBeenCalledOnce();
+            });
+          }
+          await vi.waitFor(() => {
+            expect(isOpen()).toBe(false);
+            expect(document.activeElement).toBe(trigger);
+          });
+        }
+      );
     });
   });
 }
