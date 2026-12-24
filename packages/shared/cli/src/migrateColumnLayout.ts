@@ -507,12 +507,13 @@ function layoutFeatureFor(
     TEMPLATE_NAMES.some((pattern) => pattern.test(file.template));
   const binding = taken ? `${FEATURE} as ${ALIAS}` : FEATURE;
   const { quote, end, semicolon } = kitImport;
+  const lineBreak = file.source.includes("\r\n") ? "\r\n" : "\n";
   return {
     entry,
     name: taken ? ALIAS : FEATURE,
     added: {
       at: end,
-      code: `\nimport { ${binding} } from ${quote}${entry}${quote}${semicolon ? ";" : ""}`,
+      code: `${lineBreak}import { ${binding} } from ${quote}${entry}${quote}${semicolon ? ";" : ""}`,
     },
   };
 }

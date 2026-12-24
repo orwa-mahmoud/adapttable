@@ -720,4 +720,21 @@ export class Missing {}
     expect(code).toContain("teams = [columnLayout(), filters()]");
     expect(code).toContain("offices = [columnLayout(), sorting()]");
   });
+
+  it("keeps the line endings of a CRLF file", () => {
+    const source = `<script setup>
+import { DataTable } from "@adapttable/quasar";
+const features = [
+  selection(),
+];
+</script>
+<template><DataTable :features="features" :column-layout="layout" /></template>
+`.replaceAll("\n", "\r\n");
+    const { code } = migrate(source);
+    expect(code).toContain(
+      'column-layout";\r\nconst features = [\r\n  columnLayout(),\r\n  selection(),\r\n];'
+    );
+    expect(code.replaceAll("\r\n", "")).not.toContain("\n");
+    expect(migrate(code).changed).toBe(false);
+  });
 });
