@@ -225,6 +225,18 @@ it("keeps closed groups closed and follows new grouping options", async () => {
   expect(part("group-footer-row")).toBeDefined();
 });
 
+it("asks a group filter declared anew over the same rows", async () => {
+  const { remake } = await mount((version) => [
+    grouping<Person>(["team"], {
+      groupFilter: (group) =>
+        version === 1 || group.leafRows.some((row) => row.id === "c"),
+    }),
+  ]);
+  expect(rowIds()).toEqual(["a", "b", "c"]);
+  await remake();
+  expect(rowIds()).toEqual(["c"]);
+});
+
 it("closes a branch that failed to load, with the open ids given anew", async () => {
   const openIds = signal<readonly string[]>([]);
   const failures: ((reason: Error) => void)[] = [];

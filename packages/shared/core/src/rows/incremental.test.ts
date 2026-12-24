@@ -637,6 +637,81 @@ describe("configureIncrementalView", () => {
     expect(again.sorted).toBe(view.sorted);
   });
 
+  describe("a group order or filter given anew over the same rows", () => {
+    const grouped = (config: Partial<IncrementalViewConfig<Person>>) =>
+      createIncrementalView(ROWS, {
+        getRowId: byId,
+        columns: COLS,
+        groupBy: "team",
+        ...config,
+      });
+    const labels = (view: IncrementalView<Person>) =>
+      view.groups?.flatMap((entry) =>
+        entry.kind === "group" ? [entry.label] : []
+      );
+
+    it("asks the new filter and the new comparator", () => {
+      const view = grouped({ groupFilter: () => true });
+      const all = labels(view)!;
+      expect(all.length).toBeGreaterThan(1);
+
+      const refused = configureIncrementalView(view, {
+        groupFilter: (group) => group.label !== all[0],
+      });
+      expect(labels(refused)).toEqual(all.slice(1));
+
+      const up = [...all].sort((a, b) => a.localeCompare(b));
+      const ordered = configureIncrementalView(view, {
+        groupSort: (a, b) => a.label.localeCompare(b.label),
+      });
+      expect(labels(ordered)).toEqual(up);
+      const turned = configureIncrementalView(ordered, {
+        groupSort: (a, b) => b.label.localeCompare(a.label),
+      });
+      expect(labels(turned)).toEqual([...up].reverse());
+    });
+
+    it("counts the groups a filter drops behind Show more", () => {
+      const view = grouped({ groupBy: "name", groupPageSize: 1 });
+      const waiting = (of: IncrementalView<Person>) =>
+        of.groups?.flatMap((entry) =>
+          entry.kind === "groupMore" ? [entry.remaining] : []
+        );
+      expect(waiting(view)).toEqual([3]);
+      const next = configureIncrementalView(view, {
+        groupFilter: (group) => group.label !== "Kate",
+      });
+      expect(labels(next)).toEqual(["Ada"]);
+      expect(waiting(next)).toEqual([2]);
+    });
+
+    it("keeps the drawn entries and the totals when the answer is the same", () => {
+      const totals = vi.fn((rows: readonly Person[]) => ({ n: rows.length }));
+      const view = grouped({
+        groupAggregates: totals,
+        groupFilter: () => true,
+        groupSort: (a, b) => a.label.localeCompare(b.label),
+      });
+      const reads = totals.mock.calls.length;
+      const filter = vi.fn(() => true);
+      const inline = {
+        groupFilter: filter,
+        groupSort: (a: { label: string }, b: { label: string }) =>
+          a.label.localeCompare(b.label),
+      };
+      const next = configureIncrementalView(view, inline);
+      expect(next.groups).toBe(view.groups);
+      const asked = filter.mock.calls.length;
+      expect(asked).toBeGreaterThan(0);
+
+      // The same functions again have nothing to answer.
+      const again = configureIncrementalView(next, inline);
+      expect(again.groups).toBe(view.groups);
+      expect(filter).toHaveBeenCalledTimes(asked);
+      expect(totals).toHaveBeenCalledTimes(reads);
+    });
+  });
+
   describe("a column's value inputs under the same key", () => {
     interface Named {
       id: string;
