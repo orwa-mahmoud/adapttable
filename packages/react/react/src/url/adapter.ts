@@ -19,7 +19,7 @@ export {
   getHistoryAdapter,
 } from "@adapttable/core";
 
-import { resolveUrlAdapter } from "@adapttable/core/binding";
+import { forwardUrlAdapter, resolveUrlAdapter } from "@adapttable/core/binding";
 
 export { resetHistoryAdapter } from "@adapttable/core/binding";
 
@@ -46,6 +46,11 @@ function createLastingAdapter(first: UrlStateAdapter): LastingAdapter {
   let current = first;
   let heard = first.getSearch();
   const listeners = new Set<() => void>();
+  /** Say what this one forwards to, here and to core's saved views. */
+  const forward = (adapter: UrlStateAdapter): void => {
+    forwardsTo.set(lasting, adapter);
+    forwardUrlAdapter(lasting, adapter);
+  };
   const lasting: LastingAdapter = {
     getSearch: () => current.getSearch(),
     setSearch: (search, options) => {
@@ -63,7 +68,7 @@ function createLastingAdapter(first: UrlStateAdapter): LastingAdapter {
     },
     use(adapter) {
       current = adapter;
-      forwardsTo.set(lasting, adapter);
+      forward(adapter);
     },
     follow() {
       const tell = () => {
@@ -76,7 +81,7 @@ function createLastingAdapter(first: UrlStateAdapter): LastingAdapter {
       return current.subscribe(tell);
     },
   };
-  forwardsTo.set(lasting, first);
+  forward(first);
   return lasting;
 }
 

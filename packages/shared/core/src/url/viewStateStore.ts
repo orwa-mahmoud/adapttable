@@ -48,6 +48,7 @@ import { memoLast } from "../utils/memoLast";
 import { sameItems } from "../utils/sameItems";
 import { stableKey } from "../utils/stableKey";
 import { adapterPage } from "./historyAdapter";
+import { holdScreenState, type ScreenStateHolder } from "./screenState";
 import {
   FILTER_PREFIX,
   isEmptyFilterValue,
@@ -458,12 +459,46 @@ export function createTableViewStore(
   store.slice(VIEW_OVERRIDES).subscribe(push);
   store.slice(VIEW_WRITTEN).subscribe(push);
 
+  const holder: ScreenStateHolder = {
+    adapter,
+    namespace: ns,
+    write(params) {
+      const inUrl = overridesOf(adapter.getSearch(), configured);
+      if (!stillKept(inUrl)) return false;
+      const shown = store.read(VIEW_OVERRIDES);
+      writeOverrides(params, inUrl, shown, new Set(), ns, configured);
+      return true;
+    },
+    take(params, search) {
+      const inUrl = overridesOf(search, configured);
+      const whole = overridesFromParams(params, ns, configured);
+      const key = stableKey(inUrl);
+      if (stableKey(whole) === key) {
+        if (!kept) return;
+        kept = undefined;
+        rereadUrl = true;
+        pull();
+        return;
+      }
+      kept = { overrides: inUrl, key };
+      synced = { search: adapter.getSearch(), overrides: whole };
+      pulling = true;
+      try {
+        store.dispatch(replaceOverrides(whole));
+      } finally {
+        pulling = false;
+      }
+    },
+  };
+
   let adapterListeners = 0;
   let stopAdapter: (() => void) | undefined;
+  let letGo: (() => void) | undefined;
   /** Follow the URL while someone reads; returns the release. */
   const follow = (): (() => void) => {
     adapterListeners += 1;
     stopAdapter ??= adapter.subscribe(pull);
+    letGo ??= holdScreenState(holder);
     pull();
     let released = false;
     return () => {
@@ -473,6 +508,8 @@ export function createTableViewStore(
       if (adapterListeners > 0) return;
       stopAdapter?.();
       stopAdapter = undefined;
+      letGo?.();
+      letGo = undefined;
     };
   };
 
@@ -670,6 +707,30 @@ export function createUrlSliceStore<T, TConfig extends object>(
     if (!accepted) notify();
   };
 
+  const holder: ScreenStateHolder = {
+    adapter,
+    namespace: ns,
+    write(params) {
+      const inUrl = client(adapter.getSearch(), version);
+      const shown = pending === NOTHING_PENDING ? read() : pending;
+      if (shown === inUrl) return false;
+      spec.write(params, shown, ns, current);
+      return true;
+    },
+    take(params, search) {
+      // A change still waiting belongs to the state this one replaces.
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+      pending = NOTHING_PENDING;
+      const over = client(search, version);
+      const value = spec.read(params, ns, current);
+      unwritten =
+        stableKey(value) === stableKey(over) ? undefined : { value, over };
+      notify();
+    },
+  };
+  let letGo: (() => void) | undefined;
+
   /** The page the waiting value was set on. */
   let pendingPage: string | undefined;
 
@@ -692,10 +753,14 @@ export function createUrlSliceStore<T, TConfig extends object>(
         : pending,
     subscribe(listener) {
       listeners.add(listener);
+      letGo ??= holdScreenState(holder);
       const release = adapter.subscribe(listener);
       return () => {
         listeners.delete(listener);
         release();
+        if (listeners.size > 0) return;
+        letGo?.();
+        letGo = undefined;
       };
     },
     configure(next) {
