@@ -1,7 +1,9 @@
 import type { FeatureStateKey } from "@adapttable/core/binding";
 
+import { EDIT_HISTORY_WIRING } from "./editing/editHistoryWiring";
 import { withFeatureCode } from "./featureCode";
 import { FEATURE_IMPLEMENTATIONS } from "./featureImplementations";
+import { FIND_WIRING } from "./find/findWiring";
 import { groupingModel } from "./grouping/groupingModel";
 import { groupingPanelModel } from "./grouping/groupingPanelModel";
 import { rowPinningModel } from "./rows/rowPinningModel";
@@ -29,10 +31,22 @@ function modelFor(
   }
 }
 
+/** Find or edit history of the host's own, with what joins it to a table. */
+function wired(id: string, implementation: unknown): unknown {
+  const keys = FEATURE_IMPLEMENTATIONS;
+  const wiring =
+    (id === keys.findInTable.id && FIND_WIRING) ||
+    (id === keys.editHistory.id && EDIT_HISTORY_WIRING);
+  return wiring && typeof implementation === "object"
+    ? { wiring, ...implementation }
+    : implementation;
+}
+
 /**
  * A feature that brings `implementation` for `key`. An implementation of a
- * tree, grouping, the grouping panel, row reorder or row pinning also gets
- * what runs it over the table, unless the feature already carries that.
+ * tree, grouping, the grouping panel, row reorder, row pinning, find in table
+ * or edit history also gets what runs it over the table, unless the feature
+ * already carries that.
  *
  * @param feature - The feature to extend.
  * @param key - The implementation's key.
@@ -48,7 +62,11 @@ export function withFeatureImplementation<
   },
   T,
 >(feature: TFeature, key: FeatureStateKey<T>, implementation: T): TFeature {
-  const filed = withFeatureCode(feature, key, implementation);
+  const filed = withFeatureCode<TFeature, unknown>(
+    feature,
+    key,
+    wired(key.id, implementation)
+  );
   const model = modelFor(key.id);
   if (!model || filed.implementations?.[model[0].id] !== undefined)
     return filed;

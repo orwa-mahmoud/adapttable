@@ -5,6 +5,7 @@
 import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
+  featureImplementation,
 } from "@adapttable/angular";
 import { devWarn } from "@adapttable/core/binding";
 
@@ -27,6 +28,13 @@ const MODELS: readonly (readonly [code: CodeName, model: CodeName])[] = [
   ["rowReorder", "rowReorderModel"],
   ["rowPinning", "rowPinningModel"],
 ];
+
+/** Say that code filed by hand does not run. */
+function warnFiledByHand(code: CodeName): void {
+  devWarn(
+    `a feature files FEATURE_IMPLEMENTATIONS.${code} by hand, so the table does not run it. File it with withFeatureImplementation().`
+  );
+}
 
 /**
  * Warn once for each part the composed features leave out.
@@ -52,10 +60,17 @@ export function warnMissingCode(
     }
   }
   for (const [code, model] of MODELS) {
-    if (brought(code) && !brought(model)) {
-      devWarn(
-        `a feature files FEATURE_IMPLEMENTATIONS.${code} by hand, so the table does not run it. File it with withFeatureImplementation().`
-      );
-    }
+    if (brought(code) && !brought(model)) warnFiledByHand(code);
   }
+  // These two carry what joins them to the table.
+  const find = featureImplementation(
+    features,
+    FEATURE_IMPLEMENTATIONS.findInTable
+  );
+  if (find && !find.wiring) warnFiledByHand("findInTable");
+  const history = featureImplementation(
+    features,
+    FEATURE_IMPLEMENTATIONS.editHistory
+  );
+  if (history && !history.wiring) warnFiledByHand("editHistory");
 }

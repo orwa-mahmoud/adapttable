@@ -4,35 +4,27 @@ import {
   ADAPTTABLE_VIEW_BODY,
   type AdaptTableFeature,
   type Attrs,
-  type BatchEditHandler,
-  type CellEditHandler,
   COLUMN_MENU_TOOLBAR_STATE,
   type ColumnDef,
   type ColumnInput,
   type ColumnLayout,
   createFeatureResources,
-  type DataTable,
   type DataTableClassNames,
   DENSITY_TOOLBAR_STATE,
   type DensityToolbar,
   type EditConflictHandler,
   type EditConflictPolicy,
-  type EditHistoryImplementation,
-  type EditHistoryOptions,
   EXPORT_TOOLBAR_STATE,
   type ExportToolbar,
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
   featureOptionsOf,
   type FeatureResources,
-  type FindInTableImplementation,
   flattenColumns,
   FULLSCREEN_TOOLBAR_STATE,
   type FullscreenToolbar,
-  type GridFocus,
   injectDataTableLean,
   injectDensity,
-  type injectEditHistory,
   injectFullscreen,
   injectIsMobile,
   injectPrefersReducedMotion,
@@ -47,7 +39,6 @@ import {
   type PrintToolbar,
   readMaybe,
   type RowActionsRenderer,
-  type RowEditHandler,
   type RowSelection,
   SAVED_VIEWS_TOOLBAR_STATE,
   type SummaryRowFn,
@@ -127,7 +118,6 @@ import {
   FILTERS_ICON,
   FIND_BAR,
   type FindBarProps,
-  type FindInTableState,
   flattenFeatures,
   GROUPING_PANEL,
   measuredToolbarHeight,
@@ -266,140 +256,6 @@ export interface DataTableSurface {
   readonly scrollElement: () => HTMLElement | null | undefined;
 }
 
-function historyFor<TRow>(
-  implementation: EditHistoryImplementation | undefined,
-  featureOptions: Readonly<Record<string, unknown>>,
-  live: Signal<Readonly<Record<string, unknown>>>,
-  table: DataTable<TRow>,
-  injector: Injector
-): ReturnType<typeof injectEditHistory<TRow>> | undefined {
-  if (
-    implementation === undefined ||
-    featureOptions.editHistory === undefined ||
-    featureOptions.editHistory === false
-  )
-    return undefined;
-  return implementation.inject<TRow>(
-    computed(() => ({
-      editHistory: live().editHistory as
-        boolean | EditHistoryOptions | undefined,
-      columns: table.allColumns(),
-      getRowId: table.rowKey,
-      onCellEdit: featureOptions.onCellEdit as
-        CellEditHandler<TRow> | undefined,
-    })),
-    { injector: injector }
-  );
-}
-
-/** Record inline, row and batch writes as their respective core gestures. */
-function editingOptionsFor<TRow>(
-  featureOptions: Readonly<Record<string, unknown>>,
-  history: ReturnType<typeof injectEditHistory<TRow>> | undefined,
-  implementation: EditHistoryImplementation | undefined,
-  rowKey: (row: TRow) => string
-): Readonly<Record<string, unknown>> {
-  // An undo goes back through the cell channel: without one there is nothing
-  // to record for.
-  if (!history || !implementation || !featureOptions.onCellEdit)
-    return featureOptions;
-  const onRowEdit = featureOptions.onRowEdit as
-    RowEditHandler<TRow> | undefined;
-  return {
-    ...featureOptions,
-    onCellEdit: history().onCellEdit,
-    onRowEdit:
-      onRowEdit &&
-      ((row: TRow, patch: Parameters<RowEditHandler<TRow>>[1]) =>
-        implementation.batchGesture<TRow>(
-          () => onRowEdit(row, patch),
-          history().history.record
-        )?.([{ row, rowId: rowKey(row), patch }])),
-    onBatchEdit: implementation.batchGesture(
-      featureOptions.onBatchEdit as BatchEditHandler<TRow> | undefined,
-      history().history.record
-    ),
-  };
-}
-
-/** The live find state, when the feature is composed. */
-function findStateFor<TRow>(options: {
-  readonly implementation: FindInTableImplementation | undefined;
-  readonly enabled: boolean;
-  readonly table: DataTable<TRow>;
-  readonly urlAdapter: ReturnType<typeof urlAdapterFor>;
-  readonly urlSync: boolean;
-  readonly urlKey: string | undefined;
-  readonly rows: Signal<readonly TRow[]>;
-  readonly injector: Injector;
-}): Signal<FindInTableState> | undefined {
-  const { implementation, table } = options;
-  if (!options.enabled || !implementation) return undefined;
-  return implementation.state<TRow>({
-    rows: options.rows,
-    columns: table.columns,
-    firstRowIndex: computed(() => table.windowStart()),
-    urlAdapter: options.urlAdapter,
-    urlSync: options.urlSync,
-    urlKey: options.urlKey,
-    injector: options.injector,
-  });
-}
-
-/** Shortcut, scroll and grid focus for a composed find bar. */
-function wireFindChrome<TRow>(options: {
-  readonly implementation: FindInTableImplementation | undefined;
-  readonly find: Signal<FindInTableState> | undefined;
-  readonly grid: GridFocus<TRow> | undefined;
-  readonly root: () => HTMLElement | null;
-  readonly injector: Injector;
-}): void {
-  const { implementation, find, grid, injector } = options;
-  if (!find || !implementation) return;
-  const current = computed(() => find().current);
-  implementation.shortcut({
-    root: options.root,
-    openBar: computed(() => find().openBar),
-    injector,
-  });
-  implementation.scroll({
-    root: options.root,
-    current,
-    // While the query is typed the grid leaves focus in the find box.
-    enabled: computed(() => grid === undefined || find().walk === 0),
-    injector,
-  });
-  if (!grid) return;
-  implementation.focus({
-    find,
-    focusCell: grid.focusCell,
-    trackFocus: grid.trackFocus,
-    selectRange: grid.selectRange,
-    enabled: grid.enabled,
-    injector,
-  });
-}
-
-/** Ask a flat virtual window to render the current match. */
-function scrollFindWindow<TRow>(options: {
-  readonly implementation: FindInTableImplementation | undefined;
-  readonly find: Signal<FindInTableState> | undefined;
-  readonly rows: Signal<readonly TRow[]>;
-  readonly firstRowIndex: Signal<number>;
-  readonly scrollToIndex: () => ((index: number) => void) | undefined;
-  readonly injector: Injector;
-}): void {
-  const { implementation, find } = options;
-  if (!find || !implementation) return;
-  implementation.windowScroll({
-    current: computed(() => find().current),
-    rows: options.rows,
-    firstRowIndex: options.firstRowIndex,
-    scrollToIndex: options.scrollToIndex,
-    injector: options.injector,
-  });
-}
-
 /**
  * Host-owned row mutations, while row actions wire an add, duplicate or
  * delete handler.
@@ -433,34 +289,6 @@ function rowMutationsFor<TRow>(
         { injector: injector }
       )
   );
-}
-
-/** The find bar's slot props, while find is composed. */
-function findBarFor(
-  find: Signal<FindInTableState> | undefined,
-  labels: Signal<TableLabels>
-): Signal<FindBarProps> | undefined {
-  if (!find) return undefined;
-  return computed(() => ({ find: find(), labels: labels() }));
-}
-
-/** Cell attributes, with find marks when the grid is not painting them. */
-function cellAttrsWithFind<TRow>(
-  table: DataTable<TRow>,
-  grid: GridFocus<TRow> | undefined,
-  find: Signal<FindInTableState> | undefined,
-  implementation: FindInTableImplementation | undefined
-): (column: ColumnDef<TRow>, index: number, col: number) => Attrs {
-  return (column, index, col) => {
-    if (grid) return grid.cellAttrs(column, index, col);
-    const base = table.cellAttrs(column);
-    const state = find?.();
-    if (!state?.open || !implementation) return base;
-    return implementation.markAttrs(base, state, {
-      row: table.windowStart() + index,
-      col,
-    });
-  };
 }
 
 /**
@@ -1700,7 +1528,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         lasting.onCellEdit,
       ],
       (injector) =>
-        historyFor(editHistoryCode, lasting, liveOptions, table, injector)
+        editHistoryCode?.wiring?.historyFor<TRow>(
+          editHistoryCode,
+          lasting,
+          liveOptions,
+          table,
+          injector
+        )
     );
     const bulkBar =
       bulk && selection
@@ -1726,16 +1560,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       "find",
       [findCode, featureOptions.findInTable, urlAdapter, this.urlKey()],
       (injector) =>
-        findStateFor({
-          implementation: findCode,
-          enabled: featureOptions.findInTable === true,
-          table,
-          urlAdapter,
-          urlSync: true,
-          urlKey: this.urlKey(),
-          rows: drawnRows,
-          injector,
-        })
+        featureOptions.findInTable === true
+          ? findCode?.wiring?.stateFor<TRow>(findCode, table, {
+              urlAdapter,
+              urlKey: this.urlKey(),
+              rows: drawnRows,
+              injector,
+            })
+          : undefined
     );
     const grid = resources.use(
       "grid",
@@ -1837,9 +1669,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         injector,
       });
     });
-    resources.use("find-chrome", [find, grid], (injector) =>
-      wireFindChrome({ implementation: findCode, find, grid, root, injector })
-    );
+    resources.use("find-chrome", [find, grid], (injector) => {
+      if (find) {
+        findCode?.wiring?.wireChrome<TRow>(findCode, {
+          find,
+          grid,
+          root,
+          injector,
+        });
+      }
+    });
     const defaultDensity = resources.use("default-density", [], () =>
       this.defaultDensity()
     );
@@ -2288,12 +2127,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                 EditConflictHandler<TRow> | undefined,
             };
           }),
-          featureOptions: editingOptionsFor(
+          featureOptions:
+            (history &&
+              editHistoryCode?.wiring?.recordedOptions<TRow>(
+                editHistoryCode,
+                lasting,
+                history,
+                table.rowKey
+              )) ??
             lasting,
-            history,
-            editHistoryCode,
-            table.rowKey
-          ),
           activation: computed(
             () =>
               featureOptionsOf(
@@ -2419,17 +2261,17 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         { injector }
       )
     );
-    resources.use("find-window", [find, bodyWindow], (injector) =>
-      scrollFindWindow({
-        implementation: findCode,
-        find,
-        rows: drawnRows,
-        firstRowIndex: computed(() => table.windowStart()),
-        scrollToIndex: () => (index) =>
-          this.scrollToGridRow?.(table.windowStart() + index),
-        injector,
-      })
-    );
+    resources.use("find-window", [find, bodyWindow], (injector) => {
+      if (find) {
+        findCode?.wiring?.wireWindow<TRow>(findCode, {
+          find,
+          rows: drawnRows,
+          table,
+          scrollToRow: (rowIndex) => this.scrollToGridRow?.(rowIndex),
+          injector,
+        });
+      }
+    });
     const rowActionList = computed(() => mergedActions().rowActions);
     const columnWindow = resources.use(
       "column-window",
@@ -2511,7 +2353,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       stickyHead,
       reportHeaderHeight,
     } = surface;
-    const findBar = findBarFor(find, table.labels);
+    const findBar = find && findCode?.wiring?.barFor(find, table.labels);
     // The palette and the menu bring their props' builders with them.
     const commandPalette = featureImplementation(
       features,
@@ -2546,7 +2388,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         return cut as ((range: CellRange) => void) | undefined;
       }),
     });
-    const cellAttrs = cellAttrsWithFind(table, grid, find, findCode);
+    // The grid paints find's marks itself; without one, find marks the cells.
+    const cellAttrs =
+      grid?.cellAttrs ??
+      (find && findCode?.wiring?.markedAttrs<TRow>(findCode, table, find)) ??
+      table.cellAttrs;
     const markedCellAttrs = (
       column: ColumnDef<TRow>,
       index: number,
