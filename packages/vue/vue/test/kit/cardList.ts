@@ -5,10 +5,10 @@ import {
 import type {
   grouping,
   rowDetail,
+  rowEditing,
   rowPinning,
   selection,
 } from "@adapttable/vue/features";
-import type { rowEditing } from "@adapttable/vue/editing";
 import { expect } from "vitest";
 import { h } from "vue";
 
