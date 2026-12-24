@@ -22,6 +22,8 @@ export function PressArea({
         aria-hidden="true"
         style={{
           position: "absolute",
+          // Over the content that starts right beside a small button.
+          zIndex: 1,
           // Out of the glyph on each side until the area is a whole target.
           inset: `min(0px, calc((100% - ${String(POINTER_PX)}px) / 2))`,
         }}

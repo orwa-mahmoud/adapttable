@@ -25,6 +25,22 @@ const drawnMarkers = (chips: Locator) =>
       }).length
   );
 
+/** What a press on a button hits: its box, and what in it reaches outside. */
+const pressBox = (button: Locator) =>
+  button.evaluate((element) => {
+    const boxes = [element, ...element.querySelectorAll("*")].map((part) =>
+      part.getBoundingClientRect()
+    );
+    return {
+      width:
+        Math.max(...boxes.map((box) => box.right)) -
+        Math.min(...boxes.map((box) => box.left)),
+      height:
+        Math.max(...boxes.map((box) => box.bottom)) -
+        Math.min(...boxes.map((box) => box.top)),
+    };
+  });
+
 /** A control a finger can hit: at least 44 by 44 px. */
 async function expectPhoneTarget(control: Locator) {
   await expect(control).toBeVisible();
@@ -47,16 +63,16 @@ for (const kit of KITS) {
     await expect(chips).toHaveCSS("display", "flex");
     const remove = chips.getByRole("button", { name: /Remove filter/ }).first();
     await expect(remove).toBeVisible();
-    const desktop = await remove.boundingBox();
-    expect(desktop!.width).toBeGreaterThanOrEqual(24);
-    expect(desktop!.height).toBeGreaterThanOrEqual(24);
+    const desktop = await pressBox(remove);
+    expect(desktop.width).toBeGreaterThanOrEqual(24);
+    expect(desktop.height).toBeGreaterThanOrEqual(24);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect
       .poll(async () => (await remove.boundingBox())!.height)
       .toBeGreaterThanOrEqual(44);
-    expect(
-      await chips.evaluate((e) => e.scrollWidth - e.clientWidth)
-    ).toBeLessThanOrEqual(1);
+    await expect
+      .poll(() => chips.evaluate((e) => e.scrollWidth - e.clientWidth))
+      .toBeLessThanOrEqual(1);
     await remove.click();
     await expect(chips).toHaveCount(0);
     await expectMatchingRows(page.locator(".mx-demo"), 16);

@@ -310,4 +310,14 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   min-width: 44px;
   min-height: 44px;
 }
+/* A 24px target around the group's chevron; the button keeps its own box, and a
+ * host's class still wins. */
+:where(.adapttable-vue-unstyled [data-adapttable-part="group-toggle"]) {
+  position: relative;
+}
+.adapttable-vue-unstyled [data-adapttable-part="group-toggle"]::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 24px) / 2));
+}
 </style>

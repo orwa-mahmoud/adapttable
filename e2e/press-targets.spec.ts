@@ -85,8 +85,16 @@ for (const kit of KITS) {
   }
 }
 
-/** Half of 44 px, less one so the press is inside the target. */
-const FINGER_REACH = 21;
+/** A finger's target, in pixels. */
+const FINGER = 44;
+
+/** What a press on a checkbox may hit: its label, or the box alone. */
+const targetOf = (checkbox: Locator) =>
+  checkbox.evaluate((box) => {
+    const target = (box as HTMLInputElement).labels?.[0] ?? box;
+    const { x, y, width, height } = target.getBoundingClientRect();
+    return { x, y, width, height };
+  });
 
 for (const kit of KITS) {
   test.describe(`${kit.name} at 390 px`, () => {
@@ -100,15 +108,25 @@ for (const kit of KITS) {
       await expect(card).toBeVisible();
       const checkbox = card.getByRole("checkbox").first();
       await expect(checkbox).not.toBeChecked();
-      for (const [x, y] of [
-        [-FINGER_REACH, 0],
-        [FINGER_REACH, 0],
-        [0, -FINGER_REACH],
-        [0, FINGER_REACH],
+      await checkbox.evaluate((box) => {
+        ((box as HTMLInputElement).labels?.[0] ?? box).scrollIntoView({
+          block: "center",
+          behavior: "instant",
+        });
+      });
+      const { width, height } = await targetOf(checkbox);
+      expect(width).toBeGreaterThanOrEqual(FINGER);
+      expect(height).toBeGreaterThanOrEqual(FINGER);
+      // Two pixels in from each side.
+      for (const [across, down] of [
+        [2, height / 2],
+        [width - 2, height / 2],
+        [width / 2, 2],
+        [width / 2, height - 2],
       ] as const) {
         const checked = await checkbox.isChecked();
-        const at = await middleOf(checkbox);
-        await page.mouse.click(at.x + x, at.y + y);
+        const at = await targetOf(checkbox);
+        await page.mouse.click(at.x + across, at.y + down);
         await expect(checkbox).toBeChecked({ checked: !checked });
       }
     });
