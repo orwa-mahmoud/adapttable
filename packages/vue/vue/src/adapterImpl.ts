@@ -349,6 +349,10 @@ export {
   tableRowView,
   type TableRowViewContext,
 } from "./layout/rowView";
+export {
+  skeletonLoading,
+  type SkeletonLoadingProps,
+} from "./layout/skeletonLoading";
 export type {
   CardRegions,
   SelectionCheckboxProps,
