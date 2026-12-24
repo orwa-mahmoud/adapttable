@@ -38,7 +38,7 @@ import type {
 } from "../shell/shellContract";
 import { fillSlot, type Slot } from "../state/slots";
 import { useDataTableShell } from "../useDataTableShell";
-import { KEPT_HEADER, type KeptHeaderProps } from "./keptHeader";
+import { KEPT_HEADER, type KeptHeaderProps, skeletonOf } from "./keptHeader";
 import {
   ANNOUNCERS_AREA,
   BARS_AREA,
@@ -331,64 +331,36 @@ function bodyOf<TRow>(
   return node;
 }
 
-/** The host's skeleton, or the kit's in the shape of this table. */
-function skeletonOf<TRow>(
-  kit: KitTable,
-  view: DataTableShellResult<TRow>,
-  props: KitTableProps<TRow>,
-  shape?: Partial<KitSkeletonShape>
-): ReactNode {
-  return (
-    props.slots?.skeleton ??
-    kit.skeleton(
-      props.skeletonRows ?? view.source.limit,
-      view.table.columns.length,
-      view.labels,
-      {
-        mobile: view.chrome.isMobile,
-        actions: (view.tableProps.rowActions?.length ?? 0) > 0,
-        ...shape,
-      }
-    )
-  );
-}
-
-/** The host's view for a table without rows, or the kit's. */
-function emptyOf<TRow>(
-  kit: KitTable,
-  view: DataTableShellResult<TRow>,
-  { slots }: KitTableProps<TRow>
-): ReactNode {
-  const { chrome, labels } = view;
-  const noResults = chrome.emptyVariant === "noResults";
-  return (
-    (noResults ? slots?.noResults : undefined) ??
-    slots?.empty ??
-    kit.empty(labels, noResults ? chrome.clearSearchAndFilters : undefined)
-  );
-}
-
 function builtInBodyOf<TRow>(
   kit: KitTable,
   view: DataTableShellResult<TRow>,
   headerOffset: number,
   props: KitTableProps<TRow>
 ): ReactNode {
-  const { body } = view.chrome;
-  let node: ReactNode;
-  if (body === "skeleton") node = skeletonOf(kit, view, props);
-  else if (body === "empty") node = emptyOf(kit, view, props);
-  else node = kit.body(view, headerOffset, props);
+  const { chrome, labels } = view;
+  const { slots } = props;
+  let body: ReactNode;
+  if (chrome.body === "skeleton") {
+    body = skeletonOf(kit, view, props);
+  } else if (chrome.body === "empty") {
+    const noResults = chrome.emptyVariant === "noResults";
+    body =
+      (noResults ? slots?.noResults : undefined) ??
+      slots?.empty ??
+      kit.empty(labels, noResults ? chrome.clearSearchAndFilters : undefined);
+  } else {
+    body = kit.body(view, headerOffset, props);
+  }
   // Filters in the header keep it over a table without rows.
-  const kept = {
-    kit,
-    view,
-    props,
-    body: node,
-    draw: (shown, given) => kit.body(shown, headerOffset, given),
-    skeleton: (shape) => skeletonOf(kit, view, props, shape),
-  } satisfies KeptHeaderProps<TRow>;
-  return <FeatureSlot slot={KEPT_HEADER} props={kept} fallback={node} />;
+  return (
+    <FeatureSlot
+      slot={KEPT_HEADER}
+      props={
+        { kit, view, props, headerOffset, body } satisfies KeptHeaderProps<TRow>
+      }
+      fallback={body}
+    />
+  );
 }
 
 /** Whether rows are left to load by a control or a marker below the table. */

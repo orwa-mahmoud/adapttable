@@ -35,7 +35,6 @@ import type { GroupHeaderRowSlotProps } from "../features/slotKeys";
 import { GroupToggleSpacer } from "../grouping/GroupToggleSpacer";
 import type { SelectionState } from "../selection/useSelection";
 import type { KitDesktopCellProps, KitDesktopRowProps } from "./desktopTable";
-import { measuredRowProps } from "./measuredRow";
 import { useMobileTarget } from "./mobileTarget";
 import type { KitCheckboxProps, KitDataAttributes } from "./primitives";
 
@@ -317,7 +316,8 @@ export function createGroupHeader(kit: KitGroupHeader): {
           entry.kind === "group" && entry.collapsed ? "true" : undefined
         }
         style={look.row}
-        {...measuredRowProps(props.measured)}
+        elementRef={props.measured?.measure}
+        data-index={props.measured && String(props.measured.index)}
       >
         <Cell
           kind="data"

@@ -9,6 +9,7 @@ import {
   KEPT_HEADER,
   type KeptHeaderDraw,
   type KeptHeaderProps,
+  skeletonOf,
 } from "../kit/keptHeader";
 import { LoadingRows } from "../kit/loadingRows";
 import { LoadingStatus } from "../kit/loadingStatus";
@@ -49,7 +50,7 @@ function withoutRows<TRow>(
 
 /** What is drawn under the header while rows load, and below the table. */
 function whileLoading<TRow>(
-  { kit, props, skeleton }: KeptHeaderProps<TRow>,
+  { kit, props, body }: KeptHeaderProps<TRow>,
   view: DataTableShellResult<TRow>
 ): {
   readonly view: DataTableShellResult<TRow>;
@@ -57,21 +58,27 @@ function whileLoading<TRow>(
   readonly below?: ReactNode;
 } {
   if (kit.emptyInTable === true) {
-    const inTable = skeleton({ inTable: true });
+    const inTable = skeletonOf(kit, view, props, true);
     const slots = { ...props.slots, empty: inTable, noResults: inTable };
     return { view, props: { ...props, slots } };
   }
   const line = kit.loadingLine;
   if (line === undefined || props.slots?.skeleton != null)
-    return { view, props, below: skeleton() };
+    return { view, props, below: body };
   const count = props.skeletonRows ?? view.source.limit;
   return {
     view: {
       ...view,
       tableProps: {
         ...view.tableProps,
-        loadingRows: (table) => (
-          <LoadingRows {...table} count={count} line={line} />
+        loadingRows: (Row, Cell, assembly) => (
+          <LoadingRows
+            Row={Row}
+            Cell={Cell}
+            assembly={assembly}
+            count={count}
+            line={line}
+          />
         ),
       },
     },
@@ -81,7 +88,7 @@ function whileLoading<TRow>(
 }
 
 function KeptHeader<TRow>(input: Readonly<KeptHeaderProps<TRow>>): ReactNode {
-  const { kit, view, props, body, draw } = input;
+  const { kit, view, props, headerOffset, body } = input;
   const { chrome } = view;
   const stays = useHeaderStays({
     body: chrome.body,
@@ -98,10 +105,10 @@ function KeptHeader<TRow>(input: Readonly<KeptHeaderProps<TRow>>): ReactNode {
     const empty = withoutRows(view, emptyInTable);
     if (chrome.body === "skeleton") {
       const loading = whileLoading(input, empty);
-      table = draw(loading.view, loading.props);
+      table = kit.body(loading.view, headerOffset, loading.props);
       below = loading.below;
     } else {
-      table = draw(empty, props);
+      table = kit.body(empty, headerOffset, props);
       below = emptyInTable ? undefined : body;
     }
   }

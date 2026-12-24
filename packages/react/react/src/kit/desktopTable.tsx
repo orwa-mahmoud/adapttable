@@ -87,7 +87,7 @@ import type {
 } from "../useDataTable/useDataTable";
 import { ColumnSpacer } from "../virtual/ColumnSpacer";
 import { CellContent, CellValue } from "./featureSlots";
-import { measuredAt, measuredRowProps } from "./measuredRow";
+import { measuredAt } from "./measuredRow";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import type { KitCheckboxProps, KitDataAttributes } from "./primitives";
 
@@ -1064,6 +1064,7 @@ export function createDesktopTable<TExtra>(
           />
         )}
         renderExtra={(slot) => {
+          const measured = measuredAt(props.measureElement, slot.windowIndex);
           const parts = EXTRA_ROW_PARTS[slot.extraKind];
           const separator = slot.extraKind === "separator";
           return (
@@ -1072,9 +1073,8 @@ export function createDesktopTable<TExtra>(
               kind="extra"
               data-adapttable-part={parts.row}
               style={EXTRA_OVER_SPAN_ROW_STYLE}
-              {...measuredRowProps(
-                measuredAt(props.measureElement, slot.windowIndex)
-              )}
+              elementRef={measured?.measure}
+              data-index={measured && String(measured.index)}
             >
               <Cell
                 kind="extra"
@@ -1103,17 +1103,7 @@ export function createDesktopTable<TExtra>(
             />
           </KitRow>
         )}
-        bodyEnd={props.loadingRows?.({
-          Row: KitRow,
-          Cell,
-          columns,
-          leading:
-            Number(header.leading.expand) +
-            Number(header.leading.reorder) +
-            Number(header.leading.selection),
-          spacers: model.columnSpacers,
-          actions: showActions,
-        })}
+        bodyEnd={props.loadingRows?.(KitRow, Cell, assembly)}
         renderSummary={() =>
           showColumnFooter ? (
             <kit.Foot data-adapttable-part="summary">

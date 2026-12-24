@@ -50,6 +50,7 @@ import type {
   KitDesktopCellProps,
   KitDesktopRowProps,
 } from "./kit/desktopTable";
+import type { DesktopTableAssembly } from "./layout/desktopTableAssembly";
 import { paintCells } from "./paintText";
 import type { ReactMobileCardRenderer } from "./rows/mobileCard";
 import type { RowPinningState } from "./rows/rowPinning";
@@ -265,20 +266,11 @@ export interface SharedTableRenderProps<TRow> {
    * Placeholder rows to draw in the table's own columns: the header stays for
    * the filters in it while the rows are on their way.
    */
-  loadingRows?: (table: {
-    /** The kit's row and cell. */
-    readonly Row: ComponentType<KitDesktopRowProps>;
-    readonly Cell: ComponentType<KitDesktopCellProps>;
-    /** The columns on screen. */
-    readonly columns: readonly ColumnDef<TRow>[];
-    /** How many cells of the table's own stand before them. */
-    readonly leading: number;
-    /** The space of the columns outside a column window. */
-    readonly spacers:
-      { readonly start: number; readonly end: number } | undefined;
-    /** Whether an actions cell ends the row. */
-    readonly actions: boolean;
-  }) => ReactNode;
+  loadingRows?: (
+    Row: ComponentType<KitDesktopRowProps>,
+    Cell: ComponentType<KitDesktopCellProps>,
+    assembly: DesktopTableAssembly<TRow>
+  ) => ReactNode;
   /**
    * Compact per-column filter row under the header. Desktop only.
    * Driven by `filterDefs` and the source extra bag.

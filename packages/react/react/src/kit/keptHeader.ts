@@ -3,26 +3,38 @@ import { rowSlotKey } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
 import type { DataTableShellResult } from "../shell/shellContract";
-import type {
-  KitSkeletonShape,
-  KitTable,
-  KitTableProps,
-} from "./tableComposition";
+import type { KitTable, KitTableProps } from "./tableComposition";
 
-/** The body the table is about to draw, and the kit's parts to draw another. */
+/** The body the table is about to draw, and what it was made from. */
 export interface KeptHeaderProps<TRow> {
   readonly kit: KitTable;
   readonly view: DataTableShellResult<TRow>;
   readonly props: KitTableProps<TRow>;
+  readonly headerOffset: number;
   /** The table, or the skeleton or the empty view in its place. */
   readonly body: ReactNode;
-  /** The kit's table or cards for another view and other props. */
-  readonly draw: (
-    view: DataTableShellResult<TRow>,
-    props: KitTableProps<TRow>
-  ) => ReactNode;
-  /** The table's placeholder, in a shape of its own. */
-  readonly skeleton: (shape?: Partial<KitSkeletonShape>) => ReactNode;
+}
+
+/** The host's skeleton, or the kit's in the shape of this table. */
+export function skeletonOf<TRow>(
+  kit: KitTable,
+  { source, table, labels, chrome, tableProps }: DataTableShellResult<TRow>,
+  props: KitTableProps<TRow>,
+  inTable?: boolean
+): ReactNode {
+  return (
+    props.slots?.skeleton ??
+    kit.skeleton(
+      props.skeletonRows ?? source.limit,
+      table.columns.length,
+      labels,
+      {
+        mobile: chrome.isMobile,
+        actions: (tableProps.rowActions?.length ?? 0) > 0,
+        inTable,
+      }
+    )
+  );
 }
 
 /** How the fill draws, for any row type. */
