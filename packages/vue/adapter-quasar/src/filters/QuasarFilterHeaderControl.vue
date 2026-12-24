@@ -7,7 +7,7 @@ import {
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
-import QuasarDateInput from "../controls/QuasarDateInput.vue";
+import { QuasarDateField } from "../controls/QuasarDateField";
 import QuasarInput from "../controls/QuasarInput.vue";
 import QuasarSelect from "../controls/QuasarSelect.vue";
 import QuasarHeaderMulti from "./QuasarHeaderMulti.vue";
@@ -48,7 +48,7 @@ const controls: FilterHeaderSlots = {
       },
     };
     return control.type === "date"
-      ? h(QuasarDateInput, { control: field })
+      ? h(QuasarDateField, { control: field })
       : h(QuasarInput, { control: field });
   },
   Multi: (control) =>

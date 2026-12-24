@@ -4,7 +4,7 @@ import type {
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
-import QuasarDateInput from "../controls/QuasarDateInput.vue";
+import { QuasarDateField } from "../controls/QuasarDateField";
 import { createQuasarFilterSlots } from "./quasarFilterSlots";
 
 /**
@@ -20,7 +20,7 @@ export function createQuasarDateFilterSlots(
     ...controls,
     Input: (control) =>
       control.type === "date"
-        ? h(QuasarDateInput, { control, className: names().filterInput })
+        ? h(QuasarDateField, { control, className: names().filterInput })
         : controls.Input(control),
   };
 }
