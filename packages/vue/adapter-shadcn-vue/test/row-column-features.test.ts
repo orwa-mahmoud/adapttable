@@ -158,8 +158,8 @@ it.each(["ltr", "rtl"] as const)(
       view.root,
       part("column-group-toggle")
     );
-    // The toggle is the kit's button inside its hint.
-    expect(toggle.dataset.slot).toBe("tooltip-trigger");
+    // The toggle is the kit's button.
+    expect(toggle.dataset.slot).toBe("button");
     expect(toggle.dataset.variant).toBe("ghost");
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     toggle.click();

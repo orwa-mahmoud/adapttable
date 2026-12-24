@@ -4,9 +4,10 @@ import {
   mergeVueAttrs,
   MobileCardsChrome,
   type PaginationFooterControls,
+  statesOnDemand,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
-import { Alert, Empty, Spin } from "ant-design-vue";
+import { Empty } from "ant-design-vue";
 import { h, isVNode, type VNode } from "vue";
 
 import { AntdLoadingState } from "./AntdLoadingState";
@@ -21,6 +22,12 @@ function emptyImage(): VNode | undefined {
   const image: unknown = Empty.PRESENTED_IMAGE_SIMPLE;
   return isVNode(image) ? image : undefined;
 }
+
+/** Ant Design Vue's alert and spinner, loaded with the first state drawn. */
+const states = /* @__PURE__ */ statesOnDemand(
+  () => import("./antdStates").then((part) => part.antdStates),
+  ({ attrs, content }) => antdButton(attrs, content)
+);
 
 /** Kit-owned renderers over the binding's optional outer assembly. */
 export function antdSurfaceControls<TRow>(
@@ -92,30 +99,14 @@ export function antdSurfaceControls<TRow>(
             : undefined
         ),
       ]),
-    Error: ({ attrs, title, message, retry }) =>
-      h("div", attrs, [
-        h(
-          Alert,
-          {
-            type: "error",
-            showIcon: true,
-            message: title,
-            description: message,
-          },
-          retry
-            ? {
-                action: () =>
-                  antdButton({ ...retry.attrs, size: "small" }, retry.label),
-              }
-            : undefined
-        ),
-      ]),
+    Error: states.Error,
     Refreshing: ({ attrs, label }) =>
-      h(
-        "div",
-        mergeVueAttrs(attrs, { class: "adapttable-ant-design-vue-refreshing" }),
-        [h(Spin, { size: "small" }), label]
-      ),
+      states.Refreshing({
+        attrs: mergeVueAttrs(attrs, {
+          class: "adapttable-ant-design-vue-refreshing",
+        }),
+        label,
+      }),
   };
 }
 

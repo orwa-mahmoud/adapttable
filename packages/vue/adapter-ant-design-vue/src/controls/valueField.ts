@@ -1,6 +1,6 @@
 import { h, type VNode } from "vue";
 
-import { AntdDateInput } from "./AntdDateInput";
+import { AntdDateField } from "./AntdDateField";
 import AntdInput from "./AntdInput.vue";
 
 /** What a filter or an editor hands the field that holds its value. */
@@ -28,5 +28,5 @@ export function antdValueField(
 ): VNode {
   const { type, ...field } = props;
   if (type !== "date") return h(AntdInput, props);
-  return h(AntdDateInput, { ...field, ...date });
+  return h(AntdDateField, { ...field, ...date });
 }

@@ -6,7 +6,7 @@ import {
 import { computed, shallowRef } from "vue";
 
 import QuasarCheckbox from "../controls/QuasarCheckbox.vue";
-import QuasarDateInput from "../controls/QuasarDateInput.vue";
+import { QuasarDateField } from "../controls/QuasarDateField";
 import QuasarInput from "../controls/QuasarInput.vue";
 import QuasarMultiSelect from "../controls/QuasarMultiSelect.vue";
 import QuasarSelect from "../controls/QuasarSelect.vue";
@@ -87,7 +87,7 @@ const checkboxAttrs = computed(() => {
       focusRef: editorRef,
     }"
   />
-  <QuasarDateInput
+  <QuasarDateField
     v-else-if="inputType === 'date'"
     :control="{
       attrs,

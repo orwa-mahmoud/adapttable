@@ -1,7 +1,7 @@
 import type { FilterFieldSlots } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
-import VuetifyDateInput from "../controls/VuetifyDateInput.vue";
+import { VuetifyDateField } from "../controls/VuetifyDateField";
 import type { DataTableClassNames } from "../types";
 import { filterControls } from "./filterControls";
 
@@ -18,7 +18,7 @@ export function dateFilterControls(
     ...controls,
     Input: (control) =>
       control.type === "date"
-        ? h(VuetifyDateInput, {
+        ? h(VuetifyDateField, {
             attrs: { ...control.attrs, class: names().filterInput },
             value: control.value,
             onChange: control.onChange,

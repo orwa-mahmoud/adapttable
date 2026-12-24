@@ -77,10 +77,7 @@ it("renders default badges and footer, and cancels rename without applying its d
   expect(root.querySelector("input")).toBeNull();
   expect(rename).not.toHaveBeenCalled();
   expect(apply).not.toHaveBeenCalled();
-  node<HTMLButtonElement>(
-    root,
-    'button[aria-description="Apply view"]'
-  ).click();
+  node<HTMLButtonElement>(root, 'button[title="Apply view"]').click();
   expect(apply).toHaveBeenCalledExactlyOnceWith("First");
 });
 

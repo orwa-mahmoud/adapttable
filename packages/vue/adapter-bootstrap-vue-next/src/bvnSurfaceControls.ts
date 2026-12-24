@@ -4,14 +4,10 @@ import {
   mergeVueAttrs,
   MobileCardsChrome,
   type PaginationFooterControls,
+  statesOnDemand,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
-import {
-  BAlert,
-  BInputGroup,
-  BInputGroupText,
-  BSpinner,
-} from "bootstrap-vue-next";
+import { BInputGroup, BInputGroupText, BSpinner } from "bootstrap-vue-next";
 import { h } from "vue";
 
 import { BvnLoadingState } from "./BvnLoadingState";
@@ -20,6 +16,12 @@ import BvnInput from "./controls/BvnInput.vue";
 import BvnSelect from "./controls/BvnSelect.vue";
 import { bvnIcon } from "./controls/icon";
 import { BvnDesktopTable } from "./presentation/BvnDesktopTable";
+
+/** BootstrapVue Next's alert, loaded with the first failed load. */
+const states = /* @__PURE__ */ statesOnDemand(
+  () => import("./bvnStates").then((part) => part.bvnStates),
+  ({ attrs, content }) => bvnButton(attrs, content)
+);
 
 /** Kit-owned renderers over the binding's optional outer assembly. */
 export function bvnSurfaceControls<TRow>(
@@ -89,23 +91,7 @@ export function bvnSurfaceControls<TRow>(
     Desktop: (props) => h(BvnDesktopTable<TRow>, { ...props, controls }),
     Mobile: (props) =>
       h(MobileCardsChrome<TRow>, { ...props, slots: controls }),
-    Error: ({ attrs, title, message, retry }) =>
-      h("div", attrs, [
-        h(
-          BAlert,
-          { modelValue: true, variant: "danger", title },
-          {
-            default: () => [
-              message,
-              retry
-                ? h("div", { class: "mt-2" }, [
-                    bvnButton(retry.attrs, retry.label),
-                  ])
-                : null,
-            ],
-          }
-        ),
-      ]),
+    Error: states.Error,
     Refreshing: ({ attrs, label }) =>
       h(
         "div",

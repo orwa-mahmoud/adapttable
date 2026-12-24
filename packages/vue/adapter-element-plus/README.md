@@ -223,8 +223,9 @@ Use Element Plus's documented per-request `ID_INJECTION_KEY` and
 Also inject the actual `ssrContext.teleports` payload into its reported targets
 before hydration, as described in the Element Plus SSR guide. Internal select
 anchors can be present in that payload even when `teleported` is false. The kit
-sends a select's choices beside their field, in the page itself; a date field's
-calendar is always in the payload.
+sends a select's choices beside their field, in the page itself. A date field is
+the native date input in the served page; `ElDatePicker` is loaded in the browser
+with the first date field.
 
 Element Plus 2.14.7 assigns supplied form-control IDs after mounting. Checkbox
 labels therefore use their native nested-label association during server

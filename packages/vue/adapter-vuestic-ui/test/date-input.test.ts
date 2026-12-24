@@ -116,7 +116,9 @@ describe("Vuestic UI date input", () => {
       }),
     ]);
     await settle();
-    expect(field(root).getAttribute("aria-label")).toBe("Day");
+    await vi.waitFor(() =>
+      expect(field(root).getAttribute("aria-label")).toBe("Day")
+    );
     const count = node<HTMLInputElement>(root, 'input[type="number"]');
     expect(count.closest(".va-date-input")).toBeNull();
   });

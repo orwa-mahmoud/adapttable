@@ -112,7 +112,9 @@ describe("Ant Design Vue date input", () => {
       }),
     ]);
     await settle();
-    expect(field(root).getAttribute("aria-label")).toBe("Day");
+    await vi.waitFor(() =>
+      expect(field(root).getAttribute("aria-label")).toBe("Day")
+    );
     const count = node<HTMLInputElement>(root, 'input[aria-label="Count"]');
     expect(count.type).toBe("number");
     expect(count.closest(".ant-picker")).toBeNull();

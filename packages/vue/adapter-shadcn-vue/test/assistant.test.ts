@@ -405,8 +405,7 @@ it("keeps a rejected host draft visible, preserves multiline editing, and expose
   assistant.value = { ...assistant.value, status: "sending" };
   await flush();
   const stop = element<HTMLButtonElement>(part("assistant-stop"));
-  // The button carries its hint, whose slot name it takes.
-  expect(stop.getAttribute("data-slot")).toBe("tooltip-trigger");
+  expect(stop.getAttribute("data-slot")).toBe("button");
   expect(stop.tagName).toBe("BUTTON");
   stop.click();
   expect(assistant.value.stop).toHaveBeenCalledTimes(1);
@@ -529,13 +528,13 @@ it("maps assistant variants and icon-only controls to genuine shadcn buttons wit
   );
   await flush();
   const primary = element<HTMLButtonElement>(part("test-primary"));
-  // A button with a tooltip is the kit's button as that tooltip's trigger.
-  expect(primary.getAttribute("data-slot")).toBe("tooltip-trigger");
+  expect(primary.getAttribute("data-slot")).toBe("button");
   expect(primary.getAttribute("data-variant")).toBe("default");
   expect(primary.getAttribute("data-size")).toBe("icon");
   expect(primary.getAttribute("aria-label")).toBe("Approve");
   expect(primary.getAttribute("aria-expanded")).toBe("true");
-  expect(primary.getAttribute("aria-description")).toBe("Approve proposal");
+  // The native hint, until the kit's tooltip is here.
+  expect(primary.title).toBe("Approve proposal");
   expect(primary.textContent).toBe("✓");
   expect(primary.classList.contains("consumer-icon")).toBe(true);
   primary.click();

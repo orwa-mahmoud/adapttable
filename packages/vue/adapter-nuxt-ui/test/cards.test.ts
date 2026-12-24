@@ -6,7 +6,7 @@ import { createApp, defineComponent, h, nextTick, type VNode } from "vue";
 import { DataTable } from "../src";
 import { rowActions } from "../src/row-actions";
 import { selection } from "../src/selection";
-import { NuxtEmpty, NuxtError } from "../src/table/states";
+import { nuxtStates } from "../src/table/states";
 
 interface Person {
   id: string;
@@ -83,17 +83,17 @@ it("draws each row as a Nuxt UI card: title and select in the header, fields in 
 it("draws the empty table with Nuxt UI's empty state and its clear button", () => {
   const clear = vi.fn();
   const host = mount(() =>
-    NuxtEmpty({
-      attrs: { role: "status", "data-adapttable-part": "empty" },
-      message: "No rows match",
-      clear: {
-        attrs: { "data-adapttable-part": "empty-clear", onClick: clear },
-        label: "Clear filters",
-      },
-    })
+    h("div", [
+      nuxtStates.Empty?.({
+        message: "No rows match",
+        clear: {
+          attrs: { "data-adapttable-part": "empty-clear", onClick: clear },
+          label: "Clear filters",
+        },
+      }),
+    ])
   );
-  const empty = node(host, part("empty"));
-  expect(empty.getAttribute("role")).toBe("status");
+  const empty = node(host, '[data-slot="root"]');
   expect(empty.textContent).toContain("No rows match");
   const button = node(empty, part("empty-clear"));
   expect(button.tagName).toBe("BUTTON");
@@ -104,18 +104,18 @@ it("draws the empty table with Nuxt UI's empty state and its clear button", () =
 it("draws a failed load with Nuxt UI's error alert and its retry button", () => {
   const retry = vi.fn();
   const host = mount(() =>
-    NuxtError({
-      attrs: { role: "alert", "data-adapttable-part": "error" },
-      title: "Rows could not load",
-      message: "Check the connection and try again.",
-      retry: {
-        attrs: { "data-adapttable-part": "retry-button", onClick: retry },
-        label: "Retry",
-      },
-    })
+    h("div", [
+      nuxtStates.Error?.({
+        title: "Rows could not load",
+        message: "Check the connection and try again.",
+        retry: {
+          attrs: { "data-adapttable-part": "retry-button", onClick: retry },
+          label: "Retry",
+        },
+      }),
+    ])
   );
-  const alert = node(host, part("error"));
-  expect(alert.getAttribute("role")).toBe("alert");
+  const alert = node(host, '[data-slot="root"]');
   expect(alert.textContent).toContain("Rows could not load");
   expect(alert.textContent).toContain("Check the connection");
   node(alert, part("retry-button")).click();

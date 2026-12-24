@@ -226,7 +226,9 @@ Custom editors receive the existing binding controller. `editHistory`,
 Import `filters` from `@adapttable/vuetify/filters` and supply the binding's
 filter definitions. Text and numeric fields use `VTextField`; a date field uses
 `VDateInput`, shows the day in the reader's format and hands the filter plain
-`YYYY-MM-DD` text, so saved views and the URL keep that form; operators
+`YYYY-MM-DD` text, so saved views and the URL keep that form. `VDateInput` is
+loaded with the first date field, which is the native date input until then.
+Operators
 and single choices use `VSelect`; multiple choices use `VCheckboxBtn`. The
 searchable checklist uses binding-owned facets and windowing, with `VChip`
 counts. Set `{ tree: true }` to include the advanced AND/OR builder inside a
