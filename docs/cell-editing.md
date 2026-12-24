@@ -625,6 +625,9 @@ import { dirtyIndicators, editing } from "@adapttable/mantine/editing";
 <DataTable {...props} features={[editing(save), dirtyIndicators()]} />;
 ```
 
+A row saved from its form and a batch mark the same way: each cell they change
+is marked when the save starts.
+
 A mark clears when the save **resolves**, and stays when it fails: the value is
 still at risk until the reader undoes it or tries again. A rollback clears it too,
 since the value it belonged to is gone. Nothing clears on a timer — a mark that
@@ -794,7 +797,10 @@ toast, whatever you wrapped around editing, all run on the way back exactly as
 they ran on the way out.
 
 **One gesture is one entry.** A paste of two hundred cells undoes in a single
-press, as does a fill; an inline edit is a gesture of one. Fifty gestures are
+press, as does a fill, a row saved with `rowEditing()` or a batch saved with
+`batchEditing()`; an inline edit is a gesture of one. A row or batch save goes
+back cell by cell through `editing()`, so compose it beside them: without it
+their saves are not recorded. Fifty gestures are
 kept by default — pass `{ depth: 200 }` to keep more.
 
 The keys live on the grid, so they need `cellNavigation()`. For visible

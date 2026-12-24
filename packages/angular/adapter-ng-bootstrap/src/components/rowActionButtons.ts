@@ -21,6 +21,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   input,
   signal,
   viewChild,
@@ -96,6 +97,7 @@ export class AdaptRowActions<TRow> {
   );
 
   private readonly menu = viewChild(NgbDropdown);
+  private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   /**
    * The items, from the menu's first use on: a row nobody opens builds none.
    * A press or focus on the trigger comes a render before the menu opens.
@@ -117,6 +119,7 @@ export class AdaptRowActions<TRow> {
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();
     this.menu()?.close();
+    this.trigger()?.nativeElement.focus();
     runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
   }
 }

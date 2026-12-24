@@ -5,14 +5,7 @@
  * for the editor around it.
  */
 
-/** Whether a key press belongs to a composition, from a React or a DOM event. */
-export function isComposingKey(event: object): boolean {
-  const { nativeEvent, isComposing } = event as {
-    readonly nativeEvent?: { readonly isComposing?: boolean };
-    readonly isComposing?: boolean;
-  };
-  return (nativeEvent?.isComposing ?? isComposing) === true;
-}
+import { isComposingKey } from "@adapttable/core/binding";
 
 /**
  * An editor's key handler that leaves a composition's keys to the input

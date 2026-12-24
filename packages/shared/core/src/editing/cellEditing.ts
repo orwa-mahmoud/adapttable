@@ -547,9 +547,11 @@ function choiceNamed(
   return choice?.value;
 }
 
-/** A time of day, with the seconds and the zone a stored one may carry. */
-const CLOCK_TIME_RE =
-  /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?$/;
+/** A time of day, with the seconds a stored one may carry. */
+const CLOCK_TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?$/;
+
+/** The zone a stored time may end with. */
+const ZONE_RE = /(?:Z|[+-]\d{2}:\d{2})$/;
 
 /** Whether `text` is a day of the calendar, written `YYYY-MM-DD`. */
 function isCalendarDay(text: string): boolean {
@@ -567,7 +569,8 @@ function clockDraft(
   const day = isCalendarDay(parts[0] ?? "") ? parts.shift() : undefined;
   const [time, ...rest] = parts;
   if (rest.length > 0) return undefined;
-  if (time !== undefined && !CLOCK_TIME_RE.test(time)) return undefined;
+  if (time !== undefined && !CLOCK_TIME_RE.test(time.replace(ZONE_RE, "")))
+    return undefined;
   if (editor === "time") return time?.slice(0, 5);
   if (day === undefined || editor === "date") return day;
   return `${day}T${time ?? "00:00"}`;

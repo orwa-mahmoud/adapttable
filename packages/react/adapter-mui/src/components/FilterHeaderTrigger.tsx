@@ -23,6 +23,7 @@ export function FilterHeaderTrigger<TRow>(
     props,
     {
       nestedSelector: "[role='listbox'],.MuiMenu-root,.MuiPopover-root",
+      afterEscape: () => triggerRef.current?.focus(),
     }
   );
   return (
@@ -60,17 +61,6 @@ export function FilterHeaderTrigger<TRow>(
           elevation={8}
           data-adapttable-part="filter-header-cell"
           sx={{ minWidth: "20rem", p: 1, outline: 0 }}
-          onKeyDown={(event) => {
-            // The panel closes on Escape with the focus in it: the button
-            // takes it back. A list the field opened outside keeps its own.
-            if (
-              event.key === "Escape" &&
-              !event.nativeEvent.isComposing &&
-              event.currentTarget.contains(event.target as Node)
-            ) {
-              triggerRef.current?.focus();
-            }
-          }}
         >
           <AutoFilterForm
             defs={[props.def]}

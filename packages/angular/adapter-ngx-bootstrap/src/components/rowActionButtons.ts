@@ -96,6 +96,7 @@ export class AdaptRowActions<TRow> {
   );
 
   private readonly menu = viewChild(BsDropdownDirective);
+  private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
   protected readonly menuOpen = signal(false);
   private readonly list = viewChild<ElementRef<HTMLElement>>("list");
   private readonly trigger = viewChild<ElementRef<HTMLElement>>("trigger");
@@ -125,6 +126,7 @@ export class AdaptRowActions<TRow> {
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();
     this.menu()?.hide();
+    this.trigger()?.nativeElement.focus();
     runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
   }
 }

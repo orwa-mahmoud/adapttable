@@ -221,6 +221,7 @@ export class AdaptRowActions<TRow> {
     )
       return;
     this.menuOpen.set(false);
+    this.trigger()?.nativeElement.focus();
     runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
   }
 }

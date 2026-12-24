@@ -143,7 +143,7 @@ describe("BootstrapVue Next prepared row surfaces", () => {
       ).toHaveLength(3);
       if (mobile) {
         expect(total.classList.contains("card")).toBe(true);
-        expect(note.classList.contains("card")).toBe(true);
+        expect(note.getAttribute("role")).toBe("listitem");
         expect(total.getAttribute("role")).toBe("listitem");
       } else {
         expect(total.tagName).toBe("TR");

@@ -760,7 +760,8 @@ function multiOf(
   }: Readonly<FilterHeaderMultiProps>) {
     return (
       <Popover
-        role="menu"
+        role="dialog"
+        aria-label={label}
         part="filter-header-menu"
         className={menuClassName}
         trigger={multiTrigger(Button, label, summary, className)}

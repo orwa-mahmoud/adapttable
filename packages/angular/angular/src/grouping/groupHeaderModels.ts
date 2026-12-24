@@ -1,5 +1,6 @@
 import { type Attrs, type ColumnDef } from "@adapttable/angular";
 import {
+  controlName,
   expandChevronIcon,
   type GroupHeaderCardSlotProps,
   type GroupHeaderRowSlotProps,
@@ -67,6 +68,24 @@ function groupEntryView(
     }),
   };
 }
+/** The toggle's name: what it does, and the group it does it to. */
+function groupToggleName(
+  props: () => {
+    readonly labels: {
+      readonly collapseGroup: string;
+      readonly expandGroup: string;
+    };
+  },
+  view: ReturnType<typeof groupEntryView>
+): Signal<string> {
+  return computed(() => {
+    const { collapseGroup, expandGroup } = props().labels;
+    return controlName(
+      view.expanded() ? collapseGroup : expandGroup,
+      view.group()?.label
+    );
+  });
+}
 /** The group checkbox's record: its state, and a toggle of the group's rows. */
 function groupSelectionAttrs(
   props: () => {
@@ -109,6 +128,10 @@ export abstract class AdaptGroupHeaderRowModel {
     () => this.props().entry,
     () => this.props().selection
   );
+  protected readonly toggleName = groupToggleName(
+    () => this.props(),
+    this.view
+  );
   protected readonly selectionAttrs = groupSelectionAttrs(
     () => this.props(),
     this.view
@@ -146,6 +169,10 @@ export abstract class AdaptGroupHeaderCardModel {
   protected readonly view = groupEntryView(
     () => this.props().entry,
     () => this.props().selection
+  );
+  protected readonly toggleName = groupToggleName(
+    () => this.props(),
+    this.view
   );
   protected readonly selectionAttrs = groupSelectionAttrs(
     () => this.props(),

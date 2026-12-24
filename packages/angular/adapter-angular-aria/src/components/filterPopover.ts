@@ -100,7 +100,11 @@ import {
           <footer
             style="flex: none; display: flex; justify-content: flex-end; padding-block-start: 12px"
           >
-            <button type="button" (click)="p.onClose()">
+            <button
+              data-adapttable-part="filters-done"
+              type="button"
+              (click)="p.onClose()"
+            >
               {{ p.labels.filtersDone }}
             </button>
           </footer>

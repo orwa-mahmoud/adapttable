@@ -10,7 +10,10 @@
  */
 
 import type { PinOffset } from "../columns/columnLayoutModel";
-import type { ColumnResizeHandleProps } from "../columns/columnResize";
+import type {
+  ColumnResizeHandleOptions,
+  ColumnResizeHandleProps,
+} from "../columns/columnResize";
 import type {
   GroupedHeaderAlign,
   HeaderGroupCell,
@@ -105,7 +108,8 @@ export interface AssemblyFns<TRow = unknown> {
   columnResizeHandleProps: (
     key: string,
     setWidth: (key: string, width: number) => void,
-    label: string
+    label: string,
+    options?: ColumnResizeHandleOptions
   ) => ColumnResizeHandleProps | undefined;
   /**
    * The spanning header rows for grouped columns, or `null` for one flat

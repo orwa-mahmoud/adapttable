@@ -66,6 +66,7 @@ export const TestColumnMenu = defineComponent(
       "onSortColumn",
       "onFilterColumn",
       "onRenameColumn",
+      "onAnnounce",
       "sortBy",
       "sortDir",
       "dir",

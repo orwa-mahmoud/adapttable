@@ -125,11 +125,17 @@ describe("kit header filters (chakra)", () => {
       target: { value: "Web" },
     });
     expect(screen.getByLabelText("Team")).toHaveValue("Web");
-    fireEvent.click(screen.getByLabelText("Tags"));
+    fireEvent.click(
+      screen.getByRole("button", { name: `Tags: ${defaultLabels.boolAny}` })
+    );
     fireEvent.click(await screen.findByRole("checkbox", { name: "A" }));
     expect(screen.getByRole("checkbox", { name: "A" })).toBeChecked();
     fireEvent.click(screen.getByRole("checkbox", { name: "B" }));
-    expect(screen.getByLabelText("Tags")).toHaveTextContent("2");
+    expect(
+      screen.getByRole("button", {
+        name: `Tags: ${defaultLabels.groupCount(2)}`,
+      })
+    ).toHaveTextContent("2");
     fireEvent.change(screen.getByLabelText("Core"), {
       target: { value: "true" },
     });

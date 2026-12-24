@@ -8,10 +8,13 @@ export function ErrorState({
   error,
   labels,
   onRetry,
+  retrying,
 }: Readonly<{
   error: Error;
   labels: Required<TableLabels>;
   onRetry?: () => void;
+  /** A retry is under way, so another cannot start. */
+  retrying?: boolean;
 }>) {
   return (
     <Callout.Root data-adapttable-part="error" color="red" role="alert">
@@ -25,6 +28,7 @@ export function ErrorState({
             color="red"
             variant="soft"
             data-adapttable-part="retry-button"
+            disabled={retrying}
             onClick={onRetry}
           >
             {labels.retry}

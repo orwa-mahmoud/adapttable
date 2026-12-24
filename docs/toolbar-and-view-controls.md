@@ -148,10 +148,15 @@ switches between `"comfortable"` and `"compact"`. Its caption is the current
 density (`labels.densityComfortable` / `labels.densityCompact`) and its
 accessible name is `labels.density`.
 
-Without a `density` prop, the feature owns the value and starts at
-`"comfortable"`. Pass `density` to control it; `onDensityChange` receives
-every request in both modes, and a controlled table changes only when its
-prop does.
+Without a `density` prop, the feature owns the value: it starts at
+`defaultDensity`, or `"comfortable"`, and stays in the URL as
+[`density`](#density-in-the-url). Pass `density` to control it;
+`onDensityChange` receives every request in both modes, and a controlled table
+changes only when its prop does.
+
+```tsx
+<DataTable {...props} defaultDensity="compact" features={[densityChooser()]} />
+```
 
 ```tsx
 import { useState } from "react";
@@ -192,8 +197,8 @@ export function People() {
 }
 ```
 
-The `density` prop works without the feature too: `density="compact"` alone
-renders a compact table with no toolbar button.
+`density` and `defaultDensity` work without the feature too: either one set to
+`"compact"` renders a compact table with no toolbar button.
 
 ### Density and kit sizes
 
@@ -214,9 +219,13 @@ Mantine exports the mapping as `DENSITY_SPACING` (typed
 
 ### Density in the URL
 
-`useDensityUrlState()` from `@adapttable/react` keeps the choice in the URL
-beside sort and filters, so a reload and a shared link reproduce it. Pair it
-with the controlled prop:
+`densityChooser()` keeps the reader's choice in the URL beside sort and
+filters, so a reload, a shared link and a [saved view](./saved-views.md)
+reproduce it. It uses the table's own `urlKey` and `urlAdapter`; with
+`urlSync={false}` the choice lasts until the table unmounts.
+
+`useDensityUrlState()` from `@adapttable/react` does the same for a density you
+control, so your own code can read or set it:
 
 ```tsx
 import { type ColumnDef, DataTable } from "@adapttable/mantine";
@@ -264,9 +273,7 @@ export function People() {
 | `defaultDensity` | `TableDensity`    | `"comfortable"` | The value before anyone chooses one.                                             |
 
 The parameter is `density=compact`. Choosing the default removes it rather
-than restating it, and writes are debounced by 150 ms. A density kept in the
-URL is part of a [saved view](./saved-views.md); the feature's own
-uncontrolled value is not.
+than restating it, and writes are debounced by 150 ms.
 
 ## Fullscreen
 

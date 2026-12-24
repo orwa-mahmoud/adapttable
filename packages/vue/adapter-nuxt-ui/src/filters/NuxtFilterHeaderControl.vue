@@ -47,7 +47,7 @@ const controls: FilterHeaderSlots = {
     h(NuxtMultiSelect, {
       key: props.def.key,
       attrs: attrs(),
-      label: `${control.label}: ${control.summary}`,
+      label: control.label,
       summary: control.summary,
       options: control.options,
       draft: formatMultiDraft(control.selected),

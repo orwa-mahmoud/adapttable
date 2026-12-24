@@ -1,4 +1,5 @@
 /** A panel opened from its button takes the focus and hands it back. */
+import { defaultLabels } from "@adapttable/react/adapter";
 import {
   act,
   fireEvent,
@@ -8,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { FilterHeaderTrigger } from "./components/kitControls";
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
 
@@ -60,5 +62,30 @@ describe("focus follows an opened panel (unstyled)", () => {
     const button = await open(name, content);
     escape();
     await waitFor(() => expect(button).toHaveFocus());
+  });
+
+  it("leaves a header's filter open while an Escape drops a composed word", () => {
+    render(
+      <FilterHeaderTrigger
+        def={{ key: "name", type: "text", label: "Name" }}
+        labels={defaultLabels}
+        source={{
+          extra: {},
+          setExtra: () => undefined,
+          setExtras: () => undefined,
+        }}
+      />
+    );
+    const funnel = part("filter-header-trigger")!;
+    const summary = funnel.querySelector("summary")!;
+    fireEvent.click(summary);
+    fireEvent(funnel, new Event("toggle"));
+    const field = funnel.querySelector("input")!;
+    act(() => field.focus());
+    fireEvent.keyDown(field, { key: "Escape", isComposing: true });
+    expect(funnel).toHaveAttribute("open");
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(funnel).not.toHaveAttribute("open");
+    expect(summary).toHaveFocus();
   });
 });

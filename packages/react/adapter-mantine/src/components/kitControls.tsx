@@ -37,7 +37,7 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useRef, useState } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -134,21 +134,16 @@ export function FilterHeaderTrigger<TRow>(
   props: Readonly<FilterHeaderControlProps<TRow>>
 ) {
   const active = hasActiveHeaderFilter(props);
+  // Closing draws the popover anew with its button, so the button that takes
+  // the focus back is the new one.
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const { setOpen, source, sessionProps, resetKey } = useHeaderFilterOverlay(
     props,
     {
       nestedSelector: ".mantine-Popover-dropdown,.mantine-Combobox-dropdown",
+      afterEscape: () => triggerRef.current?.focus(),
     }
   );
-  // Closing draws the popover anew with its button, so the button that takes
-  // the focus back is the new one.
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const escaped = useRef(false);
-  useEffect(() => {
-    if (!escaped.current) return;
-    escaped.current = false;
-    triggerRef.current?.focus();
-  }, [resetKey]);
   return (
     <span
       {...sessionProps}
@@ -180,10 +175,6 @@ export function FilterHeaderTrigger<TRow>(
           data-adapttable-part="filter-header-cell"
           p="sm"
           miw="20rem"
-          onKeyDown={(event) => {
-            escaped.current =
-              event.key === "Escape" && !event.nativeEvent.isComposing;
-          }}
         >
           <AutoFilterForm
             defs={[props.def]}

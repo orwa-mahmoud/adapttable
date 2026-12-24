@@ -51,8 +51,12 @@
       aria-label="Data table"
       data-adapttable-part="cards"
       class="adapttable-quasar-cards"
+      style="
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+        align-items: stretch;
+      "
     >
-      <!--[-->
       <article
         class="q-card q-card--bordered q-card--flat no-shadow adapttable-quasar-card"
         data-adapttable-part="card"
@@ -62,26 +66,24 @@
         aria-posinset="1"
         aria-setsize="2"
         role="listitem"
+        style="min-width: 0"
       >
-        <!--[--><!----><!---->
-        <dl
-          class="q-card__section q-card__section--vert adapttable-quasar-card-fields"
+        <!--[--><!---->
+        <div
+          class="q-card__section q-card__section--vert adapttable-quasar-card-body"
         >
           <!--[-->
-          <div
-            data-adapttable-part="card-row"
-            class="adapttable-quasar-card-row"
-          >
-            <dt data-adapttable-part="card-label" class="">Id</dt>
-            <dd data-column-key="id" data-adapttable-part="card-value">
-              <!--[--><!--[--><!----><!--[-->a<!----><!--]--><!--]--><!--]-->
-            </dd>
-          </div>
+          <dl class="">
+            <div class="" data-adapttable-part="card-row">
+              <dt class="" data-adapttable-part="card-label">Id</dt>
+              <dd data-column-key="id" data-adapttable-part="card-value">a</dd>
+            </div>
+          </dl>
           <!--]-->
-        </dl>
-        <!----><!----><!--]-->
+        </div>
+        <!----><!----><!----><!--]-->
       </article>
-      <!----><!--]-->
+      <!---->
     </div>
     <!--]--><!---->
   </div>
@@ -174,7 +176,7 @@
           ><!--[-->Previous page<!--]--></span
         ></button
       ><!--[--><button
-        class="q-btn q-btn-item non-selectable no-outline q-btn--flat q-btn--rectangle q-btn--actionable q-focusable q-hoverable q-btn--no-uppercase"
+        class="q-btn q-btn-item non-selectable no-outline q-btn--unelevated q-btn--rectangle bg-primary text-white q-btn--actionable q-focusable q-hoverable q-btn--no-uppercase"
         style=""
         tabindex="0"
         type="button"

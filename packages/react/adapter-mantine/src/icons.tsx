@@ -63,13 +63,6 @@ export const ChevronDownIcon = (p: IconProps) => (
   </Svg>
 );
 
-/** Right chevron (collapsed row-detail toggle; rotates 90° when expanded). */
-export const ChevronRightIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="m9 6 6 6-6 6" />
-  </Svg>
-);
-
 /** Up/down selector (inactive sortable column). */
 export const SelectorIcon = (p: IconProps) => (
   <Svg {...p}>

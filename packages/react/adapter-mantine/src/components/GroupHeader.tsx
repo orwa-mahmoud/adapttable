@@ -1,7 +1,7 @@
 /** Group rows and cards, drawn by the binding with Mantine's elements. */
-import { usePrefersReducedMotion } from "@adapttable/react";
 import {
   createGroupHeader,
+  ExpandChevron,
   type KitGroupCardProps,
   type KitGroupLook,
   type KitGroupTextProps,
@@ -14,17 +14,16 @@ import {
   Text as MantineText,
 } from "@mantine/core";
 
-import { ChevronRightIcon } from "../icons";
 import { Cell, Checkbox, Row } from "./DesktopTable";
 import { GroupMoreButton } from "./kitControls";
 
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
-  const still = usePrefersReducedMotion();
   return (
     <ActionIcon
       variant="subtle"
       color="gray"
       size="sm"
+      fz={14}
       // A touch target in a group card; the kit's size in the table.
       style={useMobileTarget()}
       data-adapttable-part="group-toggle"
@@ -32,13 +31,7 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
       aria-label={label}
       onClick={onToggle}
     >
-      <ChevronRightIcon
-        size={14}
-        style={{
-          transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-          transition: still ? undefined : "transform 150ms ease",
-        }}
-      />
+      <ExpandChevron open={expanded} />
     </ActionIcon>
   );
 }

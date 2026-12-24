@@ -129,11 +129,17 @@ describe("kit header filters (antd)", () => {
     openSelect("Team");
     fireEvent.click(screen.getByTitle("Core"));
     expect(screen.getByTestId("extra")).toHaveTextContent("Core");
-    fireEvent.click(screen.getByLabelText("Tags"));
+    fireEvent.click(
+      screen.getByRole("button", { name: `Tags: ${defaultLabels.boolAny}` })
+    );
     fireEvent.click(screen.getByRole("checkbox", { name: "A" }));
     expect(screen.getByRole("checkbox", { name: "A" })).toBeChecked();
     fireEvent.click(screen.getByRole("checkbox", { name: "B" }));
-    expect(screen.getByLabelText("Tags")).toHaveTextContent("2");
+    expect(
+      screen.getByRole("button", {
+        name: `Tags: ${defaultLabels.groupCount(2)}`,
+      })
+    ).toHaveTextContent("2");
     openSelect("Core");
     fireEvent.click(screen.getByTitle(defaultLabels.boolTrue));
     expect(screen.getByTestId("extra")).toHaveTextContent("true");
@@ -293,7 +299,7 @@ describe("kit header filter trigger (antd)", () => {
 describe("kit multi-select header widget (antd)", () => {
   const openTags = () => {
     renderAntd(<HeaderHarness extra={{ tags: ["a"] }} />);
-    fireEvent.click(screen.getByRole("button", { name: "Tags" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tags: A" }));
   };
 
   it("shows which options are already chosen", () => {

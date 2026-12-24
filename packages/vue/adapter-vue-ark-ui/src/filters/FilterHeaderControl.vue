@@ -90,7 +90,7 @@ const controls: FilterHeaderSlots = {
         MenuTrigger,
         {
           "data-adapttable-part": "filter-header-input",
-          "aria-label": `${control.label}: ${control.summary}`,
+          "aria-label": control.label,
           dir: props.dir,
           class: ["adapttable-ark-ui-select", control.className],
         },

@@ -12,14 +12,14 @@
  */
 export {
   type CardGrid,
-  ONE_CARD_PER_LINE,
   observeCardGrid,
+  ONE_CARD_PER_LINE,
   sameCardGrid,
 } from "./virtual/cardGridReader";
 export {
   type CardLine,
-  type CardLineItem,
   cardLineEstimate,
+  type CardLineItem,
   cardLineMark,
   cardLineMeasure,
   cardLineOf,
@@ -32,12 +32,12 @@ export {
 export { observeTablePrint } from "./virtual/nativePrint";
 export { RowPairMeasureController } from "./virtual/rowMeasurement";
 export {
-  EndReachedLatch,
   asSizeEstimator,
   bodyWindowKind,
   columnScrollTarget,
   columnWindowPlan,
   coreVirtualize,
+  EndReachedLatch,
   keyedWindow,
   materializeWindowRows,
   measureWindowScrollMargin,

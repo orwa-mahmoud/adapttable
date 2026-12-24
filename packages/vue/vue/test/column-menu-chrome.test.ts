@@ -544,6 +544,25 @@ describe("Vue column-menu Chrome", () => {
     expect(String(errors[0])).toContain("ColumnRename.Input");
     app.unmount();
   });
+  it("says where a key moved a column", async () => {
+    const onAnnounce = vi.fn();
+    const f = fixture({ onAnnounce });
+    await clickControl(f.root, part("column-menu-button"));
+    const grips = () =>
+      f.root.querySelectorAll<HTMLElement>(part("column-menu-grip"));
+    const total = columns.length;
+    await keyControl(grips()[0]!, "ArrowRight");
+    expect(onAnnounce).toHaveBeenCalledExactlyOnceWith(
+      resolveLabels(undefined).columnMoved({
+        column: "Name",
+        position: 2,
+        total,
+      })
+    );
+    // Past the first place there is nowhere to go, and nothing to say.
+    await keyControl(grips()[0]!, "ArrowLeft");
+    expect(onAnnounce).toHaveBeenCalledOnce();
+  });
   it("honors nested Escape, ordinary keys, trigger toggling and composition without stray focus", async () => {
     const f = fixture();
     const trigger = findControl<HTMLElement>(

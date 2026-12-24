@@ -47,13 +47,6 @@ export const SearchIcon = (p: IconProps) => (
   </Svg>
 );
 
-/** Right-pointing chevron for the row-expansion toggles. */
-export const ChevronRightIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="m9 18 6-6-6-6" />
-  </Svg>
-);
-
 /** Two stacked sheets — Ant Design CopyOutlined-ish. */
 export const DuplicateRowIcon = (p: IconProps) => (
   <Svg {...p}>

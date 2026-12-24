@@ -45,6 +45,7 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 interface Config {
+  readonly enabled?: boolean;
   readonly onCommit?: (
     row: Row,
     patch: Readonly<Record<string, unknown>>
@@ -357,7 +358,7 @@ for (const kind of ["row", "batch"] as const)
       expect(view.surface.value.open).toBe(false);
       view.stop();
     });
-    it("revokes an old callback continuation without dropping the draft after reconfiguration", async () => {
+    it("follows a save through a render that hands over another callback", async () => {
       const request = deferred<void>();
       const first = vi.fn(() => request.promise);
       const second = vi.fn();
@@ -373,15 +374,35 @@ for (const kind of ["row", "batch"] as const)
       view.config.value =
         kind === "row" ? { onCommit: second } : { onBatchCommit: second };
       await tick();
+      expect(view.text("status")).toBe("saving");
       request.resolve();
       await tick();
-      expect(view.surface.value.draft).toBe("pending");
-      expect(view.text("status")).toBe("idle");
+      expect(view.surface.value.open).toBe(false);
+      expect(first).toHaveBeenCalledOnce();
+      expect(second).not.toHaveBeenCalled();
+      view.stop();
+    });
+    it("closes the editor and lets go of its save when editing is turned off", async () => {
+      const request = deferred<void>();
+      const save = vi.fn(() => request.promise);
+      const handlers =
+        kind === "row" ? { onCommit: save } : { onBatchCommit: save };
+      const view = mount(kind, handlers);
+      await tick();
+      view.click("begin");
+      view.type("pending");
       view.click("save");
       await tick();
-      expect(first).toHaveBeenCalledOnce();
-      expect(second).toHaveBeenCalledOnce();
+      view.config.value = { ...handlers, enabled: false };
+      await tick();
+      expect(view.text("status")).toBe("idle");
+      request.resolve();
+      await tick();
+      view.config.value = handlers;
+      await tick();
       expect(view.surface.value.open).toBe(false);
+      expect(view.text("status")).toBe("idle");
+      expect(save).toHaveBeenCalledOnce();
       view.stop();
     });
     it("renders deterministic SSR state without host callbacks", async () => {

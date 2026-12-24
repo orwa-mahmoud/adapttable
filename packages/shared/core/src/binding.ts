@@ -2241,6 +2241,7 @@ export {
   createTableViewStore,
   createUrlSliceStore,
 } from "./url/viewStateStore";
+export { isComposingKey } from "./utils/composingKey";
 export { resetDevWarnings } from "./utils/devWarn";
 export { isBrowser, safeLocalStorage } from "./utils/env";
 export { normalizeLocaleTag, resolveLocaleTag } from "./utils/localeTag";

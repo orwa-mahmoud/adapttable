@@ -1,5 +1,6 @@
 ---
 "@adapttable/angular": minor
+"@adapttable/antd": patch
 "@adapttable/core": minor
 "@adapttable/ng-zorro": patch
 "@adapttable/react": minor

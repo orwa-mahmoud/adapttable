@@ -1588,6 +1588,7 @@ function DataTableBodyRegion<TRow>(
         error={errorState.error}
         labels={labels}
         onRetry={errorState.retry}
+        retrying={errorState.retrying}
       />
     );
   } else if (chromeBody === "skeleton") {
@@ -2004,7 +2005,7 @@ function AntdViewBody<TRow>({
     hasColumnHeaderRename && props.onColumnRename
       ? c.columnLayout.setName
       : undefined;
-  const { groupingPanel } = view.tableProps;
+  const { groupingPanel, announce } = view.tableProps;
   const { getHeaderCellProps } = table;
   const { columnGroups, editingRows } = c;
   const { toggleColumnGroup } = c.columnLayout;
@@ -2035,6 +2036,7 @@ function AntdViewBody<TRow>({
         getRowId,
         pinned,
         setWidth,
+        announce,
         onRenameColumn,
         columnWidths: widths,
         resizeLabel: labels.resizeColumn,
@@ -2086,6 +2088,7 @@ function AntdViewBody<TRow>({
       getRowId,
       pinned,
       setWidth,
+      announce,
       onRenameColumn,
       widths,
       multiSort,
@@ -2353,7 +2356,12 @@ const ANTD_KIT: KitTable = {
     </output>
   ),
   error: (state, labels) => (
-    <ErrorState error={state.error} labels={labels} onRetry={state.retry} />
+    <ErrorState
+      error={state.error}
+      labels={labels}
+      onRetry={state.retry}
+      retrying={state.retrying}
+    />
   ),
   footer: (view) =>
     footer({

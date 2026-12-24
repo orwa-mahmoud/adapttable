@@ -180,7 +180,12 @@ const kit: KitTable = {
     </EmptyState.Root>
   ),
   error: (state, labels) => (
-    <ErrorState error={state.error} labels={labels} onRetry={state.retry} />
+    <ErrorState
+      error={state.error}
+      labels={labels}
+      onRetry={state.retry}
+      retrying={state.retrying}
+    />
   ),
   footer,
 };

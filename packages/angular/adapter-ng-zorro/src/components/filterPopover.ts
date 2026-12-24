@@ -75,6 +75,7 @@ import {
               }}
             </h3>
             <button
+              data-adapttable-part="filters-clear"
               nz-button
               nzType="link"
               nzSize="small"
@@ -94,6 +95,7 @@ import {
             style="display: flex; flex: none; justify-content: flex-end; padding-block-start: 12px"
           >
             <button
+              data-adapttable-part="filters-done"
               nz-button
               nzType="primary"
               type="button"

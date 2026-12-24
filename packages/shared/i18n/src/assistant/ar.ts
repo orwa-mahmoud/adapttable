@@ -1,4 +1,5 @@
 import type { AssistantLocaleLabels } from "../halves";
+import { proposalChange, proposalSummary, receiptTerms } from "./phrases";
 
 /** How this language names what became of one action. */
 const RECEIPT_STATUS: Readonly<Record<string, string>> = {
@@ -26,14 +27,11 @@ const CAPABILITY: Readonly<Record<string, string>> = {
  */
 export const arAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "غير متاح",
-  proposalSummary: ({ changes, rows }) => {
-    const left =
-      changes === 1
-        ? "تغيير مقترح واحد"
-        : "{c} تغييرات مقترحة".replace("{c}", String(changes));
-    if (rows <= 1) return left;
-    return `${left} ${"عبر {r} صفوف".replace("{r}", String(rows))}`;
-  },
+  proposalSummary: proposalSummary(
+    "تغيير مقترح واحد",
+    "{c} تغييرات مقترحة",
+    "عبر {r} صفوف"
+  ),
   reviewAllProposals: (count) =>
     "مراجعة كل {c} تغييرات".replace("{c}", String(count)),
   backToConversation: "العودة إلى المحادثة",
@@ -48,11 +46,7 @@ export const arAssistant: AssistantLocaleLabels = {
       .replace("{j}", String(rejected))
       .replace("{p}", String(pending)),
   approvalWaitingElsewhere: "هناك تغيير ينتظر قرارك.",
-  proposalChange: ({ row, column, before, after }) => {
-    const field = column ? `${row} · ${column}` : row;
-    if (before === undefined && after === undefined) return field;
-    return `${field}: ${before ?? "—"} ← ${after ?? "—"}`;
-  },
+  proposalChange: proposalChange("←"),
   assistantTitle: "مساعد الجدول",
   assistantOpen: "اسأل المساعد",
   assistantClose: "إغلاق",
@@ -163,19 +157,7 @@ export const arAssistant: AssistantLocaleLabels = {
       } as Record<string, string>
     )[`${scope}/${status}`];
   },
-  assistantReceiptTerms: ({ terms, direction }) => {
-    const parts = (terms ?? [])
-      .map((term) => {
-        if (!term.column) return term.value;
-        if (!term.value) return term.column;
-        return `${term.column}: ${term.value}`;
-      })
-      .filter((part): part is string => Boolean(part));
-    if (parts.length === 0) return undefined;
-    const joined = parts.join(", ");
-    if (!direction) return joined;
-    return `${joined}, ${direction === "desc" ? "تنازلي" : "تصاعدي"}`;
-  },
+  assistantReceiptTerms: receiptTerms("تنازلي", "تصاعدي"),
   assistantConnection: (status) =>
     ({
       idle: "خامل",

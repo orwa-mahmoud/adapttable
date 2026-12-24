@@ -5,7 +5,12 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-import { applyRowPatchesWithLog, rekeyRow, updateRow } from "../rows/patch";
+import {
+  applyRowPatchesWithLog,
+  rekeyRow,
+  removeRow,
+  updateRow,
+} from "../rows/patch";
 import { rowRekeyMoves } from "../state/rowRekeys";
 import { createBatchEditStore } from "./batchEditing";
 import type { EditableColumnLike } from "./cellEditing";
@@ -127,6 +132,39 @@ describe("editing state after a rekey", () => {
     expect(onEditError).toHaveBeenCalledWith(
       expect.objectContaining({ rowId: "a2", columnKey: "title" })
     );
+  });
+
+  it("forgets the unsaved and failed marks of a row the log removed", async () => {
+    const removed = rowRekeyMoves(
+      applyRowPatchesWithLog(
+        ROWS,
+        [removeRow("a"), rekeyRow<Row>("b", { id: "a" })],
+        getRowId
+      )
+    );
+    const marks = createDirtyCellStore({ enabled: true });
+    marks.mark("a", "title");
+    marks.mark("b", "title");
+    marks.rekey(removed);
+    // Only Bea's mark is left, now under the id the removed row had.
+    expect([...marks.getSnapshot().cells]).toEqual([
+      validationKey("a", "title"),
+    ]);
+
+    const saves = createCellSaveStore<Row>();
+    for (const row of ROWS) {
+      await saves.track({
+        rowId: row.id,
+        columnKey: "title",
+        previous: row,
+        attempted: `${row.title}!`,
+        result: Promise.reject(new Error("offline")),
+      });
+    }
+    saves.rekey(removed);
+    expect(
+      [...saves.getSnapshot().failures.values()].map((entry) => entry.attempted)
+    ).toEqual(["Bea!"]);
   });
 
   it("moves validation errors and drops a check still running for the row", async () => {

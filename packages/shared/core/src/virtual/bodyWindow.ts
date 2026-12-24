@@ -267,6 +267,7 @@ export function chromeRenderModel<
   };
 }
 
+export { estimateBodyItemSize } from "./itemSize";
 export { RowPairMeasureController } from "./rowMeasurement";
 export { withSourceIndices } from "./sourceIndices";
 export { SummaryCellsCache } from "./summaryCells";
@@ -295,7 +296,6 @@ export type {
   ColumnWindowPlan,
   WindowVirtualizer,
 } from "./windowMath";
-export { estimateBodyItemSize } from "./itemSize";
 export { readColumnViewport } from "./windowMath";
 export {
   asSizeEstimator,

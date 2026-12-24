@@ -1,7 +1,7 @@
 /** Group rows and cards, drawn by the binding with MUI's elements. */
-import { usePrefersReducedMotion } from "@adapttable/react";
 import {
   createGroupHeader,
+  ExpandChevron,
   type KitGroupCardProps,
   type KitGroupLook,
   type KitGroupTextProps,
@@ -20,34 +20,6 @@ import {
 import { Cell, Checkbox, Row } from "./DesktopTable";
 import { GroupMoreButton } from "./kitControls";
 
-function GroupChevron({ expanded }: Readonly<{ expanded: boolean }>) {
-  const still = usePrefersReducedMotion();
-  return (
-    <Box
-      component="span"
-      aria-hidden
-      sx={{
-        display: "inline-flex",
-        transition: still ? undefined : "transform 150ms",
-        transform: expanded ? "rotate(90deg)" : undefined,
-      }}
-    >
-      <svg
-        width="1em"
-        height="1em"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M9 6l6 6-6 6" />
-      </svg>
-    </Box>
-  );
-}
-
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
   return (
     <IconButton
@@ -59,7 +31,7 @@ function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
       aria-label={label}
       onClick={onToggle}
     >
-      <GroupChevron expanded={expanded} />
+      <ExpandChevron open={expanded} />
     </IconButton>
   );
 }

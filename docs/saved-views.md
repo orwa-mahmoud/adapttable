@@ -12,11 +12,11 @@ A view captures **every parameter the table keeps in its URL**: search, the
 find-in-table query, the multi-sort chain, page and page size, the simple
 filters and the advanced filter tree, ordered grouping keys (`groupBy`),
 session aggregation overrides (`groupAgg`), formula columns, and the
-[pivot configuration](./pivot.md) — plus, when their URL hooks are wired, the
-whole column layout (order, hidden, pinned, widths, user-renamed column names,
-collapsed column groups), pinned rows, density and which groups are
-collapsed. The parts that take longest to
-rebuild by hand are exactly the parts worth capturing.
+[pivot configuration](./pivot.md) and the density picked with
+`densityChooser()` — plus, when their URL hooks are wired, the whole column
+layout (order, hidden, pinned, widths, user-renamed column names, collapsed
+column groups), pinned rows and which groups are collapsed. The parts that take
+longest to rebuild by hand are exactly the parts worth capturing.
 
 ## Managing the list
 
@@ -42,6 +42,27 @@ so the panel's disabled controls and the hook agree.
 
 Every operation is a no-op on a name that is not there, so a management UI
 cannot get the list into a state the table will not accept.
+
+### When a change is not kept
+
+The list shows a change at once, before the store has answered. When the store
+rejects it, or the browser's storage refuses it, the hook returns the reason as
+`error`, and the change is gone at the next load:
+
+```tsx
+const { reload, error } = useSavedViews({ storageKey: "people-views", store });
+
+const notice =
+  error === undefined ? null : (
+    <p role="alert">
+      Your last change to the views was not saved.
+      <button onClick={reload}>Load the list again</button>
+    </p>
+  );
+```
+
+A list that could not be loaded sets `error` too. The next change or load that
+succeeds clears it.
 
 ## Views outliving the table that saved them
 
@@ -106,7 +127,8 @@ const views = useSavedViews({
 The store is asked for **one view at a time**, never the whole list: sending
 the list back would overwrite whatever other people changed between the load
 and the save. A store that cannot be reached leaves the list empty rather than
-throwing into a render — the table still works, the views simply are not there.
+throwing into a render — the table still works, the views simply are not there,
+and [`error`](#when-a-change-is-not-kept) says why.
 
 One gesture can be more than one write. Switching the default saves **two**
 views — the one that gains the flag and the one that loses it — because a
@@ -338,10 +360,10 @@ The hook returns `UseSavedViewsResult`: `views`, `save`, `apply`, `remove`,
   // views.remove("Active EU")
   ```
 
-- Column layout, density and collapsed groups are part of a view only when
-  they live in the URL (wire `useColumnLayoutUrlState`, `useDensityUrlState`,
-  `useGroupCollapseUrlState`). Pinned rows are part of it when `rowPinning()`
-  holds them itself, or when your own state is wired with
+- Column layout and collapsed groups are part of a view only when they live in
+  the URL (wire `useColumnLayoutUrlState`, `useGroupCollapseUrlState`), and so
+  is a density you control (`useDensityUrlState`). Pinned rows are part of it
+  when `rowPinning()` holds them itself, or when your own state is wired with
   `useRowPinningUrlState`. The localStorage-backed layout from `useColumnLayoutStorageState` is not
   captured.
 - Views are local to the browser by default. Pass `storage` to persist them

@@ -1170,6 +1170,21 @@ describe("desktopHeaderLeaf", () => {
       "Resize: Name"
     );
     expect(leaf.resizeHandleProps).toEqual({ role: "separator" });
+    // With a live region, the handle can say the width under this name.
+    const announceResize = { labels: {}, say: vi.fn() };
+    desktopHeaderLeaf(
+      { ...ctx, announceResize },
+      column,
+      0,
+      2,
+      new Map([["name", 7]])
+    );
+    expect(columnResizeHandleProps).toHaveBeenLastCalledWith(
+      "name",
+      setWidth,
+      "Resize: Name",
+      { announce: { ...announceResize, column: "Name" } }
+    );
     expect(leaf.columnName).toBe("Name");
     expect(leaf.showColumnCheckbox).toBe(true);
     expect(leaf.columnCheckboxChecked).toBe(true);

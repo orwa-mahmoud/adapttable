@@ -249,6 +249,12 @@ describe("createFilterHeader", () => {
     fireEvent.click(trigger!);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(part("filter-header-menu")).not.toBeNull();
+    // The panel holds checkboxes, so it is a dialog, and it says whose.
+    expect(trigger).toHaveAccessibleName(`Status: ${defaultLabels.boolAny}`);
+    expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+    expect(screen.getByRole("dialog", { name: /^Status/ })).toContainElement(
+      screen.getByRole("checkbox", { name: "Done" })
+    );
     fireEvent.click(screen.getByRole("checkbox", { name: "Done" }));
     expect(setExtra).toHaveBeenCalledWith("status", ["done"]);
   });

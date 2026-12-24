@@ -57,8 +57,8 @@ than under its disclosure control.
 
 ## Holding the open set
 
-Uncontrolled by default — the table remembers which nodes are open. Pass
-`expandedIds` to own it, and `onExpandedIdsChange` to hear about clicks:
+Uncontrolled by default — the table remembers which nodes are open, starting
+from `defaultExpandedIds`. Pass `expandedIds` to own it, and `onExpandedIdsChange` to hear about clicks:
 
 ```tsx
 const [expandedIds, setExpandedIds] = useState<string[]>(["src"]);

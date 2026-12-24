@@ -36,7 +36,7 @@ function mountTable(): void {
   );
 }
 
-const TOGGLES = ["Collapse group", "Expand row"];
+const TOGGLES = ["Collapse group: Core", "Expand row"];
 
 describe("chevron motion (antd)", () => {
   afterEach(() => {
@@ -55,7 +55,7 @@ describe("chevron motion (antd)", () => {
   it("turns otherwise", () => {
     preferReducedMotion(false);
     mountTable();
-    const toggle = screen.getByRole("button", { name: "Collapse group" });
+    const toggle = screen.getByRole("button", { name: "Collapse group: Core" });
     expect(transitionsOf(toggle)).toHaveLength(1);
   });
 });
