@@ -425,7 +425,11 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   min-block-size: 2rem;
 }
 @media (max-width: 767px) {
-  .adapttable-nuxt [data-adapttable-part="chip-remove"] {
+  .adapttable-nuxt
+    :is(
+      [data-adapttable-part="chip-remove"],
+      [data-adapttable-part="row-reorder-handle"]
+    ) {
     min-inline-size: 44px;
     min-block-size: 44px;
   }

@@ -25,6 +25,7 @@ import {
   overlayFeatureOptions,
   projectedGroupingSource,
   REORDER_COLUMN_KEY,
+  REORDER_COLUMN_WIDTH,
   resolveUrlAdapter,
   type RuntimeChromeInput,
   scrollResetKeys,
@@ -158,6 +159,8 @@ export type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./shell/shellContract";
+/** A column no wider than its content, which leaves the data the spare width. */
+const NARROW_COLUMN = { style: { width: "1%", minWidth: "44px" } };
 /** The slots a row draws itself. */
 const ROW_SLOTS: ReadonlySet<string> = new Set([
   editableCellSlotKey().id,
@@ -615,8 +618,21 @@ export function useDataTableShell<TRow>(
       editingChrome.value?.row !== undefined &&
       !table.layout.value.isHidden(ACTIONS_COLUMN_KEY)
   );
+  // Fitted columns take the width they are given: the grip's own, or an even
+  // share where a move menu stands beside it.
+  const reorderCell = computed(() => {
+    if (!toValue(resolved.value.fitColumns)) return NARROW_COLUMN;
+    return grouping.value || tree.value
+      ? {}
+      : { style: { width: REORDER_COLUMN_WIDTH } };
+  });
+  const railAttrs: typeof table.railAttrs = (rail, header) => {
+    const attrs = table.railAttrs(rail, header);
+    return rail === "reorder" ? mergeVueAttrs(reorderCell.value, attrs) : attrs;
+  };
   const actionsDesktop = computed(() => ({
     ...baseDesktop.value,
+    railAttrs,
     reorderLabel: rowReorder.value ? table.labels.value.reorderRow : undefined,
     actionsLabel:
       mergedActions.value.rowActions || rowEditControlsVisible.value

@@ -177,8 +177,7 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
               rowspan,
               class: [names.th, names.reorderHeader],
               "data-adapttable-part": "reorder-header",
-            }),
-            model.reorderLabel
+            })
           )
         : null,
       model.headerCheckboxAttrs

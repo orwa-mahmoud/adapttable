@@ -142,8 +142,7 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
               rowspan,
               "data-adapttable-part": "reorder-header",
               class: [names.th, names.reorderHeader],
-            }),
-            () => model.reorderLabel
+            })
           )
         : null,
       model.headerCheckboxAttrs

@@ -200,6 +200,14 @@
   }
 }
 
+/* A row's grip is a 44 px touch target on a phone. */
+@media (max-width: 767px), (pointer: coarse) {
+  .adapttable-vuetify [data-adapttable-part="row-reorder-handle"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
 .adapttable-vuetify-resize-handle.v-divider {
   margin: 0;
   max-block-size: none;

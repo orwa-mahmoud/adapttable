@@ -246,6 +246,8 @@ export interface RowReorderControlSlots {
   readonly Button: (props: RowReorderMoveButtonProps) => VNodeChild;
   readonly Menu: (props: RowMoveMenuSlotProps) => VNodeChild;
 }
+/** The grip and its move menu share a line in a column as narrow as they are. */
+const ONE_LINE = { display: "inline-flex", alignItems: "center" };
 export function RowReorderChrome<TRow>(
   props: RowReorderControlProps<TRow> & {
     readonly slots: RowReorderControlSlots;
@@ -346,10 +348,12 @@ export function RowReorderChrome<TRow>(
       ];
   return h(
     "span",
-    {
-      class: props.mobile ? props.classNames?.rowReorderButtons : undefined,
-      "data-adapttable-part": props.mobile ? "row-reorder-buttons" : undefined,
-    },
+    props.mobile
+      ? {
+          class: props.classNames?.rowReorderButtons,
+          "data-adapttable-part": "row-reorder-buttons",
+        }
+      : { style: ONE_LINE },
     [...controls, menuNode]
   );
 }

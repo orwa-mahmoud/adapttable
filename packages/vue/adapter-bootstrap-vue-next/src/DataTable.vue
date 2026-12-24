@@ -680,7 +680,11 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   min-block-size: 2rem;
 }
 @media (max-width: 767px), (pointer: coarse) {
-  .adapttable-bootstrap-vue-next [data-adapttable-part="chip-remove"] {
+  .adapttable-bootstrap-vue-next
+    :is(
+      [data-adapttable-part="chip-remove"],
+      [data-adapttable-part="row-reorder-handle"]
+    ) {
     min-inline-size: 44px;
     min-block-size: 44px;
   }

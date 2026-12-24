@@ -113,8 +113,7 @@ export function QuasarDesktop<TRow>({
             rowspan,
             "data-adapttable-part": "reorder-header",
             class: [names.th, names.reorderHeader],
-          }),
-          model.reorderLabel
+          })
         )
       : null,
     model.headerCheckboxAttrs
