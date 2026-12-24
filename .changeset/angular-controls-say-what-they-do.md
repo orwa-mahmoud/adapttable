@@ -24,3 +24,4 @@ The controls of an Angular table say more to a screen reader. A group's toggle n
 - A panel opened from its button takes the keyboard, wherever the kit draws it, and the row move menu walks with the arrow keys, Home and End. Its confirmation opens on Cancel.
 - The Columns, Saved views and Filters buttons announce a dialog, and the panel that opens carries the same name.
 - The selection bar says how many rows are selected when the count changes.
+- While the assistant waits for an answer, its field is named "Your answer" and its button "Answer".

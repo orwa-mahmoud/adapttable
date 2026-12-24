@@ -5,10 +5,10 @@ import {
   type AgentApprovalButtonProps,
   approvalReview,
   ASSISTANT_LABELS,
-  assistantBadgeTone,
-  assistantComposerState,
   ASSISTANT_LAUNCHER_MARK_STYLE,
   ASSISTANT_LAUNCHER_WAITING_STYLE,
+  assistantBadgeTone,
+  assistantComposerState,
   assistantLauncherName,
   assistantQuestion,
   assistantRejoinable,
@@ -393,6 +393,7 @@ export class AdaptTableAssistantChrome {
       sticky: this.resolved() !== "panel",
       ...(state.answering
         ? {
+            answering: true,
             placeholder: this.copy().assistantAnswerPlaceholder,
           }
         : {}),
