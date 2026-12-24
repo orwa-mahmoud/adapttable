@@ -19,7 +19,14 @@ describe("rows antd draws", () => {
     name: string;
   }
   const { DataTable } = kit;
-  const { columnMenu, grouping, rowPinning } = kit.features;
+  const {
+    batchEditing,
+    columnMenu,
+    editHistory,
+    editing,
+    grouping,
+    rowPinning,
+  } = kit.features;
   const ROWS: Row[] = ["Alice", "Bob", "Carla"].map((name) => ({
     id: name,
     name,
@@ -87,6 +94,11 @@ describe("rows antd draws", () => {
   ][] = [
     ["groups and a column menu", [grouping("name"), columnMenu()]],
     ["pinned rows", [rowPinning()]],
+    ["editable cells with undo", [editing<Row>(write), editHistory()]],
+    [
+      "a batch of edits and a column menu",
+      [batchEditing<Row>(write), columnMenu()],
+    ],
   ];
   it.each(composed)("draws none for a letter typed over %s", (_, features) => {
     mount({ features });
