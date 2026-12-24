@@ -138,3 +138,30 @@ it("holds a selection while its rows are outside the loaded window", () => {
     head: at(2),
   });
 });
+
+it("clears a selection whose rows a sort scattered", () => {
+  const onRangeChange = vi.fn();
+  const [a, b, c, d, e] = ["a", "b", "c", "d", "e"].map(row) as [
+    Row,
+    Row,
+    Row,
+    Row,
+    Row,
+  ];
+  const { controller, update } = grid([a, b, c, d, e], { onRangeChange });
+  controller.selectRange({ anchor: at(0), head: at(1) });
+  onRangeChange.mockClear();
+  update([b, c, d, e, a]);
+  expect(controller.getSnapshot().range).toBeNull();
+  expect(onRangeChange).toHaveBeenCalledExactlyOnceWith(null);
+});
+
+it("keeps a selection that a new row arrives inside", () => {
+  const { controller, update } = grid([row("a"), row("b"), row("c")]);
+  controller.selectRange({ anchor: at(1), head: at(0) });
+  update([row("a"), row("new"), row("b"), row("c")]);
+  expect(controller.getSnapshot().range).toEqual({
+    anchor: at(2),
+    head: at(0),
+  });
+});
