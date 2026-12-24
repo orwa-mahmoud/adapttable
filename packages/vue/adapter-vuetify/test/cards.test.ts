@@ -86,6 +86,8 @@ it("draws each row as a Vuetify card: title and select in the header, fields bel
     )
   ).toEqual(["Team", "City"]);
   expect(body.textContent).not.toContain("Ada");
+  const fields = node(body, part("card-fields"));
+  expect(fields.querySelectorAll(part("card-row"))).toHaveLength(2);
   expect(
     node(card, ".v-card-actions").querySelector(part("card-actions"))
   ).not.toBeNull();
