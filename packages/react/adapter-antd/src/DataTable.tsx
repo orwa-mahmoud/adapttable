@@ -139,7 +139,7 @@ import {
 } from "./components/grouping";
 import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
-import { SkeletonTable } from "./components/SkeletonTable";
+import { LOADING_ROWS, SkeletonTable } from "./components/SkeletonTable";
 import { Toolbar } from "./components/Toolbar";
 import { useAntdLibrary } from "./libraryEnvironment";
 import type { DataTableProps } from "./types";
@@ -2438,7 +2438,7 @@ function AntdSkeleton({
   shape: KitSkeletonShape;
 }>) {
   const look = useContext(AntdLookContext);
-  return (
+  const skeleton = (
     <SkeletonTable
       columnCount={columns}
       rowCount={rows}
@@ -2447,7 +2447,19 @@ function AntdSkeleton({
       bordered={look.bordered}
       hasActions={shape.actions}
       mobile={shape.mobile}
-      inTable={shape.inTable}
+    />
+  );
+  if (!shape.inTable) return skeleton;
+  return (
+    <FeatureSlot
+      slot={LOADING_ROWS}
+      props={{
+        columnCount: Math.max(columns, 1),
+        rowCount: rows,
+        loadingLabel: label,
+        hasActions: shape.actions === true,
+      }}
+      fallback={skeleton}
     />
   );
 }
