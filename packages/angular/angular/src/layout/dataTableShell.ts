@@ -236,7 +236,6 @@ import { rowReorderOver } from "../rows/rowReorder";
 import { injectTableRowPinning } from "../rows/tableRowPinning";
 import { frontendRowModelOf } from "../source/rowModel";
 import { rowDetailOver } from "../tree/tableRowDetail";
-import { treeOver } from "../tree/tableTree";
 import { injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
@@ -1876,7 +1875,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         lasting.onExpandedIdsChange,
       ],
       (injector) =>
-        treeOver<TRow>(
+        featureModel(features, "treeModel")?.<TRow>(
           { table, source, features, injector },
           {
             ...lasting,

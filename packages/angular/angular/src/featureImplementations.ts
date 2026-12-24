@@ -234,6 +234,8 @@ export const FEATURE_IMPLEMENTATIONS = {
   rowPinning: featureStateKey<RowPinningImplementation>("row-pinning"),
   /** The expandable tree, from `tree()`. */
   tree: featureStateKey<TreeImplementation>("tree"),
+  /** Builds the live tree over that code, from `tree()`. */
+  treeModel: featureStateKey<(...inputs: never[]) => unknown>("tree-model"),
   /** The row window, from `virtualize()`. */
   virtualize: featureStateKey<VirtualizeImplementation>("virtualize"),
   /** View modes and custom layouts, from `views()`. */

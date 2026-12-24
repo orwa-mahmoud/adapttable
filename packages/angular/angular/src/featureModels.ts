@@ -14,10 +14,12 @@ import {
 import type { FeatureStateKey } from "@adapttable/core/binding";
 
 import type { filtersViewFor } from "./filters/filtersModel";
+import type { treeOver } from "./tree/treeModel";
 
 /** Each feature's function, by its key in `FEATURE_IMPLEMENTATIONS`. */
 interface FeatureModels {
   readonly filtersView: typeof filtersViewFor;
+  readonly treeModel: typeof treeOver;
 }
 
 type ModelName = keyof FeatureModels;

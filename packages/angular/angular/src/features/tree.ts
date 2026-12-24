@@ -15,6 +15,9 @@ import {
   treeExportExpandedIds,
 } from "@adapttable/core/binding";
 
+import { withFeatureModel } from "../featureModels";
+import { treeOver } from "../tree/treeModel";
+
 /** The tree's code, filed by {@link tree}. */
 const TREE_IMPLEMENTATION: TreeImplementation = {
   expansion: injectTreeExpansion,
@@ -65,9 +68,13 @@ export interface TreeFeatureOptions<TRow> {
 export function tree<TRow>(
   options: TreeFeatureOptions<TRow> = {}
 ): AdaptTableFeature {
-  return withFeatureImplementation(
-    coreTree<unknown>({ ...options }),
-    FEATURE_IMPLEMENTATIONS.tree,
-    TREE_IMPLEMENTATION
+  return withFeatureModel(
+    withFeatureImplementation<AdaptTableFeature, TreeImplementation>(
+      coreTree<unknown>({ ...options }),
+      FEATURE_IMPLEMENTATIONS.tree,
+      TREE_IMPLEMENTATION
+    ),
+    "treeModel",
+    treeOver
   );
 }
