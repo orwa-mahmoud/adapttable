@@ -32,6 +32,7 @@ Vue tables use more of their library's own components, and phone cards read at a
 - A phone list's totals sit on a card like the rows' in Ant Design Vue, BootstrapVue Next, Element Plus, Vuestic UI and Vuetify.
 - Every kit's `/assistant` entry exports the types of its approval props: `ActionApprovalPolicy`, `AgentApprovalDecision`, `AgentApprovalOperation`, `AgentApprovalPending`, `AgentApprovalProposal`, `ApprovalPresentation` and `TableLabels`.
 - Ark UI: a tap on Columns or Saved views while Filters is open closes Filters and opens the panel you tapped.
+- In the native kit, the grouping panel's remove area reads on a dark page: its text takes the page's own colour.
 - In Quasar, Vuetify and Headless UI, the dialog that asks before a row changes group has its question as its description, so a screen reader reads it.
 - The column menu's sort and pin buttons and the fullscreen button say what a press does, and carry `data-active` while they apply.
 - The page scrolls back to the table's top when the search, sort, filters or page change while that top is out of view. `scrollTopGap` sets the space above it, and `scrollToTopOnChange={false}` turns it off.

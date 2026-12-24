@@ -155,15 +155,18 @@ export function useFilterHeaderControl<TRow>(
         return {
           kind: "range",
           ...common,
+          // Two bounds are two fields, so each says which one it is.
           lower: {
-            label: widget.label,
+            label: model.showUpper
+              ? `${widget.label} ${options.labels.from}`
+              : widget.label,
             type: widget.inputType,
             value: widget.a,
             onChange: model.writeLower,
           },
           upper: model.showUpper
             ? {
-                label: widget.label,
+                label: `${widget.label} ${options.labels.to}`,
                 type: widget.inputType,
                 value: widget.b,
                 onChange: model.writeUpper,

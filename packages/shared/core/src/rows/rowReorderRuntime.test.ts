@@ -154,6 +154,16 @@ describe("rowReorderRuntimeOptions", () => {
     expect(onTreeMove).toHaveBeenCalledTimes(1);
   });
 
+  it("drops inside a row only where rows nest", () => {
+    const flat = rowReorderRuntimeOptions(runtime(view()), vi.fn());
+    const nested = rowReorderRuntimeOptions(
+      runtime(view({ tree: { entries: TREE } })),
+      vi.fn()
+    );
+    expect(flat.dropsInside?.()).toBe(false);
+    expect(nested.dropsInside?.()).toBe(true);
+  });
+
   it("resolves tree drops and menus against the view of the moment", () => {
     const options = rowReorderRuntimeOptions(
       runtime(view({ tree: { entries: TREE } })),

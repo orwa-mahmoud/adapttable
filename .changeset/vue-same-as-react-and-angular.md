@@ -17,7 +17,7 @@ Vue tables answer as the React and Angular ones do.
 - A sparkline column keeps the header given in its `column` options.
 - A live feed the app closes reports `closed`, and opens again when its address or `enabled` changes.
 - A relative date filter offers its days by name, with a number box for "last" and "next" days.
-- The two bounds of a range filter are named From and To, for screen readers and as a hint.
+- The two bounds of a range filter are named From and To, for screen readers and as a hint, in the header row too.
 - A text filter shows its `placeholder`.
 - The empty choice of a select filter reads All.
 - `responsivePriority` gives up columns, lowest priority first, when the table is too narrow for them; the cards keep every field.

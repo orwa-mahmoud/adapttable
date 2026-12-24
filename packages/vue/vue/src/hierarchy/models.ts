@@ -1,15 +1,10 @@
 /** Hierarchy channels belong to one table and are removed with their feature. */
-import type {
-  GroupAggregatesFn,
-  GroupByInput,
-  GroupedFlatEntry,
-  TableLabels,
-  TreeEntry,
-} from "@adapttable/core";
+import type { TableLabels, TreeEntry } from "@adapttable/core";
 import {
   type FeatureStateKey,
   featureStateKey,
   type GroupCollapseState,
+  type GroupedTableView,
   type RowExpansionState,
   type SelectionState,
   type TreeExpansionState,
@@ -18,20 +13,7 @@ import type { VNodeChild } from "vue";
 
 import type { Attrs } from "../attrs";
 import type { ColumnDef } from "../columnDef";
-export interface TableGrouping<TRow> {
-  readonly groupBy: readonly string[];
-  readonly collapsed: GroupCollapseState;
-  readonly aggregates: GroupAggregatesFn<TRow> | undefined;
-  readonly entries: readonly GroupedFlatEntry<TRow>[];
-  readonly setGroupBy: (key: GroupByInput) => void;
-  readonly expandAll: () => void;
-  readonly collapseAll: () => void;
-  readonly collapseToDepth: (depth: number) => void;
-  readonly showMore: (entry: {
-    scope: "groups" | "rows";
-    groupKey?: string;
-  }) => void;
-}
+export type TableGrouping<TRow> = GroupedTableView<TRow, GroupCollapseState>;
 export interface TableTree<TRow> {
   readonly entries: readonly TreeEntry<TRow>[];
   readonly allEntries: readonly TreeEntry<TRow>[];

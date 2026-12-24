@@ -192,9 +192,8 @@ A dropped column is a fact about the viewport, not a choice the user made: it
 never reaches the layout state, the URL or a saved view, and the column menu
 still lists it.
 
-In React the budget applies to cards too, so a card leaves out the columns a
-table of that width would drop. To keep a field on every card, omit its
-`responsivePriority`. In Vue and Angular a card keeps every field.
+The budget is the table's alone: a card gives each column a line of its own, so
+it keeps every field.
 
 ## It composes with everything else
 

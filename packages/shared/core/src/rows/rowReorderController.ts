@@ -66,6 +66,12 @@ export interface RowReorderControllerOptions<TRow> {
     row: TRow,
     view?: TableRuntimeView<TRow>
   ) => RowMoveMenuModel<TRow> | undefined;
+  /**
+   * Whether a drop on the middle of a row means something of its own, as in a
+   * tree or between groups. When it answers false the row lands beside the
+   * one it is held over, and that side is the one reported. Omitted, it does.
+   */
+  dropsInside?: () => boolean;
   /** Resolve a drop inside grouped or tree rows. */
   resolveMove?: (
     row: TRow,
@@ -515,6 +521,19 @@ export function createRowReorderController<TRow>(
     }
   };
 
+  /** The side of a row the pointer is on, for a row held from `from`. */
+  const sideOf = (
+    clientY: number,
+    bounds: Pick<DOMRect, "top" | "height">,
+    from: number,
+    localIndex: number
+  ): RowDropPosition => {
+    const position = rowDropPosition(clientY, bounds);
+    if (position !== "inside" || options.dropsInside?.() !== false)
+      return position;
+    return localIndex > from ? "after" : "before";
+  };
+
   const commit = (
     fromLocal: number,
     toLocal: number,
@@ -734,9 +753,12 @@ export function createRowReorderController<TRow>(
       event.preventDefault();
       event.dataTransfer.dropEffect = "move";
       const bounds = event.currentTarget?.getBoundingClientRect?.();
+      const { from } = snapshot.lifted;
       write({
         overIndex: localIndex,
-        overPosition: bounds ? rowDropPosition(event.clientY, bounds) : "after",
+        overPosition: bounds
+          ? sideOf(event.clientY, bounds, from, localIndex)
+          : "after",
       });
     },
     drop(event, localIndex, row, windowStart) {
@@ -759,7 +781,7 @@ export function createRowReorderController<TRow>(
       const fallbackPosition =
         hovered ?? (localIndex > from ? "after" : "before");
       const position = bounds
-        ? rowDropPosition(event.clientY, bounds)
+        ? sideOf(event.clientY, bounds, from, localIndex)
         : fallbackPosition;
       commit(from, localIndex, dragged, row, windowStart, position);
     },

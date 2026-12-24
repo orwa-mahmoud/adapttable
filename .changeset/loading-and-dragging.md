@@ -39,6 +39,7 @@ The first load and a dragged row look right in every kit.
 - A failed load keeps its distance from the table's edge in Angular Aria and Angular CDK.
 - A drop lands where that line is in a table given a `source` as well: on the upper edge of a row further down, the row goes above it.
 - In React, the line that shows where a dragged row lands also crosses the handle and pinned cells.
+- A row dragged over the middle of another in a flat list shows a line on the side it lands on, not a box around the row.
 - MUI's loading table no longer makes the page scroll sideways.
 - A row being dragged, or moved from the keyboard, stays in hand when a live change adds or removes rows above it, and a move whose row is gone is said to be cancelled.
 - In every Vue kit, a key the page has already handled, or one that belongs to a word being composed, leaves a row where it is.
