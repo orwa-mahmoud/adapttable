@@ -239,6 +239,32 @@ describe("SavedViewsPanelChrome", () => {
     ).toHaveLength(2);
   });
 
+  it("says a change was not kept while the views carry an error", () => {
+    const panel = (error?: unknown) => (
+      <SavedViewsPanelChrome
+        views={VIEWS}
+        slots={slots}
+        onApply={vi.fn()}
+        onRename={vi.fn()}
+        onMove={vi.fn()}
+        onSetDefault={vi.fn()}
+        onRemove={vi.fn()}
+        error={error}
+      />
+    );
+    const { rerender } = render(panel());
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    rerender(panel(new Error("QuotaExceededError")));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /^Saved views could not be updated$/
+    );
+    expect(screen.getByRole("button", { name: "Mine" })).toBeInTheDocument();
+
+    rerender(panel());
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("makes the view's own name the control that applies it", () => {
     const handlers = renderPanel();
 
