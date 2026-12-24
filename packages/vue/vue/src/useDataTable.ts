@@ -145,9 +145,12 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
   /** Live changed-cell reader, such as `useChangedCellFlash().isFlashing`. */
   readonly isCellFlashing?: (rowId: string, columnKey: string) => boolean;
 }
-/** Warned when `collapsibleColumnGroups` is set and no feature draws the group headers. */
+/**
+ * Warned when `collapsibleColumnGroups` is set and no feature draws the group
+ * headers, or none brings the layout that keeps which groups are closed.
+ */
 export const COLLAPSIBLE_GROUPS_WITHOUT_FEATURE =
-  "collapsibleColumnGroups is set but no column-group feature is composed, so the group headers draw no collapse toggle. Add collapsibleColumnGroups() to features.";
+  "collapsibleColumnGroups is set but the collapsibleColumnGroups() feature is not composed, so the group headers draw no collapse toggle. Add collapsibleColumnGroups() to features.";
 export function useDataTable<TRow>(
   input: MaybeRefOrGetter<UseDataTableOptions<TRow>>
 ) {
@@ -183,7 +186,7 @@ export function useDataTable<TRow>(
     },
     { immediate: true, flush: "sync" }
   );
-  const collapsed = computed(
+  const groupsCollapse = computed(
     () => toValue(options.value.collapsibleColumnGroups) ?? false
   );
   const groupedHeaderPlan = computed(
@@ -191,7 +194,7 @@ export function useDataTable<TRow>(
   );
   watch(
     () =>
-      collapsed.value &&
+      groupsCollapse.value &&
       options.value.assembly?.groupedHeaderPlan === undefined,
     (orphaned) => {
       if (orphaned) devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
@@ -213,8 +216,9 @@ export function useDataTable<TRow>(
   // feature applies is known then and not before.
   watchEffect(
     () => {
-      if (liveLayout.value === undefined)
-        warnUnappliedColumnLayout(passedLayout.value);
+      if (liveLayout.value !== undefined) return;
+      warnUnappliedColumnLayout(passedLayout.value);
+      if (groupsCollapse.value) devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
     },
     { flush: "post" }
   );
@@ -539,7 +543,8 @@ export function useDataTable<TRow>(
       groupedHeaderPlan.value(
         columns.value,
         layout.value.state.collapsedGroups ?? [],
-        collapsed.value,
+        // A toggle closes its group through the live layout.
+        groupsCollapse.value && liveLayout.value !== undefined,
         columnGroups.value
       )
     ),

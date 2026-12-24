@@ -11,7 +11,8 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { type ColumnInput, DataTable, type DataTableProps } from "../src";
-import { collapsibleColumnGroups } from "../src/column-groups";
+import { collapsibleColumnGroups, columnGroups } from "../src/column-groups";
+import { columnLayout } from "../src/column-layout";
 
 interface Person {
   id: string;
@@ -111,6 +112,23 @@ describe("native collapsible column groups", () => {
     expect(
       view.update.mock.calls.map(([next]) => next.collapsedGroups)
     ).toEqual([["Person"], undefined]);
+  });
+
+  it("draws a toggle for the table's own option only where it can close a group", async () => {
+    const view = mount({ features: [columnGroups()] });
+    await nextTick();
+    expect(view.root.querySelector('th[scope="colgroup"]')).not.toBeNull();
+    expect(
+      view.root.querySelector('[data-adapttable-part="column-group-toggle"]')
+    ).toBeNull();
+    view.props.value = {
+      ...view.props.value,
+      features: [columnGroups(), columnLayout()],
+    };
+    await nextTick();
+    button(view.root).click();
+    await nextTick();
+    expect(view.root.querySelectorAll("tbody td")).toHaveLength(1);
   });
 
   it("uses localized actions and leaves Enter/Space default activation to the native button in RTL", async () => {

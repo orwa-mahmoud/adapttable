@@ -18,6 +18,7 @@ import { computedColumn } from "../src/columns/computed";
 import {
   cellSpan,
   collapsibleColumnGroups,
+  columnGroups,
   columnLayout,
   extraRows,
   fitColumns,
@@ -175,6 +176,42 @@ describe("optional headless factories", () => {
     expect(mount([collapsibleColumnGroups()])).not.toContain(
       `[adapttable] ${COLLAPSIBLE_GROUPS_WITHOUT_FEATURE}`
     );
+    warn.mockRestore();
+  });
+  it("draws no group toggle, and says why, when nothing keeps which groups are closed", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    resetDevWarnings();
+    const mount = async (features: readonly TableFeature<Row>[]) => {
+      warn.mockClear();
+      const scope = effectScope();
+      const table = scope.run(() =>
+        useDataTableShell({
+          data: rows,
+          rowKey: (row: Row) => row.id,
+          columns: [{ key: "group", header: "Both", children: columns }],
+          features,
+          collapsibleColumnGroups: true,
+          urlSync: false,
+        })
+      );
+      await nextTick();
+      const groups = (table?.table.headerPlan.value ?? [])
+        .flat()
+        .flatMap((cell) => (cell.kind === "group" ? [cell.cell] : []));
+      scope.stop();
+      return {
+        collapsible: groups.map((cell) => cell.collapsible),
+        warned: warn.mock.calls.map(([message]) => String(message)),
+      };
+    };
+    const message = `[adapttable] ${COLLAPSIBLE_GROUPS_WITHOUT_FEATURE}`;
+    const grouped = await mount([columnGroups()]);
+    expect(grouped.collapsible).toEqual([false]);
+    expect(grouped.warned).toContain(message);
+    resetDevWarnings();
+    const laidOut = await mount([columnGroups(), columnLayout()]);
+    expect(laidOut.collapsible).toEqual([true]);
+    expect(laidOut.warned).not.toContain(message);
     warn.mockRestore();
   });
   it("cell spans omit covered cells and extra rows inflate spans", () => {
