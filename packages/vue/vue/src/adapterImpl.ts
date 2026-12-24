@@ -326,6 +326,7 @@ export {
   PIN_PATH,
   pinGlyph,
   searchGlyph,
+  sortGlyph,
 } from "./layout/glyphs";
 export type { GroupRowDraw, GroupRowSlotProps } from "./layout/groupRowSlot";
 export { GROUP_ROW } from "./layout/groupRowSlot";

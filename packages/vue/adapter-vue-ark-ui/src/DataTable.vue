@@ -21,6 +21,7 @@ import {
   useHostSlots,
   useTableSurface,
   withKitEnvironment,
+  sortGlyph,
 } from "@adapttable/vue/adapter";
 import { computed, getCurrentInstance } from "vue";
 
@@ -89,7 +90,8 @@ const options = computed(() => ({
 }));
 function controls(): TableChromeSlots<TRow> {
   return {
-    SortButton: ({ attrs, content }) => arkButton(attrs, content),
+    SortButton: ({ attrs, content, context }) =>
+      arkButton(attrs, [content, sortGlyph(context.sortDir)]),
     // Ark's checkbox is its own label, so a card's touch target is that label.
     SelectionCheckbox: (control) =>
       arkSelectionCheckbox(

@@ -1,4 +1,5 @@
 /** The glyphs every Vue kit draws the same: one path each, in one place. */
+import type { SortDirection } from "@adapttable/core";
 import { h, type VNode } from "vue";
 
 /**
@@ -86,5 +87,45 @@ export function searchGlyph(className: string | undefined): VNode {
       stroke: "currentColor",
     },
     [h("circle", { cx: 10, cy: 10, r: 6 }), h("path", { d: "m15 15 5 5" })]
+  );
+}
+
+/** An arrow for each direction, and one each way for a column not sorted. */
+const SORT_PATHS = {
+  asc: "M12 19V5M6 11l6-6 6 6",
+  desc: "M12 5v14M6 13l6 6 6-6",
+  none: "M8 9l4-4 4 4M8 15l4 4 4-4",
+} as const;
+
+/**
+ * The arrow beside a sortable header's name, at the size of the text around
+ * it: up or down for the sorted column, both and faint for the others.
+ *
+ * @param direction - The column's sort direction, absent when unsorted.
+ *
+ * @public
+ */
+export function sortGlyph(direction: SortDirection | undefined): VNode {
+  return h(
+    "svg",
+    {
+      "aria-hidden": "true",
+      focusable: "false",
+      width: "1em",
+      height: "1em",
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      style: {
+        flex: "none",
+        verticalAlign: "-0.125em",
+        marginInlineStart: "0.25em",
+        opacity: direction ? 1 : 0.45,
+      },
+    },
+    [h("path", { d: SORT_PATHS[direction ?? "none"] })]
   );
 }

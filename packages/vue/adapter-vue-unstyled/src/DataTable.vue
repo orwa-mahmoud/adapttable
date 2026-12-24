@@ -17,6 +17,7 @@ import {
   useDataTableShell,
   useHostSlots,
   useTableSurface,
+  sortGlyph,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
@@ -54,7 +55,8 @@ const names = keptAttrs(() => props.classNames ?? {});
 provideClassNames(() => names.value);
 function controls(): TableChromeSlots<TRow> {
   return {
-    SortButton: ({ attrs, content }) => h("button", attrs, [content]),
+    SortButton: ({ attrs, content, context }) =>
+      h("button", attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: (control) =>
       shell.table.isMobile.value
         ? h(

@@ -17,6 +17,7 @@ import {
   useHostSlots,
   useTableSurface,
   withKitEnvironment,
+  sortGlyph,
 } from "@adapttable/vue/adapter";
 import { getCurrentInstance } from "vue";
 
@@ -84,7 +85,8 @@ const names = keptAttrs(() => ({
 provideClassNames(() => names.value);
 function controls(): TableChromeSlots<TRow> {
   return {
-    SortButton: ({ attrs, content }) => bvnButton(attrs, content),
+    SortButton: ({ attrs, content, context }) =>
+      bvnButton(attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: bvnSelectionCheckbox,
     Card: bvnCard,
     ColumnGroupToggle: bvnColumnGroupToggle,

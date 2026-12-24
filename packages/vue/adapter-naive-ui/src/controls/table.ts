@@ -1,6 +1,7 @@
 import {
   ColumnGroupToggleChrome,
   type TableChromeSlots,
+  sortGlyph,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
@@ -23,8 +24,8 @@ export function naiveTableControls<TRow>(): Pick<
   const icon = (expanded: boolean) =>
     h("span", { "aria-hidden": "true" }, expanded ? "−" : "+");
   return {
-    SortButton: ({ attrs, content }) =>
-      naiveButton(attrs, content, { text: true }),
+    SortButton: ({ attrs, content, context }) =>
+      naiveButton(attrs, [content, sortGlyph(context.sortDir)], { text: true }),
     SelectionCheckbox: naiveCheckbox,
     Card: naiveCard<TRow>,
     ColumnGroupToggle: (props) =>

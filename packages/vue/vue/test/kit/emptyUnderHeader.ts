@@ -135,7 +135,7 @@ export function emptyUnderHeaderTests(
       expect(root.querySelector("thead")).toBeNull();
     });
 
-    it.each([
+    it.each<[string, Record<string, unknown>]>([
       ["without header filters", { features: [] }],
       ["on cards", { forceMobile: true }],
     ])("shows the empty view alone %s", async (_where, props) => {

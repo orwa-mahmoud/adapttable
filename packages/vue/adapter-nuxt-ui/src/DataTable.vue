@@ -23,6 +23,7 @@ import {
   useHostSlots,
   useTableSurface,
   withKitEnvironment,
+  sortGlyph,
 } from "@adapttable/vue/adapter";
 import UApp from "@nuxt/ui/components/App.vue";
 import { h } from "vue";
@@ -99,11 +100,11 @@ provideDataTableClassNames(() => names.value);
 provideNuxtDensity(() => shell.density.value);
 function controls(): TableChromeSlots<TRow> {
   return {
-    SortButton: ({ attrs, content }) =>
+    SortButton: ({ attrs, content, context }) =>
       h(
         NuxtButton,
         { attrs: mergeVueAttrs({ variant: "ghost" }, attrs) },
-        () => content
+        () => [content, sortGlyph(context.sortDir)]
       ),
     SelectionCheckbox: (control) =>
       shell.table.isMobile.value
