@@ -27,3 +27,4 @@
 - A row form or a batch closes when its save succeeds, also when the handler or the columns are written inline and the table renders while the save runs.
 - When a batch save fails after the app has taken some of the rows, a retry sends each row as it reads now.
 - A row deleted through `applyRowPatches` no longer counts as unsaved or failed.
+- With `dirtyIndicators()`, a cell loses its changed mark once your handler has saved it, also when its row was given another id while it was saving.

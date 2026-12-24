@@ -1554,6 +1554,7 @@ export {
   dirtyCellView,
   dirtyMarkerView,
 } from "./editing/dirtyCells";
+export { trackDirtyCell } from "./editing/dirtySave";
 export {
   beginCellEdit,
   cellEditingView,

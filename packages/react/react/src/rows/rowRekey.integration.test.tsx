@@ -15,7 +15,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ColumnDef } from "../columnDef";
 import { DataTableShellView } from "../features/chromeBodyGate";
 import { editHistory } from "../features/edit-history";
-import { dirtyIndicators, editing } from "../features/editing";
+import { batchEditing, dirtyIndicators, editing } from "../features/editing";
 import { bulkActions, selection } from "../features/factories";
 import { FeatureProviders } from "../features/providers";
 import { rowDetail } from "../features/row-detail";
@@ -222,6 +222,42 @@ describe("a rekeyed row", () => {
     expect(edit?.state.draft).toBe("Typed");
     expect(edit?.dirty?.isDirty("a2", "name")).toBe(true);
     expect(edit?.dirty?.isDirty("a", "name")).toBe(false);
+  });
+
+  it("settles a batch save whose row got its new id while it was saving", async () => {
+    const saves: (() => void)[] = [];
+    const table = mount({}, [
+      batchEditing<Row>(
+        () => new Promise<void>((resolve) => saves.push(resolve))
+      ),
+      dirtyIndicators(),
+    ]);
+    act(() => {
+      table.view.tableProps.editing?.batch?.setDraft(
+        ROWS[0]!,
+        "a",
+        "name",
+        "Typed"
+      );
+    });
+    act(() => {
+      table.view.tableProps.editing?.batch?.saveAll();
+    });
+    act(() => {
+      table.show(
+        applyRowPatches(ROWS, [rekeyRow<Row>("a", { id: "a2" })], rowKey)
+      );
+    });
+    expect(table.view.tableProps.editing?.dirty?.isDirty("a2", "name")).toBe(
+      true
+    );
+    await act(async () => {
+      for (const save of saves) save();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(table.view.tableProps.editing?.dirty?.isDirty("a2", "name")).toBe(
+      false
+    );
   });
 
   it("undoes an edit on the row's new id", () => {

@@ -50,6 +50,6 @@ Vue tables answer as the React and Angular ones do.
 - A composed feature that cannot run says so: the root lists the active kinds in `data-adapttable-notices`, and the status strip prints each notice when `statusBar()` or `selectionStats()` is composed.
 - `statusBar()` shows the row range before anything is selected. A group row's checkbox is announced with `labels.selectAll`. A sparkline's line is 1.25 wide over a 25% fill.
 - `useTableData` filters its rows by the `filters` it is given without an `engine` option, and a checklist counts only the rows an advanced filter keeps.
-- A batch save clears the changed marks of a row that got its new id while it was saving, and a filter whose options do not load says so in development.
+- A save clears the changed marks of a row that got its new id while it was saving, and a filter whose options do not load says so in development.
 - `@adapttable/vue/adapter` gains `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH` and `PIN_PATH`.
 - The `multiSort`, `fitColumns` and `collapsibleColumnGroups` table props are deprecated in favour of the features of the same name.

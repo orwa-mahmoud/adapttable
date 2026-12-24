@@ -398,6 +398,11 @@ export interface CellSaveStore<TRow> {
     attempted: unknown;
     previousValue?: unknown;
     result: unknown;
+    /**
+     * Receives the row's id once the host has kept the value: a new one when
+     * the row was rekeyed while it was saving.
+     */
+    onSaved?: (rowId: string) => void;
   }) => Promise<boolean>;
   /** Undo a failed save through `onRollback` and clear its mark. */
   readonly rollback: (rowId: string, columnKey: string) => void;
@@ -548,6 +553,7 @@ export function createCellSaveStore<TRow>(
         tokens.delete(key);
         setFailure(key, undefined);
         markSaving(key, false);
+        input.onSaved?.(rowId);
         return true;
       }
       const token = Symbol();
@@ -566,6 +572,7 @@ export function createCellSaveStore<TRow>(
         const at = cell();
         if (!at) return false;
         setFailure(at.key, undefined);
+        input.onSaved?.(at.rowId);
         return true;
       } catch (error) {
         const at = cell();
