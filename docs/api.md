@@ -1555,6 +1555,9 @@ pinOffset, widths, boxWidth)` cuts a pin lookup to that box, standing down
   the end pins and then the start pins that would cover each other or leave
   no room for a scrolling column. `SCROLLED_CELL_STYLE` isolates an unpinned
   cell's content beneath the pinned ones.
+- `pivotTableParts` (`PivotTableParts`, `PivotLeafColumn`) — a pivot as the
+  leaf columns, rows, row key and footer row a table's props take; a binding
+  adds the row-header column it draws.
 - `numberCellText` is a number as a cell paints it, a negative one opening
   with a left-to-right mark so it reads minus first in a right-to-left
   table; `cellPaintText` applies it to any painted value and falls back to

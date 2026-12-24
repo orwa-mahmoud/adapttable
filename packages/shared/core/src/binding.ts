@@ -2007,6 +2007,8 @@ export {
   pivotRowIndentStyle,
   pivotTableLayout,
 } from "./pivot/pivotTableLayout";
+export type { PivotLeafColumn, PivotTableParts } from "./pivot/pivotTableParts";
+export { pivotTableParts } from "./pivot/pivotTableParts";
 export { pivotSlice } from "./pivot/pivotUrlSlice";
 export { type BodyRowEntry, preparedBodyEntries } from "./rows/bodyRowEntries";
 export { cellFlashAttr } from "./rows/cellFlashPaint";
