@@ -4,8 +4,7 @@
  * with these controls. A test mounts {@link NativeTable} and meets a table a
  * reader could use.
  */
-import type { ReactNode } from "react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import {
   createAdapterEditHistory,
