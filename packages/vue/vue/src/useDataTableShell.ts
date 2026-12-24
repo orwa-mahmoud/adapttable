@@ -40,6 +40,7 @@ import {
   TableRuntimePublisher,
   type TableRuntimeView,
   withRowPinActions,
+  scrollResetKeys,
 } from "@adapttable/core/binding";
 import { type EditingBundle, isCellEditable } from "@adapttable/core/editing";
 import {
@@ -138,6 +139,7 @@ import type {
   ResolvedTableOptions,
   UseDataTableShellOptions,
 } from "./shell/shellContract";
+import { useScrollReset } from "./layout/scrollReset";
 import { useShellDataTier } from "./shell/shellDataTier";
 import { useViewportMobile } from "./source/sourceLifecycle";
 import { sourceRows } from "./source/sourceRows";
@@ -609,6 +611,13 @@ export function useDataTableShell<TRow>(
   const resize = state.get(COLUMN_RESIZE_MODEL);
   const headerFilters = state.get(headerFilterModelKey<TRow>());
   const filterPanel = state.get(filterViewKey<TRow>());
+  useScrollReset({
+    root,
+    keys: () => scrollResetKeys(source.value, filterPanel.value?.count ?? 0),
+    enabled: () => resolved.value.scrollToTopOnChange ?? true,
+    offset: () => toValue(resolved.value.stickyTop) ?? 0,
+    gap: () => resolved.value.scrollTopGap ?? 8,
+  });
   const renderActiveFilterChips = () =>
     filterPanel.value?.chips?.length
       ? renderFeatureSlot(ACTIVE_FILTER_CHIPS, slotFills.value, {

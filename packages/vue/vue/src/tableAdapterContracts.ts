@@ -341,6 +341,13 @@ export interface DataTableProps<TRow> {
   readonly stickyHeader?: boolean;
   /** Page offset for a sticky header, in pixels. Ignored inside a scroll box. */
   readonly stickyTop?: number;
+  /**
+   * Scroll the page back to the table's top when the search, sort, filters or
+   * page change while that top is out of view. Defaults to true.
+   */
+  readonly scrollToTopOnChange?: boolean;
+  /** Space left above the table after scrolling back, in pixels. Defaults to 8. */
+  readonly scrollTopGap?: number;
   /** The search box's placeholder. Defaults to the `searchPlaceholder` label. */
   readonly searchPlaceholder?: string;
   readonly forceMobile?: boolean;
