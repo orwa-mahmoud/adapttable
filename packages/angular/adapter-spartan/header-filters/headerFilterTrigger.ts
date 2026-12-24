@@ -8,6 +8,7 @@ import {
   type TableSource,
 } from "@adapttable/angular";
 import {
+  AdaptComposingKeys,
   AdaptIcon,
   defaultFilterRegistry,
   type FilterHeaderControlProps,
@@ -46,6 +47,7 @@ import {
 @Component({
   selector: "adapt-header-filter-trigger",
   imports: [
+    AdaptComposingKeys,
     AdaptAutoFilterForm,
     AdaptIcon,
     HlmButton,
@@ -81,6 +83,7 @@ import {
         <div
           class="at-spartan-surface at-spartan-popover"
           data-adapttable-kit="spartan"
+          adaptComposingKeys
           data-adapttable-part="filter-header-cell"
           [attr.dir]="direction()"
         >

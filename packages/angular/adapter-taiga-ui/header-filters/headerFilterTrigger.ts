@@ -3,6 +3,7 @@ import {
   type TableSource,
 } from "@adapttable/angular";
 import {
+  AdaptComposingKeys,
   AdaptIcon,
   AdaptPanelFocus,
   defaultFilterRegistry,
@@ -37,7 +38,13 @@ import {
  */
 @Component({
   selector: "adapt-header-filter-trigger",
-  imports: [AdaptPanelFocus, ...TAIGA_CONTROLS, AdaptAutoFilterForm, AdaptIcon],
+  imports: [
+    AdaptComposingKeys,
+    AdaptPanelFocus,
+    ...TAIGA_CONTROLS,
+    AdaptAutoFilterForm,
+    AdaptIcon,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -65,6 +72,7 @@ import {
         @if (overlay.open()) {
           <div
             data-adapttable-part="filter-header-cell"
+            adaptComposingKeys
             adaptPanelFocus
             style="   min-width: 20rem; padding: 0.5rem; background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 20%, transparent)"
           >

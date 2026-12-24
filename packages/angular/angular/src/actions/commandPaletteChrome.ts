@@ -17,6 +17,7 @@ import {
   commandListView,
   type CommandPaletteSurfaceProps as NeutralCommandPaletteSurfaceProps,
   createCommandList,
+  isComposingKey,
   resolveFeatureLabels,
   runCommand,
   tabTrapTarget,
@@ -236,7 +237,7 @@ export class AdaptCommandPaletteChrome {
 
   /** Only the search box drives the highlighted command. */
   private onKeyDown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || isComposingKey(event)) return;
     const action = commandListKeyAction(event.key, this.view());
     if (!action || action.kind === "close") return;
     event.preventDefault();
@@ -263,7 +264,7 @@ export class AdaptCommandPaletteChrome {
 
   /** Escape and the Tab trap also work from a focused command button. */
   protected onSurfaceKeyDown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || isComposingKey(event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();

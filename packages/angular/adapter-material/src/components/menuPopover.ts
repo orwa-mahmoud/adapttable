@@ -1,4 +1,5 @@
 /** Disclosure state for Material toolbar surfaces. CDK owns portal placement. */
+import { isComposingKey } from "@adapttable/angular/adapter";
 import { effect, type Injector, type Signal, signal } from "@angular/core";
 
 /** Content sizing; the Material/CDK surface owns stacking and position. */
@@ -48,7 +49,7 @@ export function menuPopover(
         close();
       };
       const onKey = (event: KeyboardEvent): void => {
-        if (event.key !== "Escape") return;
+        if (event.key !== "Escape" || isComposingKey(event)) return;
         close();
         elements.trigger()?.focus();
       };

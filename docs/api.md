@@ -4147,6 +4147,10 @@ disabled — and `AdaptActionIcon` draws the icon. `rowEditButtonFace`
 `ContextMenuSurfaceSlotProps`, `ContextMenuItemSlotProps`,
 `CommandInputSlotProps`, `CommandItemSlotProps`, `SidePanelFrameSlotProps`,
 `SidePanelTabSlotProps` and `SidePanelCloseSlotProps`.
+
+`isComposingKey(event)` says whether a key belongs to an input method, so an
+overlay leaves its Enter and Escape alone, and `AdaptComposingKeys` keeps such a
+key inside a panel whose library closes on any Escape.
 See [building an Angular adapter](./angular/building-an-adapter.md).
 
 - What starts open: `rowDetail` and `nestedTable` take `RowDetailFeatureOptions`

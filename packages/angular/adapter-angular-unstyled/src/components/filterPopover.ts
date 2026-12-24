@@ -3,7 +3,10 @@
  * backdrop, closes on an outside click or Escape, and hands focus back to
  * the button on Escape.
  */
-import { type FilterOverlaySlotProps } from "@adapttable/angular/adapter";
+import {
+  type FilterOverlaySlotProps,
+  isComposingKey,
+} from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   afterRenderEffect,
@@ -120,7 +123,7 @@ export class AdaptFilterPopover {
         onClose();
       };
       const onKey = (event: KeyboardEvent): void => {
-        if (event.key !== "Escape") return;
+        if (event.key !== "Escape" || isComposingKey(event)) return;
         onClose();
         this.anchor().nativeElement.querySelector("button")?.focus();
       };

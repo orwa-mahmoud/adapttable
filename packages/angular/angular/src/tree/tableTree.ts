@@ -4,7 +4,7 @@ import {
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
   featureOptionsOf,
-  type MaybeSignal,
+  type MaybeSignalOptional,
 } from "@adapttable/angular";
 import {
   type TableSource,
@@ -51,7 +51,7 @@ interface DeclaredTree<TRow> {
   readonly hasChildren?: (row: TRow) => boolean;
   readonly treeColumn?: string;
   readonly onLoadChildren?: (row: TRow) => void | Promise<void>;
-  readonly expandedIds?: MaybeSignal<readonly string[]>;
+  readonly expandedIds?: MaybeSignalOptional<readonly string[]>;
   readonly defaultExpandedIds?: readonly string[];
   readonly onExpandedIdsChange?: (ids: string[]) => void;
 }

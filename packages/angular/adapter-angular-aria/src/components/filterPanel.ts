@@ -5,6 +5,7 @@ import {
   AdaptFilterTreeChrome,
   type FilterOverlaySlotProps,
   type FiltersFormSlotProps,
+  isComposingKey,
   restoreFocusSoon,
   watchClickedOpener,
 } from "@adapttable/angular/adapter";
@@ -167,7 +168,7 @@ export class AdaptFilterDrawer {
       const trigger = this.openers.current(panel);
       panel.focus();
       const onKey = (event: KeyboardEvent): void => {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !isComposingKey(event)) {
           onClose();
         }
       };

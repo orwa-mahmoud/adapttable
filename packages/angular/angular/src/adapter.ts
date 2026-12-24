@@ -230,6 +230,7 @@ export {
   FIND_GLYPH,
   type FindBarSlots,
 } from "./find/findBar";
+export { AdaptComposingKeys } from "./focus/composingKeys";
 export {
   AdaptColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxProps,
@@ -574,6 +575,7 @@ export {
   type IconDescriptor,
   insertExtraRows,
   insertExtrasBeforeRows,
+  isComposingKey,
   isCurrentMatchCell,
   isDangerColor,
   isExtraEntry,

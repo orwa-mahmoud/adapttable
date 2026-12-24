@@ -1,7 +1,9 @@
 /** Spartan Brain owns anchored positioning, dismissal and focus restoration. */
 import {
+  AdaptComposingKeys,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
+  isComposingKey,
 } from "@adapttable/angular/adapter";
 import { OverlayPositionBuilder } from "@angular/cdk/overlay";
 import { NgTemplateOutlet } from "@angular/common";
@@ -25,6 +27,7 @@ import { HlmPopoverLabel } from "../helm/popover";
 @Component({
   selector: "adapt-filter-popover",
   imports: [
+    AdaptComposingKeys,
     NgTemplateOutlet,
     BrnPopover,
     BrnPopoverContent,
@@ -61,6 +64,7 @@ import { HlmPopoverLabel } from "../helm/popover";
           data-adapttable-kit="spartan"
           data-spartan-part="filters-popover"
           [attr.dir]="p.dir ?? 'ltr'"
+          adaptComposingKeys
           [attr.data-dir]="p.dir ?? 'ltr'"
           [attr.aria-label]="p.labels.filters"
         >
@@ -112,7 +116,7 @@ export class AdaptFilterPopover {
       if (!this.props().open) return;
       const document = this.anchor().nativeElement.ownerDocument;
       const keydown = (event: KeyboardEvent) => {
-        if (event.key === "Escape" && !event.isComposing)
+        if (event.key === "Escape" && !isComposingKey(event))
           this.escapePending = true;
       };
       document.addEventListener("keydown", keydown, true);

@@ -3,6 +3,7 @@ import {
   AdaptColumnMenuEdgeRowModel,
   AdaptColumnMenuModel,
   AdaptColumnMenuRowModel,
+  AdaptComposingKeys,
   AdaptIcon,
   AdaptLiveRegion,
   AdaptPanelFocus,
@@ -281,6 +282,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
   selector: "adapt-column-menu",
   providers: [{ provide: TUI_ANCHOR_SUPPORT, useValue: false }],
   imports: [
+    AdaptComposingKeys,
     AdaptPanelFocus,
     ...TAIGA_CONTROLS,
     AdaptColumnMenuRow,
@@ -321,6 +323,7 @@ export class AdaptColumnMenuEdgeRow extends AdaptColumnMenuEdgeRowModel {}
         @if (popover.open()) {
           <fieldset
             #panel
+            adaptComposingKeys
             adaptPanelFocus
             data-taiga-part="column-menu-panel"
             [attr.aria-label]="p.labels.columns"

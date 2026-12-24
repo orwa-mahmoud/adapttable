@@ -1,10 +1,17 @@
 ---
 "@adapttable/angular": patch
+"@adapttable/angular-aria": patch
+"@adapttable/angular-cdk": patch
+"@adapttable/angular-material": patch
+"@adapttable/angular-unstyled": patch
 "@adapttable/core": patch
 "@adapttable/i18n": patch
 "@adapttable/ng-bootstrap": patch
+"@adapttable/ng-zorro": patch
 "@adapttable/ngx-bootstrap": patch
 "@adapttable/react": patch
+"@adapttable/spartan": patch
+"@adapttable/taiga-ui": patch
 "@adapttable/vue": patch
 ---
 
@@ -22,7 +29,7 @@
 - An undo or a redo the host refuses is said to have failed and stays available, in all 20 languages. An undo of an edit in a new row reaches the row under the id the server gave it.
 - Opening a `<details>` in a cell, or using a switch, a combobox or editable text there, no longer runs `onRowClick` as well.
 - A paste or Ctrl+D over cells nobody can edit no longer calls `onPaste` or `onFill` with an empty list.
-- A saved view's name, a renamed column and an open filter panel leave Enter and Escape to the input method too.
+- A saved view's name, a renamed column, an open filter panel and, in Angular, the Columns and Views panels leave Enter and Escape to the input method too.
 - In a grouped or tree React table, the keyboard, paste, fill, copy, find, the selection's figures and a range export act on the row you see. The table's row count and its scroll to a row follow the same rows.
 - In an Angular table with groups, a tree or pinned rows, a cell command acts on the row you see: Enter, paste, fill, copy, find, the selection totals and an export of the selected range all follow the rows as drawn, and so do Tab from an editor and the scroll to a row in a long list.
 - When a live sort, a filter or a refetch takes the row of an open cell editor off the page, `onEditCancel` receives the text that was typed.

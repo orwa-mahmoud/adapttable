@@ -1,4 +1,5 @@
 /** Disclosure state and scoped dismissal for NG-ZORRO toolbar popovers. */
+import { isComposingKey } from "@adapttable/angular/adapter";
 import { effect, type Injector, type Signal, signal } from "@angular/core";
 
 import { overlayContains, overlayEscapeHandled } from "./overlayPlacement";
@@ -41,7 +42,7 @@ export function menuPopover(
         return;
       }
       const recordEscape = (event: KeyboardEvent): void => {
-        if (!event.isComposing) restoreFocus = event.key === "Escape";
+        if (!isComposingKey(event)) restoreFocus = event.key === "Escape";
       };
       const pointerdown = () => {
         restoreFocus = false;
@@ -67,7 +68,7 @@ export function menuPopover(
       const onKey = (event: KeyboardEvent): void => {
         if (
           event.key !== "Escape" ||
-          event.isComposing ||
+          isComposingKey(event) ||
           (overlayEscapeHandled(event) && event.target !== document.body)
         )
           return;

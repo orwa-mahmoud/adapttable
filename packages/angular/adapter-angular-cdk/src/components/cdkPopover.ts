@@ -1,4 +1,5 @@
 /** Shared CDK disclosure primitive owned by this neutral adapter. */
+import { isComposingKey } from "@adapttable/angular/adapter";
 import { BidiModule } from "@angular/cdk/bidi";
 import {
   CdkConnectedOverlay,
@@ -115,7 +116,12 @@ export class AdaptCdkPopover {
     this.close();
   }
   protected keydown(event: KeyboardEvent): void {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      isComposingKey(event)
+    )
+      return;
     event.preventDefault();
     event.stopPropagation();
     this.close();

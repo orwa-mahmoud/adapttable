@@ -9,7 +9,9 @@ import {
   type SavedViewsState,
 } from "@adapttable/angular";
 import {
+  AdaptComposingKeys,
   AdaptPanelFocus,
+  isComposingKey,
   keepFocusNear,
   type SavedViewsSlotProps,
 } from "@adapttable/angular/adapter";
@@ -46,6 +48,7 @@ import { keepRemovedContentInside } from "./removedContent";
 @Component({
   selector: "adapt-saved-views-menu",
   imports: [
+    AdaptComposingKeys,
     AdaptDialogToggle,
     AdaptPanelFocus,
     BsDropdownDirective,
@@ -91,6 +94,7 @@ import { keepRemovedContentInside } from "./removedContent";
       >
         @if (popover.open()) {
           <div
+            adaptComposingKeys
             #panel
             role="dialog"
             [attr.aria-label]="l.savedViews"
@@ -238,7 +242,7 @@ export class AdaptSavedViewsMenu implements OnInit {
 
   /** Enter saves, except where it picks a word in an input method. */
   protected saveOnEnter(event: Event): void {
-    if ((event as KeyboardEvent).isComposing) return;
+    if (isComposingKey(event)) return;
     event.preventDefault();
     if (this.trimmed() !== "") this.save();
   }

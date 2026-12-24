@@ -261,7 +261,12 @@ function attachViews<TRow>(
       container.set(element);
       release();
       if (element === null || typeof ResizeObserver === "undefined") return;
-      observer = new ResizeObserver(measure);
+      // An item that leaves the window reports too, and the first one drawn
+      // now takes its place.
+      observer = new ResizeObserver(() => {
+        measure();
+        watchItem();
+      });
       observer.observe(element);
     };
 

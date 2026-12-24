@@ -265,6 +265,38 @@ export function filtersTests(
         expect(part("filter-field")).toBeNull();
       });
 
+      it.each(["popover", "drawer"] as const)(
+        "keeps its %s open while Escape drops a word an input method is composing",
+        async (mode) => {
+          const { part, field, openFilters, settle } = await mount(
+            [filters(DEFS)],
+            mode
+          );
+          await openFilters();
+          const name = field("Name")!.querySelector<HTMLInputElement>("input")!;
+          name.focus();
+          const escape = async (isComposing: boolean) => {
+            name.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: "Escape",
+                // Some dialogs read the code alone.
+                keyCode: 27,
+                isComposing,
+                bubbles: true,
+                cancelable: true,
+              })
+            );
+            await settle();
+          };
+          await escape(true);
+          expect(part("filter-field")).not.toBeNull();
+          await escape(false);
+          await vi.waitFor(() => {
+            expect(part("filter-field")).toBeNull();
+          });
+        }
+      );
+
       it("holds the per-field form beside the AND/OR tree by default", async () => {
         const { part, field, openFilters } = await mount();
         await openFilters();

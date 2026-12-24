@@ -7,6 +7,7 @@ import {
   AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
+  isComposingKey,
 } from "@adapttable/angular/adapter";
 import { Dir } from "@angular/cdk/bidi";
 import {
@@ -211,7 +212,7 @@ export class AdaptFilterPopover {
   }
 
   protected key(event: KeyboardEvent): void {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || isComposingKey(event)) return;
     event.preventDefault();
     this.props().onClose();
     this.anchor().nativeElement.querySelector("button")?.focus();

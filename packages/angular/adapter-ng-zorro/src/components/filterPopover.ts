@@ -1,5 +1,6 @@
 /** The lightweight, anchored NG-ZORRO filter popover, without a backdrop. */
 import {
+  AdaptComposingKeys,
   AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
@@ -33,6 +34,7 @@ import {
 @Component({
   selector: "adapt-filter-popover",
   imports: [
+    AdaptComposingKeys,
     AdaptPanelFocus,
     NgTemplateOutlet,
     NzButtonModule,
@@ -67,6 +69,7 @@ import {
       @if (p.open) {
         <section
           #card
+          adaptComposingKeys
           adaptPanelFocus
           [dir]="p.dir ?? 'ltr'"
           [attr.data-dir]="p.dir ?? 'ltr'"

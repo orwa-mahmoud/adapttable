@@ -1,8 +1,10 @@
 /** ngx-bootstrap's anchored, backdrop-free filter overlay. */
 import {
+  AdaptComposingKeys,
   AdaptPanelFocus,
   type FilterOverlaySlotProps,
   injectPopoverSpace,
+  isComposingKey,
 } from "@adapttable/angular/adapter";
 import { NgTemplateOutlet } from "@angular/common";
 import {
@@ -30,7 +32,12 @@ import { keepRemovedContentInside } from "./removedContent";
  */
 @Component({
   selector: "adapt-filter-popover",
-  imports: [AdaptPanelFocus, NgTemplateOutlet, PopoverDirective],
+  imports: [
+    AdaptComposingKeys,
+    AdaptPanelFocus,
+    NgTemplateOutlet,
+    PopoverDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = props();
@@ -56,6 +63,7 @@ import { keepRemovedContentInside } from "./removedContent";
     <ng-template #content>
       <div
         #card
+        adaptComposingKeys
         adaptPanelFocus
         data-ngx-bootstrap-part="filters-popover"
         [style.max-height.px]="availableHeight()"
@@ -175,7 +183,7 @@ export class AdaptFilterPopover {
       if (!open) return;
       const document = this.anchor().nativeElement.ownerDocument;
       const keydown = (event: KeyboardEvent): void => {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !isComposingKey(event)) {
           this.restoreFocus = true;
           overlay.hide();
         }

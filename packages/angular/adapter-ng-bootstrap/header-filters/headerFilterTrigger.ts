@@ -8,6 +8,7 @@ import {
   type TableSource,
 } from "@adapttable/angular";
 import {
+  AdaptComposingKeys,
   AdaptIcon,
   defaultFilterRegistry,
   type FilterHeaderControlProps,
@@ -38,6 +39,7 @@ import {
 @Component({
   selector: "adapt-header-filter-trigger",
   imports: [
+    AdaptComposingKeys,
     AdaptAutoFilterForm,
     AdaptIcon,
     NgbDropdown,
@@ -74,6 +76,7 @@ import {
           <div
             role="dialog"
             [attr.aria-label]="caption()"
+            adaptComposingKeys
             data-adapttable-part="filter-header-cell"
             style="inline-size: min(20rem, calc(100vw - 2rem)); padding: 0.5rem"
           >

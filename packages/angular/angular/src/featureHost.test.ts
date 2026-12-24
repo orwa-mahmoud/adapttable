@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   inject,
   InjectionToken,
   Injector,
@@ -105,6 +106,88 @@ describe("feature composition", () => {
     const host = featureHostFor(parent, signal([leaky]));
     expect(() => host()).toThrow(/mount/);
     parent.destroy();
+  });
+
+  describe("a setup that throws", () => {
+    /** A feature that records its end, and may fail then too. */
+    const ending = (
+      id: string,
+      ended: string[],
+      failure?: Error
+    ): AdaptTableFeature => ({
+      id,
+      setup: () => {
+        inject(DestroyRef).onDestroy(() => {
+          ended.push(id);
+          if (failure) throw failure;
+        });
+      },
+    });
+    const failureOf = (
+      parent: Injector,
+      features: readonly AdaptTableFeature[]
+    ): unknown => {
+      const host = featureHostFor(parent, signal(features));
+      try {
+        host();
+      } catch (error) {
+        return error;
+      }
+      return undefined;
+    };
+    const scope = () =>
+      Injector.create({ providers: [], parent: TestBed.inject(Injector) });
+
+    it("reports its error before the one its own clean-up throws", () => {
+      const parent = scope();
+      const setup = new Error("setup failed");
+      const cleanup = new Error("clean-up failed");
+      const error = failureOf(parent, [
+        {
+          id: "broken",
+          setup: () => {
+            inject(DestroyRef).onDestroy(() => {
+              throw cleanup;
+            });
+            throw setup;
+          },
+        },
+      ]);
+      expect(error).toBeInstanceOf(AggregateError);
+      expect((error as AggregateError).errors).toEqual([setup, cleanup]);
+      parent.destroy();
+    });
+
+    it("ends the features set up before it, last one first, and keeps every error", () => {
+      const parent = scope();
+      const ended: string[] = [];
+      const setup = new Error("setup failed");
+      const cleanup = new Error("clean-up failed");
+      const broken: AdaptTableFeature = {
+        id: "broken",
+        setup: () => {
+          throw setup;
+        },
+      };
+      expect(
+        failureOf(parent, [
+          ending("first", ended),
+          ending("second", ended),
+          broken,
+        ])
+      ).toBe(setup);
+      expect(ended).toEqual(["second", "first"]);
+
+      ended.length = 0;
+      const error = failureOf(parent, [
+        ending("first", ended),
+        ending("second", ended, cleanup),
+        broken,
+      ]);
+      expect((error as AggregateError).errors).toEqual([setup, cleanup]);
+      expect(ended).toEqual(["second", "first"]);
+      parent.destroy();
+    });
   });
 
   it.each(["named", "anonymous"])(
