@@ -467,7 +467,17 @@ export function readCellValue<TRow>(
     const draft = column.editValue(row);
     if (typeof draft !== "string") return draft;
     const { key, editable, editor, parseValue } = column;
-    return parseColumnDraft({ key, editable, editor, parseValue }, draft, row);
+    try {
+      return parseColumnDraft(
+        { key, editable, editor, parseValue },
+        draft,
+        row
+      );
+    } catch {
+      // A column may refuse the text it seeds, such as an empty one. The edit
+      // still goes ahead, and its undo hands that text back.
+      return draft;
+    }
   }
   if (column.sortValue) return column.sortValue(row);
   return getPath(row, column.key);
