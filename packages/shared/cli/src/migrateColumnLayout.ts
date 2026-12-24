@@ -128,7 +128,7 @@ const PROPS_OBJECT = new RegExp(
   "g"
 );
 
-const TEMPLATE_URL = /\btemplateUrl\s*:\s*(["'`])([^"'`]+)\1/;
+const TEMPLATE_URL = /\btemplateUrl\s*:\s*(["'`])([^"'`]+)\1/g;
 
 const SCRIPT_SETUP = /<script\b[^>]*\ssetup\b/i;
 
@@ -183,13 +183,16 @@ interface Host {
   readonly layoutCall: RegExp;
 }
 
-/** The texts that may draw a table: the file, or the template it names. */
+/** Every text that may draw a table of this file. */
 function markupsOf(file: SourceText, readBeside: ReadBeside): Markup[] {
-  const named = TEMPLATE_URL.exec(file.source);
-  const text = named && readBeside(named[2] ?? "");
-  if (!named || !text) return [{ text: file.markup }];
-  const template = { url: named[2] ?? "", at: named.index };
-  return [{ text: templateText(text), template }];
+  const markups: Markup[] = [{ text: file.markup }];
+  for (const { index, 2: url = "" } of file.source.matchAll(TEMPLATE_URL)) {
+    if (file.code.charAt(index) === " ") continue;
+    const text = readBeside(url);
+    if (text === undefined) continue;
+    markups.push({ text: templateText(text), template: { url, at: index } });
+  }
+  return markups;
 }
 
 /** The index after the tag that opens at `at`. */

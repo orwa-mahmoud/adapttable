@@ -689,4 +689,35 @@ h(DataTable, tableProps);
       expect(migrate(source)).toMatchObject({ changed: false, issues: [] });
     });
   });
+
+  it("reads every component of a file", () => {
+    const source = `import { AdaptDataTable } from "@adapttable/ng-zorro";
+@Component({
+  template: \`<adapt-data-table [features]="people" [columnLayout]="layout" />\`,
+})
+export class People {
+  readonly people = [selection()];
+}
+@Component({ templateUrl: "./teams.html" })
+export class Teams {
+  readonly teams = [filters()];
+}
+@Component({ templateUrl: "./offices.html" })
+export class Offices {
+  readonly offices = [sorting()];
+}
+// templateUrl: "./old.html"
+@Component({ templateUrl: "./missing.html" })
+export class Missing {}
+`;
+    const read = (path: string) =>
+      path === "./missing.html"
+        ? undefined
+        : `<adapt-data-table [features]="${path.slice(2, -5)}" [columnLayout]="layout" />`;
+    const { code, issues } = migrateColumnLayoutFile(source, read);
+    expect(issues).toEqual([]);
+    expect(code).toContain("people = [columnLayout(), selection()]");
+    expect(code).toContain("teams = [columnLayout(), filters()]");
+    expect(code).toContain("offices = [columnLayout(), sorting()]");
+  });
 });
