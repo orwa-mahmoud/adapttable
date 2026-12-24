@@ -1,6 +1,6 @@
 import {
   type TableAssistantSheetProps,
-  useScopeActivity,
+  useAssistantSheet,
 } from "@adapttable/vue/adapter";
 import { defineComponent, h, shallowRef } from "vue";
 import { VCard } from "vuetify/components/VCard";
@@ -15,21 +15,11 @@ import { VSheet } from "vuetify/components/VSheet";
  */
 export const VuetifyAssistantSheet = defineComponent(
   (props: TableAssistantSheetProps) => {
-    const active = useScopeActivity();
+    const { active, requestClose, keydown } = useAssistantSheet(props);
     const dialog = shallowRef<InstanceType<typeof VDialog> | null>(null);
     let backdropPress = false;
-    const requestClose = () => {
-      if (active.value && props.open) props.onClose();
-    };
     const ownsBackdrop = () =>
       dialog.value?.globalTop === true && dialog.value.localTop === true;
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
-        return;
-      event.preventDefault();
-      event.stopPropagation();
-      requestClose();
-    };
     const press = (event: PointerEvent) => {
       backdropPress =
         event.button === 0 &&
