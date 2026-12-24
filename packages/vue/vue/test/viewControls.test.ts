@@ -193,9 +193,11 @@ describe("required Chrome controls", () => {
       slots: { Button },
     });
     expect(Button.mock.calls[0]?.[0]).toMatchObject({
-      attrs: { "aria-label": "Quitter", "aria-pressed": true },
+      attrs: { "aria-label": "Quitter", "data-active": true },
       label: "Quitter",
     });
+    // The name already says the state; a pressed one would contradict it.
+    expect(Button.mock.calls[0]?.[0]?.attrs).not.toHaveProperty("aria-pressed");
     expect(
       FullscreenButtonChrome({
         fullscreen: { ...fullscreen, supported: false },
