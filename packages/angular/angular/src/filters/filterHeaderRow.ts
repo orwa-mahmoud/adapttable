@@ -53,6 +53,7 @@ import {
   AdaptFilterHeaderControlModel,
   AdaptFilterHeaderRowModel,
 } from "./filterHeaderModels";
+import { AdaptFilterOptionsError } from "./filterOptionsError";
 
 /**
  * The kit's controls for one header-filter cell. Each is a standalone
@@ -89,7 +90,12 @@ function joinClass(
  */
 @Component({
   selector: "adapt-filter-header-control-chrome",
-  imports: [AdaptControl, NgComponentOutlet, NgTemplateOutlet],
+  imports: [
+    AdaptControl,
+    AdaptFilterOptionsError,
+    NgComponentOutlet,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let content = custom();
@@ -120,6 +126,10 @@ function joinClass(
                 [adaptControl]="slots().Select"
                 [adaptControlProps]="selectProps()"
               />
+              <adapt-filter-options-error
+                [error]="optionsError()"
+                [labels]="labels()"
+              />
             }
             @case ("boolean") {
               <ng-container
@@ -131,6 +141,10 @@ function joinClass(
               <ng-container
                 [adaptControl]="slots().Multi"
                 [adaptControlProps]="multiProps()"
+              />
+              <adapt-filter-options-error
+                [error]="optionsError()"
+                [labels]="labels()"
               />
             }
             @case ("range") {
@@ -167,6 +181,8 @@ export class AdaptFilterHeaderControlChrome<TRow>
 
   /** Choices for a select or multi cell. Empty until `ngOnInit`. */
   protected readonly options = signal<readonly FilterOption[]>([]);
+  /** Why the choices did not load. */
+  protected readonly optionsError = signal<unknown>(undefined);
 
   private readonly injector = inject(Injector);
   private readonly textOp = signal<TextOp | undefined>(undefined);
@@ -319,6 +335,7 @@ export class AdaptFilterHeaderControlChrome<TRow>
     effect(
       () => {
         this.options.set(state().options);
+        this.optionsError.set(state().error);
       },
       { injector: this.injector }
     );

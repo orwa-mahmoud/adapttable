@@ -3,19 +3,14 @@
  * dialog when the move policy asks for one.
  */
 import {
+  AdaptFloatingDetails,
   AdaptMenuKeys,
   AdaptNativeMoveMenu,
   AdaptPanelFocus,
-  floatMenu,
   type RowMoveMenuSlotProps,
 } from "@adapttable/angular/adapter";
 import { placeOverlayBelowTrigger } from "@adapttable/angular-unstyled";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  type OnDestroy,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 const REORDER_BUTTON = {
   display: "inline-flex",
@@ -31,32 +26,19 @@ const REORDER_BUTTON = {
   cursor: "pointer",
 } as const;
 
-/** Put the menu at its button's start edge, where the row begins. */
-function placeAtTriggerStart(
-  list: HTMLElement,
-  trigger: HTMLElement,
-  dir: "ltr" | "rtl"
-): void {
-  placeOverlayBelowTrigger(list, trigger, dir === "rtl" ? "ltr" : "rtl");
-}
-
 /**
  * Nested-row destination menu and confirmation, drawn with native details.
  *
  * @public
  */
 @Component({
-  imports: [AdaptMenuKeys, AdaptNativeMoveMenu, AdaptPanelFocus],
+  imports: [
+    AdaptFloatingDetails,
+    AdaptMenuKeys,
+    AdaptNativeMoveMenu,
+    AdaptPanelFocus,
+  ],
   selector: "adapt-row-move-menu",
-  styles: `
-    /* In a card the menu's button takes a whole fingertip, as its
-       neighbours do. */
-    :host-context([data-adapttable-part="card"])
-      [data-adapttable-part="row-move-menu-trigger"] {
-      min-width: 2.75rem;
-      min-height: 2.75rem;
-    }
-  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
   template: `
@@ -65,8 +47,9 @@ function placeAtTriggerStart(
       #menu="adaptNativeMoveMenu"
       [adaptNativeMoveMenu]="p"
       data-adapttable-part="row-move-menu"
-      #details
-      (toggle)="toggled(details, list, keys)"
+      [adaptFloatingDetails]="list"
+      [place]="place"
+      (toggle)="$any($event.target).open && keys.focusFirst()"
       style="display: inline-block; position: relative"
     >
       <summary
@@ -123,7 +106,7 @@ function placeAtTriggerStart(
     </details>
   `,
 })
-export class AdaptRowMoveMenu implements OnDestroy {
+export class AdaptRowMoveMenu {
   /** Menu label, targets and optional confirmation. */
   readonly props = input.required<RowMoveMenuSlotProps>();
 
@@ -132,24 +115,5 @@ export class AdaptRowMoveMenu implements OnDestroy {
     cursor: "pointer",
     listStyle: "none",
   };
-
-  /** Ends the open menu's float. */
-  private settle: (() => void) | undefined;
-
-  /** Float the open menu: inside its cell the scroll box would clip it. */
-  protected toggled(
-    details: HTMLDetailsElement,
-    list: HTMLElement,
-    keys: AdaptMenuKeys
-  ): void {
-    this.settle?.();
-    this.settle = undefined;
-    if (!details.open) return;
-    this.settle = floatMenu(details, list, placeAtTriggerStart);
-    keys.focusFirst();
-  }
-
-  ngOnDestroy(): void {
-    this.settle?.();
-  }
+  protected readonly place = placeOverlayBelowTrigger;
 }

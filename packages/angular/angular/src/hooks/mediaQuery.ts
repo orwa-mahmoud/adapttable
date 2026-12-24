@@ -40,7 +40,7 @@ const hydratingHosts = new WeakSet<Element>();
  * @param injector - The injector the caller runs in.
  * @returns True until that component's first draw is done.
  */
-function reusesServerRender(injector: Injector): boolean {
+export function reusesServerRender(injector: Injector): boolean {
   const host = injector.get<ElementRef<Node> | null>(ElementRef, null, {
     optional: true,
   })?.nativeElement;

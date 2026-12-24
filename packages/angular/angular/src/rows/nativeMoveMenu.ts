@@ -1,18 +1,8 @@
-import {
-  restoreFocusSoon,
-  type RowMoveMenuSlotProps,
-} from "@adapttable/core/binding";
-import {
-  afterNextRender,
-  Directive,
-  effect,
-  ElementRef,
-  inject,
-  Injector,
-  input,
-} from "@angular/core";
+import { type RowMoveMenuSlotProps } from "@adapttable/core/binding";
+import { Directive, effect, ElementRef, inject, input } from "@angular/core";
 
 import { closeOnEscape } from "../focus/dismiss";
+import { injectRowMoveMenuSession } from "./rowMoveMenuSession";
 
 /**
  * A row's move menu as a native `<details>`, for a kit with no menu of its
@@ -36,37 +26,21 @@ export class AdaptNativeMoveMenu {
 
   private readonly details =
     inject<ElementRef<HTMLDetailsElement>>(ElementRef).nativeElement;
-  private readonly injector = inject(Injector);
-  /** The question already answered, until the menu opens again. */
-  private answered: RowMoveMenuSlotProps["confirmation"];
-
-  constructor() {
-    effect((onCleanup) => {
-      const { confirmation } = this.adaptNativeMoveMenu();
-      if (!confirmation) return;
-      this.details.open = true;
-      const onKeyDown = (event: KeyboardEvent): void => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        this.finish(confirmation.onCancel);
-      };
-      document.addEventListener("keydown", onKeyDown);
-      onCleanup(() => {
-        document.removeEventListener("keydown", onKeyDown);
-      });
-    });
-  }
+  private readonly session = injectRowMoveMenuSession({
+    props: this.adaptNativeMoveMenu,
+    close: () => {
+      this.details.open = false;
+    },
+    trigger: () => this.details.querySelector("summary"),
+  });
 
   /** Move to a chosen destination: the menu stays only to ask about it. */
-  choose(select: () => void): void {
-    select();
-    afterNextRender(
-      () => {
-        if (!this.adaptNativeMoveMenu().confirmation)
-          this.finish(() => undefined);
-      },
-      { injector: this.injector }
-    );
+  readonly choose = this.session.select;
+
+  constructor() {
+    effect(() => {
+      if (this.adaptNativeMoveMenu().confirmation) this.details.open = true;
+    });
   }
 
   /** Escape closes an open list of destinations and goes no further. */
@@ -77,27 +51,12 @@ export class AdaptNativeMoveMenu {
     });
   }
 
-  /** A question the menu closes on is answered no. */
   protected toggled(): void {
-    const { confirmation } = this.adaptNativeMoveMenu();
-    if (this.details.open) this.answered = undefined;
-    else if (confirmation && confirmation !== this.answered) {
-      this.answered = confirmation;
-      confirmation.onCancel();
-    }
+    this.session.openChanged(this.details.open);
   }
 
   /** Give an answer, close the menu and hand the focus back. */
   finish(answer: () => void): void {
-    const { confirmation } = this.adaptNativeMoveMenu();
-    if (!confirmation || confirmation !== this.answered) {
-      this.answered = confirmation;
-      answer();
-    }
-    this.details.open = false;
-    const summary = this.details.querySelector("summary");
-    queueMicrotask(() => {
-      restoreFocusSoon(summary);
-    });
+    this.session.finish(answer);
   }
 }
