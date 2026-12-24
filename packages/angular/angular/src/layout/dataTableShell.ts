@@ -49,7 +49,6 @@ import {
   tableFeaturesOf,
   type TableQueryHandler,
   UNDO_REDO_TOOLBAR_STATE,
-  type UndoRedoToolbar,
   urlAdapterFor,
   type UrlStateAdapter,
   type ViewsAttachInput,
@@ -152,7 +151,6 @@ import {
   type ToolbarEntrySlotProps,
   toolbarSortOptions,
   TREE_CELL,
-  undoRedoToolbarProps,
   VIEWS_FEATURE,
   warnUnappliedColumnLayout,
   withRowMutationActions,
@@ -1980,16 +1978,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         table.labels()
       )
     );
-    const undoRedoToolbar = history
-      ? computed((): UndoRedoToolbar => ({
-          ...undoRedoToolbarProps(
-            featureOptions.undoRedoButtons === true,
-            history().history,
-            table.labels()
-          ),
-          labels: table.labels(),
-        }))
-      : undefined;
+    const undoRedoToolbar =
+      history &&
+      editHistoryCode?.wiring?.toolbarFor<TRow>(
+        history,
+        featureOptions.undoRedoButtons === true,
+        table.labels
+      );
     const columnMenuToolbar =
       table.featureOptions.enableColumnMenu === true
         ? computed(() => (table.isMobile() ? undefined : columnMenuProps()))
