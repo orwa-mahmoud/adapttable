@@ -372,12 +372,10 @@ export function tableRenderModel<TRow>(
 }
 
 /**
- * Memoised `summaryRow` aggregation: re-executes ONLY when the rendered
- * rows change, never on unrelated table re-renders (a search keystroke,
- * a checkbox toggle). The builder is read through a ref because callers
- * routinely pass it inline — a fresh identity every render — and the
- * aggregate walks the full filtered set, which is exactly the work this
- * exists to avoid repeating.
+ * Memoised `summaryRow` aggregation: runs again when the rendered rows or the
+ * builder change, never on the table's own re-renders (a search keystroke, a
+ * checkbox toggle). A builder may read the host's state, so an inline one runs
+ * once for each host render; a host with many rows keeps it with `useCallback`.
  *
  * @typeParam TRow - The row type.
  * @param summaryRow - The caller's summary builder, or `undefined` when off.

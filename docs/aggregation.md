@@ -131,7 +131,9 @@ add Closed with Min or Max, or remove either.
   the current page. With grouping active the table renders every filtered
   row, and the footer totals all of them. It renders as a footer row
   aligned under its columns; `renderFooter` on a column replaces one of
-  its cells and receives the mapper's value as `value`.
+  its cells and receives the mapper's value as `value`. A mapper may read
+  your own state, such as a currency: in React a new function is a new total,
+  so keep it with `useCallback` when the table holds many rows.
 - **Group cells come from the columns.** A column's `aggregatable.default`
   calculates on every group with no mapper at all, on `grouping()` and
   `groupingPanel()` alike. `groupAggregates` in the grouping extras adds
