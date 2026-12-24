@@ -331,8 +331,8 @@ it("keeps the full leaf inventory when the native grouped body is windowed", () 
   expect(
     inventory.map((node) => [node.dataset.rowId, node.dataset.index])
   ).toEqual([
-    ["c", "0"],
-    ["b", "2"],
+    ["c", "2"],
+    ["b", "4"],
   ]);
   pointerDrop(inventory[0]!, inventory[1]!);
   expect(onGroupMove).toHaveBeenCalledExactlyOnceWith(

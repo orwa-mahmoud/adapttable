@@ -7,7 +7,13 @@
  */
 import { useEventCallback, watchBoxEnd } from "@adapttable/react/adapter";
 import { ConfigProvider } from "antd";
-import { type RefCallback, type RefObject, useContext, useEffect } from "react";
+import {
+  type RefCallback,
+  type RefObject,
+  useCallback,
+  useContext,
+  useEffect,
+} from "react";
 
 import type { AntdTableRef } from "./antdRowScroll";
 
@@ -59,6 +65,18 @@ export function useAntdScrollBox({
     const box = boxOf(table.current, `${prefix}-${BOX_CLASS.virtual}`);
     return box ? watchBoxEnd(box, onNearEnd) : undefined;
   }, [hasNextPage, kind, onNearEnd, prefix, rowCount, table]);
+}
+
+/** Reads the box antd scrolls a table's rows in, under a height of its own. */
+export function useAntdBodyBox(
+  table: RefObject<AntdTableRef | null>
+): () => HTMLElement | null {
+  const { getPrefixCls } = useContext(ConfigProvider.ConfigContext);
+  const prefix = getPrefixCls("table");
+  return useCallback(
+    () => boxOf(table.current, `${prefix}-${BOX_CLASS.body}`),
+    [prefix, table]
+  );
 }
 
 /** The table's own box: a table nested in a row comes after it. */
