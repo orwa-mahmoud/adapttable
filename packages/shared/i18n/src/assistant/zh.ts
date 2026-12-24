@@ -1,4 +1,5 @@
 import type { AssistantLocaleLabels } from "../halves";
+import { proposalChange, proposalSummary, receiptTerms } from "./phrases";
 
 /** How this language names what became of one action. */
 const RECEIPT_STATUS: Readonly<Record<string, string>> = {
@@ -26,14 +27,11 @@ const CAPABILITY: Readonly<Record<string, string>> = {
  */
 export const zhAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "无法获取",
-  proposalSummary: ({ changes, rows }) => {
-    const left =
-      changes === 1
-        ? "1 项提议的更改"
-        : "{c} 项提议的更改".replace("{c}", String(changes));
-    if (rows <= 1) return left;
-    return `${left} ${"涉及 {r} 行".replace("{r}", String(rows))}`;
-  },
+  proposalSummary: proposalSummary(
+    "1 项提议的更改",
+    "{c} 项提议的更改",
+    "涉及 {r} 行"
+  ),
   reviewAllProposals: (count) =>
     "查看全部 {c} 项更改".replace("{c}", String(count)),
   backToConversation: "返回对话",
@@ -48,11 +46,7 @@ export const zhAssistant: AssistantLocaleLabels = {
       .replace("{j}", String(rejected))
       .replace("{p}", String(pending)),
   approvalWaitingElsewhere: "有一项更改正在等待你的决定。",
-  proposalChange: ({ row, column, before, after }) => {
-    const field = column ? `${row} · ${column}` : row;
-    if (before === undefined && after === undefined) return field;
-    return `${field}: ${before ?? "—"} → ${after ?? "—"}`;
-  },
+  proposalChange: proposalChange("→"),
   assistantTitle: "表格助手",
   assistantOpen: "询问 AI",
   assistantClose: "关闭",
@@ -160,19 +154,7 @@ export const zhAssistant: AssistantLocaleLabels = {
       } as Record<string, string>
     )[`${scope}/${status}`];
   },
-  assistantReceiptTerms: ({ terms, direction }) => {
-    const parts = (terms ?? [])
-      .map((term) => {
-        if (!term.column) return term.value;
-        if (!term.value) return term.column;
-        return `${term.column}: ${term.value}`;
-      })
-      .filter((part): part is string => Boolean(part));
-    if (parts.length === 0) return undefined;
-    const joined = parts.join(", ");
-    if (!direction) return joined;
-    return `${joined}, ${direction === "desc" ? "降序" : "升序"}`;
-  },
+  assistantReceiptTerms: receiptTerms("降序", "升序"),
   assistantConnection: (status) =>
     ({
       idle: "空闲",

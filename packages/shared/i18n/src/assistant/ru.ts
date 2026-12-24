@@ -1,4 +1,5 @@
 import type { AssistantLocaleLabels } from "../halves";
+import { proposalChange, proposalSummary, receiptTerms } from "./phrases";
 
 /** How this language names what became of one action. */
 const RECEIPT_STATUS: Readonly<Record<string, string>> = {
@@ -26,14 +27,11 @@ const CAPABILITY: Readonly<Record<string, string>> = {
  */
 export const ruAssistant: AssistantLocaleLabels = {
   proposalValueUnavailable: "Недоступно",
-  proposalSummary: ({ changes, rows }) => {
-    const left =
-      changes === 1
-        ? "1 предложенное изменение"
-        : "Предложено изменений: {c}".replace("{c}", String(changes));
-    if (rows <= 1) return left;
-    return `${left} ${"в {r} строках".replace("{r}", String(rows))}`;
-  },
+  proposalSummary: proposalSummary(
+    "1 предложенное изменение",
+    "Предложено изменений: {c}",
+    "в {r} строках"
+  ),
   reviewAllProposals: (count) =>
     "Просмотреть все изменения ({c})".replace("{c}", String(count)),
   backToConversation: "Вернуться к разговору",
@@ -48,11 +46,7 @@ export const ruAssistant: AssistantLocaleLabels = {
       .replace("{j}", String(rejected))
       .replace("{p}", String(pending)),
   approvalWaitingElsewhere: "Изменение ждёт вашего решения.",
-  proposalChange: ({ row, column, before, after }) => {
-    const field = column ? `${row} · ${column}` : row;
-    if (before === undefined && after === undefined) return field;
-    return `${field}: ${before ?? "—"} → ${after ?? "—"}`;
-  },
+  proposalChange: proposalChange("→"),
   assistantTitle: "Помощник таблицы",
   assistantOpen: "Спросить ИИ",
   assistantClose: "Закрыть",
@@ -165,19 +159,7 @@ export const ruAssistant: AssistantLocaleLabels = {
       } as Record<string, string>
     )[`${scope}/${status}`];
   },
-  assistantReceiptTerms: ({ terms, direction }) => {
-    const parts = (terms ?? [])
-      .map((term) => {
-        if (!term.column) return term.value;
-        if (!term.value) return term.column;
-        return `${term.column}: ${term.value}`;
-      })
-      .filter((part): part is string => Boolean(part));
-    if (parts.length === 0) return undefined;
-    const joined = parts.join(", ");
-    if (!direction) return joined;
-    return `${joined}, ${direction === "desc" ? "по убыванию" : "по возрастанию"}`;
-  },
+  assistantReceiptTerms: receiptTerms("по убыванию", "по возрастанию"),
   assistantConnection: (status) =>
     ({
       idle: "Ожидание",
