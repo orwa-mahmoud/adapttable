@@ -798,6 +798,17 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   padding-block: 0.125rem;
 }
 
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.adapttable-bootstrap-vue-next
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
 /* The detail stands apart from what is above it. */
 .adapttable-bootstrap-vue-next [data-adapttable-part="card-detail"] {
   margin-block-start: 0.75rem;

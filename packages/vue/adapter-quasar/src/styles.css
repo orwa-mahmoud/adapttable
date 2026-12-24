@@ -284,6 +284,7 @@
   justify-content: space-between;
   gap: 0.5rem;
 }
+.adapttable-quasar [data-adapttable-part="row-edit-actions"],
 .adapttable-quasar [data-adapttable-part="batch-edit-bar"] {
   display: flex;
   align-items: center;

@@ -7,6 +7,7 @@ import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { cardListTests } from "../../vue/test/kit/cardList";
 import DataTable from "../src/DataTable.vue";
+import { rowEditing } from "../src/editing";
 import { grouping } from "../src/grouping";
 import { rowDetail } from "../src/row-detail";
 import { rowPinning } from "../src/row-pinning";
@@ -20,6 +21,7 @@ for (const test of cardListTests({
   css,
   grouping,
   rowDetail,
+  rowEditing,
   rowPinning,
   selection,
   install: (app) =>

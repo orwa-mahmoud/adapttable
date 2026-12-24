@@ -826,6 +826,17 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   margin-block: var(--adapttable-ant-design-vue-padding-xxs);
 }
 
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.adapttable-ant-design-vue
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--adapttable-ant-design-vue-padding-xs);
+}
 /* The detail stands apart from what is above it. */
 .adapttable-ant-design-vue [data-adapttable-part="card-detail"] {
   margin-block-start: var(--adapttable-ant-design-vue-padding-sm);

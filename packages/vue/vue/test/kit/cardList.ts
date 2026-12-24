@@ -8,6 +8,7 @@ import type {
   rowPinning,
   selection,
 } from "@adapttable/vue/features";
+import type { rowEditing } from "@adapttable/vue/editing";
 import { expect } from "vitest";
 import { h } from "vue";
 
@@ -17,6 +18,7 @@ import {
   find,
   mountTable,
   part,
+  settle,
   type VueKitTable,
 } from "./harness";
 
@@ -26,6 +28,7 @@ export interface VueCardListKit extends VueKitTable {
   readonly css: string;
   readonly grouping: typeof grouping;
   readonly rowDetail: typeof rowDetail;
+  readonly rowEditing: typeof rowEditing;
   readonly rowPinning: typeof rowPinning;
   readonly selection: typeof selection;
 }
@@ -139,6 +142,19 @@ export function cardListTests(kit: VueCardListKit): readonly ConformanceTest[] {
       });
       const card = find(root, part("group-card"));
       expect(isTarget(sheet, boxIn(card), card)).toBe(true);
+    });
+
+    it("sets Save and Cancel apart in a card being edited", async () => {
+      const { root, sheet } = await mount({
+        columns: COLUMNS.map((column) => ({ ...column, editable: true })),
+        features: [kit.rowEditing<Row>(() => undefined)],
+      });
+      find(root, part("row-edit-begin")).click();
+      await settle();
+      const actions = find(root, part("row-edit-actions"));
+      find(actions, part("row-edit-save"));
+      find(actions, part("row-edit-cancel"));
+      expect(declared(sheet, actions, "gap")).toBeTruthy();
     });
 
     it("sets the detail apart and wraps a long label", async () => {

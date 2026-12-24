@@ -6,6 +6,7 @@ import { it } from "vitest";
 
 import { cardListTests } from "../../vue/test/kit/cardList";
 import { DataTable } from "../src";
+import { rowEditing } from "../src/editing";
 import { grouping } from "../src/grouping";
 import { rowDetail } from "../src/row-detail";
 import { rowPinning } from "../src/row-pinning";
@@ -19,6 +20,7 @@ for (const test of cardListTests({
   css,
   grouping,
   rowDetail,
+  rowEditing,
   rowPinning,
   selection,
   install: (app) => app.use(Quasar),

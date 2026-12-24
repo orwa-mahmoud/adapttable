@@ -262,6 +262,17 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.adapttable-vue-unstyled
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
 /* The detail stands apart from what is above it. */
 .adapttable-vue-unstyled [data-adapttable-part="card-detail"] {
   margin-block-start: 0.75rem;

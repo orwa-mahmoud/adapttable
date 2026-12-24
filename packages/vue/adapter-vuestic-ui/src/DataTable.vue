@@ -906,6 +906,17 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   margin-inline-start: auto;
 }
 
+/* Save and Cancel stand apart, in a row, a card and the batch bar. */
+.adapttable-vuestic-ui
+  :is(
+    [data-adapttable-part="row-edit-actions"],
+    [data-adapttable-part="batch-edit-bar"]
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
 /* The detail stands apart from what is above it. */
 .adapttable-vuestic-ui [data-adapttable-part="card-detail"] {
   margin-block-start: 0.75rem;
