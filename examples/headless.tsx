@@ -21,7 +21,7 @@ const columns: ColumnDef<Row>[] = [
 ];
 
 /**
- * Fully headless: no UI kit, no styles — just `@adapttable/core` and your
+ * Fully headless: no UI kit, no styles — just `@adapttable/react` and your
  * own markup, wired with prop-getters. Accessible attributes (roles,
  * aria-sort, …) come for free.
  */

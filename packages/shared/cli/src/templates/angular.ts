@@ -66,8 +66,6 @@ const KIT_SETUP: Partial<Record<Kit, string>> = {
 
 /** The docs page that covers a kit's setup, where its slug is not the kit id. */
 const GUIDE_SLUGS: Readonly<Partial<Record<Kit, string>>> = {
-  "angular-unstyled": "getting-started",
-  "ng-zorro": "getting-started",
   "angular-material": "material",
   "angular-aria": "aria",
 };

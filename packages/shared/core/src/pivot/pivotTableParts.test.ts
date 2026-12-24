@@ -26,9 +26,9 @@ describe("pivotTableParts", () => {
 
     expect(leafColumns[0]).toMatchObject({
       key: "pivot-0",
-      header: "sum Amount",
+      header: "Sum Amount",
       group: ["Q1"],
-      mobileLabel: "Q1 / sum Amount",
+      mobileLabel: "Q1 / Sum Amount",
       align: "end",
       meta: { pivotLeaf: result.columnLeaves[0] },
     });
@@ -36,7 +36,7 @@ describe("pivotTableParts", () => {
       30, 40, 70,
     ]);
     expect(leafColumns.at(-1)?.mobileLabel).toBe(
-      `${labels.pivotTotal} / sum Amount`
+      `${labels.pivotTotal} / Sum Amount`
     );
   });
 

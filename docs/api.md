@@ -2851,8 +2851,8 @@ are buttons, so the panel needs no pointer. See [pivot tables](./pivot.md).
 is rendered by your kit rather than by markup of your own. The column tree
 becomes `column.group`, the grand total becomes the footer, and the row-header
 column is keyed `PIVOT_ROW_COLUMN_KEY`. `PivotTableModelOptions` are the
-`fields` that caption the measures, the `labels` behind the grand-total
-captions, the corner cell's `rowHeader`, the per-level `indent`, and
+`fields` that caption the measures, the `labels` behind the aggregation names
+and the grand-total captions, the corner cell's `rowHeader`, the per-level `indent`, and
 `renderRowHeader` — where a fold control goes, since core ships no controls.
 See [pivot tables](./pivot.md#rendering-it-with-your-kit).
 
@@ -3999,8 +3999,9 @@ speech input, taking `UseSpeechInputOptions`.
 `@adapttable/core` exports `ColumnAiOptions` — the per-column `ai` block a
 table author writes to describe a column to a model.
 `@adapttable/core/binding` exports
-`BUILTIN_AGGREGATE_LABELS`, the localized names of the built-in aggregate
-functions, so a surface naming an aggregate reads the same word the table
+`BUILTIN_AGGREGATE_LABELS`, the English names of the built-in aggregate
+functions, and `aggregationNames(labels)`, the same names in the table's
+language, so a surface naming an aggregate reads the same word the table
 shows.
 
 `@adapttable/react/adapter` exports what an adapter needs to render the

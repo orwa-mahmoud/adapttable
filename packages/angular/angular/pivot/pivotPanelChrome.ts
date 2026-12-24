@@ -25,6 +25,7 @@ import {
   type TableLabels,
 } from "@adapttable/core";
 import {
+  aggregationNames,
   PIVOT_AGGREGATIONS,
   PIVOT_LABELS,
   pivotPanelZones,
@@ -71,17 +72,6 @@ const PIVOT_GROUPS = [PIVOT_LABELS] as const;
 
 /** Resolved labels, so a child does not resolve them again. */
 type Labels = ReturnType<typeof resolveFeatureLabels<typeof PIVOT_GROUPS>>;
-
-/** Each aggregation's name in the table's language. */
-const aggregationNames = (
-  labels: Labels
-): Readonly<Partial<Record<AggregateName, string>>> => ({
-  sum: labels.selectionSum,
-  avg: labels.groupingAverage,
-  count: labels.selectionCount,
-  min: labels.selectionMin,
-  max: labels.selectionMax,
-});
 
 /**
  * One field row: its move and remove controls, and the aggregation chooser

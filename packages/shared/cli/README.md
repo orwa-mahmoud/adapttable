@@ -22,6 +22,7 @@ AdaptTable — detected Mantine.
 
 3. Import { PeopleTable } from "./PeopleTable" and render <PeopleTable /> in your app.
    Import "@mantine/core/styles.css" once and wrap your app in <MantineProvider>.
+   Docs: https://adapttable.orwamahmoud.com/react/mantine/
 ```
 
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.

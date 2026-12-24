@@ -1,9 +1,10 @@
 # Migrate Vue tables to 0.13
 
-`@adapttable/vue` 0.13 changes two things: a passed column layout is applied by
-a layout feature, and a row is drawn again when its object changes. Kits have
-version numbers of their own; the release that depends on the 0.13 binding has
-both changes.
+`@adapttable/vue` 0.13 changes four things: a passed column layout is applied by
+a layout feature, a row is drawn again when its object changes, header filters
+own the filter fields, and the Columns menu marks its state with `data-active`.
+Kits have version numbers of their own; the release that depends on the 0.13
+binding has all four.
 
 ## Add the feature that applies a column layout
 
@@ -25,7 +26,6 @@ the changes without writing them.
 
 ```vue
 <script setup lang="ts">
-import type { ColumnLayoutState } from "@adapttable/core";
 import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
 import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 
@@ -37,7 +37,7 @@ interface Person {
 
 const rows: Person[] = [{ id: "ada", name: "Ada", email: "ada@example.com" }];
 const columns: ColumnDef<Person>[] = [{ key: "name" }, { key: "email" }];
-const layout: Partial<ColumnLayoutState> = { hidden: ["email"] };
+const layout = { hidden: ["email"] };
 const features = [columnLayout()];
 </script>
 
@@ -68,3 +68,27 @@ that holds the same object leaves the row as it was drawn.
 ```
 
 Reactive row objects need no change: a write to one redraws its row.
+
+## Keep the filter fields in the panel
+
+In a desktop table that composes `headerFilters()`, the filter panel holds the
+AND/OR builder and leaves the fields to the column headers. Phone cards keep the
+fields in the panel. `fields: true` draws them in the panel on desktop as well:
+
+```diff
+- const features = [filters<Person>(defs), headerFilters()];
++ const features = [filters<Person>(defs, { fields: true }), headerFilters()];
+```
+
+## Style the Columns menu by its state
+
+The show and pin buttons of the Columns menu, and the fullscreen button, say what
+a press does in their name and carry no `aria-pressed`. A stylesheet that marks
+them reads `data-active`:
+
+```diff
+- [data-adapttable-part="column-menu-pin"][aria-pressed="true"] {
++ [data-adapttable-part="column-menu-pin"][data-active] {
+    color: rebeccapurple;
+  }
+```

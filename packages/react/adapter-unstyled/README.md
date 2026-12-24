@@ -26,6 +26,12 @@ import {
   type ColumnDef,
 } from "@adapttable/unstyled";
 
+interface Person {
+  id: string;
+  name: string;
+  city: string;
+}
+
 const columns: ColumnDef<Person>[] = [
   { key: "name", sortable: true },
   { key: "city" },
@@ -40,7 +46,7 @@ export function People({ data }: { data: Person[] }) {
       rowKey={(r) => r.id}
       classNames={{
         table: "w-full text-sm",
-        headerCell: "text-left font-medium text-zinc-500 px-3 py-2",
+        headerCell: "text-start font-medium text-zinc-500 px-3 py-2",
         row: "border-b hover:bg-zinc-50 data-[selected]:bg-blue-50",
         cell: "px-3 py-2",
       }}

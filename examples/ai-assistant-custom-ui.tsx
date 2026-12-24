@@ -6,6 +6,8 @@
  * call is ordinary markup this app owns, which is the point — the widget in
  * `@adapttable/<kit>/assistant` is a convenience, never a requirement.
  */
+import "@mantine/core/styles.css";
+
 import type { AgentSession } from "@adapttable/ai";
 import { assistantHttpTransport } from "@adapttable/ai/http";
 import {
@@ -14,6 +16,7 @@ import {
   useTableAssistant,
 } from "@adapttable/ai-react";
 import { DataTable } from "@adapttable/mantine";
+import { MantineProvider } from "@mantine/core";
 import { useMemo, useState } from "react";
 
 interface Order {
@@ -142,22 +145,14 @@ export function OrdersWithAssistant() {
   );
 
   return (
-    <>
+    <MantineProvider>
       <DataTable
         data={ORDERS}
-        columns={[
-          {
-            key: "customer",
-          },
-          { key: "city" },
-          {
-            key: "total",
-          },
-        ]}
+        columns={[{ key: "customer" }, { key: "city" }, { key: "total" }]}
         rowKey={(row: Order) => row.id}
         features={features}
       />
       <Panel session={session} />
-    </>
+    </MantineProvider>
   );
 }

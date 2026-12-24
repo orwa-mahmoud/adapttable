@@ -2,6 +2,7 @@ import type { ResolvedAggregateOperation } from "../aggregate/aggregatable";
 import type { ColumnMetadata } from "../contracts/columns";
 import type { FeatureHostState } from "../features/currentHost";
 import type { GroupingPanelState } from "../grouping/groupingPanelModel";
+import { aggregationNames } from "../labelGroups/aggregationNames";
 import type { Direction } from "../types";
 import {
   applyColumnOrder,
@@ -486,13 +487,7 @@ function operationLabel(
   labels: ColumnMenuLabels
 ): string {
   if (!operation.builtIn) return operation.label ?? operation.id;
-  const named: Partial<Record<string, string>> = {
-    sum: labels.selectionSum,
-    avg: labels.groupingAverage,
-    min: labels.selectionMin,
-    max: labels.selectionMax,
-    count: labels.selectionCount,
-  };
+  const named: Partial<Record<string, string>> = aggregationNames(labels);
   return named[operation.id] ?? operation.id;
 }
 

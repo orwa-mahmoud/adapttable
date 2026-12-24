@@ -64,7 +64,7 @@ that covers your content through the neutral `pdfWriter` helper and use
 
 ```ts
 import { exportCsv } from "@adapttable/angular-unstyled/export";
-import { pdfWriter } from "@adapttable/core/pdf";
+import { pdfWriter } from "@adapttable/angular/pdf";
 
 export async function createArabicPdfFeature() {
   const response = await fetch("/fonts/NotoSansArabic-Regular.ttf");

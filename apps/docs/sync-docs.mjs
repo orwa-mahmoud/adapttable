@@ -279,7 +279,7 @@ export const DESCRIPTIONS = {
   "vue/migrating-to-0-13.md":
     "Upgrade Vue tables to 0.13: a layout feature applies a passed column layout, and a row redraws when its object changes. One command adds the feature.",
   "vue/getting-started.md":
-    "Build an Vue table with native controls, reactive sources, optional features, controlled state and SSR lifecycle rules.",
+    "Build a Vue table with native controls, reactive sources, optional features, controlled state and SSR lifecycle rules.",
   "vue/ant-design-vue.md":
     "Build Vue tables with Ant Design Vue controls and card surfaces, host-owned data and composable features.",
   "vue/ark-ui.md":

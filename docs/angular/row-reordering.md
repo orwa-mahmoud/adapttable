@@ -6,8 +6,7 @@ own rows.
 
 ```ts
 import { Component, signal } from "@angular/core";
-import { applyRowReorder } from "@adapttable/core";
-import type { ColumnDef } from "@adapttable/angular";
+import { applyRowReorder, type ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
 import { rowReorder } from "@adapttable/angular-unstyled/row-reorder";
 

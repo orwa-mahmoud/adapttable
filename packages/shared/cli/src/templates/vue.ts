@@ -9,26 +9,31 @@ import {
 } from "../starter";
 
 /** The application root a kit's components render inside, by kit. */
-const ROOTS: Partial<Record<Kit, { name: string; import: string }>> = {
+const ROOTS: Partial<
+  Record<Kit, { import: string; open: string; close: string }>
+> = {
   vuetify: {
-    name: "VApp",
     import: 'import { VApp } from "vuetify/components/VApp";\n',
+    open: "  <VApp>\n",
+    close: "  </VApp>\n",
   },
+  // UApp draws no element of its own to carry a class, so a div holds the
+  // stacking context Nuxt UI's overlays need.
   "nuxt-ui": {
-    name: "UApp",
     import: 'import UApp from "@nuxt/ui/components/App.vue";\n',
+    open: '  <UApp><div class="isolate">\n',
+    close: "  </div></UApp>\n",
   },
 };
 
 /** Native Vue SFC; all state stays in the host's data and feature declarations. */
 function component(info: KitInfo): string {
-  const root = ROOTS[info.kit]?.name;
-  const rootImport = ROOTS[info.kit]?.import ?? "";
+  const root = ROOTS[info.kit];
   return `<script setup lang="ts">
 import { DataTable } from "${info.adapter}";
 import { filters } from "${info.adapter}/filters";
 import type { ColumnDef } from "@adapttable/vue";
-${rootImport}
+${root?.import ?? ""}
 ${personInterface()}
 const people: Person[] = [
 ${peopleRows("  ")}];
@@ -39,8 +44,8 @@ const features = [filters<Person>([{ key: "name", type: "text", label: "Name" }]
 </script>
 
 <template>
-${root ? `  <${root} class="isolate">\n` : ""}  <DataTable :data="people" :columns="columns" :row-key="rowKey" :features="features" />
-${root ? `  </${root}>\n` : ""}</template>
+${root?.open ?? ""}  <DataTable :data="people" :columns="columns" :row-key="rowKey" :features="features" />
+${root?.close ?? ""}</template>
 `;
 }
 
@@ -127,7 +132,6 @@ const VITE_FILES: Partial<Record<Kit, readonly ScaffoldFile[]>> = {
 
 /** The docs page that covers a kit's setup, where its slug is not the kit id. */
 const GUIDE_SLUGS: Partial<Record<Kit, string>> = {
-  "vue-unstyled": "getting-started",
   "vue-headless-ui": "headless-ui",
   "vue-ark-ui": "ark-ui",
 };

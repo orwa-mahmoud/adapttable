@@ -1,8 +1,9 @@
 # Migrate Angular tables to 0.17
 
-`@adapttable/angular` 0.17 changes one thing: a passed column layout is applied
-by a layout feature. Kits have version numbers of their own; the release that
-depends on the 0.17 binding has the change.
+`@adapttable/angular` 0.17 changes three things: a passed column layout is
+applied by a layout feature, header filters own the filter fields, and the
+Columns menu marks its state with `data-active`. Kits have version numbers of
+their own; the release that depends on the 0.17 binding has all three.
 
 ## Add the feature that applies a column layout
 
@@ -66,4 +67,28 @@ export class PeopleComponent {
   readonly features = [columnLayout(), selection()];
   readonly layout = { hidden: ["notes"] };
 }
+```
+
+## Keep the filter fields in the panel
+
+In a table that composes `filters()` and `headerFilters()`, the filters panel
+holds the AND/OR builder and leaves the fields to the column headers. Phone
+cards have no headers, so a table that offers the fields on phones sets
+`fields: true`, which draws them in the panel at every width:
+
+```diff
+- readonly features = [filters<Person>(defs), headerFilters()];
++ readonly features = [filters<Person>(defs, { fields: true }), headerFilters()];
+```
+
+## Style the Columns menu by its state
+
+The show and pin buttons of the Columns menu say what a press does in their name
+and carry no `aria-pressed`. A stylesheet that marks them reads `data-active`:
+
+```diff
+- [data-adapttable-part="column-menu-item"] button[aria-pressed="true"] {
++ [data-adapttable-part="column-menu-item"] button[data-active] {
+    color: rebeccapurple;
+  }
 ```

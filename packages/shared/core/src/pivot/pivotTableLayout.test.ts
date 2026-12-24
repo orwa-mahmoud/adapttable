@@ -92,7 +92,7 @@ describe("pivotTableLayout", () => {
     expect(layout.leafColumns[0]).toMatchObject({
       key: "pivot-0",
       index: 0,
-      header: "sum Amount",
+      header: "Sum Amount",
       group: ["Q1"],
     });
     expect(layout.leafColumns.at(-1)?.group).toEqual([labels.pivotTotal]);
@@ -111,9 +111,9 @@ describe("pivotTableLayout", () => {
     );
     expect(first).toMatchObject({
       key: "pivot-0",
-      header: "sum Amount",
+      header: "Sum Amount",
       group: ["Q1"],
-      mobileLabel: "Q1 / sum Amount",
+      mobileLabel: "Q1 / Sum Amount",
       align: "end",
       meta: { pivotLeaf: result.columnLeaves[0] },
     });
@@ -129,7 +129,33 @@ describe("pivotTableLayout", () => {
     expect(layout.grandTotal).toBeUndefined();
     expect(layout.summaryCells).toBeUndefined();
     expect(layout.rows).toBe(result.rows);
-    expect(layout.leafColumns[0]?.header).toBe("sum amount");
+    expect(layout.leafColumns[0]?.header).toBe("Sum amount");
+  });
+
+  it("names each aggregation in the table's language", () => {
+    const layout = pivotTableLayout(
+      pivot(ROWS, {
+        rows: ["region"],
+        columns: [],
+        measures: [
+          { key: "amount", agg: "sum" },
+          { key: "amount", agg: "avg" },
+          { key: "amount", agg: "count", label: "Deals" },
+          { key: "amount", agg: () => 1 },
+        ],
+        grandTotals: false,
+      }),
+      {
+        fields: [{ key: "amount", label: "Betrag" }],
+        labels: { selectionSum: "Summe", groupingAverage: "Mittelwert" },
+      }
+    );
+    expect(layout.leafColumns.map((column) => column.header)).toEqual([
+      "Summe Betrag",
+      "Mittelwert Betrag",
+      "Deals",
+      "Betrag",
+    ]);
   });
 });
 

@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { detectFramework, detectKit, KITS } from "./detect";
+import { detectFramework, detectKit, kitInfo, KITS } from "./detect";
 import { InitError, type InitIO, runInit } from "./init";
 import { packagesFor, scaffoldFiles, starterComponent } from "./scaffold";
 import { vueKitGuideUrl } from "./templates/vue";
@@ -124,6 +124,13 @@ describe("Vue framework and native kit selection", () => {
       ),
       `docs/vue/${slug}.md`
     ).toBe(true);
+  });
+
+  it("gives a root that draws no element no class to carry", () => {
+    const nuxtUi = starterComponent(kitInfo("nuxt-ui"));
+    expect(nuxtUi).toContain('<UApp><div class="isolate">');
+    expect(nuxtUi).toContain("</div></UApp>");
+    expect(starterComponent(kitInfo("vuetify"))).toContain("<VApp>");
   });
 
   it("preserves a host's provider configuration and user-edited scaffold unless forced", () => {

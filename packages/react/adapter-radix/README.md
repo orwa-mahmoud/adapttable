@@ -24,6 +24,12 @@ import { Theme } from "@radix-ui/themes";
 import "@radix-ui/themes/styles.css";
 import { DataTable, useFrontendData, type ColumnDef } from "@adapttable/radix";
 
+interface Person {
+  id: string;
+  name: string;
+  city: string;
+}
+
 const columns: ColumnDef<Person>[] = [
   { key: "name", sortable: true },
   { key: "city" },
