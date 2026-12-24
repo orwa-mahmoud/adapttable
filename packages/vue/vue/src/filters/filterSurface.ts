@@ -165,14 +165,10 @@ export function useFilterSurface(
     focusPanel: () => {
       const panel = own.panel();
       if (!opened() || !panel) return;
+      const { activeElement, body } = panel.ownerDocument;
       const root = own.root ? panel.closest(own.root) : null;
-      const focused = panel.ownerDocument.activeElement;
-      if (
-        !focused ||
-        focused === root ||
-        focused === props.anchor ||
-        focused === panel.ownerDocument.body
-      )
+      // Focus the reader already took to a field of the panel stays there.
+      if ([null, body, root, props.anchor].includes(activeElement))
         panel.focus({ preventScroll: true });
     },
     container: () =>

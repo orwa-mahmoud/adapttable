@@ -89,6 +89,7 @@ function renderLiveBody<TRow>(
 }
 
 vi.mock("@tanstack/react-virtual", () => ({
+  measureElement: vi.fn(),
   useWindowVirtualizer: vi.fn(),
   useVirtualizer: vi.fn(),
 }));
@@ -107,12 +108,14 @@ const cols: ColumnDef<Row>[] = [{ key: "name" }];
 const ACTIVE_WINDOW = {
   getVirtualItems: () => [{ index: 0, start: 0, end: 48, key: "0" }],
   getTotalSize: () => 2880,
+  itemSizeCache: new Map(),
   measureElement: vi.fn(),
   options: { scrollMargin: 0 },
 };
 const IDLE = {
   getVirtualItems: () => [],
   getTotalSize: () => 0,
+  itemSizeCache: new Map(),
   measureElement: vi.fn(),
   options: { scrollMargin: 0 },
 };
@@ -227,6 +230,7 @@ describe("useVirtualChromeBodyData with row grouping", () => {
         { index: 1, start: 48, end: 96, key: "1" },
       ],
       getTotalSize: () => 400,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -278,6 +282,7 @@ describe("useVirtualChromeBodyData with tree data", () => {
         { index: 1, start: 48, end: 96, key: "2" },
       ],
       getTotalSize: () => 400,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -527,6 +532,7 @@ describe("useVirtualChromeBodyData with a grid of cards", () => {
   const LINES = {
     getVirtualItems: () => [{ index: 1, start: 144, end: 276, key: "3:3" }],
     getTotalSize: () => 2868,
+    itemSizeCache: new Map(),
     measureElement: vi.fn(),
     options: { scrollMargin: 0, gap: 12 },
   };
@@ -674,6 +680,7 @@ describe("useVirtualChromeBodyData with a grid of cards", () => {
         { index: 1, start: 48, end: 180, key: "1" },
       ],
       getTotalSize: () => 444,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
@@ -726,6 +733,7 @@ describe("useVirtualChromeBodyData with pinned rows", () => {
         { index: 1, start: 48, end: 96, key: "3" },
       ],
       getTotalSize: () => 2880,
+      itemSizeCache: new Map(),
       measureElement: vi.fn(),
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);

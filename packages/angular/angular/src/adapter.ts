@@ -245,15 +245,15 @@ export {
   type FindBarSlots,
   type FindButtonSlotProps,
 } from "./find/findBar";
-export { AdaptComposingKeys } from "./focus/composingKeys";
-export { AdaptFieldEscape } from "./focus/fieldEscape";
 export {
   AdaptColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxProps,
   columnSelectLabel,
   type ColumnSelectSlots,
 } from "./focus/columnSelectCheckbox";
+export { AdaptComposingKeys } from "./focus/composingKeys";
 export { closeOnEscape, injectOutsidePress } from "./focus/dismiss";
+export { AdaptFieldEscape } from "./focus/fieldEscape";
 export {
   AdaptFillHandleChrome,
   type FillHandleChromeProps,

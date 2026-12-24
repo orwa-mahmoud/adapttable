@@ -1,9 +1,12 @@
 ---
 "@adapttable/core": patch
+"@adapttable/react": patch
 ---
 
 - A formula column without a `header` shows its key as words: `unitTotal` reads "Unit Total".
 - A filter listed in `filters` for a column that reads its value through `i18n` matches and offers that column's values when the row has no field under the filter's own key, and `options: "auto"` lists the choices the column shows.
+- A `groupFilter` or `groupSort` function that reads your own state, such as a threshold, is asked again when you hand over a new one, over the same rows. Taking the function away shows every group again, in the order of the rows.
+- In React, a `sparklineColumn` keeps the header given in its `column` options.
 - Sorting a column that names only its key no longer logs "has no sortable value" in development. The warning still names a column whose value cannot sort.
 - A server table whose filters need no counts sends no `facets` field, and `serverFilterKeys(...)` logs no `supports.facets` warning for it.
 - An infinite list with a multi-select or AND/OR filter keeps its loaded rows and its place when something else in the URL changes, such as a column width or another table's page.

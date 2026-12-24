@@ -11,6 +11,7 @@ import { CellEditor } from '@adapttable/react/adapter';
 import { ChipLabelResolver } from '@adapttable/react/adapter';
 import { ColumnFilter } from '@adapttable/react/adapter';
 import { ColumnLayoutState } from '@adapttable/react';
+import { ComponentProps } from 'react';
 import { CustomCellEditorCtrl } from '@adapttable/react/adapter';
 import { CustomCellEditorRender } from '@adapttable/react/adapter';
 import { DataTableClassNames } from '@adapttable/unstyled';
@@ -28,7 +29,7 @@ import { ExportCsvOptions } from '@adapttable/react/adapter';
 import { FILTER_TYPES } from '@adapttable/react/adapter';
 import { JSX } from 'react';
 import { MobileCardRenderer } from '@adapttable/react/adapter';
-import { PivotPanel } from '@adapttable/unstyled';
+import { PivotPanel as PivotPanel_2 } from '@adapttable/unstyled';
 import { ReactNode } from 'react';
 import { RowActionsRenderer } from '@adapttable/react/adapter';
 import { SavedView } from '@adapttable/unstyled';
@@ -84,7 +85,8 @@ export { FILTER_TYPES }
 
 export { MobileCardRenderer }
 
-export { PivotPanel }
+// @public
+export function PivotPanel(props: ComponentProps<typeof PivotPanel_2>): JSX.Element;
 
 export { RowActionsRenderer }
 
@@ -189,6 +191,7 @@ export const shadcnClassNames: {
     actionButton: string;
     rowActionsTrigger: string;
     rowActionsMenu: string;
+    rowActionsList: string;
     footer: string;
     pager: string;
     pagePrev: string;
@@ -272,6 +275,7 @@ export const shadcnClassNames: {
     viewsRow: string;
     viewsItem: string;
     viewsDelete: string;
+    viewsBadge: string;
     viewsSaveRow: string;
     viewsInput: string;
     viewsSave: string;

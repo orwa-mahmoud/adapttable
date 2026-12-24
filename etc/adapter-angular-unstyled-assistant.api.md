@@ -158,13 +158,7 @@ export class AdaptAssistantLanguageChip {
 // @public
 export class AdaptAssistantMenu {
     // (undocumented)
-    protected onKeyDown(event: KeyboardEvent): void;
-    // (undocumented)
-    protected onTrigger(event: Event): void;
-    // (undocumented)
     readonly props: InputSignal<TableAssistantMenuProps>;
-    // (undocumented)
-    protected select(id: string): void;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptAssistantMenu, "adapt-assistant-menu", never, {
         "props": {
@@ -195,9 +189,6 @@ export class AdaptAssistantPanel {
 
 // @public
 export class AdaptAssistantSheet {
-    constructor();
-    // (undocumented)
-    protected cancel(event: Event): void;
     // (undocumented)
     readonly props: InputSignal<TableAssistantSheetProps>;
     // (undocumented)

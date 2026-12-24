@@ -15,11 +15,11 @@ import {
 } from "@adapttable/core/binding";
 import {
   asSizeEstimator,
-  shownItemSize,
   EndReachedLatch,
   keyedWindow,
   materializeWindowRows,
   rowWindow,
+  shownItemSize,
   trimItemSizes,
   virtualItemMeta,
 } from "@adapttable/core/window";

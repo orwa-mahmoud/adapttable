@@ -5,8 +5,10 @@
 ```ts
 
 import { AdaptTableFeature } from '@adapttable/angular';
+import { ContextMenuItemSlotProps } from '@adapttable/angular/adapter';
 import { ContextMenuOptions } from '@adapttable/angular/features';
 import { ContextMenuSlots } from '@adapttable/angular/adapter';
+import { ContextMenuSurfaceSlotProps } from '@adapttable/angular/adapter';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { Signal } from '@angular/core';
@@ -16,14 +18,7 @@ import { WritableSignal } from '@angular/core';
 
 // @public
 export class AdaptContextMenuItem {
-    readonly props: InputSignal<    {
-    readonly item: {
-    readonly label: string;
-    readonly disabled?: boolean;
-    readonly danger?: boolean;
-    };
-    readonly onSelect: () => void;
-    }>;
+    readonly props: InputSignal<ContextMenuItemSlotProps>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptContextMenuItem, "adapt-context-menu-item", never, {
         "props": {
@@ -38,7 +33,6 @@ export class AdaptContextMenuItem {
 
 // @public
 export class AdaptContextMenuLive<TRow> {
-    constructor();
     readonly menu: Signal<TableContextMenu>;
     readonly props: InputSignal<TableContextMenuOptions<TRow>>;
     readonly slots: ContextMenuSlots;
@@ -74,30 +68,12 @@ export class AdaptContextMenuSurface {
     constructor();
     // (undocumented)
     protected readonly direction: WritableSignal<"ltr" | "rtl">;
-    protected onKey(event: KeyboardEvent): void;
+    protected escape(event: Event): void;
     // (undocumented)
     protected readonly overlayStyle: {
         zIndex: string;
     };
-    readonly props: InputSignal<    {
-    readonly at: {
-    readonly x: number;
-    readonly y: number;
-    };
-    readonly label: string;
-    readonly onClose: () => void;
-    readonly className?: string;
-    readonly rows: readonly {
-    readonly item: {
-    readonly key: string;
-    readonly separatorBefore?: boolean;
-    };
-    readonly onSelect: () => void;
-    }[];
-    readonly Item: ContextMenuSlots["Item"];
-    readonly Separator: ContextMenuSlots["Separator"];
-    }>;
-    protected readonly separatorProps: {};
+    readonly props: InputSignal<ContextMenuSurfaceSlotProps>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptContextMenuSurface, "adapt-context-menu-surface", never, {
         "props": {

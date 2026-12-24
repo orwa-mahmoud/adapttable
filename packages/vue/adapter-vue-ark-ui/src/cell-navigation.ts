@@ -4,12 +4,11 @@ import {
   cellNavigation as bindingNavigation,
   type CellNavigationOptions,
 } from "@adapttable/vue/features";
-import { ark } from "@ark-ui/vue/factory";
 import { h } from "vue";
 
 // Made once: a row is drawn again only when what draws it changes.
 const FILL_HANDLE_DRAW = /* @__PURE__ */ fillHandleDraw(
-  (attrs) => h(ark.span, attrs),
+  (attrs) => h("span", attrs),
   "adapttable-ark-ui-fill-handle"
 );
 

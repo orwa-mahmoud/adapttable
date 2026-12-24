@@ -90,7 +90,7 @@ describe("Ark UI hierarchy Node SSR", () => {
     );
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("Collapse localized: Core");
-    expect(html).toContain('aria-label="Select all localized"');
+    expect(html).toContain('aria-label="Select all localized: Core"');
     expect(html).toMatch(/<input[^>]*data-adapttable-part="group-select"/);
     expect(html).toContain('aria-checked="mixed"');
     expect(update).not.toHaveBeenCalled();

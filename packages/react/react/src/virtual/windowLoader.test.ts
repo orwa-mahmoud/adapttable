@@ -41,6 +41,7 @@ it("says why the window did not load, and that every row is drawn", async () => 
   await vi.waitFor(() => expect(heard).toHaveBeenCalledTimes(1));
   expect(loader.loadedWindow()).toBe("failed");
   expect(warn).toHaveBeenCalledWith(
-    expect.stringContaining("the table draws every row")
+    expect.stringContaining("the table draws every row"),
+    expect.any(Error)
   );
 });

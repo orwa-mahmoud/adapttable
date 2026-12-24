@@ -112,6 +112,22 @@ describe("progressive column hiding", () => {
     expect(headers()).toEqual(["Name"]);
   });
 
+  it("keeps every field on a phone card", () => {
+    atWidth(220);
+    render(
+      <DataTable
+        data={ROWS}
+        columns={COLUMNS}
+        rowKey={(r) => r.id}
+        urlSync={false}
+        forceMobile
+      />
+    );
+
+    expect(screen.getByText("ada@example.com")).toBeInTheDocument();
+    expect(screen.getByText("first")).toBeInTheDocument();
+  });
+
   it("renders the full table where nothing can be measured", () => {
     // No ResizeObserver — the server, and the first paint. Rendering the
     // narrow layout here would drop columns on every load.

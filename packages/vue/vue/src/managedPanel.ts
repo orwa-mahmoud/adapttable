@@ -1,5 +1,5 @@
-import { isComposingKey } from "@adapttable/core/binding";
 import type { Direction } from "@adapttable/core";
+import { isComposingKey } from "@adapttable/core/binding";
 import { onScopeDispose, type ShallowRef, shallowRef, watch } from "vue";
 
 import { isElementRef } from "./layout/overlayFocus";

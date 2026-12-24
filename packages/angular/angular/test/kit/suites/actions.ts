@@ -255,7 +255,7 @@ export function actionsTests(
         const { part, parts, settle } = await mount([
           rowActions(actions, {
             onDuplicateRow: (row) => duplicated.push(row.id),
-            onDeleteRow: (row) => deleted.push(row.id),
+            onDeleteRow: (row: Person) => deleted.push(row.id),
           }),
         ]);
         expect(part("actions-header")?.textContent?.trim()).toBe("Actions");
@@ -282,7 +282,9 @@ export function actionsTests(
       it("asks before deleting a row, and deletes only on yes", async () => {
         const deleted: string[] = [];
         const { fixture, parts, settle } = await mount([
-          rowActions([], { onDeleteRow: (row) => deleted.push(row.id) }),
+          rowActions([], {
+            onDeleteRow: (row: Person) => deleted.push(row.id),
+          }),
         ]);
         const remove = async () => {
           parts<HTMLButtonElement>("action-button")[1]!.click();
@@ -302,7 +304,7 @@ export function actionsTests(
         const deleted: string[] = [];
         const { fixture, parts, settle } = await mount([
           rowActions([], {
-            onDeleteRow: (row) => deleted.push(row.id),
+            onDeleteRow: (row: Person) => deleted.push(row.id),
             confirmDeleteRow: false,
           }),
         ]);

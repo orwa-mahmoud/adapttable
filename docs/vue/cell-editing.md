@@ -70,14 +70,17 @@ date/time and select controls; a custom editor uses the typed editor contract.
 Batch mode takes precedence over row mode when both are enabled. To use history
 with row or batch editing, also compose `editing(onCellEdit)` as the replay
 callback: undo/redo applies individual cell changes through that host callback.
-Without it, enabling history for row/batch editing throws. `editHistory(true |
-false | { depth? })` configures recording, `undoRedoButtons()` renders its
-controls, and `dirtyIndicators()` enables dirty markers: a changed cell and its
-row or card carry `data-dirty` from the commit until the promise the handler
-returned resolves, and keep it when that promise rejects. A handler that returns
-nothing has accepted the value, so its cell is never marked. `DirtyEdits` gives a
-host observer `count`, `confirm`, `confirmRow` and `confirmAll` to acknowledge
-persisted changes.
+Without it row and batch saves are not recorded, and development warns.
+`editHistory(true | false | { depth?, onChange? })` configures recording:
+`depth` is 50 by default, and `onChange` receives an `EditHistoryHandle` on
+mount and whenever `canUndo` or `canRedo` changes, for buttons of your own. A
+rejected save records nothing, and an undo the host rejects stays available.
+`undoRedoButtons()` renders the table's own controls, and `dirtyIndicators()`
+enables dirty markers: a changed cell and its row or card carry `data-dirty`
+from the commit until the promise the handler returned resolves, and keep it
+when that promise rejects. A handler that returns nothing has accepted the
+value, so its cell is never marked. `DirtyEdits` gives a host observer `count`,
+`confirm`, `confirmRow` and `confirmAll` to acknowledge persisted changes.
 
 `@adapttable/vue` exports the following composables. Each input accepts
 a `MaybeRefOrGetter` options object; the optional second argument is

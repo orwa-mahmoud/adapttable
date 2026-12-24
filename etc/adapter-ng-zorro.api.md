@@ -4,6 +4,7 @@
 
 ```ts
 
+import { ActionItem } from '@adapttable/angular/adapter';
 import { ActiveFilterChipsSlotProps } from '@adapttable/angular/adapter';
 import { AdaptAutoFilterFormModel } from '@adapttable/angular/adapter';
 import { AdaptColumnMenuModel } from '@adapttable/angular/adapter';
@@ -18,7 +19,8 @@ import { Attrs } from '@adapttable/angular';
 import { BodyCellView } from '@adapttable/angular/adapter';
 import { BodyRow } from '@adapttable/angular/adapter';
 import { BodySlot } from '@adapttable/angular/adapter';
-import { BulkActionRunnerState } from '@adapttable/angular';
+import { BulkAction } from '@adapttable/core';
+import { BulkBarRunner } from '@adapttable/angular/adapter';
 import { BulkBarSlotProps } from '@adapttable/angular/adapter';
 import { ChecklistSlots } from '@adapttable/angular/adapter';
 import { ColumnDef } from '@adapttable/angular';
@@ -104,10 +106,7 @@ export class AdaptAutoFilterForm<TRow> extends AdaptAutoFilterFormModel<TRow> {
 // @internal
 export class AdaptBulkBar {
     // (undocumented)
-    protected readonly actions: Signal<{
-        action: BulkBarSlotProps<SelectionState>["bulkActions"][number];
-        reason: string | undefined;
-    }[]>;
+    protected readonly actions: Signal<readonly ActionItem<BulkAction>[]>;
     // (undocumented)
     protected readonly banner: Signal<boolean>;
     // (undocumented)
@@ -118,7 +117,7 @@ export class AdaptBulkBar {
     // (undocumented)
     protected run(action: BulkBarSlotProps<SelectionState>["bulkActions"][number]): void;
     // (undocumented)
-    protected readonly runner: BulkActionRunnerState;
+    protected readonly runner: BulkBarRunner;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBulkBar, "adapt-bulk-bar", never, {
         "props": {
@@ -348,6 +347,7 @@ export class AdaptErrorState {
     readonly error: InputSignal<Error>;
     readonly labels: InputSignal<Required<TableLabels>>;
     readonly retry: InputSignal<(() => void) | undefined>;
+    readonly retrying: InputSignal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptErrorState, "adapt-error-state", never, {
         "error": {
@@ -362,6 +362,11 @@ export class AdaptErrorState {
         };
         "retry": {
             "alias": "retry";
+            "required": false;
+            "isSignal": true;
+        };
+        "retrying": {
+            "alias": "retrying";
             "required": false;
             "isSignal": true;
         };
@@ -771,6 +776,8 @@ export class AdaptSavedViewsMenu implements OnInit {
     protected readonly popover: MenuPopover;
     readonly props: InputSignal<SavedViewsSlotProps<SavedViewsControllerOptions>>;
     // (undocumented)
+    protected remove(name: string): void;
+    // (undocumented)
     protected readonly rowStyle: {
         display: string;
         "align-items": string;
@@ -778,6 +785,7 @@ export class AdaptSavedViewsMenu implements OnInit {
     };
     // (undocumented)
     protected save(): void;
+    protected saveOnEnter(event: Event): void;
     // (undocumented)
     protected readonly trimmed: Signal<string>;
     protected readonly views: WritableSignal<SavedViewsState | undefined>;

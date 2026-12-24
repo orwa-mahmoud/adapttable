@@ -116,9 +116,10 @@ browser has not fetched, and what to do when one is opened:
 ```
 
 `hasChildren` is what draws a chevron on a node with nothing under it yet.
-`onLoadChildren` fires once per node — the second click while a request is out
-does not ask again — and resolves when the children are in the data the table
-reads; the table re-walks the hierarchy itself and needs nothing back.
+`onLoadChildren` fires when a node without loaded children opens. It does not
+fire again while the request is out, nor after one that found no children, until
+a refresh replaces that row. It resolves when the children are in the data the
+table reads; the table re-walks the hierarchy itself and needs nothing back.
 
 The node **opens immediately** and shows it is working: its chevron carries
 `data-loading` and `aria-busy` until the rows land, so nobody is left clicking a

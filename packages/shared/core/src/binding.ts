@@ -1555,6 +1555,7 @@ export {
   dirtyCellView,
   dirtyMarkerView,
 } from "./editing/dirtyCells";
+export { trackDirtyCell } from "./editing/dirtySave";
 export {
   beginCellEdit,
   cellEditingView,
@@ -1860,6 +1861,7 @@ export {
   lineOfIndex,
   measureItemsPerLine,
   moveItemFocus,
+  tabStopItem,
 } from "./focus/itemNavigation";
 export { itemsPerLineByWidth } from "./focus/itemsPerLine";
 export { cellFillHandler, cellPasteHandler } from "./focus/pasteRange";
@@ -1892,9 +1894,11 @@ export {
   removeGroupingKey,
 } from "./grouping/groupingPanelModel";
 export {
+  groupFunctionsAnew,
   groupingCollapseCommands,
   groupingShowMoreAction,
   projectedGroupingSource,
+  rememberedGroupTotals,
 } from "./grouping/groupingProjection";
 export type {
   GroupedRowModelOptions,

@@ -86,18 +86,18 @@ function groupToggleName(
     );
   });
 }
-/** The group checkbox's record: its state, and a toggle of the group's rows. */
+/** The group checkbox's record: its name, its state, and a toggle of the group's rows. */
 function groupSelectionAttrs(
   props: () => {
     readonly labels: { readonly selectAll: string };
     readonly selection: SelectionState | null;
   },
   view: ReturnType<typeof groupEntryView>
-): Signal<Attrs> {
+): Signal<Attrs & { readonly "aria-label": string }> {
   return computed(() => ({
     type: "checkbox",
     "data-adapttable-part": "group-select",
-    "aria-label": props().labels.selectAll,
+    "aria-label": controlName(props().labels.selectAll, view.group()?.label),
     checked: view.selectState() === "all",
     indeterminate: view.selectState() === "some",
     onChange: () => {

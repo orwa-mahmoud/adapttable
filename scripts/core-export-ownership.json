@@ -1610,7 +1610,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#windowGroupedEntries",
-      "subpaths": [".", "./window"]
+      "subpaths": ["."]
     },
     {
       "name": "writeClipboardText",
@@ -4671,6 +4671,28 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "ASSISTANT_LAUNCHER_MARK_STYLE",
+      "kind": "runtime",
+      "module": "assistant/assistantPlacement.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "assistant/assistantPlacement.ts#ASSISTANT_LAUNCHER_MARK_STYLE",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "ASSISTANT_LAUNCHER_WAITING_STYLE",
+      "kind": "runtime",
+      "module": "assistant/assistantPlacement.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "assistant/assistantPlacement.ts#ASSISTANT_LAUNCHER_WAITING_STYLE",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "ASSISTANT_SEND_ICON",
       "kind": "runtime",
       "module": "style/icons.ts",
@@ -4734,6 +4756,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "assistant/assistantModel.ts#assistantBadgeTone",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "assistantButtonStyle",
+      "kind": "runtime",
+      "module": "assistant/assistantPlacement.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "assistant/assistantPlacement.ts#assistantButtonStyle",
       "subpaths": ["./binding"]
     },
     {
@@ -5009,7 +5042,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#asSizeEstimator",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "attachIncrementalView",
@@ -5119,7 +5152,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#bodyWindowKind",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "booleanFilterSpecs",
@@ -5339,7 +5372,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineEstimate",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "cardLineItems",
@@ -5361,7 +5394,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineMark",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "cardLineMeasure",
@@ -5372,7 +5405,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineMeasure",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "cardLineOf",
@@ -5383,7 +5416,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineOf",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "cardLineOverscan",
@@ -5394,7 +5427,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineOverscan",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "cardLineWindow",
@@ -5405,7 +5438,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardLineWindow",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "cardListStyle",
@@ -5438,7 +5471,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#cardRowWindow",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "cardSetSize",
@@ -6340,7 +6373,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#columnScrollTarget",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "columnSelectLabel",
@@ -6395,7 +6428,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#columnWindowPlan",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "COMMAND_PALETTE",
@@ -6593,6 +6626,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "state/controllableStore.ts#controllableSlice",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "controlName",
+      "kind": "runtime",
+      "module": "a11y/controlName.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "a11y/controlName.ts#controlName",
       "subpaths": ["./binding"]
     },
     {
@@ -7088,7 +7132,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#coreVirtualize",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "coveredAddressSet",
@@ -7231,6 +7275,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/featureMounts.ts#createFeatureMounts",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "createFillsKeeper",
+      "kind": "runtime",
+      "module": "features/keptFills.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "features/keptFills.ts#createFillsKeeper",
       "subpaths": ["./binding"]
     },
     {
@@ -8312,6 +8367,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "editFieldName",
+      "kind": "runtime",
+      "module": "a11y/controlName.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "a11y/controlName.ts#editFieldName",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "EDITING_LABELS",
       "kind": "runtime",
       "module": "labelGroups/editingLabels.ts",
@@ -8441,7 +8507,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#EndReachedLatch",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "ensureForcedColorsStyles",
@@ -9016,6 +9082,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "filterOpOptions",
+      "kind": "runtime",
+      "module": "filters/filterFieldChoices.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "filters/filterFieldChoices.ts#filterOpOptions",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "filterPredicate",
       "kind": "runtime",
       "module": "filters/filterDefs.ts",
@@ -9313,6 +9390,28 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "FLOATING_MENU_STYLE",
+      "kind": "runtime",
+      "module": "overlays/floatingMenu.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "overlays/floatingMenu.ts#FLOATING_MENU_STYLE",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "floatMenu",
+      "kind": "runtime",
+      "module": "overlays/floatingMenu.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "overlays/floatingMenu.ts#floatMenu",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "focusAfterAggregationRemoval",
       "kind": "runtime",
       "module": "grouping/groupingPanelChromeModel.ts",
@@ -9321,6 +9420,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingPanelChromeModel.ts#focusAfterAggregationRemoval",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "focusAfterRemoval",
+      "kind": "runtime",
+      "module": "a11y/focusAfterRemoval.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "a11y/focusAfterRemoval.ts#focusAfterRemoval",
       "subpaths": ["./binding"]
     },
     {
@@ -9618,6 +9728,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingRuntime.ts#groupedViewSource",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "groupFunctionsAnew",
+      "kind": "runtime",
+      "module": "grouping/groupingProjection.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "grouping/groupingProjection.ts#groupFunctionsAnew",
       "subpaths": ["./binding"]
     },
     {
@@ -10402,6 +10523,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "isComposingKey",
+      "kind": "runtime",
+      "module": "utils/composingKey.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "utils/composingKey.ts#isComposingKey",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "isContextMenuArmed",
       "kind": "runtime",
       "module": "actions/contextMenuOpenController.ts",
@@ -10432,6 +10564,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "style/cellDisplay.ts#isCurrentMatchCell",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "isDangerColor",
+      "kind": "runtime",
+      "module": "actions/dangerColor.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "actions/dangerColor.ts#isDangerColor",
       "subpaths": ["./binding"]
     },
     {
@@ -10641,7 +10784,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#keyedWindow",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "lastCardLineItem",
@@ -10652,7 +10795,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#lastCardLineItem",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "LINE_START_STYLE",
@@ -10817,7 +10960,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#materializeWindowRows",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "MAX_COLUMN_WIDTH",
@@ -10828,6 +10971,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/widthBounds.ts#MAX_COLUMN_WIDTH",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "measuredItemsPerLine",
+      "kind": "runtime",
+      "module": "views/customLayout.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "views/customLayout.ts#measuredItemsPerLine",
       "subpaths": ["./binding"]
     },
     {
@@ -10872,7 +11026,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#measureWindowScrollMargin",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "mergedCellStyle",
@@ -11147,7 +11301,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardGridReader.ts#observeCardGrid",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "observeRailWidths",
@@ -11180,7 +11334,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/nativePrint.ts#observeTablePrint",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "offerableOperations",
@@ -11213,7 +11367,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardGridReader.ts#ONE_CARD_PER_LINE",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "onRowRekeyMoves",
@@ -11323,6 +11477,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/featurePatch.ts#overlayFeatureOptions",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "pageItemsOf",
+      "kind": "runtime",
+      "module": "views/customLayout.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "views/customLayout.ts#pageItemsOf",
       "subpaths": ["./binding"]
     },
     {
@@ -11733,6 +11898,28 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "pivotTableParts",
+      "kind": "runtime",
+      "module": "pivot/pivotTableParts.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "pivot/pivotTableParts.ts#pivotTableParts",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "placeMenuAtPoint",
+      "kind": "runtime",
+      "module": "overlays/floatingMenu.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "overlays/floatingMenu.ts#placeMenuAtPoint",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "planCardLines",
       "kind": "runtime",
       "module": "virtual/cardLines.ts",
@@ -11741,7 +11928,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#planCardLines",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "planFeatureRegistration",
@@ -11961,7 +12148,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#readColumnViewport",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "readEditableCellValue",
@@ -12217,6 +12404,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "relativeTokenEditor",
+      "kind": "runtime",
+      "module": "filters/filterFieldChoices.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "filters/filterFieldChoices.ts#relativeTokenEditor",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "REMAINING_FEATURE_OWNERSHIP",
       "kind": "runtime",
       "module": "features/featureContribution.ts",
@@ -12236,6 +12434,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/featurePatch.ts#rememberAppliedFeatures",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "rememberedGroupTotals",
+      "kind": "runtime",
+      "module": "grouping/groupingProjection.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "grouping/groupingProjection.ts#rememberedGroupTotals",
       "subpaths": ["./binding"]
     },
     {
@@ -12412,7 +12621,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#resolveBodyVirtualization",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "resolveCellSpan",
@@ -12962,7 +13171,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/rowMeasurement.ts#RowPairMeasureController",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "rowPinActions",
@@ -13083,6 +13292,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "rows/rowReorderPolicy.ts#rowReorderAnnouncements",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "rowReorderDropCellStyle",
+      "kind": "runtime",
+      "module": "layout/leanAssembly.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "layout/leanAssembly.ts#rowReorderDropCellStyle",
       "subpaths": ["./binding"]
     },
     {
@@ -13226,7 +13446,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#rowWindow",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "runCommand",
@@ -13281,7 +13501,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardGridReader.ts#sameCardGrid",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "sameFilterTree",
@@ -13633,6 +13853,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnMenuModel.ts#showAllColumns",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "shownItemSize",
+      "kind": "runtime",
+      "module": "virtual/rowMeasurement.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/rowMeasurement.ts#shownItemSize",
       "subpaths": ["./binding"]
     },
     {
@@ -14131,6 +14362,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "tabStopItem",
+      "kind": "runtime",
+      "module": "focus/itemNavigation.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "focus/itemNavigation.ts#tabStopItem",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "tabTrapTarget",
       "kind": "runtime",
       "module": "actions/commandListModel.ts",
@@ -14208,6 +14450,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "toggledItem",
+      "kind": "runtime",
+      "module": "utils/toggledItem.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "utils/toggledItem.ts#toggledItem",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "toggleId",
       "kind": "runtime",
       "module": "state/tableStores.ts",
@@ -14282,6 +14535,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "sort/sortByOptions.ts#toolbarSortOptions",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "trackDirtyCell",
+      "kind": "runtime",
+      "module": "editing/dirtySave.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "editing/dirtySave.ts#trackDirtyCell",
       "subpaths": ["./binding"]
     },
     {
@@ -14373,6 +14637,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "trimItemSizes",
+      "kind": "runtime",
+      "module": "virtual/rowMeasurement.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/rowMeasurement.ts#trimItemSizes",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "undoRedoToolbarProps",
       "kind": "runtime",
       "module": "layout/shellPipeline.ts",
@@ -14436,6 +14711,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "labelGroups/viewControlLabels.ts#VIEW_CONTROL_LABELS",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "VIEW_ITEM_SELECTOR",
+      "kind": "runtime",
+      "module": "views/customLayout.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "views/customLayout.ts#VIEW_ITEM_SELECTOR",
       "subpaths": ["./binding"]
     },
     {
@@ -14557,7 +14843,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#virtualItemMeta",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "VIRTUALIZE_LABELS",
@@ -14579,7 +14865,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/windowMath.ts#virtualizeIgnoredOnPage",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "virtualListElement",
@@ -14634,6 +14920,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "columns/columnKeys.ts#warnDuplicateColumnKeys",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "warnEditableWithoutWriter",
+      "kind": "runtime",
+      "module": "editing/editableWithoutWriter.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "editing/editableWithoutWriter.ts#warnEditableWithoutWriter",
       "subpaths": ["./binding"]
     },
     {
@@ -15261,7 +15558,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardGridReader.ts#CardGrid",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "CardLine",
@@ -15272,7 +15569,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#CardLine",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "CardLineItem",
@@ -15283,7 +15580,7 @@
       "forward": true,
       "deprecated": false,
       "identity": "virtual/cardLines.ts#CardLineItem",
-      "subpaths": ["./binding", "./window"]
+      "subpaths": ["./binding"]
     },
     {
       "name": "CardLineMark",
@@ -15792,6 +16089,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "ColumnKeyAnnouncer",
+      "kind": "type",
+      "module": "columns/columnAnnouncement.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "columns/columnAnnouncement.ts#ColumnKeyAnnouncer",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "ColumnLayoutController",
       "kind": "type",
       "module": "columns/columnLayoutController.ts",
@@ -16240,6 +16548,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/featureFamilies.ts#CoreColumnLayoutFamilyFactories",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CoreCustomLayoutView",
+      "kind": "type",
+      "module": "views/customLayout.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "views/customLayout.ts#CoreCustomLayoutView",
       "subpaths": ["./binding"]
     },
     {
@@ -17519,6 +17838,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "FocusAfterRemovalInput",
+      "kind": "type",
+      "module": "a11y/focusAfterRemoval.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "a11y/focusAfterRemoval.ts#FocusAfterRemovalInput",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "FrontendSource",
       "kind": "type",
       "module": "source/frontendSource.ts",
@@ -17662,6 +17992,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "GridHeaderClick",
+      "kind": "type",
+      "module": "focus/gridNavigation.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "focus/gridNavigation.ts#GridHeaderClick",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "GridKeyEvent",
       "kind": "type",
       "module": "focus/gridNavigation.ts",
@@ -17703,6 +18044,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "grouping/groupingRuntime.ts#GroupedRowModelOptions",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "GroupedTableView",
+      "kind": "type",
+      "module": "grouping/groupingProjection.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "grouping/groupingProjection.ts#GroupedTableView",
       "subpaths": ["./binding"]
     },
     {
@@ -18388,6 +18740,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "MeasuringVirtualizer",
+      "kind": "type",
+      "module": "virtual/rowMeasurement.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "virtual/rowMeasurement.ts#MeasuringVirtualizer",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "MenuNavigationAction",
       "kind": "type",
       "module": "actions/menuNavigation.ts",
@@ -18608,6 +18971,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "PivotLeafColumn",
+      "kind": "type",
+      "module": "pivot/pivotTableParts.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "pivot/pivotTableParts.ts#PivotLeafColumn",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "PivotPanelChromeProps",
       "kind": "type",
       "module": "pivot/pivotPanelContract.ts",
@@ -18641,6 +19015,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "PivotTableParts",
+      "kind": "type",
+      "module": "pivot/pivotTableParts.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "pivot/pivotTableParts.ts#PivotTableParts",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "PivotZoneProps",
       "kind": "type",
       "module": "pivot/pivotPanelContract.ts",
@@ -18649,6 +19034,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "pivot/pivotPanelContract.ts#PivotZoneProps",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "PlaceFloatingMenu",
+      "kind": "type",
+      "module": "overlays/floatingMenu.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "overlays/floatingMenu.ts#PlaceFloatingMenu",
       "subpaths": ["./binding"]
     },
     {
@@ -18759,6 +19155,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "features/featureRegistration.ts#RegisteredFeature",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "RelativeTokenEditor",
+      "kind": "type",
+      "module": "filters/filterFieldChoices.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "filters/filterFieldChoices.ts#RelativeTokenEditor",
       "subpaths": ["./binding"]
     },
     {
@@ -19741,6 +20148,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "SlotFillMap",
+      "kind": "type",
+      "module": "features/keptFills.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "features/keptFills.ts#SlotFillMap",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "SortControl",
       "kind": "type",
       "module": "link/controls.ts",
@@ -19980,6 +20398,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "assistant/assistantModel.ts#TableAssistantComposerState",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "TableAssistantControlStyle",
+      "kind": "type",
+      "module": "assistant/assistantPlacement.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "assistant/assistantPlacement.ts#TableAssistantControlStyle",
       "subpaths": ["./binding"]
     },
     {
@@ -26549,6 +26978,17 @@
       "subpaths": ["./pivot"]
     },
     {
+      "name": "pivotLeafColumns",
+      "kind": "runtime",
+      "module": "pivot/pivotTableLayout.ts",
+      "audience": "app",
+      "path": "./pivot",
+      "forward": true,
+      "deprecated": false,
+      "identity": "pivot/pivotTableLayout.ts#pivotLeafColumns",
+      "subpaths": ["./pivot"]
+    },
+    {
       "name": "pivotLeafGroup",
       "kind": "runtime",
       "module": "pivot/pivotTableLayout.ts",
@@ -26723,6 +27163,17 @@
       "deprecated": false,
       "identity": "pivot/pivotConfigModel.ts#PivotField",
       "subpaths": [".", "./binding", "./pivot"]
+    },
+    {
+      "name": "PivotLeafColumn",
+      "kind": "type",
+      "module": "pivot/pivotTableLayout.ts",
+      "audience": "app",
+      "path": "./pivot",
+      "forward": true,
+      "deprecated": false,
+      "identity": "pivot/pivotTableLayout.ts#PivotLeafColumn",
+      "subpaths": ["./pivot"]
     },
     {
       "name": "PivotLeafColumnLayout",

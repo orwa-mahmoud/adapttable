@@ -4,16 +4,11 @@
 
 ```ts
 
+import { ContextMenuFactory } from '@adapttable/vue/adapter';
 import { ContextMenuOptions } from '@adapttable/vue/features';
-import { NoCall } from '@adapttable/vue';
-import { RowTypedFeature } from '@adapttable/vue';
-import { TableFeature } from '@adapttable/vue';
 
 // @public
-export function contextMenu<TRow>(...form: NoCall): RowTypedFeature<TRow>;
-
-// @public (undocumented)
-export function contextMenu<TRow>(options?: boolean | ContextMenuOptions<TRow>): TableFeature<TRow>;
+export const contextMenu: ContextMenuFactory;
 
 export { ContextMenuOptions }
 

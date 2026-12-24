@@ -1,6 +1,9 @@
 import { createMemoryAdapter } from "@adapttable/core";
 import type * as binding from "@adapttable/core/binding";
-import { createGroupingPanelController } from "@adapttable/core/binding";
+import {
+  createGroupingPanelController,
+  groupingPanelAggregations,
+} from "@adapttable/core/binding";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -142,7 +145,7 @@ describe("injectGroupingPanelState", () => {
           {
             controller: createGroupingPanelController,
             state: () => undefined,
-            aggregations: () => [],
+            aggregations: groupingPanelAggregations,
           }
         ),
       ];

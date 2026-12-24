@@ -52,6 +52,7 @@ import { ExtraFilters } from '@adapttable/react/adapter';
 import { FillHandleChromeProps } from '@adapttable/react/adapter';
 import { FILTER_TYPES } from '@adapttable/react/adapter';
 import { FilterDef } from '@adapttable/react/adapter';
+import { FilterFormSource } from '@adapttable/react/adapter';
 import { FilterHeaderControlProps } from '@adapttable/react/adapter';
 import { FilterHeaderRowProps } from '@adapttable/react/adapter';
 import { filterLabel } from '@adapttable/react/adapter';
@@ -142,7 +143,7 @@ export interface AutoFilterFormProps<TRow> {
     defs: readonly FilterDef<TRow>[];
     labels?: TableLabels;
     registry?: FilterTypeRegistry;
-    source: TableSource<TRow>;
+    source: FilterFormSource<TRow>;
 }
 
 export { BaseDataTableProps }
@@ -392,6 +393,12 @@ export interface DataTableClassNames {
     pageNumber?: string;
     pagePrev?: string;
     pager?: string;
+    pivotButton?: string;
+    pivotField?: string;
+    pivotPanel?: string;
+    pivotSelect?: string;
+    pivotZone?: string;
+    pivotZoneLabel?: string;
     printButton?: string;
     redoButton?: string;
     refreshIndicator?: string;
@@ -401,6 +408,7 @@ export interface DataTableClassNames {
     retryButton?: string;
     root?: string;
     row?: string;
+    rowActionsList?: string;
     rowActionsMenu?: string;
     rowActionsTrigger?: string;
     rowReorderButtons?: string;
@@ -441,6 +449,7 @@ export interface DataTableClassNames {
     treeSpacer?: string;
     treeToggle?: string;
     undoButton?: string;
+    viewsBadge?: string;
     viewsButton?: string;
     viewsDelete?: string;
     viewsDivider?: string;
@@ -616,7 +625,9 @@ export { PaginationFooterProps }
 export { PaginationMode }
 
 // @public
-export function PivotPanel(props: Readonly<Omit<PivotPanelChromeProps, "slots">>): JSX.Element;
+export function PivotPanel(props: Readonly<Omit<PivotPanelChromeProps, "slots"> & {
+    classNames?: DataTableClassNames;
+}>): JSX.Element;
 
 export { resolveFilterRegistry }
 

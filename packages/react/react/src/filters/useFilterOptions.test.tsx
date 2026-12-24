@@ -102,16 +102,18 @@ describe("useFilterOptions", () => {
 
   it("a failing loader warns and resolves to no options", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const nope = new Error("nope");
     const { result } = renderHook(() =>
       useFilterOptions({
         key: "broken",
-        options: () => Promise.reject(new Error("nope")),
+        options: () => Promise.reject(nope),
       })
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.options).toEqual([]);
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('async options for filter "broken"')
+      expect.stringContaining('async options for filter "broken"'),
+      nope
     );
     warn.mockRestore();
   });

@@ -14,6 +14,7 @@ import {
   type createGroupingPanelController,
   type createRowReorderController,
   featureStateKey,
+  type groupFunctionsAnew,
   type groupingIgnoredWarning,
   type groupingPanelAggregations,
   type groupingPanelState,
@@ -22,6 +23,7 @@ import {
   type isRowMovePending,
   type partitionPinnedRows,
   type projectGrouping,
+  type rememberedGroupTotals,
   type rowPinningControl,
   type rowReorderRowAttributes,
   type rowReorderRuntimeOptions,
@@ -123,6 +125,10 @@ export interface GroupingImplementation {
   readonly sourceOf: typeof groupingSourceOf;
   /** Why grouping cannot apply to a source, when it cannot. */
   readonly ignoredWarning: typeof groupingIgnoredWarning;
+  /** A totals mapper that reads a group's rows once per change. */
+  readonly totals: typeof rememberedGroupTotals;
+  /** The group functions, to be asked again. */
+  readonly anew: typeof groupFunctionsAnew;
   /** The grouped entries. */
   readonly project: typeof projectGrouping;
   /** The grouped model a kit renders. */

@@ -50,9 +50,9 @@ export function useFilterOptions<TRow>(
         setLoaded(options);
         setLoading(false);
       },
-      () => {
+      (error: unknown) => {
         if (!alive) return;
-        devWarn(`async options for filter "${def.key}" failed to load.`);
+        devWarn(`async options for filter "${def.key}" failed to load.`, error);
         setLoaded(EMPTY);
         setLoading(false);
       }

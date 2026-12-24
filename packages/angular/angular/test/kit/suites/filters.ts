@@ -328,6 +328,35 @@ export function filtersTests(
         );
       });
 
+      it("draws the app's own chip beside the filters', and tells the app when it goes", async () => {
+        const onRemove = vi.fn();
+        const { parts, ids, settle } = await mount(
+          [
+            filters(DEFS, {
+              extraChips: [{ key: "mine", label: "Only mine", onRemove }],
+            }),
+          ],
+          "popover",
+          true,
+          { extra: { city: "Dubai" } }
+        );
+        const own = () =>
+          parts("chip").find((chip) => chip.textContent.includes("Only mine"));
+        expect(
+          parts("chip").some((chip) => chip.textContent.includes("Dubai"))
+        ).toBe(true);
+        document
+          .querySelector<HTMLElement>(
+            '[aria-label="Remove filter: Only mine"]'
+          )!
+          .click();
+        await settle();
+        expect(onRemove).toHaveBeenCalledOnce();
+        // The chip is the app's: the filters stay, and so does it.
+        expect(ids()).toEqual(["1", "3"]);
+        expect(own()).toBeDefined();
+      });
+
       it("tells the host after Clear all empties the filters", async () => {
         const onClearFilters = vi.fn();
         const { parts, settle } = await mount(

@@ -71,8 +71,10 @@ so the URL and `enabled` stay reactive. Changing the endpoint or transport
 closes the prior connection; replacing only a callback does not reconnect a
 healthy socket. Mounting opens the feed, KeepAlive suspension closes it,
 activation reconnects it, and unmounting closes it. The returned `status` and
-`error` are readonly refs. `close()` keeps the feed closed for the rest of that
-composable's lifetime; use `enabled: false` as the paused state you can resume.
+`error` are readonly refs. `close()` closes the feed and sets `status` to
+`"closed"`. It stays closed, through a KeepAlive suspension too, until the
+endpoint, the transport or `enabled` changes. Use `enabled: false`, whose status
+is `"idle"`, as the paused state you can resume.
 
 `reconnect` configures reconnection. Reopening a transport is not proof that
 missed data was replayed: the host protocol must decide how to resume, refetch
@@ -123,13 +125,15 @@ useRowPatchStream<Stock>({
 
 ## Apply a patch without a stream
 
-`applyRowPatches`, `updateRow`, `insertRow`, `upsertRow` and `removeRow` are
-neutral helpers from `@adapttable/core`. Apply them to the ref's value for a
-save response, timer or an existing host socket. Updates preserve untouched row
-objects and no-op patches preserve the array reference. Stable keys retain
-selection and expansion identity; an update to a missing ID is a no-op, while an
-upsert can append a missing record. `applyRowPatchesWithLog` returns
-`{ rows, events }` for the flash.
+`applyRowPatches`, `updateRow`, `insertRow`, `upsertRow`, `removeRow` and
+`rekeyRow` are neutral helpers from `@adapttable/core`. Apply them to the ref's
+value for a save response, timer or an existing host socket. Updates preserve
+untouched row objects and no-op patches preserve the array reference. Stable
+keys retain selection and expansion identity; an update to a missing ID is a
+no-op, while an upsert can append a missing record. Give a row a new id with
+`rekeyRow`: its selection, pin, open detail, draft and undo history move with
+it, whether the rows are the table's `data` or those of a source you build.
+`applyRowPatchesWithLog` returns `{ rows, events }` for the flash.
 
 Keep connection status and failures available as text, not only animation.
 Pause/Resume should be reachable by touch and keyboard. For live updates that

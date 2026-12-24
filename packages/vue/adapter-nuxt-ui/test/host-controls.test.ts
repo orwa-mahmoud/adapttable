@@ -1,0 +1,17 @@
+import ui from "@nuxt/ui/vue-plugin";
+import { it } from "vitest";
+
+import { hostControlTests } from "../../vue/test/kit/hostControls";
+import { DataTable } from "../src";
+import { filters } from "../src/filters";
+import { savedViews } from "../src/saved-views";
+
+for (const test of hostControlTests({
+  DataTable,
+  filters,
+  savedViews,
+  install: (app) => {
+    app.use(ui);
+  },
+}))
+  it(test.name, test.run);

@@ -225,6 +225,28 @@ it("keeps closed groups closed and follows new grouping options", async () => {
   expect(part("group-footer-row")).toBeDefined();
 });
 
+it("follows a signal the group totals and the group filter read", async () => {
+  const currency = signal("USD");
+  const least = signal(1);
+  const { settle } = await mount(() => [
+    grouping<Person>(["team"], {
+      groupAggregates: (rows) => ({
+        team: `${String(rows.length)} ${currency()}`,
+      }),
+      groupFilter: (group) => group.leafRows.length >= least(),
+    }),
+  ]);
+  const body = () => document.querySelector("tbody")?.textContent;
+  expect(body()).toContain("2 USD");
+  currency.set("EUR");
+  await settle();
+  expect(body()).toContain("2 EUR");
+  expect(body()).not.toContain("USD");
+  least.set(2);
+  await settle();
+  expect(rowIds()).toEqual(["a", "b"]);
+});
+
 it("asks a group filter declared anew over the same rows", async () => {
   const { remake } = await mount((version) => [
     grouping<Person>(["team"], {

@@ -633,6 +633,25 @@ describe("views: a windowed host layout", () => {
     await waitFor(() => expect(item(0)).toBeInTheDocument());
   });
 
+  it("lets Tab enter the list when the item it left is scrolled out of the window", async () => {
+    stubLayout(() => 960);
+    let latest: CustomLayoutView<Invoice> | undefined;
+    render(linesTable((view) => (latest = view), { limit: 2000 }));
+    await waitFor(() => expect(part("view-line")).not.toBeNull());
+    act(() => latest?.virtual?.scrollToIndex(1500));
+    await waitFor(() => {
+      expect(
+        document.querySelector("[data-adapttable-item-index='0']")
+      ).toBeNull();
+      expect(part("view-item")).not.toBeNull();
+    });
+    expect(
+      document.querySelectorAll(
+        "[data-adapttable-part='view-item'][tabindex='0']"
+      )
+    ).toHaveLength(1);
+  });
+
   it("reads the drawn rows alone when the focus moves", async () => {
     stubLayout(() => 960);
     const rowKey = vi.fn((row: Invoice) => row.id);

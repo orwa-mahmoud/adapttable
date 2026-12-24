@@ -150,6 +150,11 @@ export function groupingOver<TRow>(
     options.source().setGroupBy(keys);
     untracked(live).onGroupByChange?.(keys);
   };
+  const groupAggregates = computed(() => live().groupAggregates);
+  const groupTotals = computed(() => {
+    const mapper = groupAggregates();
+    return mapper && code.totals(mapper, computed);
+  });
   const projected = computed(() => {
     const collapsed = collapse();
     const pagingState = paging();
@@ -161,11 +166,13 @@ export function groupingOver<TRow>(
       locale: options.locale && readMaybe(options.locale),
       getRowId: (row) => table.rowKey(row),
       collapsedGroupIds: collapsed.collapsedGroupIds,
-      groupAggregates: extras.groupAggregates,
+      ...code.anew({
+        groupAggregates: groupTotals(),
+        groupSort: extras.groupSort,
+        groupFilter: extras.groupFilter,
+      }),
       panelDeclared: panelDeclared(),
       groupFooters: extras.groupFooters,
-      groupSort: extras.groupSort,
-      groupFilter: extras.groupFilter,
       groupPageSize: extras.groupPageSize,
       groupRowPageSize: extras.groupRowPageSize,
       paging: pagingState.paging,

@@ -192,6 +192,9 @@ A dropped column is a fact about the viewport, not a choice the user made: it
 never reaches the layout state, the URL or a saved view, and the column menu
 still lists it.
 
+The budget is the table's alone: a card gives each column a line of its own, so
+it keeps every field.
+
 ## It composes with everything else
 
 - **Grouping** renders group header blocks between cards, with the same

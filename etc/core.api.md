@@ -644,6 +644,7 @@ export interface CellSaveState<TRow> {
         attempted: unknown;
         previousValue?: unknown;
         result: unknown;
+        onSaved?: (rowId: string) => void;
     }) => Promise<boolean>;
 }
 
@@ -996,6 +997,7 @@ export type ColumnModelFilter = string | Readonly<Record<string, unknown>>;
 
 // @public
 export interface ColumnResizeHandleOptions {
+    readonly announce?: ColumnKeyAnnouncer;
     readonly signal?: AbortSignal;
 }
 
@@ -1613,19 +1615,20 @@ export interface EditHistoryController<TRow> {
     readonly getSnapshot: () => EditHistorySnapshot;
     readonly record: (edits: readonly CellEdit<TRow>[]) => void;
     readonly redo: () => number;
+    readonly rekey: (moves: RowRekeyMoves<TRow>) => void;
     readonly subscribe: (listener: () => void) => () => void;
     readonly undo: () => number;
 }
 
 // @public
 export interface EditHistoryControllerOptions<TRow> {
-    readonly columns: readonly {
-        readonly key: string;
+    readonly columns: readonly (Pick<EditableColumnLike<TRow>, "key" | "editable" | "editor" | "parseValue"> & {
         readonly editValue?: (row: TRow) => unknown;
         readonly sortValue?: (row: TRow) => unknown;
-    }[];
+    })[];
     readonly depth?: number;
     readonly enabled: boolean;
+    readonly getRowId?: (row: TRow) => string;
     readonly onCellEdit?: CellEditHandler<TRow>;
 }
 
@@ -3927,6 +3930,7 @@ export interface RowPinState {
 // @public
 export interface RowRekeyMoves<TRow = unknown> {
     readonly ids: ReadonlyMap<string, string>;
+    readonly removed?: ReadonlySet<string>;
     readonly rows: ReadonlyMap<string, TRow>;
 }
 
@@ -3959,6 +3963,7 @@ export interface RowReorderController<TRow> {
 // @public
 export interface RowReorderControllerOptions<TRow> {
     confirmMove?: RowMoveConfirmHandler<TRow>;
+    dropsInside?: () => boolean;
     enabled: boolean;
     getMoveMenu?: (row: TRow, view?: TableRuntimeView<TRow>) => RowMoveMenuModel<TRow> | undefined;
     getRowId?: (row: TRow) => string;
@@ -4498,11 +4503,20 @@ export interface TableLabels {
     collapseGroup?: string;
     collapseRow?: string;
     columnActions?: string;
+    columnMoved?: (change: {
+        column: string;
+        position: number;
+        total: number;
+    }) => string;
     columnName?: string;
     columnNameRequired?: string;
     columnRenamed?: (info: {
         previous: string;
         name: string;
+    }) => string;
+    columnResized?: (change: {
+        column: string;
+        width: number;
     }) => string;
     columns?: string;
     commandEmpty?: string;
@@ -4525,8 +4539,10 @@ export interface TableLabels {
     editCell?: string;
     editConflict?: string;
     editNothingToUndo?: string;
+    editRedoFailed?: string;
     editRedone?: (cells: number) => string;
     editRow?: string;
+    editUndoFailed?: string;
     editUndone?: (cells: number) => string;
     enterFullscreen?: string;
     errorMessage?: string;
@@ -4929,6 +4945,7 @@ export interface TableQueryParams {
     search?: string;
     sortBy?: string;
     sortDir?: SortDirection;
+    sortLevels?: readonly SortLevel[];
 }
 
 // @public

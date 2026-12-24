@@ -480,6 +480,23 @@ export function withDeclaredAggregates<TRow>(
   });
 }
 
+/** The host's own mapper behind one the table wrapped around it. */
+const hostMappers = /* @__PURE__ */ new WeakMap<object, unknown>();
+
+/** Record that `mapper` answers with the host's `host` mapper inside. */
+export function withHostAggregates<T extends object>(
+  mapper: T,
+  host: unknown
+): T {
+  hostMappers.set(mapper, host);
+  return mapper;
+}
+
+/** The host's mapper a table's one was made from; the mapper itself otherwise. */
+export function hostAggregatesOf(mapper: object | undefined): unknown {
+  return mapper && hostMappers.has(mapper) ? hostMappers.get(mapper) : mapper;
+}
+
 /**
  * Read what a mapper declares, when it came from `aggregate()`.
  *

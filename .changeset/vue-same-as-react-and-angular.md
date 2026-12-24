@@ -1,30 +1,38 @@
 ---
 "@adapttable/vue": minor
+"@adapttable/ant-design-vue": patch
+"@adapttable/bootstrap-vue-next": patch
+"@adapttable/element-plus": patch
+"@adapttable/naive-ui": patch
+"@adapttable/nuxt-ui": patch
+"@adapttable/quasar": patch
+"@adapttable/reka-ui": patch
+"@adapttable/shadcn-vue": patch
+"@adapttable/vue-ark-ui": patch
+"@adapttable/vue-headless-ui": patch
+"@adapttable/vue-unstyled": patch
+"@adapttable/vuestic-ui": patch
+"@adapttable/vuetify": patch
 ---
 
 Vue tables answer as the React and Angular ones do.
 
 - `selection({ getId })` selects rows from their checkboxes, their group and a custom view, and an export of the selected rows writes them.
-- A row that gets a new id keeps its selection, pin and open detail in a table over `useServerData` or any source built outside it. "All matching" stays selected when one of the rows gets a new id.
+- A row that gets a new id keeps its selection, pin and open detail, in a table over `useServerData` or any source built outside it too. Undo and redo follow it, and a batch save clears its changed marks.
 - A server-rendered table hydrates with the page the server drew, then follows the page's address.
 - A server source with a `total` offers "select all matching" and reaches every page.
 - `columnMenu()` offers a rename only with `onRename`, the callback that keeps the new name.
 - `editHistory({ onChange })` hands the history to your own undo control: on mount and whenever it can undo or redo. With row or batch editing and no `editing()`, the table edits as usual and offers no undo.
 - Enter and Escape that end a composed word stay with the input method, in Safari too. `isComposingKey(event)`, on `@adapttable/vue/adapter`, tells such a key.
-- "All matching" stays selected when the app hands the same selected ids in a new list.
+- "All matching" stays selected when a row gets a new id and when the app hands the same selected ids in a new list, and selecting it is said to a screen reader.
 - A boolean cell saves on the tick, and focus goes back to its cell.
 - A custom layout counts its items per line again when the host resizes the items, so the arrow keys keep to the lines on screen.
 - A sparkline column keeps the header given in its `column` options.
 - A live feed the app closes reports `closed`, and opens again when its address or `enabled` changes.
-- A relative date filter offers its days by name, with a number box for "last" and "next" days.
-- The two bounds of a range filter are named From and To, for screen readers and as a hint.
-- A text filter shows its `placeholder`.
-- The empty choice of a select filter reads All.
-- `responsivePriority` gives up columns, lowest priority first, when the table is too narrow for them; the cards keep every field.
-- Undo and redo follow a row that got a new id.
-- A sort by several columns is announced level by level.
+- A relative date filter offers its days by name, with a number box for "last" and "next" days. The two bounds of a range filter are named From and To, in the header row too, a text filter shows its `placeholder`, and the empty choice of a select filter reads All.
+- A narrow table gives up the columns that set `responsivePriority`, highest number first; the cards keep every field.
+- A sort by several columns is announced level by level. Moving or sizing a column with the keyboard says where it went, or how wide it is, and the phone's sort button says what a press does, such as "Sort descending".
 - A row held by the pointer or the keyboard stays held while live rows arrive around it.
-- Moving or sizing a column with the keyboard says where it went, or how wide it is.
 - Focus stays in the table when a filter chip, a grouping chip, a saved view or the selection bar goes away.
 - In row and batch editing each open field is named by its column, such as "Edit cell: Price".
 - The command palette keeps the active command in view, and a screen reader hears when nothing matches.
@@ -34,12 +42,9 @@ Vue tables answer as the React and Angular ones do.
 - A windowed table counts the real height of the rows it drew first, in Naive UI and Nuxt UI too.
 - A tree branch that is loading keeps its spinner, and a failed load closes it, when the app passes a new `onLoadChildren` meanwhile.
 - Tab enters a windowed custom layout wherever it is scrolled.
-- The phone's sort button says what a press does, such as "Sort descending".
-- The column menu groups by a column when `groupingPanel()` is composed.
-- `contextMenu()` offers "Filter column" when `filters()` is composed, and opens its panel; `onFilter` still takes over.
+- The column menu groups by a column when `groupingPanel()` is composed, and `contextMenu()` offers "Filter column" when `filters()` is composed and opens its panel; `onFilter` still takes over.
 - The command palette clears the filters of the AND/OR builder.
-- Selecting every matching row is said to a screen reader.
-- Columns marked `editable` without an edit handler are reported in development.
+- In development, a table says when columns are marked `editable` without an edit handler and when a filter's options do not load.
 - `DataTable` takes `onRowsChange`, `prefetch` and `onClearFilters`.
 - `sortByOptions` sets the choices of the sort select, on desktop tables too.
 - `filters(defs, { extraChips, filterLabels })` adds chips of your own and names the filter chips.
@@ -48,8 +53,7 @@ Vue tables answer as the React and Angular ones do.
 - With `cellNavigation()`, Ctrl+End and the announced row count stop at the last row drawn when a group or a tree branch is closed.
 - With `dirtyIndicators()`, the row or card of a changed cell carries `data-dirty` until its save resolves, and a changed cell flashes in windowed, grouped, tree, pinned-row, spanned and detail-row tables too.
 - A composed feature that cannot run says so: the root lists the active kinds in `data-adapttable-notices`, and the status strip prints each notice when `statusBar()` or `selectionStats()` is composed.
-- `statusBar()` shows the row range before anything is selected. A group row's checkbox is announced with `labels.selectAll`. A sparkline's line is 1.25 wide over a 25% fill.
+- `statusBar()` shows the row range before anything is selected. A group's checkbox names its group: "Select all: Asia". A sparkline's line is 1.25 wide over a 25% fill.
 - `useTableData` filters its rows by the `filters` it is given without an `engine` option, and a checklist counts only the rows an advanced filter keeps.
-- A batch save clears the changed marks of a row that got its new id while it was saving, and a filter whose options do not load says so in development.
 - `@adapttable/vue/adapter` gains `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH` and `PIN_PATH`.
 - The `multiSort`, `fitColumns` and `collapsibleColumnGroups` table props are deprecated in favour of the features of the same name.

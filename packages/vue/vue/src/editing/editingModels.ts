@@ -20,7 +20,7 @@ import {
   type FeatureHostState,
   type RowEditStoreOptions as UseRowEditingOptions,
 } from "@adapttable/core";
-import { devWarn } from "@adapttable/core/binding";
+import { devWarn, trackDirtyCell } from "@adapttable/core/binding";
 import {
   asBatchGesture,
   batchEditingView,
@@ -455,38 +455,27 @@ export function useTableEditing<TRow>(
   const onCellEdit = recordingCellEdit(commit, record);
   const unitTable = injectTableStore();
   const unitSaves = createCellSaveStore<TRow>({}, { store: unitTable });
-  // Where each edit being saved now lives: a rekey moves its row while the
-  // host is still answering.
-  const savingRows = new Set<{ rowId: string }>();
-  followRowRekeyMoves<TRow>(unitTable, {
-    rekey(moves) {
-      for (const target of savingRows)
-        target.rowId = moves.ids.get(target.rowId) ?? target.rowId;
+  followRowRekeyMoves(unitTable, unitSaves);
+  const unitMarks: Pick<DirtyCellState, "mark" | "confirm"> = {
+    mark: (rowId, columnKey) => dirty.value.mark(rowId, columnKey),
+    confirm: (rowId, columnKey) => {
+      if (!disposed) dirty.value.confirm(rowId, columnKey);
     },
-  });
+  };
   const trackUnit = (edits: readonly BatchRowEdit<TRow>[], result: unknown) => {
     for (const edit of edits)
       for (const [columnKey, value] of Object.entries(edit.patch)) {
         const column = options.value.columns.find(
           (item) => item.key === columnKey
         );
-        dirty.value.mark(edit.rowId, columnKey);
-        const target = { rowId: edit.rowId };
-        savingRows.add(target);
-        void unitSaves
-          .track({
-            rowId: edit.rowId,
-            columnKey,
-            previous: edit.row,
-            attempted: value,
-            previousValue: column ? readCellValue(edit.row, column) : undefined,
-            result,
-          })
-          .then((saved) => {
-            savingRows.delete(target);
-            if (saved && !disposed)
-              dirty.value.confirm(target.rowId, columnKey);
-          });
+        trackDirtyCell(unitMarks, unitSaves, {
+          rowId: edit.rowId,
+          columnKey,
+          previous: edit.row,
+          attempted: value,
+          previousValue: column ? readCellValue(edit.row, column) : undefined,
+          result,
+        });
       }
     return result;
   };

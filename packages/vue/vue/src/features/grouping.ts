@@ -7,10 +7,12 @@ import {
 import {
   coreGrouping,
   devWarn,
+  groupFunctionsAnew,
   groupingIgnoredWarning,
   groupingProjectionBundle,
   groupingSourceOf,
   projectGrouping,
+  rememberedGroupTotals,
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 import { parseGroupBy } from "@adapttable/core/grouping";
@@ -70,6 +72,15 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
     enabled: context.active,
   }));
   const paging = useGroupPaging(context.active);
+  const groupAggregates = computed(() => options.value.groupAggregates);
+  const groupTotals = computed(
+    () =>
+      groupAggregates.value &&
+      rememberedGroupTotals(groupAggregates.value, (read) => {
+        const totals = computed(read);
+        return () => totals.value;
+      })
+  );
   const projected = computed(() => {
     const value = options.value;
     return projectGrouping({
@@ -79,10 +90,12 @@ function useGrouping<TRow>(context: FeatureMountContext<TRow>): void {
       locale: toValue(context.options.value.locale),
       getRowId: context.table.rowKey,
       collapsedGroupIds: collapse.value.collapsedGroupIds,
-      groupAggregates: value.groupAggregates,
+      ...groupFunctionsAnew({
+        groupAggregates: groupTotals.value,
+        groupSort: value.groupSort,
+        groupFilter: value.groupFilter,
+      }),
       groupFooters: value.groupFooters,
-      groupSort: value.groupSort,
-      groupFilter: value.groupFilter,
       groupPageSize: value.groupPageSize,
       groupRowPageSize: value.groupRowPageSize,
       paging: paging.value.paging,

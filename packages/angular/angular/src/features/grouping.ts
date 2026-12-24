@@ -11,11 +11,13 @@ import {
 } from "@adapttable/angular";
 import {
   coreGrouping,
+  groupFunctionsAnew,
   groupingIgnoredWarning,
   groupingProjectionBundle,
   groupingSourceOf,
   projectedGroupingSource,
   projectGrouping,
+  rememberedGroupTotals,
 } from "@adapttable/core/binding";
 import { createTableEngine } from "@adapttable/core/engine";
 
@@ -32,6 +34,8 @@ const GROUPING_IMPLEMENTATION: GroupingImplementation = {
   paging: injectGroupPaging,
   sourceOf: groupingSourceOf,
   ignoredWarning: groupingIgnoredWarning,
+  totals: rememberedGroupTotals,
+  anew: groupFunctionsAnew,
   project: projectGrouping,
   bundle: groupingProjectionBundle,
 };

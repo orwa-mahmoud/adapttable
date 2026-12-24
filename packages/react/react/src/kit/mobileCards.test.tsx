@@ -217,7 +217,7 @@ describe("a card's title line", () => {
     renderCard,
   }: Readonly<{
     cards: ReturnType<typeof cardsOf>;
-    renderCard?: KitTableProps<Row>["renderCard"];
+    renderCard?: NonNullable<KitTableProps<Row>["renderCard"]>;
   }>) {
     const [urlAdapter] = useState(() => createMemoryAdapter(""));
     const source = useFrontendData<Row>({

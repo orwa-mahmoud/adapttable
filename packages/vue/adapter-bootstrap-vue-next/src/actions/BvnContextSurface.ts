@@ -43,7 +43,7 @@ export const BvnContextSurface = defineComponent(
     return () => {
       const ticket = session.draw();
       if (!ticket) return null;
-      const { at, isCurrent, close } = ticket;
+      const { at, close } = ticket;
       // One key press can reach both the dropdown's own Escape handling and
       // the menu's keys; together they make one close request.
       let requested = false;

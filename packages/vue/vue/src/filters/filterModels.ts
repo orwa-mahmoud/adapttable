@@ -103,7 +103,8 @@ export function useFilterOptions<TRow>(
             if (!current) return;
             loaded.value = { options: [], loading: false, error };
             devWarn(
-              `async options for filter "${toValue(definition).key}" failed to load.`
+              `async options for filter "${toValue(definition).key}" failed to load.`,
+              error
             );
           }
         );

@@ -169,12 +169,12 @@ function virtualScrollEndHandler<TRow>(
  * get a stable class and skip the host callback (they are not leaf rows).
  */
 function buildRowClassName<TRow>(
-  rowClassName: ((row: TRow, index: number) => string | undefined) | undefined
+  rowClassName: (row: TRow, index: number) => string | undefined
 ): (record: GroupedDataRecord<TRow>, index: number) => string {
   return (record, index) => {
     if (isAdaptTableExtraRow(record)) return "adapttable-extra-row";
     if (isAdaptTableGroupRow(record)) return "adapttable-group-row";
-    return rowClassName?.(record, index) ?? "";
+    return rowClassName(record, index) ?? "";
   };
 }
 
