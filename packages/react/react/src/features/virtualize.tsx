@@ -21,6 +21,7 @@ import {
 } from "@adapttable/core/binding";
 import { type ReactNode, useMemo } from "react";
 
+import { useNativePrint } from "../virtual/nativePrint";
 import { RowScrollContext } from "../virtual/rowScroll";
 import { useCardGrid } from "../virtual/useCardGrid";
 import { useKeyedVirtualizer } from "../virtual/useTableVirtualization";
@@ -68,6 +69,9 @@ function VirtualChromeBody<TRow>({
   );
 }
 
+/** A list that scrolls with the page has no box to open for a print. */
+const NO_BOX = (): null => null;
+
 /** The entries of a keyed window that is not a card list. */
 const NO_CARDS: readonly CardLineItem[] = [];
 
@@ -83,8 +87,14 @@ export function KeyedWindow({
   children,
   listRoot,
   cards,
+  printBox,
   ...options
 }: KeyedWindowSlotProps): ReactNode {
+  const printing = useNativePrint(
+    printBox !== undefined,
+    listRoot,
+    printBox ?? NO_BOX
+  );
   const measured = useMeasuredWindowScrollMargin(
     options.enabled &&
       options.getScrollElement === undefined &&
@@ -125,9 +135,10 @@ export function KeyedWindow({
         : undefined,
     [entries, lined, lines, measureLine]
   );
-  if (!lined) return children({ ...virtualization, scrollToIndex });
+  if (!lined) return children({ ...virtualization, scrollToIndex, printing });
   return children({
     ...cardLineWindow(lines, virtualization, measureCard),
+    printing,
     scrollToIndex: (index) => {
       const line = cardLineOf(lines, index);
       if (line >= 0) scrollToIndex(line);

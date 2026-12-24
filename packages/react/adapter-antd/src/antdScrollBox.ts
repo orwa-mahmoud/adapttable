@@ -79,6 +79,30 @@ export function useAntdBodyBox(
   );
 }
 
+/** Reads the box the rows on screen scroll in, whichever body draws them. */
+export function useAntdDrawnBox(
+  table: RefObject<AntdTableRef | null>,
+  root: RefObject<HTMLElement | null>
+): () => HTMLElement | null {
+  const { getPrefixCls } = useContext(ConfigProvider.ConfigContext);
+  const prefix = getPrefixCls("table");
+  return useCallback(() => {
+    const drawn = table.current;
+    // Without antd's table the rows are cards, whose box carries this part.
+    if (!drawn) {
+      return (
+        root.current?.querySelector<HTMLElement>(
+          '[data-adapttable-part="scroll-box"]'
+        ) ?? null
+      );
+    }
+    return (
+      boxOf(drawn, `${prefix}-${BOX_CLASS.body}`) ??
+      boxOf(drawn, `${prefix}-${BOX_CLASS.virtual}`)
+    );
+  }, [prefix, root, table]);
+}
+
 /** The table's own box: a table nested in a row comes after it. */
 function boxOf(
   table: AntdTableRef | null,

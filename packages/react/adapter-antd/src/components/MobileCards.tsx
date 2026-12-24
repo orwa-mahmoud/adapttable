@@ -637,6 +637,8 @@ export function MobileCards<TRow>(
      * `undefined` to render every source row (the non-windowed default).
      */
     rowEntries?: readonly VirtualTableRow<TRow>[];
+    /** The place of the first grouped or tree entry, among all of them. */
+    firstEntry?: number;
     /** Spacer height (px) reserving the rows scrolled off the top. */
     paddingTop?: number;
     /** Spacer height (px) reserving the rows still below the window. */

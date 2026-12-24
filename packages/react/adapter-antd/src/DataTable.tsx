@@ -112,7 +112,11 @@ import {
   useAntdRowScroll,
   useAntdRowScrollHandles,
 } from "./antdRowScroll";
-import { useAntdBodyBox, useAntdScrollBox } from "./antdScrollBox";
+import {
+  useAntdBodyBox,
+  useAntdDrawnBox,
+  useAntdScrollBox,
+} from "./antdScrollBox";
 import {
   ANTD_ACTIONS_COLUMN_WIDTH,
   buildColumns,
@@ -848,6 +852,8 @@ interface CardWindow<TRow> {
   rowEntries: readonly VirtualTableRow<TRow>[] | undefined;
   grouping: GroupingState<TRow> | undefined;
   tree: TreeState<TRow> | undefined;
+  /** The place of the first entry drawn, among all of them. */
+  firstEntry?: number;
   paddingTop: number;
   paddingBottom: number;
   measureElement?: (node: Element | null) => void;
@@ -933,6 +939,7 @@ function AntdCardWindow<TRow>({
   scrollTarget,
   attachBox,
   props,
+  printing,
   enabled,
   children,
 }: Readonly<
@@ -947,6 +954,8 @@ function AntdCardWindow<TRow>({
     /** The table's shared scroll callback, which loads pages for a box. */
     attachBox: (node: HTMLElement | null) => void;
     props: Readonly<ComposedProps<TRow>>;
+    /** The page is being printed, so every card is drawn. */
+    printing: boolean;
     /** Whether the table draws cards a window can apply to. */
     enabled: boolean;
     children: (window: CardWindow<TRow>) => ReactNode;
@@ -1012,6 +1021,7 @@ function AntdCardWindow<TRow>({
             return [{ row, index: rowIndices?.get(key) ?? index, key }];
           }),
         }),
+    firstEntry: indices[0],
     paddingTop,
     paddingBottom,
     measureElement,
@@ -1028,7 +1038,9 @@ function AntdCardWindow<TRow>({
     listRoot: scrollRef,
     children: (window) => (
       <>
-        {children(enabled && window.enabled ? windowed(window) : whole)}
+        {children(
+          enabled && window.enabled && !printing ? windowed(window) : whole
+        )}
         <KeyedScrollRegistration
           targetRef={scrollTarget}
           keys={keys}
@@ -1054,8 +1066,20 @@ interface GroupRowWindow extends Pick<
 /** The height a grouped table's row is taken to have until it is measured. */
 const GROUPED_ROW_SIZE_PX = 56;
 
+/** How much of the table is drawn now. */
+interface DrawnPart {
+  /** The grouped entries in the window, when a grouped table is windowed. */
+  readonly window: KeyedWindow | undefined;
+  /** The page is being printed, so every row is drawn. */
+  readonly printing: boolean;
+}
+
+/** Everything, on the screen. */
+const WHOLE: DrawnPart = { window: undefined, printing: false };
+
 /**
- * Window a grouped desktop table's entries, when a window is on offer.
+ * Window a grouped desktop table's entries, when a window is on offer, and
+ * follow the page's printing for every body.
  *
  * antd renders through its own `<Table>`, and its virtual mode cannot hold
  * group headers, so the entries are windowed through `KEYED_WINDOW`, which only
@@ -1074,9 +1098,10 @@ function AntdGroupingWindow<TRow>({
   props: Readonly<ComposedProps<TRow>>;
   /** The table's chrome, for whether its body can take a window. */
   chrome: ReturnType<typeof useTableChrome<TRow>>;
-  children: (window: KeyedWindow | undefined) => ReactNode;
+  children: (drawn: DrawnPart) => ReactNode;
 }>): ReactNode {
   const filled = useFeatureSlotFilled(KEYED_WINDOW);
+  const drawnBox = useAntdDrawnBox(rowScroll.table, chrome.rootRef);
   const bodyBox = useAntdBodyBox(rowScroll.table);
   const entries = grouping?.entries;
   // The window measures a new list of keys from the start.
@@ -1084,7 +1109,7 @@ function AntdGroupingWindow<TRow>({
     () => entries?.map((entry) => entry.key) ?? [],
     [entries]
   );
-  if (!filled) return children(undefined);
+  if (!filled) return children(WHOLE);
   // A grouped page is eligible like any long list: its headers and footers
   // outgrow the page size.
   const enabled =
@@ -1100,9 +1125,13 @@ function AntdGroupingWindow<TRow>({
     scrollMargin: props.virtualScrollMargin,
     getScrollElement: props.maxHeight == null ? undefined : bodyBox,
     listRoot: chrome.rootRef,
-    children: (window) => (
+    printBox: props.virtualize === true ? drawnBox : undefined,
+    children: ({ printing = false, ...window }) => (
       <>
-        {children(enabled && window.enabled ? window : undefined)}
+        {children({
+          window: enabled && window.enabled && !printing ? window : undefined,
+          printing,
+        })}
         <KeyedScrollRegistration
           targetRef={rowScroll.groups}
           keys={keys}
@@ -1965,13 +1994,14 @@ function AntdBody<TRow>({
       props={props}
       chrome={view.chrome}
     >
-      {(window) => (
+      {({ window, printing }) => (
         <AntdViewBody<TRow>
           view={view}
           headerOffset={headerOffset}
           props={props}
           grouping={grouping}
           groupWindow={window}
+          printing={printing}
           rowScroll={rowScroll}
         />
       )}
@@ -1985,6 +2015,7 @@ function AntdViewBody<TRow>({
   props,
   grouping,
   groupWindow,
+  printing,
   rowScroll,
 }: Readonly<{
   view: DataTableShellResult<TRow>;
@@ -1994,6 +2025,8 @@ function AntdViewBody<TRow>({
   grouping: GroupingState<TRow> | undefined;
   /** Which of them the desktop table draws, when it is windowed. */
   groupWindow: KeyedWindow | undefined;
+  /** The page is being printed, so every row is drawn. */
+  printing: boolean;
   rowScroll: AntdRowScroll;
 }>) {
   const c = view.chrome;
@@ -2021,7 +2054,8 @@ function AntdViewBody<TRow>({
   const treeEntries = tree?.entries;
   useAntdScrollBox({
     table: rowScroll.table,
-    kind: desktopBoxOf(c, virtualBody, props.maxHeight),
+    // A print opens the box, whose end then says nothing.
+    kind: printing ? undefined : desktopBoxOf(c, virtualBody, props.maxHeight),
     attach: view.tableProps.virtualScrollRef,
     hasNextPage: source.hasNextPage && !source.error,
     loadNext: () => {
@@ -2390,6 +2424,7 @@ function AntdViewBody<TRow>({
         scrollTarget={rowScroll.cards}
         attachBox={view.tableProps.virtualScrollRef}
         props={props}
+        printing={printing}
         enabled={
           props.virtualize === true &&
           c.body === "mobile" &&
@@ -2429,8 +2464,10 @@ function AntdViewBody<TRow>({
             renderCard={props.renderCard}
             size={size}
             bordered={bordered}
-            virtualize={virtualBody}
-            maxHeight={props.maxHeight}
+            // antd's virtual table sizes itself from the rows it has measured,
+            // so a print takes its plain one, at its full height.
+            virtualize={virtualBody && !printing}
+            maxHeight={virtualBody && printing ? undefined : props.maxHeight}
             sticky={sticky}
             dataSource={dataSource}
             rowSelection={rowSelection}
