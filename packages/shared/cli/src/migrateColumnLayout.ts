@@ -70,10 +70,12 @@ const LAYOUT_ATTRIBUTE =
 /** A layout handed to a tag, in each way a framework writes it. */
 const TAG_LAYOUT = new RegExp(
   [
-    // Vue templates.
-    String.raw`(?<!\w)(?::|v-bind:|v-model:)${LAYOUT_ATTRIBUTE}\s*=`,
+    // Vue templates; `:column-layout` alone passes the name it spells.
+    String.raw`(?<!\w)(?::|v-bind:|v-model:)${LAYOUT_ATTRIBUTE}(?=[\s=/>])`,
     // Angular templates.
     String.raw`\[\(?${LAYOUT_PROP}\)?\]\s*=\s*["']`,
+    // JSX.
+    String.raw`(?<![\w:.-])${LAYOUT_ATTRIBUTE}=\{`,
   ].join("|"),
   "g"
 );
@@ -86,6 +88,9 @@ const PROPS_LAYOUT = new RegExp(
 /** The features a tag binds in a template, up to their expression. */
 const BOUND_FEATURES =
   /(\[features\]|(?<!\w)(?::|v-bind:)features)\s*=\s*(["'])/;
+/** Vue's `:features`, which binds the name it spells. */
+const NAMED_FEATURES = /(?<!\w):features(?=[\s/>])/;
+const JSX_FEATURES = /(?<![\w:.-])features=(?=\{)/;
 /** The features in the props of a render call, up to their expression. */
 const PROPS_FEATURES = /(?<=[{,]\s*)features\s*(?::|(?=[,}]))/;
 
@@ -107,6 +112,22 @@ const NAMED_ENTRY = new RegExp(
   "g"
 );
 
+/** What stands before props handed over as one object. */
+const BEFORE_PROPS = [
+  // `...props`, in an object or in JSX.
+  String.raw`\.\.\.(?:this\.)?`,
+  // Vue's `v-bind="props"`.
+  String.raw`\bv-bind\s*=\s*["']\s*`,
+  // `h(DataTable, props)`.
+  String.raw`^\w+\(\s*[\w$]+(?:<[^()]*>)?\s*,\s*`,
+].join("|");
+
+/** Those props, held: their name, or the bracket that opens them. */
+const PROPS_OBJECT = new RegExp(
+  String.raw`(?:${BEFORE_PROPS})(\{|${NAME})`,
+  "g"
+);
+
 const TEMPLATE_URL = /\btemplateUrl\s*:\s*(["'`])([^"'`]+)\1/;
 
 const SCRIPT_SETUP = /<script\b[^>]*\ssetup\b/i;
@@ -117,6 +138,9 @@ const TABLE_TAGS =
 
 /** A tag's opening `<name`, whatever the name. */
 const TAG_START = /(?<![\w$])<[A-Za-z][\w.-]*/g;
+/** The same with its type arguments, as JSX may write them. */
+const TAG_NAME = /<[\w.-]+(?:<[^>]*>)?/y;
+
 /** The host's own `columnLayout`: declared, listed or a parameter. */
 const HOST_NAMES = [
   /\b(?:const|let|var|function|class|as)\s+columnLayout\b/,
@@ -170,10 +194,13 @@ function markupsOf(file: SourceText, readBeside: ReadBeside): Markup[] {
 
 /** The index after the tag that opens at `at`. */
 function afterTag(text: string, at: number): number {
-  let index = at + 1;
+  TAG_NAME.lastIndex = at;
+  let index = TAG_NAME.test(text) ? TAG_NAME.lastIndex : at + 1;
   while (index < text.length && text.charAt(index) !== ">") {
     const char = text.charAt(index);
-    if (char === '"' || char === "'") index = afterNext(text, char, index + 1);
+    if (char === "{") index = afterBracket(text, index);
+    else if (char === '"' || char === "'")
+      index = afterNext(text, char, index + 1);
     else index += 1;
   }
   return index + 1;
@@ -188,21 +215,33 @@ function tagAround(text: string, at: number): Range | undefined {
     .at(-1);
 }
 
+/** The names the file calls a kit's table by, as one pattern. */
+function tableNames(imports: readonly ImportStatement[]): string {
+  const renamed = imports
+    .filter(({ from }) => from.startsWith(SCOPE))
+    .flatMap(({ names }) => names)
+    .filter(({ imported }) => imported === "DataTable")
+    .map(({ local }) => literally(local));
+  return [...new Set(["DataTable", ...renamed])].join("|");
+}
+
 /** Every table of the markup: a kit's by its name, any other by its layout. */
-function tablesOf(text: string): Table[] {
+function tablesOf(text: string, names: string): Table[] {
   const tables = new Map<number, Table>();
-  const tags = String.raw`(?<![\w$])<(?:DataTable|${TABLE_TAGS})(?![\w.-])`;
+  const tags = String.raw`(?<![\w$])<(?:${names}|${TABLE_TAGS})(?![\w.-])`;
   for (const { index } of text.matchAll(new RegExp(tags, "g"))) {
     const end = afterTag(text, index);
     tables.set(index, { start: index, end, call: false });
   }
-  const calls = String.raw`\bh\(\s*DataTable\b`;
+  const calls = String.raw`\b(?:h|createVNode)\(\s*(?:${names})\b`;
   for (const { index } of text.matchAll(new RegExp(calls, "g"))) {
     const end = afterBracket(text, text.indexOf("(", index));
     tables.set(index, { start: index, end, call: true });
   }
-  for (const { index } of text.matchAll(TAG_LAYOUT)) {
+  for (const { index, 0: written } of text.matchAll(TAG_LAYOUT)) {
     const tag = tagAround(text, index);
+    // Outside a tag, `columnLayout={` is code of another kind.
+    if (!tag && written.endsWith("{")) continue;
     const { start, end } = tag ?? { start: index, end: index };
     const layoutAt = tables.get(start)?.layoutAt ?? index;
     tables.set(start, { start, end, call: false, layoutAt });
@@ -309,6 +348,28 @@ function featuresArrayAt(
   return object && propertyArrayAt(host.file.code, property, object);
 }
 
+/** The props of a table that are written as objects of this file. */
+function propsOf(
+  { file }: Host,
+  markup: Markup,
+  table: Table,
+  tables: readonly Table[]
+): Range[] {
+  // A template file is not this file's text, and Angular spreads no props.
+  if (markup.template) return [];
+  const own = ownText(markup.text, table, tables);
+  const props: Range[] = table.call ? [table] : [];
+  for (const { index, 0: found, 1: value = "" } of own.matchAll(PROPS_OBJECT)) {
+    const start = table.start + index + found.length - value.length;
+    const object =
+      value === "{"
+        ? { start, end: afterBracket(markup.text, start) }
+        : valueOf(file.code, value);
+    if (object) props.push(object);
+  }
+  return props;
+}
+
 /** Where the props of a table name its layout, when they do. */
 function layoutInProps(
   text: string,
@@ -331,7 +392,14 @@ function tagFeatures(own: string, start: number): Expression | undefined {
     const writtenIn = bound[1]?.startsWith("[") ? "angular" : "vue";
     return { at: start + from, text, writtenIn };
   }
-  return undefined;
+  const named = NAMED_FEATURES.exec(own);
+  if (named)
+    return { at: start + named.index, text: "features", writtenIn: "vue" };
+  const jsx = JSX_FEATURES.exec(own);
+  if (!jsx) return undefined;
+  const from = jsx.index + jsx[0].length;
+  const text = own.slice(from + 1, afterBracket(own, from) - 1);
+  return { at: start + from + 1, text, writtenIn: "script" };
 }
 
 /** The features a table is handed, by its tag or by its props. */
@@ -506,14 +574,15 @@ function readTables(
   host: Host,
   markups: readonly Markup[]
 ): { count: number; laidOut: LaidOutTable[] } {
+  const names = tableNames(host.imports);
   const laidOut: LaidOutTable[] = [];
   let count = 0;
   for (const markup of markups) {
     const { text } = markup;
-    const tables = tablesOf(text);
+    const tables = tablesOf(text, names);
     count += tables.length;
     for (const table of tables) {
-      const props = table.call ? [table] : [];
+      const props = propsOf(host, markup, table, tables);
       const layoutAt = table.layoutAt ?? layoutInProps(text, props, tables);
       if (layoutAt === undefined) continue;
       const features = featuresOf(text, table, props, tables);

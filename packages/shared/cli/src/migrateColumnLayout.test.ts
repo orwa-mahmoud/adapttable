@@ -589,4 +589,104 @@ const features = [selection()];
       expect(migrate(code).changed).toBe(false);
     });
   });
+
+  describe("finds a table however it is written", () => {
+    it("reads Vue JSX", () => {
+      const { code, issues } =
+        migrate(`import { DataTable } from "@adapttable/naive-ui";
+const features = [selection()];
+export const People = () => (
+  <section>
+    <p>Don't sort</p>
+    <DataTable<Person>
+      rowDetail={(row) => (row.age > 3 ? <Card title={row.name} /> : null)}
+      features={features}
+      columnLayout={layout}
+    />
+    <DataTable features={[filters()]} defaultColumnLayout={{ hidden: [] }} />
+    <DataTable features={[filters()]} />
+  </section>
+);
+const columnLayout={ hidden: [] };
+`);
+      expect(issues).toEqual([]);
+      expect(code).toContain("features = [applyColumnLayout(), selection()]");
+      expect(code).toContain(
+        "features={[applyColumnLayout(), filters()]} defaultColumnLayout"
+      );
+      expect(code).toContain("<DataTable features={[filters()]} />");
+      expect(migrate(code).changed).toBe(false);
+    });
+
+    it("reads Vue's same-name shorthand", () => {
+      const { code } = migrate(`<script setup>
+import { DataTable } from "@adapttable/quasar";
+const columnLayout = { hidden: ["email"] };
+const features = [selection()];
+</script>
+<template><DataTable :features :column-layout /></template>
+`);
+      expect(code).toContain("features = [applyColumnLayout(), selection()]");
+    });
+
+    it("keeps a prop the shorthand reads", () => {
+      const { code } = migrate(`<script setup lang="ts">
+import { DataTable } from "@adapttable/quasar";
+defineProps<{ columnLayout: Layout }>();
+const features = [selection()];
+</script>
+<template><DataTable :features :column-layout /></template>
+`);
+      expect(code).toContain("features = [applyColumnLayout(), selection()]");
+    });
+
+    it.each([
+      ["a render call's props", "h(DataTable, tableProps);"],
+      ["a typed render call's props", "h(DataTable<Person>, tableProps);"],
+      ["spread props", "h(DataTable, { data, ...tableProps });"],
+      ["JSX props", "const page = <DataTable {...tableProps} />;"],
+      ["a renamed table's props", "h(PeopleTable, tableProps);"],
+      ["createVNode", "createVNode(DataTable, tableProps);"],
+    ])("reads %s", (_, drawn) => {
+      const { code, issues } =
+        migrate(`import { DataTable, DataTable as PeopleTable } from "@adapttable/naive-ui";
+const tableProps = {
+  columnLayout: layout,
+  features: [selection()],
+};
+${drawn}
+`);
+      expect(issues).toEqual([]);
+      expect(code).toContain("features: [columnLayout(), selection()]");
+    });
+
+    it("reads props a template binds as one object", () => {
+      const page = (props: string) => `<script setup>
+import { DataTable } from "@adapttable/quasar";
+const wide = [selection()];
+const tableProps = { defaultColumnLayout: layout, features: wide };
+</script>
+<template><DataTable v-bind="${props}" /></template>
+`;
+      expect(migrate(page("tableProps")).code).toContain(
+        "wide = [columnLayout(), selection()]"
+      );
+      expect(
+        migrate(page("{ columnLayout: layout, features: wide }")).code
+      ).toContain("wide = [columnLayout(), selection()]");
+      const chosen = migrate(
+        page("{ columnLayout: layout, features: size === 'a,b' ? wide : [] }")
+      );
+      expect(chosen.changed).toBe(false);
+      expect(chosen.issues).toHaveLength(1);
+    });
+
+    it("leaves props that name no layout alone", () => {
+      const source = `import { DataTable } from "@adapttable/naive-ui";
+const tableProps = { features: [selection()] };
+h(DataTable, tableProps);
+`;
+      expect(migrate(source)).toMatchObject({ changed: false, issues: [] });
+    });
+  });
 });
