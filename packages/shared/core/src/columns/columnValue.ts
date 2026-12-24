@@ -5,7 +5,7 @@
  */
 
 /** Where a generated accessor keeps the reader of the value it paints. */
-const VALUE = Symbol.for("adapttable.columnValue");
+const VALUE = /* @__PURE__ */ Symbol.for("adapttable.columnValue");
 
 interface Accessor<TRow, TValue> {
   (row: TRow): TValue;

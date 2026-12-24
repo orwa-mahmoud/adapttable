@@ -22,7 +22,7 @@ export const CARD_MIN_WIDTH_REM = 18;
  *
  * @public
  */
-export const CARD_GRID_COLUMNS = `repeat(auto-fill, minmax(min(100%, ${String(CARD_MIN_WIDTH_REM)}rem), 1fr))`;
+export const CARD_GRID_COLUMNS = `repeat(auto-fill, minmax(min(100%, ${CARD_MIN_WIDTH_REM}rem), 1fr))`;
 
 /**
  * The card list's layout. The kit adds its own gap and padding.

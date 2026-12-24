@@ -29,9 +29,10 @@ export type { RowPatch };
  *
  * @public
  */
-export const STREAMED_ROW_PATCHES: RowPatchOptions = Object.freeze({
-  rekeyUpdates: true,
-});
+export const STREAMED_ROW_PATCHES: RowPatchOptions =
+  /* @__PURE__ */ Object.freeze({
+    rekeyUpdates: true,
+  });
 
 /**
  * The change one frame's patches make, as an updater for the host's setter.
