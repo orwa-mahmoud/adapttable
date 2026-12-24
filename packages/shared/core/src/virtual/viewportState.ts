@@ -42,15 +42,17 @@ export interface BodyChrome<TRow> {
 
 /**
  * How many items the infinite sentinel counts as rendered: grouped entries
- * when grouping renders, the source rows otherwise.
+ * when grouping renders, the open rows of a tree, the source rows otherwise.
+ * A page that draws nothing new, such as the children of a closed row, does
+ * not ask for the page after it.
  *
  * @public
  */
 export function bodySentinelCount<TRow>(
-  chrome: Pick<BodyChrome<TRow>, "grouping" | "source">
+  chrome: Pick<BodyChrome<TRow>, "grouping" | "source" | "tree">
 ): number {
-  if (chrome.grouping) return chrome.grouping.entries.length;
-  return chrome.source.rows.length;
+  const entries = chrome.grouping?.entries ?? chrome.tree?.entries;
+  return entries?.length ?? chrome.source.rows.length;
 }
 
 /**

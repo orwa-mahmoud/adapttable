@@ -592,3 +592,54 @@ describe("tree column", () => {
     }
   );
 });
+
+describe("an endless tree", () => {
+  it("stops loading when a page only adds rows under a closed one", async () => {
+    // The marker stays in view: a page that draws nothing pushes it nowhere.
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        #live = true;
+        readonly #report: (entries: object[]) => void;
+        constructor(report: (entries: object[]) => void) {
+          this.#report = report;
+        }
+        observe() {
+          setTimeout(() => {
+            if (this.#live) this.#report([{ isIntersecting: true }]);
+          });
+        }
+        disconnect() {
+          this.#live = false;
+        }
+      }
+    );
+    const branch: readonly Row[] = Array.from({ length: 200 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${String(index)}`,
+      team: "Core",
+      score: index,
+      parent: index === 0 ? undefined : "0",
+    }));
+    const scope = effectScope();
+    const shell = scope.run(() =>
+      useDataTableShell({
+        ...options,
+        data: branch,
+        paginationMode: "infinite",
+        defaults: { limit: 5 },
+        features: [tree<Row>({ getParentId: (row) => row.parent })],
+      })
+    )!;
+    const { ref } = shell.table.loadMoreAttrs();
+    if (typeof ref !== "function") throw new Error("missing ref");
+    ref(document.createElement("div"), {});
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100);
+    });
+    expect(shell.source.value.rows.length).toBeLessThanOrEqual(10);
+    expect(shell.table.canLoadMore.value).toBe(true);
+    scope.stop();
+    vi.unstubAllGlobals();
+  });
+});

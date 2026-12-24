@@ -238,6 +238,7 @@ export type {
 import type { TableGrouping } from "../grouping/tableGrouping";
 import { frontendRowModelOf } from "../source/rowModel";
 import { rowDetailOver } from "../tree/tableRowDetail";
+import type { TableTree } from "../tree/tableTree";
 import { injectColumnWindow } from "../virtual/columnWindow";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
@@ -1514,6 +1515,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       signal<Signal<ColumnLayout<TRow>> | undefined>(undefined)
     );
     this.noticeUnappliedLayout(resources, () => layoutRef() !== undefined);
+    // The tree is made over the table, so the table reads it through a signal.
+    const treeRef = resources.use("tree-ref", [], () =>
+      signal<Signal<TableTree<TRow> | undefined> | undefined>(undefined)
+    );
     const columnRename = () => {
       const rename = liveOptions().onColumnRename;
       return typeof rename === "function"
@@ -1547,6 +1552,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         columnLayout: this.columnLayout,
         defaultColumnLayout: this.defaultColumnLayout(),
         liveColumnLayout: computed(() => layoutRef()?.()),
+        drawnCount: computed(() => treeRef()?.()?.entries.length),
         get onColumnRename() {
           return columnRename();
         },
@@ -1929,6 +1935,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           }
         )
     );
+    treeRef.set(tree);
     this.windowFacts.set(() => {
       const current = source();
       const mode = views?.state().mode;
@@ -2563,7 +2570,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
             : drawnScrollBox();
         }),
         enabled: viewTable.canLoadMore,
-        itemCount: computed(() => table.source().rows.length),
+        itemCount: computed(
+          () => treeRef()?.()?.entries.length ?? table.source().rows.length
+        ),
         loadMore: table.loadMore,
         injector,
       })

@@ -19,7 +19,7 @@ export function virtualizeTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { columnLayout, virtualize } = kit.features;
+  const { columnLayout, tree, virtualize } = kit.features;
   return collectConformanceTests(({ describe, it, beforeEach, afterEach }) => {
     /**
      * Virtualized bodies through the each kit table: a list that starts down the
@@ -303,6 +303,26 @@ export function virtualizeTests(
         box.dispatchEvent(new Event("scroll"));
         await settle();
         expect(drawn()).toBe(PAGE * 2);
+      });
+
+      it("stops when a page only adds rows under a closed one", async () => {
+        const fixture = await mount({
+          data: Array.from({ length: 200 }, (_row, index) => ({
+            id: String(index),
+            c0: String(index),
+            parent: index === 0 ? "" : "0",
+          })),
+          defaults: { limit: PAGE },
+          features: [
+            tree<Item>({ getParentId: (row) => row.parent || undefined }),
+          ],
+        });
+        await new Promise((resolve) => {
+          setTimeout(resolve, 100);
+        });
+        await fixture.whenStable();
+        expect(drawn()).toBe(1);
+        expect(document.querySelector(kitSelector("load-more"))).not.toBeNull();
       });
     });
   });

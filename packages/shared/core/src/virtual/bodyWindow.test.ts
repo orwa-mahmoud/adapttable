@@ -549,6 +549,16 @@ describe("bodySentinelCount", () => {
       })
     ).toBe(2);
   });
+
+  it("counts the open rows of a tree, not the children closed under them", () => {
+    expect(
+      bodySentinelCount({
+        ...UNGROUPED,
+        source: source(),
+        tree: { entries: [treeEntry(ROWS[0]!)] },
+      })
+    ).toBe(1);
+  });
 });
 
 describe("watchBoxEnd", () => {

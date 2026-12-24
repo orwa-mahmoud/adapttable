@@ -398,6 +398,7 @@ export function useDataTableShell<TRow>(
   // declared.
   const layoutModel = state.get(columnLayoutModelKey<TRow>());
   const liveColumnLayout = () => layoutModel.value?.value;
+  const drawnCount = computed(() => tree.value?.entries.length);
   const table = useDataTable(() => ({
     ...resolved.value,
     liveColumnLayout,
@@ -405,6 +406,7 @@ export function useDataTableShell<TRow>(
     forceMobile: isMobile,
     source: viewSource,
     selection: rowSelection.value,
+    drawnCount,
     stickyTop: resolved.value.maxHeight != null ? 0 : resolved.value.stickyTop,
   }));
   watch(

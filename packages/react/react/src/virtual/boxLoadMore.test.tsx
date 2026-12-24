@@ -13,6 +13,7 @@ import type { ColumnDef } from "../columnDef";
 import { useTableFeatures } from "../features/featureHost";
 import { FeatureProviders } from "../features/providers";
 import type { TableFeature } from "../features/tableFeature";
+import { tree } from "../features/tree";
 import { virtualize } from "../features/virtualize";
 import {
   type KitTable,
@@ -23,6 +24,7 @@ import { views } from "../views/views";
 
 interface Row {
   readonly id: string;
+  readonly parent?: string;
 }
 
 const PAGE = 20;
@@ -185,4 +187,17 @@ it("loads by the marker while the page scrolls", async () => {
   show({ data: ROWS.slice(0, 60) });
   await settle();
   expect(loaded()).toBe(60);
+});
+
+it("stops when a page only adds rows under a closed one", async () => {
+  const branch = ROWS.map((row, index) =>
+    index === 0 ? row : { ...row, parent: "r0" }
+  );
+  show({
+    data: branch,
+    features: [tree<Row>({ getParentId: (row) => row.parent })],
+  });
+  await settle();
+  expect(loaded()).toBeLessThanOrEqual(PAGE * 2);
+  expect(screen.getByTestId("marker")).toBeInTheDocument();
 });
