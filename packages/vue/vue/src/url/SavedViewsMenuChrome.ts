@@ -18,6 +18,7 @@ import { scheduleTick } from "../scheduleTick";
 import { useScopeActivity } from "../store";
 import type { SavedViewsControlProps } from "../viewControls/contracts";
 import type { ViewControlButtonProps } from "../viewControls/viewControlsChrome";
+import { useViewControlTarget } from "./viewControlTarget";
 
 export interface SavedViewsMenuSlots {
   readonly Trigger: (props: ViewControlButtonProps) => VNodeChild;
@@ -40,9 +41,12 @@ export interface SavedViewsMenuSlots {
 export interface SavedViewsMenuChromeProps extends SavedViewsControlProps {
   readonly slots: SavedViewsMenuSlots;
 }
+/** Never the key of a row, which is the name the reader gave the view. */
+const ERROR_KEY = Symbol("views-error");
 export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
   (props: SavedViewsMenuChromeProps) => {
     const active = useScopeActivity();
+    const target = useViewControlTarget();
     const open = shallowRef(false);
     const name = shallowRef("");
     const root = shallowRef<HTMLElement | null>(null);
@@ -213,6 +217,7 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
               attrs: {
                 ...parts("views-delete", names.viewsDelete),
                 type: "button",
+                style: target.value,
                 disabled: view.readOnly === true,
                 "aria-label": `${props.labels.deleteView}: ${view.name}`,
                 onClick: () => {
@@ -235,7 +240,7 @@ export const SavedViewsMenuChrome = /*#__PURE__*/ defineComponent(
       // Named, as a library may drop the empty place of a line that is not
       // drawn: the field a reader types in must stay the same one.
       const errorAttrs: Attrs = {
-        key: "error",
+        key: ERROR_KEY,
         ...parts("views-error", names.viewsError),
         role: "alert",
       };

@@ -41,6 +41,7 @@ Vue tables answer as the React and Angular ones do.
 - The command palette keeps the active command in view, and a screen reader hears when nothing matches.
 - The assistant's receipt says each change in words to a screen reader, and its arrow points the way the table reads.
 - `useSavedViews()` returns `error`: why the last change was not kept, or the list did not load.
+- `SavedViewsPanel` takes the `error` of `useSavedViews()` and says under the views that they could not be updated.
 - A column layout or editing feature added to or taken from `features` applies at once.
 - A windowed table counts the real height of the rows it drew first, in Naive UI and Nuxt UI too.
 - A tree branch that is loading keeps its spinner, and a failed load closes it, when the app passes a new `onLoadChildren` meanwhile.

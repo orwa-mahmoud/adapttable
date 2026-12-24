@@ -98,15 +98,20 @@ export function savedViewNameTests(
     }
 
     const views: readonly SavedView[] = [{ name: "Mine", search: "" }];
-    function panel(onRename: (from: string, to: string) => void) {
-      const ignore = () => undefined;
+    const ignore = () => undefined;
+    function panel(
+      onRename: (from: string, to: string) => void = ignore,
+      error?: unknown,
+      shown = views
+    ) {
       return h(kit.SavedViewsPanel, {
-        views,
+        views: shown,
         onApply: ignore,
         onRename,
         onMove: ignore,
         onSetDefault: ignore,
         onRemove: ignore,
+        error,
       });
     }
     const field = () =>
@@ -256,6 +261,59 @@ export function savedViewNameTests(
       find(`button[aria-label="${labels.deleteView}: Team"]`).click();
       await settle();
       said();
+    });
+
+    it("says in the panel too that a change was not kept", async () => {
+      const error = shallowRef<unknown>();
+      // A view may be called anything, the word for what went wrong too.
+      const named = [{ name: "error", search: "" }];
+      await mount(() => panel(ignore, error.value, named));
+      const line = () => document.querySelector(part("views-error"));
+      expect(line()).toBeNull();
+      error.value = new Error("HTTP 507 at /api/views");
+      await settle();
+      expect(line()?.textContent?.trim()).toBe(labels.savedViewsError);
+      expect(line()?.getAttribute("role")).toBe("alert");
+      expect(document.querySelectorAll(part("saved-view-row"))).toHaveLength(1);
+      error.value = undefined;
+      await settle();
+      expect(line()).toBeNull();
+    });
+
+    it.each([
+      ["24px", "a desktop", false],
+      ["44px", "a phone", true],
+    ])("deletes a view with a button of %s on %s", async (size, _on, phone) => {
+      // jsdom has no layout: the sizes the button asks for are what counts.
+      const before = globalThis.matchMedia;
+      cleanup.push(() => vi.stubGlobal("matchMedia", before));
+      vi.stubGlobal("matchMedia", (media: string) => ({
+        media,
+        matches: phone && media.includes("max-width"),
+        onchange: null,
+        addEventListener: ignore,
+        removeEventListener: ignore,
+        addListener: ignore,
+        removeListener: ignore,
+        dispatchEvent: () => false,
+      }));
+      const store: SavedViewsStore = {
+        list: () => Promise.resolve([...views]),
+        save: () => Promise.resolve(),
+        remove: () => Promise.resolve(),
+      };
+      const expectSize = (button: HTMLElement) => {
+        expect(button.style.minWidth).toBe(size);
+        expect(button.style.minHeight).toBe(size);
+      };
+      await openMenu({ storageKey: "sizes", store });
+      expectSize(find(part("views-delete")));
+      await mount(() => panel());
+      expectSize(
+        find(
+          `${part("saved-view-row")} button[aria-label="${labels.deleteView}: Mine"]`
+        )
+      );
     });
 
     it("Escape clears a new name first and closes the menu next", async () => {
