@@ -18,14 +18,18 @@ import {
 } from "./filters/filterForm";
 import { useHeaderFilterOverlay } from "./filters/headerFilterOverlay";
 import { useFilterOptions } from "./filters/useFilterOptions";
+import { useFormulaUrlState } from "./formula/useFormulaUrlState";
 import { useOverlayTransition } from "./hooks/useOverlayTransition";
 import { useFullscreen } from "./layout/useFullscreen";
 import { useHorizontalOverflow } from "./layout/useHorizontalOverflow";
 import { useOffsetHeight } from "./layout/useOffsetHeight";
 import { useStickyToolbarLayout } from "./layout/useStickyToolbarLayout";
+import { usePivotUrlState } from "./pivot/pivotUrlState";
+import { useChangedCellFlash } from "./rows/changedCellFlash";
 import { useHighlight } from "./rows/useHighlight";
 import { useSelection } from "./selection/useSelection";
 import { useFrontendData } from "./source/useFrontendData";
+import { useRowPatchStream } from "./stream/useRowPatchStream";
 import { useLazyChildren } from "./tree/useLazyChildren";
 import { createMemoryAdapter } from "./url/adapter";
 import { useColumnLayoutUrlState } from "./url/useColumnLayoutUrlState";
@@ -124,6 +128,11 @@ const hooks: Record<string, () => object> = {
   useLazyChildren: () => useLazyChildren<Person>(lazyChildren),
   useSearchInput: () => useSearchInput("", noop),
   usePlainChromeBodyData: usePlainBody,
+  usePivotUrlState: () => usePivotUrlState({ urlAdapter }),
+  useFormulaUrlState: () => useFormulaUrlState({ urlAdapter }),
+  useChangedCellFlash: () => useChangedCellFlash({ enabled: true }),
+  useRowPatchStream: () =>
+    useRowPatchStream<Person>({ getRowId: rowKey, onPatch: noop }),
 };
 
 it.each(Object.entries(hooks))(

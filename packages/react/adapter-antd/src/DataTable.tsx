@@ -892,7 +892,8 @@ function AntdCardWindow<TRow>({
   const [scrollRef, listRef] = useScrollBox();
   const listStyle = mobileCardListStyle(props.maxHeight);
   const inBox = props.maxHeight != null;
-  const keys = rows.map((row) => rowKey(row));
+  // The window measures a new list of keys from the start.
+  const keys = useMemo(() => rows.map((row) => rowKey(row)), [rows, rowKey]);
   const finish = (window: KeyedWindow) => (
     <>
       {cardsFor(window)}
@@ -978,7 +979,12 @@ function AntdGroupingWindow<TRow>({
   children: (grouping: GroupingBundle<TRow> | undefined) => ReactNode;
 }>): ReactNode {
   const filled = useFeatureSlotFilled(KEYED_WINDOW);
-  const keys = grouping?.entries.map((entry) => entry.key) ?? [];
+  const entries = grouping?.entries;
+  // The window measures a new list of keys from the start.
+  const keys = useMemo(
+    () => entries?.map((entry) => entry.key) ?? [],
+    [entries]
+  );
   // A grouped page is eligible like any long list: its headers and footers
   // outgrow the page size.
   const eligible =

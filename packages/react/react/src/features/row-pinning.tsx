@@ -90,37 +90,39 @@ function LivePinning<TRow>({
   });
   const groupingArmed = useFeatureState(GROUPING_STATE) !== undefined;
   const treeArmed = useFeatureState(TREE_STATE) !== undefined;
+  // Every row holds the actions, so they stay the same objects until a pin, a
+  // label or the host's own actions change.
+  const { pinToTop, pinToBottom, unpinRow } = chrome.table.labels;
+  const labels = useMemo(
+    () => ({ pinToTop, pinToBottom, unpinRow }),
+    [pinToTop, pinToBottom, unpinRow]
+  );
   const rowPinning = useLiveRowPinning({
     requested,
     blocked: groupingArmed || treeArmed,
     pinnedRowIds,
     onPinnedRowIdsChange,
     getRowId: chrome.getRowId,
-    labels: {
-      pinToTop: chrome.table.labels.pinToTop,
-      pinToBottom: chrome.table.labels.pinToBottom,
-      unpinRow: chrome.table.labels.unpinRow,
-    },
+    labels,
   });
   // Pin entries ride the same trailing column as the host's row actions, so
   // they are appended rather than given a column of their own.
   const upstream = useFeatureState(ROW_ACTIONS_STATE) as
     RowActionsState<TRow> | undefined;
-  const { rowActions, hasRowActions } = withRowPinActions({
-    rowActions: upstream?.rowActions,
-    hasRowActions: upstream?.hasRowActions ?? false,
-    pinning: rowPinning !== undefined,
-    pins: rowPinning?.actions ?? [],
-    actionsHidden: chrome.columnLayout.isHidden(ACTIONS_COLUMN_KEY),
-  });
+  const actionsHidden = chrome.columnLayout.isHidden(ACTIONS_COLUMN_KEY);
   const actions = useMemo(
     (): RowActionsState<TRow> => ({
       rowMutations:
         upstream?.rowMutations ?? (NO_ROW_MUTATIONS as RowMutationsState<TRow>),
-      rowActions,
-      hasRowActions,
+      ...withRowPinActions({
+        rowActions: upstream?.rowActions,
+        hasRowActions: upstream?.hasRowActions ?? false,
+        pinning: rowPinning !== undefined,
+        pins: rowPinning?.actions ?? [],
+        actionsHidden,
+      }),
     }),
-    [upstream?.rowMutations, rowActions, hasRowActions]
+    [upstream, rowPinning, actionsHidden]
   );
   return (
     <FeatureStateScope stateKey={ROW_PINNING_STATE} value={rowPinning}>

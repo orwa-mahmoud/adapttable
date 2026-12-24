@@ -82,8 +82,13 @@ export function FindBarChrome({
   // The control or cell find was opened from: focus returns there when the
   // bar closes, unless a match or another control has it.
   const opener = useRef<HTMLElement | null>(null);
+  // A kit's input may hand the same field over again on every redraw. Only a
+  // field that arrives takes the focus.
+  const taken = useRef<{ focus: () => void } | null>(null);
   const takeFocus = useCallback((field: { focus: () => void } | null) => {
-    if (field && opener.current === null) {
+    if (field === null || field === taken.current) return;
+    taken.current = field;
+    if (opener.current === null) {
       const active = document.activeElement;
       if (active instanceof HTMLElement) opener.current = active;
     }
@@ -95,6 +100,7 @@ export function FindBarChrome({
     return () => {
       const back = opener.current;
       opener.current = null;
+      taken.current = null;
       if (back) refocusOnceLost(() => [back]);
     };
   }, [open]);

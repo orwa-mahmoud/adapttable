@@ -128,7 +128,10 @@ function EditingAssembly<TRow>({
   rowEditing,
   batch,
 }: Readonly<EditingAssemblyProps<TRow>>): ReactNode {
-  const onCellEdit = props.onCellEdit;
+  // The props are new whenever the table draws; what the cells read of them is
+  // not.
+  const { onCellEdit, rowEditIcons, editActivation } = props;
+  const featureHost = featureHostOf(props);
   const editing = useMemo(
     () =>
       armed
@@ -139,7 +142,7 @@ function EditingAssembly<TRow>({
             saving,
             dirty,
             rowEditing,
-            rowEditIcons: props.rowEditIcons,
+            rowEditIcons,
             batch,
             lifecycle,
             conflict,
@@ -149,8 +152,8 @@ function EditingAssembly<TRow>({
               takeTheirs: chrome.table.labels.takeTheirs,
               theirsValue: chrome.table.labels.theirsValue,
             },
-            featureHost: featureHostOf(props),
-            activation: props.editActivation,
+            featureHost,
+            activation: editActivation,
           }
         : undefined,
     [
@@ -168,12 +171,13 @@ function EditingAssembly<TRow>({
       chrome.table.labels.keepMine,
       chrome.table.labels.takeTheirs,
       chrome.table.labels.theirsValue,
-      props,
+      rowEditIcons,
+      featureHost,
+      editActivation,
     ]
   );
 
   const { rootRef } = chrome;
-  const { editActivation } = props;
   useEffect(() => {
     const root = rootRef.current;
     return armed && root ? openEditorFromCell(root, editActivation) : undefined;

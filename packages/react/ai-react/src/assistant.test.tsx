@@ -74,9 +74,8 @@ const newSession = (patch: Partial<AgentObservation> = {}): AgentSession =>
 /**
  * One session per test, held across renders.
  *
- * A session is stable identity in a real table — it comes from feature state
- * — and the controller treats a NEW one as a new table, so building one
- * inside the render callback would reset the conversation on every render.
+ * The controller treats a NEW session as a new table, so building one inside
+ * the render callback would reset the conversation on every render.
  */
 function useHeldSession(patch: Partial<AgentObservation> = {}): AgentSession {
   const held = useRef<AgentSession | undefined>(undefined);

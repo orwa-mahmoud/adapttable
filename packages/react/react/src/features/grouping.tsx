@@ -233,7 +233,11 @@ export function LiveGrouping<TRow>({
     ]
   );
 
-  const viewSource = projectedGroupingSource(source, projected);
+  // The drawn rows, find's matches and the edit sessions follow this object.
+  const viewSource = useMemo(
+    () => projectedGroupingSource(source, projected),
+    [source, projected]
+  );
   const next = {
     ...chrome,
     source: viewSource,

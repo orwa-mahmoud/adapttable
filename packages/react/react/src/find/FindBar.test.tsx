@@ -63,6 +63,33 @@ describe("FindBar", () => {
     });
   });
 
+  it("leaves the focus where the reader moved it when the bar draws again", () => {
+    // A kit whose input takes a new ref on every render.
+    const Search: typeof findBarTestSlots.Search = (props) =>
+      findBarTestSlots.Search({
+        ...props,
+        focusRef: (field) => props.focusRef(field),
+      });
+    const page = (query: string) => (
+      <>
+        <button type="button">Elsewhere</button>
+        <FindBarChrome
+          slots={{ ...findBarTestSlots, Search }}
+          find={stateFor({ query })}
+        />
+      </>
+    );
+    const { rerender } = render(page("a"));
+    expect(part("find-input")).toHaveFocus();
+    const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+    elsewhere.focus();
+
+    rerender(page("ad"));
+
+    expect(part("find-input")).toHaveValue("ad");
+    expect(elsewhere).toHaveFocus();
+  });
+
   it("reports what the reader types", () => {
     const find = stateFor();
     render(<FindBarChrome slots={findBarTestSlots} find={find} />);

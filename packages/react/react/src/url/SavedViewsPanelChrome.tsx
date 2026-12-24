@@ -252,11 +252,13 @@ export function SavedViewsPanelChrome({
   );
 
   // Focus when the element arrives rather than in an effect: kits portal or
-  // mount their inputs a tick later, and an effect would run too early.
+  // mount their inputs a tick later, and an effect would run too early. A
+  // redraw hands the same element over again, and that one takes no focus.
   const field = useRef<HTMLInputElement | null>(null);
   const focusOnArrival = (element: HTMLInputElement | null) => {
+    if (element === null || element === field.current) return;
     field.current = element;
-    element?.focus();
+    element.focus();
   };
 
   const commit = () => {

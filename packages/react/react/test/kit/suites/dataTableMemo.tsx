@@ -7,7 +7,7 @@ import {
   createMemoryAdapter,
   useFrontendData,
 } from "@adapttable/react";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { expect, vi } from "vitest";
 
@@ -23,6 +23,7 @@ export function dataTableMemoTests(
   kit: ReactKitUnderTest
 ): readonly ConformanceTest[] {
   const { DataTable, render } = kit;
+  const { findInTable, rowActions, rowPinning } = kit.features;
   return collectConformanceTests(({ describe, it }) => {
     /**
      * Desktop row memoization acceptance: unchanged rows must NOT re-render
@@ -104,6 +105,50 @@ export function dataTableMemoTests(
         expect(screen.getByText("Alice")).toBeInTheDocument();
         expect(screen.getByText("Bob")).toBeInTheDocument();
         expect(accessor).not.toHaveBeenCalled();
+      });
+
+      // A drawn row asks each of its actions whether to show.
+      const drawn = vi.fn((_row: Row) => false);
+      const open = {
+        key: "open",
+        label: "Open",
+        onClick: () => undefined,
+        isHidden: drawn,
+      };
+
+      it("draws no row again on a search keystroke while rows can be pinned", () => {
+        mount({ features: [rowActions<Row>([open]), rowPinning()] });
+        expect(drawn).toHaveBeenCalled();
+        drawn.mockClear();
+        fireEvent.change(screen.getByLabelText("Search"), {
+          target: { value: "ali" },
+        });
+        expect(screen.getByLabelText("Search")).toHaveValue("ali");
+        expect(drawn).not.toHaveBeenCalled();
+      });
+
+      it("draws no row again on a search keystroke while find marks a match", async () => {
+        mount({
+          urlSync: false,
+          features: [rowActions<Row>([open]), findInTable({ button: true })],
+        });
+        const part = (name: string) =>
+          document.querySelector<HTMLElement>(
+            `[data-adapttable-part="${name}"]`
+          )!;
+        fireEvent.click(part("find-button"));
+        fireEvent.change(part("find-input"), { target: { value: "ali" } });
+        await waitFor(() => {
+          expect(document.querySelectorAll("[data-cell-match]")).toHaveLength(
+            1
+          );
+        });
+        drawn.mockClear();
+        fireEvent.change(screen.getByLabelText("Search"), {
+          target: { value: "b" },
+        });
+        expect(screen.getByLabelText("Search")).toHaveValue("b");
+        expect(drawn).not.toHaveBeenCalled();
       });
 
       it("prefetch reaches the rendered rows through the shell", () => {

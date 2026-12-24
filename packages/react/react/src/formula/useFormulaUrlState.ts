@@ -13,6 +13,7 @@
 import { type FormulaColumnSpec } from "@adapttable/core";
 import type { UseFormulaUrlStateResult } from "@adapttable/core/formula";
 
+import { useKept } from "../hooks/useKept";
 import type { UrlStateAdapter } from "../url/adapter";
 import { useUrlSlice } from "../url/useUrlSlice";
 export type { UseFormulaUrlStateResult } from "@adapttable/core/formula";
@@ -51,5 +52,5 @@ export function useFormulaUrlState(
   const [formulas, onFormulasChange] = useUrlSlice(options, formulaSlice, {
     defaultFormulas: options.defaultFormulas,
   });
-  return { formulas, onFormulasChange };
+  return useKept({ formulas, onFormulasChange });
 }

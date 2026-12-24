@@ -25,6 +25,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { useKept } from "../hooks/useKept";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 export type { RowPatchEvent } from "@adapttable/core";
 export type { ChangedCellFlashState } from "@adapttable/core/binding";
@@ -99,11 +100,11 @@ export function useChangedCellFlash(
     [isFlashing]
   );
 
-  return {
+  return useKept({
     isFlashing,
     isRowFlashing,
     flashProps,
     mark: store.mark,
     clear: store.clear,
-  };
+  });
 }

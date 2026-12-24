@@ -10,13 +10,17 @@ import {
 } from "@adapttable/react/adapter";
 import {
   Checkbox as AntCheckbox,
+  type CheckboxRef,
   Input as AntInput,
+  type InputRef,
+  type RefSelectProps,
   Select as AntSelect,
 } from "antd";
 import type { CSSProperties } from "react";
 
 import { editableCellSlots } from "./kitControls";
 import { useMobileTarget } from "./mobileTarget";
+import { useSteadyRef } from "./useSteadyRef";
 
 const FULL_WIDTH = { width: "100%" } as const;
 
@@ -45,10 +49,10 @@ function Checkbox({
   onCheckedChange,
   onKeyDown,
 }: Readonly<KitCellCheckboxProps>) {
-  const { focusRef } = ctrl;
+  const field = useSteadyRef<CheckboxRef>(ctrl.focusRef);
   return (
     <AntCheckbox
-      ref={focusRef}
+      ref={field}
       data-adapttable-part="edit-cell-editor"
       aria-label={label}
       checked={checked}
@@ -72,12 +76,12 @@ function MultiSelect({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  const { focusRef } = ctrl;
+  const field = useSteadyRef<RefSelectProps>(ctrl.focusRef);
   return (
     <AntSelect
       mode="multiple"
       status={statusOf(ctrl.error)}
-      ref={focusRef}
+      ref={field}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}
@@ -97,11 +101,11 @@ function Select({
   aria,
   onKeyDown,
 }: Readonly<KitCellEditorProps>) {
-  const { focusRef } = ctrl;
+  const field = useSteadyRef<RefSelectProps>(ctrl.focusRef);
   return (
     <AntSelect
       status={statusOf(ctrl.error)}
-      ref={focusRef}
+      ref={field}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}
@@ -122,11 +126,11 @@ function Input({
   type,
   onKeyDown,
 }: Readonly<KitCellInputProps>) {
-  const { focusRef } = ctrl;
+  const field = useSteadyRef<InputRef>(ctrl.focusRef);
   return (
     <AntInput
       status={statusOf(ctrl.error)}
-      ref={focusRef}
+      ref={field}
       data-adapttable-part="edit-cell-editor"
       {...aria}
       aria-label={label}

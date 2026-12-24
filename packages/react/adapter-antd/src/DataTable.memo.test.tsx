@@ -19,6 +19,16 @@ describe("rows antd draws", () => {
     name: string;
   }
   const { DataTable } = kit;
+  const {
+    batchEditing,
+    cellNavigation,
+    columnMenu,
+    editHistory,
+    editing,
+    grouping,
+    pinnedSummaryRows,
+    rowPinning,
+  } = kit.features;
   const ROWS: Row[] = ["Alice", "Bob", "Carla"].map((name) => ({
     id: name,
     name,
@@ -30,7 +40,11 @@ describe("rows antd draws", () => {
   const bulkActions = [{ key: "x", label: "X", onClick: () => undefined }];
   const drawn = vi.fn((_row: Row): undefined => undefined);
 
-  function mount() {
+  function mount(
+    extra: Partial<Omit<Parameters<typeof DataTable<Row>>[0], "mode">> = {
+      bulkActions,
+    }
+  ) {
     const adapter = createMemoryAdapter("");
     function Harness() {
       const source = useFrontendData<Row>({
@@ -45,12 +59,13 @@ describe("rows antd draws", () => {
           columns={columns}
           rowKey={rowKey}
           rowClassName={drawn}
-          bulkActions={bulkActions}
           forceMobile={false}
+          {...extra}
         />
       );
     }
     render(<Harness />);
+    expect(drawn).toHaveBeenCalled();
     drawn.mockClear();
   }
 
@@ -65,6 +80,48 @@ describe("rows antd draws", () => {
     const search = screen.getByLabelText("Search");
     fireEvent.change(search, { target: { value: "a" } });
     expect(search).toHaveValue("a");
+    expect(drawn).not.toHaveBeenCalled();
+  });
+
+  const typeInSearch = () => {
+    const search = screen.getByLabelText("Search");
+    fireEvent.change(search, { target: { value: "a" } });
+    expect(search).toHaveValue("a");
+  };
+
+  const write = () => undefined;
+  const composed: [
+    over: string,
+    features: Parameters<typeof DataTable<Row>>[0]["features"],
+  ][] = [
+    ["groups and a column menu", [grouping("name"), columnMenu()]],
+    ["pinned rows", [rowPinning()]],
+    [
+      "a pinned total",
+      [pinnedSummaryRows<Row>({ bottom: [{ id: "all", name: "All" }] })],
+    ],
+    ["editable cells with undo", [editing<Row>(write), editHistory()]],
+    [
+      "a batch of edits and a column menu",
+      [batchEditing<Row>(write), columnMenu()],
+    ],
+  ];
+  it.each(composed)("draws none for a letter typed over %s", (_, features) => {
+    mount({ features });
+    typeInSearch();
+    expect(drawn).not.toHaveBeenCalled();
+  });
+
+  it("draws none for a letter typed beside a range that can be filled", () => {
+    mount({ features: [cellNavigation({ onFill: write })] });
+    const cell = (address: string) =>
+      document.querySelector<HTMLElement>(`[data-grid-cell="${address}"]`)!;
+    fireEvent.mouseDown(cell("0:0"));
+    fireEvent.mouseDown(cell("1:0"), { shiftKey: true });
+    fireEvent.mouseUp(cell("1:0"));
+    expect(document.querySelectorAll("[data-cell-selected]")).toHaveLength(2);
+    drawn.mockClear();
+    typeInSearch();
     expect(drawn).not.toHaveBeenCalled();
   });
 

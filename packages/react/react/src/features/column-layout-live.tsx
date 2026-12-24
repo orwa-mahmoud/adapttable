@@ -51,6 +51,12 @@ function LiveColumnLayout<TRow>({
     columnGroups: flattened.groups,
   });
   const { visibleColumns, state } = columnLayout;
+  // The grouped model and the edit sessions read these: a new list rebuilds
+  // them.
+  const allColumns = useMemo(
+    () => applyReactColumnNames(declaredColumns, state.names),
+    [declaredColumns, state.names]
+  );
   const { isMobile, droppedColumns } = chrome;
   const columns = useMemo(
     () =>
@@ -92,10 +98,7 @@ function LiveColumnLayout<TRow>({
     <FeatureStateScope stateKey={COLUMN_SIZING_STATE} value={sizing}>
       {children({
         ...chrome,
-        allColumns: applyReactColumnNames(
-          declaredColumns,
-          columnLayout.state.names
-        ),
+        allColumns,
         columns,
         columnLayout: { ...columnLayout, pinOffset },
         columnGroups: flattened.groups,
