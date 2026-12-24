@@ -574,14 +574,18 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
   min-block-size: 44px;
   flex-shrink: 0;
 }
-/* A value to edit wraps from the line's start, as plain cells do. */
+/* A value to edit starts and wraps where plain cells do. */
 .adapttable-nuxt [data-adapttable-part="edit-cell-activate"] {
+  padding-inline: 0;
   justify-content: flex-start;
   text-align: start;
 }
 .adapttable-nuxt-card [data-adapttable-part="edit-cell-activate"] {
   justify-content: flex-start;
   text-align: start;
+}
+.adapttable-nuxt [data-adapttable-part="export-progress-message"] {
+  margin-block-start: 0.75rem;
 }
 .adapttable-nuxt-refreshing-label {
   display: block;

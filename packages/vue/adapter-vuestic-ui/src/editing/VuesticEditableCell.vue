@@ -90,8 +90,10 @@ Render.props = renderProps;
   overflow-wrap: break-word;
   cursor: text;
 }
-/* The value keeps the cell's type; Vuestic UI sets a button's on its content. */
+/* The value keeps the cell's type and starts where plain cells do; Vuestic UI
+ * sets a button's type and padding on its content. */
 .va-button.adapttable-vuestic-ui-edit-value .va-button__content {
+  padding-inline: 0;
   min-inline-size: 0;
   font: inherit;
 }

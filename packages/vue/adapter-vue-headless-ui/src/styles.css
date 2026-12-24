@@ -350,7 +350,7 @@
 }
 .at-headless [data-adapttable-part="sort-button"] {
   min-block-size: 28px;
-  padding: 2px 4px;
+  padding: 2px 0;
   border-color: transparent;
   background: transparent;
   color: inherit;
@@ -532,6 +532,7 @@
   border: 1px solid var(--at-headless-border);
   border-radius: var(--at-headless-radius);
   background: var(--at-headless-background);
+  box-shadow: 0 8px 28px rgb(24 34 52 / 18%);
 }
 .at-headless-progress {
   overflow: hidden;

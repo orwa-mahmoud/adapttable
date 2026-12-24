@@ -27,9 +27,11 @@
   font-weight: 600;
   background: var(--tui-background-neutral-1);
 }
-/* A heading that sorts reads as the headings beside it that do not. Naming
- * the cell keeps this ahead of the size's own font. */
+/* A heading that sorts reads as the headings beside it that do not, and starts
+ * where its cells start. Naming the cell keeps this ahead of the size's own
+ * font and padding. */
 [data-adapttable-kit="taiga-ui"] th [data-taiga-part="sort-button"] {
+  padding-inline: 0;
   color: inherit;
   font: inherit;
 }

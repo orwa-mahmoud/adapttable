@@ -343,7 +343,7 @@
 }
 .at-reka [data-adapttable-part="sort-button"] {
   min-block-size: 28px;
-  padding: 2px 4px;
+  padding: 2px 0;
   border-color: transparent;
   background: transparent;
   color: inherit;
@@ -523,6 +523,7 @@
   border: 1px solid var(--at-reka-border);
   border-radius: var(--at-reka-radius);
   background: var(--at-reka-background);
+  box-shadow: 0 8px 28px rgb(24 34 52 / 18%);
 }
 .at-reka-progress {
   overflow: hidden;

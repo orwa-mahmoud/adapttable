@@ -35,7 +35,7 @@ Headings, rows, selection and page buttons line up.
 
 - A selected row is tinted in its library's own colours, pinned cells included. The selection bar lines up with the toolbar and spaces its actions, and the checkbox column stays as narrow as its checkbox.
 - The current page is marked in the paging footer, and the page buttons sit at the end of the line, in every Vue and Angular kit. The `pager` part name is on the page buttons of every Angular kit.
-- A heading follows its column's `align` in NG-ZORRO and Spartan, and starts where its cells start in Quasar, Vuestic UI and Taiga UI.
+- A heading follows its column's `align` in NG-ZORRO and Spartan, and starts where its cells start in every kit, editable cells included.
 - A sortable heading reads like the plain headings beside it, in every Angular kit and in Nuxt UI, Quasar and Naive UI.
 - Cells are centred in their row in Radix, Nuxt UI, Vuestic UI and the Bootstrap kits, and a merged cell has a lighter fill.
 - A column-group toggle and a header's filter icon keep a small gap from the caption, in right-to-left tables too.

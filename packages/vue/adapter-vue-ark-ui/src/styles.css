@@ -388,7 +388,7 @@
 }
 .adapttable-ark-ui [data-adapttable-part="sort-button"] {
   min-block-size: 28px;
-  padding: 2px 4px;
+  padding: 2px 0;
   border-color: transparent;
   background: transparent;
   color: inherit;
@@ -570,6 +570,7 @@
   border: 1px solid var(--adapttable-ark-ui-border);
   border-radius: var(--adapttable-ark-ui-radius);
   background: var(--adapttable-ark-ui-background);
+  box-shadow: 0 8px 28px rgb(24 34 52 / 18%);
 }
 .adapttable-ark-ui-progress {
   overflow: hidden;

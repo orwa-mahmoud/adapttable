@@ -73,6 +73,7 @@ export function columnSelectionCheckbox(): StaticTableFeature {
         slots: {
           Checkbox: ({ label, checked, onToggle }) =>
             h(QuasarCheckbox, {
+              dense: true,
               control: {
                 attrs: { "aria-label": label },
                 checked,

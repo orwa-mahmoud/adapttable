@@ -18,7 +18,7 @@ export const shadcnClassNames: DataTableClassNames = {
   th: "h-11 whitespace-nowrap bg-background px-3 text-start align-middle font-medium text-muted-foreground",
   td: "bg-inherit p-3 align-middle",
   sortButton:
-    "h-auto min-h-9 justify-start border-0 p-0 shadow-none hover:bg-transparent",
+    "h-auto min-h-9 justify-start border-0 p-0 shadow-none has-[>svg]:px-0 hover:bg-transparent",
   sortIndex: "text-xs tabular-nums text-muted-foreground",
   actionsHeader:
     "bg-background px-3 text-start align-middle font-medium text-muted-foreground",
@@ -74,7 +74,7 @@ export const shadcnClassNames: DataTableClassNames = {
   groupMoreCell: "px-3 py-2",
   editableCell: "inline-flex min-w-0 flex-col gap-1",
   editCellActivate:
-    "min-w-0 max-w-full justify-start whitespace-normal px-2 text-start",
+    "min-w-0 max-w-full justify-start whitespace-normal px-0 text-start",
   editCellEditor: "w-full min-w-24",
   editCellError: "text-xs text-destructive",
   editCellSaveError: "text-xs text-destructive",

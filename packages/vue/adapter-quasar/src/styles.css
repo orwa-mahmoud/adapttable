@@ -69,6 +69,9 @@
 .adapttable-quasar-density-toggle {
   max-inline-size: 100%;
 }
+.adapttable-quasar-export [data-adapttable-part="export-progress-message"] {
+  margin: 0.75rem 0 0;
+}
 .adapttable-quasar-export [data-adapttable-part="export-progress-actions"] {
   flex-wrap: wrap;
 }
@@ -519,7 +522,10 @@
   padding-inline: 6px;
 }
 
-/* A value to edit wraps from the line's start, as plain cells do. */
+/* A value to edit starts and wraps where plain cells do. */
+.adapttable-quasar [data-adapttable-part="edit-cell-activate"] {
+  padding-inline: 0;
+}
 .adapttable-quasar [data-adapttable-part="edit-cell-activate"] .q-btn__content {
   justify-content: flex-start;
   text-align: start;
