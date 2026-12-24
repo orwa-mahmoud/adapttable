@@ -28,3 +28,8 @@ The controls of an Angular table say more to a screen reader. A group's toggle a
 - Choosing another value in a filter scrolls back to the table, as adding or removing one does.
 - The context menu's arrow keys walk past a blocked entry in Unstyled, Material, Spartan and Taiga UI, and Home and End reach its ends in every kit.
 - The Saved views menu says "Saved views could not be updated", in all 20 languages, when a view could not be saved or deleted; `labels.savedViewsError` changes the words. `adapt-saved-views-panel` shows the same line when its `error` is bound to that of `injectSavedViews`.
+- The filters drawer keeps the focus in the field being typed in Unstyled, Angular Aria and Taiga UI.
+- The row move menu closes after a move and on Escape, and a press outside cancels its question.
+- Focus returns to the button after Done in the filters card, an applied view and a header filter. It stays near a removed filter condition, a pivot field, the batch bar and a row's editors when they go away, and follows a pivot field as it moves.
+- Escape while an input method composes a word closes neither the assistant nor the command palette.
+- A checklist or a menu opened in a header or a cell is no longer cut off or covered in Unstyled, Angular Aria and ng-bootstrap.

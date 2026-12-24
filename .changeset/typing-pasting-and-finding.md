@@ -20,6 +20,7 @@
 "@adapttable/mui": patch
 "@adapttable/radix": patch
 "@adapttable/unstyled": patch
+"@adapttable/shadcn": patch
 ---
 
 - Double-clicking anywhere in an editable cell opens its editor, also below the value in a tall row. With `editActivation: "click"` one click anywhere in the cell does.
@@ -39,3 +40,6 @@
 - The arrow keys walk a menu, list or dialog opened over the table and leave the focused cell where it is.
 - A React table whose editable columns take only a paste or a fill is no longer told in development that its cells cannot be edited.
 - A click on a control in a column header, or in a panel opened from it, is that control's own and selects no column.
+- A click, a key or a drag in a dialog, a menu or a list opened from a header, a row, a card or a cell stays there: it sorts no column, opens no row, moves no column and leaves the focused cell where it is. A right-click in it opens the browser's own menu, so a filter's text field can paste.
+- In React, Escape in a cell's select editor closes its open list, and the next one cancels the edit.
+- Counted labels read right for one, two and many in every language: "1 Zelle kopiert" in German, "Show 1 more group" in English.

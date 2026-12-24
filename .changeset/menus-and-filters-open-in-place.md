@@ -44,3 +44,4 @@ Menus and filter panels open in place and read clearly.
 - MUI's multiple choice filter shows and keeps a value from a link or a saved view that its options do not list.
 - The buttons beside a saved view say which view they act on: "Delete view: Overdue".
 - A select's list opens above the pinned rows and the header in Vuestic UI.
+- In React and Angular, the Escape that closes a header filter leaves a dialog around the table open.
