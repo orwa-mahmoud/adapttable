@@ -18,7 +18,15 @@ export interface ExportPanelKit {
     readonly className: string | undefined;
   }) => VNodeChild;
   /** Draws a link of the library's own. */
-  readonly link: (attrs: Attrs, content: () => VNodeChild) => VNodeChild;
+  readonly link: (
+    attrs: {
+      readonly "data-adapttable-part": string;
+      readonly class: string | undefined;
+      readonly href: string;
+      readonly download: string;
+    },
+    content: () => VNodeChild
+  ) => VNodeChild;
 }
 
 /**

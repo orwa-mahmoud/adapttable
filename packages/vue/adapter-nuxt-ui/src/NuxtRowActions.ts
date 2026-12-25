@@ -28,6 +28,7 @@ const actionProps = {
   controls: null,
   layout: null,
   label: null,
+  dir: null,
   classNames: null,
 } satisfies Record<keyof RowActionsControlProps<unknown>, unknown>;
 

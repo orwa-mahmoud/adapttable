@@ -1,5 +1,6 @@
 import type { Attrs } from "@adapttable/vue";
 import {
+  attrsKey,
   type SelectionCheckboxControl,
   selectionCheckboxInputAttrs,
 } from "@adapttable/vue/adapter";
@@ -50,7 +51,7 @@ const INPUT_OVER_CONTROL = {
 export function arkCheckbox(control: ArkCheckboxControl) {
   const attrs = { ...selectionCheckboxInputAttrs(control.attrs) };
   const disabled = attrs.disabled === true;
-  const key = attrs.key;
+  const key = attrsKey(attrs);
   const className = attrs.class;
   delete attrs.disabled;
   delete attrs.key;
@@ -62,8 +63,7 @@ export function arkCheckbox(control: ArkCheckboxControl) {
       { class: ["adapttable-ark-ui-checkbox", className] },
       control.root ?? {},
       {
-        key:
-          typeof key === "string" || typeof key === "number" ? key : undefined,
+        key,
         checked: state,
         disabled,
         onCheckedChange: (details: { checked: boolean | "indeterminate" }) =>
