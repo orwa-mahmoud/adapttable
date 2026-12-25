@@ -41,7 +41,11 @@ const TO_VALUE = /^\]?\s*[:=]\s*["']?\s*/;
 const TYPED = /^\s*:[^=;,{}()]*=\s*/;
 /** A name in JSX braces, or alone. */
 const NAMED = /^(?:\{\s*)?(?:this\.)?([A-Za-z_$][\w$]*)/;
-const CONFIGURE = /\.configure\(\s*(?=\{)/g;
+/** The calls that take a table's sort as an option. */
+const TAKES_SORT =
+  /(?:\.configure|(?<![\w$.])(?:use|inject)TableContextMenu)\(\s*(?=\{)/g;
+/** An old name read from a carrier, which is held with how it is read. */
+const READ = /^([\w$.?!()]+?)\.sort(?:By|Dir)(\(\)|\.value)?$/;
 
 /** A pattern that takes the sort out of a query or a source. */
 const PATTERN =
@@ -305,6 +309,12 @@ class SortStep {
     const dir = propOf(props, "sortDir");
     if (!by) return;
     const isListed = propOf(props, "sortLevels") !== undefined;
+    const handedOn = this.handedOn(by.value, dir?.value);
+    if (handedOn && !isListed) {
+      if (dir) this.replace(markup, dir.whole, "");
+      this.replace(markup, memberRange(by), `sortLevels: ${handedOn}`);
+      return;
+    }
     const list = levelList(
       by.value,
       dir?.value ?? "",
@@ -322,6 +332,14 @@ class SortStep {
     // A list beside the pair already won over it.
     if (isListed) this.replace(markup, by.whole, "");
     else this.replace(markup, memberRange(by), `sortLevels: ${list ?? "[]"}`);
+  }
+
+  /** The list itself, where both old names are read from the same carrier. */
+  private handedOn(by: string, dir: string | undefined): string | undefined {
+    const [, from, unwrap = ""] = READ.exec(by.trim()) ?? [];
+    if (from === undefined || !this.carries(from)) return undefined;
+    const isPair = dir?.trim() === `${from}.sortDir${unwrap}`;
+    return isPair ? `${from}.sortLevels${unwrap}` : undefined;
   }
 
   /** Where the object that `defaults` at `at` is given opens. */
@@ -358,7 +376,7 @@ class SortStep {
       const object = this.defaultsObject(markup, index + found.length);
       if (object) this.pairOnce(object.markup, object.at);
     }
-    for (const { index, 0: found } of text.matchAll(CONFIGURE))
+    for (const { index, 0: found } of text.matchAll(TAKES_SORT))
       this.pairOnce(markup, index + found.length);
   }
 

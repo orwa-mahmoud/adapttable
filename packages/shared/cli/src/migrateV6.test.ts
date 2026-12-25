@@ -610,6 +610,14 @@ describe("one sort shape", () => {
       'const { setSortLevels } = useFrontendData({ data });\nsetSortLevels([{ key: "name", dir: "asc" }]);',
     ],
     [
+      "useTableContextMenu({ sortBy: table.sortBy, sortDir: table.sortDir, labels });",
+      "useTableContextMenu({ sortLevels: table.sortLevels, labels });",
+    ],
+    [
+      "engine.configure({ sortBy: source.value.sortBy, sortDir: source.value.sortDir });",
+      "engine.configure({ sortLevels: source.value.sortLevels });",
+    ],
+    [
       'engine.dispatch({ type: "setSort", key: "name", dir: "desc" });',
       'engine.dispatch({ type: "setSortLevels", levels: [{ key: "name", dir: "desc" }] });',
     ],
