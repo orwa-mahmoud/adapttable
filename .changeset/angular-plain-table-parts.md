@@ -40,3 +40,7 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   `rowPinning()`, from `@adapttable/<kit>/row-actions` and
   `@adapttable/<kit>/row-pinning`. Import `rowPinning()` from the kit, not from
   `@adapttable/angular/features`. `renderRowActions` needs one of the two.
+- The Filters button and its popover come with the kit's `filters()`.
+  `headerFilters()` draws filters in the header alone. A kit of your own fills
+  the `FILTERS_CONTROL` slot from its filters feature with a component over
+  `AdaptFiltersControlHost`; `FiltersViewInput` has no `form` or `trigger`.

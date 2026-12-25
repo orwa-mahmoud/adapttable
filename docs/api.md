@@ -4392,6 +4392,11 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
   for a kit to extend.
+- A kit's `filters()` fills `FILTERS_CONTROL` with the toolbar's Filters button
+  and the popover it opens. The component extends `AdaptFiltersControlHost`: a
+  `#filtersTrigger` template draws the button, a `#filtersForm` one the form's
+  slot, and `FiltersView.drawnWith` hands both (`FiltersControlParts`) to the
+  overlay.
 - `cardsFeature({ list, sortChoice })` is what a kit's `cards()` returns. The
   list extends `AdaptMobileCardsHost`; the sort choice extends
   `AdaptSortChoiceHost`, which holds its options and what a choice does.

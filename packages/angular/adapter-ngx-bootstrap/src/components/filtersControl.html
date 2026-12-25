@@ -1,0 +1,51 @@
+@let v = props().view;
+@if (v.filters; as f) {
+  <ng-template #filtersTrigger>
+    <button
+      class="btn btn-outline-secondary btn-sm"
+      type="button"
+      data-ngx-bootstrap-part="filters-button"
+      style="flex-shrink: 0; white-space: nowrap"
+      [attr.aria-expanded]="f.mode === 'popover' ? f.open() : null"
+      aria-haspopup="dialog"
+      [attr.data-active]="f.open() ? '' : null"
+      (pointerdown)="f.pointerDown()"
+      data-adapttable-part="filters-button"
+      (click)="f.click()"
+    >
+      <span
+        data-ngx-bootstrap-part="filters-icon"
+        data-adapttable-part="filters-icon"
+        style="display: inline-flex"
+        ><svg [adaptIcon]="filtersIcon"></svg
+      ></span>
+      {{ v.table.labels().filters }}
+      @if (f.count() > 0) {
+        <span
+          class="badge text-bg-secondary"
+          data-ngx-bootstrap-part="filters-count"
+          data-adapttable-part="filters-count"
+          >{{ f.count() }}</span
+        >
+      }
+    </button>
+  </ng-template>
+  <ng-template #filtersForm>
+    <ng-container
+      [adaptSlot]="filterSlots.form"
+      [adaptSlotProps]="f.form()"
+      [adaptSlotTable]="v.table"
+    />
+  </ng-template>
+  @if (f.button) {
+    @if (f.mode === "popover") {
+      <ng-container
+        [adaptSlot]="filterSlots.popover"
+        [adaptSlotProps]="f.overlay()"
+        [adaptSlotTable]="v.table"
+      />
+    } @else {
+      <ng-container [ngTemplateOutlet]="filtersTrigger" />
+    }
+  }
+}

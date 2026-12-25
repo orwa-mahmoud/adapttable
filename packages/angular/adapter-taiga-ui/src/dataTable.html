@@ -55,59 +55,11 @@
         @if (toolbar(); as content) {
           <ng-container [ngTemplateOutlet]="content" />
         }
-        @if (v.filters; as f) {
-          <ng-template #filtersTrigger>
-            <button
-              #tuiDropdownHost
-              tuiButton
-              size="s"
-              appearance="secondary"
-              type="button"
-              data-taiga-part="filters-button"
-              style="flex-shrink: 0; white-space: nowrap"
-              [attr.aria-expanded]="f.mode === 'popover' ? f.open() : null"
-              aria-haspopup="dialog"
-              [attr.data-active]="f.open() ? '' : null"
-              (pointerdown)="f.pointerDown()"
-              data-adapttable-part="filters-button"
-              (click)="f.click()"
-            >
-              <span
-                data-taiga-part="filters-icon"
-                data-adapttable-part="filters-icon"
-                style="display: inline-flex"
-                ><svg [adaptIcon]="filtersIcon"></svg
-              ></span>
-              {{ v.table.labels().filters }}
-              @if (f.count() > 0) {
-                <tui-badge-notification
-                  size="s"
-                  data-taiga-part="filters-count"
-                  data-adapttable-part="filters-count"
-                  >{{ f.count() }}</tui-badge-notification
-                >
-              }
-            </button>
-          </ng-template>
-          <ng-template #filtersForm>
-            <ng-container
-              [adaptSlot]="filterSlots.form"
-              [adaptSlotProps]="f.form()"
-              [adaptSlotTable]="v.table"
-            />
-          </ng-template>
-          @if (f.button) {
-            @if (f.mode === "popover") {
-              <ng-container
-                [adaptSlot]="filterSlots.popover"
-                [adaptSlotProps]="f.overlay()"
-                [adaptSlotTable]="v.table"
-              />
-            } @else {
-              <ng-container [ngTemplateOutlet]="filtersTrigger" />
-            }
-          }
-        }
+        <ng-container
+          [adaptSlot]="filterSlots.control"
+          [adaptSlotProps]="{ view: v }"
+          [adaptSlotTable]="v.table"
+        />
         <ng-container
           [adaptSlot]="toolbarExtrasSlot"
           [adaptSlotProps]="v.toolbarEntry()"
