@@ -89,7 +89,10 @@ function ChangeArrow(): ReactElement {
   );
 }
 
-/** The before/after pair, only when the host supplied both. */
+/**
+ * The before/after pair, only when the host supplied both. An empty text is
+ * one of them: a cell that was filled in or cleared shows its change too.
+ */
 function ChangedValue({
   receipt,
   labels,
@@ -98,7 +101,7 @@ function ChangedValue({
   readonly labels: TableLabels | undefined;
 }): ReactElement | null {
   const subject = receipt.subject;
-  if (!subject?.before || !subject.after) return null;
+  if (subject?.before === undefined || subject.after === undefined) return null;
   // Shown either way, because the reader wants to see what was asked for —
   // but only an applied edit is spoken as a change. Saying a refused or
   // still-pending one "changed" claims something the table never did, and a

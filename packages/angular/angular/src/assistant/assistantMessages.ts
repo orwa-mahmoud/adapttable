@@ -183,7 +183,8 @@ export class AdaptAssistantReceipt {
     const receipt = this.receipt();
     const before = receipt.subject?.before;
     const after = receipt.subject?.after;
-    if (!before || !after) return null;
+    // An empty text is a value: a cell filled in or cleared shows its change.
+    if (before === undefined || after === undefined) return null;
     const phrase =
       receipt.status === "executed"
         ? this.copy().assistantReceiptChange

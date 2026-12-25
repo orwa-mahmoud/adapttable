@@ -2309,7 +2309,11 @@ describe("answering a question in the reader's own words", () => {
 });
 
 describe("what a before-and-after pair is spoken as", () => {
-  function withReceipt(status: TableAssistantReceiptView["status"]) {
+  function withReceipt(
+    status: TableAssistantReceiptView["status"],
+    before = "170",
+    after = "185"
+  ) {
     mount({
       assistant: view({
         messages: [
@@ -2326,8 +2330,8 @@ describe("what a before-and-after pair is spoken as", () => {
                   kind: "edit",
                   row: "Priya Nair",
                   column: "Salary",
-                  before: "170",
-                  after: "185",
+                  before,
+                  after,
                 },
               },
             ],
@@ -2361,6 +2365,16 @@ describe("what a before-and-after pair is spoken as", () => {
     } finally {
       document.body.removeAttribute("dir");
     }
+  });
+
+  it.each([
+    ["filled in", "", "185"],
+    ["cleared", "170", ""],
+  ])("shows the change of a cell that was %s", (_how, before, after) => {
+    withReceipt("executed", before, after);
+
+    expect(part("assistant-receipt-before")?.textContent).toBe(before);
+    expect(part("assistant-receipt-after")?.textContent).toBe(after);
   });
 
   it("calls a refused edit a proposal, not a change", () => {
