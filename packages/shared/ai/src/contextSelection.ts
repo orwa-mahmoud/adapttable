@@ -134,7 +134,7 @@ export interface AgentContextSelection {
  */
 const COMMON_FIRST: readonly string[] = [
   "view.setFilters",
-  "view.setSort",
+  "view.setSortLevels",
   "view.setSearch",
   "view.setPage",
   "rows.read",

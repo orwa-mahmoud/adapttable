@@ -112,11 +112,10 @@ describe("a second change before the route has landed", () => {
   it("keeps the sort when the page is turned next", () => {
     const { adapter, landed } = route();
     const store = createTableViewStore({ adapter });
-    store.setSort("name", "desc");
+    store.setSortLevels([{ key: "name", dir: "desc" }]);
     store.setPage(2);
     expect(landed()).toMatchObject({
-      sortBy: "name",
-      sortDir: "desc",
+      sort: "name:desc",
       page: "2",
     });
   });
@@ -124,9 +123,11 @@ describe("a second change before the route has landed", () => {
   it("keeps the sort when a cursor source goes back to its first page", () => {
     const { adapter, landed } = route();
     const store = createTableViewStore({ adapter });
-    store.setSort("name", "desc");
+    store.setSortLevels([{ key: "name", dir: "desc" }]);
     store.setPage(1);
-    expect(landed()).toMatchObject({ sortBy: "name", sortDir: "desc" });
+    expect(landed()).toMatchObject({
+      sort: "name:desc",
+    });
   });
 
   it("keeps one part of the table's state when another is written", () => {

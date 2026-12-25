@@ -60,7 +60,7 @@ function context(patch: Partial<AgentObservation> = {}): AgentContext {
     observe: () => observation(patch),
     apply: {
       setPage: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
       setSearch: vi.fn(),
       setFilters: vi.fn(),
     },
@@ -80,7 +80,12 @@ function context(patch: Partial<AgentObservation> = {}): AgentContext {
           options: [{ value: "Active", label: "Active" }],
         },
       ],
-      view: { page: 2, limit: 25, search: "ada", sortBy: "status" },
+      view: {
+        page: 2,
+        limit: 25,
+        search: "ada",
+        sortLevels: [{ key: "status", dir: "asc" }],
+      },
     }
   );
 }
@@ -272,7 +277,7 @@ describe("rendering this table", () => {
       observe: () => observation(),
       apply: {
         setPage: vi.fn(),
-        setSort: vi.fn(),
+        setSortLevels: vi.fn(),
         setSearch: vi.fn(),
         setFilters: vi.fn(),
       },
@@ -518,7 +523,7 @@ describe("a capability whose guide was deferred", () => {
       observe: () => observation(),
       apply: {
         setPage: vi.fn(),
-        setSort: vi.fn(),
+        setSortLevels: vi.fn(),
         setSearch: vi.fn(),
         setFilters: vi.fn(),
       },

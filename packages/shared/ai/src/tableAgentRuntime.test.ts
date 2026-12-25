@@ -114,7 +114,7 @@ function wiredQuery(patch: Partial<Query> = {}): Query {
     setPage: vi.fn(),
     setLimit: vi.fn(),
     setSearch: vi.fn(),
-    setSort: vi.fn(),
+    setSortLevels: vi.fn(),
     ...patch,
   };
 }
@@ -129,8 +129,7 @@ function wiredView(patch: Partial<TableRuntimeView> = {}): TableRuntimeView {
       total: 60,
       defaultLimit: 10,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       extra: { team: ["Core"] },
       setExtras: vi.fn(),
       clearExtras: vi.fn(),
@@ -506,8 +505,7 @@ describe("the observation a session reads", () => {
       hasColumnOrder: true,
       hasSelection: true,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       groupBy: ["team"],
       filters: { team: ["Core"] },
       pinnedColumns: { name: "start" },
@@ -580,7 +578,7 @@ describe("the observation a session reads", () => {
       hasEdit: false,
       source: { fullDataset: false, totalCount: "loaded" },
     });
-    expect(observation.sortBy).toBeUndefined();
+    expect(observation.sortLevels).toBeUndefined();
     expect(observation.groupBy).toBeUndefined();
     expect(observation.pinnedColumns).toBeUndefined();
     expect(observation.filters).toBeUndefined();
@@ -671,8 +669,7 @@ describe("the observation a session reads", () => {
       page: 2,
       limit: 25,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       groupBy: ["team"],
       filters: { team: ["Core"] },
       pinnedColumns: { name: "start" },
@@ -868,15 +865,21 @@ describe("view operations through the runtime's own setters", () => {
     );
 
     const search = await run(session, "view.setSearch", { query: "grace" });
-    const sort = await run(session, "view.setSort", {
-      key: "name",
-      dir: "asc",
+    const sort = await run(session, "view.setSortLevels", {
+      levels: [
+        {
+          key: "name",
+          dir: "asc",
+        },
+      ],
     });
     const page = await run(session, "view.setPage", { page: 1, limit: 10 });
 
     expect([search.ok, sort.ok, page.ok]).toEqual([true, true, true]);
     expect(query.setSearch).toHaveBeenCalledWith("grace");
-    expect(query.setSort).toHaveBeenCalledWith("name", "asc");
+    expect(query.setSortLevels).toHaveBeenCalledWith([
+      { key: "name", dir: "asc" },
+    ]);
     expect(query.setLimit).toHaveBeenCalledWith(10);
     expect(query.setPage).toHaveBeenCalledWith(1);
     expect(flush).toHaveBeenCalledTimes(4);
@@ -901,7 +904,12 @@ describe("view operations through the runtime's own setters", () => {
   it("refuses a query operation the runtime does not wire", async () => {
     const { session } = probed({}, bareView());
 
-    for (const member of ["setPage", "setLimit", "setSearch", "setSort"]) {
+    for (const member of [
+      "setPage",
+      "setLimit",
+      "setSearch",
+      "setSortLevels",
+    ]) {
       const result = await callApply(session, member, 1);
       expect(result.ok).toBe(false);
       expect(result.error?.message).toBe(`${member} is not wired`);
@@ -1557,8 +1565,10 @@ describe("the capabilities a session offers", () => {
     );
 
     expect(keysOf(session)).not.toContain("view.setSearch");
-    expect(keysOf(session)).toContain("view.setSort");
-    expect(session.describe("view.setSort").key).toBe("view.setSort");
+    expect(keysOf(session)).toContain("view.setSortLevels");
+    expect(session.describe("view.setSortLevels").key).toBe(
+      "view.setSortLevels"
+    );
   });
 
   it("names rows by their keys where the table selects by an id of the host's own", async () => {
@@ -1754,8 +1764,7 @@ describe("viewInputsFromRuntime", () => {
       page: 2,
       limit: 25,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       groupBy: ["team"],
       filters: { team: ["Core"] },
       pinnedColumns: { name: "start" },
@@ -1843,11 +1852,11 @@ describe("approval helpers", () => {
 
   it("keys an exclusion list regardless of its order", () => {
     expect(exclusionKey(undefined)).toBe("");
-    expect(exclusionKey(["view.setSort", "edit.cells"])).toBe(
-      "edit.cells|view.setSort"
+    expect(exclusionKey(["view.setSortLevels", "edit.cells"])).toBe(
+      "edit.cells|view.setSortLevels"
     );
-    expect(exclusionKey(["edit.cells", "view.setSort"])).toBe(
-      exclusionKey(["view.setSort", "edit.cells"])
+    expect(exclusionKey(["edit.cells", "view.setSortLevels"])).toBe(
+      exclusionKey(["view.setSortLevels", "edit.cells"])
     );
   });
 

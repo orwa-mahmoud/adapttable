@@ -275,6 +275,7 @@ export {
   FILTER_HEADER,
   FILTER_POPOVER,
   type FilterOverlaySlotProps,
+  FILTERS_CONTROL,
   FILTERS_FORM,
   FIND_BAR,
   type FindLiveSlotProps,
@@ -936,7 +937,6 @@ export {
   type DesktopStickyPlan,
   desktopStickyPlan,
   desktopTableStyle,
-  headerSortDir,
   type LeafColumn,
   type LeafSortProps,
   type WiringReorder,
@@ -1802,6 +1802,11 @@ export {
 export type { FilterTypeOps } from "./filters/operators";
 export { FILTER_TYPE_OPS } from "./filters/operators";
 export { readRangeWidget, writeRangeWidget } from "./filters/rangeWidget";
+export {
+  createTableFilters,
+  type TableFilters,
+  treeFilter,
+} from "./filters/tableFilters";
 export type {
   ChordKeyEvent,
   FindBarKeyEvent,
@@ -2119,8 +2124,8 @@ export {
   type RowTest,
 } from "./rows/rowTest";
 export { compareValues } from "./sort/compare";
-export { nextSort } from "./sort/cycleSort";
 export { deriveSortByOptions, toolbarSortOptions } from "./sort/sortByOptions";
+export { nextSortLevels, singleSort } from "./sort/sortLevels";
 export type {
   DataTier,
   FilterOptionsLoader,
@@ -2195,7 +2200,6 @@ export {
   createTableData,
   INACTIVE_TIER_ROWS,
   tierRows,
-  treeFilter,
 } from "./source/tableData";
 export { createViewNotifier, type ViewNotifier } from "./source/viewNotifier";
 export { createControllableStore } from "./state/controllableStore";

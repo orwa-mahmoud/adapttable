@@ -20,6 +20,7 @@ import {
   serializeGroupAggregateOverrides,
 } from "../grouping/groupAggregateUrlCodec";
 import { sameGroupBy } from "../grouping/groupKeys";
+import { sameSortLevels } from "../sort/sortLevels";
 import { viewStoreActions } from "../state/localViewStore";
 import {
   createTableStore,
@@ -30,7 +31,6 @@ import {
   configureView,
   keepLoadedPages,
   replaceOverrides,
-  sameSortLevels,
   sameViewConfig,
   shallowEqual,
   type TableViewState,
@@ -61,13 +61,10 @@ import {
   PARAM_LIMIT,
   PARAM_PAGE,
   PARAM_SEARCH,
-  PARAM_SORT_BY,
-  PARAM_SORT_DIR,
   readExtra,
   readFilterTreeParam,
   readLimit,
   readPage,
-  readSortDir,
   readSortLevels,
   writeExtra,
   writeFilterTreeParam,
@@ -209,12 +206,8 @@ export function overridesFromParams(
   }
   const search = params.get(ns + PARAM_SEARCH);
   if (search !== null) out.search = search;
-  const sortBy = params.get(ns + PARAM_SORT_BY);
-  if (sortBy !== null) out.sortBy = sortBy;
-  const sortDir = readSortDir(params, ns);
-  if (sortDir) out.sortDir = sortDir;
   const sortLevels = readSortLevels(params, ns);
-  if (sortLevels.length > 0) out.sortLevels = sortLevels;
+  if (sortLevels) out.sortLevels = sortLevels;
   const groupBy = params.get(ns + PARAM_GROUP_BY);
   if (groupBy !== null) out.groupBy = splitListParam(groupBy);
   const aggregates = parseGroupAggregateOverrides(
@@ -255,27 +248,6 @@ function writeExtraParams(
 /** Whether an override needs its params written: set by the action, or moved. */
 type OverrideTouched = (key: keyof ViewOverrides, same: boolean) => boolean;
 
-/** Rewrite the sort params an action wrote or changed. */
-function writeSortOverrides(
-  params: URLSearchParams,
-  before: ViewOverrides,
-  after: ViewOverrides,
-  touched: OverrideTouched,
-  ns: string
-): void {
-  if (
-    touched("sortLevels", sameSortLevels(before.sortLevels, after.sortLevels))
-  ) {
-    writeSortLevels(params, after.sortLevels ?? [], ns);
-  }
-  if (touched("sortBy", before.sortBy === after.sortBy)) {
-    setParam(params, ns + PARAM_SORT_BY, after.sortBy);
-  }
-  if (touched("sortDir", before.sortDir === after.sortDir)) {
-    setParam(params, ns + PARAM_SORT_DIR, after.sortDir);
-  }
-}
-
 /**
  * Rewrite, in place, the params of every override an action wrote or changed:
  * exactly the params the action set, as the view state has always written
@@ -291,7 +263,11 @@ export function writeOverrides(
 ): void {
   const pages = pagesInUrl(config);
   const touched: OverrideTouched = (key, same) => written.has(key) || !same;
-  writeSortOverrides(params, before, after, touched, ns);
+  if (
+    touched("sortLevels", sameSortLevels(before.sortLevels, after.sortLevels))
+  ) {
+    writeSortLevels(params, after.sortLevels, ns);
+  }
   if (touched("search", before.search === after.search)) {
     setParam(params, ns + PARAM_SEARCH, after.search);
   }
@@ -342,7 +318,7 @@ export function writeOverrides(
  * (navigation, a router, a hand edit) is read back into the store. `defaults`
  * apply only while nothing has set a key. When the reader explicitly clears a
  * defaulted value (clearing the search, removing a filter chip, clear-all),
- * the URL records the clearing as an EMPTY-valued param (`q=`, `sortBy=`,
+ * the URL records the clearing as an EMPTY-valued param (`q=`, `sort=`,
  * `f_status=`) so the default does not instantly resurrect. Without a default
  * for the key the param is simply deleted, so URLs stay clean in the common
  * case.

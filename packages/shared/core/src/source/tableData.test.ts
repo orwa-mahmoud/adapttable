@@ -6,6 +6,7 @@ import { LiveFeatureHost } from "../features/liveFeatureHost";
 import type { FilterDef, FilterRuntime } from "../filters/filterDefs";
 import { FILTER_ENGINE_IMPL, type FilterEngine } from "../filters/filterEngine";
 import type { FilterTypeRegistry } from "../filters/filterRegistry";
+import { createTableFilters } from "../filters/tableFilters";
 import { resetDevWarnings } from "../utils/devWarn";
 import type { TableQueryListener } from "./dataTier";
 import {
@@ -55,6 +56,7 @@ function engineStub(): FilterEngine & {
     [];
   return {
     loads,
+    createTableFilters,
     buildRuntime: vi.fn((input) => {
       const runtime: FilterRuntime<Row> = {
         defs: [
@@ -85,6 +87,7 @@ function engineStub(): FilterEngine & {
 /** A structural third-party engine that predates optional runtime keys. */
 function firstRowEngine(): FilterEngine {
   return {
+    createTableFilters,
     buildRuntime({ data }) {
       return {
         defs: [],
@@ -238,8 +241,6 @@ describe("createTableData", () => {
       page: 1,
       limit: 10,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
       sortLevels: [],
       groupBy: [],
       extra: {},
@@ -397,6 +398,30 @@ describe("createTableData", () => {
     expect(table.plan(config({ engine })).filterKey).toBe(first.filterKey);
   });
 
+  it("keeps a loaded option list, and asks for it once, when every update brings a new engine", async () => {
+    const options = vi.fn(() => Promise.resolve([{ value: "o", label: "O" }]));
+    const declaredFilters: FilterDef<Row>[] = [
+      { key: "owner", type: "select", options },
+    ];
+    const table = createTableData<Row>();
+    const update = () =>
+      table.plan(
+        config({ engine: { ...FILTER_ENGINE_IMPL }, declaredFilters })
+      );
+    const told = vi.fn();
+    table.subscribe(told);
+    update();
+    table.loadOptions();
+    await vi.waitFor(() => {
+      expect(told).toHaveBeenCalledTimes(1);
+    });
+    expect(update().runtime.defs[0]?.options).toEqual([
+      { value: "o", label: "O" },
+    ]);
+    table.loadOptions();
+    expect(options).toHaveBeenCalledTimes(1);
+  });
+
   it("computes facets from the searched rows when nothing answered them", () => {
     const engine = engineStub();
     const table = createTableData<Row>();
@@ -437,8 +462,7 @@ describe("createTableData", () => {
     const moved = sourceOf({
       extra,
       page: 2,
-      sortBy: "team",
-      sortDir: "asc",
+      sortLevels: [{ key: "team", dir: "asc" }],
       isFetching: true,
     });
     const next = table.finish({ resolved: moved, frontend: moved });
@@ -580,8 +604,6 @@ describe("tier activation", () => {
     page: 1,
     limit: 10,
     search: "n",
-    sortBy: undefined,
-    sortDir: undefined,
     sortLevels: [],
     groupBy: [],
     extra: {},

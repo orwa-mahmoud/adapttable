@@ -12,11 +12,7 @@
  * adds only its own reactivity and the moment it commits.
  */
 
-import type {
-  ColumnMetadata,
-  ExtraFilters,
-  SortDirection,
-} from "../contracts/columns";
+import type { ColumnMetadata, ExtraFilters } from "../contracts/columns";
 import type {
   QueryAggregate,
   QueryFilterGroup,
@@ -111,11 +107,7 @@ export interface ServerSourceViewState {
   readonly limit: number;
   /** Committed search term. */
   readonly search: string;
-  /** Active sort column key, if any. */
-  readonly sortBy: string | undefined;
-  /** Active sort direction, if any. */
-  readonly sortDir: SortDirection | undefined;
-  /** The multi-column sort chain. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   readonly sortLevels: readonly SortLevel[];
   /** Active row-grouping keys, outermost first; empty when not grouped. */
   readonly groupBy: readonly string[];

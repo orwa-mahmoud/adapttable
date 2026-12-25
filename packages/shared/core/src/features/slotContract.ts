@@ -161,6 +161,19 @@ export const FILTER_POPOVER = featureSlotKey<FilterOverlaySlotProps>(
 );
 
 /**
+ * The toolbar's Filters button, with the popover it opens where the table
+ * shows its filters in one. The filters feature fills it, and the table draws
+ * it after the host's own toolbar content and before {@link TOOLBAR_EXTRAS}.
+ * Each binding hands over its own toolbar props and declares the key with
+ * their type.
+ *
+ * @public
+ */
+export const FILTERS_CONTROL = featureSlotKey<unknown>("filters-control", {
+  single: true,
+});
+
+/**
  * Row-detail / tree expand chevron.
  *
  * @public

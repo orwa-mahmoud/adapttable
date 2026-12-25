@@ -61,11 +61,12 @@ describe("createFlatIncrementalView", () => {
     const view = createFlatIncrementalView(ROWS, {
       getRowId: (row) => row.id,
       getSortValue: (row, key) => (key === "budget" ? row.budget : null),
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     });
     expect(view.sorted.map((row) => row.id)).toEqual(["1", "2", "3"]);
-    const next = configureFlatIncrementalView(view, { sortDir: "desc" });
+    const next = configureFlatIncrementalView(view, {
+      sortLevels: [{ key: "budget", dir: "desc" }],
+    });
     expect(next.sorted.map((row) => row.id)).toEqual(["3", "2", "1"]);
   });
 
@@ -194,8 +195,7 @@ describe("flat snapshot agrees with createIncrementalView", () => {
       getSearchText: (row: Person) => row.team,
       search: "core",
       getSortValue: sortValue,
-      sortBy: "budget",
-      sortDir: "desc" as const,
+      sortLevels: [{ key: "budget", dir: "desc" as const }],
     };
     const flat = createFlatIncrementalView([...ROWS], config);
     const full = createIncrementalView([...ROWS], config);

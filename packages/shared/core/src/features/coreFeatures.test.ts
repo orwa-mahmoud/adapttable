@@ -108,17 +108,13 @@ describe("coreFeatures — flag features", () => {
     [
       "columnSelectionCheckbox",
       "column-selection-checkbox",
-      { selectable: true, columnSelectionCheckbox: true },
+      { columnSelectionCheckbox: true },
     ],
     ["densityChooser", "density-chooser", { densityChooser: true }],
     ["dirtyIndicators", "dirty-indicators", { dirtyIndicators: true }],
     ["findInTable", "find-in-table", { findInTable: true }],
     ["fullscreen", "fullscreen", { fullscreen: true }],
-    [
-      "selectionStats",
-      "selection-stats",
-      { selectable: true, selectionStats: true },
-    ],
+    ["selectionStats", "selection-stats", { selectionStats: true }],
   ] as const)("%s has id %s and writes its flag", (name, id, expected) => {
     const made = flagFactories[name]();
     expect(made.id).toBe(id);
@@ -541,5 +537,20 @@ describe("coreFeatures — registering features", () => {
       urlState: { key: "left", adapter },
     });
     expect(patch(coreUrlState())).toEqual({ urlState: {} });
+  });
+
+  it("makes rows selectable with selection or bulk actions, not with a feature of the cells", () => {
+    const table = (...features: CoreFeature<never, never>[]) =>
+      applyTableFeatures({ features });
+    const cells = [coreColumnSelectionCheckbox(), coreSelectionStats()];
+    for (const feature of cells) {
+      expect(table(feature)).not.toHaveProperty("selectable");
+    }
+    expect(table(...cells, coreSelection())).toMatchObject({
+      selectable: true,
+      columnSelectionCheckbox: true,
+      selectionStats: true,
+    });
+    expect(table(coreBulkActions([]))).toMatchObject({ selectable: true });
   });
 });

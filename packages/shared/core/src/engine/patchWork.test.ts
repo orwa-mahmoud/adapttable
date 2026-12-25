@@ -70,7 +70,11 @@ function counted(
     ],
     filterFn: (row) => (calls.filter++, row.score % 3 !== 0),
     getSearchText: (row) => (calls.search++, row.name),
-    defaults: { search: "name", sortBy: "score", sortDir: "desc", limit: 20 },
+    defaults: {
+      search: "name",
+      sortLevels: [{ key: "score", dir: "desc" }],
+      limit: 20,
+    },
   };
 }
 
@@ -149,7 +153,7 @@ describe.each(ENGINES)("a patch on the %s engine", (_name, create) => {
     const engine = create({
       ...counted(data, { filter: 0, search: 0, sort: 0 }),
       filterFn: undefined,
-      defaults: { sortBy: "score", sortDir: "asc", limit: 100 },
+      defaults: { sortLevels: [{ key: "score", dir: "asc" }], limit: 100 },
     });
     engine.rows("full");
     const next = applyRowPatches(
@@ -164,7 +168,7 @@ describe.each(ENGINES)("a patch on the %s engine", (_name, create) => {
     const built = create({
       ...counted(next, { filter: 0, search: 0, sort: 0 }),
       filterFn: undefined,
-      defaults: { sortBy: "score", sortDir: "asc", limit: 100 },
+      defaults: { sortLevels: [{ key: "score", dir: "asc" }], limit: 100 },
     });
 
     expect(ids(engine.rows("full"))).toEqual(ids(built.rows("full")));

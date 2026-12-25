@@ -37,8 +37,6 @@ function noticeOf<TRow>(source: TableSource<TRow>): TableQuery {
     page: source.page,
     limit: source.limit,
     search: source.search,
-    sortBy: source.sortBy,
-    sortDir: source.sortDir,
     sortLevels: source.sortLevels ?? [],
     filters: source.extra,
   };
