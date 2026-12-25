@@ -17,6 +17,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import {
   filters,
   filtersWith,
@@ -105,7 +106,7 @@ function table(
         { key: "score", header: "Score" },
       ],
       rowKey: (row) => row.id,
-      features: [filters(defs, { mode, tree: true })],
+      features: [cards(), filters(defs, { mode, tree: true })],
       urlSync: false,
       forceMobile: false,
       ...extra,
@@ -389,7 +390,9 @@ describe("shadcn full filter panel", () => {
   );
 
   it("keeps a complete filter panel in mobile cards and renders a closed SSR trigger", async () => {
-    const { root } = table("drawer", { forceMobile: true });
+    const { root } = table("drawer", {
+      forceMobile: true,
+    });
     expect(root.querySelector("table")).toBeNull();
     get<HTMLButtonElement>(root, part("filters-button")).click();
     await settle();

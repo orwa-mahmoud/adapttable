@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { h, nextTick } from "vue";
 import { parse } from "vue/compiler-sfc";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { extraRows, pinnedSummaryRows, rowAppearance } from "../src/rows";
 import { mount, node } from "./mount";
@@ -64,6 +65,7 @@ describe("Element Plus card scroll ownership with actual vendor CSS", () => {
           ...base,
           forceMobile: mobile,
           features: [
+            cards(),
             pinnedSummaryRows<Row>({ bottom: [{ id: "sum", name: "Total" }] }),
             extraRows([
               { key: "note", kind: "fullWidth", render: () => "Note" },
@@ -77,10 +79,10 @@ describe("Element Plus card scroll ownership with actual vendor CSS", () => {
         '[data-adapttable-part="scroll-box"]'
       );
       expect(getComputedStyle(viewport).overflow).toBe("auto");
-      const cards = [...viewport.querySelectorAll<HTMLElement>(".el-card")];
+      const drawn = [...viewport.querySelectorAll<HTMLElement>(".el-card")];
       // On a phone two rows and the total are cards; what spans the list is the
       // kit's own surface, and no scroll container either.
-      expect(cards).toHaveLength(mobile ? 3 : 1);
+      expect(drawn).toHaveLength(mobile ? 3 : 1);
       if (mobile) {
         const note = node<HTMLElement>(
           root,
@@ -89,7 +91,7 @@ describe("Element Plus card scroll ownership with actual vendor CSS", () => {
         expect(["", "visible"]).toContain(getComputedStyle(note).overflow);
         expect(getComputedStyle(note).padding).not.toBe("");
       }
-      for (const card of cards) {
+      for (const card of drawn) {
         expect(getComputedStyle(card).overflow).toBe("visible");
         const body = node<HTMLElement>(card, ".el-card__body");
         expect(getComputedStyle(body).overflow).toBe("visible");
@@ -105,6 +107,7 @@ describe("Element Plus card scroll ownership with actual vendor CSS", () => {
         ...base,
         forceMobile: true,
         features: [
+          cards(),
           pinnedSummaryRows<Row>({ bottom: [{ id: "sum", name: "Total" }] }),
         ],
       })
@@ -132,6 +135,7 @@ describe("Element Plus card scroll ownership with actual vendor CSS", () => {
         ...base,
         forceMobile: true,
         features: [
+          cards(),
           rowAppearance<Row>({
             rowStyle: (row) => ({
               overflow: row.id === "a" ? "hidden" : undefined,

@@ -7,8 +7,9 @@ import {
   BULK_BAR,
   coreBulkActions,
   slotRender,
+  withSelectionCheckbox,
 } from "@adapttable/angular/adapter";
-import { AdaptBulkBar } from "@adapttable/taiga-ui";
+import { AdaptBulkBar, AdaptSelectionCheckbox } from "@adapttable/taiga-ui";
 
 /**
  * Actions that run against the selected rows — `@adapttable/taiga-ui/bulk-actions`.
@@ -25,7 +26,8 @@ import { AdaptBulkBar } from "@adapttable/taiga-ui";
  * @public
  */
 export function bulkActions(actions: readonly BulkAction[]): AdaptTableFeature {
-  return extendFeature(coreBulkActions(actions), [
-    slotRender(BULK_BAR, () => AdaptBulkBar),
-  ]);
+  return extendFeature(
+    withSelectionCheckbox(coreBulkActions(actions), AdaptSelectionCheckbox),
+    [slotRender(BULK_BAR, () => AdaptBulkBar)]
+  );
 }

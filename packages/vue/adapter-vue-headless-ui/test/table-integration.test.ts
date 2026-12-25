@@ -12,6 +12,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { headlessButton } from "../src/controls/basic";
 import { HeadlessPrimitive as Primitive } from "../src/controls/primitive";
 import { densityChooser } from "../src/density";
@@ -123,7 +124,7 @@ describe("Headless table over the packed binding", () => {
   it("uses real Headless combobox targets on mobile and never wraps their portal roots in labels", async () => {
     const { host } = fixture({
       forceMobile: true,
-      features: [densityChooser()],
+      features: [cards(), densityChooser()],
       dir: "rtl",
       classNames: { sortSelect: "custom-sort", rowsPerPage: "custom-limit" },
     });

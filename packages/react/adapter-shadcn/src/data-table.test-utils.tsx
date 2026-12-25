@@ -4,7 +4,6 @@ import {
   fitColumns,
   multiSort,
   resizableColumns,
-  rowActions,
   rowAppearance,
 } from "@adapttable/react/features";
 import { type DataTableProps, PaginationFooter } from "@adapttable/unstyled";
@@ -46,11 +45,13 @@ import { headerFilters } from "./header-filters";
 import { pinnedSummaryRows } from "./pinned-summary-rows";
 import { standardFeatures } from "./preset";
 import { print } from "./print";
+import { rowActions } from "./row-actions";
 import { nestedTable, rowDetail } from "./row-detail";
 import { rowPinning } from "./row-pinning";
 import { rowReorder } from "./row-reorder";
 import { savedViews } from "./saved-views";
 import { SavedViewsPanel } from "./SavedViewsPanel";
+import { search } from "./search";
 import { selection } from "./selection";
 import { sidePanel } from "./side-panel";
 import { selectionStats, statusBar } from "./status-bar";
@@ -102,6 +103,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     rowPinning,
     rowReorder,
     savedViews,
+    search,
     selection,
     selectionStats,
     sidePanel,

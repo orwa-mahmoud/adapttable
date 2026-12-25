@@ -10,6 +10,7 @@ import { defineComponent, effectScope, h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable } from "../src";
 import { bulkActions } from "../src/bulk-actions";
+import { cards } from "../src/cards";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
 import { exportCsv } from "../src/export-csv";
@@ -274,6 +275,7 @@ describe("native action controls in the real DataTable", () => {
           ...base,
           forceMobile: mobile,
           features: [
+            cards(),
             contextMenu<Row>({
               items: (target) => [
                 {
@@ -416,6 +418,7 @@ describe("native action controls in the real DataTable", () => {
         dir: "rtl",
         forceMobile: true,
         features: [
+          cards(),
           sidePanel({
             panels: [
               {

@@ -31,6 +31,7 @@ export function shellToolbarProps<TRow>(
     table: chrome.table,
     searchable: props.searchable !== false,
     searchPlaceholder: props.searchPlaceholder,
+    searchDebounceMs: props.searchDebounceMs,
     sortByOptions: props.sortByOptions,
     toolbar: props.toolbar,
     toolbarSlots: props.toolbarSlots,

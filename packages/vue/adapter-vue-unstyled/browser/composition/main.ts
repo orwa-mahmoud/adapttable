@@ -2,6 +2,7 @@ import type { ColumnDef } from "@adapttable/vue";
 import { defineComponent, h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import { editing } from "../../src/editing";
 import { filters } from "../../src/filters";
 import { headerFilters } from "../../src/header-filters";
@@ -36,6 +37,7 @@ const Table = defineComponent({
           filtersDrawer: "consumer-flex",
         },
         features: [
+          cards(),
           selectionFeature({
             onSelectionChange: (ids: string[]) => {
               selection.value = ids;

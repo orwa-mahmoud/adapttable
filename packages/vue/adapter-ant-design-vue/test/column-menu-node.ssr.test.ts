@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import { columnMenu } from "../src/column-menu";
 import DataTable from "../src/DataTable.vue";
 interface Row {
@@ -24,7 +25,7 @@ describe("Ant Design Vue Columns Node SSR", () => {
           searchable: false,
           forceMobile: mobile,
           dir: "rtl",
-          features: [columnMenu({ onRename: renamed })],
+          features: [cards(), columnMenu({ onRename: renamed })],
         })
       );
       const html = await renderToString(app);

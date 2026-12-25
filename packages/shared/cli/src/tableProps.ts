@@ -63,6 +63,12 @@ export function afterSpace(text: string, at: number): number {
   return at + text.slice(at).search(/\S|$/);
 }
 
+/** Past the comment that ends the line at `at`, or `at` where none does. */
+export function afterLineComment(source: string, at: number): number {
+  const [comment = ""] = /^[ \t]*\/\/[^\r\n]*/.exec(source.slice(at)) ?? [];
+  return at + comment.length;
+}
+
 /** The index after a tag's `<name`, its type arguments included. */
 function afterTagName(text: string, at: number): number {
   let index = at + 1;

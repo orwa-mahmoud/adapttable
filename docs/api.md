@@ -1728,7 +1728,8 @@ shares, so a new binding calls them rather than re-deriving them.
   `desktopRowWiringEqual` over `DESKTOP_ROW_WIRING_KEYS` is its memo policy.
   `desktopBodySlots` (`DesktopBodySlotsInput`) orders the body: summaries top,
   pinned top, the top spacer, the rows with their extras, the bottom spacer,
-  pinned bottom, summaries bottom. `desktopStickyPlan` (`DesktopStickyPlan`),
+  pinned bottom, summaries bottom. `desktopFlatBodySlots` is the
+  same for a table without grouping, and loads no grouped rows' code. `desktopStickyPlan` (`DesktopStickyPlan`),
   `desktopPinEdges`, `desktopHeadCellStyle`, `desktopEdgeHeadStyle`,
   `desktopEdgeBodyStyle` and `desktopTableStyle` are the sticky, pin and
   min-width rules. `desktopHeaderLeaf` (`DesktopHeaderLeafContext`,
@@ -3104,6 +3105,7 @@ options those factories set.
 | `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
 | `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins and widths of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                                  |
 | `cards()`                      | On each kit's `/cards` entry: the rows as cards on a phone, and the sort choice beside them. Without it the table scrolls sideways there.                                                                                            |
+| `search()`                     | On each kit's `/search` entry: the toolbar's search field, its delay and its search when focus leaves it. Without it the table has no search field.                                                                                  |
 | `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
 | `RowDetailFeatureOptions`      | What `rowDetail` and `nestedTable` take in React and Vue, from the same `/features` entry: which panels start open, and `expandedRowIds` with `onExpandedRowIdsChange` for an app that holds the open rows.                          |
 | `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
@@ -3565,7 +3567,7 @@ An optional `usePartClass` gives the host's class to the panel, rows and save
 row; the rule is `views-divider`, and the button carries `data-active` while
 the panel is open.
 
-`createPaginationFooter(footer)` turns a kit's footer into the `PaginationFooter` an app places itself, fed by `usePagination(link)`; `KitRowActionsProps` is what a kit's row-actions cell receives.
+`createPaginationFooter(footer)` turns a kit's footer into the `PaginationFooter` an app places itself, fed by `usePagination(link)`.
 
 `createPager(kit)` takes a `KitPager` and returns the table's footer (`KitTable.footer`): the
 page-size choice (none in a grouped table, where every row is on one page),
@@ -3591,7 +3593,7 @@ detail row, the header leaves and groups, the virtual spacers and the column
 summary. A `KitDesktopTable` gives the kit's `Row` (`KitDesktopRowProps`),
 `Cell` (`KitDesktopCellProps`, by `KitDesktopCellKind`), `HeaderCell`
 (`KitDesktopHeaderCellProps`, by `KitDesktopHeaderCellKind`), summary `Foot`,
-selection `Checkbox`, `SortLabel` (`KitSortLabelProps`), `RowActions` and an
+selection `Checkbox`, `SortLabel` (`KitSortLabelProps`) and an
 optional `HeaderCaption` that draws an unsortable column's caption and tooltip
 with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
@@ -3602,26 +3604,32 @@ table elements around the rows; the component takes `KitDesktopTableProps`. A pa
 regions (`KitCardRegions`: tree, select, expand, the fields or the host's
 card, reorder, row editor, actions, detail) and the field grid. A
 `KitMobileCards` gives the kit's `CardFrame`, `FieldLabel` and `FieldValue`
-(`KitCardTextProps`), card `Select` (`KitCardSelectProps`), `RowActions`,
+(`KitCardTextProps`), card `Select` (`KitCardSelectProps`),
 `SummaryCard` (`KitSummaryCardProps`: the `totals` laid out as a card's
 fields are, and the `fields` as `KitSummaryField`) and where it goes, a `useLook`
 hook returning `KitCardsLook`, the card element's props and the list
 elements; the component takes `KitMobileCardsProps`.
 
 `createToolbar(kit)` builds the toolbar in its fixed order: the host's start
-slot, search, the sort choice `cards()` fills, the host's toolbar content, the
+slot, the field `search()` fills, the sort choice `cards()` fills, the host's toolbar content, the
 filters button and its popover, the saved-views and columns menus, the
 features' extras, add-row, the host's end slot and rows-per-page. A
-`KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`), `Search`
-(`KitToolbarSearchProps`), `Button`, `FiltersButton` (`KitFiltersButtonProps`), `RowsPerPage`
+`KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`), `Button`, `FiltersButton` (`KitFiltersButtonProps`), `RowsPerPage`
 (`KitRowsPerPageProps`), and whether its filters popover anchors to the
 button or wraps it.
+
+`createAdapterSearchFeature(SearchField)` turns the kit's search field
+(`KitToolbarSearchProps`) into `search()`, which fills `SEARCH_FIELD`
+(`SearchFieldProps`).
 
 `createSortChoice(kit)` builds the sort choice from a `KitSortChoice`: the
 kit's `SortSelect` (`KitToolbarSortProps`) and `Button`.
 `createAdapterCardsFeature` (`AdapterCardsComponents` in) turns it and the
 kit's card list into `cards()`, which fills `CARDS_BODY` (`CardsBodyProps`,
 drawn by a `CardsBodyDraw`) and `SORT_CHOICE` (`SortChoiceProps`).
+
+A table the binding draws is a `TableCore` (`TableCoreOptions` in):
+`UseDataTableResult` without the search box, which the field holds itself.
 
 `createGroupHeader(kit)` returns `GroupHeaderRow` and `GroupHeaderCard`: a
 group's toggle (none on a footer or "show more"), select-all, label, count,
@@ -3645,7 +3653,11 @@ kit's working state and takes no presses.
 before a destructive one, keeping the press off the row, and a strip of
 buttons or one menu. A `KitRowActions` gives the kit's `Action`
 (`KitRowActionProps`), `Strip`, `Menu` (`KitRowActionMenuProps`, items as
-`KitRowActionItem`) and `iconFor`.
+`KitRowActionItem`) and `iconFor`. `createAdapterRowActionsFeature(RowActions)`
+turns it into the kit's `rowActions()` (`AdapterRowActionsFeature`) and
+`createAdapterRowPinningFeature(RowActions)` into its `rowPinning()`, whose pins
+share the place. Both fill `ROW_ACTIONS` (drawn by a `RowActionsDraw`), once in a
+row's trailing cell and on its card.
 
 `createCellEditor(kit)` returns the editor of the cell being edited
 (`CellEditorProps`): it picks a checkbox, multi-select, select or input for
@@ -4335,8 +4347,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `virtualize` (`VirtualizeImplementation`) and `cards` (`CardsImplementation`:
   the kit's card `list` and its toolbar `sortChoice`). Functions that run an
   implementation over the table travel under `groupingModel`,
-  `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`,
-  and what the table draws for filters under `filtersView`. The built-in
+  `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`.
+  The row selection travels under `selection` (`selectionModel`), and the kit's
+  checkbox for it under `selectionCheckbox`. What the table draws for filters
+  travels under `filtersView`. The built-in
   factories file these, and `withFeatureImplementation` adds the matching
   function to an implementation of your own, and what joins `findInTable` and
   `editHistory` to the table (`FindWiring` and `EditHistoryWiring`). What a
@@ -4347,7 +4361,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `reusesServerRender` says whether a component hydrates markup a server drew. `feature(id, patch)` files the
   code of the options its patch sets: the filters' view for `filters` and
   `headerFilters`, and the column layout for `resizableColumns`,
-  `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`.
+  `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`,
+  and the row selection for `selectable` and `bulkActions`.
   The filter engine travels under core's `FILTER_ENGINE` key. The adapter
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
@@ -4355,10 +4370,14 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `cardsFeature({ list, sortChoice })` is what a kit's `cards()` returns. The
   list extends `AdaptMobileCardsHost`; the sort choice extends
   `AdaptSortChoiceHost`, which holds its options and what a choice does.
+- `withSelectionCheckbox(feature, checkbox)` is what a kit's `selection()` and
+  `bulkActions()` are built with: it files the row selection and the kit's
+  checkbox, which extends `AdaptSelectionCheckboxHost`.
 - Angular kits turn the keyboard grid on by composing `cellNavigation()`.
   Filter placement is a feature option: `filters(defs, { mode })` and
   `headerFilters({ closeOnSelect })`.
-  Row checkboxes come from `selection()`. Their controlled `density` input
+  Row checkboxes come from the kit's `selection()` and `bulkActions()`.
+  A kit's controlled `density` input
   overrides the chooser's state; `densityChange` reports requests and waits
   for the host to update the input. Omitting `density` keeps the chooser
   uncontrolled. Kits share core's `resolveDensity` and `requestDensityChange`,

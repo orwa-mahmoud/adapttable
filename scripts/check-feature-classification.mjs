@@ -15,7 +15,9 @@
  * 1. **Every factory is listed exactly once.** The factories exported from
  *    `@adapttable/react/features` are the population; a new one that nobody
  *    classified fails here rather than being quietly absent from every check
- *    that reads the inventory.
+ *    that reads the inventory. A feature only a kit can draw has no factory
+ *    there: its `kitBuilder` names the module and the function a kit builds it
+ *    with, which `@adapttable/react/adapter` exports.
  * 2. **Every named module exists.** Implementation paths and kit components
  *    are resolved on disk, so a rename cannot leave the manifest pointing at
  *    a file that moved.
@@ -110,8 +112,17 @@ for (const name of exported) {
     );
   }
 }
-for (const name of Object.keys(listed)) {
-  if (!exported.has(name)) {
+const adapterEntry = exportsOf(join(packageDir("react"), "src", "adapter.ts"));
+for (const [name, { kitBuilder }] of Object.entries(listed)) {
+  if (kitBuilder && exported.has(name)) {
+    problems.push(
+      `${name} names a kitBuilder but is exported from @adapttable/react/features`
+    );
+  } else if (kitBuilder && !adapterEntry.has(kitBuilder.name)) {
+    problems.push(
+      `${name}: its kitBuilder ${kitBuilder.name} is not exported from @adapttable/react/adapter`
+    );
+  } else if (!kitBuilder && !exported.has(name)) {
     problems.push(
       `${name} is classified but is not exported from @adapttable/react/features`
     );
@@ -273,11 +284,27 @@ for (const block of factories.split("\nexport function ").slice(1)) {
   callableBare.set(name, parameters(signature[1]).every(isOptional));
 }
 
+/** Can the factory a kit gets from this builder be called with no arguments? */
+function builtCallableBare({ module, name }) {
+  const file = resolvePackagePath(module);
+  if (!existsSync(file)) return undefined;
+  const source = readFileSync(file, "utf8").split(
+    `\nexport function ${name}(`
+  )[1];
+  const built = /\):\s*\(([^)]*)\)\s*=>\s*(?:Static)?TableFeature/.exec(
+    source ?? ""
+  );
+  return built ? parameters(built[1]).every(isOptional) : undefined;
+}
+
 for (const [name, feature] of Object.entries(listed)) {
-  const bare = callableBare.get(name);
+  const { kitBuilder } = feature;
+  const bare = kitBuilder
+    ? builtCallableBare(kitBuilder)
+    : callableBare.get(name);
   if (bare === undefined) {
     problems.push(
-      `${name}: no factory signature found in features/factories.ts`
+      `${name}: no factory signature found in ${kitBuilder ? kitBuilder.module : "features/factories.ts"}`
     );
     continue;
   }

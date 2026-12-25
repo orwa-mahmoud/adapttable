@@ -11,6 +11,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { columnLayout } from "../src/column-layout";
 import { Button } from "../src/components/button";
 import { densityChooser } from "../src/density";
@@ -353,7 +354,7 @@ describe("compiled shadcn appearance contracts", () => {
         forceMobile: true,
         dir,
         density: "comfortable",
-        features: [densityChooser()],
+        features: [cards(), densityChooser()],
       });
       const card = target(view.root, "article[data-slot=card]");
       const fields = target(card, "dl");

@@ -4,6 +4,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { shadcnInput } from "../src/controls";
 import {
   batchEditing,
@@ -53,7 +54,9 @@ describe("shadcn editing feature fills", () => {
     "restores the visible activation control after Escape without writing (mobile=%s)",
     async (forceMobile) => {
       const commit = vi.fn();
-      const view = mountFeatures([editing<Row>(commit)], { forceMobile });
+      const view = mountFeatures([cards(), editing<Row>(commit)], {
+        forceMobile,
+      });
       const input = await activate(view.root);
       await write(
         find<HTMLInputElement>(view.root, part("edit-cell-editor")),

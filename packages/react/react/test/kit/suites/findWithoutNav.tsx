@@ -18,7 +18,7 @@ export function findWithoutNavTests(
   kit: ReactKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: DataTable, render } = kit;
-  const { findInTable } = kit.features;
+  const { findInTable, search } = kit.features;
   return collectConformanceTests(({ describe, it, beforeEach, afterEach }) => {
     /**
      * Find without cell navigation: a toolbar control and Ctrl/Cmd+F open it, and
@@ -54,7 +54,7 @@ export function findWithoutNavTests(
           rowKey={(r) => r.id}
           urlSync={false}
           forceMobile={false}
-          features={[findInTable({ button })]}
+          features={[search(), findInTable({ button })]}
         />
       );
     }

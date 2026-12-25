@@ -19,6 +19,7 @@ import {
   type TableAssistantProps,
 } from "../src/assistant";
 import { shadcnAssistantControls } from "../src/assistant/controls";
+import { cards } from "../src/cards";
 
 const stops: (() => void)[] = [];
 afterEach(() => {
@@ -469,6 +470,7 @@ it("renders registered approval controls from the table-owned proposal and handl
         agentApprovalButton: "consumer-approval-button",
       },
       features: [
+        cards(),
         agentApproval(),
         {
           id: "host-proposal",

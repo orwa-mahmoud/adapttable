@@ -2,12 +2,14 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import type { dirtyIndicators, editing } from "@adapttable/vue/features";
+import type { cards, dirtyIndicators, editing } from "@adapttable/vue/features";
 import { expect } from "vitest";
 import { type App, type Component, createApp, h, nextTick } from "vue";
 
 /** A Vue kit as the shared dirty-mark suite drives it. */
 export interface VueDirtyMarksKit {
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's name, as test titles show it. */
   readonly name: string;
   /** The kit's `DataTable`. */
@@ -75,7 +77,7 @@ export function dirtyMarksTests(
             rowKey: (row: Row) => row.id,
             urlSync: false,
             forceMobile,
-            features,
+            features: [kit.cards(), features],
           }),
       });
       kit.install?.(app);

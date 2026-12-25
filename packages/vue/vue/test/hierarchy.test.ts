@@ -12,6 +12,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import type { ColumnDef } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import { grouping } from "../src/features/grouping";
 import {
   extraRows,
@@ -22,9 +23,9 @@ import type { ComposedFeature } from "../src/features/tableFeature";
 import { tree } from "../src/features/tree";
 import { useGroupCollapse } from "../src/grouping/groupCollapse";
 import { GroupRowChrome } from "../src/grouping/groupRowChrome";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import { useRowExpansion } from "../src/rows/rowExpansion";
@@ -74,7 +75,9 @@ function controls(): TableChromeSlots<Row> {
 }
 function withShell(features: readonly ComposedFeature<Row>[]) {
   const scope = effectScope();
-  const shell = scope.run(() => useDataTableShell({ ...options, features }))!;
+  const shell = scope.run(() =>
+    useDataTableShell({ ...options, features: [cards(), ...features] })
+  )!;
   return { scope, shell };
 }
 function mountTable(features: readonly ComposedFeature<Row>[], mobile = false) {
@@ -83,7 +86,10 @@ function mountTable(features: readonly ComposedFeature<Row>[], mobile = false) {
   const app = createApp(
     defineComponent({
       setup() {
-        const shell = useDataTableShell({ ...options, features });
+        const shell = useDataTableShell({
+          ...options,
+          features: [cards(), ...features],
+        });
         return () =>
           mobile
             ? MobileCardsChrome({

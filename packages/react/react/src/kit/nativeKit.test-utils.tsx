@@ -33,8 +33,13 @@ import {
 import { createAdapterExportCsvFeature } from "../adapterFeatures/exportCsv";
 import { findButtonRender } from "../adapterFeatures/findButton";
 import { createAdapterGroupingFeature } from "../adapterFeatures/grouping";
+import {
+  createAdapterRowActionsFeature,
+  createAdapterRowPinningFeature,
+} from "../adapterFeatures/rowActions";
 import { createAdapterRowDetailFeatures } from "../adapterFeatures/rowDetail";
 import { createAdapterRowReorderFeature } from "../adapterFeatures/rowReorder";
+import { createAdapterSearchFeature } from "../adapterFeatures/search";
 import { createAdapterTreeFeature } from "../adapterFeatures/tree";
 import type { ColumnDef, ColumnInput } from "../columnDef";
 import {
@@ -133,7 +138,7 @@ import {
 
 const { Button, Checkbox } = testPrimitives;
 
-const RowActions = createRowActionButtons({
+const RowActionButtons = createRowActionButtons({
   Action: ({
     label,
     icon,
@@ -201,7 +206,6 @@ const DesktopTable = createDesktopTable<object>({
       {children}
     </button>
   ),
-  RowActions,
   usePaint: () => PAINT,
   useChrome: () => ({}),
 });
@@ -240,7 +244,6 @@ const MobileCards = createMobileCards<object>({
       onChange={onToggle}
     />
   ),
-  RowActions,
   SummaryCard: ({ totals }) => <div data-testid="totals">{totals}</div>,
   summaryPlacement: "after-list",
   useLook: () => LOOK,
@@ -533,6 +536,11 @@ export const { rowDetail } = createAdapterRowDetailFeatures({
   ),
 });
 
+/** Actions on each row. */
+export const rowActions = createAdapterRowActionsFeature(RowActionButtons);
+/** Keep rows at an edge. */
+export const rowPinning = createAdapterRowPinningFeature(RowActionButtons);
+
 /** Move the rows. */
 export const rowReorder = createAdapterRowReorderFeature({
   RowReorderHandle: createRowReorderHandle(testPrimitives),
@@ -740,6 +748,11 @@ export const cards = createAdapterCardsFeature({
   }),
 });
 
+/** The search field. */
+export const search = createAdapterSearchFeature(({ input }) => (
+  <input {...input} />
+));
+
 /** The kit's toolbar, its filters popover anchored or wrapped. */
 const toolbarOf = (filtersPopover: "anchor" | "wrap") =>
   createToolbar({
@@ -750,7 +763,6 @@ const toolbarOf = (filtersPopover: "anchor" | "wrap") =>
         {controls}
       </div>
     ),
-    Search: ({ input }) => <input {...input} />,
     Button,
     FiltersButton: ({ elementRef, label, count, expanded, open, ...rest }) => (
       <button
@@ -876,7 +888,7 @@ export function NativeTable({
     urlAdapter,
     forceMobile: false,
     ...rest,
-    features: composes ?? [cards(), ...(rest.features ?? [])],
+    features: composes ?? [cards(), search(), ...(rest.features ?? [])],
     columns: columnTree ?? columns,
     source,
   });

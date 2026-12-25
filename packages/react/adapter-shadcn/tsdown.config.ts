@@ -48,6 +48,7 @@ export default defineConfig({
     "src/virtualize.ts",
     "src/column-menu.ts",
     "src/cards.ts",
+    "src/search.ts",
     "src/column-layout.ts",
     "src/cell-navigation.ts",
     "src/pivot.ts",

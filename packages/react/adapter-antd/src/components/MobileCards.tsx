@@ -3,7 +3,6 @@ import {
   type EditableCellEditing,
   type ReactMobileCardRenderer,
   type RowExpansionState,
-  type UseDataTableResult,
 } from "@adapttable/react";
 import {
   type AssemblyFns,
@@ -13,6 +12,7 @@ import {
   cellFlashAttr,
   type ConfirmHandler,
   type ExtraRow,
+  FeatureSlot,
   FULL_LINE_STYLE,
   groupAggregateEntries,
   type GroupedFlatEntry,
@@ -24,6 +24,7 @@ import {
   mobileCardSlots,
   resolveMobileLabel,
   resolveRowEditTrigger,
+  ROW_ACTIONS,
   ROW_ID_ATTRIBUTE,
   type RowAction,
   type RowActionsLayout,
@@ -33,6 +34,7 @@ import {
   rowIsDirty,
   type RowReorderState,
   type RowStyle,
+  type TableCore,
   treeCardStyle,
   type TreeEntry,
   useSummaryCells,
@@ -67,7 +69,6 @@ import {
 } from "./featureSlots";
 import { toGroupDataRecord } from "./grouping";
 import { MobileTarget } from "./mobileTarget";
-import { RowActionButtons } from "./RowActionButtons";
 
 /**
  * Stable list elements. An inline host is a new component every render,
@@ -395,14 +396,17 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
                     )}
                     {actions && (
                       <Space size="small" data-adapttable-part="card-actions">
-                        <RowActionButtons
-                          minTargetSize={44}
-                          row={row}
-                          actions={actions}
-                          confirm={confirm}
-                          labels={labels}
-                          layout={rowActionsLayout}
-                          render={renderRowActions}
+                        <FeatureSlot
+                          slot={ROW_ACTIONS}
+                          props={{
+                            minTargetSize: 44,
+                            row,
+                            actions,
+                            confirm,
+                            labels,
+                            layout: rowActionsLayout,
+                            render: renderRowActions,
+                          }}
                         />
                       </Space>
                     )}
@@ -480,7 +484,7 @@ function placeInList({ gridColumn, gridColumnStart }: CSSProperties = {}):
 
 /** What the card list's callbacks read beside each card's entry. */
 interface CardSlotInputs<TRow> {
-  readonly table: UseDataTableResult<TRow>;
+  readonly table: TableCore<TRow>;
   readonly CardItem: ComponentType<CardItemProps<TRow>>;
   readonly cardClassName?: string;
   readonly prefetch?: (row: TRow) => void;
@@ -585,7 +589,7 @@ function cardSlotKit<TRow>({
  */
 export function MobileCards<TRow>(
   props: Readonly<{
-    table: UseDataTableResult<TRow>;
+    table: TableCore<TRow>;
     /** Class applied to every card (merged before `rowClassName`). */
     cardClassName?: string;
     rows: readonly TRow[];

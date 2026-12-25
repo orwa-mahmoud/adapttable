@@ -1,6 +1,9 @@
 /** NG-ZORRO selection control with the binding's native-input contract. */
 import type { Attrs } from "@adapttable/angular";
-import { AdaptAttrs } from "@adapttable/angular/adapter";
+import {
+  AdaptAttrs,
+  AdaptSelectionCheckboxHost,
+} from "@adapttable/angular/adapter";
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -42,10 +45,8 @@ import { NzCheckboxComponent, NzCheckboxModule } from "ng-zorro-antd/checkbox";
     ></label>
   `,
 })
-export class AdaptSelectionCheckbox {
-  readonly attrs = input.required<Attrs>();
+export class AdaptSelectionCheckbox extends AdaptSelectionCheckboxHost {
   readonly part = input<string>();
-  readonly className = input<string>();
 
   private readonly injector = inject(Injector);
   private readonly checkbox = viewChild(NzCheckboxComponent);

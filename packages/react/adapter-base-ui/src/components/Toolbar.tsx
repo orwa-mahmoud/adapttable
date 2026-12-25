@@ -5,21 +5,14 @@ import {
   type KitFiltersButtonProps,
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
-  type KitToolbarSearchProps,
   mergeRefs,
-  SearchIcon,
 } from "@adapttable/react/adapter";
 import { createContext, forwardRef, useContext } from "react";
 
 import { FiltersIcon } from "../icons";
-import { Badge, Box, Button as UiButton, Flex, TextField } from "../ui";
+import { Badge, Button as UiButton, Flex } from "../ui";
 import { useAccentColor } from "./accent";
 import { NativeSelect } from "./primitives";
-
-/** Name the actual input wrapper owned by the kit. */
-function nameSearchField(input: HTMLInputElement | null): void {
-  input?.parentElement?.setAttribute("data-adapttable-part", "search-field");
-}
 
 /** The host's class for the toolbar, handed to its frame. */
 export const ToolbarClassName = /* @__PURE__ */ createContext<
@@ -43,29 +36,6 @@ function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
         {controls}
       </Flex>
     </Flex>
-  );
-}
-
-const SEARCH_BOX = { flex: 1, minWidth: 160, maxWidth: 360 } as const;
-
-function Search({ input }: Readonly<KitToolbarSearchProps>) {
-  return (
-    <Box style={SEARCH_BOX}>
-      <TextField.Root
-        data-adapttable-part="search"
-        ref={nameSearchField}
-        size="2"
-        aria-label={input["aria-label"]}
-        type="search"
-        value={input.value}
-        placeholder={input.placeholder}
-        onChange={input.onChange}
-      >
-        <TextField.Slot side="left" data-adapttable-part="search-icon">
-          <SearchIcon />
-        </TextField.Slot>
-      </TextField.Root>
-    </Box>
   );
 }
 
@@ -173,7 +143,6 @@ function RowsPerPage({
 /** The toolbar; its frame takes the host's class from `ToolbarClassName`. */
 export const Toolbar = /* @__PURE__ */ createToolbar({
   Frame,
-  Search,
   Button,
   FiltersButton,
   filtersPopover: "wrap",

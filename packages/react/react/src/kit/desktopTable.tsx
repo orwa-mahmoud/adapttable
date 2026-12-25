@@ -5,15 +5,13 @@
  * reorder, select), the column-window spacers, the data cells with their tree,
  * editing and fill-handle chrome, the trailing actions rail, the detail row,
  * the header leaves and groups, the virtual spacers and the column summary.
- * A kit hands over its table elements, a checkbox, its sort control and row
- * actions, and the paint that keeps rails and pinned cells opaque in its own
- * colours.
+ * A kit hands over its table elements, a checkbox, its sort control, and the
+ * paint that keeps rails and pinned cells opaque in its own colours.
  */
 
 import {
   PINNED_SUMMARY_BOTTOM_PART,
   PINNED_SUMMARY_TOP_PART,
-  type RowAction,
 } from "@adapttable/core";
 import {
   cellFlashAttr,
@@ -90,6 +88,7 @@ import { CellContent, CellValue } from "./featureSlots";
 import { measuredAt } from "./measuredRow";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import type { KitCheckboxProps, KitDataAttributes } from "./primitives";
+import { ROW_ACTIONS } from "./rowActionsRegion";
 
 /**
  * Which body or summary cell a kit is drawing: a leading rail cell, a data
@@ -288,28 +287,6 @@ export type KitDesktopTableProps<TRow, TExtra> =
   } & TExtra;
 
 /**
- * What a kit's row-actions cell receives: the row, its actions with any
- * row-edit controls folded in, and the host's confirm, labels, layout and
- * renderer. New fields arrive optional, so a kit's cell keeps compiling.
- *
- * @public
- */
-export interface KitRowActionsProps<TRow> {
-  /** The row the cell belongs to. */
-  readonly row: TRow;
-  /** The actions to offer, row-edit controls included. */
-  readonly actions: readonly RowAction<TRow>[];
-  /** The host's confirmation handler. */
-  readonly confirm: DesktopRowWiring<TRow>["confirm"];
-  /** The table's labels. */
-  readonly labels: DesktopRowWiring<TRow>["labels"];
-  /** How the actions lay out: inline buttons or a menu. */
-  readonly layout: DesktopRowWiring<TRow>["rowActionsLayout"];
-  /** The host's own renderer for the cell, when it supplied one. */
-  readonly render: DesktopRowWiring<TRow>["renderRowActions"];
-}
-
-/**
  * What a kit hands {@link createDesktopTable}.
  *
  * @typeParam TExtra - The props the kit's table takes beyond the shared ones.
@@ -346,8 +323,6 @@ export interface KitDesktopTable<TExtra> {
   readonly HeaderCaption?: ComponentType<
     Pick<KitSortLabelProps, "title" | "children">
   >;
-  /** A row's actions. */
-  readonly RowActions: <TRow>(props: KitRowActionsProps<TRow>) => ReactNode;
   /** The paint, as a hook so it can read the kit's theme. */
   readonly usePaint: (stickyHeader: boolean) => KitDesktopPaint;
   /**
@@ -418,8 +393,7 @@ const CAPTION_ROW: CSSProperties = {
 export function createDesktopTable<TExtra>(
   kit: KitDesktopTable<TExtra>
 ): <TRow>(props: Readonly<KitDesktopTableProps<TRow, TExtra>>) => ReactElement {
-  const { Cell, HeaderCell, Checkbox, SortLabel, HeaderCaption, RowActions } =
-    kit;
+  const { Cell, HeaderCell, Checkbox, SortLabel, HeaderCaption } = kit;
   const Caption = HeaderCaption ?? "span";
   const KitRow = kit.Row;
   const usePartClass = kit.usePartClass ?? noPartClass;
@@ -711,13 +685,16 @@ export function createDesktopTable<TExtra>(
                 />
               )}
               {rowEdit.actions.length > 0 && (
-                <RowActions
-                  row={row}
-                  actions={rowEdit.actions}
-                  confirm={confirm}
-                  labels={labels}
-                  layout={rowActionsLayout}
-                  render={renderRowActions}
+                <FeatureSlot
+                  slot={ROW_ACTIONS}
+                  props={{
+                    row,
+                    actions: rowEdit.actions,
+                    confirm,
+                    labels,
+                    layout: rowActionsLayout,
+                    render: renderRowActions,
+                  }}
                 />
               )}
             </Cell>

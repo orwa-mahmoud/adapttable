@@ -18,7 +18,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ColumnDef } from "../columnDef";
 import { extraRows, pinnedSummaryRows } from "../features/factories";
 import type { GroupingExtras } from "../features/grouping";
-import { rowActions } from "../features/row-actions";
 import { virtualize } from "../features/virtualize";
 import { aggregate } from "../index";
 import {
@@ -42,6 +41,7 @@ import {
   type NativeTableProps,
   type Person,
   print,
+  rowActions,
   rowDetail,
   rowEditing,
   rowReorder,

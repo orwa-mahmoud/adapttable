@@ -1,4 +1,4 @@
-/** What a table without `cards()` was given for its cards. */
+/** What a table was given for a feature it does not compose. */
 import {
   devWarn,
   missingFeature,
@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { flattenColumns } from "../columns/flattenColumnTree";
 import { useFeatureSlotFilled, useFeatureState } from "../features/providers";
 import { CARDS_BODY } from "./cardsRegion";
+import { SEARCH_FIELD } from "./searchRegion";
 import type { KitTableProps } from "./tableComposition";
 
 /**
@@ -40,4 +41,29 @@ export function useCardsWarning<TRow>(props: KitTableProps<TRow>): void {
       });
     });
   }, [composed, cardsMode, props]);
+}
+
+/**
+ * Say in development that a table without `search()` was given options only
+ * the search field reads, and name the feature.
+ *
+ * @param props - The table's props.
+ */
+export function useSearchWarning<TRow>(props: KitTableProps<TRow>): void {
+  const composed = useFeatureSlotFilled(SEARCH_FIELD);
+  useEffect(() => {
+    if (composed) return;
+    devWarn(() =>
+      missingFeature({
+        feature: "search",
+        entry: "/search",
+        uses: {
+          searchable: props.searchable,
+          searchPlaceholder: props.searchPlaceholder,
+          searchDebounceMs: props.searchDebounceMs,
+          "defaults.search": props.defaults?.search,
+        },
+      })
+    );
+  }, [composed, props]);
 }

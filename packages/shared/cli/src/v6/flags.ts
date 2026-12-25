@@ -9,7 +9,12 @@ export function isOn(prop: Prop | undefined): boolean {
   );
 }
 
-/** Whether a prop is written as `false`. */
+/** `defaults.urlSync`: a nested table's defaults, which turn both props off. */
+const NESTED_DEFAULT = /^defaults(?:\(\)|\.value)?\.(?:urlSync|searchable)$/;
+
+/** Whether a prop is `false`, as written or by a nested table's defaults. */
 export function isOff(prop: Prop | undefined): boolean {
-  return prop?.kind === "code" && prop.value.trim() === "false";
+  if (prop?.kind !== "code") return false;
+  const value = prop.value.trim();
+  return value === "false" || NESTED_DEFAULT.test(value);
 }
