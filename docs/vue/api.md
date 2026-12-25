@@ -1049,6 +1049,9 @@ editing entries from the renders of your cell, your row buttons and your bar, an
 `createKitContextMenu(slotsOf)` builds a `ContextMenuFactory` from your
 `KitContextMenuSlots`: a function of the table's class names and direction that
 returns the surface, the entry and the separator.
+`createKitFilters(parts, widgets)` and `createKitDeclaredFilters(parts, widgets,
+specs)` build your filters entries from `KitFilterParts`: the panel with its
+button, and the chips.
 
 ## Custom features and scoped state
 

@@ -298,6 +298,11 @@ export {
   useHeaderFilter,
 } from "./filters/headerFilterChrome";
 export { useInheritedDirection } from "./filters/inheritedDirection";
+export type { KitFilterParts } from "./filters/kitFilters";
+export {
+  createKitDeclaredFilters,
+  createKitFilters,
+} from "./filters/kitFilters";
 export type { GroupRowChromeProps } from "./grouping/groupRowChrome";
 export { GroupRowChrome } from "./grouping/groupRowChrome";
 export {

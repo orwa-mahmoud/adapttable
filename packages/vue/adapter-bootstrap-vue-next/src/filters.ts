@@ -1,47 +1,18 @@
-import type { FilterDef, FilterTypeSpec, TableFeature } from "@adapttable/vue";
+import type { FilterTypeSpec } from "@adapttable/vue";
 import {
-  ACTIVE_FILTER_CHIPS,
   type AdapterFiltersFeature,
-  extendFeature,
-  filterEngineForDeclared,
-  FILTERS_PANEL,
-  filtersOn,
+  createKitDeclaredFilters,
+  createKitFilters,
   type FilterWidget,
+  type KitFilterParts,
   type RowTypedFactory,
-  slotRender,
 } from "@adapttable/vue/adapter";
-import {
-  filters as bindingFilters,
-  type FiltersOptions,
-} from "@adapttable/vue/features";
-import { h } from "vue";
 
 import { BvnFilterChips } from "./filters/BvnFilterChips";
 import { BvnFiltersPanel } from "./filters/BvnFiltersPanel";
 import { FILTER_WIDGETS } from "./filters/widgets";
 
-function drawFilters(
-  widgets: readonly FilterWidget[],
-  feature: AdapterFiltersFeature
-): RowTypedFactory<AdapterFiltersFeature> {
-  const filters: AdapterFiltersFeature = <TRow>(
-    defs: readonly FilterDef<TRow>[] = [],
-    options: FiltersOptions = {}
-  ): TableFeature<TRow> =>
-    extendFeature(feature(defs, options), [
-      slotRender(FILTERS_PANEL, () => h(BvnFiltersPanel, { widgets })),
-      slotRender(ACTIVE_FILTER_CHIPS, (props) =>
-        h(BvnFilterChips, { ...props })
-      ),
-    ]);
-  return filters as RowTypedFactory<AdapterFiltersFeature>;
-}
-
-function filtersDrawing(
-  widgets: readonly FilterWidget[]
-): RowTypedFactory<AdapterFiltersFeature> {
-  return drawFilters(widgets, bindingFilters);
-}
+const PARTS: KitFilterParts = { Panel: BvnFiltersPanel, Chips: BvnFilterChips };
 
 /**
  * Declarative filters on an engine built only from `specs`. `filters` and
@@ -60,10 +31,7 @@ export function filtersDeclared(
   widgets: readonly FilterWidget[],
   specs: readonly FilterTypeSpec[]
 ): RowTypedFactory<AdapterFiltersFeature> {
-  return drawFilters(
-    widgets,
-    filtersOn(filterEngineForDeclared(widgets, specs))
-  );
+  return createKitDeclaredFilters(PARTS, widgets, specs);
 }
 
 /**
@@ -78,14 +46,14 @@ export function filtersDeclared(
 export function filtersWith(
   widgets: readonly FilterWidget[]
 ): RowTypedFactory<AdapterFiltersFeature> {
-  return filtersDrawing(widgets);
+  return createKitFilters(PARTS, widgets);
 }
 
 /** Declarative filters with every widget, on the complete filter engine.
  *
  * @public
  */
-export const filters = /* @__PURE__ */ filtersDrawing(FILTER_WIDGETS);
+export const filters = /* @__PURE__ */ createKitFilters(PARTS, FILTER_WIDGETS);
 
 export { BvnChecklistFilter as ChecklistFilter } from "./filters/BvnChecklistFilter";
 export { default as FilterField } from "./filters/BvnFilterField.vue";
@@ -101,12 +69,10 @@ export {
 export type { FilterDef, FilterOption, FilterTypeSpec } from "@adapttable/vue";
 export type {
   AdapterFiltersFeature,
-  FilterWidget,
-} from "@adapttable/vue/adapter";
-export type {
   ChecklistFilterProps,
   FilterFieldOptions,
   FilterTreeBuilderProps,
+  FilterWidget,
 } from "@adapttable/vue/adapter";
 export type { FiltersOptions } from "@adapttable/vue/features";
 export { filterTypes } from "@adapttable/vue/features";
