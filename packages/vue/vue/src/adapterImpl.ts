@@ -298,6 +298,7 @@ export {
   useHeaderFilter,
 } from "./filters/headerFilterChrome";
 export { useInheritedDirection } from "./filters/inheritedDirection";
+export { filterFieldset } from "./filters/filterFieldset";
 export type { KitFilterParts } from "./filters/kitFilters";
 export {
   createKitDeclaredFilters,
