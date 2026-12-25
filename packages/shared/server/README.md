@@ -6,7 +6,7 @@ query on the server — one typed contract from the URL to your backend.
 The table puts its whole state in the URL, which is what makes a view
 shareable and a page reloadable. The moment that URL reaches a backend it
 stops being state and becomes **user input**: `limit=999999`,
-`sortBy=password`, a filter on a column that is not in the table at all.
+`sort=password:asc`, a filter on a column that is not in the table at all.
 
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
