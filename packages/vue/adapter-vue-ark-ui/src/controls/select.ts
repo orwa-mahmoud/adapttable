@@ -1,5 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import { useScopeActivity } from "@adapttable/vue/adapter";
+import { type SelectTicket, useSelectSession } from "@adapttable/vue/adapter";
 import {
   createListCollection,
   SelectContent,
@@ -14,14 +14,7 @@ import {
   SelectTrigger,
   SelectValueText,
 } from "@ark-ui/vue";
-import {
-  computed,
-  defineComponent,
-  h,
-  mergeProps,
-  shallowRef,
-  watch,
-} from "vue";
+import { computed, defineComponent, h, mergeProps } from "vue";
 
 import { arkDirection, direction } from "./direction";
 import { arkPortal } from "./portal";
@@ -46,17 +39,10 @@ function optionKey(value: string): string {
 }
 const POSITIONING = { sameWidth: true, gutter: 5, overflowPadding: 8 } as const;
 
-interface SelectState {
-  readonly open: boolean;
-  readonly current: () => boolean;
-  readonly isOpen: () => boolean;
-  readonly onOpenChange: (open: boolean) => void;
-}
-
 function renderSelect(
   control: ArkSelectControl,
   collection: ReturnType<typeof createListCollection<ArkSelectOption>>,
-  state: SelectState
+  state: SelectTicket
 ) {
   const { disabled, required, name, form, dir, ...triggerAttrs } =
     control.attrs;
@@ -158,9 +144,7 @@ function renderSelect(
 /** Ephemeral menu visibility is scoped to the actual Select instance. */
 const ArkSelect = defineComponent(
   (props: { readonly control: ArkSelectControl }) => {
-    const active = useScopeActivity();
-    const open = shallowRef(false);
-    let generation = 0;
+    const draw = useSelectSession(() => props.control);
     const collection = computed(() =>
       createListCollection<ArkSelectOption>({
         items: [...props.control.options],
@@ -169,36 +153,7 @@ const ArkSelect = defineComponent(
         isItemDisabled: (option) => option.disabled === true,
       })
     );
-    watch(
-      [active, () => props.control.attrs.disabled === true],
-      ([live, disabled]) => {
-        generation++;
-        if ((!live || disabled) && open.value) {
-          open.value = false;
-          props.control.onOpenChange?.(false);
-        }
-      },
-      { flush: "sync" }
-    );
-    return () => {
-      const control = props.control;
-      const ticket = generation;
-      const live = () =>
-        active.value &&
-        props.control.attrs.disabled !== true &&
-        ticket === generation;
-      return renderSelect(control, collection.value, {
-        open: live() && open.value,
-        current: () => live() && props.control === control,
-        isOpen: () => open.value,
-        onOpenChange: (value) => {
-          if (!live() || value === open.value) return;
-          if (value) generation++;
-          open.value = value;
-          control.onOpenChange?.(value);
-        },
-      });
-    };
+    return () => renderSelect(props.control, collection.value, draw());
   },
   {
     name: "ArkSelect",

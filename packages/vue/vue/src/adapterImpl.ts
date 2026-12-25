@@ -836,6 +836,8 @@ export {
   menuHost,
   menuListKey,
 } from "./controls/menuKeys";
+export type { SelectTicket } from "./controls/selectSession";
+export { useSelectSession } from "./controls/selectSession";
 export type { TargetAttrs } from "./controls/targetAttrs";
 export { targetElement, useTargetAttrs } from "./controls/targetAttrs";
 export type { EditingOptions } from "./editing";
