@@ -9,13 +9,13 @@ import {
   type DataTableSlots,
   DataTableSurfaceChrome,
   defaultConfirm,
+  featureRowControls,
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
-  touchTarget,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
@@ -23,7 +23,6 @@ import {
 import { h } from "vue";
 
 import { provideClassNames } from "./classNamesContext";
-import { nativeCheckbox } from "./nativeCheckbox";
 import { nativeColumnGroupToggle } from "./nativeColumnGroupToggle";
 import { nativeHierarchyControls } from "./nativeHierarchyControls";
 import { NATIVE_GROUP_ROW } from "./nativeHierarchyControlSlots";
@@ -58,10 +57,7 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       h("button", attrs, [content, sortGlyph(context.sortDir)]),
-    SelectionCheckbox: (control) =>
-      shell.table.isMobile.value
-        ? touchTarget(nativeCheckbox(control.attrs))
-        : nativeCheckbox(control.attrs),
+    ...featureRowControls(shell),
     ColumnGroupToggle: nativeColumnGroupToggle,
     ResizeHandle: ({ attrs }) => h("span", attrs),
     RowActions: ({ controls: actions }) =>

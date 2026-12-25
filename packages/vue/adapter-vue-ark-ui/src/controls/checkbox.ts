@@ -1,6 +1,7 @@
 import type { Attrs } from "@adapttable/vue";
 import {
   type SelectionCheckboxControl,
+  type SelectionCheckboxDrawProps,
   selectionCheckboxInputAttrs,
 } from "@adapttable/vue/adapter";
 import {
@@ -115,4 +116,18 @@ export function arkSelectionCheckbox(
     onChange: control.onToggle,
     root,
   });
+}
+
+/**
+ * The checkbox of a row, a card and the header. Ark's checkbox is its own
+ * label, so a card's touch target is that label.
+ */
+export function arkRowCheckbox({
+  mobile,
+  ...control
+}: SelectionCheckboxDrawProps) {
+  return arkSelectionCheckbox(
+    control,
+    mobile ? { class: "adapttable-ark-ui-checkbox-touch" } : undefined
+  );
 }

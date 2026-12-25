@@ -134,7 +134,8 @@ import {
   SELECTION_STATS_MODEL,
 } from "./navigation/contracts";
 import { keptByRow } from "./rows/keptByRow";
-import { withLiveSelection, withRowFields } from "./rows/liveRowState";
+import { withRowFields } from "./rows/liveRowState";
+import { SELECTION_CHECKBOX } from "./selection/selectionCheckboxSlot";
 import type {
   DataTableHandle,
   DataTableSurface,
@@ -173,6 +174,7 @@ const ROW_SLOTS: ReadonlySet<string> = new Set([
   FILL_HANDLE_CONTROL.id,
   rowEditActionsSlotKey().id,
   rowReorderControlKey().id,
+  SELECTION_CHECKBOX.id,
 ]);
 
 /** One source, feature lifecycle and model composition shared by every Vue kit. */
@@ -331,12 +333,6 @@ export function useDataTableShell<TRow>(
       pinning: pinning.value,
     })
   );
-  const selectionEnabled = computed(
-    () =>
-      toValue(resolved.value.selectable) === true ||
-      resolved.value.selectedIds !== undefined ||
-      resolved.value.onSelectionChange !== undefined
-  );
   const setupScope = getCurrentScope();
   /**
    * A part a feature brings: made in the table's own scope the first time one
@@ -359,49 +355,22 @@ export function useDataTableShell<TRow>(
     return part;
   };
   const tableActive = shallowRef<Readonly<ShallowRef<boolean>>>();
-  const selectionOptions = () => ({
-    enabled: selectionEnabled,
-    rows: rowInventory.value.visibleRows,
-    rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
-    selectedIds: resolved.value.selectedIds,
-    // Read once, as the selection is made: the option fields change one after
-    // another, and this one may not have its turn yet.
-    get defaultSelectedIds() {
-      return composed.value.defaultSelectedIds;
-    },
-    onSelectionChange: resolved.value.onSelectionChange,
-    labels: resolved.value.labels,
-    acrossPages: sourceCapabilities(source.value).selectAcrossPages,
-  });
-  const selectionState = keptPart(
-    () => resolved.value.rowSelectionModel,
-    (useModel) =>
+  const madeSelection = keptPart(
+    () => resolved.value.selectionParts?.use,
+    (useSelection) =>
       withTableStore(tableStore, () =>
-        // Active is unset during setup, where the selection follows the
-        // component.
-        useModel<TRow>(selectionOptions, tableActive.value)
+        useSelection<TRow>({
+          options: () => resolved.value,
+          defaultSelectedIds: () => composed.value.defaultSelectedIds,
+          source: () => source.value,
+          rowInventory: () => rowInventory.value,
+          // Unset during setup, where the selection follows the component.
+          active: tableActive.value,
+        })
       )
   );
-  const selection = computed(() =>
-    selectionEnabled.value ? selectionState.value : undefined
-  );
-  // What the table draws names its rows by their keys.
-  const byRowKey = computed(() =>
-    resolved.value.selectionGetId ? resolved.value.selectionByRowKey : undefined
-  );
-  const rowSelection = computed(() => {
-    const current = selection.value;
-    if (!current || !byRowKey.value) return current;
-    return byRowKey.value(current, () => ({
-      rows: [
-        ...(source.value.allFilteredRows ?? source.value.rows),
-        ...rowInventory.value.loadedRows,
-        ...rowInventory.value.visibleRows,
-      ],
-      rowKey: resolved.value.rowKey,
-      getId: resolved.value.selectionGetId ?? resolved.value.rowKey,
-    }));
-  });
+  const selection = computed(() => madeSelection.value?.selection.value);
+  const rowSelection = computed(() => madeSelection.value?.rowSelection.value);
   // Published by the layout feature's mount; absent, the columns stay as
   // declared.
   const layoutModel = state.get(columnLayoutModelKey<TRow>());
@@ -424,27 +393,6 @@ export function useDataTableShell<TRow>(
       cards: () => cardParts.value,
       search: (make) => keptPart(() => resolved.value.searchModel, make),
     }
-  );
-  watch(
-    () => ({
-      key: selectionResetKey(source.value),
-      selectedIds: toValue(resolved.value.selectedIds),
-    }),
-    (current, previous) => {
-      if (current.key === previous.key) return;
-      // An explicit host selection arriving with a restored query owns that
-      // scope. Ordinary query edits keep the same controlled value until reset.
-      if (
-        current.selectedIds !== undefined &&
-        current.selectedIds !== previous.selectedIds
-      )
-        return;
-      // Query changes start a new selection scope; page and sort changes do not.
-      const made = selectionState.value;
-      if (made && (made.selectedCount.value > 0 || made.allMatching.value))
-        made.clear();
-    },
-    { flush: "post" }
   );
   const gridFocus = state.get(GRID_FOCUS_STATE);
   const find = state.get(FIND_STATE);
@@ -914,7 +862,9 @@ export function useDataTableShell<TRow>(
   // Each row is decorated by a computed of its own, keyed by the row model it
   // decorates: Vue re-runs it only when something that row's decoration read
   // changes, so a change to one row does not hand every row new props.
-  const selectable = computed(() => selection.value !== undefined);
+  const liveSelection = computed(() =>
+    selection.value ? resolved.value.selectionParts?.live : undefined
+  );
   const currentSelection = () => rowSelection.value;
   const rowActionList = computed<readonly RowAction<TRow>[] | undefined>(
     (previous) => {
@@ -935,9 +885,7 @@ export function useDataTableShell<TRow>(
             : row;
         // Whether rows are selectable, not the selection itself: a row reads
         // its own selected state when it is drawn.
-        return selectable.value
-          ? withLiveSelection(drawn, currentSelection, element)
-          : drawn;
+        return liveSelection.value?.(drawn, currentSelection, element) ?? drawn;
       })
     );
   const decorated = { row: decorator("row"), card: decorator("card") };
@@ -1344,6 +1292,7 @@ export function useDataTableShell<TRow>(
     renderGroupingPanel,
     groupingPanel,
     slotFills,
+    rowFills,
     runtime,
     handle,
     reconcile,

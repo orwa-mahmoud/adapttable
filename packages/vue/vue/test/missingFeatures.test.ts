@@ -1,7 +1,9 @@
+import { resetDevWarnings } from "@adapttable/core/binding";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { cards } from "../src/features/cards";
+import { feature } from "../src/features/hostFeature";
 import { createAdapterSearchFeature } from "../src/features/search";
 import type { DataTableProps } from "../src/tableAdapterContracts";
 import { surfaceTable } from "./fixtures/surfaceTable";
@@ -19,6 +21,7 @@ const PROPS: DataTableProps<Row> = {
 const cleanup: (() => void)[] = [];
 let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
+  resetDevWarnings();
   warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 afterEach(() => {
@@ -26,10 +29,16 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function mount(props: Partial<DataTableProps<Row>>) {
+async function mount(
+  props: Partial<DataTableProps<Row>>,
+  attrs: Readonly<Record<string, unknown>> = {}
+) {
   const root = document.createElement("div");
   document.body.append(root);
-  const app = createApp(surfaceTable<Row>(() => ({ ...PROPS, ...props })));
+  const app = createApp(
+    surfaceTable<Row>(() => ({ ...PROPS, ...props })),
+    attrs
+  );
   app.mount(root);
   cleanup.push(() => {
     app.unmount();
@@ -84,4 +93,27 @@ it("draws the search field and says nothing with search()", async () => {
   );
   expect(field?.value).toBe("b");
   expect(said).not.toContain("search()");
+});
+
+it("names selection() for selected ids passed as a prop", async () => {
+  const { said } = await mount({}, { "selected-ids": ["a"] });
+  expect(said).toContain("`selectedIds`");
+  expect(said).toContain("`selection()`");
+  expect(said).toContain("`/selection`");
+});
+
+it("names bulkActions() for bulk actions passed as a prop", async () => {
+  const actions = [{ key: "archive", label: "Archive", onClick: vi.fn() }];
+  const { said } = await mount({}, { bulkActions: actions });
+  expect(said).toContain("`bulkActions()`");
+  expect(said).toContain("`/bulk-actions`");
+  expect(said).not.toContain("`selection()`");
+});
+
+it("names bulkActions() for the actions of a feature() patch", async () => {
+  const bulkActions = [{ key: "archive", label: "Archive", onClick: vi.fn() }];
+  const { said } = await mount({
+    features: [feature<Row>("mine", { bulkActions })],
+  });
+  expect(said).toContain("`/bulk-actions`");
 });

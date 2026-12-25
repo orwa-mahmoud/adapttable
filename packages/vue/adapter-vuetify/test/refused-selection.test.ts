@@ -6,8 +6,10 @@ import { refusedSelectionTests } from "../../vue/test/kit/refusedSelection";
 import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { grouping } from "../src/grouping";
+import { selection } from "../src/selection";
 
 for (const test of refusedSelectionTests({
+  selection,
   cards,
   DataTable,
   grouping,

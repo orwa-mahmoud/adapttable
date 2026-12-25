@@ -16,6 +16,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { cards } from "../src/cards";
+import { naiveCheckbox } from "../src/controls/checkbox";
 import { naiveTableControls } from "../src/controls/table";
 import { selection } from "../src/selection";
 interface Row {
@@ -62,11 +63,17 @@ function fixture(mobile: boolean, dir: "ltr" | "rtl" = "ltr") {
           mobile
             ? h(MobileCardsChrome<Row>, {
                 model: shell.mobile.value,
-                slots: naiveTableControls<Row>(),
+                slots: {
+                  ...naiveTableControls<Row>(),
+                  SelectionCheckbox: naiveCheckbox,
+                },
               })
             : h(DesktopTableChrome<Row>, {
                 model: shell.desktop.value,
-                slots: naiveTableControls<Row>(),
+                slots: {
+                  ...naiveTableControls<Row>(),
+                  SelectionCheckbox: naiveCheckbox,
+                },
               }),
         ]);
     },

@@ -24,3 +24,8 @@
 - A kit of your own built on `@adapttable/vue/adapter` passes its row controls as `controls` in place of the `Mobile`
   surface slot, and its card as the `card` prop of `MobileCardsChrome`, through `createAdapterCardsFeature()`. Its search field moves from the `Search` surface slot
   to `createAdapterSearchFeature()`.
+- Row checkboxes come with the kit's `selection()` and `bulkActions()`, from its `/selection` and `/bulk-actions`
+  entries. `columnSelectionCheckbox()` and `selectionStats()` add no row checkboxes: add `selection()` where a table
+  wants both. `npx @adapttable/cli migrate-v6` adds it.
+- A kit of your own gives its checkbox to `createAdapterSelectionFeature()` for `selection()` and to
+  `selectionCheckboxDraw()` for `bulkActions()`, and its table spreads `featureRowControls(shell)` into its controls.

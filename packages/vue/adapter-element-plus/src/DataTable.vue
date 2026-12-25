@@ -8,6 +8,7 @@ import {
   type DataTableProps,
   type DataTableSlots,
   DataTableSurfaceChrome,
+  featureRowControls,
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
@@ -24,7 +25,6 @@ import { getCurrentInstance } from "vue";
 
 import { provideClassNames } from "./classNamesContext";
 import { elementButton } from "./controls/button";
-import { elementSelectionCheckbox } from "./controls/checkbox";
 import { useElementConfirm } from "./elementConfirm";
 import {
   elementColumnGroupToggle,
@@ -82,7 +82,7 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       elementButton(attrs, [content, sortGlyph(context.sortDir)]),
-    SelectionCheckbox: elementSelectionCheckbox,
+    ...featureRowControls(shell),
     ColumnGroupToggle: elementColumnGroupToggle,
     ResizeHandle: ({ attrs }) => elementButton(attrs, null),
     RowActions: ({ controls: actions }) =>

@@ -9,6 +9,7 @@ import type {
 import {
   DataTableSurfaceChrome,
   defaultConfirm,
+  featureRowControls,
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
@@ -73,6 +74,7 @@ const style = useNaiveTableStyle();
 function controls(): TableChromeSlots<TRow> {
   return {
     ...naiveTableControls<TRow>(),
+    ...featureRowControls(shell),
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(
         rowActionsControlKey<TRow>(),
