@@ -46,4 +46,7 @@ React tables use more of their library's own components, and phone cards read at
 - **Ant Design**: a pinned row stays in place beside merged cells, and right below the header in a table with `maxHeight` or with columns wider than its box.
 - **Ant Design**: a phone card shows a long title whole instead of cutting it to one line.
 - **MUI, Chakra, Radix and Base UI**: a screen reader counts a group's card among the cards of the list.
+- **Mantine and Chakra**: the row move menu closes once the row has moved, and pressing outside Chakra's question keeps the row where it is.
+- **Ant Design, Base UI, Chakra and Radix**: a bulk action's `icon` can be a character as well as an element.
+- **Ant Design, Chakra and Radix**: the assistant's Undo button shows its icon.
 - The assistant's examples menu marks the entry the arrow keys are on in **Base UI**, and follows the dark part of the page it opens from in **Chakra**.
