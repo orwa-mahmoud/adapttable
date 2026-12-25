@@ -187,6 +187,7 @@ export function viewsTests(
       ],
       template: `
         <ng-template #list let-view>
+          {{ note(view) }}
           @if (view.virtual; as virtual) {
             <div [adaptViewItems]="view">
               <div [style.height.px]="virtual.before"></div>
@@ -244,6 +245,13 @@ export function viewsTests(
       `,
     })
     class Layout {
+      /** The view the layout was last drawn with. */
+      drawn: CustomLayoutView<Invoice> | undefined;
+      /** Keep the view for the test; it draws nothing. */
+      note(view: CustomLayoutView<Invoice>): string {
+        this.drawn = view;
+        return "";
+      }
       readonly limit = input<number | undefined>(undefined);
       readonly defaults = computed(() => {
         const limit = this.limit();
@@ -488,6 +496,25 @@ export function viewsTests(
         expect(amount()).toBe("$30.00");
       });
 
+      it("lets a layout's own control select a row, and names a column no cell has", async () => {
+        const { fixture, host, item } = await layout("view=list");
+        const row = INVOICES[1]!;
+        expect(host.drawn!.selection!.isSelected(row)).toBe(false);
+        host.drawn!.selection!.toggle(row);
+        await until(
+          fixture,
+          () => item(1).getAttribute("data-selected") === ""
+        );
+        expect(host.drawn!.selection!.isSelected(row)).toBe(true);
+
+        const warned = vi.spyOn(console, "warn").mockReturnValue(undefined);
+        expect(host.drawn!.cell(row, "vendor")).toBeUndefined();
+        expect(warned.mock.calls.flat().join(" ")).toMatch(
+          /cell\(row, "vendor"\) names no column.*customer.*amount/
+        );
+        warned.mockRestore();
+      });
+
       it("draws every row with no window without virtualize(), or on a paged table with it", async () => {
         const plain = await layout("view=list");
         expect(
@@ -659,6 +686,26 @@ export function viewsTests(
             document.activeElement ===
             root.querySelector("[data-adapttable-item-index='1999']")
         );
+        expect(
+          root.querySelectorAll("[data-adapttable-part='view-item']").length
+        ).toBeLessThan(200);
+      });
+
+      it("scrolls to a row a layout asks for", async () => {
+        stubLayout(() => 960);
+        const { fixture, root, host } = await layout("view=list", {
+          rows: MANY,
+          paginationMode: "infinite",
+          maxHeight: 400,
+          windowed: true,
+          limit: 2000,
+        });
+        const asked = () =>
+          root.querySelector("[data-adapttable-item-index='1500']");
+        await until(fixture, () => viewPart(root, "view-line") !== null);
+        expect(asked()).toBeNull();
+        host.drawn!.virtual!.scrollToIndex(1500);
+        await until(fixture, () => asked() !== null);
         expect(
           root.querySelectorAll("[data-adapttable-part='view-item']").length
         ).toBeLessThan(200);
