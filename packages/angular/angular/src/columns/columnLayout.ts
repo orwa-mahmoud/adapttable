@@ -23,6 +23,10 @@ import {
 import type { ColumnDef } from "../columnDef";
 import { fromStore, type MaybeSignalOptional, readMaybe } from "../store";
 import { tableStoreOf } from "../tableStore";
+import {
+  COLUMN_LAYOUT_DRAWING,
+  type ColumnLayoutDrawing,
+} from "./columnLayoutDrawing";
 
 /**
  * The column-layout options a table takes.
@@ -50,7 +54,13 @@ export interface ColumnLayoutOptions {
  *
  * @public
  */
-export type ColumnLayout<TRow> = UseColumnLayoutResult<TRow>;
+export interface ColumnLayout<TRow> extends UseColumnLayoutResult<TRow> {
+  /**
+   * What draws the pins and measures the columns of a layout that can change.
+   * Absent on the declared columns of a table without a layout feature.
+   */
+  readonly drawing?: ColumnLayoutDrawing;
+}
 
 /**
  * The column layout for a table's columns. A layout feature brings it to a
@@ -145,6 +155,7 @@ export function columnLayoutFor<TRow>(
       pinOffset: (key) => insets.get(key),
       reset: controller.reset,
       toggleColumnGroup: controller.toggleColumnGroup,
+      drawing: COLUMN_LAYOUT_DRAWING,
     };
   });
 }

@@ -7,7 +7,11 @@ import {
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
 } from "@adapttable/angular";
-import { devWarn, missingFeature } from "@adapttable/core/binding";
+import {
+  type AssemblyFns,
+  devWarn,
+  missingFeature,
+} from "@adapttable/core/binding";
 
 type CodeName = keyof typeof FEATURE_IMPLEMENTATIONS;
 
@@ -15,6 +19,7 @@ type CodeName = keyof typeof FEATURE_IMPLEMENTATIONS;
 const OPTIONS: readonly (readonly [option: string, code: CodeName])[] = [
   ["filters", "filtersView"],
   ["headerFilters", "filtersView"],
+  ["resizableColumns", "columnLayout"],
 ];
 
 /**
@@ -61,11 +66,24 @@ export function warnMissingCode(
       );
     }
   }
+  if (!brought("groupedHeader")) warnUndrawnGroups(options);
   if (!brought("selectionCheckbox")) warnUndrawnSelection(options);
   for (const [code, model] of MODELS) {
     if (brought(code) && !brought(model)) warnFiledByHand(code);
   }
   warnWithoutWiring(features);
+}
+
+/** Name the header planner that no feature draws the rows of. */
+function warnUndrawnGroups(options: Readonly<Record<string, unknown>>): void {
+  const assembly = options.assembly as Partial<AssemblyFns> | undefined;
+  devWarn(() =>
+    missingFeature({
+      feature: "columnGroups",
+      entry: "/column-groups",
+      uses: { groupedHeaderPlan: assembly?.groupedHeaderPlan },
+    })
+  );
 }
 
 /** Name the selection options that no kit feature draws a checkbox for. */

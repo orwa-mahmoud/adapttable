@@ -213,6 +213,7 @@ import {
   warnMissingCards,
   warnMissingRowActions,
   warnMissingSearch,
+  warnUnappliedColumnNames,
 } from "./missingFeatures";
 import { wireScrollReset } from "./scrollReset";
 import {
@@ -1186,7 +1187,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       effect(
         () => {
           const passed = this.columnLayout() ?? this.defaultColumnLayout();
-          if (!applied()) warnUnappliedColumnLayout(passed);
+          if (applied()) return;
+          warnUnappliedColumnLayout(passed);
+          warnUnappliedColumnNames(passed?.names);
         },
         { injector }
       )
@@ -1384,8 +1387,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       )
     );
     // The live layout arrives with a layout feature. Without one the columns
-    // stay as declared, under the display names of the layout the table was
-    // given.
+    // stay as declared.
     const layoutRef = resources.use("layout-ref", [], () =>
       signal<Signal<ColumnLayout<TRow>> | undefined>(undefined)
     );
@@ -2499,6 +2501,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       columns: renderedColumns,
       columnSpacers,
       columnIndex,
+      groupedHeader: featureImplementation(
+        features,
+        FEATURE_IMPLEMENTATIONS.groupedHeader
+      ),
       rowActionsLayout: featureOptions.rowActionsLayout as
         RowActionsLayout | undefined,
       toolbarAttrs: stickyToolbar.attrs,

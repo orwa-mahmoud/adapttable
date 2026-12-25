@@ -44,6 +44,13 @@ export {
   columnLayoutFor,
   type ColumnLayoutOptions,
 } from "./columns/columnLayout";
+export type { ColumnLayoutDrawing } from "./columns/columnLayoutDrawing";
+export {
+  type ColumnHeaderEntry,
+  groupedHeader,
+  type GroupHeaderEntry,
+  type HeaderEntry,
+} from "./columns/groupedHeader";
 export {
   type DataTable,
   type DataTableLeanOptions,

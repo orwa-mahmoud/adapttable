@@ -4470,7 +4470,11 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   layout a composed feature brings, so a table without a layout feature
   carries no layout controller. `columnLayoutFor(columns, options, injector,
 groups)` builds that layout; the layout features file it under
-  `FEATURE_IMPLEMENTATIONS.columnLayout`.
+  `FEATURE_IMPLEMENTATIONS.columnLayout`. The layout's `drawing`
+  (`ColumnLayoutDrawing`) paints its pins and resize handles and sizes a column to its content.
+  `groupedHeader(plan, columns, table)` turns a grouped header plan into rows
+  of `HeaderEntry` cells (`ColumnHeaderEntry` or `GroupHeaderEntry`); the column-group features file it under
+  `FEATURE_IMPLEMENTATIONS.groupedHeader`.
 - `injectTableUrlState(options)` is the URL-synced view state: a
   `TableUrlState` with a `state` signal and the store's setters, configured by
   `TableUrlStateOptions`, whose `defaults`, `numberExtraKeys` and
@@ -4679,8 +4683,10 @@ groups)` builds that layout; the layout features file it under
   handle: pointer drag, arrow keys and a double-click that sizes to content.
   `@adapttable/angular-unstyled/resizable-columns`, `/multi-sort` and
   `/fit-columns` turn those on; the desktop header draws `resize-handle`,
-  `sort-index` and `header-actions`, `AdaptColumnHeaderRename` the
-  `header-rename-*` parts, and a phone draws `sort-select`.
+  `sort-index` and `header-actions`, and a phone draws `sort-select`. A kit's
+  `columnMenu()` fills `COLUMN_HEADER_RENAME` with its `AdaptColumnHeaderRename`,
+  which takes `ColumnHeaderRenameSlotProps` (the caption is `children`, a
+  template) and draws the `header-rename-*` parts.
 - Filter widgets: `filtersWith(widgets)` publishes its widgets with
   `withFilterWidgets(feature, widgets)` (`FilterWidget`,
   `AdapterFiltersFeature`); the kits' filters form extends

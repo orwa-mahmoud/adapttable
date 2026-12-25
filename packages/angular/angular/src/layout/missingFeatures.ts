@@ -79,3 +79,16 @@ export function warnMissingSearch(uses: {
 }): void {
   devWarn(() => missingFeature({ feature: "search", entry: "/search", uses }));
 }
+
+/** Name the columns a passed layout renames. */
+export function warnUnappliedColumnNames(
+  names: Readonly<Record<string, string>> | undefined
+): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "columnLayout",
+      entry: "/column-layout",
+      uses: { "the names of a column layout": Object.keys(names ?? {}) },
+    })
+  );
+}

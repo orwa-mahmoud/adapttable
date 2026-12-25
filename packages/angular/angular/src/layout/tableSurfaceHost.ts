@@ -20,6 +20,7 @@ import {
   featureOptionsOf,
   flattenColumns,
   type GridFocus,
+  type groupedHeader,
   type GroupHeaderSlots,
   injectDataTable,
   injectTableDataLean,
@@ -1047,6 +1048,8 @@ export interface TableSurfaceView<TRow> {
   readonly columnSpacers: Signal<{ start: number; end: number } | undefined>;
   /** Each column's position among all visible columns, by key. */
   readonly columnIndex: Signal<ReadonlyMap<string, number>>;
+  /** The header rows over grouped columns, from a column-group feature. */
+  readonly groupedHeader?: typeof groupedHeader;
 }
 
 /**
@@ -1219,6 +1222,10 @@ function surfaceViewFor<TRow>(
     columns: surface.renderedColumns,
     columnSpacers: surface.columnSpacers,
     columnIndex: surface.columnIndex,
+    groupedHeader: featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.groupedHeader
+    ),
   };
 }
 

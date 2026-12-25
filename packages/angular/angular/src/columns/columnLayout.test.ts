@@ -76,9 +76,10 @@ describe("a passed column layout", () => {
     expect(table.columns().map((column) => column.key)).toEqual(["id", "name"]);
     expect(table.layout().pinOffset("id")?.side).toBe("start");
     expect(table.layout().state.widths).toEqual({ name: 240 });
+    expect(table.columns()[1]?.header).toBe("Account owner");
   });
 
-  it("keeps the declared columns, under the layout's display names, when no feature brings the layout", () => {
+  it("keeps the declared columns when no feature brings the layout", () => {
     const table = tableWith(false);
 
     expect(table.columns().map((column) => column.key)).toEqual([
@@ -86,7 +87,7 @@ describe("a passed column layout", () => {
       "note",
       "id",
     ]);
-    expect(table.columns()[0]?.header).toBe("Account owner");
+    expect(table.columns()[0]?.header).toBe("Name");
     expect(table.layout().pinOffset("id")).toBeUndefined();
     expect(table.layout().state.widths).toEqual({});
   });
