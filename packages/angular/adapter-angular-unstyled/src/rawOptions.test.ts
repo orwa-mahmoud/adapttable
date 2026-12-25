@@ -29,7 +29,6 @@ import { feature } from "@adapttable/angular/features";
 import { columnMenu } from "@adapttable/angular-unstyled/column-menu";
 import { editing } from "@adapttable/angular-unstyled/editing";
 import { filters } from "@adapttable/angular-unstyled/filters";
-import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -160,7 +159,7 @@ describe.each(WAYS)("table options set with %s", (_name, set) => {
 
   it("draws the Filters button beside a filters feature", async () => {
     const { part } = await mount([
-      headerFilters(),
+      filters([]),
       set({ filters: DEFS, filtersMode: "drawer" }),
     ]);
     expect(part("filters-button")).not.toBeNull();
@@ -228,11 +227,15 @@ describe("options that need code only feature() brings", () => {
     }
   );
 
-  it("draws the Filters button without a filters feature", async () => {
+  it("draws no Filters button without filters(), and names it", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { part } = await mount([
       feature("mine", { filters: DEFS, filtersMode: "drawer" }),
     ]);
-    expect(part("filters-button")).not.toBeNull();
+    expect(part("filters-button")).toBeNull();
+    const said = warn.mock.calls.map((call) => String(call[0]));
+    expect(said.some((text) => text.includes("`filters()`"))).toBe(true);
+    warn.mockRestore();
   });
 
   it("names the feature to compose when an object leaves the code out", async () => {

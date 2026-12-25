@@ -134,8 +134,6 @@ function sameSourceView<TRow>(
 function viewKey<TRow>(source: TableSource<TRow>): string {
   return stableKey([
     source.search,
-    source.sortBy,
-    source.sortDir,
     source.sortLevels,
     source.extra,
     source.groupBy,

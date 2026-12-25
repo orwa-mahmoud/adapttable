@@ -55,7 +55,7 @@ function contextMenuOptions<TRow>(
             }
           : undefined,
       onSort: (key: string, dir: "asc" | "desc") => {
-        source.setSort(key, dir);
+        source.setSortLevels([{ key, dir }]);
       },
       onHide: (key: string) => {
         columnLayout.toggleVisible(key);
@@ -67,8 +67,7 @@ function contextMenuOptions<TRow>(
         view.setFiltersOpen(true);
       },
     },
-    sortBy: source.sortBy,
-    sortDir: source.sortDir,
+    sortLevels: source.sortLevels,
     isPinned,
     rowPins: rowPinning?.actions,
     featureHost: view.featureHost,

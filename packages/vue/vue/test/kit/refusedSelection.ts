@@ -2,17 +2,18 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import type { cards, grouping } from "@adapttable/vue/features";
+import type { cards, grouping, selection } from "@adapttable/vue/features";
 import { expect } from "vitest";
 import { type App, type Component, createApp, h, shallowRef } from "vue";
 
-import { selection } from "../../src/features/headlessFactories";
 import { boxIn, isChecked, settle, textOfIds } from "./harness";
 
 /** A Vue kit as the shared refused-selection suite drives it. */
 export interface VueRefusedSelectionKit {
   /** The kit's `DataTable`. */
   readonly DataTable: Component;
+  /** The kit's `selection`. */
+  readonly selection: typeof selection;
   /** The kit's `cards`. */
   readonly cards: typeof cards;
   /** The kit's grouping factory. */
@@ -117,7 +118,7 @@ export function refusedSelectionTests(
         const root = document.createElement("div");
         document.body.append(root);
         const features = [
-          selection({
+          kit.selection({
             selectedIds: () => selected.value,
             onSelectionChange: (ids) =>
               changes.push([...ids].sort((a, b) => a.localeCompare(b))),

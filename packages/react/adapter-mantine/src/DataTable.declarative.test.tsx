@@ -236,8 +236,6 @@ describe("<DataTable> declarative columns + filters (Mantine)", () => {
         page: 2,
         limit: 25,
         search: "al",
-        sortBy: undefined,
-        sortDir: undefined,
         sortLevels: [],
         filters: { status: "active" },
       },

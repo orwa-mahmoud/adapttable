@@ -1,8 +1,18 @@
+import {
+  FILTER_HEADER,
+  resetDevWarnings,
+  slotRender,
+  STATUS_BAR,
+} from "@adapttable/core/binding";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { cards } from "../src/features/cards";
+import { feature } from "../src/features/hostFeature";
 import { createAdapterSearchFeature } from "../src/features/search";
+import { extendFeature } from "../src/features/tableFeature";
+import { headerFilters } from "../src/header-filters";
+import { statusBar } from "../src/navigation/features";
 import type { DataTableProps } from "../src/tableAdapterContracts";
 import { surfaceTable } from "./fixtures/surfaceTable";
 
@@ -19,6 +29,7 @@ const PROPS: DataTableProps<Row> = {
 const cleanup: (() => void)[] = [];
 let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
+  resetDevWarnings();
   warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 afterEach(() => {
@@ -26,10 +37,16 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function mount(props: Partial<DataTableProps<Row>>) {
+async function mount(
+  props: Partial<DataTableProps<Row>>,
+  attrs: Readonly<Record<string, unknown>> = {}
+) {
   const root = document.createElement("div");
   document.body.append(root);
-  const app = createApp(surfaceTable<Row>(() => ({ ...PROPS, ...props })));
+  const app = createApp(
+    surfaceTable<Row>(() => ({ ...PROPS, ...props })),
+    attrs
+  );
   app.mount(root);
   cleanup.push(() => {
     app.unmount();
@@ -84,4 +101,68 @@ it("draws the search field and says nothing with search()", async () => {
   );
   expect(field?.value).toBe("b");
   expect(said).not.toContain("search()");
+});
+
+it("names selection() for selected ids passed as a prop", async () => {
+  const { said } = await mount({}, { "selected-ids": ["a"] });
+  expect(said).toContain("`selectedIds`");
+  expect(said).toContain("`selection()`");
+  expect(said).toContain("`/selection`");
+});
+
+it("names bulkActions() for bulk actions passed as a prop", async () => {
+  const actions = [{ key: "archive", label: "Archive", onClick: vi.fn() }];
+  const { said } = await mount({}, { bulkActions: actions });
+  expect(said).toContain("`bulkActions()`");
+  expect(said).toContain("`/bulk-actions`");
+  expect(said).not.toContain("`selection()`");
+});
+
+it("names bulkActions() for the actions of a feature() patch", async () => {
+  const bulkActions = [{ key: "archive", label: "Archive", onClick: vi.fn() }];
+  const { said } = await mount({
+    features: [feature<Row>("mine", { bulkActions })],
+  });
+  expect(said).toContain("`/bulk-actions`");
+});
+
+it("names filters() for a column's filter no feature applies", async () => {
+  const { said } = await mount({ columns: [{ key: "id", filter: "text" }] });
+  expect(said).toContain("`filter`");
+  expect(said).toContain("filters()");
+  expect(said).toContain("/filters");
+});
+
+it("says nothing of a column's filter with headerFilters()", async () => {
+  const { said } = await mount({
+    columns: [{ key: "id", filter: "text" }],
+    features: [
+      extendFeature(headerFilters(), [slotRender(FILTER_HEADER, () => null)]),
+    ],
+  });
+  expect(said).not.toContain("filters()");
+});
+
+it("names statusBar() for a status strip with no figures", async () => {
+  const draw = vi.fn(() => null);
+  const renders = [slotRender(STATUS_BAR, draw)];
+  const alone = await mount({ features: [{ id: "strip", renders }] });
+  expect(draw).not.toHaveBeenCalled();
+  expect(alone.said).toContain("statusBar()");
+  warn.mockClear();
+  resetDevWarnings();
+  const whole = await mount({
+    features: [extendFeature(statusBar(), renders)],
+  });
+  expect(draw).toHaveBeenCalledWith(
+    expect.objectContaining({ enabled: true, shown: 2, total: 2 })
+  );
+  expect(whole.said).not.toContain("statusBar()");
+});
+
+it("says nothing of a filter that only types an aggregated column", async () => {
+  const { said } = await mount({
+    columns: [{ key: "id", filter: { type: "number" }, aggregatable: true }],
+  });
+  expect(said).not.toContain("filters()");
 });

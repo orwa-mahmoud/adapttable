@@ -1,5 +1,5 @@
 /** Phone cards: the rows as a list of cards, and the sort choice beside it. */
-import { coreCards, slotRender } from "@adapttable/core/binding";
+import { coreCards, singleSort, slotRender } from "@adapttable/core/binding";
 import { h, type VNodeChild } from "vue";
 
 import { MobileCardsChrome } from "../layout/cardsChrome";
@@ -26,8 +26,10 @@ const SORT_SELECT = { flex: "1 1 6rem", minWidth: "6rem" };
 
 function sortChoice(props: SortChoiceProps): VNodeChild {
   const { controls, classNames: names, labels, options } = props;
-  const { sortBy, sortDir, setSort } = props;
-  const descending = sortDir === "desc";
+  const { sortLevels, setSortLevels } = props;
+  // A sort by several columns is no single choice.
+  const sorted = singleSort(sortLevels);
+  const descending = sorted?.dir === "desc";
   return [
     h("div", { style: SORT_FIELD }, [
       h("span", labels.sortBy),
@@ -39,18 +41,24 @@ function sortChoice(props: SortChoiceProps): VNodeChild {
           class: names.sortSelect,
         },
         label: labels.sortBy,
-        value: sortBy ?? "",
+        value: sorted?.key ?? "",
         options: [{ value: "", label: "—" }, ...options],
-        onChange: (value) => setSort(value || undefined, sortDir),
+        onChange: (key) =>
+          setSortLevels(key ? [{ key, dir: sorted?.dir ?? "asc" }] : []),
       }),
     ]),
     controls.Button({
       attrs: {
         type: "button",
-        disabled: !sortBy,
+        disabled: !sorted,
         "data-adapttable-part": "sort-direction",
         class: names.sortDirectionButton,
-        onClick: () => setSort(sortBy, descending ? "asc" : "desc"),
+        onClick: () => {
+          if (sorted)
+            setSortLevels([
+              { key: sorted.key, dir: descending ? "asc" : "desc" },
+            ]);
+        },
       },
       content: descending ? labels.sortAscending : labels.sortDescending,
     }),

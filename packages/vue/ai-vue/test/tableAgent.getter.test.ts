@@ -277,8 +277,8 @@ describe("several changes in one turn", () => {
     // The revision the first change reports is the one the second needs.
     expect(search.revision).toBe(session.manifest().viewRevision);
     const sort = await session.execute(
-      "view.setSort",
-      { key: "salary", dir: "desc" },
+      "view.setSortLevels",
+      { levels: [{ key: "salary", dir: "desc" }] },
       search.revision,
       "sort"
     );

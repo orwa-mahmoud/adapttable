@@ -30,6 +30,7 @@ import {
 import { expect, vi } from "vitest";
 
 import { jsdomWindow, withBrowserTypes } from "../browserRealm";
+import type { AngularKitFeatures } from "../kit";
 
 /** What the shared hydration suite needs from a kit. */
 export interface HydratingKit {
@@ -41,6 +42,11 @@ export interface HydratingKit {
   readonly FilterRow: Type<unknown>;
   /** The kit's standard features, as an app composes them. */
   readonly features: () => readonly unknown[];
+  /** The kit's features that draw a control of its own on every row. */
+  readonly rowControls: Pick<
+    AngularKitFeatures,
+    "rowActions" | "rowPinning" | "selection"
+  >;
   /** Providers the kit's library needs at the application root. */
   readonly providers?: () => readonly (Provider | EnvironmentProviders)[];
   /** `@angular/platform-server`'s two functions, from the kit's own install. */
@@ -58,8 +64,8 @@ export interface HydratingKit {
 /**
  * The shared `serverSource.hydration.ssr.test.ts` suite: a table over a
  * server source hydrating over its server render, with the first page sent in
- * the HTML, with none, and on a phone; and the filter row in a table the app
- * writes itself.
+ * the HTML, with none, and on a phone; the checkbox and the actions of a row;
+ * and the filter row in a table the app writes itself.
  *
  * Each kit's runner sits under its `vitest.ssr.config.ts`, in a browser window
  * with no browser testing platform, so the server platform can render first.
@@ -104,7 +110,13 @@ export function serverSourceHydrationTests(
     /** The table's own `forceMobile`; none follows the viewport. */
     forceMobile: boolean | undefined;
     requests: number;
-  } = { transfer: true, forceMobile: false, requests: 0 };
+    features: () => readonly unknown[];
+  } = {
+    transfer: true,
+    forceMobile: false,
+    requests: 0,
+    features: kit.features,
+  };
 
   @Component({
     selector: "app-root",
@@ -136,7 +148,7 @@ export function serverSourceHydrationTests(
     readonly forceMobile = run.forceMobile;
     readonly columns = COLUMNS;
     readonly rowKey = (row: City) => row.id;
-    readonly features = kit.features();
+    readonly features = run.features();
 
     readonly load: TableQueryHandler = (query, info) => {
       const answered = this.answered;
@@ -280,6 +292,7 @@ export function serverSourceHydrationTests(
         run.transfer = true;
         run.forceMobile = false;
         run.requests = 0;
+        run.features = kit.features;
         vi.spyOn(console, "error");
       });
 
@@ -346,6 +359,63 @@ export function serverSourceHydrationTests(
           expect(parts("card")).toHaveLength(2);
         });
         expect(parts("row")).toHaveLength(0);
+        app.destroy();
+      });
+
+      it("keeps each row's checkbox and action button, and both answer", async () => {
+        const { rowActions, rowPinning, selection } = kit.rowControls;
+        const selected = vi.fn();
+        const opened = vi.fn();
+        run.features = () => [
+          selection({ onSelectionChange: selected }),
+          rowActions<City>([
+            { key: "open", label: "Open", onClick: (row) => opened(row.id) },
+          ]),
+          rowPinning(),
+        ];
+        await loadServerPage("/cities");
+        const controls = () =>
+          ["selection-cell", "actions-cell"].flatMap((part) =>
+            parts(part).map((cell) =>
+              cell.querySelector<HTMLElement>("input, button")
+            )
+          );
+        const drawn = controls();
+        expect(drawn).toHaveLength(4);
+        expect(drawn).not.toContain(null);
+        const app = await bootstrapApplication(ServerApp, {
+          providers: hydration(),
+        });
+        await app.whenStable();
+        const hydrated = controls();
+        hydrated.forEach((control, index) => {
+          expect(control).toBe(drawn[index]);
+        });
+        hydrated[0]?.click();
+        hydrated[3]?.click();
+        await app.whenStable();
+        expect(selected).toHaveBeenCalledExactlyOnceWith(["1"]);
+        expect(opened).toHaveBeenCalledExactlyOnceWith("2");
+        app.destroy();
+      });
+
+      it("keeps a row's menu trigger", async () => {
+        run.features = () => [
+          kit.rowControls.rowActions<City>(
+            [{ key: "open", label: "Open", onClick: () => undefined }],
+            { layout: "menu" }
+          ),
+        ];
+        await loadServerPage("/cities");
+        const triggers = parts("row-actions-trigger");
+        expect(triggers).toHaveLength(2);
+        const app = await bootstrapApplication(ServerApp, {
+          providers: hydration(),
+        });
+        await app.whenStable();
+        parts("row-actions-trigger").forEach((trigger, index) => {
+          expect(trigger).toBe(triggers[index]);
+        });
         app.destroy();
       });
 

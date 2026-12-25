@@ -208,7 +208,9 @@ it("sorts, pins, lets go of and hides the column its header menu is opened on", 
   const { table, menu, open, pick } = await menuTable({});
   await open("header-cell");
   await pick("sort-desc");
-  expect(table.source.value).toMatchObject({ sortBy: "name", sortDir: "desc" });
+  expect(table.source.value).toMatchObject({
+    sortLevels: [{ key: "name", dir: "desc" }],
+  });
   expect(menu()?.items.find((item) => item.key === "sort-desc")?.disabled).toBe(
     true
   );

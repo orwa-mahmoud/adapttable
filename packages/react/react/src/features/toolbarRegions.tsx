@@ -52,15 +52,14 @@ function ColumnMenuRegion<TRow>({
         allColumns: chrome.allColumns,
         onAutoSize: view.autoSizeColumns,
         onAutoSizeColumn: view.autoSizeColumn,
-        onSortColumn: (key, sortDir) => source.setSort(key, sortDir),
+        onSortColumn: (key, dir) => source.setSortLevels([{ key, dir }]),
         onFilterColumn: () => {
           view.setFiltersOpen(true);
         },
         onRenameColumn: props.onColumnRename
           ? chrome.columnLayout.setName
           : undefined,
-        sortBy: source.sortBy,
-        sortDir: source.sortDir,
+        sortLevels: source.sortLevels,
         layout: chrome.columnLayout,
         labels: view.labels,
         hasRowActions: view.hasRowActions,

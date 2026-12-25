@@ -15,8 +15,6 @@ function query(overrides: Partial<TableQuery> = {}): TableQuery {
     page: 1,
     limit: 25,
     search: "",
-    sortBy: undefined,
-    sortDir: undefined,
     sortLevels: [],
     filters: {},
     ...overrides,
@@ -78,9 +76,9 @@ describe("tableQueryBaseKey", () => {
   });
 
   it("differs once the view itself differs", () => {
-    expect(tableQueryBaseKey(query({ sortBy: "name" }))).not.toEqual(
-      tableQueryBaseKey(query())
-    );
+    expect(
+      tableQueryBaseKey(query({ sortLevels: [{ key: "name", dir: "asc" }] }))
+    ).not.toEqual(tableQueryBaseKey(query()));
     expect(tableQueryBaseKey(query({ limit: 50 }))).not.toEqual(
       tableQueryBaseKey(query())
     );

@@ -30,7 +30,7 @@ import {
   headerCellAttributes,
   headerRowAttributes,
   type MeasuredRailWidths,
-  nextSort,
+  nextSortLevels,
   observeScrollBoxWidth,
   paginationSlots,
   PIN_Z,
@@ -437,8 +437,6 @@ export function useTableModel<TRow>(
         page: current.page,
         limit: current.limit,
         paged: current.paginationMode === "paged",
-        sortBy: current.sortBy,
-        sortDir: current.sortDir,
         sortLevels: current.sortLevels,
         columnName: (key) =>
           allColumns.value.find((column) => column.key === key)?.header,
@@ -457,8 +455,7 @@ export function useTableModel<TRow>(
       current.toggleSortLevel(key);
       return;
     }
-    const next = nextSort({ key: current.sortBy, dir: current.sortDir }, key);
-    current.setSort(next.key, next.dir);
+    current.setSortLevels(nextSortLevels(current.sortLevels, key));
   };
   // Pinned columns sit past the rails (expand, reorder, selection, actions)
   // at their rendered widths, read from the header while anything is pinned.
@@ -611,8 +608,7 @@ export function useTableModel<TRow>(
     pageSizeOptions: computed(() =>
       pageSizeOptions([source.value.limit, source.value.defaultLimit])
     ),
-    sortBy: computed(() => source.value.sortBy),
-    sortDir: computed(() => source.value.sortDir),
+    sortLevels: computed(() => source.value.sortLevels),
     sortByOptions: derivedSortOptions,
     /** What the toolbar's sort select offers; empty where it is not drawn. */
     toolbarSortOptions: computed(

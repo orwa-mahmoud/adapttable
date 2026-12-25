@@ -7,7 +7,7 @@ import { VDivider } from "vuetify/components/VDivider";
 import { VIcon } from "vuetify/components/VIcon";
 import { VProgressCircular } from "vuetify/components/VProgressCircular";
 
-import { vuetifyButton, vuetifySelectionCheckbox } from "./controls";
+import { vuetifyButton } from "./controls";
 import { withVuetifyHint } from "./controls/hint";
 import { VuetifySurface } from "./table/VuetifySurface";
 
@@ -23,7 +23,6 @@ function expandIcon(expanded: boolean) {
 export function vuetifyTableControls<TRow>(): Pick<
   TableChromeSlots<TRow>,
   | "SortButton"
-  | "SelectionCheckbox"
   | "ColumnGroupToggle"
   | "TreeToggle"
   | "RowDetailToggle"
@@ -43,7 +42,6 @@ export function vuetifyTableControls<TRow>(): Pick<
           }),
         ])
       ),
-    SelectionCheckbox: vuetifySelectionCheckbox,
     ResizeHandle: ({ attrs }) =>
       h(VuetifySurface, {
         component: VDivider,

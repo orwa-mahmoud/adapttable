@@ -52,3 +52,7 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   has it. `standardFeatures({ urlState: false })` leaves it out.
 - A feature written by hand that sets `densityChooser: true` brings the code for
   it with `feature(id, { densityChooser: true })`.
+- The Filters button and its popover come with the kit's `filters()`.
+  `headerFilters()` draws filters in the header alone. A kit of your own fills
+  the `FILTERS_CONTROL` slot from its filters feature with a component over
+  `AdaptFiltersControlHost`; `FiltersViewInput` has no `form` or `trigger`.

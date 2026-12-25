@@ -260,8 +260,7 @@ describe("MUI coverage gaps", () => {
   });
 
   it("keeps an existing sort direction when changing the sort field", () => {
-    // sortDir present in the URL → switching to a *different* field reuses the
-    // existing direction (`source.sortDir ?? "asc"` left-hand branch).
+    // A direction in the URL: switching to a *different* field reuses it.
     mount(
       {
         sortByOptions: [
@@ -274,20 +273,18 @@ describe("MUI coverage gaps", () => {
     );
     fireEvent.mouseDown(screen.getByLabelText("Sort by"));
     const listbox = screen.getByRole("listbox");
-    // Switch from "name" to "id"; the onChange fires and keeps sortDir=desc.
+    // Switch from "name" to "id"; the onChange fires and keeps it descending.
     fireEvent.click(within(listbox).getByText("Id"));
-    expect(adapter.getSearch()).toContain("sortBy=id");
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("sort=id%3Adesc");
   });
 
   it("defaults the sort direction to asc when none is set", () => {
-    // No sortDir in the URL → onChange uses `source.sortDir ?? "asc"` (right
-    // branch). Selecting a field commits sortDir=asc.
+    // No sort in the URL: selecting a field sorts by it ascending.
     mount({ sortByOptions: [{ value: "name", label: "Name" }] });
     fireEvent.mouseDown(screen.getByLabelText("Sort by"));
     const listbox = screen.getByRole("listbox");
     fireEvent.click(within(listbox).getByText("Name"));
-    expect(adapter.getSearch()).toContain("sortDir=asc");
+    expect(adapter.getSearch()).toContain("%3Aasc");
   });
 
   it("clears the sort field by selecting the empty option", () => {
@@ -301,7 +298,7 @@ describe("MUI coverage gaps", () => {
     fireEvent.mouseDown(screen.getByLabelText("Sort by"));
     const listbox = screen.getByRole("listbox");
     fireEvent.click(within(listbox).getByText("—"));
-    expect(adapter.getSearch()).not.toContain("sortBy=name");
+    expect(adapter.getSearch()).not.toMatch(/sort(By)?=name/);
   });
 
   it("renders a sticky header with an end-aligned column in a scroll box", () => {

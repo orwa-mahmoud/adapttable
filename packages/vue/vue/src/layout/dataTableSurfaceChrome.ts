@@ -15,6 +15,7 @@ import {
 
 import { type Attrs, type ElementRef, elementRef } from "../attrs";
 import { missingCardSlot } from "../features/missingCards";
+import { missingRowProps } from "../features/missingRowProps";
 import { renderFeatureSlot } from "../features/tableFeature";
 import { drawsSomething } from "../features/toolbarEntries";
 import { plainEmpty, plainError } from "../onDemand/plainStates";
@@ -321,9 +322,8 @@ function toolbarContent<TRow>(
     sortOptions.length > 0
       ? renderFeatureSlot(SORT_CHOICE, shell.slotFills.value, {
           options: sortOptions,
-          sortBy: table.sortBy.value,
-          sortDir: table.sortDir.value,
-          setSort: shell.source.value.setSort,
+          sortLevels: table.sortLevels.value,
+          setSortLevels: shell.source.value.setSortLevels,
           labels,
           controls: slots,
           classNames: names,
@@ -445,6 +445,7 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
         );
     if (!shell.slotFills.value.has(CARDS_BODY.id))
       devWarn(() => missingCardSlot(content.card));
+    devWarn(() => missingRowProps(context.attrs));
     const { table } = shell;
     const names = options.classNames ?? NO_CLASS_NAMES;
     const labels = table.labels.value;

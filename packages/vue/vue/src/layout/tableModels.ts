@@ -8,9 +8,9 @@ import {
   type CssProperties,
   desktopTableStyle,
   type HeaderGroupCell,
-  headerSortDir,
   type HtmlGroupedHeaderCell,
   sortIndexOf,
+  sortLevelOf,
 } from "@adapttable/core/binding";
 import { computed, type ComputedRef, type VNodeChild } from "vue";
 
@@ -278,10 +278,7 @@ export function useDesktopTableModel<TRow>(
     const headers = table.columns.value.map((column) => {
       const source = table.source.value;
       const controller = columnHeaderControllerFor(column, {
-        sortDir: headerSortDir(
-          { source, sortBy: source.sortBy, sortDir: source.sortDir },
-          column.key
-        ),
+        sortDir: sortLevelOf(source.sortLevels, column.key)?.dir,
         sortIndex: sortIndexOf(source.sortLevels, column.key),
         toggleSort: (event) => table.toggleSort(column.key, event),
       });

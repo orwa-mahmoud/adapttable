@@ -9,6 +9,7 @@ import {
   type DataTableSlots,
   DataTableSurfaceChrome,
   defaultConfirm,
+  featureRowControls,
   GROUP_ROW,
   keepTableControls,
   keptAttrs,
@@ -60,6 +61,7 @@ provideDataTableClassNames(() => names.value);
 function controls(): TableChromeSlots<TRow> {
   return {
     ...quasarTableControls<TRow>(),
+    ...featureRowControls(shell),
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(
         rowActionsControlKey<TRow>(),

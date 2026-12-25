@@ -4393,6 +4393,11 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
   for a kit to extend.
+- A kit's `filters()` fills `FILTERS_CONTROL` with the toolbar's Filters button
+  and the popover it opens. The component extends `AdaptFiltersControlHost`: a
+  `#filtersTrigger` template draws the button, a `#filtersForm` one the form's
+  slot, and `FiltersView.drawnWith` hands both (`FiltersControlParts`) to the
+  overlay.
 - `cardsFeature({ list, sortChoice })` is what a kit's `cards()` returns. The
   list extends `AdaptMobileCardsHost`; the sort choice extends
   `AdaptSortChoiceHost`, which holds its options and what a choice does.
@@ -5744,6 +5749,8 @@ behaviour and structure; a kit draws every control. See
 | `useContextMenuSession`, `ContextMenuSession`, `ContextMenuTicket`                                    | A context menu's open session; a late close from an earlier position does nothing.                                 |
 | `useContextMenuFrame`, `ContextMenuParts`                                                             | Draws the context menu of a library that opens it around a trigger.                                                |
 | `rowReorderControls`, `RowReorderKit`                                                                 | The grip, the up and down buttons and the move menu, from a kit's button and menu.                                 |
+| `createAdapterSelectionFeature`, `selectionCheckboxDraw`                                              | A kit's `selection()`, and the fill its `bulkActions()` adds, that draw row checkboxes.                            |
+| `SelectionCheckboxDrawProps`, `featureRowControls`                                                    | What that checkbox is drawn from, and the row controls a table takes from its features.                            |
 | `rowActionsControlKey`, `rowActionsDraw`, `RowActionsControlProps`                                    | The slot of a row's actions, the feature fill that draws it with a kit's component, and what that component takes. |
 | `rowActionAttrs`, `rowActionMenuContent`                                                              | The attributes of a row action's button or menu entry, and what the entry shows.                                   |
 | `useRowMoveSession`, `RowMoveTicket`                                                                  | One draw of a row's move menu and its confirmation.                                                                |
