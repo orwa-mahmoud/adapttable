@@ -49,6 +49,10 @@ describe("cell identity on every edit path", () => {
     expect(cellIdentityParts(cellIdentity("a", "b"))).toEqual(["a", "b"]);
     expect(() => cellIdentityParts("nope")).toThrow(/not a cell key/);
     expect(() => cellIdentityParts("{")).toThrow(/not a cell key/);
+    // JSON, but not a row id and a column key.
+    for (const key of ['["a"]', '["a","b","c"]', '["a",1]', "{}", "null"]) {
+      expect(() => cellIdentityParts(key), key).toThrow(/not a cell key/);
+    }
   });
 
   it("gives two cells two keys whatever their ids contain", () => {
