@@ -75,11 +75,12 @@ async function choose(
     ]);
   } else {
     const radio = page.locator(`input[name="${key}"][value="${value}"]`);
+    const select = page.locator(`select[data-demo-control="${key}"]`);
+    // The page draws its controls anew after some choices.
+    await expect(radio.or(select)).toBeAttached();
     await Promise.all([
       page.waitForURL(new RegExp(`[?&]${key}=${value}(?:&|$)`)),
-      (await radio.count()) > 0
-        ? radio.click()
-        : page.locator(`[data-demo-control="${key}"]`).selectOption(value),
+      (await radio.count()) > 0 ? radio.click() : select.selectOption(value),
     ]);
   }
   await settled(page);
