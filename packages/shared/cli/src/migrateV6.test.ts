@@ -297,6 +297,18 @@ export class People {${body}}
     });
   });
 
+  it("reads a nested table's defaults, bound one by one", () => {
+    const code = expectSettled(
+      component(
+        'template: `<adapt-data-table [data]="rows" [urlSync]="defaults().urlSync" [searchable]="defaults().searchable" />`'
+      )
+    );
+    expect(code).toContain(
+      '<adapt-data-table [data]="rows" [searchable]="defaults().searchable" [features]="features" />'
+    );
+    expect(code).toContain("features = [cards()];");
+  });
+
   it("reads a member the options name after it is declared", () => {
     const code = expectSettled(
       component(
