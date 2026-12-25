@@ -70,11 +70,15 @@ Rows can also come [from a server](https://adapttable.orwamahmoud.com/data-tiers
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/chakra/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: react/chakra filtering editing grouping columns pivot -->
+<!-- clips: react/chakra filtering mobile-cards editing grouping columns pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Chakra data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/chakra/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/chakra/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Chakra data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/react/chakra/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/react/demo/chakra/mobile-cards/)
 
 **Editing**: double-click a cell, change it, undo it
 

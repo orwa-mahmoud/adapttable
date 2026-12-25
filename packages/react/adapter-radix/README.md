@@ -71,11 +71,15 @@ Rows can also come [from a server](https://adapttable.orwamahmoud.com/data-tiers
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/radix/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: react/radix filtering grouping editing columns pivot -->
+<!-- clips: react/radix filtering mobile-cards grouping editing columns pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Radix data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/radix/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/radix/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Radix data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/react/radix/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/react/demo/radix/mobile-cards/)
 
 **Grouping**: fold the groups and change their order
 

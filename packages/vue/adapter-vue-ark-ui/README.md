@@ -68,11 +68,15 @@ stay yours: edits, reorders and row actions call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/ark-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/ark-ui columns filtering grouping editing pivot -->
+<!-- clips: vue/ark-ui columns mobile-cards filtering grouping editing pivot accessibility -->
 
 **Columns**: hide a column, show it again, drag another one wider
 
 [![Ark UI data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/ark-ui/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/columns/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Ark UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/ark-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
@@ -89,6 +93,10 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 **Pivot**: add a field to the rows, fold a group, remove the field
 
 [![Ark UI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/ark-ui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/pivot/)
+
+**Accessibility**: move through the cells with the arrow keys
+
+[![Ark UI data table: the focus walks the cells while the page lists each screen reader announcement](https://adapttable-media.orwamahmoud.com/vue/ark-ui/accessibility-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/accessibility/)
 
 <!-- /clips -->
 

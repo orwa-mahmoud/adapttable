@@ -77,11 +77,15 @@ edits, additions, deletes and reorders call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/taiga-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: angular/taiga-ui filtering grouping columns editing pivot -->
+<!-- clips: angular/taiga-ui filtering mobile-cards grouping columns editing pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Taiga UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/taiga-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/taiga-ui/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Taiga UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/angular/taiga-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/taiga-ui/mobile-cards/)
 
 **Grouping**: fold the groups and change their order
 
@@ -130,8 +134,7 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
   panel, density, fullscreen and status bar
 - **Responsive mobile cards**, shared localized labels and RTL support;
   custom card renderers retain the selection, editing and action shell
-- **Angular SSR and hydration** with deterministic initial data.
-  React Server Components are a React-only integration, not an Angular feature
+- **Angular SSR and hydration** with deterministic initial data
 - **Optional assistant and approval controls** on `/assistant`, backed by the
   separately imported AI bindings
 

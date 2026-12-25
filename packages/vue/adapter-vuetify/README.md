@@ -70,11 +70,15 @@ stay yours: edits, reorders and row actions call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/vuetify/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/vuetify filtering columns editing grouping pivot -->
+<!-- clips: vue/vuetify filtering mobile-cards columns editing grouping pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Vuetify data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/vuetify/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuetify/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Vuetify data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/vuetify/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuetify/mobile-cards/)
 
 **Columns**: hide a column, show it again, drag another one wider
 

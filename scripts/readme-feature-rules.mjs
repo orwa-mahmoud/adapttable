@@ -1,10 +1,16 @@
-/** Vue documents its server rendering; React Server Components are React-only. */
-const VUE_SSR = /\bSSR\b|\bserver(?:[- ]side)?[- ]render(?:ing|ed)\b/i;
+/**
+ * Vue and Angular document their server rendering; React Server Components
+ * are React-only.
+ */
+const SERVER_RENDERING = /\bSSR\b|\bserver(?:[- ]side)?[- ]render(?:ing|ed)\b/i;
+
+/** The frameworks whose server story is server rendering alone. */
+const SERVER_RENDERING_FRAMEWORKS = new Set(["vue", "angular"]);
 
 /** Keep all default feature requirements unless the framework needs its own term. */
 export function readmeFeatureMentioned(feature, pattern, section, framework) {
-  if (feature === "ssr-rsc" && framework === "vue")
-    return VUE_SSR.test(section);
+  if (feature === "ssr-rsc" && SERVER_RENDERING_FRAMEWORKS.has(framework))
+    return SERVER_RENDERING.test(section);
   return pattern.test(section);
 }
 

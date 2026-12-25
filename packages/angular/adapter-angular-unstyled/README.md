@@ -75,11 +75,15 @@ edits, additions, deletes and reorders call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/angular-unstyled/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: angular/unstyled grouping filtering editing columns pivot -->
+<!-- clips: angular/unstyled grouping mobile-cards filtering editing columns pivot -->
 
 **Grouping**: fold the groups and change their order
 
 [![Unstyled data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/angular/unstyled/grouping-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/grouping/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Unstyled data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/angular/unstyled/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
@@ -132,8 +136,7 @@ Each feature is an import from its own entry and one item in the table's
   panel, density, fullscreen and status bar
 - **Responsive mobile cards**, shared localized labels and RTL support;
   custom card renderers retain the selection, editing and action shell
-- **Angular SSR and hydration** with deterministic initial data.
-  React Server Components are a React-only integration, not an Angular feature
+- **Angular SSR and hydration** with deterministic initial data
 - **Optional assistant and approval controls** on `/assistant`, backed by the
   separately imported AI bindings
 
