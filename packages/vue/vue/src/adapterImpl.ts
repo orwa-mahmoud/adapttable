@@ -852,6 +852,7 @@ export type {
   StandardFeaturesFactory,
 } from "./features/kitFactories";
 export {
+  createKitStandardFeatures,
   kitFilteringFamily,
   kitStandardFeatures,
 } from "./features/kitFactories";

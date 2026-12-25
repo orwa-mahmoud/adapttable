@@ -1044,7 +1044,8 @@ from `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`,
 `RowTypedFactory<TFactory>` for a factory that returns a list.
 `kitFilteringFamily` and `kitStandardFeatures` put a family's members, or the
 standard table's, in the order a table takes them; `StandardFeatureOptions<TRow>`
-are the options of the last.
+are the options of the last. `createKitStandardFeatures(factories)` builds your
+`standardFeatures()` from your own feature entries.
 
 `createKitEditing`, `createKitRowEditing` and `createKitBatchEditing` build your
 editing entries from the renders of your cell, your row buttons and your bar, and
