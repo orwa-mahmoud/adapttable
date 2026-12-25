@@ -430,8 +430,7 @@ export interface SelectionFeatureOptions<TRow = unknown> {
 
 /**
  * Let rows be selected, with the selection the host holds or the table's own.
- * Bulk actions, column selection and selection stats select rows too; this
- * carries the selection's options to all of them.
+ * Bulk actions select rows too; this carries the selection's options to them.
  *
  * @param options - See {@link SelectionFeatureOptions}.
  * @returns The feature.

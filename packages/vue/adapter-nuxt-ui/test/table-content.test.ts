@@ -12,6 +12,7 @@ import {
 } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { nuxtControlSize, provideNuxtDensity } from "../src/densityContext";
 import { rowActions } from "../src/row-actions";
 import { rowDetail } from "../src/row-detail";
@@ -114,7 +115,7 @@ describe("Nuxt column-aligned summaries", () => {
           data,
           columns,
           rowKey: (row) => row.id,
-          features: [selection(), ...features],
+          features: [cards(), selection(), ...features],
           forceMobile: mobile,
           searchable: false,
           urlSync: false,
@@ -164,6 +165,7 @@ describe("Nuxt column-aligned summaries", () => {
           data,
           columns: [{ key: "name" }, { key: "score" }],
           rowKey: (row) => row.id,
+          features: [cards()],
           forceMobile: mobile.value,
           searchable: false,
           urlSync: false,

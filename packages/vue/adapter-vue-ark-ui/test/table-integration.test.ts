@@ -13,6 +13,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { arkButton } from "../src/controls/basic";
 import { densityChooser } from "../src/density";
 import { selection } from "../src/selection";
@@ -123,7 +124,7 @@ describe("Ark table over the packed binding", () => {
   it("uses real Ark combobox targets on mobile and never wraps their portal roots in labels", async () => {
     const { host } = fixture({
       forceMobile: true,
-      features: [densityChooser()],
+      features: [cards(), densityChooser()],
       dir: "rtl",
       classNames: { sortSelect: "custom-sort", rowsPerPage: "custom-limit" },
     });

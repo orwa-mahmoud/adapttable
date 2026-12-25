@@ -27,6 +27,7 @@ import {
 import { blank, literally } from "./sourceText";
 import type { MigrationStep, OpenUsage, StepResult } from "./steps";
 import {
+  afterLineComment,
   afterSpace,
   kebabCase,
   type Markup,
@@ -255,7 +256,8 @@ class Composer {
     for (const [{ statement }, lines] of this.lines) {
       const newline = this.own.source.includes("\r\n") ? "\r\n" : "\n";
       const text = [...lines].map((line) => newline + line).join("");
-      this.edit({ start: statement.end, end: statement.end, text });
+      const at = afterLineComment(this.own.source, statement.end);
+      this.edit({ start: at, end: at, text });
     }
     return { edits: this.edits, open: this.open };
   }

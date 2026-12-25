@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { columnMenu } from "../src/column-menu";
 import { filters } from "../src/filters";
 import {
@@ -141,8 +142,9 @@ describe("shadcn managed Columns", () => {
     );
   });
   it("keeps portaled direction live and retires menus when features deactivate", async () => {
-    const { root, props } = mountFeatures([columnMenu()], {
+    const { root, props } = mountFeatures([cards(), columnMenu()], {
       columns,
+
       forceMobile: true,
     });
     await open(root);

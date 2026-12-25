@@ -30,6 +30,7 @@ import {
 import type { SummaryRowFn } from "../aggregate/aggregate";
 import { type FooterContext } from "../columnDef";
 import type { TableEditingOptions } from "../editing/editingModels";
+import type { CardParts } from "../features/cardParts";
 import {
   type ComposedFeature,
   type FeatureMountContext,
@@ -123,6 +124,8 @@ export interface ResolvedTableOptions<TRow>
     context: FeatureMountContext<TRow>
   ) => void | (() => void);
   readonly bodyModel?: TableBodyProjector<TRow>;
+  /** Set by `cards()`: what draws the rows as cards. */
+  readonly cardParts?: CardParts;
   /** Set by a feature that selects rows: what keeps the selection. */
   readonly rowSelectionModel?: <TSelected>(
     input: () => Pick<

@@ -5,6 +5,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import { virtualize } from "../src/virtualize";
 interface Row {
@@ -31,7 +32,11 @@ describe("Element Plus canonical feature entry SSR", () => {
           forceMobile: mobile,
           urlSync: false,
           searchable: false,
-          features: [collapsibleColumnGroups(), virtualize({ maxHeight: 240 })],
+          features: [
+            cards(),
+            collapsibleColumnGroups(),
+            virtualize({ maxHeight: 240 }),
+          ],
         })
       );
       app.provide(ID_INJECTION_KEY, { prefix: 9600, current: 0 });

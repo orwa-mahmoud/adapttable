@@ -1,0 +1,22 @@
+---
+"@adapttable/vue": minor
+"@adapttable/ant-design-vue": minor
+"@adapttable/bootstrap-vue-next": minor
+"@adapttable/element-plus": minor
+"@adapttable/naive-ui": minor
+"@adapttable/nuxt-ui": minor
+"@adapttable/quasar": minor
+"@adapttable/reka-ui": minor
+"@adapttable/shadcn-vue": minor
+"@adapttable/vue-ark-ui": minor
+"@adapttable/vue-headless-ui": minor
+"@adapttable/vue-unstyled": minor
+"@adapttable/vuestic-ui": minor
+"@adapttable/vuetify": minor
+---
+
+- Phone cards and the toolbar's sort choice come with `cards()`, from the kit's `/cards` entry. Add it to `features` to
+  draw cards on a phone; without it the table scrolls sideways there. `standardFeatures()` includes it. A plain table
+  loads about 1.4 to 2 KB less (gzip). `npx @adapttable/cli migrate-v6` adds it.
+- A kit of your own built on `@adapttable/vue/adapter` passes its row controls as `controls` in place of the `Mobile`
+  surface slot, and its card as the `card` prop of `MobileCardsChrome`, through `createAdapterCardsFeature()`.

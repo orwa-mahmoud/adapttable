@@ -2,6 +2,7 @@ import type { ColumnLayoutState } from "@adapttable/vue";
 import { afterEach, expect, it, vi } from "vitest";
 import { h } from "vue";
 
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import { rowEditing } from "../src/editing";
@@ -33,6 +34,7 @@ it.each([false, true])(
   async (forceMobile) => {
     const view = mountFeatures(
       [
+        cards(),
         selection(),
         pinnedSummaryRows<Row>({
           top: [{ ...original, id: "total", name: "TOTAL" }],
@@ -54,6 +56,7 @@ it.each([false, true])(
       ],
       {
         data,
+
         forceMobile,
         summaryRow: () => ({ name: "Total values" }),
       }
@@ -84,6 +87,7 @@ it("preserves mobile action and row-edit controls while callbacks remain host-ow
   const save = vi.fn();
   const view = mountFeatures(
     [
+      cards(),
       rowActions<Row>([{ key: "inspect", label: "Inspect", onClick: inspect }]),
       rowEditing<Row>(save),
     ],
@@ -123,7 +127,11 @@ it("keeps mobile values complete when desktop cells span across extra rows", asy
   expect(
     find<HTMLTableCellElement>(view.root, '[data-row-id="a"] td').rowSpan
   ).toBe(3);
-  view.props.value = { ...view.props.value, forceMobile: true };
+  view.props.value = {
+    ...view.props.value,
+    features: [cards(), ...(view.props.value.features ?? [])],
+    forceMobile: true,
+  };
   await tick();
   expect(find(view.root, '[data-row-id="b"]').textContent).toContain("Bea");
   expect(view.root.querySelector("[rowspan]")).toBeNull();
@@ -203,6 +211,7 @@ it.each([false, true])(
     }));
     const view = mountFeatures(
       [
+        cards(),
         virtualize({
           maxHeight: 240,
           estimateRowSize: 56,
@@ -212,6 +221,7 @@ it.each([false, true])(
       ],
       {
         data: rows,
+
         forceMobile,
         defaults: { limit: 120 },
         paginationMode: "infinite",

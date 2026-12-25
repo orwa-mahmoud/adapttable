@@ -16,6 +16,7 @@ import {
 } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { exportCsv } from "../src/export";
 import { exportPdf } from "../src/export-pdf";
 import { exportXlsx } from "../src/export-xlsx";
@@ -173,7 +174,7 @@ it.each([false, true])(
       h(DataTable<Row>, {
         ...base,
         forceMobile: mobile,
-        features: [feature],
+        features: [cards(), feature],
         classNames: {
           exportCsvButton: "custom-trigger",
           exportSpinner: "custom-spinner",

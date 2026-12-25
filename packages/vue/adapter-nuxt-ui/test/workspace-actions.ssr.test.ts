@@ -5,6 +5,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
 import { sidePanel } from "../src/side-panel";
@@ -23,6 +24,7 @@ it.each([false, true])(
           forceMobile: mobile,
           dir: "rtl",
           features: [
+            cards(),
             commandPalette({ button: true }),
             contextMenu<{ id: string }>(),
             sidePanel({

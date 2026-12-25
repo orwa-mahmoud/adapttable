@@ -1,5 +1,4 @@
 import {
-  AdaptAttrs,
   AdaptMobileCardsHost,
   AdaptMobileStructure,
 } from "@adapttable/angular/adapter";
@@ -20,12 +19,7 @@ import { TAIGA_CONTROLS } from "../taigaControls";
  */
 @Component({
   selector: "adapt-mobile-cards",
-  imports: [
-    AdaptAttrs,
-    AdaptMobileStructure,
-    NgTemplateOutlet,
-    ...TAIGA_CONTROLS,
-  ],
+  imports: [AdaptMobileStructure, NgTemplateOutlet, ...TAIGA_CONTROLS],
   templateUrl: "./mobileCards.html",
   styleUrl: "./mobileCards.css",
   encapsulation: ViewEncapsulation.None,

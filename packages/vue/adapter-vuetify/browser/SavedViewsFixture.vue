@@ -7,6 +7,7 @@ import {
 import { ref } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import VuetifyButton from "../src/controls/VuetifyButton.vue";
 import { savedViews, SavedViewsPanel } from "../src/saved-views";
 
@@ -33,7 +34,10 @@ function store(): SavedViewsStore {
     },
   };
 }
-const features = [savedViews({ storageKey: "menu-browser", store: store() })];
+const features = [
+  cards(),
+  savedViews({ storageKey: "menu-browser", store: store() }),
+];
 const model = useSavedViews({
   storageKey: "panel-browser",
   store: store(),

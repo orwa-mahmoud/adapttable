@@ -88,7 +88,6 @@ describe("feature factories", () => {
     expect(patch(fitColumns())).toEqual({ fitColumns: true });
     expect(patch(columnSelectionCheckbox())).toEqual({
       columnSelectionCheckbox: true,
-      selectable: true,
     });
   });
 

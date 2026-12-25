@@ -3,6 +3,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { findInTable } from "../src/find-in-table";
 import { testUrlAdapter } from "./view-controls.helpers";
@@ -39,7 +40,10 @@ describe("composed navigation and Find SSR", () => {
             rowKey: (row) => row.id,
             urlAdapter: adapter,
             forceMobile: mobile,
-            features: findFirst ? [find, navigation] : [navigation, find],
+            features: [
+              cards(),
+              findFirst ? [find, navigation] : [navigation, find],
+            ],
           }),
       });
       app.config.errorHandler = (error) => errors.push(error);

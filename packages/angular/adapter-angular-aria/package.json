@@ -117,6 +117,10 @@
       "types": "./dist/types/adapttable-angular-aria-fit-columns.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-aria-fit-columns.mjs"
     },
+    "./search": {
+      "types": "./dist/types/adapttable-angular-aria-search.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-aria-search.mjs"
+    },
     "./selection": {
       "types": "./dist/types/adapttable-angular-aria-selection.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-aria-selection.mjs"

@@ -9,6 +9,7 @@ import {
   FIND_IN_TABLE_IMPLEMENTATION,
   injectExportCsv,
   rowActionsModel,
+  type SearchImplementation,
   selectionModel,
   tableExport,
 } from "@adapttable/angular";
@@ -26,6 +27,7 @@ import {
   coreFindInTable as neutralFindInTable,
   coreHeaderFilters as neutralHeaderFilters,
   coreRowActions,
+  coreSearch,
   FILTER_ENGINE,
   FILTER_ENGINE_IMPL,
   type FilterEngine,
@@ -36,6 +38,7 @@ import type { Type } from "@angular/core";
 
 import { withFeatureCode } from "./featureCode";
 import { filtersViewFor } from "./filters/filtersModel";
+import { createSearchField } from "./searchInput";
 
 export type { FilterPanelOptions, HeaderFilterOptions };
 
@@ -53,6 +56,25 @@ export function cardsFeature(drawn: CardsImplementation): AdaptTableFeature {
     coreCards(),
     FEATURE_IMPLEMENTATIONS.cards,
     drawn
+  );
+}
+
+/**
+ * The toolbar's search box, drawn by a kit. A table without it still answers a
+ * search its host sets on the source.
+ *
+ * @param control - The kit's box, over `AdaptSearchHost`.
+ * @returns The feature.
+ *
+ * @public
+ */
+export function searchFeature(
+  control: SearchImplementation["control"]
+): AdaptTableFeature {
+  return withFeatureCode<AdaptTableFeature, SearchImplementation>(
+    coreSearch(),
+    FEATURE_IMPLEMENTATIONS.search,
+    { field: createSearchField, control }
   );
 }
 

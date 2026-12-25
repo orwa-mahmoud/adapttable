@@ -12,6 +12,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { groupingPanel } from "../src/grouping-panel";
 import { PivotPanel } from "../src/pivot";
 import { rowDetail } from "../src/row-detail";
@@ -187,7 +188,7 @@ describe("native specialized controls", () => {
           h(DataTable<Row>, {
             ...base,
             forceMobile: mobile.value,
-            features: [rowReorder<Row>(changed)],
+            features: [cards(), rowReorder<Row>(changed)],
           }),
       })
     );

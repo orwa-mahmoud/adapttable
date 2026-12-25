@@ -4,6 +4,7 @@ import { Quasar } from "quasar";
 import { createApp, defineComponent, h, shallowRef } from "vue";
 
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -99,10 +100,10 @@ createApp(
     return () =>
       h("main", { style: { padding: "16px" } }, [
         h("section", { id: "navigation" }, [
-          h(DataTable<Row>, { ...common, features: navigation }),
+          h(DataTable<Row>, { ...common, features: [cards(), ...navigation] }),
         ]),
         h("section", { id: "grouping" }, [
-          h(DataTable<Row>, { ...common, features: grouping }),
+          h(DataTable<Row>, { ...common, features: [cards(), ...grouping] }),
         ]),
         h("output", { id: "requested" }, requested.value),
       ]);

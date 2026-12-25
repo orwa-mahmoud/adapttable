@@ -4,6 +4,7 @@ import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { lazyRowActionsTests } from "../../vue/test/kit/lazyRowActions";
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { rowActions } from "../src/row-actions";
 import { rowPinning } from "../src/row-pinning";
@@ -14,6 +15,7 @@ import {
 } from "../src/rows";
 
 for (const test of lazyRowActionsTests({
+  cards,
   name: "Vuetify",
   packageName: "@adapttable/vuetify",
   DataTable,

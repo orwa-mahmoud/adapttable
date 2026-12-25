@@ -2,6 +2,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
+import type { cards } from "@adapttable/vue/features";
 import { expect } from "vitest";
 import { type App, type Component, createApp, h, nextTick } from "vue";
 
@@ -11,6 +12,8 @@ import { declared, find, part } from "./harness";
 export interface VueSummaryCardKit {
   /** The kit's `DataTable`. */
   readonly DataTable: Component;
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's own stylesheet. */
   readonly css: string;
   /** Installs what the kit's components need on an app (a plugin). */
@@ -41,6 +44,7 @@ export function summaryCardTests(
             columns: [{ key: "name" }, { key: "score" }],
             rowKey: (row: { id: string }) => row.id,
             urlSync: false,
+            features: [kit.cards()],
             forceMobile: true,
             summaryRow: () => ({ score: 3 }),
           }),

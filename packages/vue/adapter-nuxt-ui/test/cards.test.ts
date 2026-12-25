@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, type VNode } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { rowActions } from "../src/row-actions";
 import { selection } from "../src/selection";
 import { NuxtEmpty, NuxtError } from "../src/table/states";
@@ -54,6 +55,7 @@ it("draws each row as a Nuxt UI card: title and select in the header, fields in 
       urlSync: false,
       forceMobile: true,
       features: [
+        cards(),
         selection({ defaultSelectedIds: ["a"] }),
         rowActions<Person>([{ key: "open", label: "Open", onClick: vi.fn() }]),
       ],

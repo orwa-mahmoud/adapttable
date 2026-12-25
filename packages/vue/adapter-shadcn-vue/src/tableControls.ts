@@ -21,7 +21,6 @@ import {
   shadcnSelectionCheckbox,
 } from "./controls";
 import { withShadcnHint } from "./lib/hint";
-import { shadcnCard } from "./MobileCards";
 
 export function shadcnAction(attrs: Attrs, content: VNodeChild): VNodeChild {
   return h(
@@ -57,7 +56,6 @@ export function shadcnTableControls<TRow>(): TableChromeSlots<TRow> {
         sortIcon(context.sortDir),
       ]),
     SelectionCheckbox: shadcnSelectionCheckbox,
-    Card: shadcnCard<TRow>,
     ResizeHandle: ({ attrs }) =>
       shadcnAction(
         { variant: "ghost", ...attrs },

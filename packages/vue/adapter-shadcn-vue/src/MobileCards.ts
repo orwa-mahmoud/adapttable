@@ -1,9 +1,9 @@
+import type { MobileCardsModel } from "@adapttable/vue";
 import {
   type CardRegions,
   MobileCardsChrome,
   type TableChromeClassNames,
   type TableChromeSlots,
-  type UseDataTableShellResult,
   withProps,
 } from "@adapttable/vue/adapter";
 import { h, type VNode, type VNodeChild } from "vue";
@@ -13,8 +13,6 @@ import CardContent from "./components/card/CardContent.vue";
 import CardFooter from "./components/card/CardFooter.vue";
 import CardHeader from "./components/card/CardHeader.vue";
 import { shadcnControlAttrs } from "./controls";
-
-type MobileModel<TRow> = UseDataTableShellResult<TRow>["mobile"]["value"];
 
 /**
  * One row as a shadcn-vue card: the select control, the title and the detail
@@ -53,7 +51,7 @@ export function shadcnCard<TRow>(regions: CardRegions<TRow>): VNode {
 /** The binding's card list, each row in a shadcn-vue card. */
 export const ShadcnMobileCards = /* @__PURE__ */ withProps(
   function ShadcnMobileCards<TRow>(props: {
-    readonly model: MobileModel<TRow>;
+    readonly model: MobileCardsModel<TRow>;
     readonly controls: TableChromeSlots<TRow>;
     readonly classNames: TableChromeClassNames;
   }): VNodeChild {
@@ -61,6 +59,7 @@ export const ShadcnMobileCards = /* @__PURE__ */ withProps(
       model: props.model,
       slots: props.controls,
       classNames: props.classNames,
+      card: shadcnCard,
     });
   },
   ["model", "controls", "classNames"]

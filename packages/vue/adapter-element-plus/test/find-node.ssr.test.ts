@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { findInTable } from "../src/find-in-table";
 interface Row {
@@ -32,7 +33,7 @@ describe("Element Plus find Node SSR", () => {
           forceMobile: mobile,
           searchable: false,
           dir: "rtl",
-          features: [findInTable({ button: true })],
+          features: [cards(), findInTable({ button: true })],
         })
       );
       app.provide(ID_INJECTION_KEY, { prefix: 9100, current: 0 });

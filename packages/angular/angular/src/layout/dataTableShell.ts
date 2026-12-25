@@ -40,6 +40,8 @@ import {
   type RowActionsRenderer,
   type RowSelection,
   SAVED_VIEWS_TOOLBAR_STATE,
+  type SearchField,
+  type SearchImplementation,
   type selectionModel,
   type SummaryRowFn,
   SURFACE_GRID,
@@ -134,7 +136,7 @@ import {
   SAVED_VIEWS,
   type SavedViewsSlotProps,
   scrollResetKeys,
-  SEARCH_ICON,
+  SEARCH_DEBOUNCE_MS,
   type SelectionContribution,
   selectionResetKey,
   type SelectionState,
@@ -207,7 +209,11 @@ import {
 import type { KitEnvironment } from "./kitEnvironment";
 import { lastingOptions } from "./lastingOptions";
 import { warnMissingCode } from "./missingCode";
-import { warnMissingCards, warnMissingRowActions } from "./missingFeatures";
+import {
+  warnMissingCards,
+  warnMissingRowActions,
+  warnMissingSearch,
+} from "./missingFeatures";
 import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
@@ -308,6 +314,8 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
   readonly rowActionsLayout: RowActionsLayout | undefined;
   /** The host's own sort choices, which show the choice at every width. */
   readonly sortByOptions: Signal<readonly SortByOption[] | undefined>;
+  /** What draws the search box, while `search()` is composed. */
+  readonly search: SearchImplementation | undefined;
   /** What draws the rows as cards, while `cards()` is composed. */
   readonly cards: CardsImplementation | undefined;
   /**
@@ -463,10 +471,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * choices, search and sort all read that locale's field.
    */
   readonly locale = input<string>();
-  /** The search box's placeholder. Defaults to the `searchPlaceholder` label. */
+  /** The placeholder of the box `search()` brings. Defaults to the `searchPlaceholder` label. */
   readonly searchPlaceholder = input<string>();
   /**
-   * Draw the search box. On by default; a nested table turns it off, since a
+   * Draw the box `search()` brings. On by default; a nested table turns it off, since a
    * second search box inside a row reads as chrome rather than as a feature.
    */
   readonly searchable = input(true);
@@ -711,8 +719,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   protected readonly reorderAnnouncerSlot = ROW_REORDER_ANNOUNCER;
   /** The Filters button's glyph. @internal */
   protected readonly filtersIcon = FILTERS_ICON;
-  /** The search box's glyph. @internal */
-  protected readonly searchIcon = SEARCH_ICON;
   /**
    * The desktop body, when rendered — owns the scroll box virtualization
    * tracks.
@@ -1388,6 +1394,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const treeRef = resources.use("tree-ref", [], () =>
       signal<Signal<TableTree<TRow> | undefined> | undefined>(undefined)
     );
+    const searchRef = resources.use("search-ref", [], () =>
+      signal<SearchField | undefined>(undefined)
+    );
     const columnRename = () => {
       const rename = liveOptions().onColumnRename;
       return typeof rename === "function"
@@ -1407,7 +1416,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         pager: this.pager,
         dir: computed(() => this.dir() ?? this.kitEnvironment().dir ?? "ltr"),
         locale,
-        searchDebounceMs: this.searchDebounceMs(),
+        searchField: searchRef,
         forceMobile: isMobile,
         cellTemplates: this.cellTemplates,
         get selection() {
@@ -1426,6 +1435,31 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           return columnRename();
         },
         injector,
+      })
+    );
+    const search = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.search
+    );
+    searchRef.set(
+      resources.use("search", [search], (injector) => {
+        const placeholder = this.searchPlaceholder;
+        if (ngDevMode && !search) {
+          warnMissingSearch({
+            searchPlaceholder: untracked(placeholder),
+            searchDebounceMs: untracked(this.searchDebounceMs),
+            "defaults.search": untracked(this.defaults)?.search,
+          });
+        }
+        return search?.field(
+          table.search,
+          (term) => {
+            table.source().setSearch(term);
+          },
+          this.searchDebounceMs() ?? SEARCH_DEBOUNCE_MS,
+          table.labels,
+          injector
+        );
       })
     );
     const layoutFor = featureImplementation(
@@ -2470,6 +2504,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       toolbarAttrs: stickyToolbar.attrs,
       sortByOptions: this.sortByOptions,
       cards: featureImplementation(features, FEATURE_IMPLEMENTATIONS.cards),
+      search,
       confirm,
     });
     table.featureState.set(DENSITY_TOOLBAR_STATE, densityToolbar);

@@ -1,4 +1,4 @@
-import { desktopScrollBoxStyle } from "@adapttable/core/binding";
+import { desktopScrollBoxStyle, devWarn } from "@adapttable/core/binding";
 import {
   createCommentVNode,
   createTextVNode,
@@ -14,6 +14,8 @@ import {
 } from "vue";
 
 import { type Attrs, type ElementRef, elementRef } from "../attrs";
+import { missingCardSlot } from "../features/missingCards";
+import { renderFeatureSlot } from "../features/tableFeature";
 import { drawsSomething } from "../features/toolbarEntries";
 import { plainEmpty, plainError } from "../onDemand/plainStates";
 import type {
@@ -23,8 +25,9 @@ import type {
 } from "../tableAdapterContracts";
 import type { UseDataTableShellResult } from "../useDataTableShell";
 import { viewsModelKey } from "../views/contracts";
+import { CARDS_BODY, SORT_CHOICE } from "./cardsSlots";
 import { renderPaginationFooter } from "./paginationFooterChrome";
-import { NO_CLASS_NAMES } from "./tableChrome";
+import { NO_CLASS_NAMES, type TableChromeSlots } from "./tableChrome";
 import { TableFooterChrome } from "./tableSummaryChrome";
 
 /** Required kit paint for the shared table surface. */
@@ -82,10 +85,8 @@ export interface DataTableSurfaceSlots<TRow> {
     readonly model: UseDataTableShellResult<TRow>["desktop"]["value"];
     readonly classNames: DataTableClassNames;
   }) => VNodeChild;
-  readonly Mobile: (props: {
-    readonly model: UseDataTableShellResult<TRow>["mobile"]["value"];
-    readonly classNames: DataTableClassNames;
-  }) => VNodeChild;
+  /** The controls the rows draw; the phone cards draw the same ones. */
+  readonly controls: TableChromeSlots<TRow>;
   /**
    * The kit's own empty state, in place of the plain message. Drawn when the
    * host fills no `empty` slot of its own.
@@ -299,22 +300,18 @@ function bodyContent<TRow>(props: DataTableSurfaceChromeProps<TRow>): VNode {
       ? { ...model, rows: [], bodySlots: undefined, summary: undefined }
       : model;
   };
-  const body = table.isMobile.value
-    ? slots.Mobile({ model: shell.mobile.value, classNames: names })
-    : slots.Desktop({ model: desktop(), classNames: names });
-  return h(Fragment, null, [body]);
+  return h(
+    Fragment,
+    null,
+    table.isMobile.value
+      ? renderFeatureSlot(CARDS_BODY, shell.slotFills.value, {
+          model: shell.mobile.value,
+          slots: slots.controls,
+          classNames: names,
+        })
+      : [slots.Desktop({ model: desktop(), classNames: names })]
+  );
 }
-
-/** The phone's sort choice and its label on one line, wide enough to read. */
-const SORT_FIELD = {
-  display: "flex",
-  flex: "1 1 10rem",
-  alignItems: "center",
-  gap: "0.5rem",
-  // A library's select may be wide at rest: it shrinks before the page grows.
-  minWidth: 0,
-};
-const SORT_SELECT = { flex: "1 1 6rem", minWidth: "6rem" };
 
 function toolbarContent<TRow>(
   props: DataTableSurfaceChromeProps<TRow>
@@ -327,9 +324,21 @@ function toolbarContent<TRow>(
     slots.Button({ attrs, content: child });
   const entries = shell.renderToolbarExtras({ ...names });
   const sortOptions = table.toolbarSortOptions.value;
+  const [sortChoice] =
+    sortOptions.length > 0
+      ? renderFeatureSlot(SORT_CHOICE, shell.slotFills.value, {
+          options: sortOptions,
+          sortBy: table.sortBy.value,
+          sortDir: table.sortDir.value,
+          setSort: shell.source.value.setSort,
+          labels,
+          controls: slots,
+          classNames: names,
+        })
+      : [];
   return options.searchable !== false ||
     table.isMobile.value ||
-    sortOptions.length > 0 ||
+    sortChoice !== undefined ||
     content.toolbar ||
     content.toolbarStart ||
     content.toolbarEnd ||
@@ -350,45 +359,8 @@ function toolbarContent<TRow>(
               classNames: names,
             })
           : null,
-        sortOptions.length > 0
-          ? [
-              h("div", { style: SORT_FIELD }, [
-                h("span", labels.sortBy),
-                slots.Select({
-                  attrs: {
-                    style: SORT_SELECT,
-                    "aria-label": labels.sortBy,
-                    "data-adapttable-part": "sort-select",
-                    class: names.sortSelect,
-                  },
-                  label: labels.sortBy,
-                  value: table.sortBy.value ?? "",
-                  options: [{ value: "", label: "—" }, ...sortOptions],
-                  onChange: (value) =>
-                    shell.source.value.setSort(
-                      value || undefined,
-                      table.sortDir.value
-                    ),
-                }),
-              ]),
-              button(
-                {
-                  type: "button",
-                  disabled: !table.sortBy.value,
-                  "data-adapttable-part": "sort-direction",
-                  class: names.sortDirectionButton,
-                  onClick: () =>
-                    shell.source.value.setSort(
-                      table.sortBy.value,
-                      table.sortDir.value === "desc" ? "asc" : "desc"
-                    ),
-                },
-                table.sortDir.value === "desc"
-                  ? labels.sortAscending
-                  : labels.sortDescending
-              ),
-            ]
-          : null,
+        // One place, filled or not, so what follows it keeps its own.
+        sortChoice ?? null,
         contentSlot(content.toolbar, {}),
         entries,
         shell.rowActions.value?.canAdd
@@ -477,12 +449,13 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
       "Button",
       "Loading",
       "Desktop",
-      "Mobile",
     ] as const)
       if (typeof slots[name] !== "function")
         throw new Error(
           `AdaptTable: DataTableSurfaceChrome requires the ${name} slot.`
         );
+    if (!shell.slotFills.value.has(CARDS_BODY.id))
+      devWarn(() => missingCardSlot(content.card));
     const { table } = shell;
     const names = options.classNames ?? NO_CLASS_NAMES;
     const labels = table.labels.value;

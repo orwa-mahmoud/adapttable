@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { columnSelectionCheckbox } from "../src/column-selection";
 import { editing } from "../src/editing";
@@ -153,7 +154,10 @@ describe("genuine Nuxt grid controls", () => {
     expect(root.querySelector(part("status-bar"))).toBeNull();
   });
   it("scopes Ctrl+F independently of grid navigation and marks mobile cells", async () => {
-    const { root } = mount({ forceMobile: true, features: [findInTable()] });
+    const { root } = mount({
+      forceMobile: true,
+      features: [cards(), findInTable()],
+    });
     await nextTick();
     await nextTick();
     const cell = element(root, part("card-value"));
@@ -289,7 +293,7 @@ it("keeps host fill writes as requests and exposes all status markers and classe
 it("renders status without navigation and retires an open Find feature live", async () => {
   const { root, props } = mount({
     forceMobile: true,
-    features: [statusBar(), findInTable({ button: true })],
+    features: [cards(), statusBar(), findInTable({ button: true })],
   });
   await nextTick();
   await nextTick();
@@ -302,7 +306,7 @@ it("renders status without navigation and retires an open Find feature live", as
   await nextTick();
   await nextTick();
   const input = element<HTMLInputElement>(root, part("find-input"));
-  props.value = { ...props.value, features: [] };
+  props.value = { ...props.value, features: [cards()] };
   await nextTick();
   await nextTick();
   input.value = "Ada";

@@ -37,16 +37,16 @@
     "rowPinning": {
       "id": "row-pinning",
       "replacesProps": ["pinnedRowIds", "onPinnedRowIdsChange"],
-      "classification": "headless",
+      "classification": "adapter",
       "subpath": "row-pinning",
       "implementation": [
         "react/src/rows/rowPinning.ts",
         "react/src/url/useRowPinningUrlState.ts",
         "react/src/features/row-pinning.tsx"
       ],
-      "adapterComponents": [],
+      "adapterComponents": ["RowActionButtons"],
       "standardPreset": false,
-      "note": "Pins reorder the row model and set a part name; no dedicated kit component.",
+      "note": "Pins reorder the row model and set a part name; their pin and unpin actions are drawn by the kit's row actions.",
       "requiresConfig": false
     },
     "pinnedSummaryRows": {
@@ -266,6 +266,10 @@
       "replacesProps": [],
       "classification": "adapter",
       "subpath": "cards",
+      "kitBuilder": {
+        "name": "createAdapterCardsFeature",
+        "module": "react/src/adapterFeatures/cards.tsx"
+      },
       "implementation": [
         "react/src/kit/mobileCards.tsx",
         "react/src/kit/sortChoice.tsx"
@@ -273,6 +277,21 @@
       "adapterComponents": ["MobileCards", "SortChoice"],
       "standardPreset": true,
       "note": "Rows as cards on a phone, and the sort choice beside them.",
+      "requiresConfig": false
+    },
+    "search": {
+      "id": "search",
+      "replacesProps": [],
+      "classification": "adapter",
+      "subpath": "search",
+      "kitBuilder": {
+        "name": "createAdapterSearchFeature",
+        "module": "react/src/adapterFeatures/search.tsx"
+      },
+      "implementation": ["react/src/useDataTable/useSearchInput.ts"],
+      "adapterComponents": ["SearchField"],
+      "standardPreset": true,
+      "note": "The toolbar's search field, its delay and its flush when focus leaves it.",
       "requiresConfig": false
     },
     "columnLayout": {
@@ -566,13 +585,14 @@
         "confirmDeleteRow",
         "rowActions"
       ],
-      "classification": "headless",
+      "classification": "adapter",
       "subpath": "row-actions",
       "implementation": [
         "react/src/features/row-actions.tsx",
+        "react/src/kit/rowActions.tsx",
         "react/src/rows/rowMutations.ts"
       ],
-      "adapterComponents": [],
+      "adapterComponents": ["RowActionButtons"],
       "standardPreset": false,
       "note": "Add / duplicate / delete and the host row-actions column. A three-prop table has no trailing actions.",
       "requiresConfig": false
@@ -1311,6 +1331,7 @@
     "note": "`standardFeatures()` with no arguments returns only factories that are callable with no required configuration. A factory that needs options is inert without them, so naming it in a preset would bundle an implementation the table cannot use. Those join through `standardFeatures({ ... })` when the caller supplies what they need. A factory that is callable bare but does nothing without a host prop or a sibling feature is not a member either: the preset composes what WORKS with no further input.",
     "zeroArgument": [
       "cards",
+      "search",
       "columnMenu",
       "densityChooser",
       "exportCsv",

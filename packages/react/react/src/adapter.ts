@@ -129,6 +129,11 @@ export {
   createAdapterGroupingPanelFeature,
 } from "./adapterFeatures/groupingPanel";
 export {
+  type AdapterRowActionsFeature,
+  createAdapterRowActionsFeature,
+  createAdapterRowPinningFeature,
+} from "./adapterFeatures/rowActions";
+export {
   type AdapterRowDetailComponents,
   type AdapterRowDetailFeatures,
   createAdapterRowDetailFeatures,
@@ -139,6 +144,10 @@ export {
   type AdapterRowReorderFeature,
   createAdapterRowReorderFeature,
 } from "./adapterFeatures/rowReorder";
+export {
+  createAdapterSearchFeature,
+  type KitToolbarSearchProps,
+} from "./adapterFeatures/search";
 export {
   type AdapterStandardFeatureFactories,
   createAdapterStandardFeatures,
@@ -645,7 +654,6 @@ export {
   type KitDesktopRowState,
   type KitDesktopTable,
   type KitDesktopTableProps,
-  type KitRowActionsProps,
   type KitSortLabelProps,
 } from "./kit/desktopTable";
 export { CellContent, cellDisplay } from "./kit/featureSlots";
@@ -733,10 +741,12 @@ export {
   type KitRowActions,
   type RowActionButtonsProps,
 } from "./kit/rowActions";
+export { ROW_ACTIONS, type RowActionsDraw } from "./kit/rowActionsRegion";
 export {
   createSavedViewsMenu,
   type KitSavedViewsLook,
 } from "./kit/savedViewsMenu";
+export { SEARCH_FIELD, type SearchFieldProps } from "./kit/searchRegion";
 export {
   createSortChoice,
   type KitSortChoice,
@@ -760,7 +770,6 @@ export {
   type KitRowsPerPageProps,
   type KitToolbar,
   type KitToolbarFrameProps,
-  type KitToolbarSearchProps,
 } from "./kit/toolbar";
 export {
   createCommandPaletteButton,
@@ -1598,4 +1607,5 @@ export {
   PIN_TOP_ACTION_KEY,
   UNPIN_ROW_ACTION_KEY,
 } from "./rows/rowPinning";
+export type { TableCore, TableCoreOptions } from "./useDataTable/useTableCore";
 export { useTableChrome } from "./useTableChrome";

@@ -614,15 +614,13 @@ export function coreFitColumns(): CoreFeature {
 }
 
 /**
- * A checkbox per column header for column selection.
+ * A checkbox per column header for column selection. Row checkboxes come with
+ * {@link coreSelection} or {@link coreBulkActions}.
  *
  * @public
  */
 export function coreColumnSelectionCheckbox(): CoreFeature {
-  return define("column-selection-checkbox", {
-    selectable: true,
-    columnSelectionCheckbox: true,
-  });
+  return define("column-selection-checkbox", { columnSelectionCheckbox: true });
 }
 
 /**
@@ -964,11 +962,7 @@ export function coreRowPinning(options: FeaturePatch = {}): CoreFeature {
  * @public
  */
 export function coreSelectionStats(): CoreFeature {
-  return define(
-    "selection-stats",
-    { selectable: true, selectionStats: true },
-    GRID_LABELS
-  );
+  return define("selection-stats", { selectionStats: true }, GRID_LABELS);
 }
 
 /**

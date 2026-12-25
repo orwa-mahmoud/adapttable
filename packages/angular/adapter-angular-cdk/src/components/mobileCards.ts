@@ -1,5 +1,4 @@
 import {
-  AdaptAttrs,
   AdaptMobileCardsHost,
   AdaptMobileStructure,
 } from "@adapttable/angular/adapter";
@@ -19,7 +18,7 @@ import {
  */
 @Component({
   selector: "adapt-mobile-cards",
-  imports: [A11yModule, AdaptAttrs, AdaptMobileStructure, NgTemplateOutlet],
+  imports: [A11yModule, AdaptMobileStructure, NgTemplateOutlet],
   templateUrl: "./mobileCards.html",
   styleUrl: "./mobileCards.css",
   encapsulation: ViewEncapsulation.None,

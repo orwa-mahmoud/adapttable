@@ -7,6 +7,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 
+import { cards } from "../src/cards";
 import { antdButton } from "../src/controls/button";
 import { antdSelectionCheckbox } from "../src/controls/checkbox";
 import { antdCard } from "../src/presentation/AntdMobileCards";
@@ -63,7 +64,8 @@ describe("Ant Design Vue mobile semantic targets", () => {
             summary: undefined,
             bodySlots: undefined,
           },
-          slots: { ...paint, Card: antdCard },
+          slots: paint,
+          card: antdCard,
         })
       );
       await nextTick();
@@ -80,12 +82,14 @@ describe("Ant Design Vue mobile semantic targets", () => {
           data: rows,
           columns,
           rowKey: (row) => row.id,
+          features: [cards()],
           forceMobile: true,
           urlSync: false,
         }));
         return () =>
           h(MobileCardsChrome<Row>, {
-            slots: { ...controls, Card: antdCard },
+            slots: controls,
+            card: antdCard,
             model: {
               ...shell.mobile.value,
               rows: shell.mobile.value.rows.map((row) => ({

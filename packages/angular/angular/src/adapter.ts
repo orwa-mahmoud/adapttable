@@ -367,6 +367,7 @@ export {
   AdaptMobileStructure,
 } from "./layout/mobileStructure";
 export { injectPopoverSpace } from "./layout/popoverSpace";
+export { AdaptSearchHost } from "./layout/searchHost";
 export {
   AdaptSidePanelChrome,
   AdaptSidePanelLayout,
@@ -742,6 +743,7 @@ export {
   type RowActionsDrawn,
   rowActionsFeature,
   type RowActionsFeatureOptions,
+  searchFeature,
   withRowActionButtons,
   withSelectionCheckbox,
 } from "./kitFeatures";

@@ -45,6 +45,8 @@ export interface StandardFeatureOptions<TRow> {
 export interface AdapterStandardFeatureFactories {
   /** Rows as cards on a phone. */
   readonly cards: () => StaticTableFeature;
+  /** The search field. */
+  readonly search: () => StaticTableFeature;
   /** Columns menu. */
   readonly columnMenu: () => StaticTableFeature;
   /** Controlled density chooser. */
