@@ -359,6 +359,20 @@ import { selection } from "@adapttable/quasar/selection";
     expect(code).not.toContain("@adapttable/vue/");
   });
 
+  it("names a feature that uses the strip or the filters without the kit's", () => {
+    const { issues, changed } =
+      migrate(`import { extendFeature, slotRender, STATUS_BAR } from "@adapttable/vue/adapter";
+export const strip = mine([slotRender(STATUS_BAR, draw)]);
+export const beside = extendFeature(statusBar(), [slotRender(STATUS_BAR, draw)]);
+export const engine = { id: "mine", apply: () => ({ filterEngine: own }) };
+`);
+    expect(changed).toBe(false);
+    expect(issues.map(({ line, message }) => [line, message])).toEqual([
+      [2, expect.stringContaining("statusBar()")],
+      [4, expect.stringContaining("filters()")],
+    ]);
+  });
+
   it("keeps the row checkboxes beside column checkboxes", () => {
     const code = expectSettled(`<script setup>
 import { DataTable } from "@adapttable/quasar";

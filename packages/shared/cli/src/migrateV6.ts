@@ -13,11 +13,11 @@ import {
 import type { ReadBeside } from "./tables";
 import { CARDS } from "./v6/cards";
 import { COLUMN_LAYOUT } from "./v6/columnLayout";
+import { extendedFeatures } from "./v6/extendedFeatures";
 import { kitFeatures } from "./v6/kitFeatures";
 import { ROW_SELECTION } from "./v6/rowSelection";
 import { SEARCH } from "./v6/search";
 import { sortLevels } from "./v6/sortLevels";
-import { statusStrip } from "./v6/statusStrip";
 import { URL_STATE } from "./v6/urlState";
 import { VUE_TABLE_PROPS } from "./v6/vueTableProps";
 
@@ -27,7 +27,7 @@ const CAPABILITY = /(["'`])(view\.setSort)\1/;
 const V6_STEPS: readonly MigrationStep[] = [
   sortLevels,
   kitFeatures,
-  statusStrip,
+  extendedFeatures,
   composeFeatures([
     URL_STATE,
     SEARCH,
