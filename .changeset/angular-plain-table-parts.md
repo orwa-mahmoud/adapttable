@@ -19,3 +19,6 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   without it scrolls sideways on a phone. Add it where a table uses
   `renderCard`, `mobileBreakpoint`, `forceMobile`, `sortByOptions`, a column's
   `mobileLabel` or `hideOnMobile`, or the `cards` mode of `views()`.
+- The search box comes with `search()` from `@adapttable/<kit>/search`. A table
+  without it still answers a search its host sets. Add it to every table that
+  shows the box or passes `searchPlaceholder` or `searchDebounceMs`.

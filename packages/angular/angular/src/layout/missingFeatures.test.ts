@@ -2,6 +2,7 @@
 import type { AdaptTableFeature } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
 import { cards } from "@adapttable/angular-unstyled/cards";
+import { search } from "@adapttable/angular-unstyled/search";
 import { resetDevWarnings } from "@adapttable/core/binding";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -90,5 +91,41 @@ describe("a table without cards()", () => {
     expect(parts("card")).toHaveLength(2);
     expect(parts("table")).toHaveLength(0);
     expect(parts("sort-select")).toHaveLength(1);
+  });
+});
+
+describe("a table without search()", () => {
+  it("draws no box, still answers a search, and names the feature", async () => {
+    const { parts } = await mount({
+      searchPlaceholder: "Find a person",
+      defaults: { search: "Grace" },
+    });
+    expect(parts("search")).toHaveLength(0);
+    expect(parts("row").map((row) => row.textContent?.trim())).toEqual([
+      "Grace",
+    ]);
+    const [notice, ...others] = noticesFor("search");
+    expect(others).toEqual([]);
+    expect(notice).toContain("`searchPlaceholder`, `defaults.search`");
+    expect(notice).toContain("`/search`");
+  });
+
+  it("clears a search from the empty view", async () => {
+    const { fixture, parts } = await mount({ defaults: { search: "zz" } });
+    expect(parts("row")).toHaveLength(0);
+    (parts("empty-clear")[0] as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(parts("row")).toHaveLength(2);
+  });
+
+  it("draws the box once the feature arrives, and none when it is turned off", async () => {
+    const { fixture, parts } = await mount({});
+    expect(noticesFor("search")).toEqual([]);
+    fixture.componentRef.setInput("features", [search()]);
+    await fixture.whenStable();
+    expect(parts("search")).toHaveLength(1);
+    fixture.componentRef.setInput("searchable", false);
+    await fixture.whenStable();
+    expect(parts("search")).toHaveLength(0);
   });
 });

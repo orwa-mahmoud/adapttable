@@ -367,6 +367,7 @@ export {
   AdaptMobileStructure,
 } from "./layout/mobileStructure";
 export { injectPopoverSpace } from "./layout/popoverSpace";
+export { AdaptSearchHost } from "./layout/searchHost";
 export {
   AdaptSidePanelChrome,
   AdaptSidePanelLayout,
@@ -737,6 +738,7 @@ export {
   coreFiltersOn,
   coreFindInTable,
   coreHeaderFilters,
+  searchFeature,
 } from "./kitFeatures";
 export type {
   AdaptCellTemplate,

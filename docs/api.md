@@ -4326,8 +4326,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `rowReorder` (`RowReorderImplementation`), `grouping`
   (`GroupingImplementation`), `groupingPanel` (`GroupingPanelImplementation`),
   `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`),
-  `virtualize` (`VirtualizeImplementation`) and `cards` (`CardsImplementation`:
-  the kit's card `list` and its toolbar `sortChoice`). Functions that run an
+  `virtualize` (`VirtualizeImplementation`), `cards` (`CardsImplementation`:
+  the kit's card `list` and its toolbar `sortChoice`) and `search`
+  (`SearchImplementation`: the box's `field`, a `SearchField`, and the kit's
+  `control`). Functions that run an
   implementation over the table travel under `groupingModel`,
   `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`,
   and what the table draws for filters under `filtersView`. The built-in
@@ -4349,6 +4351,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `cardsFeature({ list, sortChoice })` is what a kit's `cards()` returns. The
   list extends `AdaptMobileCardsHost`; the sort choice extends
   `AdaptSortChoiceHost`, which holds its options and what a choice does.
+- `searchFeature(control)` is what a kit's `search()` returns. The control
+  extends `AdaptSearchHost` and binds `view().table.searchInputAttrs()`.
 - Angular kits turn the keyboard grid on by composing `cellNavigation()`.
   Filter placement is a feature option: `filters(defs, { mode })` and
   `headerFilters({ closeOnSelect })`.

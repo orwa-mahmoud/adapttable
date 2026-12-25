@@ -32,6 +32,7 @@ import { headerFilters } from "@adapttable/spartan/header-filters";
 import { multiSort } from "@adapttable/spartan/multi-sort";
 import { resizableColumns } from "@adapttable/spartan/resizable-columns";
 import { savedViews } from "@adapttable/spartan/saved-views";
+import { search } from "@adapttable/spartan/search";
 import { statusBar } from "@adapttable/spartan/status-bar";
 
 /**
@@ -71,6 +72,7 @@ export function standardFeatures<TRow>(
   >(
     {
       cards,
+      search,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),
