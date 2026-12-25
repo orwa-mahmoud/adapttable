@@ -90,6 +90,47 @@ describe("responsive editor focus", () => {
       expect(focus).toHaveBeenCalledOnce();
     }
   );
+  it("returns to the control the reader was on inside a kit's editor", () => {
+    const { root, paint } = fixture();
+    root.innerHTML =
+      '<div data-adapttable-part="edit-cell-editor"><input type="hidden"><input><textarea>a long note</textarea><button>Save</button></div>';
+    const redraw = () =>
+      root.replaceChildren(
+        ...[...root.children].map((child) => child.cloneNode(true))
+      );
+    const note = () => root.querySelector("textarea")!;
+    note().focus();
+    note().setSelectionRange(2, 6);
+    preserveEditorFocusOnLayoutChange();
+    redraw();
+    paint();
+    expect(document.activeElement).toBe(note());
+    expect(note().selectionStart).toBe(2);
+    expect(note().selectionEnd).toBe(6);
+
+    root.querySelector("button")!.focus();
+    preserveEditorFocusOnLayoutChange();
+    redraw();
+    paint();
+    expect(document.activeElement).toBe(root.querySelector("button"));
+  });
+  it("leaves the focus alone when the reader was not in an editor", () => {
+    const { root, paint } = fixture();
+    const outside = document.createElement("button");
+    root.append(outside);
+    outside.focus();
+    preserveEditorFocusOnLayoutChange();
+    outside.remove();
+    paint();
+    expect(document.activeElement).toBe(document.body);
+  });
+  it("leaves the focus alone when the table itself is gone", () => {
+    const { root, paint } = fixture();
+    preserveEditorFocusOnLayoutChange();
+    root.remove();
+    paint();
+    expect(document.activeElement).toBe(document.body);
+  });
   it("leaves an editor that remains mounted untouched", () => {
     const { active, paint } = fixture();
     preserveEditorFocusOnLayoutChange();

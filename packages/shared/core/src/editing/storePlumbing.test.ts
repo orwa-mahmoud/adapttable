@@ -31,6 +31,22 @@ describe("stateCell", () => {
     expect(heard).toEqual(["drafts", "focus"]);
   });
 
+  it.each([
+    ["in a table", () => createTableStore()],
+    ["on its own", () => undefined],
+  ] as const)("tells its readers once about a batch, %s", (_name, within) => {
+    const cell = stateCell("drafts", 0, within());
+    const heard: number[] = [];
+    cell.subscribe(() => heard.push(cell.get()));
+    cell.batch(() => {
+      cell.set(1);
+      cell.set(2);
+      expect(cell.get()).toBe(2);
+      expect(heard).toEqual([]);
+    });
+    expect(heard).toEqual([2]);
+  });
+
   it("keeps two cells of the same name apart", () => {
     const store = createTableStore();
     const one = stateCell("drafts", 0, store);
