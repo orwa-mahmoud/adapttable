@@ -18,6 +18,7 @@
  * unavailable rather than omitted, because a model cannot tell an empty list
  * from a question nobody asked.
  */
+import type { SortLevel } from "@adapttable/core";
 import type { RowPinState } from "@adapttable/core/binding";
 
 import type { AgentPagination } from "./pagination";
@@ -101,8 +102,8 @@ export interface AgentContextView {
   readonly page: number;
   readonly limit: number;
   readonly search: string;
-  readonly sortBy?: string;
-  readonly sortDir?: "asc" | "desc";
+  /** The columns the rows are sorted by, first level first; absent when unsorted. */
+  readonly sortLevels?: readonly SortLevel[];
   /** Grouping keys, outermost first; absent when not grouped. */
   readonly groupBy?: readonly string[];
   /** Filter state, with excluded keys already removed. */
@@ -330,8 +331,7 @@ export function buildView(
     page: page ?? 1,
     limit: limit ?? 10,
     search: view.search ?? "",
-    ...(view.sortBy ? { sortBy: view.sortBy } : {}),
-    ...(view.sortDir ? { sortDir: view.sortDir } : {}),
+    ...(view.sortLevels?.length ? { sortLevels: view.sortLevels } : {}),
     ...(view.groupBy?.length ? { groupBy: view.groupBy } : {}),
     ...(state ? { filters: state } : {}),
     ...(view.pinnedColumns ? { pinnedColumns: view.pinnedColumns } : {}),

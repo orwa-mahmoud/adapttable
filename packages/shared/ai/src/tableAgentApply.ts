@@ -205,7 +205,7 @@ export function applyLiveFilters(
 }
 
 function requireQuery<
-  K extends "setPage" | "setLimit" | "setSearch" | "setSort",
+  K extends "setPage" | "setLimit" | "setSearch" | "setSortLevels",
 >(
   view: () => TableRuntimeView | undefined,
   name: K
@@ -255,8 +255,8 @@ export function applyFromRuntime(
     setSearch: (search) => {
       requireQuery(view, "setSearch")(search);
     },
-    setSort: (key, dir) => {
-      requireQuery(view, "setSort")(key, dir);
+    setSortLevels: (levels) => {
+      requireQuery(view, "setSortLevels")(levels);
     },
     setGroupBy: (keys) => {
       const grouping = view()?.groupingState;
