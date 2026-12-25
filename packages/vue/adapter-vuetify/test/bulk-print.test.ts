@@ -9,6 +9,7 @@ import { createVuetify } from "vuetify/framework";
 import { DataTable } from "../src";
 import { bulkActions } from "../src/bulk-actions";
 import { print } from "../src/print";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 interface Row {
   id: string;
@@ -37,6 +38,7 @@ function fixture(options: () => Partial<DataTableProps<Row>>) {
       h(DataTable<Row>, {
         data: rows,
         columns: [{ key: "name" }, { key: "amount" }],
+        features: [search()],
         rowKey: (row) => row.id,
         forceMobile: false,
         urlSync: false,
