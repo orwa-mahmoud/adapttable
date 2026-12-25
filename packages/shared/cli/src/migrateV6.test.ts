@@ -344,6 +344,21 @@ const side = ref("left");
     );
   });
 
+  it("takes the kit's own selection in place of the binding's", () => {
+    const code = expectSettled(`<script setup>
+import { bulkActions, selection } from "@adapttable/vue/features";
+import { DataTable } from "@adapttable/quasar";
+const features = [selection(), bulkActions([])];
+</script>
+<template><DataTable :data="rows" :features="features" /></template>
+`);
+    expect(code)
+      .toContain(`import { bulkActions } from "@adapttable/quasar/bulk-actions";
+import { selection } from "@adapttable/quasar/selection";
+`);
+    expect(code).not.toContain("@adapttable/vue/");
+  });
+
   it("keeps the row checkboxes beside column checkboxes", () => {
     const code = expectSettled(`<script setup>
 import { DataTable } from "@adapttable/quasar";

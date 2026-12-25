@@ -10,18 +10,23 @@ import { type HostFile, type KitImport, kitsOf, SCOPE } from "../tables";
 
 /** The kit entry that serves each such feature, by framework. */
 const KIT_FEATURES: Readonly<
-  Partial<Record<Framework, Readonly<Record<string, string>>>>
+  Record<Framework, Readonly<Record<string, string>>>
 > = {
   react: { rowActions: "row-actions", rowPinning: "row-pinning" },
   angular: { bulkActions: "bulk-actions", selection: "selection" },
+  vue: { bulkActions: "bulk-actions", selection: "selection" },
 };
 
 /** The options of a hand-made feature that stand for a kit's own. */
 const PATCHED: Readonly<Record<string, string>> = {
   selectable: "selection",
+  selectedIds: "selection",
+  onSelectionChange: "selection",
   bulkActions: "bulkActions",
 };
 const HAND_MADE = /(?<![\w$.])feature\s*(?:<[^()]*>)?\(/g;
+
+const FRAMEWORKS: readonly Framework[] = ["react", "angular", "vue"];
 
 type Entries = Readonly<Record<string, string>>;
 
@@ -100,7 +105,8 @@ export const kitFeatures: MigrationStep = (host) => {
   const kits = kitsOf(host.imports);
   const edits: StepResult["edits"][number][] = [];
   const open: OpenUsage[] = [];
-  for (const [framework, entries] of Object.entries(KIT_FEATURES)) {
+  for (const framework of FRAMEWORKS) {
+    const entries = KIT_FEATURES[framework];
     const binding = `${SCOPE}${framework}/features`;
     const [kit, ...others] = kits.filter(
       (each) => each.framework === framework
