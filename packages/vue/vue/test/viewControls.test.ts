@@ -18,8 +18,8 @@ import {
 import { densityChooser } from "../src/features/density";
 import type { StaticTableFeature } from "../src/features/tableFeature";
 import {
-  type ManagedOverlayPanelProps,
   managedOverlayPanel,
+  type ManagedOverlayPanelProps,
 } from "../src/overlayPanel";
 import {
   SavedViewsMenuChrome,

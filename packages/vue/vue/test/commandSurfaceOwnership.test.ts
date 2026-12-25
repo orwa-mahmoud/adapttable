@@ -421,8 +421,7 @@ it("runs the highlighted command on Enter and says which control a kit left out"
   await flush();
   expect(close).toHaveBeenCalledOnce();
   expect(select).toHaveBeenCalledOnce();
-  const partial = { ...slots } as Partial<CommandPaletteSlots>;
-  delete partial.Empty;
+  const partial = { ...slots, Empty: undefined };
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   expect(() =>
     mount(() =>
@@ -430,7 +429,7 @@ it("runs the highlighted command on Enter and says which control a kit left out"
         open: true,
         commands: [],
         onClose: close,
-        slots: partial as CommandPaletteSlots,
+        slots: partial as unknown as CommandPaletteSlots,
       })
     )
   ).toThrow("requires the Empty control slot");
