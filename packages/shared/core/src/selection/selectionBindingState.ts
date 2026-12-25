@@ -27,7 +27,7 @@ export interface SelectionContribution {
    * The id a row is selected by, where it is not the row's key. Absent, the
    * ids are row keys.
    */
-  getId?(row: unknown): string;
+  getId?(this: void, row: unknown): string;
 }
 
 /**

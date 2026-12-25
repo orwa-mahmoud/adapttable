@@ -1892,8 +1892,11 @@ export interface UseColumnLayoutUrlStateOptions extends UrlSliceOptions {
 // @public
 export type UseColumnLayoutUrlStateResult = ReturnType<typeof useColumnLayoutUrlState>;
 
+// @public
+export function useDataTable<TRow>(input: MaybeRefOrGetter<Omit<UseDataTableOptions<TRow>, "liveColumnLayout">>): UseDataTableResult<TRow>;
+
 // @public (undocumented)
-function useDataTable$1<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<TRow>>): {
+function useDataTable_2<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<TRow>>): {
     source: ComputedRef<TableSource<TRow>>;
     rows: ComputedRef<readonly TRow[]>;
     columns: ComputedRef<readonly ColumnDef<TRow, unknown>[]>;
@@ -1970,9 +1973,6 @@ function useDataTable$1<TRow>(input: MaybeRefOrGetter<UseDataTableOptions<TRow>>
     };
 };
 
-// @public
-export function useDataTable<TRow>(input: MaybeRefOrGetter<Omit<UseDataTableOptions<TRow>, "liveColumnLayout">>): UseDataTableResult<TRow>;
-
 // @public (undocumented)
 export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
     // (undocumented)
@@ -2027,7 +2027,7 @@ export interface UseDataTableOptions<TRow> extends ColumnLayoutOptions {
 }
 
 // @public (undocumented)
-export type UseDataTableResult<TRow> = ReturnType<typeof useDataTable$1<TRow>>;
+export type UseDataTableResult<TRow> = ReturnType<typeof useDataTable_2<TRow>>;
 
 // @public (undocumented)
 export interface UseDataTableShellOptions<TRow> extends Omit<UseDataTableOptions<TRow>, "source" | "selection" | "onColumnRename" | "liveColumnLayout">, Omit<UseFrontendDataOptions<TRow>, "data" | keyof UseDataTableOptions<TRow>> {
