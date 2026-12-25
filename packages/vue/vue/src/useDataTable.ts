@@ -70,12 +70,12 @@ import type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
 import { LAYOUT_MEASURES, type MeasuredLayout } from "./columns/layoutMeasures";
 import { devEffect } from "./devEffect";
 import { CARD_PARTS, type CardParts } from "./features/cardParts";
-import { partKeeper } from "./keptPart";
 import {
   type SearchField,
   type SearchFieldOptions,
   useSearchField,
 } from "./features/searchParts";
+import { partKeeper } from "./keptPart";
 import { keptByRow } from "./rows/keptByRow";
 import type { RowSelection } from "./selection/selection";
 import { useViewportMobile } from "./source/sourceLifecycle";
@@ -234,15 +234,6 @@ export function useTableModel<TRow>(
   const groupedHeaderPlan = computed(
     () => resolveAssembly<TRow>(options.value.assembly).groupedHeaderPlan
   );
-  watch(
-    () =>
-      groupsCollapse.value &&
-      options.value.assembly?.groupedHeaderPlan === undefined,
-    (orphaned) => {
-      if (orphaned) devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
-    },
-    { immediate: true }
-  );
   // Without a live layout the columns stay as declared, under the display
   // names of the passed layout where something applies them.
   const passedLayout = computed(
@@ -260,9 +251,14 @@ export function useTableModel<TRow>(
   // After the first render, once every feature has mounted: a layout that no
   // feature applies is known then and not before.
   devEffect(() => {
-    if (liveLayout.value !== undefined) return;
-    warnUnappliedColumnLayout(passedLayout.value);
-    if (groupsCollapse.value) devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
+    if (liveLayout.value === undefined)
+      warnUnappliedColumnLayout(passedLayout.value);
+    if (
+      groupsCollapse.value &&
+      (liveLayout.value === undefined ||
+        options.value.assembly?.groupedHeaderPlan === undefined)
+    )
+      devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
   });
   // What a live layout brings to measure and place its columns with.
   const measures = computed(

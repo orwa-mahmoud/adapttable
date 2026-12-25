@@ -122,6 +122,15 @@ describe("native collapsible column groups", () => {
     expect(
       view.root.querySelector('[data-adapttable-part="column-group-toggle"]')
     ).toBeNull();
+    // A live layout alone brings no toggle either.
+    view.props.value = {
+      ...view.props.value,
+      features: [columnGroups(), columnLayout()],
+    };
+    await nextTick();
+    expect(
+      view.root.querySelector('[data-adapttable-part="column-group-toggle"]')
+    ).toBeNull();
     view.props.value = {
       ...view.props.value,
       features: [columnGroups(), collapsibleColumnGroups()],

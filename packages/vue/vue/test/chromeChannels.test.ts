@@ -6,6 +6,7 @@ import {
 import {
   DENSITY_STATE,
   type HeaderGroupCell,
+  resetDevWarnings,
   slotRender,
 } from "@adapttable/core/binding";
 import {
@@ -32,6 +33,8 @@ import { undoRedoButtons } from "../src/editing";
 import { editingModelKey } from "../src/editing/rowEditor";
 import { cards } from "../src/features/cards";
 import {
+  columnGroups,
+  columnLayout,
   createAdapterCollapsibleColumnGroupsFeature,
   selection,
 } from "../src/features/headlessFactories";
@@ -348,6 +351,27 @@ it("renders projected groups, pads, extras and summary rows in desktop/mobile wi
   await nextTick();
   expect(current.root.querySelector("article")).not.toBeNull();
   expect(current.root.textContent?.match(/Only once/g)).toHaveLength(1);
+  current.stop();
+});
+it("names the feature that brings the group toggle when a layout alone is composed", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  resetDevWarnings();
+  const current = fixture(() => ({
+    features: [columnGroups(), columnLayout()],
+    collapsibleColumnGroups: true,
+    data,
+    rowKey: (row) => row.id,
+    urlSync: false,
+    columns: [{ header: "Person", children: columns }],
+  }));
+  expect(
+    current.root.querySelector('[data-adapttable-part="header-group-cell"]')
+      ?.textContent
+  ).toBe("Person");
+  expect(warn.mock.calls.flat().join("\n")).toContain(
+    "Add collapsibleColumnGroups() to features"
+  );
+  warn.mockRestore();
   current.stop();
 });
 it("uses required adapter group buttons and keeps custom headers out of nested sort buttons", async () => {
