@@ -5,6 +5,7 @@
  */
 import { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
 import { extraRows } from "@adapttable/angular-unstyled/extra-rows";
+import { findInTable } from "@adapttable/angular-unstyled/find-in-table";
 import { grouping } from "@adapttable/angular-unstyled/grouping";
 import { pinnedSummaryRows } from "@adapttable/angular-unstyled/pinned-summary-rows";
 import { rowDetail } from "@adapttable/angular-unstyled/row-detail";
@@ -12,7 +13,15 @@ import { tree } from "@adapttable/angular-unstyled/tree";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 
 import {
   drawn,
@@ -59,7 +68,65 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
+/** Element scrolling as a browser does it; jsdom has none. */
+function browserScrolling(): void {
+  const native = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTo");
+  Object.defineProperty(Element.prototype, "scrollTo", {
+    configurable: true,
+    value(this: Element, options: ScrollToOptions) {
+      this.scrollTop = options.top ?? this.scrollTop;
+      this.dispatchEvent(new Event("scroll"));
+    },
+  });
+  onTestFinished(() => {
+    if (native) Object.defineProperty(Element.prototype, "scrollTo", native);
+    else Reflect.deleteProperty(Element.prototype, "scrollTo");
+  });
+  // Taller than any list here, so nothing stops a scroll short.
+  vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(1_000_000);
+  vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(boxHeight);
+}
+
 describe("a windowed list", () => {
+  it.each([
+    { list: "phone cards", phone: true, features: [] },
+    { list: "grouped phone cards", phone: true, features: [grouping("team")] },
+    { list: "grouped rows", phone: false, features: [grouping("team")] },
+  ])(
+    "draws the match find is on, far down $list",
+    async ({ phone, features }) => {
+      browserScrolling();
+      const fixture = mountWindowHost((host) => {
+        host.maxHeight.set(boxHeight);
+        host.forceMobile.set(phone);
+        host.features.set([
+          ...features,
+          virtualize(),
+          findInTable({ button: true }),
+        ]);
+      });
+      const root = fixture.nativeElement as HTMLElement;
+      const part = (name: string) =>
+        root.querySelector<HTMLElement>(`[data-adapttable-part="${name}"]`);
+      await vi.waitFor(async () => {
+        await fixture.whenStable();
+        expect(drawnIds(root).length).toBeGreaterThan(0);
+      });
+      expect(drawnIds(root)).not.toContain("150");
+
+      part("find-button")!.click();
+      await fixture.whenStable();
+      const query = part("find-bar")!.querySelector("input")!;
+      query.value = "150";
+      query.dispatchEvent(new Event("input", { bubbles: true }));
+      await vi.waitFor(async () => {
+        await fixture.whenStable();
+        expect(drawnIds(root)).toContain("150");
+      });
+      expect(drawnIds(root).length).toBeLessThan(LONG);
+    }
+  );
+
   it.each([
     { list: "cards", phone: true, features: [] },
     { list: "groups", phone: false, features: [grouping("team")] },
