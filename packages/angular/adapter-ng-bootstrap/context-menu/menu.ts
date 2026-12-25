@@ -87,7 +87,7 @@ export class AdaptContextMenuSeparator {
       ngbDropdown
       [popperOptions]="popperOptions"
       autoClose="outside"
-      (openChange)="closed($event)"
+      (openChange)="$event || props().onClose()"
     >
       <span
         ngbDropdownAnchor
@@ -141,10 +141,6 @@ export class AdaptContextMenuSurface {
       // Opening gives the focus to the anchor.
       this.keys().focusFirst();
     });
-  }
-
-  protected closed(open: boolean): void {
-    if (!open) this.props().onClose();
   }
 
   /** Escape closes the menu and goes no further. */

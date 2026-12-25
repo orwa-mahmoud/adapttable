@@ -93,7 +93,7 @@ export class AdaptContextMenuSeparator {
       [isOpen]="ready()"
       [autoClose]="true"
       [insideClick]="true"
-      (isOpenChange)="closed($event)"
+      (isOpenChange)="$event || props().onClose()"
     >
       <span
         dropdownToggle
@@ -140,10 +140,6 @@ export class AdaptContextMenuSurface {
     // The portal boundary is selected after rendering. Opening before then
     // makes ngx-bootstrap create an inline view that cannot move with it.
     afterNextRender(() => this.ready.set(true));
-  }
-
-  protected closed(open: boolean): void {
-    if (!open) this.props().onClose();
   }
 
   /** Escape closes the menu and goes no further. */

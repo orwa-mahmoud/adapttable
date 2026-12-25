@@ -7,7 +7,9 @@
  * library is written once, in the ng-bootstrap kit, and this writes the
  * ngx-bootstrap copy with that kit's name filled in. `OWN_FILES` lists what
  * each kit writes for itself; every other source file is shared, so a new one
- * is shared until it is listed.
+ * is shared until it is listed. A component that is Bootstrap markup alone, with
+ * nothing of either kit in it, belongs in `angular/src/bootstrap` instead: both
+ * kits import it from `@adapttable/angular/adapter`.
  *
  * Run it after editing a shared file:
  *
@@ -81,7 +83,6 @@ export const OWN_FILES = new Set([
   "src/index.ts",
   "src/library-environment.test.ts",
   "src/libraryEnvironment.ts",
-  "src/styles.css",
   "src/toolbar.test.ts",
   "styles.css",
   "testUtils.ts",
@@ -99,8 +100,8 @@ export const EDITS = {
   ],
   "command-palette/palette.ts": [
     [
-      "      titleId: this.titleId,\n",
-      '      titleId: this.titleId,\n      dir: () => this.props().dir ?? "ltr",\n',
+      "      onClose: () => this.props().onClose(),\n",
+      '      onClose: () => this.props().onClose(),\n      dir: () => this.props().dir ?? "ltr",\n',
     ],
   ],
   "src/components/filterTreeBuilder.ts": [

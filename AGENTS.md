@@ -223,6 +223,9 @@ Committed but **generated — never hand-edit**:
   `node scripts/angular-bootstrap-shared.mjs`. Edit the ng-bootstrap file →
   regenerate → commit both; `scripts/angular-bootstrap-shared.test.mjs` fails
   the gate when they disagree.
+- `packages/angular/adapter-{ng,ngx}-bootstrap/styles.css` — Bootstrap scoped
+  to the kit, plus the rules of `scripts/angular-bootstrap-kit.css`. Edit that
+  sheet → `pnpm styles` in both kits → commit all three.
 - `packages/*/CHANGELOG.md` — written by changesets only.
 - `pnpm-lock.yaml`.
 

@@ -106,6 +106,30 @@ export {
 } from "./assistant/tableAssistantChrome";
 export { AdaptAttrs } from "./attrs";
 export {
+  AdaptBootstrapAssistantBadge,
+  AdaptBootstrapAssistantPanel,
+  AdaptBootstrapAssistantWindow,
+} from "./bootstrap/assistantSurfaces";
+export {
+  AdaptBootstrapCommandInput,
+  AdaptBootstrapCommandItem,
+  AdaptBootstrapCommandPaletteButton,
+} from "./bootstrap/commandControls";
+export {
+  AdaptBootstrapBatchEditButton,
+  AdaptBootstrapRowEditButton,
+} from "./bootstrap/editButtons";
+export {
+  AdaptBootstrapHeaderFilterRange,
+  AdaptBootstrapHeaderFilterSearch,
+  AdaptBootstrapHeaderFilterSelect,
+} from "./bootstrap/headerFilterControls";
+export {
+  AdaptBootstrapSidePanelClose,
+  AdaptBootstrapSidePanelFrame,
+  AdaptBootstrapSidePanelTab,
+} from "./bootstrap/sidePanel";
+export {
   AdaptCell,
   AdaptFooter,
   AdaptHeader,

@@ -2,12 +2,12 @@
  * The controls of a compact header filter: search, select, one bound of a
  * range, and a multiple choice.
  */
-import type {
-  FilterHeaderMultiProps,
-  FilterHeaderRangeProps,
-  FilterHeaderSearchProps,
-  FilterHeaderSelectProps,
-  FilterHeaderSlots,
+import {
+  AdaptBootstrapHeaderFilterRange,
+  AdaptBootstrapHeaderFilterSearch,
+  AdaptBootstrapHeaderFilterSelect,
+  type FilterHeaderMultiProps,
+  type FilterHeaderSlots,
 } from "@adapttable/angular/adapter";
 import { ɵbootstrapPopperOptions as bootstrapPopperOptions } from "@adapttable/ng-bootstrap";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
@@ -16,76 +16,6 @@ import {
   NgbDropdownMenu,
   NgbDropdownToggle,
 } from "@ng-bootstrap/ng-bootstrap/dropdown";
-
-/** A text search in a header cell. */
-@Component({
-  selector: "adapt-header-filter-search",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <input
-      class="form-control form-control-sm"
-      type="search"
-      data-adapttable-part="filter-header-input"
-      [attr.aria-label]="props().label"
-      [attr.placeholder]="props().placeholder"
-      [value]="props().value"
-      [class]="props().className"
-      (input)="props().onChange($any($event.target).value)"
-    />
-  `,
-})
-class AdaptHeaderFilterSearch {
-  /** The search box's props. */
-  readonly props = input.required<FilterHeaderSearchProps>();
-}
-
-/** A single-choice select in a header cell. */
-@Component({
-  selector: "adapt-header-filter-select",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <select
-      class="form-select form-select-sm"
-      data-adapttable-part="filter-header-input"
-      [attr.aria-label]="props().label"
-      [value]="props().value"
-      [class]="props().className"
-      (change)="props().onChange($any($event.target).value)"
-    >
-      @for (option of props().options; track option.value) {
-        <option
-          [value]="option.value"
-          [selected]="option.value === props().value"
-        >
-          {{ option.label }}
-        </option>
-      }
-    </select>
-  `,
-})
-class AdaptHeaderFilterSelect {
-  /** The select's props. */
-  readonly props = input.required<FilterHeaderSelectProps>();
-}
-
-/** One bound of a number or date range. */
-@Component({
-  selector: "adapt-header-filter-range",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <input
-      class="form-control form-control-sm"
-      [attr.type]="props().type"
-      [attr.aria-label]="props().label"
-      [value]="props().value"
-      (input)="props().onChange($any($event.target).value)"
-    />
-  `,
-})
-class AdaptHeaderFilterRange {
-  /** The bound's props. */
-  readonly props = input.required<FilterHeaderRangeProps>();
-}
 
 /** A compact multi-select menu in a header cell. */
 @Component({
@@ -146,8 +76,8 @@ class AdaptHeaderFilterMulti {
 
 /** This kit's controls for each filter shape. */
 export const FILTER_HEADER_SLOTS: FilterHeaderSlots = {
-  Search: AdaptHeaderFilterSearch,
-  Select: AdaptHeaderFilterSelect,
-  Range: AdaptHeaderFilterRange,
+  Search: AdaptBootstrapHeaderFilterSearch,
+  Select: AdaptBootstrapHeaderFilterSelect,
+  Range: AdaptBootstrapHeaderFilterRange,
   Multi: AdaptHeaderFilterMulti,
 };

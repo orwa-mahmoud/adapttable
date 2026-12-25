@@ -3,30 +3,28 @@
  * The command palette and its toolbar button, drawn with native controls.
  */
 import {
+  AdaptBootstrapCommandInput,
+  AdaptBootstrapCommandItem,
   AdaptCommandEmpty,
-  AdaptCommandField,
   AdaptCommandPaletteChrome,
-  ADAPTTABLE_PALETTE_OPEN,
-  type CommandInputSlotProps,
-  type CommandItemSlotProps,
   type CommandPaletteInjectOptions,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
-  type ToolbarEntrySlotProps,
 } from "@adapttable/angular/adapter";
 import { ɵbootstrapModal as bootstrapModal } from "@adapttable/ngx-bootstrap";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   ElementRef,
   inject,
   input,
   type TemplateRef,
   viewChild,
 } from "@angular/core";
+
+export { AdaptBootstrapCommandPaletteButton as AdaptCommandPaletteButton } from "@adapttable/angular/adapter";
 
 let nextPaletteId = 0;
 
@@ -64,77 +62,16 @@ class AdaptCommandSurface {
       content: () => this.content(),
       container: () => this.element.nativeElement,
       titleId: this.titleId,
-      dir: () => this.props().dir ?? "ltr",
       onClose: () => this.props().onClose(),
+      dir: () => this.props().dir ?? "ltr",
     });
   }
 }
 
-/** The search box. @internal */
-@Component({
-  selector: "adapt-command-input",
-  imports: [AdaptCommandField],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div
-      style="padding-inline: var(--bs-dropdown-item-padding-x); padding-block-end: var(--bs-dropdown-padding-y)"
-    >
-      <input
-        class="form-control form-control-sm"
-        [adaptCommandField]="props()"
-        type="text"
-        data-adapttable-part="command-input"
-        role="combobox"
-        aria-expanded="true"
-        [attr.aria-controls]="field()['aria-controls']"
-        [attr.aria-activedescendant]="field()['aria-activedescendant']"
-        [attr.aria-label]="field()['aria-label']"
-        [attr.placeholder]="field().placeholder"
-        [value]="field().value"
-      />
-    </div>
-  `,
-})
-export class AdaptCommandInput {
-  /** The combobox props the chrome computed. */
-  readonly props = input.required<CommandInputSlotProps>();
-  /** The input's own props. */
-  protected readonly field = computed(() => this.props().inputProps);
-}
-
-/** One command. @internal */
-@Component({
-  selector: "adapt-command-item",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <button
-      class="dropdown-item"
-      type="button"
-      data-adapttable-part="command-item"
-      role="option"
-      [id]="props().itemProps.id"
-      [attr.aria-selected]="props().itemProps['aria-selected']"
-      [attr.aria-disabled]="props().itemProps['aria-disabled']"
-      [disabled]="props().command.disabled === true"
-      [attr.data-active]="props().active ? '' : null"
-      [class.active]="props().active"
-      style="text-align: start"
-      (click)="props().itemProps.onClick()"
-      (mouseenter)="props().itemProps.onMouseEnter()"
-    >
-      {{ props().command.label }}
-    </button>
-  `,
-})
-export class AdaptCommandItem {
-  /** The row's props. */
-  readonly props = input.required<CommandItemSlotProps>();
-}
-
 const SLOTS: CommandPaletteSlots = {
   Surface: AdaptCommandSurface,
-  Input: AdaptCommandInput,
-  Item: AdaptCommandItem,
+  Input: AdaptBootstrapCommandInput,
+  Item: AdaptBootstrapCommandItem,
   Empty: AdaptCommandEmpty,
 };
 
@@ -164,30 +101,4 @@ export class AdaptCommandPaletteLive {
   readonly palette = injectCommandPalette(this.props);
   /** The kit's input, rows and empty line. */
   readonly slots = SLOTS;
-}
-
-/** A toolbar control that opens the palette. */
-@Component({
-  selector: "adapt-command-palette-button",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (open?.(); as state) {
-      <button
-        class="btn btn-outline-secondary btn-sm"
-        type="button"
-        data-adapttable-part="command-palette-button"
-        aria-haspopup="dialog"
-        [attr.aria-expanded]="state.open"
-        (click)="state.setOpen(true)"
-      >
-        {{ props().labels.commandPalette }}
-      </button>
-    }
-  `,
-})
-export class AdaptCommandPaletteButton {
-  /** The toolbar's props. */
-  readonly props = input.required<ToolbarEntrySlotProps>();
-  /** The palette, when one is armed. */
-  readonly open = inject(ADAPTTABLE_PALETTE_OPEN, { optional: true });
 }
