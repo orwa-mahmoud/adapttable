@@ -220,5 +220,17 @@ A kit built on `@adapttable/vue/adapter` hands its cards to a feature made with
 `controls`, and `TableChromeSlots.Card` by the `card` prop of
 `MobileCardsChrome`.
 
+Its row checkbox comes with its selection features, all from
+`@adapttable/vue/adapter`:
+
+- `selection()` is `createAdapterSelectionFeature(draw)`.
+- `bulkActions()` adds `selectionCheckboxDraw(draw)` to the fills it passes to
+  `extendFeature`. Without it rows are selectable and no checkbox is drawn, and a
+  development build says so.
+- `draw` takes `SelectionCheckboxDrawProps`: the props of the `SelectionCheckbox`
+  control, and `mobile`, which is true on a card.
+- The table spreads `featureRowControls(shell)` into its controls in place of its own
+  `SelectionCheckbox`. A kit that passes `SelectionCheckbox` directly keeps working.
+
 A `FilterEngine` written by hand also provides `createTableFilters`, from
 `@adapttable/core/binding`.
