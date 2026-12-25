@@ -1064,6 +1064,35 @@ describe("AdaptTableAssistantChrome", () => {
     expect(await arrow()).toBe("scaleX(-1)");
   });
 
+  it.each([
+    ["filled in", "", "185"],
+    ["cleared", "170", ""],
+  ])("shows the change of a cell that was %s", async (_how, before, after) => {
+    const fixture = await mounted(
+      { greeting: "" },
+      {
+        messages: [
+          {
+            id: "a",
+            role: "assistant",
+            text: "Done",
+            receipts: [
+              {
+                idempotencyKey: "one",
+                status: "executed",
+                subject: { kind: "edit", before, after },
+              },
+            ],
+          },
+        ],
+      }
+    );
+    click("assistant-receipts-toggle-button");
+    await settle(fixture);
+    expect(part("assistant-receipt-before")?.textContent).toBe(before);
+    expect(part("assistant-receipt-after")?.textContent).toBe(after);
+  });
+
   it("offers a blocked lone undo when receipts are hidden and revokes allowances", async () => {
     const revokeAlwaysAllow = vi.fn();
     const fixture = await mounted(
