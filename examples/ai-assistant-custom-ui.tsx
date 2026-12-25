@@ -142,6 +142,13 @@ function Panel({ session }: Readonly<{ session: AgentSession | undefined }>) {
                 ))}
               </ul>
             ) : null}
+            {/* A question stays on the message that asks it until answered. */}
+            {message.question ? (
+              <Question
+                question={message.question}
+                onAnswer={assistant.answer}
+              />
+            ) : null}
           </li>
         ))}
       </ol>
@@ -157,14 +164,6 @@ function Panel({ session }: Readonly<{ session: AgentSession | undefined }>) {
             </button>
           ))
         : null}
-
-      {assistant.pendingQuestion ? (
-        <Question
-          key={assistant.pendingQuestion.id}
-          question={assistant.pendingQuestion}
-          onAnswer={assistant.answer}
-        />
-      ) : null}
 
       <form
         onSubmit={(event) => {
