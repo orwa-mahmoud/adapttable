@@ -4138,6 +4138,8 @@ What both Bootstrap kits draw with Bootstrap's own classes comes as components, 
 - Editing: `AdaptBootstrapRowEditButton` and `AdaptBootstrapBatchEditButton`.
 - Side panel: `AdaptBootstrapSidePanelFrame`, `AdaptBootstrapSidePanelTab` and
   `AdaptBootstrapSidePanelClose`.
+- Header filters: `AdaptBootstrapHeaderFilterSearch`, `AdaptBootstrapHeaderFilterSelect` and
+  `AdaptBootstrapHeaderFilterRange`.
 
 `AdaptAgentApprovalChrome` takes `AgentApprovalChromeProps` and required
 `AgentApprovalSlots`. `AdaptApprovalReviewChrome` shares the review body using

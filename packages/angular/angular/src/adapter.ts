@@ -110,6 +110,11 @@ export {
   AdaptBootstrapRowEditButton,
 } from "./bootstrap/editButtons";
 export {
+  AdaptBootstrapHeaderFilterRange,
+  AdaptBootstrapHeaderFilterSearch,
+  AdaptBootstrapHeaderFilterSelect,
+} from "./bootstrap/headerFilterControls";
+export {
   AdaptBootstrapSidePanelClose,
   AdaptBootstrapSidePanelFrame,
   AdaptBootstrapSidePanelTab,
