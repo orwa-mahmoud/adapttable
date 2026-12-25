@@ -26,6 +26,7 @@ import {
   type VNodeChild,
 } from "vue";
 
+import { cards } from "../src/features/cards";
 import { extendFeature } from "../src/features/tableFeature";
 import { FILTERS_PANEL } from "../src/features/toolbarEntries";
 import type { DataTableProps } from "../src/tableAdapterContracts";
@@ -168,6 +169,7 @@ describe("views: modes through the table link", () => {
         urlAdapter: adapter,
         forceMobile: false,
         features: [
+          cards(),
           selection(),
           views<Invoice>({ modes: [LIST_MODE] }),
           link.feature,

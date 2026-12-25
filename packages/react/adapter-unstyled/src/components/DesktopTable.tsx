@@ -24,7 +24,6 @@ import {
   usePartClass,
 } from "./classNamesContext";
 import { Checkbox as NativeCheckbox } from "./kitPrimitives";
-import { RowActionButtons } from "./RowActionButtons";
 
 export interface SharedProps<TRow> extends SharedTableRenderProps<TRow> {
   classNames: DataTableClassNames;
@@ -205,7 +204,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<
   Foot,
   Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   usePartClass,
   useChrome: () => ({ classNames: { ...useClassNames() } }),

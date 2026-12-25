@@ -34,12 +34,11 @@ import {
   type VueEditableCellProps,
 } from "../src/editing";
 import { editableCellControls } from "../src/editing/editableCellControls";
+import { cards } from "../src/features/cards";
 import { columnLayout } from "../src/features/headlessFactories";
 import { extendFeature, type TableFeature } from "../src/features/tableFeature";
-import {
-  DesktopTableChrome,
-  MobileCardsChrome,
-} from "../src/layout/tableChrome";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
+import { DesktopTableChrome } from "../src/layout/tableChrome";
 import { FILL_HANDLE_CONTROL } from "../src/navigation/contracts";
 import { cellNavigation } from "../src/navigation/features";
 import {
@@ -136,7 +135,7 @@ function mount(features: readonly TableFeature<Row>[], mobile = false) {
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        features: declared,
+        features: [cards(), ...declared.value],
         urlSync: false,
         forceMobile: isMobile,
       }));

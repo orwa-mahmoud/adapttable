@@ -33,7 +33,6 @@ import {
 import { ELEMENT_GROUP_ROW } from "./elementHierarchyControlSlots";
 import { elementSurfaceControls } from "./elementSurfaceControls";
 import { useElementPlusLibrary } from "./libraryEnvironment";
-import { elementCard } from "./presentation/ElementMobileCards";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(
@@ -84,7 +83,6 @@ function controls(): TableChromeSlots<TRow> {
     SortButton: ({ attrs, content, context }) =>
       elementButton(attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: elementSelectionCheckbox,
-    Card: elementCard,
     ColumnGroupToggle: elementColumnGroupToggle,
     ResizeHandle: ({ attrs }) => elementButton(attrs, null),
     RowActions: ({ controls: actions }) =>

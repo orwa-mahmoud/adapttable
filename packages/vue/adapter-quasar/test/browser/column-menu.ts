@@ -5,6 +5,7 @@ import { AppFullscreen, Dark, Quasar } from "quasar";
 import { createApp, defineComponent, h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import { columnMenu } from "../../src/column-menu";
 import { fullscreen } from "../../src/fullscreen";
 
@@ -54,7 +55,7 @@ const Table = defineComponent(
       urlSync: false,
       forceMobile: mobile.value,
       dir: dir.value,
-      features: [columnMenu(), fullscreen(), choice],
+      features: [cards(), columnMenu(), fullscreen(), choice],
     })
 );
 const app = createApp(

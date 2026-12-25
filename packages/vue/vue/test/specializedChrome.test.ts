@@ -13,6 +13,7 @@ import {
 } from "vue";
 
 import { toVueAttrs } from "../src/attrs";
+import { cards } from "../src/features/cards";
 import { grouping } from "../src/features/grouping";
 import {
   cellSpan,
@@ -26,9 +27,9 @@ import {
 import { rowDetail } from "../src/features/rowDetail";
 import { extendFeature } from "../src/features/tableFeature";
 import { GroupRowChrome } from "../src/grouping/groupRowChrome";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import type { TableBodySlot } from "../src/layout/tableModels";
@@ -757,14 +758,17 @@ describe("shared virtualized structure", () => {
             defaults: { limit: 100 },
             paginationMode: "infinite",
             urlSync: false,
-            features: enabled.value
-              ? [
-                  virtualize({ maxHeight: 240, virtualizeColumns: true }),
-                  rowAppearance<Row>({ rowHeight: 48 }),
-                  rowDetail<Row>(() => h("p", "Panel")),
-                  pinnedSummaryRows<Row>({ bottom: [rows[0]!] }),
-                ]
-              : [],
+            features: [
+              cards(),
+              enabled.value
+                ? [
+                    virtualize({ maxHeight: 240, virtualizeColumns: true }),
+                    rowAppearance<Row>({ rowHeight: 48 }),
+                    rowDetail<Row>(() => h("p", "Panel")),
+                    pinnedSummaryRows<Row>({ bottom: [rows[0]!] }),
+                  ]
+                : [],
+            ],
           }));
           return () =>
             h(

@@ -30,7 +30,6 @@ import {
   SELECTED_ROW_STYLE,
   SURFACE,
 } from "../surface";
-import { RowActionButtons } from "./RowActionButtons";
 
 /**
  * Sticky style for a leading rail cell pinned `inset` px past the
@@ -289,7 +288,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Foot,
   Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   useChrome: (
     { bodyRef, className, density = "comfortable", stickyHeader = false },

@@ -12,6 +12,7 @@ import {
 } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { groupingPanel } from "../src/grouping-panel";
 
 interface Row {
@@ -96,6 +97,7 @@ function fixture(
     searchable: false,
     forceMobile: false,
     features: [
+      cards(),
       groupingPanel<Row>(undefined, {
         onGroupByChange: notify,
         groupFooters: true,
@@ -338,7 +340,7 @@ it("uses the mobile chooser and retires open native popups and removed feature h
   await tick();
   expect(document.querySelector('[role="listbox"]')).toBeNull();
   const remove = node<HTMLButtonElement>(f.host, part("grouping-chip-remove"));
-  f.props.value = { ...f.props.value, features: [] };
+  f.props.value = { ...f.props.value, features: [cards()] };
   await tick();
   f.notify.mockClear();
   f.write.mockClear();

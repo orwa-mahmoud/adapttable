@@ -70,11 +70,15 @@ Rows can also come [from a server](https://adapttable.orwamahmoud.com/data-tiers
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/antd/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: react/antd grouping pivot filtering editing columns -->
+<!-- clips: react/antd grouping mobile-cards pivot filtering editing columns -->
 
 **Grouping**: fold the groups and change their order
 
 [![Ant Design data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/react/antd/grouping-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/antd/grouping/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Ant Design data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/react/antd/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/react/demo/antd/mobile-cards/)
 
 **Pivot**: add a field to the rows, fold a group, remove the field
 

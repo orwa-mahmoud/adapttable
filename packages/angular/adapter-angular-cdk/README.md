@@ -82,11 +82,19 @@ edits, additions, deletes and reorders call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/angular-cdk/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: angular/angular-cdk columns filtering grouping editing pivot -->
+<!-- clips: angular/angular-cdk accessibility columns mobile-cards filtering grouping editing pivot -->
+
+**Accessibility**: move through the cells with the arrow keys
+
+[![Angular CDK data table: the focus walks the cells while the page lists each screen reader announcement](https://adapttable-media.orwamahmoud.com/angular/angular-cdk/accessibility-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/angular-cdk/accessibility/)
 
 **Columns**: hide a column, show it again, drag another one wider
 
 [![Angular CDK data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/angular/angular-cdk/columns-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/angular-cdk/columns/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Angular CDK data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/angular/angular-cdk/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/angular-cdk/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 

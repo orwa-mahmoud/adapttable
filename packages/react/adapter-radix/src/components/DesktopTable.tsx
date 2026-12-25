@@ -23,7 +23,6 @@ import {
 } from "react";
 
 import { Checkbox as UiCheckbox } from "./primitives";
-import { RowActionButtons } from "./RowActionButtons";
 
 type TableSize = "1" | "2" | "3";
 
@@ -326,7 +325,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Foot,
   Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   useChrome: (
     { size, className, maxHeight, stickyHeader, fitColumns, dir },

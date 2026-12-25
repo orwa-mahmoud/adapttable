@@ -16,7 +16,6 @@ import {
 } from "react";
 
 import type { Density } from "../density";
-import { RowActionButtons } from "./RowActionButtons";
 
 /** The space between a card's regions, and between its fields. */
 const gapOf = (compact: boolean): number | "xs" => (compact ? 4 : "xs");
@@ -189,7 +188,6 @@ export const MobileCards = /* @__PURE__ */ createMobileCards<{
   FieldLabel,
   FieldValue,
   Select,
-  RowActions: RowActionButtons,
   SummaryCard,
   summaryPlacement: "after-list",
   useLook,

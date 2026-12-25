@@ -3,6 +3,7 @@ import { createSSRApp, h, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { standardFeatures } from "../src/preset";
 import { selection } from "../src/selection";
 import {
@@ -29,8 +30,9 @@ const base = {
   urlSync: false,
   searchable: false,
 };
-/** The column-layout family, then the other fixed members. */
+/** The phone cards, the column-layout family, then the other fixed members. */
 const fixedIds = [
+  "cards",
   "column-menu",
   "resizable-columns",
   "fit-columns",
@@ -76,7 +78,7 @@ describe("standard native features", () => {
           forceMobile,
           density: density.value,
           "onUpdate:density": change,
-          features,
+          features: [cards(), features],
         })
       );
       await tick();

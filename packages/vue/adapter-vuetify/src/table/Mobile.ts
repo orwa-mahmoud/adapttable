@@ -92,6 +92,7 @@ export const VuetifyMobile = /* @__PURE__ */ withProps(
       },
       slots: controls,
       classNames,
+      card: vuetifyCard,
     });
   },
   ["model", "controls", "classNames"]

@@ -2,6 +2,7 @@ import type { ColumnDef } from "@adapttable/vue";
 import { defineComponent, h, shallowRef } from "vue";
 
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import {
   batchEditing,
   dirtyIndicators,
@@ -138,7 +139,7 @@ export const FilterEditingDemo = defineComponent({
           data: rows.value,
           columns,
           rowKey: (row: Person) => row.id,
-          features,
+          features: [cards(), features],
           dir: rtl ? "rtl" : "ltr",
           forceMobile: mobile,
           urlSync: false,

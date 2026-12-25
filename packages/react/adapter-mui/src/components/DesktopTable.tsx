@@ -29,8 +29,6 @@ import {
 } from "@mui/material";
 import { type CSSProperties, type ReactNode } from "react";
 
-import { RowActionButtons } from "./RowActionButtons";
-
 export interface SharedProps<TRow> extends SharedTableRenderProps<TRow> {
   /** The kit's size token for the table. */
   size: "small" | "medium";
@@ -301,7 +299,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Foot,
   Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   useChrome: ({ size }, { tableProps, gridProps, tableStyle }) => {
     const minWidth =

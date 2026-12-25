@@ -77,11 +77,15 @@ edits, additions, deletes and reorders call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/material/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: angular/material filtering editing grouping columns pivot -->
+<!-- clips: angular/material filtering mobile-cards editing grouping columns pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Angular Material data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/material/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/material/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Angular Material data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/angular/material/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/material/mobile-cards/)
 
 **Editing**: double-click a cell, change it, undo it
 

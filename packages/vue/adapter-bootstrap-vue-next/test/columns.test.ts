@@ -3,6 +3,7 @@ import type { DataTableProps } from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
 import { h, nextTick, shallowRef } from "vue";
 
+import { cards } from "../src/cards";
 import {
   collapsibleColumnGroups,
   fitColumns,
@@ -199,7 +200,7 @@ describe("BootstrapVue Next column controls", () => {
         },
       ],
       columnLayout: { ...layout, collapsedGroups: ["Person"] },
-      features: [collapsibleColumnGroups(), resizableColumns()],
+      features: [cards(), collapsibleColumnGroups(), resizableColumns()],
     });
     await tick();
     expect(view.root.querySelector("table")).toBeNull();

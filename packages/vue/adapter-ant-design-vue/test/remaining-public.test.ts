@@ -2,6 +2,7 @@ import { expect, it, vi } from "vitest";
 import { h, nextTick, ref } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
 import { exportCsv } from "../src/export";
@@ -79,7 +80,7 @@ it.each([false, true])(
         data: rows,
         columns: [{ key: "name" }, { key: "team", groupable: true }],
         rowKey: (row) => row.id,
-        features,
+        features: [cards(), features],
         searchable: false,
         urlSync: false,
         forceMobile: mobile,

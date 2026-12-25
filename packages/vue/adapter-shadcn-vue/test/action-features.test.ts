@@ -21,6 +21,7 @@ import {
 import { DataTable, type DataTableProps } from "../src";
 import { ShadcnCommandDialog } from "../src/actions/CommandDialog";
 import { bulkActions } from "../src/bulk-actions";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
@@ -578,6 +579,7 @@ it("renders mobile host side-panel content and keeps rejected closure controlled
         sidePanelClose: "consumer-close",
       },
       features: [
+        cards(),
         sidePanel({
           open,
           onOpenChange: close,
@@ -622,7 +624,10 @@ it("shows an empty command search, dismisses outside, and removes the feature wi
       ...base,
       forceMobile: true,
       dir: "rtl",
-      features: enabled.value ? [commandPalette({ button: true })] : [],
+      features: [
+        cards(),
+        enabled.value ? [commandPalette({ button: true })] : [],
+      ],
       classNames: {
         commandEmpty: "consumer-empty",
         commandPaletteButton: "consumer-command-trigger",
@@ -674,9 +679,10 @@ it.each([
             h(DataTable<Row>, {
               ...base,
               forceMobile: true,
-              features: enabled
-                ? [factory(), print(vi.fn(), { button: true })]
-                : [],
+              features: [
+                cards(),
+                enabled ? [factory(), print(vi.fn(), { button: true })] : [],
+              ],
             }),
         })
       );

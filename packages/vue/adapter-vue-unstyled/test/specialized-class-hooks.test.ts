@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, shallowRef } from "vue";
 
 import { DataTable, type DataTableClassNames } from "../src";
+import { cards } from "../src/cards";
 import { resizableColumns } from "../src/columns";
 import { groupingPanel } from "../src/grouping-panel";
 import { rowDetail } from "../src/row-detail";
@@ -82,7 +83,7 @@ describe("native grouping semantic class hooks", () => {
           ...base,
           dir: "rtl",
           forceMobile: mobile,
-          features,
+          features: [cards(), features],
           classNames: names.value,
           labels: {
             groupingPanel: "Group these columns",
@@ -285,7 +286,7 @@ describe("native specialized structural class hooks", () => {
       h(DataTable<Row>, {
         ...base,
         forceMobile: mobile.value,
-        features,
+        features: [cards(), features],
         classNames: {
           cardFields: "fields-hook",
           cardDetail: "card-detail-hook",
@@ -428,7 +429,7 @@ describe("native specialized structural class hooks", () => {
           forceMobile: mobile,
           defaults: { limit: 120 },
           paginationMode: "infinite",
-          features,
+          features: [cards(), features],
           classNames: { virtualSpacer: "virtual-pad" },
         })
       );

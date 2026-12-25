@@ -37,16 +37,16 @@
     "rowPinning": {
       "id": "row-pinning",
       "replacesProps": ["pinnedRowIds", "onPinnedRowIdsChange"],
-      "classification": "headless",
+      "classification": "adapter",
       "subpath": "row-pinning",
       "implementation": [
         "react/src/rows/rowPinning.ts",
         "react/src/url/useRowPinningUrlState.ts",
         "react/src/features/row-pinning.tsx"
       ],
-      "adapterComponents": [],
+      "adapterComponents": ["RowActionButtons"],
       "standardPreset": false,
-      "note": "Pins reorder the row model and set a part name; no dedicated kit component.",
+      "note": "Pins reorder the row model and set a part name; their pin and unpin actions are drawn by the kit's row actions.",
       "requiresConfig": false
     },
     "pinnedSummaryRows": {
@@ -566,13 +566,14 @@
         "confirmDeleteRow",
         "rowActions"
       ],
-      "classification": "headless",
+      "classification": "adapter",
       "subpath": "row-actions",
       "implementation": [
         "react/src/features/row-actions.tsx",
+        "react/src/kit/rowActions.tsx",
         "react/src/rows/rowMutations.ts"
       ],
-      "adapterComponents": [],
+      "adapterComponents": ["RowActionButtons"],
       "standardPreset": false,
       "note": "Add / duplicate / delete and the host row-actions column. A three-prop table has no trailing actions.",
       "requiresConfig": false

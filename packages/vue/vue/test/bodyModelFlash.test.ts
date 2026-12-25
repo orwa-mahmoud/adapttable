@@ -6,12 +6,13 @@ import { afterEach, expect, it } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import type { ColumnDef } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import { cellSpan, extraRows } from "../src/features/headlessFactories";
 import { rowPinning } from "../src/features/rowPinning";
 import type { TableFeature } from "../src/features/tableFeature";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import { virtualize } from "../src/specialized/virtualize";
@@ -68,7 +69,7 @@ for (const mobile of [false, true])
               data: rows,
               columns,
               rowKey: (row) => row.id,
-              features,
+              features: [cards(), features],
               urlSync: false,
               forceMobile: mobile,
               isCellFlashing: (id: string, key: string) =>

@@ -37,7 +37,6 @@ import LoadingState from "./LoadingState.vue";
 import { useOverlayDefaults } from "./overlayDefaults";
 import { pagerControls } from "./pagination";
 import { VuetifyDesktop } from "./table/Desktop";
-import { VuetifyMobile } from "./table/Mobile";
 import { VuetifyEmpty, VuetifyError, VuetifyRefreshing } from "./table/states";
 import { vuetifyTableControls } from "./tableControls";
 
@@ -150,12 +149,7 @@ function surfaceControls(): DataTableSurfaceSlots<TRow> {
         controls: tableControls(),
         density: shell.density.value,
       }),
-    Mobile: ({ model, classNames }) =>
-      h(VuetifyMobile<TRow>, {
-        model,
-        classNames,
-        controls: tableControls(),
-      }),
+    controls: tableControls(),
   };
 }
 </script>

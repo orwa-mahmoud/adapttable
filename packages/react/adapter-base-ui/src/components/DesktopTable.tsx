@@ -16,7 +16,6 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { Table, Text } from "../ui";
 import { Checkbox } from "./kitPrimitives";
-import { RowActionButtons } from "./RowActionButtons";
 
 type TableSize = "1" | "2" | "3";
 
@@ -246,7 +245,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Foot,
   Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   useChrome: (
     { size, className, maxHeight },

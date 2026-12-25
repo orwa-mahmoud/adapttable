@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { lazyRowActionsTests } from "../../vue/test/kit/lazyRowActions";
 import { BvnRowActions } from "../src/BvnRowActions";
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { rowActions } from "../src/row-actions";
 import { rowPinning } from "../src/row-pinning";
@@ -12,6 +13,7 @@ import {
 } from "../src/rows";
 
 for (const test of lazyRowActionsTests({
+  cards,
   name: "BootstrapVue Next",
   packageName: "@adapttable/bootstrap-vue-next",
   DataTable,

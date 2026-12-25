@@ -9,10 +9,11 @@ import {
   watchEffect,
 } from "vue";
 
+import { cards } from "../src/features/cards";
 import { selection } from "../src/features/headlessFactories";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import { useRowSelection } from "../src/selection/selection";
@@ -87,7 +88,7 @@ describe("the body model under a selection change", () => {
     scopes.push(() => scope.stop());
     const shell = scope.run(() =>
       useDataTableShell<Row>(() => ({
-        features: [selection()],
+        features: [cards(), selection()],
         data: rows,
         columns: [{ key: "id" }],
         rowKey,
@@ -156,7 +157,7 @@ describe("drawing a selection change", () => {
         defineComponent({
           setup() {
             shell = useDataTableShell<Row>(() => ({
-              features: [selection()],
+              features: [cards(), selection()],
               data: rows,
               columns: [{ key: "id" }],
               rowKey,

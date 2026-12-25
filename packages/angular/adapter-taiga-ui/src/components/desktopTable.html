@@ -94,39 +94,6 @@
   </td>
 </ng-template>
 <ng-template
-  #checkbox
-  let-attrs="attrs"
-  let-label="label"
-  let-header="header"
-  let-rowId="rowId"
->
-  @if (header) {
-    <input
-      [attr.aria-label]="label"
-      tuiCheckbox
-      type="checkbox"
-      data-taiga-part="checkbox"
-      [adaptAttrs]="attrs"
-      [ngModel]="
-        view().selection!.headerState() === 'some'
-          ? null
-          : view().selection!.headerState() === 'all'
-      "
-      [ngModelOptions]="{ standalone: true }"
-    />
-  } @else {
-    <input
-      [attr.aria-label]="label"
-      tuiCheckbox
-      type="checkbox"
-      data-taiga-part="checkbox"
-      [adaptAttrs]="attrs"
-      [ngModel]="view().selection!.isSelected(rowId)"
-      [ngModelOptions]="{ standalone: true }"
-    />
-  }
-</ng-template>
-<ng-template
   #sortButton
   let-attrs="attrs"
   let-column="column"
@@ -212,7 +179,6 @@
     row: row,
     headerCell: headerCell,
     cell: cell,
-    checkbox: checkbox,
     sortButton: sortButton,
     resizeHandle: resizeHandle,
     headerCaption: headerCaption,

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -34,6 +35,7 @@ describe("Ark UI grid/status Node SSR", () => {
           dir: "rtl",
           locale: "ar",
           features: [
+            cards(),
             cellNavigation({ onRangeChange: changed, onFill: fill }),
             columnSelectionCheckbox(),
             statusBar(),

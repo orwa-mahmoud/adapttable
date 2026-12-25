@@ -20,6 +20,7 @@ import {
   type ConfirmHandler,
   EXTRA_OVER_SPAN_STYLE,
   EXTRA_ROW_PARTS,
+  FeatureSlot,
   type FilterDef,
   filterDefForColumn,
   type FilterFormSource,
@@ -36,6 +37,7 @@ import {
   REORDER_COLUMN_WIDTH,
   resolveColumnHeader,
   resolveRowEditTrigger,
+  ROW_ACTIONS,
   type RowAction,
   type RowActionsLayout,
   type RowActionsRenderer,
@@ -74,7 +76,6 @@ import {
   isAdaptTableGroupRow,
 } from "./components/grouping";
 import { stopClick, stopEnter } from "./components/headerEvents";
-import { RowActionButtons } from "./components/RowActionButtons";
 
 /**
  * Map a logical pin side to antd's native physical `fixed` value. antd mirrors
@@ -1036,13 +1037,16 @@ export function buildColumns<TRow>({
               />
             )}
             {rowEdit.actions.length > 0 && (
-              <RowActionButtons
-                row={row}
-                actions={rowEdit.actions}
-                confirm={confirm}
-                labels={labels}
-                layout={rowActionsLayout}
-                render={renderRowActions}
+              <FeatureSlot
+                slot={ROW_ACTIONS}
+                props={{
+                  row,
+                  actions: rowEdit.actions,
+                  confirm,
+                  labels,
+                  layout: rowActionsLayout,
+                  render: renderRowActions,
+                }}
               />
             )}
           </div>

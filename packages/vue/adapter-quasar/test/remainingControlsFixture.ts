@@ -1,6 +1,7 @@
 import { h, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -45,6 +46,7 @@ export function remainingControlsFixture(mobile: boolean) {
     h(DataTable<Row>, {
       ...common,
       features: [
+        cards(),
         cellNavigation(),
         columnSelectionCheckbox(),
         commandPalette({ button: true }),
@@ -60,7 +62,11 @@ export function remainingControlsFixture(mobile: boolean) {
     }),
     h(DataTable<Row>, {
       ...common,
-      features: [groupingPanel<Row>("team"), rowReorder<Row>(() => undefined)],
+      features: [
+        cards(),
+        groupingPanel<Row>("team"),
+        rowReorder<Row>(() => undefined),
+      ],
     }),
   ]);
 }

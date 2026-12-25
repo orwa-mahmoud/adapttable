@@ -16,6 +16,7 @@ import {
   type VNodeChild,
 } from "vue";
 
+import { cards } from "../src/cards";
 import AntdCheckbox from "../src/controls/AntdCheckbox.vue";
 import { antdButton } from "../src/controls/button";
 import { antdSelectionCheckbox } from "../src/controls/checkbox";
@@ -168,12 +169,14 @@ describe("Ant Design Vue native target ref ownership", () => {
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
+          features: [cards()],
           forceMobile: true,
           urlSync: false,
         }));
         return () =>
           h(MobileCardsChrome<Row>, {
-            slots: { ...controls, Card: antdCard },
+            slots: controls,
+            card: antdCard,
             model: {
               ...shell.mobile.value,
               rows: shell.mobile.value.rows.map((row) => ({

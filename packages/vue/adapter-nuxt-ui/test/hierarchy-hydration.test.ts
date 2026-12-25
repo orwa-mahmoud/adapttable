@@ -5,6 +5,7 @@ import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { grouping } from "../src/grouping";
 import { selection } from "../src/selection";
 import { tree } from "../src/tree";
@@ -38,6 +39,7 @@ it.each([
             forceMobile: mobile,
             dir: "rtl",
             features: [
+              cards(),
               selection(),
               mode === "group"
                 ? grouping("team")

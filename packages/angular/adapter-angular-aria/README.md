@@ -82,11 +82,19 @@ edits, additions, deletes and reorders call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/aria/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: angular/aria filtering editing grouping columns pivot -->
+<!-- clips: angular/aria accessibility filtering mobile-cards editing grouping columns pivot -->
+
+**Accessibility**: move through the cells with the arrow keys
+
+[![Angular Aria data table: the focus walks the cells while the page lists each screen reader announcement](https://adapttable-media.orwamahmoud.com/angular/aria/accessibility-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/aria/accessibility/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Angular Aria data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/aria/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/aria/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Angular Aria data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/angular/aria/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/aria/mobile-cards/)
 
 **Editing**: double-click a cell, change it, undo it
 

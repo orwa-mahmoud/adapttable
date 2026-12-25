@@ -4,6 +4,7 @@ import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { grouping } from "../src/grouping";
 import { selection } from "../src/selection";
 interface Person {
@@ -132,13 +133,14 @@ it("renders mobile rows as genuine Vuetify cards without creating a second row o
       columns,
       rowKey: (row) => row.id,
       urlSync: false,
+      features: [cards()],
       forceMobile: true,
       classNames: { card: "host-card", cardValue: "host-value" },
     })
   );
   await flush();
-  const cards = [...host.querySelectorAll("article.v-card.host-card")];
-  expect(cards.map((card) => card.getAttribute("data-row-id"))).toEqual([
+  const drawn = [...host.querySelectorAll("article.v-card.host-card")];
+  expect(drawn.map((card) => card.getAttribute("data-row-id"))).toEqual([
     "b",
     "a",
   ]);

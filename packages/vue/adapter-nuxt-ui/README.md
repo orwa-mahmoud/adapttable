@@ -69,11 +69,15 @@ stay yours: edits, reorders and row actions call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/nuxt-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/nuxt-ui filtering editing columns grouping pivot -->
+<!-- clips: vue/nuxt-ui filtering mobile-cards editing columns grouping pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Nuxt UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/nuxt-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Nuxt UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/nuxt-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/mobile-cards/)
 
 **Editing**: double-click a cell, change it, undo it
 
