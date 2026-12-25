@@ -252,11 +252,6 @@ function AssistantWindow({
 }
 
 /**
- * Ask this table a question, in Radix Themes.
- *
- * @public
- */
-/**
  * The dictation language chooser, in Radix Themes.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -359,6 +354,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in Radix Themes.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome

@@ -199,11 +199,6 @@ function AssistantWindow({
 }
 
 /**
- * Ask this table a question, in native HTML.
- *
- * @public
- */
-/**
  * The dictation language chooser, in native HTML.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -315,6 +310,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in native HTML.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome

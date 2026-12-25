@@ -248,11 +248,6 @@ function AssistantWindow({
 }
 
 /**
- * Ask this table a question, in Ant Design.
- *
- * @public
- */
-/**
  * The dictation language chooser, in antd.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -370,6 +365,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in Ant Design.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome

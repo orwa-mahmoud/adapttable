@@ -257,11 +257,6 @@ function AssistantWindow({
 }
 
 /**
- * Ask this table a question, in Base UI.
- *
- * @public
- */
-/**
  * The dictation language chooser, in Base UI.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -375,6 +370,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in Base UI.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome
