@@ -7,6 +7,7 @@
  */
 import * as batchEditingEntry from "kit-under-test/batch-editing";
 import * as bulkActionsEntry from "kit-under-test/bulk-actions";
+import * as cardsEntry from "kit-under-test/cards";
 import * as cellNavigationEntry from "kit-under-test/cell-navigation";
 import * as cellSpanEntry from "kit-under-test/cell-span";
 import * as columnGroupsEntry from "kit-under-test/column-groups";
@@ -50,6 +51,7 @@ import type { AngularKitFeatures } from "./kit";
 export const kitFeatures: AngularKitFeatures = {
   ...batchEditingEntry,
   ...bulkActionsEntry,
+  ...cardsEntry,
   ...cellNavigationEntry,
   ...cellSpanEntry,
   ...columnGroupsEntry,

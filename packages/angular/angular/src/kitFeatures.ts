@@ -3,6 +3,8 @@
  * the code the table runs for it.
  */
 import {
+  type AdaptTableFeature,
+  type CardsImplementation,
   FEATURE_IMPLEMENTATIONS,
   FIND_IN_TABLE_IMPLEMENTATION,
   injectExportCsv,
@@ -10,6 +12,7 @@ import {
 } from "@adapttable/angular";
 import { type ExportWriter, type FilterDef } from "@adapttable/core";
 import {
+  coreCards,
   coreExportCsv as neutralExportCsv,
   type CoreFeature,
   coreFilters as neutralFilters,
@@ -26,6 +29,23 @@ import { withFeatureCode } from "./featureCode";
 import { filtersViewFor } from "./filters/filtersModel";
 
 export type { FilterPanelOptions, HeaderFilterOptions };
+
+/**
+ * Rows as cards on a phone, drawn by a kit. A table draws cards, and the sort
+ * choice beside them, only while a feature brings them.
+ *
+ * @param drawn - The kit's card list and sort choice.
+ * @returns The feature.
+ *
+ * @public
+ */
+export function cardsFeature(drawn: CardsImplementation): AdaptTableFeature {
+  return withFeatureCode<AdaptTableFeature, CardsImplementation>(
+    coreCards(),
+    FEATURE_IMPLEMENTATIONS.cards,
+    drawn
+  );
+}
 
 /**
  * CSV export; a custom `writer` registers on the host.

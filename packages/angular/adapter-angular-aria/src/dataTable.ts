@@ -14,12 +14,11 @@ import {
   provideAdaptTableState,
 } from "@adapttable/angular/adapter";
 import { Directionality } from "@angular/cdk/bidi";
-import { NgTemplateOutlet } from "@angular/common";
+import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
-import { AdaptMobileCards } from "./components/mobileCards";
 import { AdaptPaginationFooter } from "./components/paginationFooter";
 import { AdaptTableRegion } from "./components/tableRegion";
 import { AdaptTableSkeleton } from "./components/tableSkeleton";
@@ -36,13 +35,13 @@ export type {
   host: { class: "adapt-aria" },
   selector: "adapt-data-table",
   imports: [
+    NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
     AdaptIcon,
     AdaptErrorState,
     AdaptGridFocusAnnouncer,
-    AdaptMobileCards,
     AdaptPaginationFooter,
     AdaptSlot,
     AdaptTableRegion,

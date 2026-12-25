@@ -49,6 +49,10 @@
       "types": "./dist/types/adapttable-ngx-bootstrap-bulk-actions.d.ts",
       "default": "./dist/fesm2022/adapttable-ngx-bootstrap-bulk-actions.mjs"
     },
+    "./cards": {
+      "types": "./dist/types/adapttable-ngx-bootstrap-cards.d.ts",
+      "default": "./dist/fesm2022/adapttable-ngx-bootstrap-cards.mjs"
+    },
     "./cell-navigation": {
       "types": "./dist/types/adapttable-ngx-bootstrap-cell-navigation.d.ts",
       "default": "./dist/fesm2022/adapttable-ngx-bootstrap-cell-navigation.mjs"
