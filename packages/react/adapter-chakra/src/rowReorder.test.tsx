@@ -16,6 +16,7 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { escapeUntil } from "../../react/test/kit/escape";
 import { RowReorderHandle } from "./components/kitControls";
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
@@ -367,10 +368,7 @@ describe("row reorder (chakra)", () => {
     await screen.findByRole("alertdialog", { name: "Confirm row move" });
     // On the page, so it is the menu's own dismissal that answers. Chakra
     // listens from the frame after the menu opens.
-    await waitFor(() => {
-      fireEvent.keyDown(document.body, { key: "Escape" });
-      expect(handlers.onCancel).toHaveBeenCalled();
-    });
+    await escapeUntil(() => handlers.onCancel.mock.calls.length > 0);
     expect(handlers.onCancel).toHaveBeenCalledOnce();
     expect(handlers.onConfirm).not.toHaveBeenCalled();
   });

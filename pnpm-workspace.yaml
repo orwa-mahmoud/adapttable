@@ -66,6 +66,10 @@ overrides:
   # shared-memory serialization, quadratic and sparse-array expansion in
   # uneval, unhandled rejection in stringifyAsync, __proto__ key bypass
   devalue: "^5.9.3"
+  # deeply nested or wide documents cost quadratic time or overflow the stack
+  # in find, findAll, removeSubsets, getFeed and text extraction; 3.x has no
+  # fixed release, and css-select and dom-serializer run on the 4 line
+  domutils: "^4.1.0"
   # development-server file read on Windows; 0.28.2 is already in the tree
   esbuild: "^0.28.1"
   # globparts amplification denial of service in every 7.x–11.0.0 release,
@@ -90,15 +94,20 @@ overrides:
   "js-yaml@4": "^4.3.2"
   # predictable output in the browser via unsanitized comment / ID
   nanoid: "^3.3.18"
+  # a lone low surrogate pairs wrongly and stalls the tokenizer; the 7 line
+  # has no fixed release
+  parse5: "^8.1.1"
   # sourceMappingURL path traversal → arbitrary .map disclosure
   postcss: "^8.5.23"
   # deeply nested selectors overflow the parser and serializer call stacks,
   # and raw structural delimiters pass through to the output; svgo 4's
   # css-select 6 asks for ^7, beasties' css-select 7 for ^8
   css-what: "^8.1.0"
-  # quadratic flat-selector parsing. postcss-nested 6.2.0 asks for ^6.1.1;
-  # 7.1.6 keeps the processSync API that plugin calls.
-  postcss-selector-parser: "^7.1.6"
+  # quadratic selector parsing through 7.1.7. postcss-nested 6.2.0 asks for
+  # ^6.1.1; the 7 line keeps the processSync API that plugin calls.
+  postcss-selector-parser: "^7.1.8"
+  # a JPEG whose EXIF sub-directories fan out blocks the event loop
+  probe-image-size: "^7.5.0"
   # array-limit / prototype pollution advisories, and an uncaught TypeError
   # in stringify with arrayFormat 'comma'; 6.15.1 is the last vulnerable
   # line Dependabot could not raise past a parent range

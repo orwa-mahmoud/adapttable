@@ -690,6 +690,7 @@ export {
   type ColumnMenuOptions,
   coreBatchEditing,
   coreBulkActions,
+  coreCards,
   coreCellNavigation,
   coreCellSpan,
   coreCollapsibleColumnGroups,
@@ -727,17 +728,20 @@ export {
   type CoreRowFeatureRegistrar,
   coreRowPinning,
   coreSavedViews,
+  coreSearch,
   coreSelection,
   coreSelectionStats,
   coreSidePanel,
   coreStatusBar,
   coreTree,
   coreUndoRedoButtons,
+  coreUrlState,
   type FilterPanelOptions,
   type HeaderFilterOptions,
   type PrintOptions,
   type RowDetailOptions,
   type SelectionFeatureOptions,
+  type UrlStateOptions,
   type VirtualizeInput,
 } from "./features/coreFeatures";
 export type {
@@ -791,6 +795,10 @@ export {
   resolveFeatureGrouping,
   resolveFeatureIds,
 } from "./features/featurePatch";
+export {
+  missingFeature,
+  type MissingFeatureUse,
+} from "./features/missingFeature";
 export {
   type CommandPaletteContribution,
   type ContextMenuContribution,

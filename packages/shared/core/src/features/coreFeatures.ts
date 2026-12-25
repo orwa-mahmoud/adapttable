@@ -60,6 +60,7 @@ import {
 } from "../rows/extraRows";
 import { extraHostFillStyle } from "../rows/rowPresentation";
 import type { BulkAction, RowAction, TableLabels } from "../types";
+import type { UrlStateAdapter } from "../url/urlStateAdapter";
 import type { SidePanelEntry } from "./currentHost";
 import type { FeaturePatch, PatchFeature } from "./featurePatch";
 
@@ -550,6 +551,48 @@ export function coreStatusBar(): CoreFeature {
  */
 export function coreUndoRedoButtons(): CoreFeature {
   return define("undo-redo-buttons", { undoRedoButtons: true });
+}
+
+/**
+ * Rows drawn as cards on a narrow screen.
+ *
+ * @public
+ */
+export function coreCards(): CoreFeature {
+  return coreFeature("cards");
+}
+
+/**
+ * The toolbar's search field.
+ *
+ * @public
+ */
+export function coreSearch(): CoreFeature {
+  return coreFeature("search");
+}
+
+/**
+ * Where a table keeps its view in the address.
+ *
+ * @public
+ */
+export interface UrlStateOptions {
+  /**
+   * The namespace of this table's parameters (`left.q`, `right.page`), so
+   * several tables share one address. Left out, the names stand bare.
+   */
+  readonly key?: string;
+  /** The adapter to read and write; the browser's own address when absent. */
+  readonly adapter?: UrlStateAdapter;
+}
+
+/**
+ * The table's view kept in the address, so a link or a reload shows it again.
+ *
+ * @public
+ */
+export function coreUrlState(options: UrlStateOptions = {}): CoreFeature {
+  return coreFeature("url-state", { urlState: options });
 }
 
 /**

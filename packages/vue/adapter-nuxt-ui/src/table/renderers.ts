@@ -36,7 +36,7 @@ import {
   type VNodeChild,
 } from "vue";
 
-import NuxtTableRoot from "../controls/NuxtTableRoot.vue";
+import NuxtTableRoot from "../controls/NuxtTableRoot";
 import { tableCell, tablePart } from "../controls/tablePart";
 import { useNuxtDensity } from "../densityContext";
 

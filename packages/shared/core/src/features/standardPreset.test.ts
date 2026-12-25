@@ -46,6 +46,27 @@ describe("standardFeatureList", () => {
     expect(standardFeatureList(factories, {})).toEqual(zeroConfig);
   });
 
+  it("adds the cards, the search field and the address when the kit has them", () => {
+    const withParts: typeof factories = {
+      ...factories,
+      cards: () => ["cards"],
+      search: () => ["search"],
+      urlState: (options) => ["urlState", options],
+    };
+    expect(standardFeatureList(withParts)).toEqual([
+      ["cards"],
+      ["search"],
+      ["urlState", undefined],
+      ...zeroConfig,
+    ]);
+    const urlOf = (urlState: { key: string } | false) =>
+      standardFeatureList(withParts, { urlState }).filter(
+        ([name]) => name === "urlState"
+      );
+    expect(urlOf({ key: "left" })).toEqual([["urlState", { key: "left" }]]);
+    expect(urlOf(false)).toEqual([]);
+  });
+
   it("draws the Find button only when findButton is true", () => {
     const findOf = (findButton?: boolean) =>
       standardFeatureList(factories, { findButton }).find(
