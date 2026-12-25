@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { KEYED_WINDOW_RENDER } from "../virtual/windowForwards";
@@ -150,8 +150,8 @@ describe("a windowed card list, two cards to a line", () => {
     vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(
       LINES * LINE
     );
-    const real = globalThis.getComputedStyle;
-    vi.spyOn(globalThis, "getComputedStyle").mockImplementation((target) =>
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((target) =>
       target.matches('[data-adapttable-part="cards"]')
         ? ({
             display: "grid",
@@ -170,9 +170,11 @@ describe("a windowed card list, two cards to a line", () => {
   });
 
   function Box({ onEndReached }: { readonly onEndReached: () => void }) {
-    const box = useRef<HTMLDivElement | null>(null);
+    // State, as a table keeps it: the list draws again once its box is there.
+    const [node, setNode] = useState<HTMLDivElement | null>(null);
+    const box = useMemo(() => ({ current: node }), [node]);
     return (
-      <div ref={box} data-testid="box">
+      <div ref={setNode} data-testid="box">
         <FeatureSlot
           slot={KEYED_WINDOW}
           props={{

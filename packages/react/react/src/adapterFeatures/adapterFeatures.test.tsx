@@ -27,8 +27,8 @@ import { createAdapterAgentApprovalFeature } from "./agentApproval";
 import { createAdapterCommandPaletteFeature } from "./commandPalette";
 import { createAdapterContextMenuFeature } from "./contextMenu";
 import { createAdapterEditingFeatures } from "./editing";
-import { ContextMenuLiveGate, OptionalSidePanel } from "./featureRoot";
 import { createAdapterExportCsvFeature } from "./exportCsv";
+import { ContextMenuLiveGate, OptionalSidePanel } from "./featureRoot";
 import {
   createAdapterFiltersFeature,
   createAdapterFiltersFeatureOn,

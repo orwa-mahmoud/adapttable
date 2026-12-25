@@ -169,9 +169,8 @@ describe("createSavedViewsMenu", () => {
   });
 
   it("says that a view was not kept, in a kit without a text of its own", () => {
-    const { Text: _text, ...rest } = testPrimitives;
     const Plain = createSavedViewsMenu(
-      { ...rest, deleteIcon: "×" },
+      { ...testPrimitives, Text: undefined, deleteIcon: "×" },
       () => look
     );
     const views = storage();

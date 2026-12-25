@@ -574,7 +574,7 @@ describe("a phone's cards", () => {
         ],
       });
       const cards = part("cards")!;
-      const at = (text: string) => cards.textContent!.indexOf(text);
+      const at = (text: string) => cards.textContent.indexOf(text);
       expect(at("Person 0")).toBeGreaterThan(-1);
       expect(at("On leave")).toBeGreaterThan(at("Person 0"));
       expect(at("Person 1")).toBeGreaterThan(at("On leave"));
@@ -1020,7 +1020,7 @@ describe("the group rows", () => {
         }),
       ],
     });
-    const cards = part("cards")!.textContent!;
+    const cards = part("cards")!.textContent;
     const order = ["Everyone", "Ada", "On leave", "Bob", "Cy", "Average"];
     const places = order.map((text) => cards.indexOf(text));
     expect(places).not.toContain(-1);
