@@ -20,10 +20,14 @@ import {
   useAssistantSheet,
   useFilterSurface,
   useHeaderFilterPopup,
+  usePopupDirection,
+  usePopupLayer,
   useShortcutsMenu,
   useTableSurface,
 } from "../src/adapter";
+import { createFeatureState, provideFeatureState } from "../src/featureState";
 import type { DataTableSurface } from "../src/shell/shellContract";
+import { FULLSCREEN_MODEL } from "../src/viewControls/contracts";
 
 const cleanup: (() => void)[] = [];
 afterEach(() => {
@@ -163,6 +167,53 @@ describe("a kit's table elements", () => {
     expect(seen.value?.scrollElement()).toBe(part(host, "section > div"));
     unmount();
     expect(seen.value).toBeNull();
+  });
+});
+
+describe("where a popup away from its field mounts", () => {
+  it("is the library's own layer, or the table while it fills the screen", () => {
+    const state = createFeatureState();
+    let layer: ReturnType<typeof usePopupLayer> | undefined;
+    const Field = defineComponent(() => {
+      layer = usePopupLayer();
+      return () => null;
+    });
+    mount(() => {
+      provideFeatureState(state);
+      return () => h(Field);
+    });
+    expect(layer?.()).toEqual({ teleported: true, appendTo: undefined });
+    const table = document.createElement("section");
+    state.set(FULLSCREEN_MODEL, {
+      active: true,
+      supported: true,
+      toggle: vi.fn(),
+      exit: vi.fn(),
+      container: table,
+    });
+    expect(layer?.().appendTo).toBe(table);
+  });
+
+  it("reads in the direction its field stands in, once it is away from it", () => {
+    const column = document.createElement("div");
+    column.style.direction = "rtl";
+    const field = document.createElement("input");
+    column.append(field);
+    document.body.append(column);
+    const away = ref(false);
+    let direction: ReturnType<typeof usePopupDirection> | undefined;
+    mount(() => {
+      direction = usePopupDirection(
+        () => field,
+        () => away.value
+      );
+      return () => null;
+    });
+    const [style, read] = direction!;
+    read();
+    expect(style.value).toBeUndefined();
+    away.value = true;
+    expect(style.value).toEqual({ direction: "rtl" });
   });
 });
 
