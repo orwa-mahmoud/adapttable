@@ -150,3 +150,12 @@ where they were not wanted.
 
 The codemod renames the capability key. A model that still sends
 `{ key, dir }` is understood.
+
+## A kit of your own
+
+A kit built on `@adapttable/react/adapter` hands its cards to a feature:
+
+| v5                                           | v6                                                                                                                                      |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `KitTable.body` draws the table or the cards | `KitTable.body` draws the table; the card list is a `cards()` of the kit's own, from `createAdapterCardsFeature({ Cards, SortChoice })` |
+| `createToolbar({ SortSelect, … })`           | `createSortChoice({ SortSelect, Button })`, passed as `SortChoice`                                                                      |

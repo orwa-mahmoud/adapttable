@@ -175,3 +175,10 @@ them reads `data-active`:
     color: rebeccapurple;
   }
 ```
+
+## A kit of your own
+
+A kit built on `@adapttable/vue/adapter` hands its cards to a feature made with
+`createAdapterCardsFeature()`. The surface slot `Mobile` is replaced by
+`controls`, and `TableChromeSlots.Card` by the `card` prop of
+`MobileCardsChrome`.
