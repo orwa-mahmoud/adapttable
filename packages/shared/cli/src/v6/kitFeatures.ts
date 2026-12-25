@@ -23,7 +23,11 @@ const KIT_FEATURES: Readonly<
     rowPinning: "row-pinning",
     selection: "selection",
   },
-  vue: { bulkActions: "bulk-actions", selection: "selection" },
+  vue: {
+    bulkActions: "bulk-actions",
+    collapsibleColumnGroups: "column-groups",
+    selection: "selection",
+  },
 };
 
 /** The kit's own feature an option of a hand-made one stands for. */
@@ -34,6 +38,8 @@ interface KitOwned {
   readonly control: string;
   /** The frameworks whose kits draw it from the feature. */
   readonly frameworks: readonly Framework[];
+  /** Whether `feature(id, …)` still brings it, and only an object does not. */
+  readonly byFeature?: boolean;
 }
 
 const SELECTION: KitOwned = {
@@ -41,6 +47,14 @@ const SELECTION: KitOwned = {
   entry: "selection",
   control: "row checkbox",
   frameworks: ["react", "angular", "vue"],
+};
+
+const OPEN_ROW: KitOwned = {
+  feature: "rowDetail",
+  entry: "row-detail",
+  control: "open row",
+  frameworks: ["angular"],
+  byFeature: true,
 };
 
 const HAND_MADE_OPTIONS: Readonly<Record<string, KitOwned>> = {
@@ -52,6 +66,8 @@ const HAND_MADE_OPTIONS: Readonly<Record<string, KitOwned>> = {
     feature: "bulkActions",
     entry: "bulk-actions",
   },
+  renderRowDetail: OPEN_ROW,
+  nestedTable: { ...OPEN_ROW, feature: "nestedTable", entry: "nested-table" },
   rowActions: {
     feature: "rowActions",
     entry: "row-actions",
@@ -122,17 +138,20 @@ function handMade(
     ([, { frameworks }]) => frameworks.includes(framework)
   );
   return [...code.matchAll(HAND_MADE)].flatMap(({ index, 0: opening }) => {
-    if (opening.startsWith("feature") && !takesFeature) return [];
+    const isFeature = opening.startsWith("feature");
+    if (isFeature && !takesFeature) return [];
     const made = code.slice(index, memberEnd(code, index + opening.length - 1));
-    return options.flatMap(([option, { feature, entry, control }]) =>
-      new RegExp(String.raw`[{,]\s*${option}\s*[:,}]`).test(made)
-        ? [
-            {
-              at: index,
-              message: `A feature written by hand that sets ${option} draws no ${control}. Compose ${feature}() from ${adapter}/${entry} in its place.`,
-            },
-          ]
-        : []
+    return options.flatMap(
+      ([option, { feature, entry, control, byFeature }]) =>
+        !(isFeature && byFeature) &&
+        new RegExp(String.raw`[{,]\s*${option}\s*[:,}]`).test(made)
+          ? [
+              {
+                at: index,
+                message: `A feature written by hand that sets ${option} draws no ${control}. Compose ${feature}() from ${adapter}/${entry} in its place.`,
+              },
+            ]
+          : []
     );
   });
 }

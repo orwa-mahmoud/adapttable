@@ -346,14 +346,15 @@ const side = ref("left");
 
   it("takes the kit's own selection in place of the binding's", () => {
     const code = expectSettled(`<script setup>
-import { bulkActions, selection } from "@adapttable/vue/features";
+import { bulkActions, collapsibleColumnGroups, selection } from "@adapttable/vue/features";
 import { DataTable } from "@adapttable/quasar";
-const features = [selection(), bulkActions([])];
+const features = [selection(), bulkActions([]), collapsibleColumnGroups()];
 </script>
 <template><DataTable :data="rows" :features="features" /></template>
 `);
     expect(code)
       .toContain(`import { bulkActions } from "@adapttable/quasar/bulk-actions";
+import { collapsibleColumnGroups } from "@adapttable/quasar/column-groups";
 import { selection } from "@adapttable/quasar/selection";
 `);
     expect(code).not.toContain("@adapttable/vue/");
@@ -528,6 +529,7 @@ export const strip = ${feature};
 import { AdaptDataTable } from "@adapttable/ng-zorro";
 const mine = { id: "mine", apply: () => ({ rowActions: ACTIONS }) };
 const plain = { id: "plain", apply: () => ({ density: "compact" }) };
+const open = { id: "row-detail", apply: () => ({ renderRowDetail: draw }) };
 @Component({ template: \`<adapt-data-table [data]="rows" [features]="features" />\` })
 export class People {
   readonly features = [rowPinning(), mine, plain];
@@ -536,9 +538,12 @@ export class People {
     expect(code).toContain(
       'import { rowPinning } from "@adapttable/ng-zorro/row-pinning";'
     );
-    expect(issues.map(({ line }) => line)).toEqual([3]);
+    expect(issues.map(({ line }) => line)).toEqual([3, 5]);
     expect(issues[0]?.message).toContain(
       "rowActions() from @adapttable/ng-zorro/row-actions"
+    );
+    expect(issues[1]?.message).toContain(
+      "rowDetail() from @adapttable/ng-zorro/row-detail"
     );
   });
 
