@@ -836,6 +836,7 @@ export {
   menuHost,
   menuListKey,
 } from "./controls/menuKeys";
+export { type MenuTrigger, useMenuTrigger } from "./controls/menuTrigger";
 export type { SelectTicket } from "./controls/selectSession";
 export { useSelectSession } from "./controls/selectSession";
 export type { TargetAttrs } from "./controls/targetAttrs";
@@ -1007,6 +1008,7 @@ export {
   nestedTableDetail,
   type NestedTableFor,
 } from "./tree/nestedTable";
+export { rowActionAttrs, rowActionMenuContent } from "./rows/rowActionAttrs";
 export type { RowActionsControlProps } from "./rows/rowActionsControl";
 export { rowActionsControlKey, rowActionsDraw } from "./rows/rowActionsControl";
 export { savedViewNameKeys } from "./url/savedViewNameKeys";

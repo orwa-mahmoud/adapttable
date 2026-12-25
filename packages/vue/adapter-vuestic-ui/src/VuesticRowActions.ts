@@ -3,11 +3,13 @@ import {
   type DataTableClassNames,
   eventHandlers,
   isDangerColor,
+  rowActionAttrs,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
   useFullscreenContainer,
+  useMenuTrigger,
   withProps,
 } from "@adapttable/vue/adapter";
 import {
@@ -15,7 +17,6 @@ import {
   defineComponent,
   Fragment,
   h,
-  mergeProps,
   shallowRef,
   type VNode,
 } from "vue";
@@ -42,28 +43,14 @@ const actionProps = {
 
 const VuesticRowActionsPresentation = defineComponent(
   (props: VuesticRowActionsProps<unknown>) => {
-    const trigger = shallowRef<HTMLElement | null>(null);
+    const { trigger, setTrigger, returnToTrigger } = useMenuTrigger();
     const container = useFullscreenContainer();
     // The trigger is the table's own button, so its expanded state is
     // tracked here and written to it.
     const open = shallowRef(false);
     const focusMenu = focusOnOpen(scheduleTick);
-    const setTrigger = (element: HTMLElement | null) => {
-      trigger.value = element;
-    };
-    const returnToTrigger = () => {
-      if (trigger.value?.isConnected)
-        trigger.value.focus({ preventScroll: true });
-    };
     const attrs = (action: RowActionControl<unknown>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     const menuItem = (action: RowActionControl<unknown>) => {
       const { onClick, ...rest } = attrs(action);
       const handlers = eventHandlers<MouseEvent>(onClick);

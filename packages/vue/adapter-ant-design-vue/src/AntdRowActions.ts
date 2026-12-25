@@ -3,10 +3,12 @@ import {
   type DataTableClassNames,
   eventHandlers,
   isDangerColor,
+  rowActionAttrs,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
   scheduleTick,
+  useMenuTrigger,
   withProps,
 } from "@adapttable/vue/adapter";
 import { Dropdown, Menu, MenuItem } from "ant-design-vue";
@@ -15,7 +17,6 @@ import {
   defineComponent,
   Fragment,
   h,
-  mergeProps,
   shallowRef,
   type VNode,
 } from "vue";
@@ -39,27 +40,13 @@ const actionProps = {
 
 const AntdRowActionsPresentation = defineComponent(
   (props: AntdRowActionsProps<unknown>) => {
-    const trigger = shallowRef<HTMLElement | null>(null);
+    const { setTrigger, returnToTrigger } = useMenuTrigger();
     // Ant Design Vue marks no expanded state on the trigger, so it is tracked
     // here and written to the button.
     const open = shallowRef(false);
     const focusMenu = focusOnOpen(scheduleTick);
-    const setTrigger = (element: HTMLElement | null) => {
-      trigger.value = element;
-    };
-    const returnToTrigger = () => {
-      if (trigger.value?.isConnected)
-        trigger.value.focus({ preventScroll: true });
-    };
     const attrs = (action: RowActionControl<unknown>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     const menuItem = (action: RowActionControl<unknown>) => {
       const { onClick, ...rest } = attrs(action);
       const handlers = eventHandlers<MouseEvent>(onClick);

@@ -3,6 +3,7 @@ import {
   type DataTableClassNames,
   eventHandlers,
   isDangerColor,
+  rowActionAttrs,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -15,7 +16,6 @@ import {
   defineComponent,
   Fragment,
   h,
-  mergeProps,
   onScopeDispose,
   shallowRef,
   useId,
@@ -70,14 +70,7 @@ const BvnRowActionsPresentation = defineComponent(
       return menu;
     };
     const attrs = (action: RowActionControl<unknown>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     const menuItem = (action: RowActionControl<unknown>) => {
       const { onClick, class: className, ...rest } = attrs(action);
       const handlers = eventHandlers<MouseEvent>(onClick);

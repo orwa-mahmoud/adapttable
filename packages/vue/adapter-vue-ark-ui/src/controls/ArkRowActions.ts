@@ -1,21 +1,15 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   isDangerColor,
+  rowActionAttrs,
   rowActionContent,
-  rowActionIconOnly,
+  rowActionMenuContent,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
 import { MenuRoot, MenuTrigger } from "@ark-ui/vue";
 import { ark } from "@ark-ui/vue/factory";
-import {
-  defineComponent,
-  Fragment,
-  h,
-  mergeProps,
-  shallowRef,
-  type VNodeChild,
-} from "vue";
+import { defineComponent, Fragment, h, shallowRef, type VNodeChild } from "vue";
 
 import { arkButton } from "./basic";
 import {
@@ -103,17 +97,6 @@ const ArkRowMenu = /* @__PURE__ */ defineComponent(
   { name: "ArkRowMenu", props: ["label", "classNames", "items"] }
 );
 
-/** What a menu entry shows: the action's icon, when it has one, and its label. */
-function menuContent<TRow>(action: RowActionControl<TRow>): VNodeChild[] {
-  if (!rowActionIconOnly(action)) return [action.label];
-  return [
-    h("span", { class: "adapttable-ark-ui-menu-item-label" }, [
-      h("span", { "aria-hidden": "true" }, [rowActionContent(action)]),
-      action.label,
-    ]),
-  ];
-}
-
 /** Binding guards own availability; Ark owns menu navigation and dismissal. */
 export const ArkRowActions = /* @__PURE__ */ withProps(
   function ArkRowActions<TRow>(props: {
@@ -123,14 +106,7 @@ export const ArkRowActions = /* @__PURE__ */ withProps(
     readonly classNames: ActionClassNames;
   }) {
     const actionAttrs = (action: RowActionControl<TRow>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     if (props.layout !== "menu" || props.controls.length === 0)
       return h(
         Fragment,
@@ -152,7 +128,7 @@ export const ArkRowActions = /* @__PURE__ */ withProps(
           disabled,
           "data-danger": isDangerColor(action.action.color) ? "" : undefined,
         },
-        () => menuContent(action)
+        () => rowActionMenuContent(action, "adapttable-ark-ui-menu-item-label")
       );
     };
     return h(ArkRowMenu, {
