@@ -16,14 +16,15 @@
 import { Rolldown } from "tsdown";
 
 /**
- * Every node of an ESTree program, with its parent.
+ * Every node of an ESTree program, with its parent. A visit that returns
+ * `false` keeps the walk out of that node.
  *
  * @param {object} node
- * @param {(node: object, parent: object | undefined) => void} visit
+ * @param {(node: object, parent: object | undefined) => boolean | void} visit
  * @param {object | undefined} parent
  */
 function walk(node, visit, parent = undefined) {
-  visit(node, parent);
+  if (visit(node, parent) === false) return;
   for (const value of Object.values(node)) {
     const children = Array.isArray(value) ? value : [value];
     for (const child of children) {
@@ -90,8 +91,13 @@ export function warningCalls(program, callee) {
     ) {
       return;
     }
-    if (parent?.type === "ExpressionStatement") statements.push(parent);
-    else values.push(node);
+    if (parent?.type !== "ExpressionStatement") {
+      values.push(node);
+      return;
+    }
+    // The whole statement goes, so a warning inside it goes with it.
+    statements.push(parent);
+    return false;
   });
   return { statements, values };
 }

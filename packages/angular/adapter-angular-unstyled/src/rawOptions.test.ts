@@ -182,20 +182,20 @@ describe.each(WAYS)("table options set with %s", (_name, set) => {
       "name"
     );
   });
+});
 
+describe("options that need code only feature() brings", () => {
   it("opens a row's detail", async () => {
     const { element } = await mount([
-      set(
-        { renderRowDetail: Panel, defaultExpandedRowIds: ["1"] },
-        "row-detail"
-      ),
+      feature("row-detail", {
+        renderRowDetail: Panel,
+        defaultExpandedRowIds: ["1"],
+      }),
     ]);
     const panels = [...element.querySelectorAll("[data-panel]")];
     expect(panels.map((panel) => panel.textContent)).toEqual(["About Ada"]);
   });
-});
 
-describe("options that need code only feature() brings", () => {
   it("resizes a column without another layout feature", async () => {
     const { part, host, settle } = await mount([
       feature("mine", { resizableColumns: true }),

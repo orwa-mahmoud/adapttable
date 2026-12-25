@@ -18,6 +18,7 @@ import { viewsTests } from "../../vue/test/kit/views";
 import { DataTable, type DataTableProps } from "../src";
 import { cards } from "../src/cards";
 import { filters } from "../src/filters";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 import { virtualize } from "../src/virtualize";
 
@@ -616,5 +617,10 @@ describe("views()", () => {
   });
 });
 
-for (const test of viewsTests({ cards, name: "vue-unstyled", DataTable }))
+for (const test of viewsTests({
+  search,
+  cards,
+  name: "vue-unstyled",
+  DataTable,
+}))
   it(test.name, test.run);

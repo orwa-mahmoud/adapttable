@@ -531,7 +531,6 @@ describe("a kit's own chip", () => {
 describe("a kit's own empty state, error state and refresh line", () => {
   function paint(): DataTableSurfaceSlots<Row> {
     return {
-      Search: ({ attrs, label }) => h("kit-search", attrs, label),
       Select: ({ attrs, value }) => h("kit-select", attrs, value),
       Button: ({ attrs, content }) => h("kit-button", attrs, [content]),
       Loading: () => h("kit-loading"),

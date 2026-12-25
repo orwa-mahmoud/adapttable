@@ -1,5 +1,4 @@
 import {
-  type BulkAction,
   type Direction,
   type PaginationInfo,
   type Props,
@@ -19,7 +18,6 @@ import {
   nextSort,
   resolveTableLabels,
   rowAttributes,
-  selectionResetKey,
   sortButtonAttributes,
   tableAttributes,
   warnDuplicateColumnKeys,
@@ -38,7 +36,7 @@ import { visibleReactColumns } from "../columns/reactColumns";
 import { resolveColumns } from "../columns/resolveColumns";
 import { useKept } from "../hooks/useKept";
 import { paintColumn } from "../paintText";
-import { type SelectionState, useSelection } from "../selection/useSelection";
+import type { SelectionState } from "../selection/useSelection";
 
 /**
  * Options for {@link useTableCore}.
@@ -77,16 +75,8 @@ export interface TableCoreOptions<TRow> {
    * bare-key columns, exactly as it does under `<DataTable>`.
    */
   locale?: string;
-  /** Bulk actions — enabling these turns on selection. */
-  bulkActions?: BulkAction[];
-  /** Selection id extractor; defaults to `rowKey` when bulk actions exist. */
+  /** The id a row is selected by; defaults to `rowKey`. */
   selectionGetId?: (row: TRow) => string;
-  /** Controlled selection value (see `BaseDataTableProps.selectedIds`). */
-  selectedIds?: readonly string[];
-  /** The rows that start selected while the table holds the selection. */
-  defaultSelectedIds?: readonly string[];
-  /** Change handler for the controlled selection. */
-  onSelectedIdsChange?: (selectedIds: string[]) => void;
   /** Enable shift-click multi-column sorting (see BaseDataTableProps). */
   multiSort?: boolean;
 }
@@ -125,7 +115,7 @@ export interface TableCore<TRow> {
   sortDir: SortDirection | undefined;
   /** Advance the sort cycle for a column. */
   toggleSort: (key: string) => void;
-  /** Selection state, or `null` when no bulk actions are configured. */
+  /** Selection state, or `null` while rows cannot be selected. */
   selection: SelectionState | null;
   /** The underlying source (for pagination setters, fetchNextPage, etc.). */
   source: TableSource<TRow>;
@@ -258,11 +248,7 @@ export function useTableCore<TRow>(
     featureLabels,
     dir = "ltr",
     forceMobile: isMobile = false,
-    bulkActions,
     selectionGetId,
-    selectedIds,
-    defaultSelectedIds,
-    onSelectedIdsChange,
     multiSort = false,
     locale,
     fitColumns = false,
@@ -311,23 +297,7 @@ export function useTableCore<TRow>(
     [source.page, source.limit, source.total, source.pageCount]
   );
 
-  const hasBulk = (bulkActions?.length ?? 0) > 0;
   const getId = selectionGetId ?? rowKey;
-  // Selection is keyed by id, so it persists across page / sort / page-size
-  // changes (the rows still exist); it only resets when the result *set*
-  // changes — i.e. a new search term or a filter change. Keyed on the filter
-  // *values* (not just the active count) so swapping one filter value for
-  // another — same count, different rows — still clears the stale selection.
-  const selectionState = useSelection<TRow>({
-    rows: source.rows,
-    getId,
-    resetKey: selectionResetKey(source),
-    enabled: hasBulk,
-    selectedIds,
-    defaultSelectedIds,
-    onSelectionChange: onSelectedIdsChange,
-  });
-  const selection = hasBulk ? selectionState : null;
 
   const toggleSort = useCallback(
     (key: string) => {
@@ -385,16 +355,14 @@ export function useTableCore<TRow>(
   // lives in `getRowKey` instead.
   const getRowProps = useCallback(
     (row: TRow, index: number, props?: Props) => {
-      const id = getId(row);
-      const selected = selection?.isSelected(id) ?? false;
       // antd, whose <Table> builds its own <tr>, carries the part name and
       // row id through `onRow` instead.
       return mergeProps<RowElementProps>(
-        rowAttributes(id, index, hasBulk ? selected : undefined),
+        rowAttributes(getId(row), index, undefined),
         props
       );
     },
-    [getId, selection, hasBulk]
+    [getId]
   );
 
   const getCellContent = useCallback(
@@ -423,7 +391,7 @@ export function useTableCore<TRow>(
     sortBy: source.sortBy,
     sortDir: source.sortDir,
     toggleSort,
-    selection,
+    selection: null,
     source,
     getTableProps,
     getHeaderRowProps,

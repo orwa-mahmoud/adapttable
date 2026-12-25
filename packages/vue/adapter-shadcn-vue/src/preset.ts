@@ -15,12 +15,14 @@ import { headerFilters } from "./header-filters";
 import { multiSort } from "./multi-sort";
 import { resizableColumns } from "./resizable-columns";
 import { savedViews } from "./saved-views";
+import { search } from "./search";
 import { statusBar } from "./status-bar";
 
 /** This kit's standard features. @public */
 export const standardFeatures = /* @__PURE__ */ createKitStandardFeatures(
   () => ({
     cards,
+    search,
     columnMenu,
     densityChooser,
     exportCsv,

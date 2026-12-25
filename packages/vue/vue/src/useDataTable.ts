@@ -41,8 +41,6 @@ import {
   rowAttributes,
   rowClickProps,
   SCROLLED_CELL_STYLE,
-  SEARCH_DEBOUNCE_MS,
-  searchInputAttributes,
   sortButtonAttributes,
   sourceWindowStart,
   tableAttributes,
@@ -74,8 +72,12 @@ import {
 import type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
 import { LAYOUT_MEASURES, type MeasuredLayout } from "./columns/layoutMeasures";
 import { CARD_PARTS, type CardParts } from "./features/cardParts";
+import {
+  type SearchField,
+  type SearchFieldOptions,
+  useSearchField,
+} from "./features/searchParts";
 import { keptByRow } from "./rows/keptByRow";
-import { useSearchInput } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
 import { useViewportMobile } from "./source/sourceLifecycle";
 import {
@@ -159,13 +161,20 @@ export const COLLAPSIBLE_GROUPS_WITHOUT_FEATURE =
 export function useDataTable<TRow>(
   input: MaybeRefOrGetter<UseDataTableOptions<TRow>>
 ): UseDataTableResult<TRow> {
-  return useTableModel(input, { cards: () => CARD_PARTS });
+  return useTableModel(input, {
+    cards: () => CARD_PARTS,
+    search: (make) => shallowRef(make(useSearchField)),
+  });
 }
 
 /** The code a table's features bring to it; the headless table has it all. */
 export interface TableModelParts {
   /** What draws the rows as cards, when something does. */
   readonly cards: () => CardParts | undefined;
+  /** Makes the search field's text once something brings the code for it. */
+  readonly search: (
+    make: (use: (options: SearchFieldOptions) => SearchField) => SearchField
+  ) => Readonly<ShallowRef<SearchField | undefined>>;
 }
 
 /**
@@ -338,16 +347,26 @@ export function useTableModel<TRow>(
     () => parts.cards()?.deriveSortOptions(columns.value) ?? []
   );
   const search = computed(() => source.value.search);
-  const searchInput = useSearchInput({
-    committed: () => search.value,
-    resets: [() => source.value.tableEngine, () => source.value.setSearch],
-    setSearch: (value) => source.value.setSearch(value),
-    delayMs: () => options.value.searchDebounceMs ?? SEARCH_DEBOUNCE_MS,
-    active: () => active.value,
-  });
-  const searchValue = searchInput.value;
-  const setSearch = searchInput.commit;
-  const setSearchValue = searchInput.setValue;
+  const searchField = parts.search((use) =>
+    use({
+      committed: () => search.value,
+      resets: [() => source.value.tableEngine, () => source.value.setSearch],
+      setSearch: (value) => source.value.setSearch(value),
+      delayMs: () => options.value.searchDebounceMs,
+      active: () => active.value,
+    })
+  );
+  const searchValue = computed(
+    () => searchField.value?.value.value ?? search.value
+  );
+  const setSearch = (value: string): void => {
+    if (searchField.value) searchField.value.commit(value);
+    else source.value.setSearch(value);
+  };
+  const setSearchValue = (value: string): void => {
+    if (searchField.value) searchField.value.setValue(value);
+    else source.value.setSearch(value);
+  };
   const windowStart = computed(() => sourceWindowStart(source.value));
   const windowed = computed(() => source.value.total > rows.value.length);
   const isEmpty = computed(() => !rows.value.length && !source.value.isLoading);
@@ -783,7 +802,11 @@ export function useTableModel<TRow>(
     },
     searchInputAttrs: () =>
       toVueAttrs(
-        searchInputAttributes(searchValue.value, labels.value, setSearchValue)
+        searchField.value?.attributes(
+          searchValue.value,
+          labels.value,
+          setSearchValue
+        ) ?? {}
       ),
     loadMoreAttrs: () => ({ ref: loadMoreRef }),
     loadMoreButtonAttrs: () => ({

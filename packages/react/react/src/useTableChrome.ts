@@ -22,12 +22,9 @@ import {
   declaredReactColumnLayout,
 } from "./columns/reactColumns";
 import { resolveColumns } from "./columns/resolveColumns";
-import { useFeatureSlotFilled } from "./features/providers";
-import { SELECTION_LIVE } from "./features/slotKeys";
 import { useDrawsCards } from "./layout/useDrawsCards";
 import { useElementWidth } from "./layout/useElementWidth";
 import type { ComposedTableProps } from "./props";
-import { useStartingSelection } from "./selection/useStartingSelection";
 import { useTableCore } from "./useDataTable/useTableCore";
 
 export type { EditHistoryState } from "./editing/editHistory";
@@ -58,9 +55,7 @@ export function useTableChrome<TRow>(
     forceMobile,
     mobileBreakpoint,
     onRowsChange,
-    bulkActions,
     selectionGetId,
-    selectedIds: selectedIdsProp,
     onClearFilters,
     extraChips,
     activeFilterCount: activeFilterCountProp,
@@ -69,10 +64,6 @@ export function useTableChrome<TRow>(
 
   const isMobile = useDrawsCards({ forceMobile, mobileBreakpoint });
   const confirm = confirmProp ?? defaultConfirm;
-  // Composed selection holds the ids below the chrome and tells the host there.
-  const onSelectionChange = useFeatureSlotFilled(SELECTION_LIVE)
-    ? undefined
-    : props.onSelectionChange;
 
   // Declarative defaults (auto headers, dot-path accessors) resolve once
   // here, so the layout, the column menu and the table all see them.
@@ -135,11 +126,7 @@ export function useTableChrome<TRow>(
     featureLabels,
     dir,
     forceMobile: isMobile,
-    bulkActions,
     selectionGetId,
-    selectedIds: selectedIdsProp,
-    defaultSelectedIds: props.defaultSelectedIds,
-    onSelectedIdsChange: onSelectionChange,
     multiSort: props.multiSort,
     locale: props.locale,
     fitColumns: props.fitColumns,
@@ -150,12 +137,6 @@ export function useTableChrome<TRow>(
   useEffect(() => {
     onRowsChange?.(table.rows);
   }, [onRowsChange, table.rows]);
-
-  useStartingSelection(
-    table.selection,
-    selectedIdsProp !== undefined,
-    onSelectionChange
-  );
 
   const activeFilterCount = baseActiveFilterCount(
     activeFilterCountProp,

@@ -3,7 +3,6 @@ import {
   createDesktopTable,
   groupedHeaderAlign,
   groupedHeaderCellStyle,
-  type KitCheckboxProps,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -23,8 +22,6 @@ import {
   useEffect,
   useRef,
 } from "react";
-
-import { Checkbox as UiCheckbox } from "./primitives";
 
 type TableSize = "1" | "2" | "3";
 
@@ -300,22 +297,6 @@ const HOSTS = {
   Row: Table.Row,
 };
 
-/** The selection checkboxes, at Radix's default size. */
-function Checkbox({
-  checked,
-  onCheckedChange,
-  label: _label,
-  ...rest
-}: Readonly<KitCheckboxProps>) {
-  return (
-    <UiCheckbox
-      checked={checked}
-      onToggle={() => onCheckedChange(!checked)}
-      {...rest}
-    />
-  );
-}
-
 /** Desktop Radix Themes table. */
 export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   readonly size: TableSize;
@@ -326,7 +307,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
   usePaint,
   useChrome: (

@@ -43,9 +43,10 @@ import { KEPT_HEADER, type KeptHeaderProps, skeletonOf } from "./keptHeader";
 import {
   useCardsWarning,
   useFiltersWarning,
+  useRowActionsWarning,
   useSearchWarning,
+  useSelectionWarning,
 } from "./missingFeatures";
-import { useRowActionsWarning } from "./missingRowActions";
 import {
   ANNOUNCERS_AREA,
   BARS_AREA,
@@ -430,6 +431,7 @@ export function TableComposition<TRow>({
   useRowActionsWarning(props);
   useSearchWarning(props);
   useFiltersWarning(props);
+  useSelectionWarning(props);
   const shell = useDataTableShell<TRow>(
     props,
     (defs, source, registry, labels) => {

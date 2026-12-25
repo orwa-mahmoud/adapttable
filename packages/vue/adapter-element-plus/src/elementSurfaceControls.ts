@@ -9,7 +9,6 @@ import { ElAlert, ElEmpty, ElIcon } from "element-plus";
 import { h } from "vue";
 
 import { elementButton } from "./controls/button";
-import ElementInput from "./controls/ElementInput.vue";
 import ElementSelect from "./controls/ElementSelect.vue";
 import { ElementLoadingState } from "./ElementLoadingState";
 import { ElementDesktopTable } from "./presentation/ElementDesktopTable";
@@ -19,57 +18,6 @@ export function elementSurfaceControls<TRow>(
   controls: TableChromeSlots<TRow>
 ): DataTableSurfaceSlots<TRow> {
   return {
-    Search: ({ attrs, label, value, onChange, classNames }) => {
-      const inputAttrs = Object.fromEntries(
-        Object.entries(attrs).filter(
-          ([key]) => !["value", "type", "onInput"].includes(key)
-        )
-      );
-      return h(
-        "div",
-        {
-          "data-adapttable-part": "search-field",
-          class: classNames.searchWrapper,
-        },
-        h(
-          ElementInput,
-          {
-            ...inputAttrs,
-            type: "search",
-            value,
-            "aria-label": label,
-            onChange,
-          },
-          {
-            // Element Plus's own prefix places the icon inside the field.
-            prefix: () =>
-              h(
-                ElIcon,
-                {
-                  "aria-hidden": "true",
-                  "data-adapttable-part": "search-icon",
-                  class: ["el-input__icon", classNames.searchIcon],
-                },
-                {
-                  default: () =>
-                    h(
-                      "svg",
-                      {
-                        viewBox: "0 0 24 24",
-                        fill: "none",
-                        stroke: "currentColor",
-                      },
-                      [
-                        h("circle", { cx: 10, cy: 10, r: 6 }),
-                        h("path", { d: "m15 15 5 5" }),
-                      ]
-                    ),
-                }
-              ),
-          }
-        )
-      );
-    },
     ...pagerControls,
     Loading: (props) => h(ElementLoadingState, props),
     Desktop: (props) => h(ElementDesktopTable<TRow>, { ...props, controls }),
