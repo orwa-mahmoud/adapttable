@@ -977,6 +977,8 @@ export {
   nestedTableDetail,
   type NestedTableFor,
 } from "./tree/nestedTable";
+export type { RowActionsControlProps } from "./rows/rowActionsControl";
+export { rowActionsControlKey, rowActionsDraw } from "./rows/rowActionsControl";
 export { savedViewNameKeys } from "./url/savedViewNameKeys";
 export type {
   SavedViewsPanelButton,

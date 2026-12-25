@@ -16,6 +16,7 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -33,7 +34,6 @@ import { rekaButton } from "./controls/basic";
 import { rekaSelectionCheckbox } from "./controls/checkbox";
 import { provideRekaPortalContainer } from "./controls/portal";
 import { useRekaLibrary } from "./libraryEnvironment";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { rekaSurfaceControls } from "./surfaceControls";
 import {
   rekaColumnGroupToggle,

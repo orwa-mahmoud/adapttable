@@ -16,6 +16,7 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
@@ -35,7 +36,6 @@ import { useVuetifyLibrary } from "./libraryEnvironment";
 import LoadingState from "./LoadingState.vue";
 import { useOverlayDefaults } from "./overlayDefaults";
 import { pagerControls } from "./pagination";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { VuetifyDesktop } from "./table/Desktop";
 import { VuetifyMobile } from "./table/Mobile";
 import { VuetifyEmpty, VuetifyError, VuetifyRefreshing } from "./table/states";

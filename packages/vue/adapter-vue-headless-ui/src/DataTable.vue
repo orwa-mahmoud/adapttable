@@ -16,6 +16,7 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -31,7 +32,6 @@ import { headlessButton } from "./controls/basic";
 import { headlessSelectionCheckbox } from "./controls/checkbox";
 import { provideHeadlessDirection } from "./controls/direction";
 import { provideHeadlessPortalContainer } from "./controls/portal";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { headlessSurfaceControls } from "./surfaceControls";
 import {
   headlessColumnGroupToggle,

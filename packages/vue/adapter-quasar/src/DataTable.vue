@@ -14,6 +14,7 @@ import {
   keptAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
+  rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
@@ -23,7 +24,6 @@ import {
 } from "@adapttable/vue/adapter";
 
 import { useQuasarLibrary } from "./libraryEnvironment";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { quasarTableControls } from "./table/controls";
 import { quasarSurfaceControls } from "./table/surface";
 

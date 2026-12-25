@@ -15,6 +15,7 @@ import {
   keptAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
+  rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   touchTarget,
@@ -29,7 +30,6 @@ import { resolveShadcnClassNames } from "./classNames";
 import { shadcnSelectionCheckbox } from "./controls";
 import { provideShadcnPortalContainer } from "./lib/portal";
 import { useShadcnLibrary } from "./libraryEnvironment";
-import { rowActionsControlKey } from "./rows/slot";
 import { shadcnSurfaceControls } from "./surfaceControls";
 import { shadcnTableControls } from "./tableControls";
 

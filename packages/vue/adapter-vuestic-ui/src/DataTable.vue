@@ -11,6 +11,7 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -26,7 +27,6 @@ import { vuesticButton } from "./controls/button";
 import { vuesticSelectionCheckbox } from "./controls/checkbox";
 import { useVuesticUiLibrary } from "./libraryEnvironment";
 import { vuesticCard } from "./presentation/VuesticMobileCards";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { useVuesticConfirm } from "./vuesticConfirm";
 import {
   vuesticColumnGroupToggle,

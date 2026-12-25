@@ -15,6 +15,7 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -32,7 +33,6 @@ import { arkSelectionCheckbox } from "./controls/checkbox";
 import { ArkLocale } from "./controls/direction";
 import { provideArkPortalContainer } from "./controls/portal";
 import { useArkLibrary } from "./libraryEnvironment";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { arkSurfaceControls } from "./surfaceControls";
 import {
   arkColumnGroupToggle,

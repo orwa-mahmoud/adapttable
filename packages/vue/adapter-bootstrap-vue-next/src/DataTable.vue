@@ -11,6 +11,7 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -33,7 +34,6 @@ import { bvnButton } from "./controls/button";
 import { bvnSelectionCheckbox } from "./controls/checkbox";
 import { useBootstrapVueNextLibrary } from "./libraryEnvironment";
 import { bvnCard } from "./presentation/BvnMobileCards";
-import { rowActionsControlKey } from "./rowActionsSlot";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(

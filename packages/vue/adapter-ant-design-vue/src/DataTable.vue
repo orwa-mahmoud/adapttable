@@ -11,6 +11,7 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
+  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -34,7 +35,6 @@ import { antdButton } from "./controls/button";
 import { antdSelectionCheckbox } from "./controls/checkbox";
 import { useAntDesignVueLibrary } from "./libraryEnvironment";
 import { antdCard } from "./presentation/AntdMobileCards";
-import { rowActionsControlKey } from "./rowActionsSlot";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(

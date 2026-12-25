@@ -15,6 +15,7 @@ import {
   keptAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
+  rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
@@ -28,7 +29,6 @@ import { naiveClassNames } from "./classNames";
 import { provideNaiveOverlayContainer } from "./controls/overlayContainer";
 import { naiveTableControls } from "./controls/table";
 import { useNaiveLibrary } from "./libraryEnvironment";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { naiveSurfaceControls } from "./surface";
 import { naiveDirection, useNaiveTableStyle } from "./theme";
 import type { DataTableProps, DataTableSlots } from "./types";

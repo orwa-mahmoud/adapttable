@@ -4,6 +4,7 @@ import {
   mergeVueAttrs,
   rowActionContent,
   rowActionIconOnly,
+  type RowActionsControlProps,
   scheduleTick,
   useScopeActivity,
   withProps,
@@ -22,7 +23,6 @@ import {
 
 import NuxtButton from "./controls/NuxtButton.vue";
 import NuxtManagedPopover from "./controls/NuxtManagedPopover";
-import type { RowActionsControlProps } from "./rowActionsSlot";
 
 const actionProps = {
   controls: null,

@@ -17,6 +17,7 @@ import {
   mergeVueAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
+  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -35,7 +36,6 @@ import { provideNuxtPortalContainer } from "./controls/portalContext";
 import { nuxtSelection } from "./controls/selection";
 import { provideNuxtDensity } from "./densityContext";
 import { useNuxtLibrary } from "./libraryEnvironment";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { nuxtSurface } from "./surface";
 import { nuxtRowCard } from "./table/cards";
 
