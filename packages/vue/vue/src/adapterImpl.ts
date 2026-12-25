@@ -1013,6 +1013,8 @@ export {
 export { rowActionAttrs, rowActionMenuContent } from "./rows/rowActionAttrs";
 export type { RowActionsControlProps } from "./rows/rowActionsControl";
 export { rowActionsControlKey, rowActionsDraw } from "./rows/rowActionsControl";
+export type { KitSavedViewsPanelProps } from "./url/kitSavedViewsPanel";
+export { createKitSavedViewsPanel } from "./url/kitSavedViewsPanel";
 export { savedViewNameKeys } from "./url/savedViewNameKeys";
 export type {
   SavedViewsPanelButton,
