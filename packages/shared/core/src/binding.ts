@@ -275,6 +275,7 @@ export {
   FILTER_HEADER,
   FILTER_POPOVER,
   type FilterOverlaySlotProps,
+  FILTERS_CONTROL,
   FILTERS_FORM,
   FIND_BAR,
   type FindLiveSlotProps,
