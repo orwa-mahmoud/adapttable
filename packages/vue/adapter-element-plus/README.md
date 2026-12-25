@@ -1,5 +1,11 @@
 # @adapttable/element-plus
 
+<!-- clips: vue/element-plus tour -->
+
+[![Element Plus data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/element-plus/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/)
+
+<!-- /clips -->
+
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 ```bash
@@ -63,6 +69,34 @@ import { filters } from "@adapttable/element-plus/filters";
 The factories retain their individual signatures, native controls and
 host-owned callbacks. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/)
 for composition and provider requirements.
+
+## See it work
+
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/element-plus/#every-feature-recorded) plays a clip of every feature.
+
+<!-- clips: vue/element-plus filtering grouping editing columns pivot -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Element Plus data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/element-plus/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/filtering/)
+
+**Grouping**: fold the groups and change their order
+
+[![Element Plus data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/element-plus/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/grouping/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![Element Plus data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/element-plus/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/editing/)
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![Element Plus data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/element-plus/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/columns/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Element Plus data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/element-plus/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/pivot/)
+
+<!-- /clips -->
 
 ## Features
 

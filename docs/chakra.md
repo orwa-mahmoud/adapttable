@@ -76,6 +76,12 @@ server, see [data tiers](./data-tiers.md).
 - `slots` replaces the skeleton and the empty state, and `size` sets the size of
   the controls.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/chakra/).
+
+<!-- kit-clips: react/chakra -->
+
 ## Try it
 
 - [Live demo](https://adapttable.orwamahmoud.com/react/demo/chakra/), with a page for each feature.

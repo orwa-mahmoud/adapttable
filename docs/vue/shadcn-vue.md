@@ -73,3 +73,9 @@ const features = [selection(), densityChooser()];
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its shadcn-vue control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/).
+
+<!-- kit-clips: vue/shadcn-vue -->

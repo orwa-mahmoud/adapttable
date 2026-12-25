@@ -1,5 +1,11 @@
 # @adapttable/vue-ark-ui
 
+<!-- clips: vue/ark-ui tour -->
+
+[![Ark UI data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/ark-ui/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/)
+
+<!-- /clips -->
+
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 A Vue data table with accessible Ark UI controls and a compact, neutral theme.
@@ -11,6 +17,34 @@ pnpm add @adapttable/vue-ark-ui @ark-ui/vue@^5.40.3 vue@^3.5.0
 ```
 
 With npm, write `npm install` in place of `pnpm add`.
+
+## See it work
+
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/ark-ui/#every-feature-recorded) plays a clip of every feature.
+
+<!-- clips: vue/ark-ui filtering grouping editing columns pivot -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Ark UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/ark-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/filtering/)
+
+**Grouping**: fold the groups and change their order
+
+[![Ark UI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/ark-ui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/grouping/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![Ark UI data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/ark-ui/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/editing/)
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![Ark UI data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/ark-ui/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/columns/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Ark UI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/ark-ui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/pivot/)
+
+<!-- /clips -->
 
 ## Features
 

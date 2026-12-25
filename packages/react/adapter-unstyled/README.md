@@ -1,6 +1,10 @@
 # @adapttable/unstyled
 
-[![@adapttable/unstyled — a headless table styled with Tailwind / shadcn](https://adapttable.orwamahmoud.com/media/adapters/unstyled/parts/filtering.gif)](https://adapttable.orwamahmoud.com/react/demo/?kit=tailwind)
+<!-- clips: react/tailwind tour -->
+
+[![Tailwind data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/react/tailwind/tour-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/tailwind/)
+
+<!-- /clips -->
 
 **[📖 Documentation](https://adapttable.orwamahmoud.com/)** · **[🚀 Live demo](https://adapttable.orwamahmoud.com/react/demo/)** · **[Get started](https://adapttable.orwamahmoud.com/react/getting-started/)** · **[⚡ Try in StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/unstyled)**
 
@@ -147,27 +151,31 @@ as the other adapters, on the headless `@adapttable/core` engine.
 
 ## See it work
 
-Each clip is the real adapter, recorded on the live demo.
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/unstyled/#every-feature-recorded) plays a clip of every feature.
 
-**Row grouping** — group rows by a column with per-group subtotals
+<!-- clips: react/tailwind filtering grouping editing columns pivot -->
 
-![unstyled Row grouping](https://adapttable.orwamahmoud.com/media/adapters/unstyled/parts/row-grouping.gif)
+**Filtering**: filter the rows, then remove the filter by its chip
 
-**Inline cell editing** — double-click a cell; text, number and select editors
+[![Tailwind data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/tailwind/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/tailwind/filtering/)
 
-![unstyled Inline cell editing](https://adapttable.orwamahmoud.com/media/adapters/unstyled/parts/cell-editing.gif)
+**Grouping**: fold the groups and change their order
 
-**Filtering** — type a bound and the table answers as you type
+[![Tailwind data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/react/tailwind/grouping-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/tailwind/grouping/)
 
-![unstyled Filtering](https://adapttable.orwamahmoud.com/media/adapters/unstyled/parts/filtering.gif)
+**Editing**: double-click a cell, change it, undo it
 
-**Column management** — show, hide, reorder, pin and resize
+[![Tailwind data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/react/tailwind/editing-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/tailwind/editing/)
 
-![unstyled Column management](https://adapttable.orwamahmoud.com/media/adapters/unstyled/parts/column-management.gif)
+**Columns**: hide a column, show it again, drag another one wider
 
-**RTL / Arabic** — the whole table mirrors, not just the text
+[![Tailwind data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/react/tailwind/columns-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/tailwind/columns/)
 
-![unstyled RTL / Arabic](https://adapttable.orwamahmoud.com/media/adapters/unstyled/parts/rtl.gif)
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Tailwind data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/react/tailwind/pivot-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/tailwind/pivot/)
+
+<!-- /clips -->
 
 ## Documentation
 

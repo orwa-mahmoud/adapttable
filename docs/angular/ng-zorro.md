@@ -86,6 +86,12 @@ pages from a server. Import each feature from its own entry and add it to
 The table uses your NG-ZORRO theme. `classNames` styles the card and row parts
 it names, and every part has a `data-adapttable-part` name for your CSS.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/).
+
+<!-- kit-clips: angular/ng-zorro -->
+
 ## Try it
 
 [Live demo](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/), with a

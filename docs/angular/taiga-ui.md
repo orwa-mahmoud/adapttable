@@ -156,3 +156,9 @@ for the full entry inventory and application setup.
 
 > Register Taiga providers at bootstrap only. Route- or component-level
 > providers fail with a cryptic NG0201 error and a blank page.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/taiga-ui/).
+
+<!-- kit-clips: angular/taiga-ui -->

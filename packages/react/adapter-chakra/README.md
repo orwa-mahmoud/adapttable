@@ -1,6 +1,10 @@
 # @adapttable/chakra
 
-[![@adapttable/chakra — a Chakra UI data table built on AdaptTable](https://adapttable.orwamahmoud.com/media/adapters/chakra/parts/filtering.gif)](https://adapttable.orwamahmoud.com/react/demo/?kit=chakra)
+<!-- clips: react/chakra tour -->
+
+[![Chakra data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/react/chakra/tour-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/chakra/)
+
+<!-- /clips -->
 
 **[📖 Documentation](https://adapttable.orwamahmoud.com/)** · **[🚀 Live demo](https://adapttable.orwamahmoud.com/react/demo/)** · **[Get started](https://adapttable.orwamahmoud.com/react/getting-started/)** · **[⚡ Try in StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/chakra)**
 
@@ -100,27 +104,31 @@ server-paginated query.
 
 ## See it work
 
-Each clip is the real adapter, recorded on the live demo.
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/chakra/#every-feature-recorded) plays a clip of every feature.
 
-**Row grouping** — group rows by a column with per-group subtotals
+<!-- clips: react/chakra filtering grouping editing columns pivot -->
 
-![chakra Row grouping](https://adapttable.orwamahmoud.com/media/adapters/chakra/parts/row-grouping.gif)
+**Filtering**: filter the rows, then remove the filter by its chip
 
-**Inline cell editing** — double-click a cell; text, number and select editors
+[![Chakra data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/chakra/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/chakra/filtering/)
 
-![chakra Inline cell editing](https://adapttable.orwamahmoud.com/media/adapters/chakra/parts/cell-editing.gif)
+**Grouping**: fold the groups and change their order
 
-**Filtering** — type a bound and the table answers as you type
+[![Chakra data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/react/chakra/grouping-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/chakra/grouping/)
 
-![chakra Filtering](https://adapttable.orwamahmoud.com/media/adapters/chakra/parts/filtering.gif)
+**Editing**: double-click a cell, change it, undo it
 
-**Column management** — show, hide, reorder, pin and resize
+[![Chakra data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/react/chakra/editing-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/chakra/editing/)
 
-![chakra Column management](https://adapttable.orwamahmoud.com/media/adapters/chakra/parts/column-management.gif)
+**Columns**: hide a column, show it again, drag another one wider
 
-**RTL / Arabic** — the whole table mirrors, not just the text
+[![Chakra data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/react/chakra/columns-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/chakra/columns/)
 
-![chakra RTL / Arabic](https://adapttable.orwamahmoud.com/media/adapters/chakra/parts/rtl.gif)
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Chakra data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/react/chakra/pivot-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/chakra/pivot/)
+
+<!-- /clips -->
 
 ## Documentation
 

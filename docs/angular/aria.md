@@ -102,3 +102,9 @@ coverage, package build and real-browser keyboard and overlay checks.
 
 See the [package README](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/angular/adapter-angular-aria)
 for usage, feature entries, styling hooks and the precise primitive mapping.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/aria/).
+
+<!-- kit-clips: angular/aria -->

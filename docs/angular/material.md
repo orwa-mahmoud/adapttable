@@ -197,3 +197,9 @@ custom body renderer is supplied.
 
 [Angular binding guide](https://adapttable.orwamahmoud.com/angular/getting-started/)
 · [Tracked implementation](https://github.com/orwa-mahmoud/adapttable/issues/467)
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/material/).
+
+<!-- kit-clips: angular/material -->

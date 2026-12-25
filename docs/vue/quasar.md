@@ -89,3 +89,9 @@ const features = [filters<Person>([{ key: "name", type: "text" }])];
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its Quasar control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/quasar/).
+
+<!-- kit-clips: vue/quasar -->

@@ -1,5 +1,11 @@
 # @adapttable/angular
 
+<!-- clips: angular/unstyled tour -->
+
+[![Unstyled data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/angular/unstyled/tour-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/)
+
+<!-- /clips -->
+
 **[📖 Documentation](https://adapttable.orwamahmoud.com/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
 
 Headless Angular binding for [AdaptTable](https://github.com/orwa-mahmoud/adapttable).
@@ -17,6 +23,22 @@ With npm, write `npm install` in place of `pnpm add`.
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 Angular 20 supports that floor; Angular 22 requires Node 22.22.3+, 24.15.0+, or 26+ instead.
 Requires Angular 20 or newer (`@angular/core` and `@angular/common`).
+
+## See it work
+
+This package draws no controls. The clips show it under the native HTML kit, [`@adapttable/angular-unstyled`](https://www.npmjs.com/package/@adapttable/angular-unstyled).
+
+<!-- clips: angular/unstyled filtering grouping -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Unstyled data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/unstyled/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/filtering/)
+
+**Grouping**: fold the groups and change their order
+
+[![Unstyled data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/angular/unstyled/grouping-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/grouping/)
+
+<!-- /clips -->
 
 ## Public entries
 

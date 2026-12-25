@@ -104,3 +104,9 @@ reset the shared navigation or another kit's controls.
 
 ng-bootstrap intentionally uses Bootstrap CSS for controls it does not expose as
 Angular widgets. No controls are borrowed from another AdaptTable kit.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/).
+
+<!-- kit-clips: angular/ng-bootstrap -->

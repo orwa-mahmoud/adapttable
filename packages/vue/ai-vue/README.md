@@ -1,5 +1,13 @@
 # @adapttable/ai-vue
 
+<!-- clips: vue/element-plus ai -->
+
+**AI**: ask the assistant for a view, then approve a change
+
+[![Element Plus data table: the assistant changes the view, proposes an edit, and applies it once it is approved](https://adapttable-media.orwamahmoud.com/vue/element-plus/ai-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/ai/)
+
+<!-- /clips -->
+
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 Optional Vue 3.5 bindings for AdaptTable agents, conversations, and speech.

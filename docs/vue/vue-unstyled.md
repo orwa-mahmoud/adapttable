@@ -65,6 +65,12 @@ Import each feature from its own entry and add it to `features`. The
 [package README](../../packages/vue/adapter-vue-unstyled/README.md) lists every
 part, slot and entry.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/unstyled/).
+
+<!-- kit-clips: vue/unstyled -->
+
 ## Try it
 
 [Live demo](https://adapttable.orwamahmoud.com/vue/demo/unstyled/), with a page

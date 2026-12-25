@@ -60,6 +60,12 @@ Pass `data` for rows in memory, or a `source` such as `injectServerData`'s for
 pages from a server. Import each feature from its own entry and add it to
 `features`: the [Angular feature guide](./features.md) covers composition.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/unstyled/).
+
+<!-- kit-clips: angular/unstyled -->
+
 ## Try it
 
 [Live demo](https://adapttable.orwamahmoud.com/angular/demo/unstyled/), with a

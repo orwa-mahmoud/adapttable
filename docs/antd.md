@@ -77,6 +77,12 @@ server, see [data tiers](./data-tiers.md).
 - `slots` replaces the skeleton and the empty state, and `size` and `bordered`
   reach antd's `Table`.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/antd/).
+
+<!-- kit-clips: react/antd -->
+
 ## Try it
 
 - [Live demo](https://adapttable.orwamahmoud.com/react/demo/antd/), with a page for each feature.

@@ -1,6 +1,10 @@
 # @adapttable/base-ui
 
-[![@adapttable/base-ui — a Base UI data table built on AdaptTable](https://adapttable.orwamahmoud.com/media/adapters/base-ui/parts/filtering.gif)](https://adapttable.orwamahmoud.com/react/demo/?kit=base-ui)
+<!-- clips: react/base-ui tour -->
+
+[![Base UI data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/react/base-ui/tour-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/base-ui/)
+
+<!-- /clips -->
 
 **[📖 Documentation](https://adapttable.orwamahmoud.com/)** · **[🚀 Live demo](https://adapttable.orwamahmoud.com/react/demo/)** · **[Get started](https://adapttable.orwamahmoud.com/react/getting-started/)** · **[⚡ Try in StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/base-ui)**
 
@@ -104,27 +108,31 @@ Behavior lives in `@adapttable/core`; this package only renders Base UI primitiv
 
 ## See it work
 
-Each clip is the real adapter, recorded on the live demo.
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/base-ui/#every-feature-recorded) plays a clip of every feature.
 
-**Row grouping** — group rows by a column with per-group subtotals
+<!-- clips: react/base-ui filtering grouping editing columns pivot -->
 
-![base-ui Row grouping](https://adapttable.orwamahmoud.com/media/adapters/base-ui/parts/row-grouping.gif)
+**Filtering**: filter the rows, then remove the filter by its chip
 
-**Inline cell editing** — double-click a cell; text, number and select editors
+[![Base UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/base-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/base-ui/filtering/)
 
-![base-ui Inline cell editing](https://adapttable.orwamahmoud.com/media/adapters/base-ui/parts/cell-editing.gif)
+**Grouping**: fold the groups and change their order
 
-**Filtering** — type a bound and the table answers as you type
+[![Base UI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/react/base-ui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/base-ui/grouping/)
 
-![base-ui Filtering](https://adapttable.orwamahmoud.com/media/adapters/base-ui/parts/filtering.gif)
+**Editing**: double-click a cell, change it, undo it
 
-**Column management** — show, hide, reorder, pin and resize
+[![Base UI data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/react/base-ui/editing-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/base-ui/editing/)
 
-![base-ui Column management](https://adapttable.orwamahmoud.com/media/adapters/base-ui/parts/column-management.gif)
+**Columns**: hide a column, show it again, drag another one wider
 
-**RTL / Arabic** — the whole table mirrors, not just the text
+[![Base UI data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/react/base-ui/columns-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/base-ui/columns/)
 
-![base-ui RTL / Arabic](https://adapttable.orwamahmoud.com/media/adapters/base-ui/parts/rtl.gif)
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Base UI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/react/base-ui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/base-ui/pivot/)
+
+<!-- /clips -->
 
 ## Links
 

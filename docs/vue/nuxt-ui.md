@@ -168,3 +168,9 @@ well as the build command's exit status.
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its Nuxt UI control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/).
+
+<!-- kit-clips: vue/nuxt-ui -->

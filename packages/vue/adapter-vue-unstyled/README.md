@@ -1,5 +1,11 @@
 # @adapttable/vue-unstyled
 
+<!-- clips: vue/unstyled tour -->
+
+[![Vue Unstyled data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/unstyled/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/)
+
+<!-- /clips -->
+
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 Native HTML controls for the AdaptTable Vue binding. The table ships no theme;
@@ -113,6 +119,34 @@ the initial responsive surface is desktop unless `forceMobile` is supplied.
 
 A template ref exposes `DataTableHandle<Person>` with `focus()`, `runtime` and
 `getView()`. `focus()` targets the actual scroll surface.
+
+## See it work
+
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/vue-unstyled/#every-feature-recorded) plays a clip of every feature.
+
+<!-- clips: vue/unstyled filtering grouping editing columns pivot -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Vue Unstyled data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/unstyled/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/filtering/)
+
+**Grouping**: fold the groups and change their order
+
+[![Vue Unstyled data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/unstyled/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/grouping/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![Vue Unstyled data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/unstyled/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/editing/)
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![Vue Unstyled data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/unstyled/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/columns/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Vue Unstyled data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/unstyled/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/pivot/)
+
+<!-- /clips -->
 
 ## Features
 

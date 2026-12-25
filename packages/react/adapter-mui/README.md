@@ -1,6 +1,10 @@
 # @adapttable/mui
 
-[![@adapttable/mui — a Material UI data table built on AdaptTable](https://adapttable.orwamahmoud.com/media/adapters/mui/parts/filtering.gif)](https://adapttable.orwamahmoud.com/react/demo/?kit=mui)
+<!-- clips: react/mui tour -->
+
+[![MUI data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/react/mui/tour-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mui/)
+
+<!-- /clips -->
 
 **[📖 Documentation](https://adapttable.orwamahmoud.com/)** · **[🚀 Live demo](https://adapttable.orwamahmoud.com/react/demo/)** · **[Get started](https://adapttable.orwamahmoud.com/react/getting-started/)** · **[⚡ Try in StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mui)**
 
@@ -97,27 +101,31 @@ from a server-paginated query — the component doesn't change.
 
 ## See it work
 
-Each clip is the real adapter, recorded on the live demo.
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/mui/#every-feature-recorded) plays a clip of every feature.
 
-**Row grouping** — group rows by a column with per-group subtotals
+<!-- clips: react/mui filtering grouping editing columns pivot -->
 
-![mui Row grouping](https://adapttable.orwamahmoud.com/media/adapters/mui/parts/row-grouping.gif)
+**Filtering**: filter the rows, then remove the filter by its chip
 
-**Inline cell editing** — double-click a cell; text, number and select editors
+[![MUI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/mui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mui/filtering/)
 
-![mui Inline cell editing](https://adapttable.orwamahmoud.com/media/adapters/mui/parts/cell-editing.gif)
+**Grouping**: fold the groups and change their order
 
-**Filtering** — type a bound and the table answers as you type
+[![MUI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/react/mui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mui/grouping/)
 
-![mui Filtering](https://adapttable.orwamahmoud.com/media/adapters/mui/parts/filtering.gif)
+**Editing**: double-click a cell, change it, undo it
 
-**Column management** — show, hide, reorder, pin and resize
+[![MUI data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/react/mui/editing-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mui/editing/)
 
-![mui Column management](https://adapttable.orwamahmoud.com/media/adapters/mui/parts/column-management.gif)
+**Columns**: hide a column, show it again, drag another one wider
 
-**RTL / Arabic** — the whole table mirrors, not just the text
+[![MUI data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/react/mui/columns-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mui/columns/)
 
-![mui RTL / Arabic](https://adapttable.orwamahmoud.com/media/adapters/mui/parts/rtl.gif)
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![MUI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/react/mui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mui/pivot/)
+
+<!-- /clips -->
 
 ## Documentation
 

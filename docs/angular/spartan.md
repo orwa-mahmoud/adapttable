@@ -126,3 +126,9 @@ The host owns writes; callbacks remain the only way rows change.
 
 State serialization, localized labels, live announcements and keyboard models
 remain in the shared engine/binding. Styling does not change those contracts.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/spartan/).
+
+<!-- kit-clips: angular/spartan -->

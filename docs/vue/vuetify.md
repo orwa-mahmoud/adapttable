@@ -94,3 +94,9 @@ const columns: readonly ColumnDef<Person>[] = [
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its Vuetify control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/vuetify/).
+
+<!-- kit-clips: vue/vuetify -->

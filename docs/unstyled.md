@@ -81,6 +81,12 @@ server, see [data tiers](./data-tiers.md).
 
 [Customization](./customization.md) lists the parts.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/tailwind/).
+
+<!-- kit-clips: react/tailwind -->
+
 ## Try it
 
 - [Live demo](https://adapttable.orwamahmoud.com/react/demo/tailwind/), with a page for each feature.

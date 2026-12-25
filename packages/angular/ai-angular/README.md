@@ -1,5 +1,13 @@
 # @adapttable/ai-angular
 
+<!-- clips: angular/material ai -->
+
+**AI**: ask the assistant for a view, then approve a change
+
+[![Angular Material data table: the assistant changes the view, proposes an edit, and applies it once it is approved](https://adapttable-media.orwamahmoud.com/angular/material/ai-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/material/ai/)
+
+<!-- /clips -->
+
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 Angular 20 supports that floor; Angular 22 requires Node 22.22.3+, 24.15.0+, or 26+ instead.
 

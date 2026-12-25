@@ -1,5 +1,11 @@
 # @adapttable/bootstrap-vue-next
 
+<!-- clips: vue/bootstrap-vue-next tour -->
+
+[![BootstrapVue Next data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/)
+
+<!-- /clips -->
+
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 A Vue data table drawn with BootstrapVue Next components and Bootstrap's own
@@ -11,6 +17,34 @@ pnpm add @adapttable/bootstrap-vue-next bootstrap-vue-next@^1.5.0 bootstrap@^5.3
 ```
 
 With npm, write `npm install` in place of `pnpm add`.
+
+## See it work
+
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/bootstrap-vue-next/#every-feature-recorded) plays a clip of every feature.
+
+<!-- clips: vue/bootstrap-vue-next filtering grouping editing columns pivot -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![BootstrapVue Next data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/filtering/)
+
+**Grouping**: fold the groups and change their order
+
+[![BootstrapVue Next data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/grouping/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![BootstrapVue Next data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/editing/)
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![BootstrapVue Next data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/columns/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![BootstrapVue Next data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/pivot/)
+
+<!-- /clips -->
 
 ## Features
 

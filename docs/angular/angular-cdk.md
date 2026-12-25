@@ -84,3 +84,9 @@ The implementation includes every feature entry, the optional
 assistant, desktop and responsive mobile cards, RTL, SSR fixtures and host-owned
 writes. Filters use an anchored, backdrop-free card by default; drawer mode
 blocks the background and traps focus. Individual feature imports remain opt-in.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/angular-cdk/).
+
+<!-- kit-clips: angular/angular-cdk -->

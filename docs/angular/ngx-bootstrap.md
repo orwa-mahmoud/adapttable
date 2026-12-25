@@ -113,3 +113,9 @@ regression checks the rejected action, same-app manual retry and absence of
 duplicate updates. Other SSR, hydration and interaction checks remain required.
 See the [upstream pagination implementation](https://github.com/valor-software/ngx-bootstrap/blob/v22.0.0/src/pagination/pagination.component.ts)
 and [Angular hydration guidance](./ssr-rsc.md).
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/ngx-bootstrap/).
+
+<!-- kit-clips: angular/ngx-bootstrap -->

@@ -1,5 +1,11 @@
 # @adapttable/angular-material
 
+<!-- clips: angular/material tour -->
+
+[![Angular Material data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/angular/material/tour-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/material/)
+
+<!-- /clips -->
+
 Requires Node.js **22.22.3+ on Node 22, 24.15.0+ on Node 24, or Node 26+**, matching Angular 22.
 
 Angular Material controls over the headless `@adapttable/angular` binding.
@@ -136,6 +142,34 @@ Import only needed feature entries, or use `/preset` for
 `standardFeatures()`. Omitting a feature renders no
 controls for it. All edits, row operations and assistant actions remain host
 callbacks; the table never owns or mutates the application data.
+
+## See it work
+
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/material/#every-feature-recorded) plays a clip of every feature.
+
+<!-- clips: angular/material filtering grouping editing columns pivot -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Angular Material data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/material/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/material/filtering/)
+
+**Grouping**: fold the groups and change their order
+
+[![Angular Material data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/angular/material/grouping-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/material/grouping/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![Angular Material data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/angular/material/editing-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/material/editing/)
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![Angular Material data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/angular/material/columns-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/material/columns/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Angular Material data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/angular/material/pivot-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/material/pivot/)
+
+<!-- /clips -->
 
 ## Features
 

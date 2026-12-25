@@ -543,6 +543,12 @@ server, see [data tiers](./data-tiers.md).
 - `classNames` styles the root, toolbar, table, card and footer, and `slots`
   replaces the skeleton, the empty and no-results states and the error view.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/mantine/).
+
+<!-- kit-clips: react/mantine -->
+
 ## Try it
 
 - [Live demo](https://adapttable.orwamahmoud.com/react/demo/mantine/), with a page for each feature.
@@ -631,6 +637,12 @@ server, see [data tiers](./data-tiers.md).
 - `slots` replaces the skeleton and the empty state, and the table's size follows
   `density`.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/mui/).
+
+<!-- kit-clips: react/mui -->
+
 ## Try it
 
 - [Live demo](https://adapttable.orwamahmoud.com/react/demo/mui/), with a page for each feature.
@@ -715,6 +727,12 @@ server, see [data tiers](./data-tiers.md).
 - Below the mobile breakpoint each row is a Chakra card.
 - `slots` replaces the skeleton and the empty state, and `size` sets the size of
   the controls.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/chakra/).
+
+<!-- kit-clips: react/chakra -->
 
 ## Try it
 
@@ -802,6 +820,12 @@ server, see [data tiers](./data-tiers.md).
 - `slots` replaces the skeleton and the empty state, and `size` and `bordered`
   reach antd's `Table`.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/antd/).
+
+<!-- kit-clips: react/antd -->
+
 ## Try it
 
 - [Live demo](https://adapttable.orwamahmoud.com/react/demo/antd/), with a page for each feature.
@@ -888,6 +912,12 @@ server, see [data tiers](./data-tiers.md).
 - `slots` replaces the skeleton and the empty state, and `size` sets the size of
   the controls.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/radix/).
+
+<!-- kit-clips: react/radix -->
+
 ## Try it
 
 - [Live demo](https://adapttable.orwamahmoud.com/react/demo/radix/), with a page for each feature.
@@ -969,6 +999,12 @@ server, see [data tiers](./data-tiers.md).
 - Below the mobile breakpoint each row is a card.
 - `slots` replaces the skeleton and the empty state, and every part has a
   `data-adapttable-part` name for your CSS.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/base-ui/).
+
+<!-- kit-clips: react/base-ui -->
 
 ## Try it
 
@@ -1053,6 +1089,12 @@ server, see [data tiers](./data-tiers.md).
 - Below the mobile breakpoint each row is a shadcn-styled card.
 - `classNames` restyles the parts you name and leaves the rest of the preset.
   `shadcnClassNames` is the whole class map.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/shadcn/).
+
+<!-- kit-clips: react/shadcn -->
 
 ## Try it
 
@@ -1143,6 +1185,12 @@ server, see [data tiers](./data-tiers.md).
 - `slots` replaces the skeleton and the empty state.
 
 [Customization](./customization.md) lists the parts.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/tailwind/).
+
+<!-- kit-clips: react/tailwind -->
 
 ## Try it
 
@@ -29275,6 +29323,12 @@ custom body renderer is supplied.
 [Angular binding guide](https://adapttable.orwamahmoud.com/angular/getting-started/)
 · [Tracked implementation](https://github.com/orwa-mahmoud/adapttable/issues/467)
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/material/).
+
+<!-- kit-clips: angular/material -->
+
 ---
 
 # ng-bootstrap Angular data table
@@ -29383,6 +29437,12 @@ reset the shared navigation or another kit's controls.
 
 ng-bootstrap intentionally uses Bootstrap CSS for controls it does not expose as
 Angular widgets. No controls are borrowed from another AdaptTable kit.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/).
+
+<!-- kit-clips: angular/ng-bootstrap -->
 
 ---
 
@@ -29514,6 +29574,12 @@ The host owns writes; callbacks remain the only way rows change.
 
 State serialization, localized labels, live announcements and keyboard models
 remain in the shared engine/binding. Styling does not change those contracts.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/spartan/).
+
+<!-- kit-clips: angular/spartan -->
 
 ---
 
@@ -29676,6 +29742,12 @@ for the full entry inventory and application setup.
 > Register Taiga providers at bootstrap only. Route- or component-level
 > providers fail with a cryptic NG0201 error and a blank page.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/taiga-ui/).
+
+<!-- kit-clips: angular/taiga-ui -->
+
 ---
 
 # Angular CDK adapter
@@ -29764,6 +29836,12 @@ The implementation includes every feature entry, the optional
 assistant, desktop and responsive mobile cards, RTL, SSR fixtures and host-owned
 writes. Filters use an anchored, backdrop-free card by default; drawer mode
 blocks the background and traps focus. Individual feature imports remain opt-in.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/angular-cdk/).
+
+<!-- kit-clips: angular/angular-cdk -->
 
 ---
 
@@ -29883,6 +29961,12 @@ duplicate updates. Other SSR, hydration and interaction checks remain required.
 See the [upstream pagination implementation](https://github.com/valor-software/ngx-bootstrap/blob/v22.0.0/src/pagination/pagination.component.ts)
 and [Angular hydration guidance](./ssr-rsc.md).
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/ngx-bootstrap/).
+
+<!-- kit-clips: angular/ngx-bootstrap -->
+
 ---
 
 # Angular Aria adapter
@@ -29990,6 +30074,12 @@ coverage, package build and real-browser keyboard and overlay checks.
 See the [package README](https://github.com/orwa-mahmoud/adapttable/tree/main/packages/angular/adapter-angular-aria)
 for usage, feature entries, styling hooks and the precise primitive mapping.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/aria/).
+
+<!-- kit-clips: angular/aria -->
+
 ---
 
 # NG-ZORRO Angular table
@@ -30080,6 +30170,12 @@ pages from a server. Import each feature from its own entry and add it to
 The table uses your NG-ZORRO theme. `classNames` styles the card and row parts
 it names, and every part has a `data-adapttable-part` name for your CSS.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/).
+
+<!-- kit-clips: angular/ng-zorro -->
+
 ## Try it
 
 [Live demo](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/), with a
@@ -30148,6 +30244,12 @@ export class PeopleTable {
 Pass `data` for rows in memory, or a `source` such as `injectServerData`'s for
 pages from a server. Import each feature from its own entry and add it to
 `features`: the [Angular feature guide](./features.md) covers composition.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/angular/demo/unstyled/).
+
+<!-- kit-clips: angular/unstyled -->
 
 ## Try it
 
@@ -38820,6 +38922,12 @@ table's own `labels` and `dir` drive its text and layout.
 The [Vue feature guide](./features.md) covers feature composition. The
 package README lists every feature entry point and its Ant Design Vue control.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/).
+
+<!-- kit-clips: vue/ant-design-vue -->
+
 ---
 
 # Ark UI Vue table
@@ -38910,6 +39018,12 @@ uses logical spacing and Ark's locale direction.
 
 The [Vue feature guide](./features.md#styled-adapter-feature-entries) lists the
 feature entries and preset composition.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/).
+
+<!-- kit-clips: vue/ark-ui -->
 
 ---
 
@@ -39002,6 +39116,12 @@ the page. Bootstrap reads direction from the page; pass `dir`, `locale` and
 
 The [Vue feature guide](./features.md#styled-adapter-feature-entries) lists the
 feature entries and preset composition.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/).
+
+<!-- kit-clips: vue/bootstrap-vue-next -->
 
 ---
 
@@ -39111,6 +39231,12 @@ the [Element Plus SSR guide](https://element-plus.org/en-US/guide/ssr.html).
 The [Vue feature guide](./features.md) covers feature composition. The
 package README lists every feature entry point and its Element Plus control.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/element-plus/).
+
+<!-- kit-clips: vue/element-plus -->
+
 ---
 
 # Headless UI Vue table
@@ -39202,6 +39328,12 @@ every overlay and mirrored arrow keys in the density chooser.
 The [Vue feature guide](./features.md#headless-ui-feature-entries) lists the
 Headless UI feature entries and preset composition.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/headless-ui/).
+
+<!-- kit-clips: vue/headless-ui -->
+
 ---
 
 # Naive UI Vue table
@@ -39284,6 +39416,12 @@ or use the headless binding with their own presentation.
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its Naive UI control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/naive-ui/).
+
+<!-- kit-clips: vue/naive-ui -->
 
 ---
 
@@ -39458,6 +39596,12 @@ well as the build command's exit status.
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its Nuxt UI control.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/).
+
+<!-- kit-clips: vue/nuxt-ui -->
+
 ---
 
 # Quasar Vue table
@@ -39552,6 +39696,12 @@ const features = [filters<Person>([{ key: "name", type: "text" }])];
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its Quasar control.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/quasar/).
+
+<!-- kit-clips: vue/quasar -->
+
 ---
 
 # Reka UI Vue table
@@ -39631,6 +39781,12 @@ uses logical spacing and Reka's direction provider.
 The [Vue feature guide](./features.md#reka-ui-feature-entries) lists the Reka
 feature entries and preset composition.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/).
+
+<!-- kit-clips: vue/reka-ui -->
+
 ---
 
 # shadcn-vue table
@@ -39709,6 +39865,12 @@ const features = [selection(), densityChooser()];
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its shadcn-vue control.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/).
+
+<!-- kit-clips: vue/shadcn-vue -->
+
 ---
 
 # Unstyled Vue table
@@ -39777,6 +39939,12 @@ Import each feature from its own entry and add it to `features`. The
 [Vue feature guide](./features.md) covers composition, and the
 [package README](../../packages/vue/adapter-vue-unstyled/README.md) lists every
 part, slot and entry.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/unstyled/).
+
+<!-- kit-clips: vue/unstyled -->
 
 ## Try it
 
@@ -39889,6 +40057,12 @@ part sits on its focusable combobox.
 The [Vue feature guide](./features.md#styled-adapter-feature-entries) lists the
 feature entries and preset composition.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/).
+
+<!-- kit-clips: vue/vuestic-ui -->
+
 ---
 
 # Vuetify Vue table
@@ -39987,6 +40161,12 @@ const columns: readonly ColumnDef<Person>[] = [
 
 The [Vue feature guide](./features.md) covers feature composition. The package
 README lists every feature entry point and its Vuetify control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/vuetify/).
+
+<!-- kit-clips: vue/vuetify -->
 
 ---
 

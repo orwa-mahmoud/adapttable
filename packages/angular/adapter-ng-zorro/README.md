@@ -1,5 +1,11 @@
 # @adapttable/ng-zorro
 
+<!-- clips: angular/ng-zorro tour -->
+
+[![NG-ZORRO data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/angular/ng-zorro/tour-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/)
+
+<!-- /clips -->
+
 Requires Node.js **22.22.3+ on Node 22, 24.15.0+ on Node 24, or Node 26+**, matching Angular 22. Packed releases are tested on Node 22.22.3 and Node 24.
 
 The Angular AdaptTable rendered with NG-ZORRO components over the headless
@@ -102,6 +108,34 @@ host-fetched server pages. Edits, additions, deletes and reorders call the
 host; the table never owns or mutates its rows. The binding also owns sorting,
 pagination and virtualization, so the NG-ZORRO table does not run a second
 data pipeline.
+
+## See it work
+
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/ng-zorro/#every-feature-recorded) plays a clip of every feature.
+
+<!-- clips: angular/ng-zorro filtering grouping editing columns pivot -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![NG-ZORRO data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/ng-zorro/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/filtering/)
+
+**Grouping**: fold the groups and change their order
+
+[![NG-ZORRO data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/angular/ng-zorro/grouping-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/grouping/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![NG-ZORRO data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/angular/ng-zorro/editing-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/editing/)
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![NG-ZORRO data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/angular/ng-zorro/columns-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/columns/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![NG-ZORRO data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/angular/ng-zorro/pivot-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/pivot/)
+
+<!-- /clips -->
 
 ## Features
 

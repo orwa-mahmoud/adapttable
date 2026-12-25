@@ -1,5 +1,11 @@
 # @adapttable/react
 
+<!-- clips: react/tailwind tour -->
+
+[![Tailwind data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/react/tailwind/tour-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/tailwind/)
+
+<!-- /clips -->
+
 **[📖 Documentation](https://adapttable.orwamahmoud.com/)** · **[🚀 Live demo](https://adapttable.orwamahmoud.com/react/demo/)** · **[Get started](https://adapttable.orwamahmoud.com/react/getting-started/)**
 
 Headless React binding for [AdaptTable](https://github.com/orwa-mahmoud/adapttable).
@@ -15,6 +21,22 @@ With npm, write `npm install` in place of `pnpm add`.
 
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 Requires React and React DOM 18 or 19.
+
+## See it work
+
+This package draws no controls. The clips show it under the native HTML kit, [`@adapttable/unstyled`](https://www.npmjs.com/package/@adapttable/unstyled).
+
+<!-- clips: react/tailwind filtering grouping -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Tailwind data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/tailwind/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/tailwind/filtering/)
+
+**Grouping**: fold the groups and change their order
+
+[![Tailwind data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/react/tailwind/grouping-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/tailwind/grouping/)
+
+<!-- /clips -->
 
 ## Usage
 

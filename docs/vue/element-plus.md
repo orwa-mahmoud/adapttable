@@ -103,3 +103,9 @@ the [Element Plus SSR guide](https://element-plus.org/en-US/guide/ssr.html).
 
 The [Vue feature guide](./features.md) covers feature composition. The
 package README lists every feature entry point and its Element Plus control.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/element-plus/).
+
+<!-- kit-clips: vue/element-plus -->

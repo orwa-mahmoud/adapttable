@@ -1,6 +1,10 @@
 # @adapttable/shadcn
 
-[![@adapttable/shadcn — a shadcn/ui data table built on AdaptTable](https://adapttable.orwamahmoud.com/media/adapters/shadcn/parts/filtering.gif)](https://adapttable.orwamahmoud.com/react/demo/?kit=shadcn)
+<!-- clips: react/shadcn tour -->
+
+[![shadcn data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/react/shadcn/tour-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/shadcn/)
+
+<!-- /clips -->
 
 **[📖 Documentation](https://adapttable.orwamahmoud.com/)** · **[🚀 Live demo](https://adapttable.orwamahmoud.com/react/demo/)** · **[Get started](https://adapttable.orwamahmoud.com/react/getting-started/)** · **[⚡ Try in StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/shadcn)**
 
@@ -128,27 +132,31 @@ import { shadcnClassNames } from "@adapttable/shadcn";
 
 ## See it work
 
-Each clip is the real adapter, recorded on the live demo.
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/shadcn/#every-feature-recorded) plays a clip of every feature.
 
-**Row grouping** — group rows by a column with per-group subtotals
+<!-- clips: react/shadcn filtering grouping editing columns pivot -->
 
-![shadcn Row grouping](https://adapttable.orwamahmoud.com/media/adapters/shadcn/parts/row-grouping.gif)
+**Filtering**: filter the rows, then remove the filter by its chip
 
-**Inline cell editing** — double-click a cell; text, number and select editors
+[![shadcn data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/shadcn/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/shadcn/filtering/)
 
-![shadcn Inline cell editing](https://adapttable.orwamahmoud.com/media/adapters/shadcn/parts/cell-editing.gif)
+**Grouping**: fold the groups and change their order
 
-**Filtering** — type a bound and the table answers as you type
+[![shadcn data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/react/shadcn/grouping-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/shadcn/grouping/)
 
-![shadcn Filtering](https://adapttable.orwamahmoud.com/media/adapters/shadcn/parts/filtering.gif)
+**Editing**: double-click a cell, change it, undo it
 
-**Column management** — show, hide, reorder, pin and resize
+[![shadcn data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/react/shadcn/editing-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/shadcn/editing/)
 
-![shadcn Column management](https://adapttable.orwamahmoud.com/media/adapters/shadcn/parts/column-management.gif)
+**Columns**: hide a column, show it again, drag another one wider
 
-**RTL / Arabic** — the whole table mirrors, not just the text
+[![shadcn data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/react/shadcn/columns-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/shadcn/columns/)
 
-![shadcn RTL / Arabic](https://adapttable.orwamahmoud.com/media/adapters/shadcn/parts/rtl.gif)
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![shadcn data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/react/shadcn/pivot-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/shadcn/pivot/)
+
+<!-- /clips -->
 
 ## Documentation
 

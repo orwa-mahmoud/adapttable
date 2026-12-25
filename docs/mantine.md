@@ -79,6 +79,12 @@ server, see [data tiers](./data-tiers.md).
 - `classNames` styles the root, toolbar, table, card and footer, and `slots`
   replaces the skeleton, the empty and no-results states and the error view.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/mantine/).
+
+<!-- kit-clips: react/mantine -->
+
 ## Try it
 
 - [Live demo](https://adapttable.orwamahmoud.com/react/demo/mantine/), with a page for each feature.

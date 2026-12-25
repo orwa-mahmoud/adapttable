@@ -1,6 +1,10 @@
 # @adapttable/radix
 
-[![@adapttable/radix — a Radix Themes data table built on AdaptTable](https://adapttable.orwamahmoud.com/media/adapters/radix/parts/filtering.gif)](https://adapttable.orwamahmoud.com/react/demo/?kit=radix)
+<!-- clips: react/radix tour -->
+
+[![Radix data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/react/radix/tour-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/radix/)
+
+<!-- /clips -->
 
 **[📖 Documentation](https://adapttable.orwamahmoud.com/)** · **[🚀 Live demo](https://adapttable.orwamahmoud.com/react/demo/)** · **[Get started](https://adapttable.orwamahmoud.com/react/getting-started/)** · **[⚡ Try in StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/radix)**
 
@@ -101,27 +105,31 @@ pass `accentColor` to tint the table's own accents. Swap `useFrontendData` for
 
 ## See it work
 
-Each clip is the real adapter, recorded on the live demo.
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/radix/#every-feature-recorded) plays a clip of every feature.
 
-**Row grouping** — group rows by a column with per-group subtotals
+<!-- clips: react/radix filtering grouping editing columns pivot -->
 
-![radix Row grouping](https://adapttable.orwamahmoud.com/media/adapters/radix/parts/row-grouping.gif)
+**Filtering**: filter the rows, then remove the filter by its chip
 
-**Inline cell editing** — double-click a cell; text, number and select editors
+[![Radix data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/radix/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/radix/filtering/)
 
-![radix Inline cell editing](https://adapttable.orwamahmoud.com/media/adapters/radix/parts/cell-editing.gif)
+**Grouping**: fold the groups and change their order
 
-**Filtering** — type a bound and the table answers as you type
+[![Radix data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/react/radix/grouping-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/radix/grouping/)
 
-![radix Filtering](https://adapttable.orwamahmoud.com/media/adapters/radix/parts/filtering.gif)
+**Editing**: double-click a cell, change it, undo it
 
-**Column management** — show, hide, reorder, pin and resize
+[![Radix data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/react/radix/editing-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/radix/editing/)
 
-![radix Column management](https://adapttable.orwamahmoud.com/media/adapters/radix/parts/column-management.gif)
+**Columns**: hide a column, show it again, drag another one wider
 
-**RTL / Arabic** — the whole table mirrors, not just the text
+[![Radix data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/react/radix/columns-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/radix/columns/)
 
-![radix RTL / Arabic](https://adapttable.orwamahmoud.com/media/adapters/radix/parts/rtl.gif)
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Radix data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/react/radix/pivot-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/radix/pivot/)
+
+<!-- /clips -->
 
 ## Documentation
 

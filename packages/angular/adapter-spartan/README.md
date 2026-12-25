@@ -1,5 +1,11 @@
 # @adapttable/spartan
 
+<!-- clips: angular/spartan tour -->
+
+[![Spartan data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/angular/spartan/tour-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/spartan/)
+
+<!-- /clips -->
+
 Requires Node.js **22.22.3+ on Node 22, 24.15.0+ on Node 24, or Node 26+**, matching Angular 22.
 
 Angular DataTable with Spartan Brain controls and a package-owned Helm styling
@@ -98,6 +104,34 @@ export class PeopleTable {
   readonly features = [filters([{ key: "name", type: "text" }])];
 }
 ```
+
+## See it work
+
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/spartan/#every-feature-recorded) plays a clip of every feature.
+
+<!-- clips: angular/spartan filtering grouping editing columns pivot -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Spartan data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/spartan/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/spartan/filtering/)
+
+**Grouping**: fold the groups and change their order
+
+[![Spartan data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/angular/spartan/grouping-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/spartan/grouping/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![Spartan data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/angular/spartan/editing-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/spartan/editing/)
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![Spartan data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/angular/spartan/columns-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/spartan/columns/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Spartan data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/angular/spartan/pivot-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/spartan/pivot/)
+
+<!-- /clips -->
 
 ## Features
 

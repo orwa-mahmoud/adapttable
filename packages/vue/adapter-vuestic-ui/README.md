@@ -1,5 +1,11 @@
 # @adapttable/vuestic-ui
 
+<!-- clips: vue/vuestic-ui tour -->
+
+[![Vuestic UI data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/)
+
+<!-- /clips -->
+
 Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 A Vue data table drawn with Vuestic UI components on Vuestic's own colour
@@ -11,6 +17,34 @@ pnpm add @adapttable/vuestic-ui vuestic-ui@^1.10.3 vue@^3.5.0
 ```
 
 With npm, write `npm install` in place of `pnpm add`.
+
+## See it work
+
+Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/vuestic-ui/#every-feature-recorded) plays a clip of every feature.
+
+<!-- clips: vue/vuestic-ui filtering grouping editing columns pivot -->
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Vuestic UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/filtering/)
+
+**Grouping**: fold the groups and change their order
+
+[![Vuestic UI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/grouping/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![Vuestic UI data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/editing/)
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![Vuestic UI data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/columns/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Vuestic UI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/pivot/)
+
+<!-- /clips -->
 
 ## Features
 

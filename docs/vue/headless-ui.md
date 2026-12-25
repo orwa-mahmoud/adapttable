@@ -86,3 +86,9 @@ every overlay and mirrored arrow keys in the density chooser.
 
 The [Vue feature guide](./features.md#headless-ui-feature-entries) lists the
 Headless UI feature entries and preset composition.
+
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/vue/demo/headless-ui/).
+
+<!-- kit-clips: vue/headless-ui -->

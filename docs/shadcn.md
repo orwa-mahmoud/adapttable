@@ -75,6 +75,12 @@ server, see [data tiers](./data-tiers.md).
 - `classNames` restyles the parts you name and leaves the rest of the preset.
   `shadcnClassNames` is the whole class map.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/shadcn/).
+
+<!-- kit-clips: react/shadcn -->
+
 ## Try it
 
 - [Live demo](https://adapttable.orwamahmoud.com/react/demo/shadcn/), with a page for each feature.

@@ -73,6 +73,12 @@ server, see [data tiers](./data-tiers.md).
 - `slots` replaces the skeleton and the empty state, and every part has a
   `data-adapttable-part` name for your CSS.
 
+## Every feature, recorded
+
+Each clip is this kit's own table, recorded on its [demo pages](https://adapttable.orwamahmoud.com/react/demo/base-ui/).
+
+<!-- kit-clips: react/base-ui -->
+
 ## Try it
 
 - [Live demo](https://adapttable.orwamahmoud.com/react/demo/base-ui/), with a page for each feature.

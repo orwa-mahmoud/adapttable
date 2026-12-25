@@ -1,6 +1,12 @@
 # `@adapttable/ai`
 
-[![AdaptTable AI — ask the table to filter, group, and aggregate](https://adapttable.orwamahmoud.com/media/ai/demo.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)
+<!-- clips: react/mantine ai -->
+
+**AI**: ask the assistant for a view, then approve a change
+
+[![Mantine data table: the assistant changes the view, proposes an edit, and applies it once it is approved](https://adapttable-media.orwamahmoud.com/react/mantine/ai-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)
+
+<!-- /clips -->
 
 Provider-neutral context and execution for a live AdaptTable. Expose what this
 table can do **right now**, then execute the agent's commands against that
