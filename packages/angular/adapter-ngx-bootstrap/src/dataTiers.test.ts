@@ -9,6 +9,7 @@ import {
   type TableQuery,
   type TableSource,
 } from "@adapttable/angular";
+import { urlState } from "@adapttable/ngx-bootstrap/url-state";
 import { Component, computed, type Signal, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -56,7 +57,6 @@ const answer = (query: TableQuery): City[] => {
       [source]="source"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [defaults]="{ limit: 2 }"
     />
@@ -96,7 +96,6 @@ class ServerHost {
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [defaults]="{ limit: 2 }"
       [onViewChange]="notified"
@@ -119,8 +118,7 @@ class FrontendHost {
       [data]="rows()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="urlSync()"
-      urlKey="table"
+      [features]="address()"
       [forceMobile]="mobile()"
       paginationMode="paged"
       [defaults]="{ limit: 2 }"
@@ -132,6 +130,9 @@ class ReplacingSourceHost {
   readonly rowKey = (row: City) => row.id;
   readonly mobile = signal(false);
   readonly urlSync = signal(false);
+  readonly address = computed(() =>
+    this.urlSync() ? [urlState({ key: "table" })] : []
+  );
   readonly firstRows = signal<readonly City[]>(CITIES);
   readonly secondRows = signal<readonly City[]>(citiesNamed("Replacement"));
   readonly first = injectFrontendData<City>({

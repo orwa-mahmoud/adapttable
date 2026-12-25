@@ -58,7 +58,7 @@ A passed layout is applied by a layout feature. `columnLayout()` from
 `@adapttable/<kit>/column-layout` applies its hidden columns, order, pins and
 widths and draws no control; `columnMenu()`, `resizableColumns()`,
 `fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()`
-apply it too. A table with none of them reads only the layout's `names`, and
+apply it too. A table with none of them applies none of the layout, and
 says so in development.
 
 Rename persistence is the Columns menu's option: `columnMenu({ onRename })` from
@@ -3603,7 +3603,7 @@ optional `HeaderCaption` that draws an unsortable column's caption and tooltip
 with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
 `KitDesktopRowState` and `KitDesktopLeafState`), and a `useChrome` hook for the
-table elements around the rows; the component takes `KitDesktopTableProps`. A paint may set `summaryCell`, the type of a pinned total row's cells (semibold when absent), `captionRow`, the row that holds a heading's caption, and `classHighlight`, when the kit marks selected and matched cells by class alone. `pinnedSurfacePaint(surface)` returns the `rail` and `cell` of a paint for a kit whose pinned surfaces are one colour. `selectedRowStyle(tint)` is the style of a selected row, and `tintedSurface(surface)` the background of a pinned cell that shows its row's tint. An optional `usePartClass` hook (`KitUsePartClass`, which `createMobileCards` also takes for each field's row, the actions and detail boxes, and the tree and reorder controls) gives the host's class for the parts the binding draws itself (caption control, header actions, resize handle, tree, reorder, column-select and column-group controls). Rails and headers carry `data-pinned` while they stick, header cells `data-sticky` while the header sticks, leaf headers `data-sorted`, and virtual spacer rows `virtual-spacer`.
+table elements around the rows; the component takes `KitDesktopTableProps`. A paint's `group` styles the header over a group of columns (`KitDesktopGroupCell`), starting from the style every kit shares (`KitGroupHeaderStyle`, given the kit's hairline colour); `columnGroups()` and `collapsibleColumnGroups()` draw it. A paint may set `summaryCell`, the type of a pinned total row's cells (semibold when absent), `captionRow`, the row that holds a heading's caption, and `classHighlight`, when the kit marks selected and matched cells by class alone. `pinnedSurfacePaint(surface)` returns the `rail` and `cell` of a paint for a kit whose pinned surfaces are one colour. `selectedRowStyle(tint)` is the style of a selected row, and `tintedSurface(surface)` the background of a pinned cell that shows its row's tint. An optional `usePartClass` hook (`KitUsePartClass`, which `createMobileCards` also takes for each field's row, the actions and detail boxes, and the tree and reorder controls) gives the host's class for the parts the binding draws itself (caption control, header actions, resize handle, tree, reorder, column-select and column-group controls). Rails and headers carry `data-pinned` while they stick, header cells `data-sticky` while the header sticks, leaf headers `data-sorted`, and virtual spacer rows `virtual-spacer`.
 
 `createMobileCards(kit)` builds the card list the same way: each card's
 regions (`KitCardRegions`: tree, select, expand, the fields or the host's
@@ -4485,8 +4485,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   It returns `TableDataResult`: the `source` and the filter `runtime`, as
   signals.
 - `injectTableDataLean(options)` is the same resolver for a shell that
-  composes features: it builds filters only with the `engine` it is handed,
-  so a table without the filters feature carries no filter engine.
+  composes features (`TableDataLeanOptions`): it builds filters only with the
+  `engine` it is handed, and keeps the view in a query string only with the
+  `viewState` it is handed, so a table that composes neither carries no filter
+  engine and no URL code.
 - `injectDataTableLean(options)` is `injectDataTable` for a shell that
   composes features. `DataTableLeanOptions` adds `liveColumnLayout`, the
   layout a composed feature brings, so a table without a layout feature
@@ -4501,8 +4503,15 @@ groups)` builds that layout; the layout features file it under
   `TableUrlState` with a `state` signal and the store's setters, configured by
   `TableUrlStateOptions`, whose `defaults`, `numberExtraKeys` and
   `arrayExtraKeys` may be signals the state follows. `ADAPTTABLE_URL_ADAPTER`
-  is the injection token that sets the URL adapter every table under an
-  injector uses.
+  is the injection token that sets the URL adapter every table with
+  `urlState()` under an injector uses.
+- `urlState({ key, adapter })` (`UrlStateFeatureOptions`, each option a value or
+  a signal) keeps a kit table's view in the address. It files
+  `injectTableUrlStateFor` under `FEATURE_IMPLEMENTATIONS.viewState`, which
+  `savedViews()` files too, and `urlAdapterFor` under `urlAdapter`. The
+  density a `densityChooser()` changes travels under `density` and what
+  `fullscreen()` runs under `fullscreen`; the adapter entry's
+  `coreDensityChooser` and `coreFullscreen` file them.
 - `injectLocalTableViewState(options)` is the same `TableUrlState` held in
   memory, configured by `LocalTableViewStateOptions` (`defaults`,
   `numberExtraKeys`, `arrayExtraKeys`, `injector`).

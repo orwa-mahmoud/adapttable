@@ -31,7 +31,7 @@ export function dataTiersTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { filters } = kit.features;
+  const { filters, urlState } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     /**
      * Every data tier through the each kit table: the host fetching each page,
@@ -87,7 +87,6 @@ export function dataTiersTests(
           [source]="source"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
         />
       `,
@@ -116,8 +115,7 @@ export function dataTiersTests(
           [onViewChange]="onViewChange()"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="urlSync()"
-          urlKey="table"
+          [features]="address()"
           [forceMobile]="mobile()"
           paginationMode="paged"
           [defaults]="{ limit: 2 }"
@@ -129,6 +127,9 @@ export function dataTiersTests(
       readonly rowKey = (row: City) => row.id;
       readonly mobile = signal(false);
       readonly urlSync = signal(false);
+      readonly address = computed(() =>
+        this.urlSync() ? [urlState({ key: "table" })] : []
+      );
       readonly firstRows = signal<readonly City[]>(CITIES);
       readonly secondRows = signal<readonly City[]>(citiesNamed("Replacement"));
       readonly first = injectFrontendData<City>({
@@ -200,7 +201,6 @@ export function dataTiersTests(
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile()"
           [features]="features()"
           paginationMode="paged"
@@ -237,7 +237,6 @@ export function dataTiersTests(
           [source]="source"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
         />
       `,

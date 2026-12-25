@@ -205,6 +205,10 @@
       "types": "./dist/types/adapttable-taiga-ui-tree.d.ts",
       "default": "./dist/fesm2022/adapttable-taiga-ui-tree.mjs"
     },
+    "./url-state": {
+      "types": "./dist/types/adapttable-taiga-ui-url-state.d.ts",
+      "default": "./dist/fesm2022/adapttable-taiga-ui-url-state.mjs"
+    },
     "./virtualize": {
       "types": "./dist/types/adapttable-taiga-ui-virtualize.d.ts",
       "default": "./dist/fesm2022/adapttable-taiga-ui-virtualize.mjs"

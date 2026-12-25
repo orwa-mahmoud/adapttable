@@ -1292,7 +1292,6 @@ export function injectTableSurfaceHost<TRow>(
           frontendRowModelOf(featureList()) as
             FrontendEngineFactory<TRow> | undefined
       ),
-      urlSync: false,
       injector: child,
     });
     const groupingRef = signal<

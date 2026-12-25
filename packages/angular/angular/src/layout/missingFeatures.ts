@@ -137,3 +137,14 @@ export function warnMissingGrouping(source: {
     })
   );
 }
+
+/** Name the adapter the application provides, for a table that never reads it. */
+export function warnMissingUrlState(provided: boolean): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "urlState",
+      entry: "/url-state",
+      uses: { ADAPTTABLE_URL_ADAPTER: provided },
+    })
+  );
+}

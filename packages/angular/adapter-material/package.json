@@ -209,6 +209,10 @@
       "types": "./dist/types/adapttable-angular-material-tree.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-material-tree.mjs"
     },
+    "./url-state": {
+      "types": "./dist/types/adapttable-angular-material-url-state.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-material-url-state.mjs"
+    },
     "./virtualize": {
       "types": "./dist/types/adapttable-angular-material-virtualize.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-material-virtualize.mjs"

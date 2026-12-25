@@ -54,7 +54,6 @@ export function focusAfterRemovalTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [defaults]="defaults()"
           [features]="features()"

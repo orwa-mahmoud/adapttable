@@ -46,6 +46,7 @@ import {
   useSearchWarning,
   useSelectionWarning,
 } from "./missingFeatures";
+import { useGroupingWarning } from "./missingGrouping";
 import {
   ANNOUNCERS_AREA,
   BARS_AREA,
@@ -445,6 +446,7 @@ export function TableComposition<TRow>({
       return <FeatureSlot slot={FILTERS_FORM} props={form} />;
     }
   );
+  useGroupingWarning(props.groupBy, shell.source);
   const sticky = useStickyToolbarLayout(
     resolveStickyToolbar(
       props.stickyHeader,

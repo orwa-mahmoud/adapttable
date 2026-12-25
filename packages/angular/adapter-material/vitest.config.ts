@@ -104,6 +104,7 @@ export default defineConfig({
         "side-panel/**/*.ts",
         "status-bar/**/*.ts",
         "tree/**/*.ts",
+        "url-state/**/*.ts",
         "virtualize/**/*.ts",
       ],
       exclude: [

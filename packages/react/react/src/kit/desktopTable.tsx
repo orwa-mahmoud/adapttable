@@ -16,11 +16,9 @@ import {
 import {
   cellFlashAttr,
   cellSpanMark,
-  columnGroupHeaderCaption,
   EXTRA_OVER_SPAN_ROW_STYLE,
   EXTRA_OVER_SPAN_STYLE,
   EXTRA_ROW_PARTS,
-  groupedHeaderLabelStyle,
   type HtmlGroupedHeaderCell,
   rowReorderDropCellStyle,
 } from "@adapttable/core/binding";
@@ -52,7 +50,6 @@ import {
 } from "../editing/rowEditTrigger";
 import { FeatureSlot, useFeatureSlotFilled } from "../features/providers";
 import {
-  COLUMN_GROUP_TOGGLE,
   COLUMN_HEADER_RENAME,
   COLUMN_SELECT,
   EDITABLE_CELL,
@@ -84,6 +81,7 @@ import type {
   SortButtonElementProps,
 } from "../useDataTable/useDataTable";
 import { ColumnSpacer } from "../virtual/ColumnSpacer";
+import { COLUMN_GROUP_HEADER } from "./columnGroupHeaderSlot";
 import { CellContent, CellValue } from "./featureSlots";
 import { measuredAt } from "./measuredRow";
 import { type KitUsePartClass, noPartClass } from "./partClass";
@@ -205,6 +203,27 @@ export interface KitDesktopLeafState {
 }
 
 /**
+ * One header over a group of columns.
+ *
+ * @public
+ */
+export type KitDesktopGroupCell = Exclude<
+  HtmlGroupedHeaderCell,
+  { readonly kind: "leaf" }
+>;
+
+/**
+ * The style a group header starts from in every kit: its alignment, its
+ * width and the hairline over its children, in the colour given.
+ *
+ * @public
+ */
+export type KitGroupHeaderStyle = (
+  cell: KitDesktopGroupCell,
+  hairline: string
+) => CSSProperties;
+
+/**
  * How a kit paints rails and pinned cells so the rows scrolling beneath them
  * never show through, in its own surface colours.
  *
@@ -261,9 +280,16 @@ export interface KitDesktopPaint {
     leaf: KitDesktopLeafState,
     pin: DesktopTablePin
   ) => CSSProperties | undefined;
-  /** A header over a group of columns. */
+  /**
+   * A header over a group of columns. It is drawn while the table composes
+   * `columnGroups()` or `collapsibleColumnGroups()`.
+   *
+   * @param cell - The group's header cell.
+   * @param shared - The style every kit starts from, given the kit's hairline.
+   */
   readonly group: (
-    cell: Exclude<HtmlGroupedHeaderCell, { readonly kind: "leaf" }>
+    cell: KitDesktopGroupCell,
+    shared: KitGroupHeaderStyle
   ) => CSSProperties;
   /** The column resize handle, given the binding's own style for it. */
   readonly resizeHandle: (style: CSSProperties) => CSSProperties;
@@ -990,29 +1016,18 @@ export function createDesktopTable<TExtra>(
             );
           }
           return (
-            <HeaderCell
+            <FeatureSlot
               key={cell.key}
-              kind="group"
-              colSpan={cell.colSpan}
-              rowSpan={span(cell.rowSpan)}
-              data-adapttable-part="header-group-cell"
-              style={paint.group(cell)}
-            >
-              <span style={groupedHeaderLabelStyle()}>
-                {props.onToggleColumnGroup ? (
-                  <FeatureSlot
-                    slot={COLUMN_GROUP_TOGGLE}
-                    props={{
-                      cell: cell.cell,
-                      labels,
-                      onToggle: props.onToggleColumnGroup,
-                      className: classOf("column-group-toggle"),
-                    }}
-                  />
-                ) : null}
-                {columnGroupHeaderCaption(cell.cell)}
-              </span>
-            </HeaderCell>
+              slot={COLUMN_GROUP_HEADER}
+              props={{
+                cell,
+                HeaderCell,
+                paint: paint.group,
+                labels,
+                onToggle: props.onToggleColumnGroup,
+                toggleClassName: classOf("column-group-toggle"),
+              }}
+            />
           );
         }}
         renderLeaf={(leaf, column) => renderLeaf(leaf, column.key)}

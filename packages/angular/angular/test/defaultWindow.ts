@@ -144,7 +144,6 @@ export function firstScreenful(
     [data]="data()"
     [columns]="columns"
     [rowKey]="rowKey"
-    [urlSync]="false"
     [forceMobile]="forceMobile()"
     [paginationMode]="paginationMode()"
     [defaults]="defaults"

@@ -52,7 +52,6 @@ function queryParts(element: HTMLElement) {
       [data]="data()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 5 }"
       [forceMobile]="mobile()"
       searchPlaceholder="Find a city"
@@ -88,7 +87,6 @@ class Host {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 25 }"
     />
   `,
@@ -106,7 +104,6 @@ class TwentyFivePerPage {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [density]="density()"
     />
   `,
@@ -319,7 +316,6 @@ describe("the NG-ZORRO Angular table", () => {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 10 }"
       [features]="features()"
       [paginationMode]="paginationMode()"

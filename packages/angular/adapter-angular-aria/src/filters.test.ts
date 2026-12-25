@@ -132,7 +132,6 @@ const DEFS: FilterDef<Person>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [searchable]="searchable()"
       [dir]="dir()"

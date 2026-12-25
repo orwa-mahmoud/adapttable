@@ -59,7 +59,6 @@ const renamed = vi.fn();
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile"
       [dir]="dir"
       [features]="features"

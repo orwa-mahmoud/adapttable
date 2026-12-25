@@ -329,7 +329,10 @@ export {
   type TableDataOptions,
   type TableDataResult,
 } from "./source/tableData";
-export { injectTableDataLean } from "./source/tableDataLean";
+export {
+  injectTableDataLean,
+  type TableDataLeanOptions,
+} from "./source/tableDataLean";
 export {
   type ExternalStore,
   fromStore,
@@ -388,6 +391,7 @@ export {
 export {
   ADAPTTABLE_URL_ADAPTER,
   injectTableUrlState,
+  injectTableUrlStateFor,
   type TableUrlState,
   type TableUrlStateOptions,
   urlAdapterFor,

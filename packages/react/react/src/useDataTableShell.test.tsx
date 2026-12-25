@@ -981,15 +981,26 @@ describe("a passed column layout", () => {
     });
   });
 
-  it("stays quiet for display names, which every table applies", () => {
+  it("applies display names with a layout feature, and names it without one", () => {
+    const named = {
+      columns: layoutColumns,
+      defaultColumnLayout: { names: { name: "Account owner" } },
+    };
     withWarnings((warned) => {
-      const view = renderLiveShell([], {
-        columns: layoutColumns,
-        defaultColumnLayout: { names: { name: "Account owner" } },
-      });
+      const view = renderLiveShell([columnLayout()], named);
 
       expect(view.current.table.columns[0]?.header).toBe("Account owner");
-      expect(warned()).not.toContain(NOTICE);
+      expect(warned()).not.toContain("columnLayout()");
+    });
+    withWarnings((warned) => {
+      const view = renderLiveShell([], named);
+
+      expect(view.current.table.columns[0]?.header).toBe(
+        layoutColumns[0]?.header
+      );
+      expect(warned()).toContain("the names of a column layout");
+      expect(warned()).toContain("columnLayout()");
+      expect(warned()).toContain("/column-layout");
     });
   });
 

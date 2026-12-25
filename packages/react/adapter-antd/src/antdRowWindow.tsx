@@ -9,6 +9,7 @@ import {
 } from "@adapttable/react/adapter";
 import { type ReactNode, useMemo } from "react";
 
+import { ANTD_GROUP_ROWS } from "./antdGroupRows";
 import { KeyedScrollRegistration } from "./antdRowScroll";
 import {
   ANTD_ROW_WINDOW,
@@ -18,6 +19,13 @@ import {
 } from "./antdRowWindowSlot";
 import { useAntdBodyBox, useAntdDrawnBox } from "./antdScrollBox";
 import { buildWindowedDataSource } from "./components/grouping";
+
+/** Every row, on the screen. */
+const UNWINDOWED: DrawnPart = {
+  groupRows: ANTD_GROUP_ROWS,
+  window: undefined,
+  printing: false,
+};
 
 /** The height a grouped table's row is taken to have until it is measured. */
 const GROUPED_ROW_SIZE_PX = 56;
@@ -66,7 +74,7 @@ function DrawnRows({
   children: (drawn: DrawnPart) => ReactNode;
 }>): ReactNode {
   const rows = useGroupRowWindow(window);
-  return children({ window: rows, printing });
+  return children({ groupRows: ANTD_GROUP_ROWS, window: rows, printing });
 }
 
 /**
@@ -94,7 +102,7 @@ function AntdRowWindow({
     [entries]
   );
   if (!filled) {
-    return <>{children({ window: undefined, printing: false })}</>;
+    return <>{children(UNWINDOWED)}</>;
   }
   const slotProps: KeyedWindowSlotProps = {
     keys,

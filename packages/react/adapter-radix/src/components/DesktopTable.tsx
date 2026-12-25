@@ -1,8 +1,6 @@
 /** The desktop `<table>`, drawn by the binding with Radix Themes' table elements. */
 import {
   createDesktopTable,
-  groupedHeaderAlign,
-  groupedHeaderCellStyle,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -121,9 +119,8 @@ function paintFor(stickyHeader: boolean): KitDesktopPaint {
         stickyHeader,
         pin.headerStickTop
       ),
-    group: (cell) => ({
-      textAlign: groupedHeaderAlign(cell.cell.align),
-      ...groupedHeaderCellStyle(
+    group: (cell, shared) => ({
+      ...shared(
         cell,
         "var(--gray-a6, color-mix(in srgb, currentColor 22%, transparent))"
       ),
