@@ -367,9 +367,9 @@ describe("<DataTable> (Base UI)", () => {
   it("cycles sort on a header", () => {
     renderHarness();
     fireEvent.click(screen.getByRole("button", { name: /sort by: name/i }));
-    expect(adapter.getSearch()).toContain("sortDir=asc");
+    expect(adapter.getSearch()).toContain("%3Aasc");
     fireEvent.click(screen.getByRole("button", { name: /sort by: name/i }));
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("%3Adesc");
   });
 
   it("paginates via prev/next", () => {
@@ -525,7 +525,7 @@ describe("<DataTable> (Base UI)", () => {
     selectOption("Rows per page", "50");
     expect(adapter.getSearch()).toContain("limit=50");
     selectOption("Sort by", "Name");
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
   });
 
   it("renders a slots.empty override", () => {

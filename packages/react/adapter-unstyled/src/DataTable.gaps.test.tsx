@@ -244,7 +244,7 @@ describe("<DataTable> (unstyled) gaps", () => {
     fireEvent.change(screen.getByLabelText("Sort by"), {
       target: { value: "name" },
     });
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
   });
 
   it("renders the filters button without a count when no filters are active", () => {

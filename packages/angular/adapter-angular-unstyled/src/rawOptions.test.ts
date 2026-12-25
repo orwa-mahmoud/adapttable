@@ -28,7 +28,6 @@ import { feature } from "@adapttable/angular/features";
 import { columnMenu } from "@adapttable/angular-unstyled/column-menu";
 import { editing } from "@adapttable/angular-unstyled/editing";
 import { filters } from "@adapttable/angular-unstyled/filters";
-import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -165,7 +164,7 @@ describe.each(WAYS)("table options set with %s", (_name, set) => {
 
   it("draws the Filters button beside a filters feature", async () => {
     const { part } = await mount([
-      headerFilters(),
+      filters([]),
       set({ filters: DEFS, filtersMode: "drawer" }),
     ]);
     expect(part("filters-button")).not.toBeNull();
@@ -182,20 +181,20 @@ describe.each(WAYS)("table options set with %s", (_name, set) => {
       "name"
     );
   });
+});
 
+describe("options that need code only feature() brings", () => {
   it("opens a row's detail", async () => {
     const { element } = await mount([
-      set(
-        { renderRowDetail: Panel, defaultExpandedRowIds: ["1"] },
-        "row-detail"
-      ),
+      feature("row-detail", {
+        renderRowDetail: Panel,
+        defaultExpandedRowIds: ["1"],
+      }),
     ]);
     const panels = [...element.querySelectorAll("[data-panel]")];
     expect(panels.map((panel) => panel.textContent)).toEqual(["About Ada"]);
   });
-});
 
-describe("options that need code only feature() brings", () => {
   it("resizes a column without another layout feature", async () => {
     const { part, host, settle } = await mount([
       feature("mine", { resizableColumns: true }),
@@ -225,11 +224,15 @@ describe("options that need code only feature() brings", () => {
     }
   );
 
-  it("draws the Filters button without a filters feature", async () => {
+  it("draws no Filters button without filters(), and names it", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { part } = await mount([
       feature("mine", { filters: DEFS, filtersMode: "drawer" }),
     ]);
-    expect(part("filters-button")).not.toBeNull();
+    expect(part("filters-button")).toBeNull();
+    const said = warn.mock.calls.map((call) => String(call[0]));
+    expect(said.some((text) => text.includes("`filters()`"))).toBe(true);
+    warn.mockRestore();
   });
 
   it("names the feature to compose when an object leaves the code out", async () => {

@@ -149,6 +149,11 @@ export {
   type KitToolbarSearchProps,
 } from "./adapterFeatures/search";
 export {
+  type AdapterBulkActionsComponents,
+  createAdapterBulkActionsFeature,
+  createAdapterSelectionFeature,
+} from "./adapterFeatures/selection";
+export {
   type AdapterStandardFeatureFactories,
   createAdapterStandardFeatures,
   type StandardFeatureOptions,
@@ -460,6 +465,11 @@ export type { FeatureApplyInput, FeaturePatch } from "./features/tableFeature";
 export { featureLabelsFor } from "./features/tableFeature";
 export type { TreeFeatureOptions } from "./features/tree";
 export {
+  type CreateViewStore,
+  QUERY_STRING_VIEW,
+  type QueryStringView,
+} from "./features/urlStateKey";
+export {
   type ChecklistButtonProps,
   type ChecklistCheckboxProps,
   ChecklistChrome,
@@ -742,6 +752,7 @@ export {
   type RowActionButtonsProps,
 } from "./kit/rowActions";
 export { ROW_ACTIONS, type RowActionsDraw } from "./kit/rowActionsRegion";
+export { ROW_CHECKBOX } from "./kit/rowCheckboxRegion";
 export {
   createSavedViewsMenu,
   type KitSavedViewsLook,
@@ -1391,6 +1402,7 @@ export {
   COLUMN_GROUP_RENDER_PREFIX,
   COLUMN_GROUP_STUB_PREFIX,
   COLUMN_GROUP_STUB_WIDTH,
+  columnAriaSort,
   columnFlexShares,
   columnGroupHeaderCaption,
   columnGroupId,
@@ -1472,6 +1484,8 @@ export {
   rowStyleSignature,
   showAllColumns,
   showSimpleFilterFields,
+  sortIndexOf,
+  sortLevelOf,
   tableErrorState,
   tableMinWidth,
   toggleCollapsedColumnGroup,

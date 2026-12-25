@@ -20,6 +20,7 @@ import {
   type ContextMenuTarget,
   type FeatureHostState,
   type RowAction,
+  type SortLevel,
   type TableLabels,
 } from "@adapttable/core";
 import {
@@ -62,10 +63,8 @@ export interface TableContextMenuOptions<TRow> {
   rowFor: (rowId: string) => TRow | undefined;
   /** The handlers the built-in entries call. */
   actions: ContextMenuActions<TRow>;
-  /** Column key currently sorted by, if any. */
-  sortBy?: string;
-  /** Direction for `sortBy`. */
-  sortDir?: "asc" | "desc";
+  /** What the table is sorted by, the first level first. */
+  sortLevels?: readonly SortLevel[];
   /** Whether a column is pinned. */
   isPinned?: (columnKey: string) => boolean;
   /**
@@ -111,8 +110,7 @@ export function useTableContextMenu<TRow>(
     labels,
     rowFor,
     actions,
-    sortBy,
-    sortDir,
+    sortLevels,
     isPinned,
     rowPins,
   } = options;
@@ -152,8 +150,7 @@ export function useTableContextMenu<TRow>(
             columns,
             labels,
             actions,
-            sortBy,
-            sortDir,
+            sortLevels,
             isPinned,
             rowPins,
             extra: composeContextMenuExtra(extra, pluginMenus),
@@ -164,8 +161,7 @@ export function useTableContextMenu<TRow>(
       columns,
       labels,
       actions,
-      sortBy,
-      sortDir,
+      sortLevels,
       isPinned,
       rowPins,
       extra,

@@ -118,8 +118,7 @@ describe("<DataTable> (Mantine)", () => {
       limit: 8,
       defaultLimit: 8,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
+      sortLevels: [],
       groupBy: [],
       extra: {},
       isLoading: false,
@@ -130,9 +129,8 @@ describe("<DataTable> (Mantine)", () => {
       paginationMode: "paged" as const,
       setPage: () => undefined,
       setLimit: () => undefined,
-      setSort: () => undefined,
+      setSortLevels: () => undefined,
       setGroupBy: () => undefined,
-      sortLevels: [],
       toggleSortLevel: () => undefined,
       setSearch: () => undefined,
       setExtra: () => undefined,
@@ -412,9 +410,9 @@ describe("<DataTable> (Mantine)", () => {
     renderHarness();
     const header = screen.getByRole("button", { name: /sort by: name/i });
     fireEvent.click(header);
-    expect(harnessAdapter.getSearch()).toContain("sortDir=asc");
+    expect(harnessAdapter.getSearch()).toContain("%3Aasc");
     fireEvent.click(header);
-    expect(harnessAdapter.getSearch()).toContain("sortDir=desc");
+    expect(harnessAdapter.getSearch()).toContain("%3Adesc");
   });
 
   it("renders the pagination footer in paged mode", () => {
@@ -640,15 +638,13 @@ describe("<DataTable> (Mantine)", () => {
       limit: 25,
       defaultLimit: 25,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
+      sortLevels: [],
       groupBy: [],
       extra: {},
       setPage: () => undefined,
       setLimit: () => undefined,
-      setSort: () => undefined,
+      setSortLevels: () => undefined,
       setGroupBy: () => undefined,
-      sortLevels: [],
       toggleSortLevel: () => undefined,
       setSearch: () => undefined,
       setExtra: () => undefined,

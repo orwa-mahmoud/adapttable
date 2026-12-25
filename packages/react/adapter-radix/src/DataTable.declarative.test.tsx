@@ -181,8 +181,6 @@ describe("<DataTable> declarative tiers (Radix)", () => {
       page: 2,
       limit: 25,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
       sortLevels: [],
       filters: { status: "archived" },
     });

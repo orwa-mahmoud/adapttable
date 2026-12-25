@@ -91,7 +91,7 @@ describe("<DataTable> (unstyled) branch coverage", () => {
     );
     const select = screen.getByLabelText("Sort by");
     fireEvent.change(select, { target: { value: "" } });
-    expect(adapter.getSearch()).not.toContain("sortBy=name");
+    expect(adapter.getSearch()).not.toMatch(/sort(By)?=name/);
   });
 
   // tables.tsx scroll-box — the wrapper always renders (the overflow hook

@@ -53,7 +53,7 @@ const observation: AgentObservation = {
 
 const session = createAgentSession({
   observe: () => observation,
-  apply: { setPage: () => undefined, setSort: () => undefined },
+  apply: { setPage: () => undefined, setSortLevels: () => undefined },
 });
 
 const context = buildAgentContext(session, { profile: "compact" });

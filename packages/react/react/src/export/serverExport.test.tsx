@@ -73,15 +73,13 @@ function source(): TableSource<Row> {
     limit: 25,
     defaultLimit: 25,
     search: "ada",
-    sortBy: "name",
-    sortDir: "desc",
+    sortLevels: [{ key: "name", dir: "desc" }],
     groupBy: [],
     extra: { team: "Core" },
     setPage: () => undefined,
     setLimit: () => undefined,
-    setSort: () => undefined,
+    setSortLevels: () => undefined,
     setGroupBy: () => undefined,
-    sortLevels: [],
     toggleSortLevel: () => undefined,
     setSearch: () => undefined,
     setExtra: () => undefined,
@@ -130,8 +128,6 @@ describe('scope "all" over a server source', () => {
     expect(onExportAll).toHaveBeenCalledWith(
       {
         search: "ada",
-        sortBy: "name",
-        sortDir: "desc",
         sortLevels: [
           { key: "name", dir: "desc" },
           { key: "id", dir: "asc" },
@@ -176,8 +172,7 @@ describe('scope "all" over a server source', () => {
     // Everything that shapes the set travels; the window into it does not.
     expect(info.query).toMatchObject({
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       filters: { team: "Core" },
     });
     expect(info.query.page).toBeUndefined();
@@ -374,9 +369,7 @@ describe("exportCsv.request", () => {
       page: 3,
       limit: 25,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
-      sortLevels: [],
+      sortLevels: [{ key: "name", dir: "desc" }],
       filters: { team: "Core" },
       groupBy: [],
     });

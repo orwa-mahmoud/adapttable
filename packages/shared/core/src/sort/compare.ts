@@ -71,7 +71,7 @@ export function compareSortEntries(
 }
 
 /**
- * Compare one multi-sort level. `undefined` means a tie — including two
+ * Compare one sort level. `undefined` means a tie — including two
  * unorderable values — so the caller falls through to the next level.
  *
  * @param a - The first key.

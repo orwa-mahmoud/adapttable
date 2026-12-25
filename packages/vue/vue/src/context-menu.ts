@@ -98,7 +98,8 @@ function useContextMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
             labels: context.table.labels.value,
             actions: {
               onSort: (key, direction) => {
-                if (enabled()) context.source.value.setSort(key, direction);
+                if (enabled())
+                  context.source.value.setSortLevels([{ key, dir: direction }]);
               },
               onHide: (key) => {
                 if (enabled()) context.table.layout.value.setHidden(key, true);
@@ -140,8 +141,7 @@ function useContextMenuMount<TRow>(context: FeatureMountContext<TRow>): void {
                     }
                   : undefined,
             },
-            sortBy: context.source.value.sortBy,
-            sortDir: context.source.value.sortDir,
+            sortLevels: context.source.value.sortLevels,
             isPinned: (key) =>
               Boolean(context.table.layout.value.pinOffset(key)),
             rowPins: pins.value?.actions,

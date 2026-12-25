@@ -89,7 +89,6 @@ function mountGrid(features: readonly TableFeature<Row>[]) {
     data: ROWS,
     columns,
     rowKey: (r: Row) => r.id,
-    urlSync: false,
     forceMobile: false,
   });
   render(
@@ -109,7 +108,6 @@ function mount(features: readonly TableFeature<Row>[]) {
     data: ROWS,
     columns,
     rowKey: (r: Row) => r.id,
-    urlSync: false,
     forceMobile: false,
   });
   render(

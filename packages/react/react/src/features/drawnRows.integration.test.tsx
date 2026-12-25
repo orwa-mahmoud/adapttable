@@ -114,7 +114,6 @@ function mount(
     data,
     columns,
     rowKey: (r: Row) => r.id,
-    urlSync: false,
     forceMobile: false,
   });
   let latest: DataTableShellResult<Row> | undefined;

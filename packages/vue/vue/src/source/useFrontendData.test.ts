@@ -49,7 +49,7 @@ describe("useFrontendData", () => {
     expect(isProxy(source.value.rows[0])).toBe(false);
     const engine = source.value.tableEngine;
     const setSearch = source.value.setSearch;
-    source.value.setSort("score", "asc");
+    source.value.setSortLevels([{ key: "score", dir: "asc" }]);
     expect(source.value.rows.map((row) => row.score)).toEqual([1, 2]);
     source.value.setPage(2);
     expect(source.value.rows.map((row) => row.score)).toEqual([3]);
@@ -83,18 +83,18 @@ describe("useFrontendData", () => {
     engine.subscribe("all", told);
     const ids = () => engine.rows("page").map((row) => row.id);
 
-    source?.value.setSort("score", "asc");
+    source?.value.setSortLevels([{ key: "score", dir: "asc" }]);
     expect(ids()).toEqual(["b", "c", "a"]);
     expect(told).toHaveBeenCalledTimes(1);
     // The flush has nothing left to tell.
     await nextTick();
     expect(told).toHaveBeenCalledTimes(1);
     // An action that changes nothing tells nothing.
-    source?.value.setSort("score", "asc");
+    source?.value.setSortLevels([{ key: "score", dir: "asc" }]);
     expect(told).toHaveBeenCalledTimes(1);
 
     app.unmount();
-    source?.value.setSort("score", "desc");
+    source?.value.setSortLevels([{ key: "score", dir: "desc" }]);
     expect(told).toHaveBeenCalledTimes(1);
   });
 
@@ -114,7 +114,7 @@ describe("useFrontendData", () => {
         filterKey: key,
         urlSync: false,
         filterFn: (row) => row.score <= allowed,
-        defaults: { sortBy: "score", sortDir: "asc" },
+        defaults: { sortLevels: [{ key: "score", dir: "asc" }] },
       })
     );
     expect(source?.value.rows.map((row) => row.score)).toEqual([1, 2]);
@@ -151,7 +151,7 @@ describe("useFrontendData", () => {
         columns,
         locale: "ar",
         urlSync: false,
-        defaults: { sortBy: "label", sortDir: "asc" },
+        defaults: { sortLevels: [{ key: "label", dir: "asc" }] },
       })
     );
     expect(source?.value.rows.map((row) => row.id)).toEqual(["2", "1"]);

@@ -175,8 +175,8 @@ describe("unchanged AI integrations over a mounted Angular table", () => {
                   },
                   {
                     id: "sort",
-                    name: "view.setSort",
-                    args: { key: "salary", dir: "desc" },
+                    name: "view.setSortLevels",
+                    args: { levels: [{ key: "salary", dir: "desc" }] },
                   },
                 ],
               },
@@ -219,10 +219,15 @@ describe("unchanged AI integrations over a mounted Angular table", () => {
                 toolCalls: [
                   {
                     id: `sort-${String(requests.length)}`,
-                    name: "view.setSort",
+                    name: "view.setSortLevels",
                     args: {
-                      key: "salary",
-                      dir: body.message === "Highest first" ? "desc" : "asc",
+                      levels: [
+                        {
+                          key: "salary",
+                          dir:
+                            body.message === "Highest first" ? "desc" : "asc",
+                        },
+                      ],
                     },
                   },
                 ],
@@ -245,7 +250,7 @@ describe("unchanged AI integrations over a mounted Angular table", () => {
       "turn",
     ]);
     expect(requests[0]?.catalog?.map((entry) => entry.key)).toContain(
-      "view.setSort"
+      "view.setSortLevels"
     );
     expect(requests[1]).toMatchObject({ sessionId: "angular-session" });
     expect(requests[1]?.catalog).toBeUndefined();
@@ -316,16 +321,16 @@ describe("unchanged AI integrations over a mounted Angular table", () => {
     const table = await mount();
     const eager = toOpenAITools(table.session);
     expect(
-      eager.find((tool) => tool.function.name === "view_setSort")?.function
-        .strict
+      eager.find((tool) => tool.function.name === "view_setSortLevels")
+        ?.function.strict
     ).toBe(true);
     const result = await executeOpenAITool(
       table.session,
       {
         id: "openai-sort",
         function: {
-          name: "view_setSort",
-          arguments: '{"key":"salary","dir":"desc"}',
+          name: "view_setSortLevels",
+          arguments: '{"levels":[{"key":"salary","dir":"desc"}]}',
         },
       },
       table.session.manifest().viewRevision,
@@ -361,22 +366,22 @@ describe("unchanged AI integrations over a mounted Angular table", () => {
   it("serves MCP tools and resources, returning the actual table outcome to its host", async () => {
     const table = await mount();
     const tool = toMcpTools(table.session).find(
-      (entry) => entry.name === "view.setSort"
+      (entry) => entry.name === "view.setSortLevels"
     );
     expect(tool?.annotations.openWorldHint).toBe(false);
     const resource = toMcpResources(table.session).find(
-      (entry) => entry.name === "view.setSort"
+      (entry) => entry.name === "view.setSortLevels"
     );
     expect(resource?.uri).toBe(
-      `adapttable://table/${TABLE_ID}/capability/view.setSort`
+      `adapttable://table/${TABLE_ID}/capability/view.setSortLevels`
     );
     expect(JSON.parse(resource?.text ?? "null")).toEqual(
-      table.session.describe("view.setSort")
+      table.session.describe("view.setSortLevels")
     );
     const result = await executeMcpTool(
       table.session,
-      "view.setSort",
-      { key: "salary", dir: "desc" },
+      "view.setSortLevels",
+      { levels: [{ key: "salary", dir: "desc" }] },
       table.session.manifest().viewRevision,
       "mcp-sort"
     );
@@ -484,20 +489,19 @@ describe("unchanged AI integrations over a mounted Angular table", () => {
       "https://wrong.example"
     );
     expect(inputs).not.toHaveBeenCalled();
-    const result = await bridge.callTool("view.setSort", {
-      key: "salary",
-      dir: "desc",
+    const result = await bridge.callTool("view.setSortLevels", {
+      levels: [{ key: "salary", dir: "desc" }],
     });
     await table.settle();
     expect(table.ids()).toEqual(["grace", "katherine", "ada"]);
     expect(content(result)).toMatchObject({ ok: true });
     expect(inputs).toHaveBeenCalledWith({
       toolCallId: "app-sort",
-      toolName: "view.setSort",
-      input: { key: "salary", dir: "desc" },
+      toolName: "view.setSortLevels",
+      input: { levels: [{ key: "salary", dir: "desc" }] },
     });
     expect(table.element.querySelector("[data-host-event]")?.textContent).toBe(
-      "view.setSort completed"
+      "view.setSortLevels completed"
     );
     expect(sent).toEqual([
       { method: "ui/initialize", targetOrigin: origin },
@@ -524,17 +528,19 @@ describe("unchanged AI integrations over a mounted Angular table", () => {
       configurable: true,
     });
     const table = await mount({
-      webmcp: { exposedTo: ["view.setSort", "view.setSearch"] },
+      webmcp: { exposedTo: ["view.setSortLevels", "view.setSearch"] },
     });
     const names = [
-      `adapttable.${TABLE_ID}.view.setSort`,
+      `adapttable.${TABLE_ID}.view.setSortLevels`,
       `adapttable.${TABLE_ID}.view.setSearch`,
     ];
     expect(sortedNames([...tools.keys()])).toEqual(sortedNames(names));
     const tool = tools.get(names[0]!);
     if (!tool)
       throw new Error("The mounted feature did not register its sort tool");
-    const result = await tool.execute({ key: "salary", dir: "desc" });
+    const result = await tool.execute({
+      levels: [{ key: "salary", dir: "desc" }],
+    });
     await table.settle();
     expect(table.ids()).toEqual(["grace", "katherine", "ada"]);
     expect(content(result)).toMatchObject({ ok: true });
@@ -559,17 +565,17 @@ describe("unchanged AI integrations over a mounted Angular table", () => {
           yield {
             type: "TOOL_CALL_START",
             toolCallId: "agui-sort",
-            toolCallName: aguiToolName(TABLE_ID, "view.setSort"),
+            toolCallName: aguiToolName(TABLE_ID, "view.setSortLevels"),
           };
           yield {
             type: "TOOL_CALL_ARGS",
             toolCallId: "agui-sort",
-            delta: '{"key":"salary",',
+            delta: '{"levels":[{"key":"salary",',
           };
           yield {
             type: "TOOL_CALL_ARGS",
             toolCallId: "agui-sort",
-            delta: '"dir":"desc"}',
+            delta: '"dir":"desc"}]}',
           };
           yield { type: "TOOL_CALL_END", toolCallId: "agui-sort" };
           yield {
@@ -594,7 +600,7 @@ describe("unchanged AI integrations over a mounted Angular table", () => {
     });
     await table.settle();
     expect(table.ids()).toEqual(["grace", "katherine", "ada"]);
-    expect(result.keys).toEqual(["view.setSort"]);
+    expect(result.keys).toEqual(["view.setSortLevels"]);
     expect(result.text).toBe("Highest salary first.");
     const receipt = events.find((event) => event.type === "TOOL_CALL_RESULT");
     expect(receipt?.toolCallId).toBe("agui-sort");

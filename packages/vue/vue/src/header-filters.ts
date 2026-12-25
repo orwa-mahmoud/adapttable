@@ -7,6 +7,7 @@ import {
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
 import { computed, watch } from "vue";
 
+import { useFilterTier } from "./filters/filterTier";
 import { type HeaderStand, nextHeaderStand } from "./layout/headerStand";
 import {
   headerFilterModelKey,
@@ -76,6 +77,7 @@ export function headerFilters(
     apply: (input) => ({
       ...core.apply?.(input),
       filterEngine: FILTER_ENGINE_IMPL,
+      filterTier: useFilterTier,
     }),
     mount: mountHeaderFilters,
     requiredSlots: [FILTER_HEADER],

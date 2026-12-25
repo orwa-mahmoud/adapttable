@@ -12,24 +12,26 @@ import { useFeatureState } from "./featureState";
 import { FeatureSlot, slotRender } from "./providers";
 import { COLUMN_MENU, SAVED_VIEWS, TOOLBAR_EXTRAS } from "./slotKeys";
 import { TABLE_REGION_STATE } from "./stateKeys";
+import { QUERY_STRING_VIEW } from "./urlStateKey";
 
 /** The saved-views menu, on the table's own URL backend and namespace. */
 function SavedViewsRegion<TRow>({
   view,
   props,
 }: KitRegionProps<TRow>): ReactNode {
+  const query = useFeatureState(QUERY_STRING_VIEW);
   const savedViews = props.savedViews;
   if (!savedViews) return null;
-  // Saved views capture the table's own URL params, so the menu defaults to
-  // the table's URL backend and namespace; an explicit option wins.
+  // Saved views capture the table's own query string, so the menu defaults to
+  // it and its key; an explicit option wins.
   return (
     <MobileTarget.Provider value={view.chrome.isMobile}>
       <FeatureSlot
         slot={SAVED_VIEWS}
         props={{
           options: {
-            urlAdapter: view.urlAdapter,
-            urlKey: props.urlKey,
+            urlAdapter: query?.adapter,
+            urlKey: query?.key,
             ...savedViews,
           },
           labels: view.labels,
@@ -52,15 +54,14 @@ function ColumnMenuRegion<TRow>({
         allColumns: chrome.allColumns,
         onAutoSize: view.autoSizeColumns,
         onAutoSizeColumn: view.autoSizeColumn,
-        onSortColumn: (key, sortDir) => source.setSort(key, sortDir),
+        onSortColumn: (key, dir) => source.setSortLevels([{ key, dir }]),
         onFilterColumn: () => {
           view.setFiltersOpen(true);
         },
         onRenameColumn: props.onColumnRename
           ? chrome.columnLayout.setName
           : undefined,
-        sortBy: source.sortBy,
-        sortDir: source.sortDir,
+        sortLevels: source.sortLevels,
         layout: chrome.columnLayout,
         labels: view.labels,
         hasRowActions: view.hasRowActions,

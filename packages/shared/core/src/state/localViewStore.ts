@@ -5,7 +5,7 @@
  *
  * @packageDocumentation
  */
-import type { FilterValue, SortDirection } from "../contracts/columns";
+import type { FilterValue } from "../contracts/columns";
 import type { TableViewStore } from "../url/viewStateStore";
 import {
   type ActionDefinition,
@@ -26,7 +26,7 @@ import {
   setLimit,
   setPage,
   setSearch,
-  setSort,
+  setSortLevels,
   type TableViewStateConfig,
   toggleSortLevel,
   VIEW_CONFIG,
@@ -64,9 +64,7 @@ export function viewStoreActions(
     setPage: run(setPage),
     setLimit: run(setLimit),
     setSearch: run(setSearch),
-    setSort: act((key: string | undefined, dir?: SortDirection) =>
-      store.dispatch(setSort({ key, dir }))
-    ),
+    setSortLevels: run(setSortLevels),
     setGroupBy: run(setGroupBy),
     initializeGroupBy: run(initializeGroupBy),
     setGroupAggregateOverrides: run(setGroupAggregateOverrides),

@@ -180,8 +180,7 @@ describe("<DataTable> declarative columns + filters (unstyled)", () => {
         page: 2,
         limit: 25,
         search: "ali",
-        sortBy: undefined,
-        sortDir: undefined,
+        sortLevels: [],
         filters: {},
       }),
       expect.objectContaining({ signal: expect.any(AbortSignal) })

@@ -1,5 +1,6 @@
 import {
   type AdaptTableFeature,
+  FEATURE_IMPLEMENTATIONS,
   type MaybeSignal,
   type NestedTableFor,
   type Renderer,
@@ -7,6 +8,9 @@ import {
 } from "@adapttable/angular";
 import type { RowDetailOptions } from "@adapttable/core";
 import { coreNestedTable, coreRowDetail } from "@adapttable/core/binding";
+
+import { withFeatureCode } from "../featureCode";
+import { rowDetailOver } from "../tree/tableRowDetail";
 
 /**
  * What `rowDetail` and `nestedTable` take: the rows that start open, or the
@@ -22,6 +26,17 @@ export interface RowDetailFeatureOptions extends RowDetailOptions {
   readonly expandedRowIds?: MaybeSignal<readonly string[]>;
   /** Told the next open ids whenever a panel opens or closes. */
   readonly onExpandedRowIdsChange?: (ids: string[]) => void;
+}
+
+/** The feature with the code that opens a row and draws its panel. */
+export function withRowDetailCode(
+  feature: AdaptTableFeature
+): AdaptTableFeature {
+  return withFeatureCode(
+    feature,
+    FEATURE_IMPLEMENTATIONS.rowDetailModel,
+    rowDetailOver
+  );
 }
 
 /** Files the host's open rows beside what core reads. */
@@ -55,7 +70,9 @@ export function rowDetail<TRow>(
   renderRowDetail: Renderer<RowDetailContext<TRow>>,
   options?: RowDetailFeatureOptions
 ): AdaptTableFeature {
-  return withOpenRows(coreRowDetail(renderRowDetail, options), options);
+  return withRowDetailCode(
+    withOpenRows(coreRowDetail(renderRowDetail, options), options)
+  );
 }
 
 /**
@@ -71,5 +88,7 @@ export function nestedTable<TRow>(
   nested: NestedTableFor<TRow>,
   options?: RowDetailFeatureOptions
 ): AdaptTableFeature {
-  return withOpenRows(coreNestedTable(nested, options), options);
+  return withRowDetailCode(
+    withOpenRows(coreNestedTable(nested, options), options)
+  );
 }

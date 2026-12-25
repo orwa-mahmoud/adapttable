@@ -19,6 +19,15 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   without it scrolls sideways on a phone. Add it where a table uses
   `renderCard`, `mobileBreakpoint`, `forceMobile`, `sortByOptions`, a column's
   `mobileLabel` or `hideOnMobile`, or the `cards` mode of `views()`.
+- The status strip's figures and notices come with `statusBar()` and
+  `selectionStats()`. A feature of your own that fills the `STATUS_BAR` slot
+  extends one of them. The names in `data-adapttable-notices` come with the
+  features that can be refused: `virtualize()`, `grouping()`, `rowPinning()`,
+  the exports and the editing features. An `editable` column in a table with
+  none of them is named in the development console.
+- Open rows come with `rowDetail()` and `nestedTable()`. A feature object of
+  your own that sets `renderRowDetail` or `nestedTable` takes
+  `feature("row-detail", { ... })` instead.
 - The search box comes with `search()` from `@adapttable/<kit>/search`. A table
   without it still answers a search its host sets. Add it to every table that
   shows the box or passes `searchPlaceholder` or `searchDebounceMs`.
@@ -27,7 +36,15 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   them from the kit, not from `@adapttable/angular/features`.
   `columnSelectionCheckbox()` and `selectionStats()` add no row checkboxes: add
   `selection()` where a table wants both.
+- A sort is a list of levels: `table.sortLevels()` and
+  `source().setSortLevels([{ key, dir }])` replace `sortBy`, `sortDir` and
+  `setSort(key, dir)`, and `defaults` takes `sortLevels`. Links and saved views
+  with the earlier parameters open sorted as they were saved.
 - Row action buttons and menus come with the kit's own `rowActions()` and
   `rowPinning()`, from `@adapttable/<kit>/row-actions` and
   `@adapttable/<kit>/row-pinning`. Import `rowPinning()` from the kit, not from
   `@adapttable/angular/features`. `renderRowActions` needs one of the two.
+- The Filters button and its popover come with the kit's `filters()`.
+  `headerFilters()` draws filters in the header alone. A kit of your own fills
+  the `FILTERS_CONTROL` slot from its filters feature with a component over
+  `AdaptFiltersControlHost`; `FiltersViewInput` has no `form` or `trigger`.

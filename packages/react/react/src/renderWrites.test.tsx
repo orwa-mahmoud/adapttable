@@ -14,6 +14,7 @@ import { columnMenu, selection } from "./features/factories";
 import { FeatureProviders } from "./features/providers";
 import { rowPinning } from "./features/row-pinning";
 import { applyTableFeatures } from "./features/tableFeature";
+import { urlState } from "./features/url-state";
 import { createMemoryAdapter } from "./url/adapter";
 import {
   type DataTableShellResult,
@@ -80,6 +81,7 @@ describe("a React table render", () => {
     }) {
       const shellProps = applyTableFeatures({
         features: [
+          urlState({ adapter }),
           columnMenu(),
           rowPinning(),
           selection({
@@ -90,7 +92,6 @@ describe("a React table render", () => {
         data: ROWS,
         columns,
         rowKey,
-        urlAdapter: adapter,
         defaults: { limit: props.limit },
       });
       return (

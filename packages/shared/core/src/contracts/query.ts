@@ -145,11 +145,7 @@ export interface TableQuery extends QueryExtensions {
   limit: number;
   /** Committed (debounced) search term. */
   search: string;
-  /** Active sort column key, if any. */
-  sortBy: string | undefined;
-  /** Active sort direction, if any. */
-  sortDir: SortDirection | undefined;
-  /** The multi-sort chain (empty unless multi-sort is in use). */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   sortLevels: readonly SortLevel[];
   /** The active filter values. */
   filters: ExtraFilters;

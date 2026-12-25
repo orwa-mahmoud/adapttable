@@ -4,6 +4,9 @@ import "@angular/compiler";
 
 import { AdaptFilterHeaderRow } from "@adapttable/ngx-bootstrap/header-filters";
 import { standardFeatures } from "@adapttable/ngx-bootstrap/preset";
+import { rowActions } from "@adapttable/ngx-bootstrap/row-actions";
+import { rowPinning } from "@adapttable/ngx-bootstrap/row-pinning";
+import { selection } from "@adapttable/ngx-bootstrap/selection";
 import {
   provideServerRendering,
   renderApplication,
@@ -18,6 +21,7 @@ for (const test of serverSourceHydrationTests({
   Table: AdaptDataTable,
   FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
+  rowControls: { rowActions, rowPinning, selection },
   server: { renderApplication, provideServerRendering },
 }))
   it(test.name, test.run);

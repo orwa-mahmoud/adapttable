@@ -308,7 +308,7 @@ describe("grouping-panel feature", () => {
         data={[{ region: "EMEA", team: "Core", amount: 12 }]}
         columns={columns}
         rowKey={(row) => row.team}
-        urlSync={false}
+
         features={[groupingPanel(["team"])]}
       />
     );

@@ -15,7 +15,6 @@ import {
   GROUP_HEADER_ROW,
   groupedHeaderCellStyle,
   groupedHeaderLabelStyle,
-  headerSortDir,
   isCurrentMatchCell,
   isMatchedCell,
   isSelectedCell,
@@ -23,6 +22,7 @@ import {
   observeScrollBoxWidth,
   ROW_EDIT_ACTIONS,
   ROW_REORDER_HANDLE,
+  sortLevelOf,
   TREE_CELL,
   type TreeCellProps,
 } from "@adapttable/core/binding";
@@ -126,9 +126,7 @@ export abstract class AdaptDesktopTableModel<
   }
   /** Which way the column sorts, at any level of a multi-sort. */
   protected sortDirection(column: { key: string }): "asc" | "desc" | undefined {
-    const source = this.view().table.source();
-    const { sortBy, sortDir } = source;
-    return headerSortDir({ sortBy, sortDir, source }, column.key);
+    return sortLevelOf(this.view().table.sortLevels(), column.key)?.dir;
   }
   protected columnName(column: { key: string; header?: unknown }): string {
     const override = this.view().table.layout().state.names?.[column.key];

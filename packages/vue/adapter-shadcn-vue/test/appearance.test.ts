@@ -15,6 +15,7 @@ import { cards } from "../src/cards";
 import { columnLayout } from "../src/column-layout";
 import { Button } from "../src/components/button";
 import { densityChooser } from "../src/density";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 interface Person {
   id: string;
@@ -99,6 +100,7 @@ function mount(options: Partial<DataTableProps<Person>>) {
   const props = shallowRef<DataTableProps<Person>>({
     data,
     columns,
+    features: [search()],
     rowKey: (row) => row.id,
     urlSync: false,
     ...options,
@@ -233,7 +235,7 @@ describe("compiled shadcn appearance contracts", () => {
       const view = mount({
         forceMobile: false,
         dir,
-        features: [columnLayout()],
+        features: [search(), columnLayout()],
         columnLayout: {
           hidden: [],
           order: [],
@@ -278,7 +280,7 @@ describe("compiled shadcn appearance contracts", () => {
       expect(hover).not.toContain("transparent");
       view.props.value = {
         ...view.props.value,
-        features: [columnLayout(), selection({ selectedIds: ["a"] })],
+        features: [search(), columnLayout(), selection({ selectedIds: ["a"] })],
       };
       await nextTick();
       expect(
@@ -314,7 +316,7 @@ describe("compiled shadcn appearance contracts", () => {
 
   it("paints selected and unselected desktop rows from their rendered ARIA state", async () => {
     const view = mount({
-      features: [selection({ selectedIds: ["a"] })],
+      features: [search(), selection({ selectedIds: ["a"] })],
       forceMobile: false,
     });
     await nextTick();
@@ -340,7 +342,7 @@ describe("compiled shadcn appearance contracts", () => {
     expect(highlighted(second)).toBe(false);
     view.props.value = {
       ...view.props.value,
-      features: [selection({ selectedIds: ["b"] })],
+      features: [search(), selection({ selectedIds: ["b"] })],
     };
     await nextTick();
     expect(highlighted(first)).toBe(false);
@@ -354,7 +356,7 @@ describe("compiled shadcn appearance contracts", () => {
         forceMobile: true,
         dir,
         density: "comfortable",
-        features: [cards(), densityChooser()],
+        features: [search(), cards(), densityChooser()],
       });
       const card = target(view.root, "article[data-slot=card]");
       const fields = target(card, "dl");

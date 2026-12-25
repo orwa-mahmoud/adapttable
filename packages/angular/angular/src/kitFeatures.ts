@@ -37,6 +37,7 @@ import {
 import type { Type } from "@angular/core";
 
 import { withFeatureCode } from "./featureCode";
+import { withFeatureNotices } from "./features/featureNotices";
 import { filtersViewFor } from "./filters/filtersModel";
 import { createSearchField } from "./searchInput";
 
@@ -196,7 +197,7 @@ export function coreExportCsv<TRow>(
 ): CoreFeature<TRow> {
   return withFeatureCode(
     withFeatureCode(
-      neutralExportCsv<TRow>(options),
+      withFeatureNotices(neutralExportCsv<TRow>(options)),
       FEATURE_IMPLEMENTATIONS.exportCsv,
       injectExportCsv
     ),

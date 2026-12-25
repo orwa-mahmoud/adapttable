@@ -202,7 +202,7 @@ export type ColumnModelEditor = string | Readonly<Record<string, unknown>>;
  */
 export interface ColumnModel<TRow = unknown> {
   /**
-   * Unique within the table. Also the value sent to a backend as `sortBy`,
+   * Unique within the table. Also the value sent to a backend in `sortLevels`,
    * and the default row data path for the cell value.
    */
   key: string;

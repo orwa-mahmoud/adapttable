@@ -8,6 +8,7 @@ import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
 import { filters } from "../src/filters";
+import { search } from "../src/search";
 
 interface Person {
   id: string;
@@ -58,7 +59,7 @@ async function mount() {
           urlSync: false,
           locale: locale.value,
           searchDebounceMs: 0,
-          features: [filters<Person>([], { mode: "drawer" })],
+          features: [search(), filters<Person>([], { mode: "drawer" })],
         }),
     })
   );
@@ -150,7 +151,7 @@ it("offers a translated column's values for a filter listed on the table", async
         rowKey: (row) => row.id,
         urlSync: false,
         locale: "en",
-        features,
+        features: [search(), features],
       }),
   });
   app.mount(element);

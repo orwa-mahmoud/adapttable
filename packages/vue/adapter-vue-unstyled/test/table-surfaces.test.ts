@@ -30,7 +30,9 @@ import { DataTable, type DataTableProps } from "../src";
 import { cards } from "../src/cards";
 import { exportCsv } from "../src/export";
 import { filters } from "../src/filters";
+import { multiSort } from "../src/multi-sort";
 import { rowActions } from "../src/row-actions";
+import { search } from "../src/search";
 import {
   deferred,
   find,
@@ -55,6 +57,7 @@ const columns: readonly ColumnDef<Row>[] = [
 const base: DataTableProps<Row> = {
   data: rows,
   columns,
+  features: [search()],
   rowKey: (row) => row.id,
   urlSync: false,
   forceMobile: false,
@@ -82,7 +85,7 @@ describe("native table surfaces", () => {
     async (forceMobile) => {
       const props = shallowRef<DataTableProps<Row>>({
         ...base,
-        features: [cards()],
+        features: [search(), cards()],
         forceMobile,
         data: [],
         isLoading: true,
@@ -151,6 +154,7 @@ describe("native table surfaces", () => {
           rowActionsTrigger: "trigger",
         },
         features: [
+          search(),
           cards(),
           rowActions<Row>([
             { key: "open", label: "Open", onClick: run },
@@ -226,6 +230,7 @@ describe("native table surfaces", () => {
       rowActionsLayout: "menu",
       confirm,
       features: [
+        search(),
         rowActions<Row>([
           {
             key: "remove",
@@ -265,6 +270,7 @@ describe("native table surfaces", () => {
         ...base,
         rowActionsLayout: "menu",
         features: [
+          search(),
           rowActions<Row>([{ key: "open", label: "Open", onClick: vi.fn() }]),
         ],
       })
@@ -292,6 +298,7 @@ describe("native table surfaces", () => {
           ...base,
           rowActionsLayout: "buttons",
           features: [
+            search(),
             rowActions<Row>([{ key: "open", label: "Open", onClick: run }]),
           ],
         }),
@@ -319,7 +326,7 @@ describe("native table surfaces", () => {
         {
           ...base,
           columns: own,
-          multiSort: true,
+          features: [search(), multiSort()],
           classNames: { sortIndex: "rank", headerActions: "actions" },
         },
         {
@@ -418,7 +425,7 @@ describe("native table surfaces", () => {
     const view = mountNative(() =>
       h(DataTable<Row>, {
         ...base,
-        features: [exportCsv<Row>({ request })],
+        features: [search(), exportCsv<Row>({ request })],
         classNames: { exportSpinner: "busy" },
       })
     );
@@ -449,6 +456,7 @@ describe("native table surfaces", () => {
           ...base,
           rowActionsLayout: "menu",
           features: [
+            search(),
             rowActions<Row>([{ key: "open", label: "Open", onClick: vi.fn() }]),
           ],
           columns: [
@@ -518,6 +526,7 @@ describe("active filter chip ownership", () => {
             data: undefined,
             source: controlled.value,
             features: [
+              search(),
               filters<Row>([
                 {
                   key: "team",
@@ -623,7 +632,7 @@ describe("active filter chip ownership", () => {
               ...(replacement.value ? second.value : first.value),
               isFetching: refresh.value % 2 === 1,
             },
-            features: [feature],
+            features: [search(), feature],
           });
       },
     });

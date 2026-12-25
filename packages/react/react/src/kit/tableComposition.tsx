@@ -40,8 +40,13 @@ import { fillSlot, type Slot } from "../state/slots";
 import { useDataTableShell } from "../useDataTableShell";
 import { CARDS_BODY } from "./cardsRegion";
 import { KEPT_HEADER, type KeptHeaderProps, skeletonOf } from "./keptHeader";
-import { useCardsWarning, useSearchWarning } from "./missingFeatures";
-import { useRowActionsWarning } from "./missingRowActions";
+import {
+  useCardsWarning,
+  useRowActionsWarning,
+  useSearchWarning,
+  useSelectionWarning,
+  useUrlStateWarning,
+} from "./missingFeatures";
 import {
   ANNOUNCERS_AREA,
   BARS_AREA,
@@ -423,8 +428,10 @@ export function TableComposition<TRow>({
   const { classNames, sidePanel } = props;
   const simpleFields = panelDrawsFields(props, useDrawsCards(props));
   useCardsWarning(props);
-  useRowActionsWarning(props);
   useSearchWarning(props);
+  useUrlStateWarning(props);
+  useRowActionsWarning(props);
+  useSelectionWarning(props);
   const shell = useDataTableShell<TRow>(
     props,
     (defs, source, registry, labels) => {

@@ -3,6 +3,9 @@ import "@angular/compiler";
 
 import { AdaptFilterHeaderRow } from "@adapttable/spartan/header-filters";
 import { standardFeatures } from "@adapttable/spartan/preset";
+import { rowActions } from "@adapttable/spartan/row-actions";
+import { rowPinning } from "@adapttable/spartan/row-pinning";
+import { selection } from "@adapttable/spartan/selection";
 import {
   provideServerRendering,
   renderApplication,
@@ -17,6 +20,7 @@ for (const test of serverSourceHydrationTests({
   Table: AdaptDataTable,
   FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
+  rowControls: { rowActions, rowPinning, selection },
   server: { renderApplication, provideServerRendering },
 }))
   it(test.name, test.run);

@@ -294,6 +294,21 @@
       "note": "The toolbar's search field, its delay and its flush when focus leaves it.",
       "requiresConfig": false
     },
+    "urlState": {
+      "id": "url-state",
+      "replacesProps": ["urlKey", "urlAdapter", "urlSync"],
+      "classification": "headless",
+      "subpath": "url-state",
+      "implementation": [
+        "react/src/features/url-state.tsx",
+        "react/src/features/queryStringView.tsx",
+        "core/src/url/viewStateStore.ts"
+      ],
+      "adapterComponents": [],
+      "standardPreset": true,
+      "note": "The view read from the address and written there. No chrome.",
+      "requiresConfig": false
+    },
     "columnLayout": {
       "id": "column-layout",
       "replacesProps": [],
@@ -431,7 +446,10 @@
       "replacesProps": ["bulkActions"],
       "classification": "adapter",
       "subpath": "bulk-actions",
-      "implementation": ["react/src/selection/useSelection.ts"],
+      "implementation": [
+        "react/src/adapterFeatures/selection.tsx",
+        "react/src/selection/useSelection.ts"
+      ],
       "adapterComponents": ["BulkActionBar"],
       "standardPreset": true,
       "note": "Selection bar drawn with the kit's own buttons.",
@@ -617,15 +635,16 @@
         "onSelectionChange",
         "selectionGetId"
       ],
-      "classification": "headless",
+      "classification": "adapter",
       "subpath": "selection",
       "implementation": [
+        "react/src/adapterFeatures/selection.tsx",
         "react/src/features/factories.ts",
         "core/src/features/coreFeatures.ts"
       ],
       "adapterComponents": [],
       "standardPreset": false,
-      "note": "Turns row selection on. The host holds the ids, or the table does. Bulk actions, column selection and selection stats select rows as part of what they do.",
+      "note": "Turns row selection on. The host holds the ids, or the table does. Bulk actions select rows as part of what they do.",
       "requiresConfig": false
     }
   },
@@ -1332,6 +1351,7 @@
     "zeroArgument": [
       "cards",
       "search",
+      "urlState",
       "columnMenu",
       "densityChooser",
       "exportCsv",
