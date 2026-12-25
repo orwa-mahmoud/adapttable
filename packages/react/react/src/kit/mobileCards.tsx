@@ -55,6 +55,7 @@ import { CellContent, CellValue } from "./featureSlots";
 import { MobileTarget } from "./mobileTarget";
 import { type KitUsePartClass, noPartClass } from "./partClass";
 import type { KitDataAttributes } from "./primitives";
+import { ROW_ACTIONS } from "./rowActionsRegion";
 
 /**
  * The list's group header, footer and show-more card, drawn by the
@@ -224,16 +225,6 @@ export interface KitMobileCards<TExtra> {
   readonly FieldValue: ComponentType<KitCardTextProps>;
   /** The card's select control. */
   readonly Select: ComponentType<KitCardSelectProps>;
-  /** A row's actions, sized for touch. */
-  readonly RowActions: <TRow>(props: {
-    readonly minTargetSize: number;
-    readonly row: TRow;
-    readonly actions: ReturnType<typeof resolveRowEditTrigger<TRow>>["actions"];
-    readonly confirm: MobileCardBodyProps<TRow>["confirm"];
-    readonly labels: MobileCardBodyProps<TRow>["labels"];
-    readonly layout: MobileCardBodyProps<TRow>["rowActionsLayout"];
-    readonly render: MobileCardBodyProps<TRow>["renderRowActions"];
-  }) => ReactNode;
   /** The summary card, from the columns that have a summary. */
   readonly SummaryCard: ComponentType<KitSummaryCardProps>;
   /**
@@ -290,7 +281,7 @@ const NO_TREE_TOGGLE = (): void => undefined;
 export function createMobileCards<TExtra>(
   kit: KitMobileCards<TExtra>
 ): <TRow>(props: Readonly<KitMobileCardsProps<TRow, TExtra>>) => ReactElement {
-  const { CardFrame, FieldLabel, FieldValue, Select, RowActions } = kit;
+  const { CardFrame, FieldLabel, FieldValue, Select } = kit;
   const usePartClass = kit.usePartClass ?? noPartClass;
 
   /** Draws one line of a card: the field's label, if any, and its value. */
@@ -527,14 +518,17 @@ export function createMobileCards<TExtra>(
                 className={classOf("card-actions")}
                 style={look.actions}
               >
-                <RowActions
-                  minTargetSize={44}
-                  row={row}
-                  actions={rowEdit.actions}
-                  confirm={confirm}
-                  labels={labels}
-                  layout={rowActionsLayout}
-                  render={renderRowActions}
+                <FeatureSlot
+                  slot={ROW_ACTIONS}
+                  props={{
+                    minTargetSize: 44,
+                    row,
+                    actions: rowEdit.actions,
+                    confirm,
+                    labels,
+                    layout: rowActionsLayout,
+                    render: renderRowActions,
+                  }}
                 />
               </div>
             ) : null

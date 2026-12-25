@@ -21,7 +21,6 @@ import {
 } from "react";
 
 import { Checkbox } from "./primitives";
-import { RowActionButtons } from "./RowActionButtons";
 
 /** The card class the host gave, for the summary card the binding draws. */
 const CardClass = createContext<string | undefined>(undefined);
@@ -194,7 +193,6 @@ const Cards = /* @__PURE__ */ createMobileCards<RadixCardsProps>({
   FieldLabel,
   FieldValue,
   Select,
-  RowActions: RowActionButtons,
   SummaryCard,
   summaryPlacement: "after-list",
   useLook,

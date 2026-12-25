@@ -68,7 +68,6 @@ const MobileCards = createMobileCards<object>({
       onChange={onToggle}
     />
   ),
-  RowActions: () => null,
   SummaryCard: () => null,
   summaryPlacement: "after-list",
   useLook: () => LOOK,
@@ -208,7 +207,6 @@ describe("a card's title line", () => {
       FieldLabel: ({ labelled: _labelled, ...rest }) => <span {...rest} />,
       FieldValue: ({ labelled: _labelled, ...rest }) => <span {...rest} />,
       Select: () => null,
-      RowActions: () => null,
       SummaryCard: () => null,
       summaryPlacement: "after-list",
       useLook: () => LOOK,
