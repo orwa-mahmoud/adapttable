@@ -87,12 +87,7 @@ export function warnMissingCode(
 function warnUndrawnSelection(
   options: Readonly<Record<string, unknown>>
 ): void {
-  const { bulkActions, selectedIds, defaultSelectedIds } = options;
-  // These two select columns and count cells; neither asks for row checkboxes.
-  const selectable =
-    options.selectable === true &&
-    options.columnSelectionCheckbox !== true &&
-    options.selectionStats !== true;
+  const { bulkActions, selectable, selectedIds, defaultSelectedIds } = options;
   devWarn(() =>
     Array.isArray(bulkActions)
       ? missingFeature({

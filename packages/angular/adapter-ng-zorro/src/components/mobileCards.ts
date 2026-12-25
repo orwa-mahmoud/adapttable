@@ -15,8 +15,6 @@ import {
 import { NzCardModule } from "ng-zorro-antd/card";
 import { NzDescriptionsModule } from "ng-zorro-antd/descriptions";
 
-import { AdaptRowActions } from "./rowActionButtons";
-
 /**
  * NG-ZORRO draws a card's action bar as a list with one entry. The card is
  * itself an entry of the table's list, so the bar is plain layout to a screen
@@ -45,7 +43,6 @@ export class AdaptPlainActionBar {
   imports: [
     AdaptMobileStructure,
     AdaptPlainActionBar,
-    AdaptRowActions,
     NgTemplateOutlet,
     NzCardModule,
     NzDescriptionsModule,

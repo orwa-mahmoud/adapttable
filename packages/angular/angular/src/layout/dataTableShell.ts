@@ -30,7 +30,6 @@ import {
   injectFullscreen,
   injectIsMobile,
   injectPrefersReducedMotion,
-  injectRowMutations,
   injectTableDataLean,
   type LiveEditConflictInput,
   type MaybeSignalOptional,
@@ -151,7 +150,6 @@ import {
   TREE_CELL,
   VIEWS_FEATURE,
   warnUnappliedColumnLayout,
-  withRowMutationActions,
   withRowPinActions,
 } from "@adapttable/core/binding";
 import { DOCUMENT, type NgComponentOutlet } from "@angular/common";
@@ -211,6 +209,7 @@ import { warnMissingCode } from "./missingCode";
 import {
   warnMissingCards,
   warnMissingEditing,
+  warnMissingRowActions,
   warnMissingSearch,
 } from "./missingFeatures";
 import { wireScrollReset } from "./scrollReset";
@@ -255,41 +254,6 @@ export interface TableEmptyContext {
 /** A required kit-rendered surface exposes its native scroll element. @public */
 export interface DataTableSurface {
   readonly scrollElement: () => HTMLElement | null | undefined;
-}
-
-/**
- * Host-owned row mutations, while row actions wire an add, duplicate or
- * delete handler.
- */
-function rowMutationsFor<TRow>(
-  resources: FeatureResources,
-  options: Readonly<Record<string, unknown>>,
-  labels: Signal<Required<TableLabels>>
-): Signal<RowMutationsState<TRow>> | undefined {
-  const { onAddRow, onDuplicateRow, onDeleteRow, confirmDeleteRow } = options;
-  if (
-    onAddRow === undefined &&
-    onDuplicateRow === undefined &&
-    onDeleteRow === undefined
-  ) {
-    return undefined;
-  }
-  return resources.use(
-    "mutations",
-    [onAddRow, onDuplicateRow, onDeleteRow, confirmDeleteRow],
-    (injector) =>
-      injectRowMutations<TRow>(
-        computed(() => ({
-          onAddRow: onAddRow as (() => unknown) | undefined,
-          onDuplicateRow: onDuplicateRow as
-            ((row: TRow) => unknown) | undefined,
-          onDeleteRow: onDeleteRow as ((row: TRow) => unknown) | undefined,
-          confirmDeleteRow: confirmDeleteRow as boolean | undefined,
-          labels: labels(),
-        })),
-        { injector: injector }
-      )
-  );
 }
 
 /**
@@ -479,7 +443,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly classNames = input<DataTableClassNames>({});
   /** Replace a card's fields while preserving its interactive shell. */
   readonly renderCard = input<MobileCardRenderer<TRow>>();
-  /** Replace row actions on desktop and cards with a template or component. */
+  /**
+   * Replace the row actions of `rowActions()` and `rowPinning()`, on desktop
+   * and cards, with a template or component.
+   */
   readonly renderRowActions = input<RowActionsRenderer<TRow>>();
   /** Activate a row by clicking its body, Enter or Space. */
   readonly onRowClick = input<(row: TRow) => void>();
@@ -1361,6 +1328,26 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           { injector }
         )
       );
+      resources.use("missing-row-actions", [], (injector) =>
+        effect(
+          () => {
+            const composed = liveFeatures();
+            warnMissingRowActions({
+              options: liveOptions(),
+              renderRowActions: this.renderRowActions(),
+              run: featureImplementation(
+                composed,
+                FEATURE_IMPLEMENTATIONS.rowActions
+              ),
+              drawn: featureImplementation(
+                composed,
+                FEATURE_IMPLEMENTATIONS.rowActionButtons
+              ),
+            });
+          },
+          { injector }
+        )
+      );
     }
     this.noticeMissingEditing(resources, liveFeatures);
     const data = resources.use("data", [], (injector) =>
@@ -1596,17 +1583,21 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const confirm: ConfirmHandler = (request) => {
       (this.confirm() ?? defaultConfirm)(request);
     };
-    const rowMutations = rowMutationsFor<TRow>(
-      resources,
-      featureOptions,
-      table.labels
+    const rowActionsCode = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.rowActions
     );
-    const rowActions = computed(() =>
-      withRowMutationActions({
-        host: featureOptions.rowActions as RowAction<TRow>[] | undefined,
-        mutations: rowMutations?.().actions ?? [],
-        actionsHidden: table.layout().isHidden(ACTIONS_COLUMN_KEY),
-      })
+    const rowActions = resources.use(
+      "row-actions",
+      [
+        rowActionsCode,
+        featureOptions.rowActions,
+        featureOptions.onAddRow,
+        featureOptions.onDuplicateRow,
+        featureOptions.onDeleteRow,
+        featureOptions.confirmDeleteRow,
+      ],
+      (injector) => rowActionsCode?.<TRow>(table, featureOptions, injector)
     );
     const history = resources.use(
       "history",
@@ -2090,8 +2081,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     // The pin entries ride the actions column beside the host's actions.
     const mergedActions = computed(() =>
       withRowPinActions({
-        rowActions: rowActions().rowActions,
-        hasRowActions: rowActions().hasRowActions,
+        rowActions: rowActions?.merged().rowActions,
+        hasRowActions: rowActions?.merged().hasRowActions ?? false,
         pinning: pinning?.() !== undefined,
         pins: pinning?.()?.actions ?? [],
         actionsHidden: table.layout().isHidden(ACTIONS_COLUMN_KEY),
@@ -2504,7 +2495,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       stickyHead,
       reportHeaderHeight,
       toolbarEntry: computed(() => ({ labels: table.labels() })),
-      rowMutations,
+      rowMutations: rowActions?.mutations,
       groupingPanel,
       get reorder() {
         return reorderHidden() ? undefined : reorder;
@@ -2525,6 +2516,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       editableCells,
       showActions,
       actionsCells,
+      rowActionButtons: featureImplementation(
+        features,
+        FEATURE_IMPLEMENTATIONS.rowActionButtons
+      ),
       rowActionHint: featureImplementation(
         features,
         FEATURE_IMPLEMENTATIONS.rowActionHint

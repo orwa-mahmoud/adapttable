@@ -8,11 +8,17 @@ import {
   FEATURE_IMPLEMENTATIONS,
   FIND_IN_TABLE_IMPLEMENTATION,
   injectExportCsv,
+  rowActionsModel,
   type SearchImplementation,
   selectionModel,
   tableExport,
 } from "@adapttable/angular";
-import { type ExportWriter, type FilterDef } from "@adapttable/core";
+import {
+  type ExportWriter,
+  type FilterDef,
+  type RowAction,
+  type RowActionsLayout,
+} from "@adapttable/core";
 import {
   coreCards,
   coreExportCsv as neutralExportCsv,
@@ -20,6 +26,7 @@ import {
   coreFilters as neutralFilters,
   coreFindInTable as neutralFindInTable,
   coreHeaderFilters as neutralHeaderFilters,
+  coreRowActions,
   coreSearch,
   FILTER_ENGINE,
   FILTER_ENGINE_IMPL,
@@ -90,6 +97,90 @@ export function withSelectionCheckbox(
     withFeatureCode(feature, FEATURE_IMPLEMENTATIONS.selection, selectionModel),
     FEATURE_IMPLEMENTATIONS.selectionCheckbox,
     checkbox
+  );
+}
+
+/**
+ * What a kit draws a row's actions with.
+ *
+ * @public
+ */
+export interface RowActionsDrawn {
+  /** The strip and the menu. It extends `AdaptRowActionsHost`. */
+  readonly buttons: Type<unknown>;
+  /** Why an action is blocked. Without one, its button's title says so. */
+  readonly hint?: Type<unknown>;
+}
+
+/**
+ * Options for a kit's `rowActions()`.
+ *
+ * @public
+ */
+export interface RowActionsFeatureOptions<TRow> {
+  /** A strip of buttons (the default), or a menu behind one button. */
+  readonly layout?: RowActionsLayout;
+  /** Ask the host to create a row from the toolbar. */
+  readonly onAddRow?: () => unknown;
+  /** Duplicate a row: adds a Duplicate action. */
+  readonly onDuplicateRow?: (row: TRow) => void;
+  /** Delete a row: adds a Delete action, confirmed unless told not to. */
+  readonly onDeleteRow?: (row: TRow) => void;
+  /** Ask before Delete. Defaults to `true`. */
+  readonly confirmDeleteRow?: boolean;
+}
+
+/**
+ * A trailing actions column, drawn by a kit: what its `rowActions()` returns.
+ *
+ * @param drawn - The kit's buttons, and its hint for a blocked action.
+ * @param actions - The row actions.
+ * @param options - See {@link RowActionsFeatureOptions}.
+ * @returns The feature.
+ *
+ * @public
+ */
+export function rowActionsFeature<TRow>(
+  drawn: RowActionsDrawn,
+  actions: readonly RowAction<TRow>[],
+  { layout, ...options }: RowActionsFeatureOptions<TRow>
+): AdaptTableFeature {
+  const base: AdaptTableFeature = coreRowActions(actions, options);
+  const feature = withFeatureCode(
+    withRowActionButtons(base, drawn.buttons),
+    FEATURE_IMPLEMENTATIONS.rowActions,
+    rowActionsModel
+  );
+  return {
+    ...(drawn.hint
+      ? withFeatureCode(
+          feature,
+          FEATURE_IMPLEMENTATIONS.rowActionHint,
+          drawn.hint
+        )
+      : feature),
+    apply: (input) => ({ ...base.apply?.(input), rowActionsLayout: layout }),
+  };
+}
+
+/**
+ * A feature that puts actions in the actions column, with the kit's buttons.
+ * A kit's `rowPinning()` is built with it.
+ *
+ * @param feature - The feature to extend.
+ * @param buttons - The kit's buttons. They extend `AdaptRowActionsHost`.
+ * @returns The extended feature.
+ *
+ * @public
+ */
+export function withRowActionButtons(
+  feature: AdaptTableFeature,
+  buttons: Type<unknown>
+): AdaptTableFeature {
+  return withFeatureCode(
+    feature,
+    FEATURE_IMPLEMENTATIONS.rowActionButtons,
+    buttons
   );
 }
 

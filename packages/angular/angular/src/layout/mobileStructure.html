@@ -178,15 +178,12 @@
                 }
                 @if (actionsCell.actions.length > 0) {
                   <ng-container
-                    [ngTemplateOutlet]="kit.rowActions"
-                    [ngTemplateOutletContext]="{
+                    [ngComponentOutlet]="v.rowActionButtons ?? null"
+                    [ngComponentOutletInputs]="{
+                      view: v,
                       row: entry.row,
                       actions: actionsCell.actions,
-                      confirm: v.confirm,
-                      labels: v.table.labels(),
-                      layout: v.rowActionsLayout,
-                      render: v.renderRowActions(),
-                      classNames: classes,
+                      minTargetSize: 44,
                     }"
                   />
                 }

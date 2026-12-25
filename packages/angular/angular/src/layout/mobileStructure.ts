@@ -3,8 +3,7 @@
  *
  * The list, the virtual spacer, the group and summary cards, and the field
  * loop live here. A kit fills the slots that are actually its own elements:
- * the spacer mark, the card surface, a field row when the kit
- * draws one, and the row actions.
+ * the spacer mark, the card surface, and a field row when the kit draws one.
  */
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
@@ -40,7 +39,6 @@ import { AdaptMobileCardsModel } from "./mobileCardsModel";
  */
 export interface AdaptMobileSlots {
   readonly spacer: TemplateRef<unknown>;
-  readonly rowActions: TemplateRef<unknown>;
   readonly card?: TemplateRef<unknown>;
   readonly field?: TemplateRef<unknown>;
 }

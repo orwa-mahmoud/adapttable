@@ -462,16 +462,11 @@
                 }
                 @if (actionsCell.actions.length > 0) {
                   <ng-container
-                    [ngTemplateOutletInjector]="slotInjector()"
-                    [ngTemplateOutlet]="kit.rowActions"
-                    [ngTemplateOutletContext]="{
+                    [ngComponentOutlet]="v.rowActionButtons ?? null"
+                    [ngComponentOutletInputs]="{
+                      view: v,
                       row: entry.row,
                       actions: actionsCell.actions,
-                      confirm: v.confirm,
-                      labels: v.table.labels(),
-                      layout: v.rowActionsLayout,
-                      render: v.renderRowActions(),
-                      classNames: v.classNames(),
                     }"
                   />
                 }

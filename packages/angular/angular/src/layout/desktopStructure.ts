@@ -180,8 +180,6 @@ export interface AdaptDesktopSlots {
   readonly headerCaption: TemplateRef<unknown>;
   /** The rename control. Outlets the caption. */
   readonly headerRename: TemplateRef<unknown>;
-  /** The row's action controls. */
-  readonly rowActions: TemplateRef<unknown>;
 }
 
 /**

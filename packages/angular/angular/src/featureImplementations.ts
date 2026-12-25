@@ -59,6 +59,7 @@ import type { groupingModel } from "./grouping/groupingModel";
 import type { groupingPanelModel } from "./grouping/groupingPanelModel";
 import type { injectGroupPaging } from "./grouping/groupPaging";
 import type { FeatureNoticesImplementation } from "./layout/featureNotices";
+import type { rowActionsModel } from "./rows/rowActionsModel";
 import type { injectRowPinning } from "./rows/rowPinning";
 import type { rowPinningModel } from "./rows/rowPinningModel";
 import type { rowReorderModel } from "./rows/rowReorderModel";
@@ -310,6 +311,13 @@ export const FEATURE_IMPLEMENTATIONS = {
   groupingPanelModel: featureStateKey<typeof groupingPanelModel>(
     "grouping-panel-model"
   ),
+  /** Runs the host's row actions over the table, from `rowActions()`. */
+  rowActions: featureStateKey<typeof rowActionsModel>("row-actions"),
+  /**
+   * Draws a row's actions, from a kit's `rowActions()` and `rowPinning()`. It
+   * extends `AdaptRowActionsHost`.
+   */
+  rowActionButtons: featureStateKey<Type<unknown>>("row-action-buttons"),
   /**
    * Draws the reason a row action is blocked beside its button, from a kit's
    * `rowActions()`. Its inputs are `reason`, `button` and `item`.

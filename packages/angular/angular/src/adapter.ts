@@ -399,6 +399,7 @@ export {
   rowActionIcon,
   rowActionItems,
 } from "./rows/rowActionIcon";
+export { AdaptRowActionsHost } from "./rows/rowActionsHost";
 export {
   injectRowMoveMenuSession,
   type RowMoveMenuSession,
@@ -739,7 +740,11 @@ export {
   coreFiltersOn,
   coreFindInTable,
   coreHeaderFilters,
+  type RowActionsDrawn,
+  rowActionsFeature,
+  type RowActionsFeatureOptions,
   searchFeature,
+  withRowActionButtons,
   withSelectionCheckbox,
 } from "./kitFeatures";
 export type {
