@@ -195,6 +195,21 @@ The command moves the imports and adds `selection()` where a table had the
 checkboxes. It names a `feature(id, { selectable: true })` or
 `feature(id, { bulkActions })`: compose the kit's factory in its place.
 
+## Take row pins from the kit
+
+The buttons that pin a row come with the kit's `rowPinning()`. The factory on
+`@adapttable/angular/features` pins rows and draws none:
+
+```diff
+- import { rowPinning } from "@adapttable/angular/features";
++ import { rowPinning } from "@adapttable/angular-material/row-pinning";
+```
+
+The command moves the import. It names a feature written by hand that sets
+`rowActions`: compose the kit's `rowActions()` in its place.
+`[renderRowActions]` replaces the actions that `rowActions()` or `rowPinning()`
+supplies, so a table that passes it composes one of the two.
+
 ## Extend the kit's status strip
 
 The strip below the table comes with `statusBar()` or `selectionStats()`. A
@@ -229,6 +244,11 @@ A kit built on `@adapttable/angular/adapter` makes its `cards()` with
 Its row checkbox extends `AdaptSelectionCheckboxHost` and joins `selection()` and
 `bulkActions()` through `withSelectionCheckbox(feature, Checkbox)`, in place of the
 `checkbox` slot of `AdaptDesktopSlots` and `AdaptMobileSlots`.
+
+Its row buttons and menu extend `AdaptRowActionsHost`, in place of the `rowActions`
+slot of `AdaptDesktopSlots` and `AdaptMobileSlots`. `rowActionsFeature` builds the
+kit's `rowActions()`, and `withRowActionButtons` gives `rowPinning()` the same
+buttons.
 
 A `FilterEngine` written by hand also provides `createTableFilters`, from
 `@adapttable/core/binding`.
