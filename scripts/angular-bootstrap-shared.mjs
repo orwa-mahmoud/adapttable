@@ -100,8 +100,8 @@ export const EDITS = {
   ],
   "command-palette/palette.ts": [
     [
-      "      titleId: this.titleId,\n",
-      '      titleId: this.titleId,\n      dir: () => this.props().dir ?? "ltr",\n',
+      "      onClose: () => this.props().onClose(),\n",
+      '      onClose: () => this.props().onClose(),\n      dir: () => this.props().dir ?? "ltr",\n',
     ],
   ],
   "src/components/filterTreeBuilder.ts": [

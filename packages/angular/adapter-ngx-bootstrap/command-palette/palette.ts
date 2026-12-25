@@ -62,8 +62,8 @@ class AdaptCommandSurface {
       content: () => this.content(),
       container: () => this.element.nativeElement,
       titleId: this.titleId,
-      dir: () => this.props().dir ?? "ltr",
       onClose: () => this.props().onClose(),
+      dir: () => this.props().dir ?? "ltr",
     });
   }
 }
