@@ -368,7 +368,7 @@ its strip state as `GROUPING_PANEL_VIEW_STATE`, and the tree its
 hierarchy as `TREE_STATE` (`TreeState`), and the live column layout its
 sizing actions as `COLUMN_SIZING_STATE` (`ColumnSizingState`); `SAVED_VIEWS` (`SavedViewsSlotProps`),
 `GRID_FOCUS_ANNOUNCER`, the filter surfaces `FILTER_POPOVER` / `FILTER_DRAWER`
-(`FilterOverlaySlotProps`) with `FiltersFormSlotProps` and
+(`FilterOverlaySlotProps`) with `FiltersFormSlotProps`, `FILTERS_CONTROL` (the toolbar's Filters button) and
 `ActiveFilterChipsSlotProps`, and `CHROME_BODY` (`ChromeBodySlotProps`), which
 `virtualize` fills with the windowed body a plain table never downloads —
 `ChromeBodyGate` is what asks for it, falling back to the plain body. A kit
@@ -1093,6 +1093,10 @@ remember)` reads a group's rows once and again only when they or a value the
   and generated callbacks. A custom `FilterEngine` may omit it; to refresh
   predicate meaning within the same engine, it supplies a new key. The data
   controller also tracks engine replacement and host-predicate presence.
+  A `FilterEngine` brings the filter half of the controller with it, as
+  `createTableFilters` (`TableFilters`), so a table without filters loads none
+  of it. An engine written by hand sets the member to `createTableFilters` from
+  `@adapttable/core/binding`.
 - `ResponseAggregateOps` / `ResponseAggregateOpsInput` /
   `createResponseAggregateOps` — which aggregate
   operations the rows on screen were computed with: `remember` each request's
@@ -3105,6 +3109,7 @@ options those factories set.
 | `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
 | `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins and widths of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                                  |
 | `cards()`                      | On each kit's `/cards` entry: the rows as cards on a phone, and the sort choice beside them. Without it the table scrolls sideways there.                                                                                            |
+| `search()`                     | On each kit's `/search` entry: the toolbar's search field, its delay and its search when focus leaves it. Without it the table has no search field.                                                                                  |
 | `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
 | `RowDetailFeatureOptions`      | What `rowDetail` and `nestedTable` take in React and Vue, from the same `/features` entry: which panels start open, and `expandedRowIds` with `onExpandedRowIdsChange` for an app that holds the open rows.                          |
 | `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
@@ -3610,19 +3615,25 @@ hook returning `KitCardsLook`, the card element's props and the list
 elements; the component takes `KitMobileCardsProps`.
 
 `createToolbar(kit)` builds the toolbar in its fixed order: the host's start
-slot, search, the sort choice `cards()` fills, the host's toolbar content, the
+slot, the field `search()` fills, the sort choice `cards()` fills, the host's toolbar content, the
 filters button and its popover, the saved-views and columns menus, the
 features' extras, add-row, the host's end slot and rows-per-page. A
-`KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`), `Search`
-(`KitToolbarSearchProps`), `Button`, `FiltersButton` (`KitFiltersButtonProps`), `RowsPerPage`
+`KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`), `Button`, `FiltersButton` (`KitFiltersButtonProps`), `RowsPerPage`
 (`KitRowsPerPageProps`), and whether its filters popover anchors to the
 button or wraps it.
+
+`createAdapterSearchFeature(SearchField)` turns the kit's search field
+(`KitToolbarSearchProps`) into `search()`, which fills `SEARCH_FIELD`
+(`SearchFieldProps`).
 
 `createSortChoice(kit)` builds the sort choice from a `KitSortChoice`: the
 kit's `SortSelect` (`KitToolbarSortProps`) and `Button`.
 `createAdapterCardsFeature` (`AdapterCardsComponents` in) turns it and the
 kit's card list into `cards()`, which fills `CARDS_BODY` (`CardsBodyProps`,
 drawn by a `CardsBodyDraw`) and `SORT_CHOICE` (`SortChoiceProps`).
+
+A table the binding draws is a `TableCore` (`TableCoreOptions` in):
+`UseDataTableResult` without the search box, which the field holds itself.
 
 `createGroupHeader(kit)` returns `GroupHeaderRow` and `GroupHeaderCard`: a
 group's toggle (none on a footer or "show more"), select-all, label, count,
@@ -4337,12 +4348,17 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `rowReorder` (`RowReorderImplementation`), `grouping`
   (`GroupingImplementation`), `groupingPanel` (`GroupingPanelImplementation`),
   `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`),
-  `virtualize` (`VirtualizeImplementation`) and `cards` (`CardsImplementation`:
-  the kit's card `list` and its toolbar `sortChoice`). Functions that run an
+  `virtualize` (`VirtualizeImplementation`), `cards` (`CardsImplementation`:
+  the kit's card `list` and its toolbar `sortChoice`) and `search`
+  (`SearchImplementation`: the box's `field`, a `SearchField`, and the kit's
+  `control`). Functions that run an
   implementation over the table travel under `groupingModel`,
   `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`.
   The row selection travels under `selection` (`selectionModel`), and the kit's
-  checkbox for it under `selectionCheckbox`. What the table draws for filters
+  checkbox for it under `selectionCheckbox`. The host's row actions travel under
+  `rowActions` (`rowActionsModel`, a `RowActionsRuntime`), the kit's buttons for
+  them under `rowActionButtons`, and its hint for a blocked action under
+  `rowActionHint`. What the table draws for filters
   travels under `filtersView`. The built-in
   factories file these, and `withFeatureImplementation` adds the matching
   function to an implementation of your own, and what joins `findInTable` and
@@ -4355,7 +4371,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   code of the options its patch sets: the filters' view for `filters` and
   `headerFilters`, and the column layout for `resizableColumns`,
   `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`,
-  and the row selection for `selectable` and `bulkActions`.
+  the row selection for `selectable` and `bulkActions`, and what runs row
+  actions for `rowActions`.
   The filter engine travels under core's `FILTER_ENGINE` key. The adapter
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
@@ -4363,9 +4380,16 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `cardsFeature({ list, sortChoice })` is what a kit's `cards()` returns. The
   list extends `AdaptMobileCardsHost`; the sort choice extends
   `AdaptSortChoiceHost`, which holds its options and what a choice does.
+- `searchFeature(control)` is what a kit's `search()` returns. The control
+  extends `AdaptSearchHost` and binds `view().table.searchInputAttrs()`.
 - `withSelectionCheckbox(feature, checkbox)` is what a kit's `selection()` and
   `bulkActions()` are built with: it files the row selection and the kit's
   checkbox, which extends `AdaptSelectionCheckboxHost`.
+- `rowActionsFeature({ buttons, hint }, actions, options)` is what a kit's
+  `rowActions()` returns (`RowActionsDrawn`, `RowActionsFeatureOptions`), and
+  `withRowActionButtons(feature, buttons)` what its `rowPinning()` is built
+  with. The buttons extend `AdaptRowActionsHost`, which holds the resolved
+  actions, the host's own renderer and the labels.
 - Angular kits turn the keyboard grid on by composing `cellNavigation()`.
   Filter placement is a feature option: `filters(defs, { mode })` and
   `headerFilters({ closeOnSelect })`.
@@ -4973,7 +4997,7 @@ and renders search, sorting,
 paging, the phone card layout, row selection and keyboard cell navigation
 with the `data-adapttable-part` names every kit shares. `AdaptDesktopTable`
 and `AdaptMobileCards` are the internal desktop body and phone card list;
-`AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `injectSelection` (`SelectionInjectOptions`) is row selection outside a table, and `computedColumn` (`AngularComputedColumnSpec`) a derived column. Every `inject*` that runs outside an injection context takes `InjectorOptions`, naming the injector to run in. `AdaptTableSkeleton` is the first-load
+`AdaptSortChoice`, `AdaptSelectionCheckbox` and `AdaptRowActions` are what the kit's `cards()`, `selection()` and `rowActions()` draw: the toolbar's sort choice, the row checkbox and the action buttons. `AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `injectSelection` (`SelectionInjectOptions`) is row selection outside a table, and `computedColumn` (`AngularComputedColumnSpec`) a derived column. Every `inject*` that runs outside an injection context takes `InjectorOptions`, naming the injector to run in. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
 A `#tableFooter` template renders between the rows and the pager; `#loading`,

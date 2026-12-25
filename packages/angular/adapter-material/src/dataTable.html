@@ -38,22 +38,11 @@
       @if (toolbarStart(); as start) {
         <ng-container [ngTemplateOutlet]="start" />
       }
-      @if (searchable()) {
-        <div data-adapttable-part="search-field">
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <span
-              matPrefix
-              data-adapttable-part="search-icon"
-              style="display: inline-flex; padding-inline: 12px 8px"
-            >
-              <svg [adaptIcon]="searchIcon"></svg> </span
-            ><input
-              [attr.aria-label]="v.table.labels().search"
-              matInput
-              data-adapttable-part="search"
-              [adaptAttrs]="v.table.searchInputAttrs()"
-          /></mat-form-field>
-        </div>
+      @if (searchable() && v.search; as field) {
+        <ng-container
+          [ngComponentOutlet]="field.control"
+          [ngComponentOutletInputs]="{ view: v }"
+        />
       }
       @if (v.cards; as cards) {
         <ng-container

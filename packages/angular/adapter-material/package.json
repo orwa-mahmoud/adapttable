@@ -117,6 +117,10 @@
       "types": "./dist/types/adapttable-angular-material-fit-columns.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-material-fit-columns.mjs"
     },
+    "./search": {
+      "types": "./dist/types/adapttable-angular-material-search.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-material-search.mjs"
+    },
     "./selection": {
       "types": "./dist/types/adapttable-angular-material-selection.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-material-selection.mjs"

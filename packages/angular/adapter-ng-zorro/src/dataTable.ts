@@ -25,7 +25,6 @@ import { NZ_CONFIG } from "ng-zorro-antd/core/config";
 import { NzEmptyModule } from "ng-zorro-antd/empty";
 import { NzFlexModule } from "ng-zorro-antd/flex";
 import { NZ_I18N } from "ng-zorro-antd/i18n";
-import { NzInputModule } from "ng-zorro-antd/input";
 import { NzSpinModule } from "ng-zorro-antd/spin";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
@@ -51,7 +50,6 @@ export type {
     BidiModule,
     NzEmptyModule,
     NzFlexModule,
-    NzInputModule,
     NzSpinModule,
     NgComponentOutlet,
     NgTemplateOutlet,
