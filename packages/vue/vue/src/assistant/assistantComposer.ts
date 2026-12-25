@@ -46,7 +46,7 @@ export interface AssistantComposerProps extends Pick<
 > {
   readonly slots: TableAssistantSlots;
   readonly onSend?: () => void;
-  /** Runs an example; the same function while the assistant is the same. */
+  /** Runs an example; the same function while the assistant runs them the same way. */
   readonly onExample: (id: string) => void;
 }
 /** Whether a turn is under way, which the composer offers to stop. */

@@ -917,11 +917,14 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
       });
     };
     // The menu goes with the choice, and its button rests while the turn runs.
-    // A kit's menu closes when this function changes, so it is kept.
+    // A kit's menu closes when this function changes, so it is kept while the
+    // assistant runs its examples the same way: its view is a new object
+    // after every change.
+    const runner = computed(() => props.assistant.runSuggestion);
     const runExample = computed(() => {
-      const { assistant } = props;
+      const run = runner.value;
       return (id: string): void => {
-        void assistant.runSuggestion(id);
+        void run.call(props.assistant, id);
         scheduleTick(focusComposer);
       };
     });

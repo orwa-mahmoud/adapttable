@@ -35,6 +35,8 @@ export interface ShortcutsMenu {
    * the table is put away.
    */
   readonly draw: () => (() => boolean) | null;
+  /** The same for a menu that is drawn before its table is on the page. */
+  readonly ticket: () => () => boolean;
 }
 
 /**
@@ -54,8 +56,10 @@ export function useShortcutsMenu(
   const open = shallowRef(false);
   let generation = 0;
   watch(
+    // Read through functions: Vue runs a watcher of the ref itself for every
+    // new list, whatever its ids.
     [
-      active,
+      () => active.value,
       () => props.disabled,
       () => assistantExampleIds(props.items),
       () => props.onSelect,
@@ -66,6 +70,10 @@ export function useShortcutsMenu(
     },
     { flush: "sync" }
   );
+  const ticket = (): (() => boolean) => {
+    const drawn = generation;
+    return () => active.value && !props.disabled && drawn === generation;
+  };
   return {
     open,
     trigger,
@@ -77,11 +85,8 @@ export function useShortcutsMenu(
       open.value = false;
       trigger.value?.focus({ preventScroll: true });
     },
-    draw: () => {
-      if (!active.value) return null;
-      const ticket = generation;
-      return () => active.value && !props.disabled && ticket === generation;
-    },
+    draw: () => (active.value ? ticket() : null),
+    ticket,
   };
 }
 

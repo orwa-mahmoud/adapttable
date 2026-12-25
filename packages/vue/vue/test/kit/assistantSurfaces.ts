@@ -172,6 +172,41 @@ export function assistantSurfacesTests(
       expect(document.activeElement).toBe(element(part("assistant-input")));
     });
 
+    it("keeps the shortcuts open when the same ones are offered again, and closes them for others", async () => {
+      const first = view();
+      const assistant = shallowRef(first);
+      mount(() =>
+        h(kit.TableAssistant, {
+          assistant: assistant.value,
+          open: true,
+          onOpenChange: vi.fn(),
+          presentation: "panel",
+        })
+      );
+      await flush();
+      element<HTMLButtonElement>(part("assistant-examples-menu")).click();
+      await flush();
+      const shortcut = element(part("assistant-examples-item"));
+      // A new view with a list of its own, as after every change in the assistant.
+      assistant.value = {
+        ...first,
+        messages: [{ id: "m1", role: "user", text: "Hello" }],
+        suggestions: first.suggestions.map((item) => ({ ...item })),
+      };
+      await flush();
+      await flush();
+      expect(document.querySelector('[role="menu"]')).not.toBeNull();
+      expect(shortcut.isConnected).toBe(true);
+      assistant.value = {
+        ...assistant.value,
+        suggestions: [{ id: "two", title: "Sort by team" }],
+      };
+      await vi.waitFor(() =>
+        expect(document.querySelector('[role="menu"]')).toBeNull()
+      );
+      expect(first.runSuggestion).not.toHaveBeenCalled();
+    });
+
     it("keeps approval decisions scoped to the current proposal", async () => {
       const first = vi.fn();
       const second = vi.fn();

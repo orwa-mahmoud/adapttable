@@ -52,6 +52,7 @@ Vue tables use more of their library's own components, and phone cards read at a
 - The page scrolls back to the table's top when the search, sort, filters or page change while that top is out of view. `scrollTopGap` sets the space above it, and `scrollToTopOnChange={false}` turns it off.
 - With `headerFilters()`, the filter panel keeps the AND/OR builder and leaves the fields to the headers; phone cards keep the fields in the panel. `filters(defs, { fields: true })` keeps them in both.
 - **Vuetify**: the Columns menu puts the focus in its search field once, as it opens, and leaves it alone when the list scrolls.
+- The assistant's shortcuts menu stays open when the assistant offers the same shortcuts again, and closes when they change. Reka UI's selects report their list as open or closed once for each change. `classNames` on `SavedViewsPanel` no longer appears as an attribute on the panel in Quasar, Reka UI, Ark UI, Headless UI and shadcn-vue.
 - **Element Plus, Quasar, Reka UI and shadcn-vue**: a dialog or a field of your own that a row's action or move opens keeps the focus while the menu closes.
 
 A library's date picker loads with the first date field, and in BootstrapVue Next and shadcn-vue the tooltip with the first hinted control in use, so a table with other filters carries neither.
