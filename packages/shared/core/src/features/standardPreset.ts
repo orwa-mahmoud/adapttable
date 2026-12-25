@@ -7,6 +7,7 @@
  * when filters are given. The binding supplies the factories (its own,
  * drawing its own controls); this owns the list.
  */
+import type { UrlStateOptions } from "./coreFeatures";
 import { columnLayoutFamilyList, filteringFamilyList } from "./featureFamilies";
 
 /**
@@ -30,6 +31,11 @@ export interface CoreStandardFeatureOptions<TBulk, TFilter, TViews> {
    * Ctrl/Cmd+F inside the table and from a `?find=` link.
    */
   readonly findButton?: boolean;
+  /**
+   * The address namespace and adapter of the view. `false` keeps the view in
+   * memory.
+   */
+  readonly urlState?: UrlStateOptions | false;
 }
 
 /**
@@ -64,6 +70,12 @@ export interface CoreStandardFeatureFactories<
   readonly resizableColumns: () => TFeature;
   /** Status bar. */
   readonly statusBar: () => TFeature;
+  /** Cards on a narrow screen. */
+  readonly cards?: () => TFeature;
+  /** The search field. */
+  readonly search?: () => TFeature;
+  /** The view kept in the address. */
+  readonly urlState?: (options?: UrlStateOptions) => TFeature;
   /** Grouping configured by the preset option. */
   readonly grouping: (groupBy: string | readonly string[]) => TFeature;
   /** Selection bulk actions configured by the preset option. */
@@ -87,7 +99,13 @@ export function standardFeatureList<TFeature, TBulk, TFilter, TViews>(
   factories: CoreStandardFeatureFactories<TFeature, TBulk, TFilter, TViews>,
   options: CoreStandardFeatureOptions<TBulk, TFilter, TViews> = {}
 ): TFeature[] {
+  const { cards, search, urlState } = factories;
   return [
+    ...(cards ? [cards()] : []),
+    ...(search ? [search()] : []),
+    ...(urlState && options.urlState !== false
+      ? [urlState(options.urlState)]
+      : []),
     ...columnLayoutFamilyList(factories),
     factories.densityChooser(),
     factories.exportCsv(),
