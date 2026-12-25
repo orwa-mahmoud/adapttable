@@ -223,16 +223,15 @@ Committed but **generated — never hand-edit**:
   `node scripts/angular-bootstrap-shared.mjs`. Edit the ng-bootstrap file →
   regenerate → commit both; `scripts/angular-bootstrap-shared.test.mjs` fails
   the gate when they disagree.
-- `packages/angular/adapter-{ng,ngx}-bootstrap/styles.css` — Bootstrap scoped
-  to the kit, plus the rules of `scripts/angular-bootstrap-kit.css`. Edit that
-  sheet → `pnpm styles` in both kits → commit all three.
 - `packages/*/CHANGELOG.md` — written by changesets only.
 - `pnpm-lock.yaml`.
 
 Generated at build time and gitignored: `apps/docs/src/content/docs/` and
 `apps/docs/public/llms*.txt` (from `sync-docs.mjs` — the canonical markdown
 is root `docs/`; always edit there), plus `dist/`, `coverage/`, `.astro/`,
-`.turbo/`.
+`.turbo/`. `packages/angular/adapter-{ng,ngx}-bootstrap/styles.css` is also
+written by each kit's build: Bootstrap scoped to the kit, plus the rules of
+`scripts/angular-bootstrap-kit.css`, which is the sheet to edit.
 
 Hand-written: root `docs/*.md`, `llms.txt` (the llmstxt.org index), README.
 

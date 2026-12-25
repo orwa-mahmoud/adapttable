@@ -42,6 +42,30 @@
       "dependsOn": ["^build", "build"],
       "outputs": ["coverage/**"]
     },
+    "@adapttable/ng-bootstrap#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "styles.css"]
+    },
+    "@adapttable/ng-bootstrap#test": {
+      "dependsOn": ["^build", "build"],
+      "outputs": []
+    },
+    "@adapttable/ng-bootstrap#test:coverage": {
+      "dependsOn": ["^build", "build"],
+      "outputs": ["coverage/**"]
+    },
+    "@adapttable/ngx-bootstrap#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "styles.css"]
+    },
+    "@adapttable/ngx-bootstrap#test": {
+      "dependsOn": ["^build", "build"],
+      "outputs": []
+    },
+    "@adapttable/ngx-bootstrap#test:coverage": {
+      "dependsOn": ["^build", "build"],
+      "outputs": ["coverage/**"]
+    },
     "lint": {
       "dependsOn": ["^build"],
       "outputs": []
