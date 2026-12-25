@@ -26,6 +26,7 @@ export default defineConfig({
     "src/virtualize.ts",
     "src/column-groups.ts",
     "src/cards.ts",
+    "src/search.ts",
     "src/fit-columns.ts",
     "src/resizable-columns.ts",
     "src/multi-sort.ts",

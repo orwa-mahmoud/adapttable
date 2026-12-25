@@ -3597,7 +3597,7 @@ detail row, the header leaves and groups, the virtual spacers and the column
 summary. A `KitDesktopTable` gives the kit's `Row` (`KitDesktopRowProps`),
 `Cell` (`KitDesktopCellProps`, by `KitDesktopCellKind`), `HeaderCell`
 (`KitDesktopHeaderCellProps`, by `KitDesktopHeaderCellKind`), summary `Foot`,
-selection `Checkbox`, `SortLabel` (`KitSortLabelProps`) and an
+`SortLabel` (`KitSortLabelProps`) and an
 optional `HeaderCaption` that draws an unsortable column's caption and tooltip
 with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
@@ -3679,6 +3679,10 @@ selected, the count, the offer to extend a full page to every matching row
 the error after a failed run. A `KitBulkBar` gives `Frame`
 (`KitBulkBarFrameProps`), `Text` (`KitBulkTextProps`, `KitBulkTextKind`) and
 `Button` (`KitBulkButtonProps`, `KitBulkButtonKind`). `mergeRefs(...refs)` hands one element to several refs, for a kit control that takes a ref from its overlay and the binding's `elementRef`.
+`createAdapterSelectionFeature(Checkbox)` returns the kit's `selection()` and
+`createAdapterBulkActionsFeature` (`AdapterBulkActionsComponents` in) its
+`bulkActions()`. Both fill `ROW_CHECKBOX`, once for each row and the header, and
+take a `provider` for a library that draws the selection column itself.
 
 **Bulk actions.** `useBulkBarState` / `BulkBarState` /
 `BulkBarChromeProps` derive everything a bulk-action toolbar renders
@@ -5376,6 +5380,10 @@ control expansion.
 rows as cards on a phone, with the sort choice in the toolbar. Without it the
 table scrolls sideways there.
 
+`search()`, on each kit's `/search` entry, draws the search field in the toolbar.
+Without it the table draws no field; its source can still be searched, and a set
+`defaults.search` still applies.
+
 ### Vue UI kits
 
 Each kit renders the same Vue `DataTable` props, public parts and feature-factory
@@ -5424,6 +5432,7 @@ These runtime helpers come from `@adapttable/vue/adapter`.
 | `renderPaginationFooter`, `PaginationFooterControls`, `createPaginationFooter`                                                                          | The footer pager drawn from the kit's select and button (`PaginationFooterControls`), and the `PaginationFooter` component an app places itself, fed by `usePagination(link)` from `@adapttable/vue/features`.                                                                    |
 | `DesktopTableChrome`, `MobileCardsChrome`                                                                                                               | Structural Vue renderers taking a model, required control slots and optional class names. The card list also takes `card`, the kit's own card around the row's regions.                                                                                                           |
 | `createAdapterCardsFeature`, `CARDS_BODY`, `CardsBodyProps`, `CardsBodyDraw`                                                                            | Turns a kit's card list into its `cards()`: the function given draws the list from its model, the table's controls and the class names, most simply `MobileCardsChrome` with the kit's `card`. Without a function each row is a plain `article`.                                  |
+| `createAdapterSearchFeature`, `SEARCH_FIELD`, `SearchFieldProps`                                                                                        | Turns a kit's input into its `search()`: the function given draws the field from its attributes, label, value and change callback.                                                                                                                                                |
 | `tableRowView`, `TableRowViewContext`, `desktopRowContext`                                                                                              | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read. `desktopRowContext(controls, model)` is the table model as a desktop row reads it, kept while those values are. |
 | `tableCellProps`                                                                                                                                        | A body cell's props: its attributes under the kit's class, its part and its key. The cells of a column share one props object; never write to it.                                                                                                                                 |
 | `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH`, `PIN_PATH`                                                                                                    | The filter funnel and the pin every Vue kit draws: the `svg` for a kit that draws it itself, the path for a kit icon that takes one.                                                                                                                                              |

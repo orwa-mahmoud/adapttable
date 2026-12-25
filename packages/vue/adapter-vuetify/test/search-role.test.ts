@@ -5,6 +5,7 @@ import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { DataTable } from "../src";
 import VuetifyInput from "../src/controls/VuetifyInput.vue";
+import { search } from "../src/search";
 
 const cleanups: (() => void)[] = [];
 function kit() {
@@ -95,6 +96,7 @@ it.each(["Search", "بحث"])(
           h(DataTable<{ id: string; name: string }>, {
             data: [{ id: "ada", name: "Ada" }],
             columns: [{ key: "name", header: "Name" }],
+            features: [search()],
             rowKey: (row) => row.id,
             labels: { search: label },
             urlSync: false,
@@ -113,6 +115,7 @@ it("draws the search icon in the text field's own prepend-inner slot", async () 
     h(DataTable<{ id: string; name: string }>, {
       data: [{ id: "ada", name: "Ada" }],
       columns: [{ key: "name", header: "Name" }],
+      features: [search()],
       rowKey: (row) => row.id,
       urlSync: false,
       forceMobile: false,

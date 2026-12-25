@@ -16,6 +16,7 @@ export default defineConfig({
     "src/column-groups.ts",
     "src/extra-rows.ts",
     "src/cards.ts",
+    "src/search.ts",
     "src/fit-columns.ts",
     "src/multi-sort.ts",
     "src/nested-table.ts",

@@ -13,6 +13,7 @@ import {
 } from "../../src/editing";
 import { filters } from "../../src/filters";
 import { headerFilters } from "../../src/header-filters";
+import { search } from "../../src/search";
 interface Person {
   id: string;
   name: string;
@@ -139,7 +140,7 @@ export const FilterEditingDemo = defineComponent({
           data: rows.value,
           columns,
           rowKey: (row: Person) => row.id,
-          features: [cards(), features],
+          features: [search(), cards(), features],
           dir: rtl ? "rtl" : "ltr",
           forceMobile: mobile,
           urlSync: false,
