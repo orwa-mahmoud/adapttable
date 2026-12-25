@@ -32,6 +32,8 @@ const KIT_FEATURES: Readonly<
   vue: {
     bulkActions: "bulk-actions",
     collapsibleColumnGroups: "column-groups",
+    rowActions: "row-actions",
+    rowPinning: "row-pinning",
     selection: "selection",
   },
 };
@@ -94,7 +96,7 @@ const HAND_MADE_OPTIONS: Readonly<Record<string, KitOwned>> = {
     feature: "rowActions",
     entry: "row-actions",
     control: "row button",
-    frameworks: ["react", "angular"],
+    frameworks: ["react", "angular", "vue"],
   },
 };
 

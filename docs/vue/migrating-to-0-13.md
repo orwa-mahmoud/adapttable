@@ -72,6 +72,9 @@ in the address: `densityChooser()`, `findInTable()`, `rowPinning()`,
 `savedViews()` and `views()`. The source composables keep their own `urlKey`,
 `urlAdapter` and `urlSync`.
 
+The `defaults` a `nestedTable()` passes hold no `urlSync`. Spreading them needs no
+change; code that reads `defaults.urlSync` leaves it out.
+
 ## Compose three features in place of props
 
 | 0.12                        | 0.13                                              |
@@ -204,6 +207,22 @@ The command moves the imports. It names a `feature(id, { … })` that sets
 `selectable`, `selectedIds` or `onSelectionChange`: compose the kit's
 `selection()` in its place.
 
+## Take row actions and row pins from the kit
+
+`rowActions()` and `rowPinning()` bring the row's buttons and menu, from the kit's
+`/row-actions` and `/row-pinning` entries. The factories of the same names on
+`@adapttable/vue/features` draw none:
+
+```diff
+- import { rowActions, rowPinning } from "@adapttable/vue/features";
++ import { rowActions } from "@adapttable/vuetify/row-actions";
++ import { rowPinning } from "@adapttable/vuetify/row-pinning";
+```
+
+The command moves the imports. It names a table that takes `rowActions`, `onAddRow`,
+`onDuplicateRow`, `onDeleteRow` or `confirmDeleteRow` as a prop: pass it to
+`rowActions()`.
+
 ## Take collapsible column groups from the kit
 
 The toggle of `collapsibleColumnGroups()` is the kit's, from its `/column-groups`
@@ -255,8 +274,11 @@ Its row checkbox comes with its selection features, all from
   development build says so.
 - `draw` takes `SelectionCheckboxDrawProps`: the props of the `SelectionCheckbox`
   control, and `mobile`, which is true on a card.
-- The table spreads `featureRowControls(shell)` into its controls in place of its own
-  `SelectionCheckbox`. A kit that passes `SelectionCheckbox` directly keeps working.
+- The table spreads `featureRowControls(shell, () => ({ layout, classNames }))` into its
+  controls in place of its own `SelectionCheckbox` and `RowActions`. Add `dir` for a kit
+  that places its menu itself.
+- `rowActions()` and `rowPinning()` each add `rowActionsDraw(RowActions)` with
+  `extendFeature`.
 
 Its toggle for column groups goes to
 `createAdapterCollapsibleColumnGroupsFeature(toggle)`, in place of the

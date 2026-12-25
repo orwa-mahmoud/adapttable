@@ -19,6 +19,7 @@ import { ROW_SELECTION } from "./v6/rowSelection";
 import { SEARCH } from "./v6/search";
 import { sortLevels } from "./v6/sortLevels";
 import { URL_STATE } from "./v6/urlState";
+import { VUE_ROW_ACTIONS } from "./v6/vueRowActions";
 import { VUE_TABLE_PROPS } from "./v6/vueTableProps";
 
 /** The assistant's sort capability as a whole string. */
@@ -34,6 +35,7 @@ const V6_STEPS: readonly MigrationStep[] = [
     CARDS,
     COLUMN_LAYOUT,
     ROW_SELECTION,
+    VUE_ROW_ACTIONS,
     ...VUE_TABLE_PROPS,
   ]),
 ];

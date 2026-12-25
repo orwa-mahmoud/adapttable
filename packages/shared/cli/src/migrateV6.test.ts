@@ -527,6 +527,36 @@ const table = <DataTable data={PEOPLE} features={[grouping("team")]} />;
     expect(mui.issues).toEqual([]);
   });
 
+  it("takes a Vue table's row actions and pins from its kit", () => {
+    const { code, issues } =
+      migrate(`import { rowActions, rowPinning, virtualize } from "@adapttable/vue/features";
+import { DataTable } from "@adapttable/vuetify";
+const table = h(DataTable, { data, features: [rowActions([]), rowPinning(), virtualize()] });
+`);
+    expect(issues).toEqual([]);
+    expect(code)
+      .toContain(`import { virtualize } from "@adapttable/vue/features";
+import { rowActions } from "@adapttable/vuetify/row-actions";
+import { rowPinning } from "@adapttable/vuetify/row-pinning";
+`);
+  });
+
+  it("names row actions written as props of a Vue table", () => {
+    const messages = (template: string) =>
+      migrate(`<script setup lang="ts">
+import { DataTable } from "@adapttable/quasar";
+</script>
+
+<template>
+  ${template}
+</template>
+`).issues.map(({ line, message }) => [line, message]);
+    expect(
+      messages('<DataTable :data="rows" :on-delete-row="remove" />')
+    ).toEqual([[6, expect.stringContaining("onDeleteRow")]]);
+    expect(messages('<DataTable :data="rows" />')).toEqual([]);
+  });
+
   it("names the binding's grouping where the kit may be antd", () => {
     const alone =
       migrate(`import { groupingPanel } from "@adapttable/react/features";

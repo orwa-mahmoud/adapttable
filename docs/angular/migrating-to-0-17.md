@@ -79,6 +79,9 @@ keeps in the address, such as `densityChooser()`, `findInTable()`,
 `rowPinning()`, `savedViews()` and `views()`. The source functions keep their own
 `urlKey`, `urlAdapter` and `urlSync`.
 
+The `defaults` of a nested table hold no `urlSync`: remove
+`[urlSync]="defaults().urlSync"` from its template.
+
 ## Read and set the sort as a list
 
 `sortLevels` holds the sort and `setSortLevels` sets it, on a source, a table, a

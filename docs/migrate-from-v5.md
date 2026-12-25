@@ -75,6 +75,9 @@ keeps in the address: `densityChooser()`, `findInTable()`, `rowPinning()`,
 `savedViews()` and `views()`. The source hooks keep `urlKey`, `urlAdapter` and
 `urlSync`, and work as before.
 
+The `defaults` a `nestedTable()` passes hold no `urlSync`. Spreading them needs no
+change; code that reads `defaults.urlSync` leaves it out.
+
 ### Search and card props stay props
 
 `searchable`, `searchPlaceholder` and `searchDebounceMs` configure `search()`.
