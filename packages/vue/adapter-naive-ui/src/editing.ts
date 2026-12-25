@@ -1,13 +1,13 @@
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
-  batchEditBarSlotKey,
+  batchEditBarDraw,
   createKitBatchEditing,
   createKitEditing,
   createKitEditingFamily,
   createKitRowEditing,
-  editableCellSlotKey,
+  editableCellDraw,
   extendFeature,
-  rowEditActionsSlotKey,
+  rowEditActionsDraw,
   slotRender,
   UNDO_REDO_CONTROL,
 } from "@adapttable/vue/adapter";
@@ -24,14 +24,9 @@ import { NaiveHistoryButtons } from "./editing/NaiveHistoryButtons";
 import NaiveRowEditActions from "./editing/NaiveRowEditActions.vue";
 
 // Made once: a row is drawn again only when what draws it changes.
-const CELL_DRAW = /* @__PURE__ */ slotRender(
-  /* @__PURE__ */ editableCellSlotKey<unknown>(),
-  (props) => h(NaiveEditableCell<unknown>, { ...props })
-);
-const ROW_ACTIONS_DRAW = /* @__PURE__ */ slotRender(
-  /* @__PURE__ */ rowEditActionsSlotKey<unknown>(),
-  (props) => h(NaiveRowEditActions<unknown>, { ...props })
-);
+const CELL_DRAW = /* @__PURE__ */ editableCellDraw(NaiveEditableCell);
+const ROW_ACTIONS_DRAW =
+  /* @__PURE__ */ rowEditActionsDraw(NaiveRowEditActions);
 
 /** Naive controls keep all validation, save and host-write transitions in the binding. @public */
 export const editing = /* @__PURE__ */ createKitEditing(CELL_DRAW);
@@ -45,10 +40,7 @@ export const rowEditing = /* @__PURE__ */ createKitRowEditing(
 /** Stage edits across rows; host writes happen only on the batch Save action. @public */
 export const batchEditing = /* @__PURE__ */ createKitBatchEditing(
   CELL_DRAW,
-  /* @__PURE__ */ slotRender(
-    /* @__PURE__ */ batchEditBarSlotKey<unknown>(),
-    (props) => h(NaiveBatchEditBar<unknown>, { ...props })
-  )
+  /* @__PURE__ */ batchEditBarDraw(NaiveBatchEditBar)
 );
 
 export { default as NaiveBatchEditBar } from "./editing/NaiveBatchEditBar.vue";

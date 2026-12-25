@@ -1,12 +1,10 @@
 import {
   extendFeature,
-  rowReorderControlKey,
+  rowReorderDraw,
   type RowReorderFactory,
   type RowTypedFactory,
-  slotRender,
 } from "@adapttable/vue/adapter";
 import { rowReorder as bindingRowReorder } from "@adapttable/vue/features";
-import { h } from "vue";
 
 import NativeRowReorder from "./reorder/NativeRowReorder.vue";
 export {
@@ -16,10 +14,7 @@ export {
 } from "@adapttable/vue";
 
 // Made once: a row is drawn again only when what draws it changes.
-const REORDER_DRAW = /* @__PURE__ */ slotRender(
-  /* @__PURE__ */ rowReorderControlKey<unknown>(),
-  (props) => h(NativeRowReorder<unknown>, { ...props })
-);
+const REORDER_DRAW = /* @__PURE__ */ rowReorderDraw(NativeRowReorder);
 /** Row reorder with this kit's drag handle, move buttons and move menu. @public */
 export const rowReorder = ((onRowReorder, options) =>
   extendFeature(bindingRowReorder(onRowReorder, options), [

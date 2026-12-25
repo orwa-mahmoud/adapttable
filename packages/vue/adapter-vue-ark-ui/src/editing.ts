@@ -1,14 +1,14 @@
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
-  batchEditBarSlotKey,
+  batchEditBarDraw,
   createKitBatchEditing,
   createKitEditing,
   createKitEditingFamily,
   createKitRowEditing,
-  editableCellSlotKey,
+  editableCellDraw,
   extendFeature,
   HistoryButtonsChrome,
-  rowEditActionsSlotKey,
+  rowEditActionsDraw,
   slotRender,
   UNDO_REDO_CONTROL,
 } from "@adapttable/vue/adapter";
@@ -17,7 +17,6 @@ import {
   editHistory,
   undoRedoButtons as bindingUndoRedo,
 } from "@adapttable/vue/features";
-import { h } from "vue";
 
 import { arkButton } from "./controls/basic";
 import BatchEditBar from "./editing/BatchEditBar.vue";
@@ -25,14 +24,8 @@ import EditableCell from "./editing/EditableCell.vue";
 import RowEditActions from "./editing/RowEditActions.vue";
 
 // Made once: a row is drawn again only when what draws it changes.
-const CELL_DRAW = /* @__PURE__ */ slotRender(
-  /* @__PURE__ */ editableCellSlotKey<unknown>(),
-  (props) => h(EditableCell<unknown>, { ...props })
-);
-const ROW_ACTIONS_DRAW = /* @__PURE__ */ slotRender(
-  /* @__PURE__ */ rowEditActionsSlotKey<unknown>(),
-  (props) => h(RowEditActions<unknown>, { ...props })
-);
+const CELL_DRAW = /* @__PURE__ */ editableCellDraw(EditableCell);
+const ROW_ACTIONS_DRAW = /* @__PURE__ */ rowEditActionsDraw(RowEditActions);
 
 /** Cell editing with this kit's editors. @public */
 export const editing = /* @__PURE__ */ createKitEditing(CELL_DRAW);
@@ -44,10 +37,7 @@ export const rowEditing = /* @__PURE__ */ createKitRowEditing(
 /** Batch editing with this kit's editors and its bar. @public */
 export const batchEditing = /* @__PURE__ */ createKitBatchEditing(
   CELL_DRAW,
-  /* @__PURE__ */ slotRender(
-    /* @__PURE__ */ batchEditBarSlotKey<unknown>(),
-    (props) => h(BatchEditBar<unknown>, { ...props })
-  )
+  /* @__PURE__ */ batchEditBarDraw(BatchEditBar)
 );
 export function undoRedoButtons(): StaticTableFeature {
   return extendFeature(bindingUndoRedo(), [

@@ -836,6 +836,13 @@ export type {
 } from "./features/kitContextMenu";
 export { createKitContextMenu } from "./features/kitContextMenu";
 export {
+  batchEditBarDraw,
+  editableCellDraw,
+  headerFilterDraw,
+  rowEditActionsDraw,
+  rowReorderDraw,
+} from "./features/kitDraws";
+export {
   createKitBatchEditing,
   createKitEditing,
   createKitEditingFamily,

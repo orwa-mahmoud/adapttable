@@ -1,14 +1,9 @@
 import { type StaticTableFeature } from "@adapttable/vue";
-import {
-  extendFeature,
-  headerFilterSlotKey,
-  slotRender,
-} from "@adapttable/vue/adapter";
+import { extendFeature, headerFilterDraw } from "@adapttable/vue/adapter";
 import {
   headerFilters as bindingHeaderFilters,
   type HeaderFiltersOptions,
 } from "@adapttable/vue/features";
-import { h } from "vue";
 
 import VuesticHeaderFilter from "./filters/VuesticHeaderFilter.vue";
 
@@ -17,9 +12,7 @@ export function headerFilters(
   options?: HeaderFiltersOptions
 ): StaticTableFeature {
   return extendFeature(bindingHeaderFilters(options), [
-    slotRender(headerFilterSlotKey<unknown>(), (props) =>
-      h(VuesticHeaderFilter, { ...props })
-    ),
+    headerFilterDraw(VuesticHeaderFilter),
   ]);
 }
 export { default as FilterHeaderControl } from "./filters/VuesticFilterHeaderControl.vue";

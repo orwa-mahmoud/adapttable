@@ -1,8 +1,7 @@
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
   extendFeature,
-  headerFilterSlotKey,
-  slotRender,
+  headerFilterDraw,
   useDataTableClassNames,
   type VueHeaderFilterControlProps,
 } from "@adapttable/vue/adapter";
@@ -37,9 +36,7 @@ export function headerFilters(
   options?: HeaderFiltersOptions
 ): StaticTableFeature {
   return extendFeature(bindingHeaderFilters(options), [
-    slotRender(headerFilterSlotKey(), (props) =>
-      h(HeaderFeatureControl, props)
-    ),
+    headerFilterDraw(HeaderFeatureControl),
   ]);
 }
 export { FilterHeaderControl } from "./filters/FilterHeaderControl";
