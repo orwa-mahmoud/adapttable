@@ -195,6 +195,98 @@ function pickVirtualizer(
   return elementMode ? element : windowVz;
 }
 
+/** The options a list of rows and a list of keys are windowed with alike. */
+type ListWindowOptions = Pick<
+  TableVirtualizationOptions<unknown>,
+  | "enabled"
+  | "estimateSize"
+  | "overscan"
+  | "scrollMargin"
+  | "gap"
+  | "getScrollElement"
+>;
+
+/**
+ * The virtualizer of one list, scrolled by the page or by its own box, with
+ * what its window is worked out from.
+ *
+ * @param options - How the list is windowed.
+ * @param count - How many items it holds now.
+ * @param getItemKey - The key of the item at an index. The virtualizer keeps
+ *   its measurements while this is the same function.
+ * @param indexAttribute - The attribute a measured element states its index
+ *   in.
+ */
+function injectListVirtualizer(
+  options: ListWindowOptions,
+  count: () => number,
+  getItemKey: () => (index: number) => string,
+  indexAttribute: () => string
+) {
+  const enabled = (): boolean => readFlag(options.enabled, false);
+  const estimateSize = (): ((index: number) => number) =>
+    readEstimate(options.estimateSize, DEFAULT_ROW_SIZE_PX);
+  const scrollMargin = (): number => readNumber(options.scrollMargin, 0);
+  const gap = (): number => readNumber(options.gap, 0);
+  const elementMode = options.getScrollElement !== undefined;
+  const shared = () => ({
+    count: count(),
+    estimateSize: estimateSize(),
+    getItemKey: getItemKey(),
+    overscan: readNumber(options.overscan, VIRTUAL_OVERSCAN),
+    gap: gap(),
+    measureElement: measureDrawn,
+    indexAttribute: indexAttribute(),
+  });
+
+  // Both injectors must run unconditionally; exactly one is enabled.
+  const windowVirtualizer = injectWindowVirtualizer(() => ({
+    ...shared(),
+    enabled: enabled() && !elementMode,
+    scrollMargin: scrollMargin(),
+  }));
+  const elementVirtualizer = injectVirtualizer(() => ({
+    ...shared(),
+    enabled: enabled() && elementMode,
+    scrollElement: options.getScrollElement?.() ?? undefined,
+    initialOffset: () => scrolledOffset(options.getScrollElement),
+  }));
+  const virtualizer = (): ActiveVirtualizer =>
+    pickVirtualizer(elementMode, elementVirtualizer, windowVirtualizer);
+
+  const measureElement = measureAfterRender(virtualizer);
+  effect(() => {
+    const keyAt = getItemKey();
+    trimItemSizes<number | string | bigint>(
+      virtualizer().itemSizeCache,
+      count(),
+      keyAt
+    );
+  });
+
+  return {
+    enabled,
+    estimateSize,
+    virtualizer,
+    /** What the window math reads off the virtualizer. */
+    measured: () => {
+      const current = virtualizer();
+      return {
+        getTotalSize: () => current.getTotalSize(),
+        measureElement,
+        options: { scrollMargin: scrollMargin(), gap: gap() },
+      };
+    },
+    /** Bring an item that is not drawn into the window. */
+    scrollToIndex: (index: number): void => {
+      virtualizer().scrollToIndex(index, {
+        align: "center",
+        behavior: "instant",
+      });
+    },
+  };
+}
+
 /**
  * Headless window virtualization for adapter tables. When disabled, it
  * returns every row and no spacer data, so adapters can use the same render
@@ -230,15 +322,6 @@ export function injectTableVirtualizer<TRow>(
   if (!options.injector) assertInInjectionContext(injectTableVirtualizer);
   const injector = options.injector ?? inject(Injector);
   return runInInjectionContext(injector, () => {
-    const enabled = (): boolean => readFlag(options.enabled, false);
-    const estimateSize = (): ((index: number) => number) =>
-      readEstimate(options.estimateSize, DEFAULT_ROW_SIZE_PX);
-    const overscan = (): number =>
-      readNumber(options.overscan, VIRTUAL_OVERSCAN);
-    const scrollMargin = (): number => readNumber(options.scrollMargin, 0);
-    const gap = (): number => readNumber(options.gap, 0);
-    const expandable = (): boolean => readFlag(options.expandable, false);
-    const elementMode = options.getScrollElement !== undefined;
     // The virtualizer keeps its measurements while `getItemKey` is the same
     // function, so each list of rows brings its own: a sort moves every row
     // and leaves their number as it was.
@@ -250,44 +333,18 @@ export function injectTableVirtualizer<TRow>(
         return row === undefined ? String(index) : rowKey(row);
       };
     });
-
-    // Both injectors must run unconditionally; exactly one is enabled.
-    const windowVirtualizer = injectWindowVirtualizer(() => ({
-      count: options.rows().length,
-      enabled: enabled() && !elementMode,
-      estimateSize: estimateSize(),
-      getItemKey: getItemKey(),
-      overscan: overscan(),
-      scrollMargin: scrollMargin(),
-      gap: gap(),
-      measureElement: measureDrawn,
-    }));
-    const elementVirtualizer = injectVirtualizer(() => ({
-      count: options.rows().length,
-      enabled: enabled() && elementMode,
-      scrollElement: options.getScrollElement?.() ?? undefined,
-      initialOffset: () => scrolledOffset(options.getScrollElement),
-      estimateSize: estimateSize(),
-      getItemKey: getItemKey(),
-      overscan: overscan(),
-      gap: gap(),
-      measureElement: measureDrawn,
-    }));
-    const activeVirtualizer = (): ActiveVirtualizer =>
-      pickVirtualizer(elementMode, elementVirtualizer, windowVirtualizer);
-
-    const measureElement = measureAfterRender(activeVirtualizer);
-    effect(() => {
-      const keyAt = getItemKey();
-      trimItemSizes<number | string | bigint>(
-        activeVirtualizer().itemSizeCache,
-        options.rows().length,
-        keyAt
+    const { enabled, estimateSize, virtualizer, measured, scrollToIndex } =
+      injectListVirtualizer(
+        options,
+        () => options.rows().length,
+        getItemKey,
+        () => DEFAULT_INDEX_ATTRIBUTE
       );
-    });
+    const expandable = (): boolean => readFlag(options.expandable, false);
+
     const endLatch = new EndReachedLatch();
     effect(() => {
-      const items = activeVirtualizer().getVirtualItems();
+      const items = virtualizer().getVirtualItems();
       const active = enabled() && items.length > 0;
       if (endLatch.check(active, options.rows().length, items.at(-1)?.index)) {
         options.onEndReached?.();
@@ -295,13 +352,13 @@ export function injectTableVirtualizer<TRow>(
     });
     // A row with an open detail panel is two elements: measure them as a pair.
     const measureRowPair = injectRowPairMeasurer({
-      virtualizer: activeVirtualizer,
+      virtualizer,
       enabled: computed(() => enabled() && expandable()),
     });
 
     const virtualization = computed((): TableVirtualization<TRow> => {
       const on = enabled();
-      const items = activeVirtualizer().getVirtualItems().map(virtualItemMeta);
+      const items = virtualizer().getVirtualItems().map(virtualItemMeta);
       const active = on && items.length > 0;
       const rows = options.rows();
       const materialized = materializeWindowRows(
@@ -310,16 +367,11 @@ export function injectTableVirtualizer<TRow>(
         on,
         active ? items : []
       );
-      const vz = activeVirtualizer();
       return rowWindow({
         enabled: on,
         rows: materialized,
         count: rows.length,
-        virtualizer: {
-          getTotalSize: () => vz.getTotalSize(),
-          measureElement,
-          options: { scrollMargin: scrollMargin(), gap: gap() },
-        },
+        virtualizer: measured(),
         items: active ? items : [],
         estimateSize: estimateSize(),
         expandable: expandable(),
@@ -327,15 +379,7 @@ export function injectTableVirtualizer<TRow>(
       });
     });
 
-    return {
-      virtualization,
-      scrollToIndex: (index) => {
-        activeVirtualizer().scrollToIndex(index, {
-          align: "center",
-          behavior: "instant",
-        });
-      },
-    };
+    return { virtualization, scrollToIndex };
   });
 }
 
@@ -416,63 +460,25 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
   if (!options.injector) assertInInjectionContext(injectKeyedVirtualizer);
   const injector = options.injector ?? inject(Injector);
   return runInInjectionContext(injector, () => {
-    const enabled = (): boolean => readFlag(options.enabled, false);
-    const estimateSize = (): ((index: number) => number) =>
-      readEstimate(options.estimateSize, DEFAULT_ROW_SIZE_PX);
-    const overscan = (): number =>
-      readNumber(options.overscan, VIRTUAL_OVERSCAN);
-    const scrollMargin = (): number => readNumber(options.scrollMargin, 0);
-    const gap = (): number => readNumber(options.gap, 0);
-    const indexAttribute = (): string =>
-      readText(options.indexAttribute, DEFAULT_INDEX_ATTRIBUTE);
-    const elementMode = options.getScrollElement !== undefined;
     // A new list of keys measures again, as rows that changed places do.
     const getItemKey = computed(() => {
       const keys = options.keys();
       return (index: number): string => keys[index] ?? String(index);
     });
-
-    const windowVirtualizer = injectWindowVirtualizer(() => ({
-      count: options.keys().length,
-      enabled: enabled() && !elementMode,
-      estimateSize: estimateSize(),
-      getItemKey: getItemKey(),
-      overscan: overscan(),
-      scrollMargin: scrollMargin(),
-      gap: gap(),
-      measureElement: measureDrawn,
-      indexAttribute: indexAttribute(),
-    }));
-    const elementVirtualizer = injectVirtualizer(() => ({
-      count: options.keys().length,
-      enabled: enabled() && elementMode,
-      scrollElement: options.getScrollElement?.() ?? undefined,
-      initialOffset: () => scrolledOffset(options.getScrollElement),
-      estimateSize: estimateSize(),
-      getItemKey: getItemKey(),
-      overscan: overscan(),
-      gap: gap(),
-      measureElement: measureDrawn,
-      indexAttribute: indexAttribute(),
-    }));
-    const activeVirtualizer = (): ActiveVirtualizer =>
-      pickVirtualizer(elementMode, elementVirtualizer, windowVirtualizer);
-
-    const measureElement = measureAfterRender(activeVirtualizer);
-    effect(() => {
-      const keyAt = getItemKey();
-      trimItemSizes<number | string | bigint>(
-        activeVirtualizer().itemSizeCache,
-        options.keys().length,
-        keyAt
+    const { enabled, estimateSize, virtualizer, measured, scrollToIndex } =
+      injectListVirtualizer(
+        options,
+        () => options.keys().length,
+        getItemKey,
+        () => readText(options.indexAttribute, DEFAULT_INDEX_ATTRIBUTE)
       );
-    });
+
     const endLatch = new EndReachedLatch();
     // The end of the list is counted in items: where a key stands for a line
     // of cards, a page that only fills the last line leaves the key count as
     // it was, and a count of keys would never ask for the next page.
     effect(() => {
-      const items = activeVirtualizer().getVirtualItems();
+      const items = virtualizer().getVirtualItems();
       const active = enabled() && items.length > 0;
       const itemCount = options.itemCount?.();
       const lastKey = items.at(-1)?.index;
@@ -487,29 +493,16 @@ export function injectKeyedVirtualizer(options: KeyedVirtualizationOptions): {
 
     const virtualization = computed((): KeyedVirtualization => {
       const on = enabled();
-      const items = activeVirtualizer().getVirtualItems().map(virtualItemMeta);
-      const vz = activeVirtualizer();
+      const items = virtualizer().getVirtualItems().map(virtualItemMeta);
       return keyedWindow({
         enabled: on,
         count: options.keys().length,
-        virtualizer: {
-          getTotalSize: () => vz.getTotalSize(),
-          measureElement,
-          options: { scrollMargin: scrollMargin(), gap: gap() },
-        },
+        virtualizer: measured(),
         items: on && items.length > 0 ? items : [],
         estimateSize: estimateSize(),
       });
     });
 
-    return {
-      virtualization,
-      scrollToIndex: (index) => {
-        activeVirtualizer().scrollToIndex(index, {
-          align: "center",
-          behavior: "instant",
-        });
-      },
-    };
+    return { virtualization, scrollToIndex };
   });
 }
