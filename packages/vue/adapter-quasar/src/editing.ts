@@ -1,13 +1,13 @@
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
-  batchEditBarSlotKey,
+  batchEditBarDraw,
   createKitBatchEditing,
   createKitEditing,
   createKitEditingFamily,
   createKitRowEditing,
-  editableCellSlotKey,
+  editableCellDraw,
   extendFeature,
-  rowEditActionsSlotKey,
+  rowEditActionsDraw,
   slotRender,
   UNDO_REDO_CONTROL,
 } from "@adapttable/vue/adapter";
@@ -24,14 +24,9 @@ import { QuasarHistoryButtons } from "./editing/QuasarHistoryButtons";
 import QuasarRowEditActions from "./editing/QuasarRowEditActions.vue";
 
 // Made once: a row is drawn again only when what draws it changes.
-const CELL_DRAW = /* @__PURE__ */ slotRender(
-  /* @__PURE__ */ editableCellSlotKey<unknown>(),
-  (props) => h(QuasarEditableCell<unknown>, { ...props })
-);
-const ROW_ACTIONS_DRAW = /* @__PURE__ */ slotRender(
-  /* @__PURE__ */ rowEditActionsSlotKey<unknown>(),
-  (props) => h(QuasarRowEditActions<unknown>, { ...props })
-);
+const CELL_DRAW = /* @__PURE__ */ editableCellDraw(QuasarEditableCell);
+const ROW_ACTIONS_DRAW =
+  /* @__PURE__ */ rowEditActionsDraw(QuasarRowEditActions);
 /** Binding-owned validation and host writes, presented through Quasar editors. @public */
 export const editing = /* @__PURE__ */ createKitEditing(CELL_DRAW);
 /** Row editing with this kit's editors, Save and Cancel. @public */
@@ -42,10 +37,7 @@ export const rowEditing = /* @__PURE__ */ createKitRowEditing(
 /** Batch editing with this kit's editors and its bar. @public */
 export const batchEditing = /* @__PURE__ */ createKitBatchEditing(
   CELL_DRAW,
-  /* @__PURE__ */ slotRender(
-    /* @__PURE__ */ batchEditBarSlotKey<unknown>(),
-    (props) => h(QuasarBatchEditBar<unknown>, { ...props })
-  )
+  /* @__PURE__ */ batchEditBarDraw(QuasarBatchEditBar)
 );
 export function undoRedoButtons(): StaticTableFeature {
   return extendFeature(bindingUndoRedoButtons(), [

@@ -1,13 +1,13 @@
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
-  batchEditBarSlotKey,
+  batchEditBarDraw,
   createKitBatchEditing,
   createKitEditing,
   createKitEditingFamily,
   createKitRowEditing,
-  editableCellSlotKey,
+  editableCellDraw,
   extendFeature,
-  rowEditActionsSlotKey,
+  rowEditActionsDraw,
   slotRender,
   UNDO_REDO_CONTROL,
 } from "@adapttable/vue/adapter";
@@ -26,13 +26,9 @@ import {
 import { ElementHistoryButtons } from "./editing/ElementHistoryButtons";
 
 // Made once: a row is drawn again only when what draws it changes.
-const CELL_DRAW = /* @__PURE__ */ slotRender(
-  /* @__PURE__ */ editableCellSlotKey<unknown>(),
-  (props) => h(ElementEditableCell<unknown>, { ...props })
-);
-const ROW_ACTIONS_DRAW = /* @__PURE__ */ slotRender(
-  /* @__PURE__ */ rowEditActionsSlotKey<unknown>(),
-  (props) => h(ElementRowEditActions<unknown>, { ...props })
+const CELL_DRAW = /* @__PURE__ */ editableCellDraw(ElementEditableCell);
+const ROW_ACTIONS_DRAW = /* @__PURE__ */ rowEditActionsDraw(
+  ElementRowEditActions
 );
 
 /** Element controls keep all validation, save and host-write transitions in the binding. @public */
@@ -47,10 +43,7 @@ export const rowEditing = /* @__PURE__ */ createKitRowEditing(
 /** Stage edits across rows; host writes happen only on the batch Save action. @public */
 export const batchEditing = /* @__PURE__ */ createKitBatchEditing(
   CELL_DRAW,
-  /* @__PURE__ */ slotRender(
-    /* @__PURE__ */ batchEditBarSlotKey<unknown>(),
-    (props) => h(ElementBatchEditBar<unknown>, { ...props })
-  )
+  /* @__PURE__ */ batchEditBarDraw(ElementBatchEditBar)
 );
 
 export { ElementEditableCell } from "./editing/ElementEditableCell";

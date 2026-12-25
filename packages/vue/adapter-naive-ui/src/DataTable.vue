@@ -13,14 +13,15 @@ import {
   GROUP_ROW,
   keepTableControls,
   keptAttrs,
+  kitTableOptions,
   provideDataTableClassNames,
   renderRequiredSlot,
+  rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
-  withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { h, mergeProps, useAttrs } from "vue";
 
@@ -28,7 +29,6 @@ import { naiveClassNames } from "./classNames";
 import { provideNaiveOverlayContainer } from "./controls/overlayContainer";
 import { naiveTableControls } from "./controls/table";
 import { useNaiveLibrary } from "./libraryEnvironment";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { naiveSurfaceControls } from "./surface";
 import { naiveDirection, useNaiveTableStyle } from "./theme";
 import type { DataTableProps, DataTableSlots } from "./types";
@@ -49,20 +49,12 @@ const names = keptAttrs(() => naiveClassNames(props.classNames));
 provideDataTableClassNames(() => names.value);
 const kit = useNaiveLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
-  withKitEnvironment(
-    {
-      ...props,
-      footer: footer.value,
-      confirm: props.confirm ?? defaultConfirm,
-      onDensityChange: (density: TableDensity) => {
-        props.onDensityChange?.(density);
-        emit("update:density", density);
-      },
-      onColumnLayoutChange: (layout: ColumnLayoutState) =>
-        emit("update:columnLayout", layout),
-    },
-    kit.value
-  )
+  kitTableOptions(props, {
+    footer: footer.value,
+    confirm: defaultConfirm,
+    environment: kit.value,
+    emit,
+  })
 );
 const fullscreen = shell.state.get(FULLSCREEN_MODEL);
 provideNaiveOverlayContainer(() => fullscreen.value?.container);

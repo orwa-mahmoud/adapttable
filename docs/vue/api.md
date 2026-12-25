@@ -1027,6 +1027,9 @@ Small pieces:
 - `savedViewNameKeys(control)` is the key listener of a saved view's name field:
   Enter keeps the name, and Escape leaves the field without closing what is around
   it.
+- `savedViewsPanelSlots(names, kit)` is the markup of the saved views panel around
+  a `SavedViewsPanelKit`: your card, your badge, your field and a button, which
+  gets a `SavedViewsPanelButton`.
 - `searchGlyph(className)` is the magnifier of a search field.
 - `anchoredPanelStyle(dir, anchor)` is the width of a panel opened beside its
   control, with the shift that clears a scrollbar on the left of a right-to-left
@@ -1041,7 +1044,8 @@ from `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`,
 `RowTypedFactory<TFactory>` for a factory that returns a list.
 `kitFilteringFamily` and `kitStandardFeatures` put a family's members, or the
 standard table's, in the order a table takes them; `StandardFeatureOptions<TRow>`
-are the options of the last.
+are the options of the last. `createKitStandardFeatures(factories)` builds your
+`standardFeatures()` from your own feature entries.
 
 `createKitEditing`, `createKitRowEditing` and `createKitBatchEditing` build your
 editing entries from the renders of your cell, your row buttons and your bar, and
@@ -1049,6 +1053,9 @@ editing entries from the renders of your cell, your row buttons and your bar, an
 `createKitContextMenu(slotsOf)` builds a `ContextMenuFactory` from your
 `KitContextMenuSlots`: a function of the table's class names and direction that
 returns the surface, the entry and the separator.
+`createKitFilters(parts, widgets)` and `createKitDeclaredFilters(parts, widgets,
+specs)` build your filters entries from `KitFilterParts`: the panel with its
+button, and the chips.
 
 ## Custom features and scoped state
 

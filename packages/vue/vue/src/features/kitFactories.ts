@@ -123,3 +123,27 @@ export const kitStandardFeatures: <TRow>(
   >,
   options?: StandardFeatureOptions<TRow>
 ) => TableFeature<TRow>[] = standardFeatureList;
+
+/**
+ * Build a kit's `standardFeatures()`.
+ *
+ * @param factories - Returns the kit's own feature factories.
+ * @returns The factory of the feature list.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function createKitStandardFeatures(
+  factories: <TRow>() => CoreStandardFeatureFactories<
+    TableFeature<TRow>,
+    BulkAction,
+    FilterDef<TRow>,
+    UseSavedViewsOptions
+  >
+): StandardFeaturesFactory {
+  return (<TRow>(options?: StandardFeatureOptions<TRow>) =>
+    kitStandardFeatures<TRow>(
+      factories<TRow>(),
+      options
+    )) as StandardFeaturesFactory;
+}

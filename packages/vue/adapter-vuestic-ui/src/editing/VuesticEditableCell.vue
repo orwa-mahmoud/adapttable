@@ -1,12 +1,11 @@
 <script setup lang="ts" generic="TRow">
 import {
   EditableCellChrome,
-  type EditableCellChromeSlots,
-  editableCustomControl,
+  editableCellControls,
   useEditableCellModel,
   type VueEditableCellProps,
 } from "@adapttable/vue/adapter";
-import { Fragment, h, type VNodeChild } from "vue";
+import { h } from "vue";
 
 import { useClassNames } from "../classNamesContext";
 import { vuesticButton } from "../controls/button";
@@ -16,57 +15,21 @@ defineOptions({ name: "VuesticEditableCell" });
 const props = defineProps<VueEditableCellProps<TRow>>();
 const names = useClassNames();
 const model = useEditableCellModel(() => props);
-const controls: EditableCellChromeSlots<TRow> = {
-  Activate: (control) =>
-    vuesticButton(
-      {
-        title: control.title,
-        text: true,
-        // A cell's value reads as the surface's text, not as a link.
-        textColor: "textPrimary",
-        "aria-description": control.title,
-        class: [
-          "adapttable-vuestic-ui-edit-value",
-          control.className,
-          names.value.editCellActivate,
-        ],
-        ref: control.activateRef,
-        "data-adapttable-part": "edit-cell-activate",
-        "data-save-status": control.saveStatus,
-        "data-dirty": control.dirty ? "" : undefined,
-        onClick: control.onClick,
-        onDblclick: control.onDoubleClick,
-        onKeydown: control.onKeyDown,
-      },
-      control.display
-    ),
-  Editor: (control) => {
-    const editor = control.controller.editor;
-    if (editor && typeof editor === "object" && editor.type === "custom")
-      return h(Fragment, [
-        editor.render(editableCustomControl(model.value)) as VNodeChild,
-      ]);
-    return h(VuesticCellEditor<TRow>, {
-      ...control,
-      className: names.value.editCellEditor,
-    });
-  },
-  Button: (control) =>
-    vuesticButton(
-      {
-        class: [
-          control.className,
-          control.part === "edit-cell-rollback"
-            ? names.value.editCellRollback
-            : names.value.editCellConflictButton,
-        ],
-        "data-adapttable-part": control.part,
-        onMousedown: control.onMouseDown,
-        onClick: control.onClick,
-      },
-      control.label
-    ),
-};
+const controls = editableCellControls<TRow>(
+  () => names.value,
+  () => model.value,
+  {
+    button: vuesticButton,
+    valueClass: "adapttable-vuestic-ui-edit-value",
+    // A cell's value reads as the surface's text, not as a link.
+    valueAttrs: { text: true, textColor: "textPrimary" },
+    editor: (control) =>
+      h(VuesticCellEditor<TRow>, {
+        ...control,
+        className: names.value.editCellEditor,
+      }),
+  }
+);
 const Render = () =>
   EditableCellChrome({ model: model.value, classNames: names.value, controls });
 const renderProps: string[] = [];

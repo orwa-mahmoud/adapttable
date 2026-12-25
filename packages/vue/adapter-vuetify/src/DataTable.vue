@@ -15,13 +15,14 @@ import {
   FULLSCREEN_MODEL,
   keepTableControls,
   keptAttrs,
+  kitTableOptions,
   renderRequiredSlot,
+  rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
-  withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 import { VDefaultsProvider } from "vuetify/components/VDefaultsProvider";
@@ -35,7 +36,6 @@ import { useVuetifyLibrary } from "./libraryEnvironment";
 import LoadingState from "./LoadingState.vue";
 import { useOverlayDefaults } from "./overlayDefaults";
 import { pagerControls } from "./pagination";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { VuetifyDesktop } from "./table/Desktop";
 import { VuetifyMobile } from "./table/Mobile";
 import { VuetifyEmpty, VuetifyError, VuetifyRefreshing } from "./table/states";
@@ -54,20 +54,12 @@ const slots = defineSlots<DataTableSlots<TRow>>();
 const { card, footer } = useHostSlots(slots);
 const kit = useVuetifyLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
-  withKitEnvironment(
-    {
-      ...props,
-      footer: footer.value,
-      confirm: props.confirm ?? defaultConfirm,
-      onDensityChange: (density: TableDensity) => {
-        props.onDensityChange?.(density);
-        emit("update:density", density);
-      },
-      onColumnLayoutChange: (layout: ColumnLayoutState) =>
-        emit("update:columnLayout", layout),
-    },
-    kit.value
-  )
+  kitTableOptions(props, {
+    footer: footer.value,
+    confirm: defaultConfirm,
+    environment: kit.value,
+    emit,
+  })
 );
 const { table } = shell;
 const names = keptAttrs(() => props.classNames ?? {});

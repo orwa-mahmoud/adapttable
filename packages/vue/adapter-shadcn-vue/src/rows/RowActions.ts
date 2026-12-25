@@ -1,6 +1,7 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   returnMenuFocus,
+  rowActionAttrs,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -35,14 +36,7 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
     readonly classNames: ActionClassNames;
   }) {
     const attrs = (action: RowActionControl<TRow>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     if (props.layout !== "menu" || props.controls.length === 0)
       return h(
         Fragment,

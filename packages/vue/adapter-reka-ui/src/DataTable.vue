@@ -15,7 +15,9 @@ import {
   GROUP_ROW,
   keepTableControls,
   keptAttrs,
+  kitTableOptions,
   renderRequiredSlot,
+  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -23,7 +25,6 @@ import {
   useDataTableShell,
   useHostSlots,
   useTableSurface,
-  withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
 import { computed } from "vue";
@@ -33,7 +34,6 @@ import { rekaButton } from "./controls/basic";
 import { rekaSelectionCheckbox } from "./controls/checkbox";
 import { provideRekaPortalContainer } from "./controls/portal";
 import { useRekaLibrary } from "./libraryEnvironment";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { rekaSurfaceControls } from "./surfaceControls";
 import {
   rekaColumnGroupToggle,
@@ -55,20 +55,12 @@ const content = defineSlots<DataTableSlots<TRow>>();
 const { card, footer } = useHostSlots(content);
 const kit = useRekaLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
-  withKitEnvironment(
-    {
-      ...props,
-      footer: footer.value,
-      confirm: props.confirm ?? defaultConfirm,
-      onDensityChange: (density: TableDensity) => {
-        props.onDensityChange?.(density);
-        emit("update:density", density);
-      },
-      onColumnLayoutChange: (layout: ColumnLayoutState) =>
-        emit("update:columnLayout", layout),
-    },
-    kit.value
-  )
+  kitTableOptions(props, {
+    footer: footer.value,
+    confirm: defaultConfirm,
+    environment: kit.value,
+    emit,
+  })
 );
 const names = keptAttrs(() => ({
   ...props.classNames,

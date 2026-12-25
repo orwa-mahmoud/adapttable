@@ -10,14 +10,15 @@ import {
   DataTableSurfaceChrome,
   keepTableControls,
   keptAttrs,
+  kitTableOptions,
   renderRequiredSlot,
+  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
-  withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { getCurrentInstance } from "vue";
 
@@ -33,7 +34,6 @@ import { ELEMENT_GROUP_ROW } from "./elementHierarchyControlSlots";
 import { elementSurfaceControls } from "./elementSurfaceControls";
 import { useElementPlusLibrary } from "./libraryEnvironment";
 import { elementCard } from "./presentation/ElementMobileCards";
-import { rowActionsControlKey } from "./rowActionsSlot";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(
@@ -56,20 +56,12 @@ const confirmRequest = useElementConfirm(() => ({
   dir: props.dir ?? kit.value.dir,
 }));
 const shell = useDataTableShell<TRow>(() =>
-  withKitEnvironment(
-    {
-      ...props,
-      footer: footer.value,
-      confirm: props.confirm ?? confirmRequest,
-      onDensityChange: (density: TableDensity) => {
-        props.onDensityChange?.(density);
-        emit("update:density", density);
-      },
-      onColumnLayoutChange: (layout: ColumnLayoutState) =>
-        emit("update:columnLayout", layout),
-    },
-    kit.value
-  )
+  kitTableOptions(props, {
+    footer: footer.value,
+    confirm: confirmRequest,
+    environment: kit.value,
+    emit,
+  })
 );
 const { table } = shell;
 const names = keptAttrs(() => ({

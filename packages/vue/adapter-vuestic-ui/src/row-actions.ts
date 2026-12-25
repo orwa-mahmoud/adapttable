@@ -5,11 +5,9 @@ import type {
   RowTypedFeature,
   TableFeature,
 } from "@adapttable/vue";
-import { extendFeature, slotRender } from "@adapttable/vue/adapter";
+import { extendFeature, rowActionsDraw } from "@adapttable/vue/adapter";
 import { rowActions as bindingRowActions } from "@adapttable/vue/features";
-import { h } from "vue";
 
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { VuesticRowActions } from "./VuesticRowActions";
 
 /** The row is the table's own when the feature is written inside it. @public */
@@ -24,8 +22,6 @@ export function rowActions<TRow>(
   handlers?: RowMutationHandlers<TRow>
 ): TableFeature<TRow> {
   return extendFeature(bindingRowActions(actions, handlers), [
-    slotRender(rowActionsControlKey<TRow>(), (props) =>
-      h(VuesticRowActions<TRow>, props)
-    ),
+    rowActionsDraw(VuesticRowActions),
   ]);
 }

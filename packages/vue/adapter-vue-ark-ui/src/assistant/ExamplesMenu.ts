@@ -1,10 +1,10 @@
 import {
-  assistantExampleIds,
+  ASSISTANT_MENU_PROPS,
   type TableAssistantMenuProps,
-  useScopeActivity,
+  useShortcutsMenu,
 } from "@adapttable/vue/adapter";
 import { MenuRoot, MenuTrigger } from "@ark-ui/vue";
-import { defineComponent, h, shallowRef, watch } from "vue";
+import { defineComponent, h } from "vue";
 
 import {
   arkMenuContent,
@@ -36,26 +36,9 @@ function exampleItem(item: ExampleItem, select: (item: ExampleItem) => void) {
 
 export const ArkExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
-    const active = useScopeActivity();
-    const open = shallowRef(false);
-    let generation = 0;
-    watch(
-      [
-        active,
-        () => props.disabled,
-        () => assistantExampleIds(props.items),
-        () => props.onSelect,
-      ],
-      () => {
-        generation++;
-        open.value = false;
-      },
-      { flush: "sync" }
-    );
+    const { open, draw } = useShortcutsMenu(props);
     return () => {
-      const ticket = generation;
-      const current = () =>
-        active.value && !props.disabled && ticket === generation;
+      const current = draw() ?? (() => false);
       const select = (item: ExampleItem) => {
         if (current() && props.items.includes(item)) props.onSelect(item.id);
       };
@@ -65,7 +48,7 @@ export const ArkExamplesMenu = defineComponent(
         {
           ...MENU_PRESENCE,
           positioning: MENU_POSITIONING,
-          open: active.value && open.value,
+          open: open.value,
           onOpenChange: (details: { readonly open: boolean }) => {
             if (current()) open.value = details.open;
           },
@@ -97,15 +80,6 @@ export const ArkExamplesMenu = defineComponent(
   },
   {
     name: "ArkExamplesMenu",
-    props: [
-      "label",
-      "part",
-      "className",
-      "icon",
-      "disabled",
-      "items",
-      "onSelect",
-      "maxHeight",
-    ],
+    props: ASSISTANT_MENU_PROPS,
   }
 );

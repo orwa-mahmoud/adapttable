@@ -1,5 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import { useScopeActivity } from "@adapttable/vue/adapter";
+import { type SelectTicket, useSelectSession } from "@adapttable/vue/adapter";
 import {
   SelectContent,
   SelectIcon,
@@ -12,7 +12,7 @@ import {
   SelectValue,
   SelectViewport,
 } from "reka-ui";
-import { defineComponent, h, mergeProps, shallowRef, watch } from "vue";
+import { defineComponent, h, mergeProps } from "vue";
 
 import { rekaPortal } from "./portal";
 import { rekaTarget } from "./target";
@@ -37,16 +37,7 @@ function direction(value: unknown): "rtl" | "ltr" | undefined {
   return value === "rtl" || value === "ltr" ? value : undefined;
 }
 
-function renderSelect(
-  control: RekaSelectControl,
-  state: {
-    readonly open: boolean;
-    readonly live: () => boolean;
-    readonly current: () => boolean;
-    readonly isOpen: () => boolean;
-    readonly onOpenChange: (open: boolean) => void;
-  }
-) {
+function renderSelect(control: RekaSelectControl, state: SelectTicket) {
   const { disabled, required, name, form, dir, ...triggerAttrs } =
     control.attrs;
   // Retained native events can outlive the item's component-level emits.
@@ -136,40 +127,8 @@ function renderSelect(
 /** Ephemeral menu visibility is scoped to the actual Select instance. */
 const RekaSelect = defineComponent(
   (props: { readonly control: RekaSelectControl }) => {
-    const active = useScopeActivity();
-    const open = shallowRef(false);
-    let generation = 0;
-    watch(
-      [active, () => props.control.attrs.disabled === true],
-      ([live, disabled]) => {
-        generation++;
-        if ((!live || disabled) && open.value) {
-          open.value = false;
-          props.control.onOpenChange?.(false);
-        }
-      },
-      { flush: "sync" }
-    );
-    return () => {
-      const control = props.control;
-      const ticket = generation;
-      const live = () =>
-        active.value &&
-        props.control.attrs.disabled !== true &&
-        ticket === generation;
-      return renderSelect(control, {
-        open: live() && open.value,
-        live,
-        current: () => live() && props.control === control,
-        isOpen: () => open.value,
-        onOpenChange: (value) => {
-          if (!live()) return;
-          if (value && !open.value) generation++;
-          open.value = value;
-          control.onOpenChange?.(value);
-        },
-      });
-    };
+    const draw = useSelectSession(() => props.control);
+    return () => renderSelect(props.control, draw());
   },
   {
     name: "RekaSelect",

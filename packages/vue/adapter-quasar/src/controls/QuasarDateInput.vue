@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { QDate, QIcon, QInput, type QInputProps, QPopupProxy } from "quasar";
-import { computed, shallowRef, useId, watch } from "vue";
+import { QDate, QIcon, QInput, QPopupProxy } from "quasar";
+import { shallowRef, watch } from "vue";
 
 import { isCalendarDay } from "./calendarDay";
-import { quasarFieldAttrs, useQuasarControlRef } from "./controlAttrs";
+import { useQuasarField } from "./fieldAttrs";
 import type { QuasarInputControl } from "./types";
 
 /**
@@ -29,26 +29,7 @@ const CALENDAR_ICON =
 const POPUP_FOCUS = { noFocus: true, noRefocus: true };
 const input = shallowRef<InstanceType<typeof QInput> | null>(null);
 const popup = shallowRef<InstanceType<typeof QPopupProxy> | null>(null);
-const id = `adapttable-quasar-${useId()}`;
-const attrs = computed(() => {
-  const {
-    class: className,
-    style,
-    ...rest
-  } = quasarFieldAttrs(props.control.attrs);
-  return {
-    for: id,
-    ...rest,
-    "aria-label": props.control.label,
-    inputClass: [className, props.className],
-    inputStyle: style as QInputProps["inputStyle"],
-  };
-});
-useQuasarControlRef(
-  () => input.value?.nativeEl ?? null,
-  () => props.control.attrs,
-  () => props.control.focusRef
-);
+const attrs = useQuasarField(input, props);
 /** What the field shows: the held day, or one still being typed. */
 const text = shallowRef(props.control.value);
 watch(

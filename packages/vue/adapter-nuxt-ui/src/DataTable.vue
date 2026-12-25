@@ -14,9 +14,11 @@ import {
   GROUP_ROW,
   keepTableControls,
   keptAttrs,
+  kitTableOptions,
   mergeVueAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
+  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -24,7 +26,6 @@ import {
   useDataTableShell,
   useHostSlots,
   useTableSurface,
-  withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import UApp from "@nuxt/ui/components/App.vue";
 import { h } from "vue";
@@ -35,7 +36,6 @@ import { provideNuxtPortalContainer } from "./controls/portalContext";
 import { nuxtSelection } from "./controls/selection";
 import { provideNuxtDensity } from "./densityContext";
 import { useNuxtLibrary } from "./libraryEnvironment";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { nuxtSurface } from "./surface";
 import { nuxtRowCard } from "./table/cards";
 
@@ -77,20 +77,12 @@ const slots = defineSlots<DataTableSlots<TRow>>();
 const { card, footer } = useHostSlots(slots);
 const kit = useNuxtLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
-  withKitEnvironment(
-    {
-      ...props,
-      footer: footer.value,
-      confirm: props.confirm ?? defaultConfirm,
-      onDensityChange: (density: TableDensity) => {
-        props.onDensityChange?.(density);
-        emit("update:density", density);
-      },
-      onColumnLayoutChange: (layout: ColumnLayoutState) =>
-        emit("update:columnLayout", layout),
-    },
-    kit.value
-  )
+  kitTableOptions(props, {
+    footer: footer.value,
+    confirm: defaultConfirm,
+    environment: kit.value,
+    emit,
+  })
 );
 const names = keptAttrs(() => props.classNames ?? {});
 const fullscreen = shell.state.get(FULLSCREEN_MODEL);

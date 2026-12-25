@@ -40,6 +40,7 @@ import {
   type GroupingPanelProps,
   type GroupingPanelSlots,
 } from "../src/specialized/groupingPanel";
+import { groupingPanelSlots } from "../src/specialized/kitGroupingSlots";
 import {
   rowReorder,
   RowReorderChrome,
@@ -204,6 +205,94 @@ async function settle() {
   await nextTick();
 }
 describe("shared grouping Chrome controls", () => {
+  it("groups, adds up and ungroups in a panel of a kit's own controls", async () => {
+    const scope = effectScope();
+    cleanups.push(() => scope.stop());
+    const slots = groupingPanelSlots(() => ({ groupingPanel: "host-panel" }), {
+      className: "kit-panel",
+      surface: (attrs, children) => h("section", attrs, children()),
+      chip: (attrs, children) => h("span", attrs, children()),
+      button: (attrs, content, quiet) =>
+        h("button", { ...attrs, "data-quiet": quiet }, content),
+      select: (attrs, { value, options, onChange }) =>
+        h(
+          "select",
+          {
+            ...attrs,
+            value,
+            onChange: (event: Event) => {
+              if (event.target instanceof HTMLSelectElement)
+                onChange(event.target.value);
+            },
+          },
+          options.map((option) =>
+            h("option", { value: option.value }, option.label)
+          )
+        ),
+      checkbox: ({ key, ...attrs }, control) =>
+        h("input", {
+          ...attrs,
+          key,
+          type: "checkbox",
+          "aria-label": control.label,
+          checked: control.checked,
+          onChange: (event: Event) => {
+            if (event.target instanceof HTMLInputElement)
+              control.onChange(event.target.checked);
+          },
+        }),
+    });
+    const shell = required(
+      scope.run(() =>
+        useDataTableShell({
+          data: rows,
+          columns,
+          rowKey: (row) => row.id,
+          features: [
+            extendFeature(
+              groupingPanel<Row>([], {
+                groupAggregates: aggregate<Row>({ amount: "sum" }),
+              }),
+              [
+                slotRender(groupingPanelControlKey<Row>(), (props) =>
+                  GroupingPanelChrome({ ...props, slots })
+                ),
+              ]
+            ),
+          ],
+          urlSync: false,
+        })
+      )
+    );
+    const root = render(() => shell.renderGroupingPanel());
+    await settle();
+    const part = (name: string) => `[data-adapttable-part="${name}"]`;
+    const state = () => required(shell.groupingPanel.value).state;
+    const panel = root.querySelector(part("grouping-panel"));
+    expect([...(panel?.classList ?? [])]).toEqual(["kit-panel", "host-panel"]);
+    expect(panel?.getAttribute("role")).toBe("group");
+    // Nothing is grouped yet, so the place to drop a column says so.
+    expect(
+      root.querySelector(part("grouping-drop-zone"))?.textContent
+    ).not.toBe("");
+    change(root, part("grouping-add"), "team");
+    await settle();
+    expect(state().groupBy).toEqual(["team"]);
+    expect(
+      root.querySelector(part("grouping-chip-handle"))?.textContent
+    ).toMatch(/^1\. /);
+    click(root, part("grouping-aggregation-option"));
+    await settle();
+    expect(root.querySelector(part("grouping-aggregation-item"))).toBeNull();
+    click(root, part("grouping-aggregations-restore"));
+    await settle();
+    expect(
+      root.querySelector(part("grouping-aggregation-item"))
+    ).not.toBeNull();
+    click(root, part("grouping-chip-remove"));
+    await settle();
+    expect(state().groupBy).toEqual([]);
+  });
   it("owns grouping initialization, aggregation reconciliation, focus and host callbacks", async () => {
     const scope = effectScope();
     cleanups.push(() => scope.stop());

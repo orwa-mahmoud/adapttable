@@ -15,14 +15,14 @@ import { NativePaletteSurface } from "./NativePaletteSurface";
 export const nativeActionButton = ({ label, attrs, icon }: ActionButton) =>
   h("button", attrs, [icon, label]);
 export const nativePaletteSlots = (
-  names: Readonly<Record<string, string | undefined>> = {}
+  names: () => Readonly<Record<string, string | undefined>> = () => ({})
 ): CommandPaletteSlots => ({
   Surface: (props) => h(NativePaletteSurface, { ...props }),
   Input: ({ inputProps }) => {
     const { onChange, ref, ...attrs } = inputProps;
     return h("input", {
       ...toVueAttrs(attrs),
-      class: names.commandInput,
+      class: names().commandInput,
       ref: elementRef(ref),
       onInput: (event: Event) => {
         if (event.target instanceof HTMLInputElement)
@@ -35,7 +35,7 @@ export const nativePaletteSlots = (
       "button",
       {
         ...toVueAttrs(props.itemProps),
-        class: names.commandItem,
+        class: names().commandItem,
         type: "button",
         tabindex: -1,
         disabled: props.command.disabled,
@@ -45,7 +45,7 @@ export const nativePaletteSlots = (
   Empty: (props) =>
     h(
       "p",
-      { "data-adapttable-part": "command-empty", class: names.commandEmpty },
+      { "data-adapttable-part": "command-empty", class: names().commandEmpty },
       props.message
     ),
 });

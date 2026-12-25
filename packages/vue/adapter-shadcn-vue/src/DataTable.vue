@@ -13,15 +13,16 @@ import {
   GROUP_ROW,
   keepTableControls,
   keptAttrs,
+  kitTableOptions,
   provideDataTableClassNames,
   renderRequiredSlot,
+  rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   touchTarget,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
-  withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { ConfigProvider } from "reka-ui";
 
@@ -29,7 +30,6 @@ import { resolveShadcnClassNames } from "./classNames";
 import { shadcnSelectionCheckbox } from "./controls";
 import { provideShadcnPortalContainer } from "./lib/portal";
 import { useShadcnLibrary } from "./libraryEnvironment";
-import { rowActionsControlKey } from "./rows/slot";
 import { shadcnSurfaceControls } from "./surfaceControls";
 import { shadcnTableControls } from "./tableControls";
 
@@ -46,20 +46,12 @@ const slots = defineSlots<DataTableSlots<TRow>>();
 const { card, footer } = useHostSlots(slots);
 const kit = useShadcnLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
-  withKitEnvironment(
-    {
-      ...props,
-      footer: footer.value,
-      confirm: props.confirm ?? defaultConfirm,
-      onDensityChange: (value: TableDensity) => {
-        props.onDensityChange?.(value);
-        emit("update:density", value);
-      },
-      onColumnLayoutChange: (layout: ColumnLayoutState) =>
-        emit("update:columnLayout", layout),
-    },
-    kit.value
-  )
+  kitTableOptions(props, {
+    footer: footer.value,
+    confirm: defaultConfirm,
+    environment: kit.value,
+    emit,
+  })
 );
 const names = keptAttrs(() => resolveShadcnClassNames(props.classNames));
 provideDataTableClassNames(() => names.value);

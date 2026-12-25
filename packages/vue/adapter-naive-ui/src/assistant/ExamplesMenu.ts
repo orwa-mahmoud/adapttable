@@ -1,9 +1,8 @@
 import {
-  createMenuNavigation,
+  ASSISTANT_MENU_PROPS,
   scheduleTick,
-  shortcutsKeydown,
   type TableAssistantMenuProps,
-  useScopeActivity,
+  useShortcutsList,
 } from "@adapttable/vue/adapter";
 import { NCard, NPopover } from "naive-ui";
 import {
@@ -12,7 +11,6 @@ import {
   h,
   type ShallowRef,
   shallowRef,
-  watch,
 } from "vue";
 
 import { naiveButton } from "../controls/button";
@@ -74,50 +72,19 @@ function menuCard(
  */
 export const NaiveExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
-    const active = useScopeActivity();
-    const open = shallowRef(false);
-    const trigger = shallowRef<HTMLElement | null>(null);
     const card = shallowRef<ComponentPublicInstance | null>(null);
-    const navigation = createMenuNavigation();
-    let generation = 0;
-    watch(
-      [active, () => props.disabled, () => props.items, () => props.onSelect],
-      () => {
-        generation++;
-        open.value = false;
-      },
-      { flush: "sync" }
-    );
-    watch(open, (expanded) => {
-      navigation.reset();
-      if (!expanded) return;
-      scheduleTick(() => {
-        const panel = card.value ? htmlRoot(card.value) : null;
-        panel
-          ?.querySelector<HTMLElement>('[role="menuitem"]')
-          ?.focus({ preventScroll: true });
+    const { open, trigger, setTrigger, toggle, close, keydown, draw } =
+      useShortcutsList(props, () => {
+        scheduleTick(() => {
+          const panel = card.value ? htmlRoot(card.value) : null;
+          panel
+            ?.querySelector<HTMLElement>('[role="menuitem"]')
+            ?.focus({ preventScroll: true });
+        });
       });
-    });
-    const close = (restore: boolean) => {
-      open.value = false;
-      if (restore) trigger.value?.focus({ preventScroll: true });
-    };
-    const keydown = (event: KeyboardEvent) =>
-      shortcutsKeydown(event, navigation, close);
     return () => {
-      if (!active.value) return null;
-      const ticket = generation;
-      const choose = (id: string) => {
-        if (
-          !active.value ||
-          props.disabled ||
-          ticket !== generation ||
-          !props.items.some((item) => item.id === id)
-        )
-          return;
-        close(false);
-        props.onSelect(id);
-      };
+      const choose = draw();
+      if (!choose) return null;
       return h(
         NPopover,
         {
@@ -139,9 +106,7 @@ export const NaiveExamplesMenu = defineComponent(
           trigger: () =>
             naiveButton(
               {
-                ref: (element: HTMLElement | null) => {
-                  trigger.value = element;
-                },
+                ref: setTrigger,
                 disabled: props.disabled,
                 "aria-label": props.label,
                 "aria-haspopup": "menu",
@@ -149,9 +114,7 @@ export const NaiveExamplesMenu = defineComponent(
                 title: props.label,
                 class: props.className,
                 "data-adapttable-part": props.part,
-                onClick: () => {
-                  if (active.value && !props.disabled) open.value = !open.value;
-                },
+                onClick: toggle,
               },
               [props.icon ?? props.label]
             ),
@@ -162,15 +125,6 @@ export const NaiveExamplesMenu = defineComponent(
   },
   {
     name: "NaiveExamplesMenu",
-    props: [
-      "label",
-      "part",
-      "className",
-      "icon",
-      "disabled",
-      "items",
-      "onSelect",
-      "maxHeight",
-    ],
+    props: ASSISTANT_MENU_PROPS,
   }
 );

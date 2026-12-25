@@ -1,3 +1,4 @@
+import { rowActionsControlKey } from "@adapttable/vue/adapter";
 import { ID_INJECTION_KEY, ZINDEX_INJECTION_KEY } from "element-plus";
 import { describe, expect, it } from "vitest";
 
@@ -6,7 +7,6 @@ import DataTable from "../src/DataTable.vue";
 import { ElementRowActions } from "../src/ElementRowActions";
 import { rowActions } from "../src/row-actions";
 import { rowPinning } from "../src/row-pinning";
-import { ROW_ACTIONS_CONTROL } from "../src/rowActionsSlot";
 import {
   rowActions as aggregatedRowActions,
   rowPinning as aggregatedRowPinning,
@@ -18,7 +18,7 @@ for (const test of lazyRowActionsTests({
   DataTable,
   rowActions,
   rowPinning,
-  controlKey: ROW_ACTIONS_CONTROL,
+  controlKey: rowActionsControlKey(),
   RowActions: ElementRowActions,
   install: (app) => {
     app.provide(ID_INJECTION_KEY, { prefix: 5100, current: 0 });

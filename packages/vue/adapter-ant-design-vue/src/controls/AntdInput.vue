@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  type KitInputProps,
   scheduleTick,
   useElementClass,
   useElementRef,
@@ -8,12 +9,7 @@ import {
   Input as AntDesignInput,
   Textarea as AntDesignTextarea,
 } from "ant-design-vue";
-import {
-  type ComponentPublicInstance,
-  computed,
-  type CSSProperties,
-  shallowRef,
-} from "vue";
+import { type ComponentPublicInstance, computed, shallowRef } from "vue";
 
 defineOptions({ inheritAttrs: false });
 const {
@@ -23,25 +19,7 @@ const {
   inputRef = undefined,
   inputClass = undefined,
   ...props
-} = defineProps<{
-  value: string;
-  type?:
-    | "text"
-    | "search"
-    | "number"
-    | "date"
-    | "datetime-local"
-    | "time"
-    | "email"
-    | "url"
-    | "tel"
-    | "textarea";
-  disabled?: boolean;
-  inputStyle?: CSSProperties;
-  inputRef?: (element: HTMLInputElement | HTMLTextAreaElement | null) => void;
-  /** A class for the native field, beside the one a prefixed input's wrapper takes. */
-  inputClass?: string;
-}>();
+} = defineProps<KitInputProps>();
 defineSlots<{
   /** Drawn inside the field, before the text, by Ant Design Vue's own prefix. */
   prefix?: () => unknown;

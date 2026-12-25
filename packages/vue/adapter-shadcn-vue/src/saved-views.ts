@@ -1,11 +1,11 @@
 import type { StaticTableFeature, UseSavedViewsOptions } from "@adapttable/vue";
 import {
+  createKitSavedViewsPanel,
   type DataTableClassNames,
   extendFeature,
   SAVED_VIEWS_CONTROL,
   type SavedViewsControlProps,
   SavedViewsMenuChrome,
-  SavedViewsPanelChrome,
   type SavedViewsPanelChromeProps,
   slotRender,
 } from "@adapttable/vue/adapter";
@@ -23,35 +23,10 @@ export interface SavedViewsPanelProps extends Omit<
 > {
   readonly classNames?: DataTableClassNames;
 }
-export const SavedViewsPanel = defineComponent(
-  (props: SavedViewsPanelProps) => {
-    const slots = shadcnSavedPanelSlots(() => props.classNames ?? {});
-    return () =>
-      h(SavedViewsPanelChrome, {
-        ...props,
-        className: [props.className, props.classNames?.viewsPanel]
-          .filter(Boolean)
-          .join(" "),
-        slots,
-      });
-  },
-  {
-    name: "SavedViewsPanel",
-    props: [
-      "views",
-      "onApply",
-      "onRename",
-      "onMove",
-      "onSetDefault",
-      "onRemove",
-      "labels",
-      "footer",
-      "error",
-      "className",
-      "classNames",
-    ],
-  }
-);
+export const SavedViewsPanel =
+  /* @__PURE__ */ createKitSavedViewsPanel<SavedViewsPanelProps>(
+    shadcnSavedPanelSlots
+  );
 
 const SavedViewsControl = defineComponent(
   (props: SavedViewsControlProps) => {

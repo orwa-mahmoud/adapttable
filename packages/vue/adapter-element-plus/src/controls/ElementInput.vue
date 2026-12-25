@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { useElementClass, useElementRef } from "@adapttable/vue/adapter";
+import {
+  type KitInputProps,
+  useElementClass,
+  useElementRef,
+} from "@adapttable/vue/adapter";
 import { ElInput, type InputInstance } from "element-plus";
-import { computed, type CSSProperties, mergeProps, shallowRef } from "vue";
+import { computed, mergeProps, shallowRef } from "vue";
 
 defineOptions({ inheritAttrs: false });
 const {
@@ -11,25 +15,7 @@ const {
   inputRef = undefined,
   inputClass = undefined,
   ...props
-} = defineProps<{
-  value: string;
-  type?:
-    | "text"
-    | "search"
-    | "number"
-    | "date"
-    | "datetime-local"
-    | "time"
-    | "email"
-    | "url"
-    | "tel"
-    | "textarea";
-  disabled?: boolean;
-  inputStyle?: CSSProperties;
-  inputRef?: (element: HTMLInputElement | HTMLTextAreaElement | null) => void;
-  /** A class for the native field, beside the one the wrapper takes. */
-  inputClass?: string;
-}>();
+} = defineProps<KitInputProps>();
 defineSlots<{
   /** Drawn inside the field, before the text, by Element Plus's own prefix. */
   prefix?: () => unknown;

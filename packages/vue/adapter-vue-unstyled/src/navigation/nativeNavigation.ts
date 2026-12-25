@@ -1,15 +1,14 @@
 import {
   ColumnSelectCheckboxChrome,
   type ColumnSelectCheckboxChromeProps,
+  createKitFillHandle,
+  createKitStatusBar,
   elementRef,
-  FillHandleChrome,
-  type FillHandleChromeProps,
   FindBarChrome,
   type FindBarProps,
-  StatusBarChrome,
-  type StatusBarChromeProps,
+  statusTextSlots,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, mergeProps } from "vue";
+import { defineComponent, h } from "vue";
 
 import { useClassNames } from "../classNamesContext";
 export const NativeFindBar = defineComponent(
@@ -76,123 +75,27 @@ export const NativeColumnSelect = defineComponent(
     props: ["label", "checked", "onToggle", "className"],
   }
 );
-export const NativeFillHandle = defineComponent(
-  (props: Omit<FillHandleChromeProps, "slots">) => () =>
-    FillHandleChrome({
-      ...props,
-      slots: {
-        Handle: (control) =>
-          h(
-            "span",
-            {
-              "data-adapttable-part": "fill-handle-anchor",
-              style: { position: "relative", display: "block", height: 0 },
-            },
-            [
-              h(
-                "span",
-                mergeProps(control.handleProps, {
-                  "data-adapttable-part": "fill-handle",
-                  title: control.label,
-                  "aria-hidden": "true",
-                  class: control.className,
-                  style: {
-                    position: "absolute",
-                    insetInlineEnd: "-3px",
-                    bottom: "-3px",
-                    width: "8px",
-                    height: "8px",
-                    borderRadius: "1px",
-                    background: "var(--adapttable-fill-handle, currentColor)",
-                    cursor: "crosshair",
-                  },
-                })
-              ),
-            ]
-          ),
-      },
-    }),
+export const NativeFillHandle = /* @__PURE__ */ createKitFillHandle(
+  "NativeFillHandle",
   {
-    props: ["focus", "windowIndex", "col", "firstRowIndex", "className"],
+    borderRadius: "1px",
+    background: "var(--adapttable-fill-handle, currentColor)",
   }
 );
-export const NativeStatusBar = defineComponent(
-  (props: Omit<StatusBarChromeProps, "slots">) => {
+export const NativeStatusBar = /* @__PURE__ */ createKitStatusBar(
+  "NativeStatusBar",
+  () => {
     const names = useClassNames();
-    return () =>
-      StatusBarChrome({
-        ...props,
-        slots: {
-          Bar: (control) =>
-            h(
-              "div",
-              {
-                "data-adapttable-part": "status-bar",
-                class: control.className,
-                style: {
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  gap: "4px 16px",
-                  fontVariantNumeric: "tabular-nums",
-                },
-              },
-              [
-                ...control.items.map((item) =>
-                  h(
-                    "span",
-                    {
-                      key: item.key,
-                      "data-adapttable-part": "status-item",
-                      "data-status": item.key,
-                      "data-appearance": item.appearance,
-                      class: names.value.statusItem,
-                    },
-                    item.text
-                  )
-                ),
-                control.stats,
-              ]
-            ),
-          stats: {
-            Stats: (control) =>
-              h(
-                "output",
-                {
-                  role: "status",
-                  "aria-live": "polite",
-                  "aria-atomic": "true",
-                  "data-adapttable-part": "selection-stats",
-                  class: names.value.selectionStats,
-                },
-                control.parts.map((item) =>
-                  h(
-                    "span",
-                    {
-                      key: item.key,
-                      "data-adapttable-part": "selection-stat",
-                    },
-                    item.text
-                  )
-                )
-              ),
-          },
-        },
-      });
-  },
-  {
-    props: [
-      "enabled",
-      "shown",
-      "page",
-      "limit",
-      "total",
-      "selected",
-      "stats",
-      "labels",
-      "locale",
-      "className",
-      "notices",
-    ],
+    return statusTextSlots(
+      () => names.value,
+      (attrs, content) => h("span", attrs, content),
+      {
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "4px 16px",
+        fontVariantNumeric: "tabular-nums",
+      }
+    );
   }
 );

@@ -14,14 +14,15 @@ import {
   GROUP_ROW,
   keepTableControls,
   keptAttrs,
+  kitTableOptions,
   renderRequiredSlot,
+  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
-  withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { computed, getCurrentInstance } from "vue";
 
@@ -32,7 +33,6 @@ import { arkSelectionCheckbox } from "./controls/checkbox";
 import { ArkLocale } from "./controls/direction";
 import { provideArkPortalContainer } from "./controls/portal";
 import { useArkLibrary } from "./libraryEnvironment";
-import { rowActionsControlKey } from "./rowActionsSlot";
 import { arkSurfaceControls } from "./surfaceControls";
 import {
   arkColumnGroupToggle,
@@ -62,20 +62,12 @@ const confirmRequest = useArkConfirm(() => ({
   dir: props.dir ?? kit.value.dir,
 }));
 const shell = useDataTableShell<TRow>(() =>
-  withKitEnvironment(
-    {
-      ...props,
-      footer: footer.value,
-      confirm: props.confirm ?? confirmRequest,
-      onDensityChange: (density: TableDensity) => {
-        props.onDensityChange?.(density);
-        emit("update:density", density);
-      },
-      onColumnLayoutChange: (layout: ColumnLayoutState) =>
-        emit("update:columnLayout", layout),
-    },
-    kit.value
-  )
+  kitTableOptions(props, {
+    footer: footer.value,
+    confirm: confirmRequest,
+    environment: kit.value,
+    emit,
+  })
 );
 const names = keptAttrs(() => ({
   ...props.classNames,

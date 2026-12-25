@@ -33,6 +33,7 @@ import {
   useEditableCellModel,
   type VueEditableCellProps,
 } from "../src/editing";
+import { editableCellControls } from "../src/editing/editableCellControls";
 import { columnLayout } from "../src/features/headlessFactories";
 import { extendFeature, type TableFeature } from "../src/features/tableFeature";
 import {
@@ -86,46 +87,29 @@ const Cell = defineComponent({
     return () =>
       EditableCellChrome({
         model: model.value,
-        controls: {
-          Activate: (control) =>
-            h(
-              "button",
-              {
+        controls: editableCellControls<Row>(
+          () => ({}),
+          () => model.value,
+          {
+            button: (attrs, content) => h("button", attrs, [content]),
+            valueClass: "value",
+            editor: (control) =>
+              h("input", {
+                ...control.attrs,
+                value: control.controller.draft,
+                type:
+                  control.controller.editor === "number" ? "number" : "text",
                 ref: (element: unknown) =>
-                  control.activateRef(
-                    element instanceof HTMLButtonElement ? element : null
+                  control.editorRef(
+                    element instanceof HTMLInputElement ? element : null
                   ),
-                onDblclick: control.onDoubleClick,
-                onClick: control.onClick,
+                onInput: (event: Event) =>
+                  control.onChange((event.target as HTMLInputElement).value),
+                onBlur: control.onBlur,
                 onKeydown: control.onKeyDown,
-              },
-              [control.display]
-            ),
-          Editor: (control) =>
-            h("input", {
-              ...control.attrs,
-              value: control.controller.draft,
-              type: control.controller.editor === "number" ? "number" : "text",
-              ref: (element: unknown) =>
-                control.editorRef(
-                  element instanceof HTMLInputElement ? element : null
-                ),
-              onInput: (event: Event) =>
-                control.onChange((event.target as HTMLInputElement).value),
-              onBlur: control.onBlur,
-              onKeydown: control.onKeyDown,
-            }),
-          Button: (control) =>
-            h(
-              "button",
-              {
-                "data-adapttable-part": control.part,
-                onMousedown: control.onMouseDown,
-                onClick: control.onClick,
-              },
-              control.label
-            ),
-        },
+              }),
+          }
+        ),
       });
   },
 });

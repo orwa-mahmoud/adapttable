@@ -1,8 +1,5 @@
 import {
-  type ActionPresentation,
-  CommandPaletteChrome,
-  type CommandPaletteModel,
-  type CommandPaletteSlots,
+  createKitCommandPalette,
   managedCommandPaletteSurface,
   type ManagedCommandPaletteSurfaceProps,
   toVueAttrs,
@@ -83,79 +80,51 @@ export const NuxtCommandSurface = /*#__PURE__*/ defineComponent(
   }
 );
 
-export default /*#__PURE__*/ defineComponent(
-  (props: ActionPresentation & { readonly model: CommandPaletteModel }) => {
-    const slots: CommandPaletteSlots = {
-      Surface: managedCommandPaletteSurface((control) =>
-        h(NuxtCommandSurface, {
-          control,
-          dir: props.dir,
-          container: props.container,
-        })
+export default /* @__PURE__ */ createKitCommandPalette("NuxtCommandPalette", {
+  useSlots: (props) => ({
+    Surface: managedCommandPaletteSurface((control) =>
+      h(NuxtCommandSurface, {
+        control,
+        dir: props.dir,
+        container: props.container,
+      })
+    ),
+    Input: ({ inputProps }) => {
+      const { value, onChange, ref, ...attrs } = inputProps;
+      return h(NuxtInput, {
+        control: {
+          value,
+          onChange,
+          attrs,
+          focusRef: ref,
+          label: inputProps["aria-label"],
+        },
+        className: props.classNames?.commandInput,
+      });
+    },
+    Item: ({ command, active, itemProps }) =>
+      h(
+        NuxtButton,
+        {
+          attrs: {
+            ...itemProps,
+            tabindex: -1,
+            disabled: command.disabled,
+            variant: active ? "soft" : "ghost",
+            class: props.classNames?.commandItem,
+          },
+        },
+        () => command.label
       ),
-      Input: ({ inputProps }) => {
-        const { value, onChange, ref, ...attrs } = inputProps;
-        return h(NuxtInput, {
-          control: {
-            value,
-            onChange,
-            attrs,
-            focusRef: ref,
-            label: inputProps["aria-label"],
-          },
-          className: props.classNames?.commandInput,
-        });
-      },
-      Item: ({ command, active, itemProps }) =>
-        h(
-          NuxtButton,
-          {
-            attrs: {
-              ...itemProps,
-              tabindex: -1,
-              disabled: command.disabled,
-              variant: active ? "soft" : "ghost",
-              class: props.classNames?.commandItem,
-            },
-          },
-          () => command.label
-        ),
-      Empty: ({ message }) =>
-        h(
-          "p",
-          {
-            "data-adapttable-part": "command-empty",
-            class: props.classNames?.commandEmpty,
-          },
-          message
-        ),
-    };
-    return () => [
-      props.model.button
-        ? nuxtButton({
-            label: props.labels.commandPalette,
-            attrs: {
-              type: "button",
-              "data-adapttable-part": "command-palette-button",
-              "aria-haspopup": "dialog",
-              "aria-expanded": props.model.open,
-              class: props.classNames?.commandPaletteButton,
-              onClick: props.model.show,
-            },
-          })
-        : null,
-      h(CommandPaletteChrome, {
-        commands: props.model.commands,
-        open: props.model.open,
-        onClose: props.model.close,
-        labels: props.labels,
-        className: props.classNames?.commandPalette,
-        slots,
-      }),
-    ];
-  },
-  {
-    name: "NuxtCommandPalette",
-    props: ["model", "labels", "dir", "container", "classNames"],
-  }
-);
+    Empty: ({ message }) =>
+      h(
+        "p",
+        {
+          "data-adapttable-part": "command-empty",
+          class: props.classNames?.commandEmpty,
+        },
+        message
+      ),
+  }),
+  button: (attrs, label) => nuxtButton({ attrs, label }),
+});

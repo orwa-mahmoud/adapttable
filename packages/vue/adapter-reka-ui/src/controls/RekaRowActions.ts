@@ -2,8 +2,9 @@ import type { RowActionControl } from "@adapttable/vue";
 import {
   isDangerColor,
   returnMenuFocus,
+  rowActionAttrs,
   rowActionContent,
-  rowActionIconOnly,
+  rowActionMenuContent,
   type RowActionsLayout,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -15,7 +16,7 @@ import {
   DropdownMenuTrigger,
   Primitive,
 } from "reka-ui";
-import { Fragment, h, mergeProps, type VNodeChild } from "vue";
+import { Fragment, h, mergeProps } from "vue";
 
 import { rekaButton } from "./basic";
 import { rekaTarget } from "./target";
@@ -27,17 +28,6 @@ interface ActionClassNames {
   readonly rowActionsTrigger?: string;
 }
 
-/** What a menu entry shows: the action's icon, when it has one, and its label. */
-function menuContent<TRow>(action: RowActionControl<TRow>): VNodeChild[] {
-  if (!rowActionIconOnly(action)) return [action.label];
-  return [
-    h("span", { class: "at-reka-menu-item-label" }, [
-      h("span", { "aria-hidden": "true" }, [rowActionContent(action)]),
-      action.label,
-    ]),
-  ];
-}
-
 /** Binding guards own availability; Reka owns menu navigation and dismissal. */
 export const RekaRowActions = /* @__PURE__ */ withProps(
   function RekaRowActions<TRow>(props: {
@@ -47,14 +37,7 @@ export const RekaRowActions = /* @__PURE__ */ withProps(
     readonly classNames: ActionClassNames;
   }) {
     const actionAttrs = (action: RowActionControl<TRow>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     if (props.layout !== "menu" || props.controls.length === 0)
       return h(
         Fragment,
@@ -72,7 +55,10 @@ export const RekaRowActions = /* @__PURE__ */ withProps(
           class: "at-reka-menu-item",
           "data-danger": isDangerColor(action.action.color) ? "" : undefined,
         }),
-        { default: () => menuContent(action) }
+        {
+          default: () =>
+            rowActionMenuContent(action, "at-reka-menu-item-label"),
+        }
       );
     let root: Element | null = null;
     const content = () =>

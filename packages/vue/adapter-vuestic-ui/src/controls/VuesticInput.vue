@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { scheduleTick, useElementRef } from "@adapttable/vue/adapter";
+import {
+  type KitInputProps,
+  scheduleTick,
+  useElementRef,
+} from "@adapttable/vue/adapter";
 import {
   type ComponentPublicInstance,
   computed,
-  type CSSProperties,
   shallowRef,
   useAttrs,
 } from "vue";
@@ -19,25 +22,7 @@ const {
   inputRef = undefined,
   inputClass = undefined,
   ...props
-} = defineProps<{
-  value: string;
-  type?:
-    | "text"
-    | "search"
-    | "number"
-    | "date"
-    | "datetime-local"
-    | "time"
-    | "email"
-    | "url"
-    | "tel"
-    | "textarea";
-  disabled?: boolean;
-  inputStyle?: CSSProperties;
-  inputRef?: (element: HTMLInputElement | HTMLTextAreaElement | null) => void;
-  /** A class for the native field, beside the one the wrapper takes. */
-  inputClass?: string;
-}>();
+} = defineProps<KitInputProps>();
 defineSlots<{
   /** Drawn inside the field, before the text, by Vuestic UI's own slot. */
   prependInner?: () => unknown;

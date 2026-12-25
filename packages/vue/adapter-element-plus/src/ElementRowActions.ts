@@ -3,6 +3,7 @@ import {
   type DataTableClassNames,
   focusWasTaken,
   isDangerColor,
+  rowActionAttrs,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -58,14 +59,7 @@ const ElementRowActionsPresentation = defineComponent(
         );
     };
     const attrs = (action: RowActionControl<unknown>) =>
-      mergeProps(
-        {
-          key: action.key,
-          class: props.classNames.actionButton,
-          onClick: (event: MouseEvent) => event.stopPropagation(),
-        },
-        action.attrs
-      );
+      rowActionAttrs(action, props.classNames.actionButton);
     const menuItem = (action: RowActionControl<unknown>) =>
       h(
         ElDropdownItem,

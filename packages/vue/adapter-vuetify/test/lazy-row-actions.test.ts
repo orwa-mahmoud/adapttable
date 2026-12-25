@@ -1,3 +1,4 @@
+import { rowActionsControlKey } from "@adapttable/vue/adapter";
 import { describe, expect, it } from "vitest";
 import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
@@ -7,7 +8,6 @@ import DataTable from "../src/DataTable.vue";
 import { rowActions } from "../src/row-actions";
 import { rowPinning } from "../src/row-pinning";
 import RowActions from "../src/RowActions.vue";
-import { ROW_ACTIONS_CONTROL } from "../src/rowActionsSlot";
 import {
   rowActions as aggregatedRowActions,
   rowPinning as aggregatedRowPinning,
@@ -19,7 +19,7 @@ for (const test of lazyRowActionsTests({
   DataTable,
   rowActions,
   rowPinning,
-  controlKey: ROW_ACTIONS_CONTROL,
+  controlKey: rowActionsControlKey(),
   RowActions: RowActions,
   install: (app) =>
     app.use(
