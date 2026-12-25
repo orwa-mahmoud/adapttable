@@ -768,6 +768,12 @@ export {
 export type { KitCommandPaletteParts } from "./actions/kitCommandPalette";
 export { createKitCommandPalette } from "./actions/kitCommandPalette";
 export type {
+  ConfirmContext,
+  ConfirmHost,
+  OwnedDialog,
+} from "./actions/ownedConfirm";
+export { mountConfirmHost, useOwnedConfirm } from "./actions/ownedConfirm";
+export type {
   ContextMenuParts,
   ContextMenuSession,
   ContextMenuTicket,
