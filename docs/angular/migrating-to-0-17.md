@@ -176,6 +176,25 @@ and carry no `aria-pressed`. A stylesheet that marks them reads `data-active`:
   }
 ```
 
+## Take row checkboxes from the kit's `selection()`
+
+`selection()` and `bulkActions()` bring the row checkboxes, from the kit's own
+entries: the factories of the same names on `@adapttable/angular/features` draw
+none. `columnSelectionCheckbox()` and `selectionStats()` add no column of row
+checkboxes.
+
+```diff
+- import { selection } from "@adapttable/angular/features";
++ import { selection } from "@adapttable/ng-zorro/selection";
+
+- readonly features = [columnSelectionCheckbox()];
++ readonly features = [selection(), columnSelectionCheckbox()];
+```
+
+The command moves the imports and adds `selection()` where a table had the
+checkboxes. It names a `feature(id, { selectable: true })` or
+`feature(id, { bulkActions })`: compose the kit's factory in its place.
+
 ## Name the assistant's sort by its new key
 
 The capability `"view.setSort"` is `"view.setSortLevels"`, and takes
@@ -190,6 +209,10 @@ A kit built on `@adapttable/angular/adapter` makes its `cards()` with
 `cardsFeature({ list, sortChoice })`. `TableView.sortSelect` is replaced by
 `TableView.sortByOptions` and `TableView.cards`, and the shell's protected
 `sortBy` and `sortDirection` live on `AdaptSortChoiceHost`.
+
+Its row checkbox extends `AdaptSelectionCheckboxHost` and joins `selection()` and
+`bulkActions()` through `withSelectionCheckbox(feature, Checkbox)`, in place of the
+`checkbox` slot of `AdaptDesktopSlots` and `AdaptMobileSlots`.
 
 A `FilterEngine` written by hand also provides `createTableFilters`, from
 `@adapttable/core/binding`.
