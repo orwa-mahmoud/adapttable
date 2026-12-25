@@ -976,6 +976,7 @@
         "createAdapterEditingFamily": "React kits build each family with these; Vue and Angular kits call the core family lists their adapter entry re-exports",
         "createAdapterEditingFeatures": "React kit API: the primitives a React kit hands its binding and the factories that compose them; Vue and Angular kits fill their binding's Chrome slots",
         "createAdapterExportCsvFeature": "React kit API: the primitives a React kit hands its binding and the factories that compose them; Vue and Angular kits fill their binding's Chrome slots",
+        "createAdapterFeature": "React kit API: the primitives a React kit hands its binding and the factories that compose them; Vue and Angular kits fill their binding's Chrome slots",
         "createAdapterFilteringFamily": "React kits build each family with these; Vue and Angular kits call the core family lists their adapter entry re-exports",
         "createAdapterFiltersFeature": "React kit API: the primitives a React kit hands its binding and the factories that compose them; Vue and Angular kits fill their binding's Chrome slots",
         "createAdapterFiltersFeatureOn": "React kit API: the primitives a React kit hands its binding and the factories that compose them; Vue and Angular kits fill their binding's Chrome slots",

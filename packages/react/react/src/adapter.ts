@@ -97,6 +97,7 @@ export {
   ContextMenuLiveGate,
   OptionalSidePanel,
 } from "./adapterFeatures/featureRoot";
+export { createAdapterFeature } from "./adapterFeatures/feature";
 export {
   type AdapterFiltersComponents,
   type AdapterFiltersFeature,

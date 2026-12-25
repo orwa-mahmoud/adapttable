@@ -1,21 +1,11 @@
 import {
-  extendFeature,
+  createAdapterFeature,
   SAVED_VIEWS,
   slotRender,
-  type StaticTableFeature,
 } from "@adapttable/react/adapter";
-import {
-  savedViews as core,
-  type UseSavedViewsOptions,
-} from "@adapttable/react/features";
+import { savedViews as core } from "@adapttable/react/features";
 
 import { SavedViewsMenu } from "./components/SavedViewsMenu";
-
-const DRAWS = [
-  /* @__PURE__ */ slotRender(SAVED_VIEWS, (props) => (
-    <SavedViewsMenu {...props} />
-  )),
-];
 
 /**
  * Named snapshots of the table's URL state, drawn with MUI's own menu.
@@ -25,6 +15,9 @@ const DRAWS = [
  *
  * @public
  */
-export function savedViews(options: UseSavedViewsOptions): StaticTableFeature {
-  return extendFeature(core(options), DRAWS);
-}
+export const savedViews = /* @__PURE__ */ createAdapterFeature(
+  core,
+  /* @__PURE__ */ slotRender(SAVED_VIEWS, (props) => (
+    <SavedViewsMenu {...props} />
+  ))
+);

@@ -1,7 +1,6 @@
 import {
-  extendFeature,
+  createAdapterFeature,
   slotRender,
-  type StaticTableFeature,
   STATUS_BAR,
 } from "@adapttable/react/adapter";
 import {
@@ -13,29 +12,28 @@ import { StatusBar } from "./components/StatusBar";
 
 /**
  * The MUI strip, offered by whichever of the two features is composed.
- *
- * One element serves both, so the slot is single and draws it once even when a
- * table composes the pair. Concatenate onto the core feature's renders —
- * replacing `renders` would drop its live stage.
+ * The slot is single, so a table that composes both draws it once.
  */
-const draws = [
-  slotRender(STATUS_BAR, (props) => <StatusBar {...props} />),
-] as const;
+const STRIP = /* @__PURE__ */ slotRender(STATUS_BAR, (props) => (
+  <StatusBar {...props} />
+));
 
 /**
  * A footer strip of row, page and selection figures.
  *
  * @public
  */
-export function statusBar(): StaticTableFeature {
-  return extendFeature(coreStatusBar(), draws);
-}
+export const statusBar = /* @__PURE__ */ createAdapterFeature(
+  coreStatusBar,
+  STRIP
+);
 
 /**
  * Aggregate figures for a multi-cell selection, shown in that same strip.
  *
  * @public
  */
-export function selectionStats(): StaticTableFeature {
-  return extendFeature(coreSelectionStats(), draws);
-}
+export const selectionStats = /* @__PURE__ */ createAdapterFeature(
+  coreSelectionStats,
+  STRIP
+);
