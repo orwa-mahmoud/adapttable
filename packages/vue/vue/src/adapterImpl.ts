@@ -831,6 +831,8 @@ export type {
   EditHistoryOptions,
   TableEditingOptions,
 } from "./editing/editingModels";
+export type { ExportPanelKit } from "./export/exportPanelSlots";
+export { exportPanelSlots } from "./export/exportPanelSlots";
 export type { GroupingExtras, StaticGroupingExtras } from "./features/grouping";
 export type {
   ContextMenuFactory,
