@@ -186,7 +186,7 @@ export type FilterTreeValueEditor =
 function inputTypeFor(
   widget: string | undefined,
   op: string
-): "text" | "number" | "date" {
+): Extract<FilterTreeValueEditor, { kind: "single" }>["type"] {
   if (op === "relative" || isListFilterOp(op)) return "text";
   if (widget === "numberRange") return "number";
   if (widget === "dateRange") return "date";

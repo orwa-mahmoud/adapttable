@@ -302,7 +302,7 @@ function statusRegion(root: HTMLElement): HTMLElement | null {
 
 /** Text with its whitespace collapsed, as a reader hears it. */
 function spoken(element: Element | null): string {
-  return element?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+  return element?.textContent?.replaceAll(/\s+/g, " ").trim() ?? "";
 }
 
 /**

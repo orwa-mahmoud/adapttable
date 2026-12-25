@@ -193,7 +193,7 @@ function measuredGap(
   const inner = cell.getBoundingClientRect();
   const fromLeft = inner.left - outer.left;
   const fromRight = outer.right - inner.right;
-  return (side === "start") !== rtl ? fromLeft : fromRight;
+  return (side === "start") === rtl ? fromRight : fromLeft;
 }
 
 /** The gap a table's border and cell spacing make, for a cell not at rest. */
