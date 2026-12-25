@@ -249,6 +249,11 @@ describe("PaginationFooter", () => {
 });
 
 describe("TableSkeleton", () => {
+  it("holds the place of five rows unless told how many", () => {
+    const { container } = renderMantine(<TableSkeleton columns={2} />);
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(5);
+  });
+
   it("renders without an optional loading label", () => {
     renderMantine(<TableSkeleton columns={0} rows={1} />);
     expect(screen.getByRole("status")).toBeInTheDocument();

@@ -6,7 +6,6 @@ import {
   type KitBulkTextProps,
 } from "@adapttable/react/adapter";
 import { Button as UiButton, Flex, Text as UiText } from "@radix-ui/themes";
-import { isValidElement } from "react";
 
 import { radixColor } from "./accent";
 
@@ -69,7 +68,7 @@ function Button({
   }
   return (
     <UiButton size="1" color={radixColor(color)} title={reason} {...rest}>
-      {isValidElement(icon) ? icon : null}
+      {icon}
       {children}
     </UiButton>
   );

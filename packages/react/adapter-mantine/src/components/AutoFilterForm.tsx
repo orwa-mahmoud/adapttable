@@ -222,7 +222,7 @@ function BooleanControl<TRow>({
       data={headerFilterBooleanOptions(labels)}
       value={choice}
       onChange={(next) => {
-        if (next === "" || next === "true" || next === "false") write(next);
+        write(next === "true" || next === "false" ? next : "");
       }}
       allowDeselect={false}
     />

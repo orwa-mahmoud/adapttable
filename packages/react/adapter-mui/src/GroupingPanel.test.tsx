@@ -4,6 +4,7 @@ import {
   type GroupingPanelState,
   resolveLabels,
 } from "@adapttable/react/adapter";
+import { createTheme } from "@mui/material";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
@@ -269,6 +270,33 @@ describe("GroupingPanel", () => {
         name: "Drop here to remove grouping",
       })
     ).toHaveAttribute("data-drop-active", "true");
+  });
+
+  it("lights only the target under the chip", () => {
+    const { rerender } = render(
+      <Harness
+        initial={["region", "team"]}
+        drag={{ key: "team", source: "chip", overIndex: 0 }}
+      />
+    );
+    const zones = document.querySelectorAll(
+      '[data-adapttable-part="grouping-drop-zone"]'
+    );
+    const remove = screen.getByRole("region", {
+      name: "Drop here to remove grouping",
+    });
+    const { primary, error, text } = createTheme().palette;
+    expect(zones[0]).toHaveStyle({ color: primary.main });
+    expect(zones[1]).toHaveStyle({ color: text.secondary });
+    expect(remove).toHaveStyle({ color: text.secondary });
+    rerender(
+      <Harness
+        initial={["region", "team"]}
+        drag={{ key: "team", source: "chip", overRemove: true }}
+      />
+    );
+    expect(zones[0]).toHaveStyle({ color: text.secondary });
+    expect(remove).toHaveStyle({ backgroundColor: error.main });
   });
 });
 

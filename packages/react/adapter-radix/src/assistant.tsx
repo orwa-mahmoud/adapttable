@@ -99,6 +99,7 @@ function AssistantButton({
       disabled={disabled}
       onClick={onClick}
     >
+      {icon}
       {children ?? label}
     </Button>
   );

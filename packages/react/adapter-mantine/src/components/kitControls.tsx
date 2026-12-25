@@ -26,6 +26,7 @@ import {
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
   type TableSource,
+  useLatest,
 } from "@adapttable/react/adapter";
 import {
   ActionIcon,
@@ -255,8 +256,8 @@ export const GroupMoreButton = /* @__PURE__ */ createGroupMoreButton({
 });
 
 /**
- * Mantine's own move menu: the destinations stay open while a row is moved,
- * and a confirmation is a centred sheet rather than a popover.
+ * Mantine's own move menu: it closes once a row has moved, and a confirmation
+ * is a centred sheet rather than a popover.
  */
 function RowMoveMenu({
   label,
@@ -265,6 +266,7 @@ function RowMoveMenu({
 }: Readonly<RowMoveMenuSlotProps>) {
   const [opened, setOpened] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const confirmationRef = useLatest(confirmation);
   const setMenuOpen = (next: boolean) => {
     setOpened(next);
     if (!next) queueMicrotask(() => restoreFocusSoon(triggerRef.current));
@@ -381,11 +383,13 @@ function RowMoveMenu({
               key={item.id}
               disabled={item.disabled}
               data-adapttable-part="row-move-menu-item"
-              onClick={item.onSelect}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
-                event.preventDefault();
+              onClick={() => {
                 item.onSelect();
+                // A move that asks nothing is done; a question comes with the
+                // next render and takes the menu's place.
+                setTimeout(() => {
+                  if (!confirmationRef.current) setMenuOpen(false);
+                }, 0);
               }}
             >
               {item.label}

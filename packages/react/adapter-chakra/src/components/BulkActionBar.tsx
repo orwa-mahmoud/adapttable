@@ -10,7 +10,6 @@ import {
   HStack,
   Text as ChakraText,
 } from "@chakra-ui/react";
-import { isValidElement } from "react";
 
 function Frame({
   count,
@@ -74,7 +73,7 @@ function Button({
   }
   return (
     <ChakraButton size="xs" colorPalette={color} title={reason} {...rest}>
-      {isValidElement(icon) ? icon : null}
+      {icon}
       {children}
     </ChakraButton>
   );

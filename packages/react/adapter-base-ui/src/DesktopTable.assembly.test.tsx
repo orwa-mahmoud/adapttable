@@ -128,6 +128,14 @@ describe("DesktopTable assembly paint (Base UI)", () => {
     expect(container.querySelector("em")?.textContent).toBe("lead");
   });
 
+  it("holds the selection header in place with the rest of a sticking header", () => {
+    mount({ ...fullChrome, columnLayout: undefined });
+    const selectTh = screen.getByLabelText("Select all").closest("th")!;
+    expect(selectTh.style.position).toBe("sticky");
+    expect(selectTh.style.background).toBe(PIN_BG);
+    expect(selectTh.style.top).toBe("0px");
+  });
+
   it("keeps the summary row inside tfoot and pads the leading chrome", () => {
     const { container } = mount({
       ...fullChrome,

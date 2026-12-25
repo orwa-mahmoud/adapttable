@@ -11,7 +11,6 @@ import {
   type KitBulkTextProps,
 } from "@adapttable/react/adapter";
 import { Alert, Button as AntButton, Space, Typography } from "antd";
-import { isValidElement } from "react";
 
 /** The count or the scope offer as the message; failures turn it red. */
 function Frame({
@@ -72,7 +71,7 @@ function Button({
         size="small"
         type="primary"
         danger={isDangerColor(color)}
-        icon={isValidElement(icon) ? icon : undefined}
+        icon={icon}
         title={reason}
         {...rest}
       >
