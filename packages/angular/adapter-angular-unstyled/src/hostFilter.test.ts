@@ -28,6 +28,7 @@ const STATUS = {
   key: "status",
   type: "select" as const,
   label: "Status",
+  placeholder: "Any status",
   external: true,
   options: [
     { value: "unpaid", label: "Unpaid" },
@@ -176,6 +177,34 @@ describe("a host-drawn filter", () => {
     await fixture.whenStable();
     expect(ids(root)).toEqual(["1", "2"]);
     expect(select.value).toBe("");
+  });
+
+  it("describes its filter to the page's own control, and clears it", async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: createMemoryAdapter() },
+      ],
+    });
+    const fixture = TestBed.createComponent(Host);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const { status } = fixture.componentInstance;
+    expect(status.key()).toBe("status");
+    expect(status.label()).toBe("Status");
+    expect(status.type()).toBe("select");
+    expect(status.placeholder()).toBe("Any status");
+    expect(status.active()).toBe(false);
+
+    status.set("paid");
+    await fixture.whenStable();
+    expect(status.active()).toBe(true);
+    expect(ids(root)).toEqual(["2"]);
+
+    status.clear();
+    await fixture.whenStable();
+    expect(status.active()).toBe(false);
+    expect(ids(root)).toEqual(["1", "2"]);
   });
 
   it("loads async options once and sets the two ends of a range", async () => {

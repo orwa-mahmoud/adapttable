@@ -395,6 +395,16 @@ export function viewsTests(
         );
         await until(fixture, () => adapter.getSearch().includes("active=r6"));
         expect(host.modes.activeRowId()).toBe("r6");
+        expect(host.modes.mode()).toBe("list");
+        // The page's own control moves the active row as a press on it does.
+        host.modes.setActiveRow("r5");
+        await until(
+          fixture,
+          () => item(3).getAttribute("aria-current") === "true"
+        );
+        expect(item(2).getAttribute("aria-current")).not.toBe("true");
+        host.modes.setActiveRow("r6");
+        await until(fixture, () => host.modes.activeRowId() === "r6");
         expect(root.querySelector(kitSelector("toolbar"))).not.toBeNull();
         host.modes.setMode("table");
         await until(fixture, () => root.querySelector("thead") !== null);
