@@ -243,6 +243,48 @@ describe("Nuxt editing feature", () => {
     await settle();
     expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "name", "Grace");
   });
+  it("keeps the list open for several choices and saves them together", async () => {
+    const save = vi.fn();
+    const root = table(
+      [editing<Row>(save)],
+      [
+        {
+          key: "tags",
+          editable: true,
+          editor: { type: "multi-select", options: ["a", "b", "c"] },
+        },
+      ]
+    );
+    const editor = await activate(root);
+    key(editor, "ArrowDown");
+    await settle();
+    const option = (text: string) => {
+      const found = Array.from(
+        document.querySelectorAll<HTMLElement>('[role="option"]')
+      ).find((node) => node.textContent?.trim() === text);
+      if (!found) throw new Error(`Missing option ${text}`);
+      return found;
+    };
+    // The cell's own value is chosen to begin with.
+    expect(option("a").getAttribute("aria-selected")).toBe("true");
+    expect(option("b").getAttribute("aria-selected")).toBe("false");
+    for (const text of ["b", "c"]) {
+      option(text).focus();
+      key(option(text), "Enter");
+      await settle();
+    }
+    expect(document.querySelector('[role="listbox"]')).not.toBeNull();
+    expect(save).not.toHaveBeenCalled();
+    key(target(document, '[role="listbox"]'), "Escape");
+    await settle();
+    key(editor, "Enter");
+    await settle();
+    expect(save).toHaveBeenCalledExactlyOnceWith(rows[0], "tags", [
+      "a",
+      "b",
+      "c",
+    ]);
+  });
   it("focuses the actual boolean checkbox, saves its tick at once and keeps focus in the table", async () => {
     const save = vi.fn();
     const root = table(
