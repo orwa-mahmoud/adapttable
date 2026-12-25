@@ -17,7 +17,7 @@ import {
   input,
 } from "@angular/core";
 
-import { resolveRenderer } from "../cell";
+import { resolveRenderer } from "../cellRendering";
 
 /**
  * Draws one row's detail: its nested table inside a named region when the

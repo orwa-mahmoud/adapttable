@@ -36,7 +36,6 @@ import {
 import { AdaptExtraRowContent } from "../rows/extraRowContent";
 import type { RowReorderState } from "../rows/rowReorder";
 import { AdaptSlot } from "../slots";
-import { AdaptRowDetail } from "../tree/nestedTable";
 import { AdaptColumnSpacer } from "../virtual/columnSpacer";
 import { AdaptDesktopTableModel } from "./desktopTableModel";
 import { RAIL_ROOM_PROPERTY } from "./railRoom";
@@ -199,7 +198,7 @@ export interface AdaptDesktopSlots {
     AdaptHeader,
     AdaptHeaderActions,
     AdaptRailProbe,
-    AdaptRowDetail,
+    NgComponentOutlet,
     AdaptSlot,
     NgComponentOutlet,
     NgTemplateOutlet,
