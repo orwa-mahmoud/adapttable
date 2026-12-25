@@ -62,7 +62,7 @@ class Bare {
 
 function ids(root: ParentNode): string[] {
   return [...root.querySelectorAll<HTMLElement>("[data-row-id]")].map(
-    (row) => row.dataset["rowId"] ?? ""
+    (row) => row.dataset.rowId ?? ""
   );
 }
 

@@ -164,7 +164,7 @@ describe("injectColumnWindow", () => {
     const layout = signal({
       state: {
         widths: WIDTHS,
-        pinned: { c19: "end" } as Record<string, "end" | undefined>,
+        pinned: { c19: "end" },
       },
     });
     const box = wideBox();
