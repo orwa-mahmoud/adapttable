@@ -39,6 +39,7 @@ import {
   DesktopTableChrome,
   MobileCardsChrome,
 } from "../src/layout/tableChrome";
+import { cellNavigation } from "../src/navigation/features";
 import {
   useDataTableShell,
   type UseDataTableShellResult,
@@ -346,6 +347,43 @@ describe("complete composed editing factories", () => {
     old.batch?.setDraft(original, "1", "name", "stale");
     old.batch?.saveAll();
     expect(batchHost).not.toHaveBeenCalled();
+    view.stop();
+  });
+  it("undoes and redoes a fill with the grid's own keys", async () => {
+    const save = vi.fn();
+    const view = mount([
+      native(editing<Row>(save)),
+      editHistory({ depth: 5 }),
+      cellNavigation(),
+    ]);
+    view.rows.value = [original, { id: "2", name: "Grace", amount: 2 }];
+    await tick();
+    const grid = view.shell.gridFocus.value!;
+    const keys = document.createElement("div");
+    const { onKeydown } = grid.getGridProps() as {
+      onKeydown: (event: KeyboardEvent) => void;
+    };
+    keys.addEventListener("keydown", onKeydown);
+    const press = async (key: string) => {
+      const event = new KeyboardEvent("keydown", {
+        key,
+        ctrlKey: true,
+        cancelable: true,
+      });
+      keys.dispatchEvent(event);
+      await tick();
+      return event.defaultPrevented;
+    };
+    const saved = () =>
+      save.mock.calls.map(([row, column, value]) => [row.id, column, value]);
+    grid.selectRange({ anchor: { row: 0, col: 0 }, head: { row: 1, col: 0 } });
+    expect(await press("d")).toBe(true);
+    expect(saved()).toEqual([["2", "name", "Ada"]]);
+    expect(await press("z")).toBe(true);
+    expect(saved().at(-1)).toEqual(["2", "name", "Grace"]);
+    expect(await press("y")).toBe(true);
+    expect(saved().at(-1)).toEqual(["2", "name", "Ada"]);
+    expect(save).toHaveBeenCalledTimes(3);
     view.stop();
   });
   it("preserves unchanged row drafts across callback replacement and revokes removed callbacks", async () => {
