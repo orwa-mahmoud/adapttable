@@ -38,7 +38,6 @@ const base = (): DataTableProps<Row> => ({
   data: rows,
   columns,
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
   searchable: false,
 });
@@ -310,7 +309,6 @@ describe("native hierarchy contributions", () => {
                 columns: [{ key: "name" }],
                 data: [{ id: `child-${row.id}`, name: `Child of ${row.name}` }],
                 rowKey: (child) => child.id,
-                urlSync: false,
                 searchable: false,
               }),
           }),
@@ -393,7 +391,6 @@ it("starts from the rows whose parent is null", async () => {
       data: folders,
       columns: [{ key: "name" }],
       rowKey: (row: Folder) => row.id,
-      urlSync: false,
       searchable: false,
       forceMobile: false,
       features: [tree<Folder>({ getParentId: (row) => row.parentId })],

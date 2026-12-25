@@ -8,6 +8,7 @@ import { renderToString } from "vue/server-renderer";
 import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { findInTable } from "../src/find-in-table";
+import { urlState } from "../src/url-state";
 interface Row {
   id: string;
   name: string;
@@ -29,11 +30,14 @@ describe("Element Plus find Node SSR", () => {
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
-          urlAdapter: adapter,
           forceMobile: mobile,
           searchable: false,
           dir: "rtl",
-          features: [cards(), findInTable({ button: true })],
+          features: [
+            urlState({ adapter: adapter }),
+            cards(),
+            findInTable({ button: true }),
+          ],
         })
       );
       app.provide(ID_INJECTION_KEY, { prefix: 9100, current: 0 });

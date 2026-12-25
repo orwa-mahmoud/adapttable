@@ -41,7 +41,6 @@ async function render(label: string, mobile: boolean) {
         data: [{ id: "a", team: label, amount: 2 }],
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: mobile,
         dir: "rtl",
         features: [

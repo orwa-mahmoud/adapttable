@@ -53,7 +53,6 @@ const options = {
   data: rows,
   columns,
   rowKey: (row: Row) => row.id,
-  urlSync: false,
 };
 function controls(): TableChromeSlots<Row> {
   return {
@@ -437,7 +436,6 @@ describe("tree and detail", () => {
       expect.objectContaining({
         density: "comfortable",
         tableLabel: "Orders for Ada",
-        urlSync: false,
       })
     );
     shell.setDensity("compact");

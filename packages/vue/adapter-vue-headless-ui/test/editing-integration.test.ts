@@ -29,7 +29,6 @@ function mount(
         data: [row],
         columns: [column],
         rowKey: (item) => item.id,
-        urlSync: false,
         forceMobile: false,
         features,
         classNames: {

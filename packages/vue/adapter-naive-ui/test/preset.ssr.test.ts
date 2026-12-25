@@ -7,10 +7,11 @@ import { renderToString } from "vue/server-renderer";
 import { DataTable } from "../src";
 import { standardFeatures } from "../src/preset";
 
-/** The phone cards, the search field, the column-layout family, then the other fixed members. */
+/** The phone cards, the search field, the address, the column-layout family, then the other fixed members. */
 const FIXED_MEMBERS = [
   "cards",
   "search",
+  "url-state",
   "column-menu",
   "resizable-columns",
   "fit-columns",
@@ -50,7 +51,6 @@ describe("standard features", () => {
           data: [{ id: "ada", name: "Ada" }],
           columns: [{ key: "name", header: "Name", sortable: true }],
           rowKey: (row: { id: string }) => row.id,
-          urlSync: false,
           features: standardFeatures(),
         }),
     });

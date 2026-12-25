@@ -27,7 +27,6 @@ describe("toolbar order", () => {
             data: rows,
             columns,
             rowKey: (row) => row.id,
-            urlSync: false,
             features: [
               exportCsv<Row>(),
               columnMenu(),

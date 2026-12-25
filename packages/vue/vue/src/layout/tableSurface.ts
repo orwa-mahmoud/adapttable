@@ -87,7 +87,6 @@ export const TABLE_PROP_DEFAULTS = {
   searchable: true,
   pager: true,
   forceMobile: undefined,
-  urlSync: undefined,
   scrollToTopOnChange: undefined,
   isLoading: undefined,
   isFetching: undefined,

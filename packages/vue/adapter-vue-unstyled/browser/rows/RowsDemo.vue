@@ -87,7 +87,6 @@ const rowKey = (row: Person) => row.id;
       :row-key="rowKey"
       :features="features"
       :dir="rtl ? 'rtl' : 'ltr'"
-      :url-sync="false"
       table-label="Native row behaviors"
     />
   </main>

@@ -32,7 +32,6 @@ function shell(data: MaybeRef<readonly { id: string }[]>) {
       data,
       columns,
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       paginationMode: "infinite",
       defaults: { limit: 1000 },
     })

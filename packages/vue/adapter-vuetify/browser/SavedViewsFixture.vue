@@ -43,7 +43,6 @@ const features = [
 const model = useSavedViews({
   storageKey: "panel-browser",
   store: store(),
-  urlSync: false,
 });
 const people = [
   { id: "one", name: "Ada" },
@@ -68,7 +67,6 @@ const mobile = new URLSearchParams(location.search).has("mobile");
         :columns="[{ key: 'name', header: 'Name' }]"
         :row-key="(row) => row.id"
         :features="features"
-        :url-sync="false"
         :force-mobile="mobile"
         :dir="rtl ? 'rtl' : 'ltr'"
       />

@@ -28,7 +28,6 @@ it("points a pinned row at the first of two rows that share its id, and follows 
       columns: [{ key: "name" }],
       rowKey: byCode.value ? (row) => row.code : (row) => row.id,
       features: [rowPinning({ pinnedRowIds: { top: ["a", "3"], bottom: [] } })],
-      urlSync: false,
     }))
   );
   if (!shell) throw new Error("missing shell");

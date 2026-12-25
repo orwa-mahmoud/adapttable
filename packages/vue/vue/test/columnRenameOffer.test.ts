@@ -23,7 +23,6 @@ function offered(onRename?: (key: string, name: string) => void) {
       data: [{ id: "a" }],
       columns: [{ key: "id", header: "Id", renameable: true }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [
         extendFeature(columnMenu({ onRename }), [

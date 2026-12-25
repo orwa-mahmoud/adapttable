@@ -126,7 +126,6 @@ describe("combined projected rows, navigation, actions and body windows", () => 
           },
           rowKey: (row) => row.id,
           dir,
-          urlSync: false,
           paginationMode: "infinite",
           defaults: { limit: 100 },
           features: [
@@ -230,7 +229,6 @@ describe("combined projected rows, navigation, actions and body windows", () => 
           columns: [{ key: "team" }, { key: "name" }, { key: "score" }],
           defaultColumnLayout: { hidden: ["team"] },
           rowKey: (row) => row.id,
-          urlSync: false,
           features: declarations,
         })
       )!;
@@ -287,7 +285,6 @@ describe("combined projected rows, navigation, actions and body windows", () => 
         data,
         columns: [{ key: "name", editable: true }],
         rowKey: (row) => row.id,
-        urlSync: false,
         features: [
           selection({ defaultSelectedIds: ["child"] }),
           navigation(),

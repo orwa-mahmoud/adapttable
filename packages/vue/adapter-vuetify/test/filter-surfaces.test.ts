@@ -282,7 +282,6 @@ it("puts classNames.filtersBackdrop on the drawer's scrim", async () => {
         data: [{ id: "a", name: "Ada" }],
         columns: [{ key: "name", header: "Person" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         searchable: false,
         classNames: { filtersBackdrop: "host-backdrop" },
@@ -337,7 +336,6 @@ it.each(["popover", "drawer"] as const)(
       ],
       columns: [{ key: "name", header: "Person" }],
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       forceMobile: false,
       searchable: false,
       features,
@@ -418,7 +416,6 @@ it.each(["popover", "drawer"] as const)(
           ],
           columns: [{ key: "name", header: "Person" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: false,
           searchable: false,
           features: [
@@ -479,7 +476,6 @@ it("names a column header's filter panel apart from the toolbar popover", async 
         ],
         columns: [{ key: "name", header: "Person" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         searchable: false,
         classNames: {
@@ -531,7 +527,6 @@ it("draws each field with the widget composed for its kind", async () => {
         data: [{ id: "a", name: "Ada", age: 36 }],
         columns: [{ key: "name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [
           composed<Row>([

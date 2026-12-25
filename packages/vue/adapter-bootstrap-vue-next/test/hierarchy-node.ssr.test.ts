@@ -34,7 +34,6 @@ describe("BootstrapVue Next hierarchy Node SSR", () => {
                 ],
                 columns: [{ key: "name" }, { key: "team" }],
                 rowKey: (row) => row.id,
-                urlSync: false,
                 forceMobile: mobile,
                 features: [
                   cards(),
@@ -75,7 +74,6 @@ describe("BootstrapVue Next hierarchy Node SSR", () => {
             ],
             columns: [{ key: "name" }, { key: "team" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             dir: "rtl",
             labels: {
               collapseGroup: "Collapse localized",

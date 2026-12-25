@@ -22,7 +22,6 @@ const base = {
   data: [{ id: "a", name: "Ada" }],
   columns: [{ key: "name" }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
 };
 function required<T>(value: T | undefined): T {
   if (value === undefined) throw new Error("Missing action model");

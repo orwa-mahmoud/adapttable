@@ -45,7 +45,6 @@ describe("Nuxt density presentation", () => {
             data: [{ id: "a", name: "Ada" }],
             columns: [{ key: "name", sortable: true }],
             rowKey: (row) => row.id,
-            urlSync: false,
             forceMobile: mobile,
             density: density.value,
             features: [search(), cards(), selection(), densityChooser()],

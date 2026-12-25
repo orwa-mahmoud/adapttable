@@ -90,7 +90,6 @@ it("releases actual native row refs and observers after reorder, removal and lay
           forceMobile: mobile,
           defaults: { limit: 30 },
           paginationMode: "infinite",
-          urlSync: false,
           features: [
             cards(),
             virtualize({ maxHeight: 240 }),

@@ -17,7 +17,6 @@ it.each([false, true])(
           data: [{ id: "a", team: "Core" }],
           columns: [{ key: "team", header: "Team" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile,
           dir: "rtl",
           features: [

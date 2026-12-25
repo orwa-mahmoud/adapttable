@@ -79,7 +79,6 @@ describe("hierarchy helper activity", () => {
         ],
         columns: [{ key: "id" }, { key: "team" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         features: [
           grouping<Row>("team", {
             groupAggregates: totals,
@@ -129,7 +128,6 @@ describe("hierarchy helper activity", () => {
         ],
         columns: [{ key: "team" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         features: [
           grouping("team", {
             collapsedGroupIds: groupIds,

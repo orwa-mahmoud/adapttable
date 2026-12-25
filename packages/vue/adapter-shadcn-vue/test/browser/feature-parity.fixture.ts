@@ -105,7 +105,6 @@ export default defineComponent({
           labels: dir.value === "rtl" ? ar : undefined,
           forceMobile: mobile.value,
           rowActionsLayout: "menu",
-          urlSync: false,
           searchable: false,
         }),
         h(PivotPanel, {

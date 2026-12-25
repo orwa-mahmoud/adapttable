@@ -20,7 +20,6 @@ const defaults: DataTableProps<Row> = {
   columns: [{ key: "name", sortable: true }, { key: "team" }],
   features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
   searchDebounceMs: 0,
 };

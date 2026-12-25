@@ -42,7 +42,6 @@ async function mount(
         data,
         columns: [{ key: "id", sortable: true }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         ...current.value,
       }));
       shell.setSurface({

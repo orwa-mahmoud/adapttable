@@ -19,7 +19,6 @@ it("hydrates the controlled server panel in place without admitting server reque
       data: [{ id: "a", name: "Ada" }],
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       features: [
         extendFeature(
           sidePanel({

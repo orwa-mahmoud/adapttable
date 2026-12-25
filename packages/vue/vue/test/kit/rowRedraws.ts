@@ -88,7 +88,6 @@ export function rowRedrawTests(
               clicked.push(`${heading} ${row.id}`);
             })(label.value),
             searchable: false,
-            urlSync: false,
           }),
       });
       kit.install?.(app);

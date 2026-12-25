@@ -274,7 +274,6 @@ describe("complete filter control contracts", () => {
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
         features: [feature],
-        urlSync: false,
       })
     )!;
     const panel = shell.state.get(filterViewKey<Row>());
@@ -347,7 +346,6 @@ describe("complete filter control contracts", () => {
         columns: [{ key: "name", filter: { type: "text" } }, { key: "number" }],
         rowKey: (row) => row.id,
         features: features.value,
-        urlSync: false,
         dir: "rtl",
       }))
     )!;
@@ -374,7 +372,6 @@ describe("complete filter control contracts", () => {
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
         features: [filterTypes([spec]), feature],
-        urlSync: false,
       })
     )!;
     expect(shell.filterRuntime.value?.registry.has("custom-text")).toBe(true);

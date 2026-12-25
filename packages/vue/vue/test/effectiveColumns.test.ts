@@ -242,7 +242,6 @@ it("renders live shared geometry and accessible names when switching desktop and
         tableLabel: label,
         columnWidths: widths,
         dir: "rtl",
-        urlSync: false,
         paginationMode: "paged",
         defaults: { limit: 1 },
         defaultColumnLayout: { pinned: { a: "start", b: "start" } },

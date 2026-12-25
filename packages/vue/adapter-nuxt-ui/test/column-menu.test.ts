@@ -70,7 +70,6 @@ function fixture(
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         searchable: false,
         features,

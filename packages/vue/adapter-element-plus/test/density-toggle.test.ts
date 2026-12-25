@@ -14,7 +14,6 @@ const base = {
   data: [{ id: "a" }],
   columns: [{ key: "id" }],
   rowKey: (row: { id: string }) => row.id,
-  urlSync: false,
   searchable: false,
 };
 const part = '[data-adapttable-part="density-toggle"]';

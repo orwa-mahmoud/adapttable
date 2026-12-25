@@ -26,7 +26,6 @@ it("server-renders independent grouped requests and host detail content", async 
             columns: [{ key: "name" }, { key: "team" }],
             rowKey: (row) => row.id,
             forceMobile: mobile,
-            urlSync: false,
             features: [
               cards(),
               selection(),

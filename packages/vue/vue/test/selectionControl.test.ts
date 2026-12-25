@@ -67,7 +67,6 @@ function mount(options: FixtureOptions = {}) {
           data,
           columns: [{ key: "name", sortable: true }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: options.mobile ?? false,
           features: [
             cards(),

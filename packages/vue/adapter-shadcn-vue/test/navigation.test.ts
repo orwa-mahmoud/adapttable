@@ -208,7 +208,6 @@ describe("shadcn navigation presentations", () => {
               data: rows,
               columns,
               rowKey: (row) => row.id,
-              urlSync: false,
               searchable: false,
               forceMobile: false,
               features: enabled

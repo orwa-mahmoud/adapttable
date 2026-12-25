@@ -29,7 +29,6 @@ function fixture(extra: Partial<DataTableProps<Row>>) {
     columns: [{ key: "team" }, { key: "amount" }],
     rowKey: (row) => row.id,
     searchable: false,
-    urlSync: false,
     forceMobile: false,
     ...extra,
   });
@@ -323,7 +322,6 @@ describe("BootstrapVue Next row actions", () => {
                 data: rows,
                 columns: [{ key: "team" }],
                 rowKey: (row) => row.id,
-                urlSync: false,
                 forceMobile: false,
                 features: [removal(run)],
               })

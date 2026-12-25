@@ -272,7 +272,6 @@ it("uses canonical row drag handlers and ignores composition before requesting a
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
       searchable: false,
-      urlSync: false,
       forceMobile: false,
       features: [rowReorder(moved)],
     },
@@ -308,7 +307,6 @@ it("dismisses a context menu with native Escape without running its actions", as
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
       searchable: false,
-      urlSync: false,
       forceMobile: false,
       features: [
         contextMenu<(typeof data)[number]>({

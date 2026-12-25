@@ -202,7 +202,6 @@ export function savedViewNameTests(
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name" }],
           rowKey: (row: { id: string }) => row.id,
-          urlSync: false,
           forceMobile: false,
           features,
         })

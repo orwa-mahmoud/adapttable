@@ -102,7 +102,6 @@ function mount(options: Partial<DataTableProps<Person>>) {
     columns,
     features: [search()],
     rowKey: (row) => row.id,
-    urlSync: false,
     ...options,
   });
   const root = document.createElement("div");

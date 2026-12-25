@@ -31,7 +31,6 @@ describe("Ant Design Vue grid/status Node SSR", () => {
           rowKey: (row) => row.id,
           forceMobile: mobile,
           searchable: false,
-          urlSync: false,
           dir: "rtl",
           locale: "ar",
           features: [

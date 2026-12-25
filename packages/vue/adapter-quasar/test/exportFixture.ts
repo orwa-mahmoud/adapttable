@@ -17,7 +17,6 @@ export function exportFixture(
         data: [{ id: "a", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: mobile,
         searchable: false,
         dir: "rtl",

@@ -70,7 +70,6 @@ for (const mobile of [false, true])
               columns,
               rowKey: (row) => row.id,
               features: [cards(), features],
-              urlSync: false,
               forceMobile: mobile,
               isCellFlashing: (id: string, key: string) =>
                 changed.value === `${id}:${key}`,

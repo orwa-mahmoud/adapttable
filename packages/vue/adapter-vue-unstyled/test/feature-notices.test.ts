@@ -37,7 +37,6 @@ function mount(features: () => readonly unknown[]): HTMLElement {
           { key: "team", header: "Team" },
         ],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         labels: { noticePinNested: "Pinning is off while rows are grouped" },
         features: features() as never,

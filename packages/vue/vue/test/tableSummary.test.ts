@@ -133,7 +133,6 @@ describe("shared summary models and Chrome", () => {
       data: rows,
       columns: [{ key: "amount" }],
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       summaryRow: mapper,
       tableLabel: "Original",
     });
@@ -159,7 +158,6 @@ describe("shared summary models and Chrome", () => {
           { key: "amount", width: 90 },
         ],
         rowKey: (row) => row.id,
-        urlSync: false,
       });
       const model = useTableSummaryModel(
         shell.table,
@@ -211,7 +209,6 @@ describe("shared summary models and Chrome", () => {
         data: rows,
         columns: [{ key: "amount" }],
         rowKey: (row) => row.id,
-        urlSync: false,
       });
       return useTableSummaryModel(
         shell.table,

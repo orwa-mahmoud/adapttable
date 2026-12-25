@@ -30,7 +30,6 @@ describe("failed window load", () => {
         data: rows,
         columns,
         rowKey: (row: { id: string }) => row.id,
-        urlSync: false,
         paginationMode: "infinite",
         defaults: { limit: rows.length },
       })
@@ -54,7 +53,6 @@ describe("failed window load", () => {
         data: rows,
         columns,
         rowKey: (row: { id: string }) => row.id,
-        urlSync: false,
         paginationMode: "infinite",
         defaults: { limit: rows.length },
       })

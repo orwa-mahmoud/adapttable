@@ -78,6 +78,5 @@ const features = [
     :columns="columns"
     :row-key="(row) => row.id"
     :features="features"
-    :url-sync="false"
   />
 </template>

@@ -38,7 +38,6 @@ function harness(initial: QueryFilterGroup) {
       columns: [{ key: "name" }],
       rowKey: (value) => value.id,
       features,
-      urlSync: false,
     }));
   });
   if (!shell) throw new Error("Missing shell");

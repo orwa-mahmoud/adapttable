@@ -149,7 +149,6 @@ function table(
       rowKey: (row) => row.id,
       features: [cards(), features],
       forceMobile: mobile,
-      urlSync: false,
       searchable: false,
     })
   );

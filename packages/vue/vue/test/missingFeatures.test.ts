@@ -24,7 +24,6 @@ const PROPS: DataTableProps<Row> = {
   data: [{ id: "a" }, { id: "b" }],
   columns: [{ key: "id" }],
   rowKey: (row) => row.id,
-  urlSync: false,
 };
 const cleanup: (() => void)[] = [];
 let warn: ReturnType<typeof vi.spyOn>;
@@ -165,4 +164,18 @@ it("says nothing of a filter that only types an aggregated column", async () => 
     columns: [{ key: "id", filter: { type: "number" }, aggregatable: true }],
   });
   expect(said).not.toContain("filters()");
+});
+
+it("names urlState() for an address option left on the table", async () => {
+  const props: Record<string, unknown> = { ...PROPS, "url-key": "left" };
+  const Table = surfaceTable<Row>(() => PROPS);
+  const app = createApp({ render: () => h(Table, props) });
+  const root = document.createElement("div");
+  app.mount(root);
+  cleanup.push(() => app.unmount());
+  await nextTick();
+  const said = warn.mock.calls.flat().join("\n");
+  expect(said).toContain("urlKey");
+  expect(said).toContain("urlState()");
+  expect(said).toContain("/url-state");
 });

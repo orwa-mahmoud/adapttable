@@ -65,7 +65,6 @@ it.each([false, true])(
       savedViews({
         storage: null,
         storageKey: `public-${mobile}`,
-        urlSync: false,
       }),
       sidePanel({
         open,
@@ -82,7 +81,6 @@ it.each([false, true])(
         rowKey: (row) => row.id,
         features: [cards(), features],
         searchable: false,
-        urlSync: false,
         forceMobile: mobile,
       })
     );

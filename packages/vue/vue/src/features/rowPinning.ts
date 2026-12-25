@@ -67,9 +67,9 @@ function usePinnedRows<TRow>(context: FeatureMountContext<TRow>): void {
   const url = useRowPinningUrlState(() => ({
     ...options.value,
     enabled: context.active,
+    urlAdapter: context.urlAdapter,
     urlSync: rowPinningUrlSync({
       requested: true,
-      urlSync: toValue(options.value.urlSync),
       pinnedRowIds: controlled.value,
     }),
   }));

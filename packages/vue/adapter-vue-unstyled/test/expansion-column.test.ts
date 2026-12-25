@@ -41,7 +41,6 @@ const base: DataTableProps<Row> = {
   data: rows,
   columns,
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
   summaryRow: aggregate<Row>({ amount: "sum" }),
   defaultColumnLayout: { pinned: { team: "start" } },

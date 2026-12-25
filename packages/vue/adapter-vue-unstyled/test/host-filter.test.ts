@@ -4,6 +4,7 @@ import { createApp, defineComponent, h, nextTick } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
 import { filters } from "../src/filters";
+import { urlState } from "../src/url-state";
 
 interface Invoice {
   id: string;
@@ -86,7 +87,6 @@ describe("a host-drawn filter", () => {
           data: ROWS,
           columns: COLUMNS,
           rowKey: (row) => row.id,
-          urlSync: false,
           features: [
             filters<Invoice>([{ ...STATUS, type: "multiSelect" }]),
             link.feature,
@@ -112,8 +112,11 @@ describe("a host-drawn filter", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
-        features: [filters([STATUS]), link.feature],
+        features: [
+          urlState({ adapter: adapter }),
+          filters([STATUS]),
+          link.feature,
+        ],
       };
       return () =>
         h("div", [
@@ -174,8 +177,8 @@ describe("a host-drawn filter", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
         features: [
+          urlState({ adapter: adapter }),
           filters([
             { ...STATUS, options: loadOptions },
             {
@@ -232,7 +235,6 @@ describe("a host-drawn filter", () => {
             data: ROWS,
             columns: COLUMNS,
             rowKey: (row) => row.id,
-            urlSync: false,
             features: [link.feature],
           };
           return () =>

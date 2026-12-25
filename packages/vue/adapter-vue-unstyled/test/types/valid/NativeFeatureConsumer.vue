@@ -60,6 +60,5 @@ const rowKey = (row: Person) => row.id;
     :columns="columns"
     :row-key="rowKey"
     :features="features"
-    :url-sync="false"
   />
 </template>

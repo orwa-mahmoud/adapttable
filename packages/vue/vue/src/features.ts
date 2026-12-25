@@ -53,6 +53,8 @@ export { rowPinning } from "./features/rowPinning";
 export { savedViews } from "./features/savedViews";
 export type { TreeFeatureOptions } from "./features/tree";
 export { tree } from "./features/tree";
+export type { UrlStateFeatureOptions } from "./features/urlState";
+export { urlState } from "./features/urlState";
 export type { FiltersOptions } from "./filters";
 export { filters, filterTypes } from "./filters";
 export type { HeaderFiltersOptions } from "./header-filters";

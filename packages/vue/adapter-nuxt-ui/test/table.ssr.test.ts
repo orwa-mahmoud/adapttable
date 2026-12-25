@@ -21,7 +21,6 @@ describe("Nuxt table server rendering", () => {
             rowKey: (row) => row.id,
             forceMobile: mobile,
             dir: "rtl",
-            urlSync: false,
             tableLabel: name,
             features: [cards(), densityChooser()],
           }),

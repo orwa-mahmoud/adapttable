@@ -63,7 +63,6 @@ describe("Nuxt prepared header content", () => {
           columns: [{ key: "name", headerActions: content }],
           rowKey: (row) => row.id,
           searchable: false,
-          urlSync: false,
           forceMobile: false,
         })
       );
@@ -80,7 +79,6 @@ describe("Nuxt prepared header content", () => {
           columns: [{ key: "name", headerActions: content }],
           rowKey: (row) => row.id,
           searchable: false,
-          urlSync: false,
           forceMobile: false,
           classNames: { headerActions: "host-actions" },
         })
@@ -118,7 +116,6 @@ describe("Nuxt column-aligned summaries", () => {
           features: [cards(), selection(), ...features],
           forceMobile: mobile,
           searchable: false,
-          urlSync: false,
           summaryRow: () => ({ name: null, score: total.value }),
           classNames: {
             summary: "summary-paint",
@@ -168,7 +165,6 @@ describe("Nuxt column-aligned summaries", () => {
           features: [cards()],
           forceMobile: mobile.value,
           searchable: false,
-          urlSync: false,
           summaryRow: () => ({}),
         },
         { footer: () => h("span", "Host footer") }

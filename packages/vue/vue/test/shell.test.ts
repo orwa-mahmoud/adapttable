@@ -101,7 +101,6 @@ describe("shared Vue shell", () => {
           data,
           columns,
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: mobile,
           features: [cards(), selection()],
           defaults: { limit: 1 },
@@ -159,7 +158,6 @@ describe("shared Vue shell", () => {
         data,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         features: pinsFirst.value ? [pins, chosen] : [chosen, pins],
       };
     });
@@ -194,7 +192,6 @@ describe("shared Vue shell", () => {
       data,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       features: [selection({ selectedIds, onSelectionChange })],
     }));
     fixture.shell.selection.value?.toggle("a");
@@ -212,7 +209,6 @@ describe("shared Vue shell", () => {
       data,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       features: features.value,
     }));
     const { shell, element } = fixture;
@@ -235,7 +231,6 @@ describe("shared Vue shell", () => {
       data,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       features: features.value,
     }));
     const { shell } = fixture;
@@ -274,7 +269,6 @@ describe("shared Vue shell", () => {
       data,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       features,
     }));
     features.value = [
@@ -315,7 +309,6 @@ describe("shared Vue shell", () => {
       data,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       features,
     }));
     // A changed dependency is the explicit replacement.
@@ -346,7 +339,6 @@ describe("shared Vue shell", () => {
                 data: [{ id: name, name, score: 1 }],
                 columns,
                 rowKey: (row) => row.id,
-                urlSync: false,
                 features: [
                   {
                     id: "observe",

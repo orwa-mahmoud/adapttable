@@ -24,7 +24,6 @@ function mount(features: DataTableProps<Row>["features"]) {
         data: [{ id: "a", name: "Ada", team: "Engineering" }],
         columns: [{ key: "name" }, { key: "team" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features,
       }),

@@ -136,7 +136,6 @@ function mount(features: readonly TableFeature<Row>[], mobile = false) {
         columns,
         rowKey: (row) => row.id,
         features: [cards(), ...declared.value],
-        urlSync: false,
         forceMobile: isMobile,
       }));
       const current = shell;
@@ -659,7 +658,6 @@ describe("complete composed editing factories", () => {
             columns,
             rowKey: (row) => row.id,
             features: [feature],
-            urlSync: false,
           });
           return () => null;
         },

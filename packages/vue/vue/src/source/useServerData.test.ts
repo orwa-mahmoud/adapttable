@@ -32,7 +32,6 @@ describe("useServerData", () => {
     const options = shallowRef<UseServerDataOptions<Row>>({
       rows: [],
       total: 10,
-      urlSync: false,
       onQueryChange: first,
     });
     const source = scope.run(() => useServerData(options));
@@ -78,7 +77,6 @@ describe("useServerData", () => {
         return {
           rows: stamp < 0 ? [] : hostRows,
           total: 1,
-          urlSync: false,
           onQueryChange,
         };
       })

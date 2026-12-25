@@ -49,7 +49,6 @@ function setup() {
       columns: [{ key: "team", groupable: true }],
       rowKey: (row) => row.id,
       features,
-      urlSync: false,
     }))
   )!;
   const model = () => shell.rowReorder.value!;

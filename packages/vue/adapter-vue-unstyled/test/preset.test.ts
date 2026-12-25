@@ -27,13 +27,13 @@ const base = {
     { key: "team", sortable: true },
   ],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
 };
-/** The phone cards, the search field, the column-layout family, then the other fixed members. */
+/** The phone cards, the search field, the address, the column-layout family, then the other fixed members. */
 const fixedIds = [
   "cards",
   "search",
+  "url-state",
   "column-menu",
   "resizable-columns",
   "fit-columns",

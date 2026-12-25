@@ -13,6 +13,7 @@ import {
   type SavedViewsPanelProps,
 } from "../src/saved-views";
 import { search } from "../src/search";
+import { urlState } from "../src/url-state";
 import {
   clickControl,
   findControl,
@@ -209,17 +210,19 @@ describe("native view-control feature fills", () => {
   it("captures pending search and density together, preserves other tables, and restores disclosure focus", async () => {
     const adapter = testUrlAdapter("other.q=Grace");
     const fixture = mountViews({
-      features: [search(), ...features()],
-      urlSync: true,
-      urlAdapter: adapter,
-      urlKey: "one",
+      features: [
+        urlState({ key: "one", adapter: adapter }),
+        search(),
+        ...features(),
+      ],
     });
     cleanup.push(fixture.stop);
     const other = mountViews({
-      features: [search(), densityChooser()],
-      urlSync: true,
-      urlAdapter: adapter,
-      urlKey: "other",
+      features: [
+        urlState({ key: "other", adapter: adapter }),
+        search(),
+        densityChooser(),
+      ],
     });
     cleanup.push(other.stop);
     await setText(fixture.root, 'input[type="search"]', "Ada");

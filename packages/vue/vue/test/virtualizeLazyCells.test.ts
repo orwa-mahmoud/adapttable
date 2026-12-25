@@ -74,7 +74,6 @@ it("builds cells only for the rows a windowed body draws", async () => {
         data,
         columns: [{ key: "amount", accessor }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         defaults: { limit: data.length },
         paginationMode: "infinite",
         features: [virtualize({ maxHeight: 200 })],
@@ -111,7 +110,6 @@ it("keeps a read row's cells current when the host accessor's state changes", as
           },
         ],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         features: [virtualize({ maxHeight: 200 })],
       })
     )!;
@@ -149,7 +147,6 @@ it.each([
             data,
             columns: [{ key: "amount", accessor }],
             rowKey: (row: Row) => row.id,
-            urlSync: false,
             defaults: { limit: data.length },
             paginationMode: "infinite",
             maxHeight,

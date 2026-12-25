@@ -319,7 +319,6 @@ describe("editable cell control contracts", () => {
         data: [row],
         columns,
         rowKey: (item) => item.id,
-        urlSync: false,
         features: [
           extendFeature(editing<Row>(commit), [
             slotRender(editableCellSlotKey<Row>(), () => null),

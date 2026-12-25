@@ -47,7 +47,6 @@ const options: DataTableProps<Row> = {
   rowKey: (row) => row.id,
   defaults: { limit: 1 },
   paginationMode: "paged",
-  urlSync: false,
 };
 const cleanup: (() => void)[] = [];
 afterEach(() => cleanup.splice(0).forEach((run) => run()));

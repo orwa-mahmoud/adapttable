@@ -67,7 +67,6 @@ it.each([
             },
             dir,
             forceMobile: mobile,
-            urlSync: false,
             searchable: false,
             paginationMode: "paged",
             defaults: { limit: 1 },

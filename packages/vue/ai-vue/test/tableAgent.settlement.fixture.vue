@@ -29,7 +29,6 @@ const shell = useDataTableShell(() => ({
   data,
   columns,
   rowKey,
-  urlSync: false,
   features: [
     columnLayoutFeature(),
     selection({

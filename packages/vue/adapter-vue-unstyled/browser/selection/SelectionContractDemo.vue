@@ -60,7 +60,6 @@ const shell = useDataTableShell<Row>(() => ({
   data: rows,
   columns: [{ key: "name", sortable: true }],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: mobile,
   selectedIds,
 }));
@@ -111,7 +110,6 @@ const ContractTable = () =>
         :data="rows"
         :columns="[{ key: 'name' }]"
         :row-key="rowKey"
-        :url-sync="false"
         :force-mobile="mobile"
         :features="[
           search(),

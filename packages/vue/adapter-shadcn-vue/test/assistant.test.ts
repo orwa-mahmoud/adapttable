@@ -192,7 +192,6 @@ it("renders the registered assistant feature with the table's class context and 
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
       forceMobile: false,
-      urlSync: false,
       features: [tableAssistant()],
       assistant: {
         assistant,
@@ -464,7 +463,6 @@ it("renders registered approval controls from the table-owned proposal and handl
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
       forceMobile: true,
-      urlSync: false,
       classNames: {
         agentApproval: "consumer-review",
         agentApprovalButton: "consumer-approval-button",

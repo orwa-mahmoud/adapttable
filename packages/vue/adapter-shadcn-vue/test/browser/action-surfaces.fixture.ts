@@ -171,7 +171,6 @@ export default defineComponent({
           rowKey: (row) => row.id,
           dir: dir.value,
           labels: labels.value,
-          urlSync: false,
           searchable: false,
           features: features.value,
           assistant: {

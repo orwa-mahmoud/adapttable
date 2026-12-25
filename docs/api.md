@@ -5390,6 +5390,11 @@ table scrolls sideways there.
 Without it the table draws no field; its source can still be searched, and a set
 `defaults.search` still applies.
 
+`urlState()` (`UrlStateFeatureOptions`), on `@adapttable/vue/features` and each
+kit's `/url-state` entry, keeps the view in the address. `key` is the table's
+namespace there and `adapter` the address to use; each may be a ref or a getter.
+Without it the view lives in memory.
+
 ### Vue UI kits
 
 Each kit renders the same Vue `DataTable` props, public parts and feature-factory

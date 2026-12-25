@@ -56,7 +56,6 @@ it("preserves feature component lifetime, input focus and native parts across pa
     features: [search(), feature],
     defaults: { limit: 1 },
     paginationMode: "paged",
-    urlSync: false,
     classNames: { searchInput: "initial-search" },
   });
   const root = document.createElement("div");
