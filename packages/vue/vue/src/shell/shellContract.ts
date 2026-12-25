@@ -36,10 +36,12 @@ import {
   type ComposedFeature,
   type FeatureMountContext,
 } from "../features/tableFeature";
+import type { useFilterTier } from "../filters/filterTier";
 import {
   type RowActionControlsProjector,
   type TableBodyProjector,
 } from "../layout/modelChannels";
+import type { statusFigures } from "../navigation/statusFigures";
 import type { RowSelection } from "../selection/selection";
 import { type UseFrontendDataOptions } from "../source/useFrontendData";
 import { type MaybeRefOrGetterOptional } from "../store";
@@ -165,6 +167,8 @@ export interface ResolvedTableOptions<TRow>
     }
   ) => RowSelection;
   readonly filterEngine?: FilterEngine;
+  /** Set by a feature with a filter engine: the filter half of the data. */
+  readonly filterTier?: typeof useFilterTier;
   readonly filters?: readonly FilterDef<TRow>[];
   /** Set by `filters()`: whether the panel draws the per-field form. */
   readonly filterFields?: boolean;
@@ -178,6 +182,8 @@ export interface ResolvedTableOptions<TRow>
   readonly columnSelectionCheckbox?: boolean;
   readonly enableColumnMenu?: boolean;
   readonly statusBar?: boolean;
+  /** Set by a feature with a status strip: what the strip prints. */
+  readonly statusFigures?: typeof statusFigures;
   readonly onCellRangeChange?: (range: CellRange | null) => void;
   readonly onCellCut?: (range: CellRange) => void;
   readonly onCellPaste?: (edits: CellEdit<TRow>[]) => unknown;

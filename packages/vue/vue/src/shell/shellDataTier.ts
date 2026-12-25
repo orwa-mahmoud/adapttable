@@ -1,24 +1,18 @@
 /**
- * The table's data tier: the declarative-filter runtime, then a supplied
- * source, the host's server page, or the table's own rows, with facets
- * counted over what the active tier searched.
+ * The table's data tier: a supplied source, the host's server page, or the
+ * table's own rows, under the filters a feature brings.
  */
 import {
-  type ExtraFilters,
   type FrontendEngineFactory,
-  type QueryFilterGroup,
   type TableSource,
   type UrlStateAdapter,
 } from "@adapttable/core";
 import {
-  boundFilter,
   createViewNotifier,
   type FeatureHostState,
   INACTIVE_TIER_ROWS,
-  joinFilters,
   type TableStore,
   tierRows,
-  treeFilter,
   warnDataTierMisuse,
 } from "@adapttable/core/binding";
 import {
@@ -32,7 +26,7 @@ import {
 
 import { flattenColumns } from "../columnDef";
 import { type ComposedFeature } from "../features/tableFeature";
-import { createFilterOptionCache } from "../layout/filterOptionCache";
+import type { partKeeper } from "../keptPart";
 import { frontendRowModelOf } from "../source/rowModel";
 import { useRequestedPaginationMode } from "../source/sourceLifecycle";
 import { useFrontendData } from "../source/useFrontendData";
@@ -48,6 +42,7 @@ import type { ResolvedTableOptions } from "./shellContract";
  * @param supplied - A source the host supplied, if any.
  * @param urlAdapter - The table's URL backend.
  * @param isMobile - Whether the viewport is a phone's.
+ * @param keptPart - Makes the part of the tier a feature brings.
  * @returns The filter runtime and the table's source.
  */
 export function useShellDataTier<TRow>(
@@ -57,41 +52,19 @@ export function useShellDataTier<TRow>(
   supplied: ComputedRef<TableSource<TRow> | undefined>,
   urlAdapter: ComputedRef<UrlStateAdapter>,
   isMobile: Readonly<ShallowRef<boolean>>,
-  tableStore: TableStore
+  tableStore: TableStore,
+  keptPart: ReturnType<typeof partKeeper>
 ) {
-  const filterOptionCache = createFilterOptionCache<TRow>();
-  const filterRuntime = computed(() => {
-    const engine = resolved.value.filterEngine;
-    if (!engine) {
-      filterOptionCache.clear();
-      return undefined;
-    }
-    const columns = flattenColumns(toValue(resolved.value.columns)).leaves;
-    const definitions = resolved.value.filters ?? [];
-    return engine.buildRuntime({
-      columns,
-      declaredFilters: definitions,
-      locale: toValue(resolved.value.locale),
-      data:
-        supplied.value?.allFilteredRows ?? toValue(resolved.value.data) ?? [],
-      loadedOptions: {},
-      filterTypes: resolved.value.filterTypes,
-      featureHost: registered.value,
-      optionCache: filterOptionCache.reconcile(columns, definitions),
-    });
-  });
-  const filterRows = joinFilters<TRow, ExtraFilters>(() => [
-    filterRuntime.value?.filterFn,
-    resolved.value.filterFn,
-  ]);
-  const filterTree = joinFilters<TRow, QueryFilterGroup>(() => {
-    const { filterEngine, filterTreeFn } = resolved.value;
-    const filters = filterRuntime.value;
-    return [
-      filters && filterEngine && treeFilter(filterEngine, filters),
-      filterTreeFn,
-    ];
-  });
+  const filterTier = keptPart(
+    () => resolved.value.filterTier,
+    (useTier) =>
+      useTier({
+        resolved,
+        registered,
+        supplied,
+        source: (): TableSource<TRow> => tierSource.value,
+      })
+  );
   // The data tier: a supplied source (a server source among them), else the
   // table's own rows. While a source serves the table the frontend tier
   // keeps private state.
@@ -118,21 +91,8 @@ export function useShellDataTier<TRow>(
     getRowId: resolved.value.rowKey,
     urlAdapter: onFrontend.value ? urlAdapter : undefined,
     urlSync: onFrontend.value,
-    filterFn: filterRuntime.value ? filterRows : resolved.value.filterFn,
-    filterTreeFn: filterRuntime.value
-      ? filterTree
-      : resolved.value.filterTreeFn,
-    filterKey: filterRuntime.value
-      ? `${String(filterRuntime.value.filterKey)}:${String(toValue(resolved.value.filterKey) ?? "")}`
-      : resolved.value.filterKey,
-    arrayExtraKeys: [
-      ...(toValue(resolved.value.arrayExtraKeys) ?? []),
-      ...(filterRuntime.value?.arrayExtraKeys ?? []),
-    ],
-    numberExtraKeys: [
-      ...(toValue(resolved.value.numberExtraKeys) ?? []),
-      ...(filterRuntime.value?.numberExtraKeys ?? []),
-    ],
+    // Without filters, the host's own predicates are the ones above.
+    ...filterTier.value?.options.value,
     createEngine: frontendRowModelOf(declarations.value) as
       FrontendEngineFactory<TRow> | undefined,
   }));
@@ -158,35 +118,8 @@ export function useShellDataTier<TRow>(
     },
     { flush: "post" }
   );
-  // What the counts read, each on its own, so a page turn or a sort leaves
-  // them alone.
-  const searchedRows = computed(() => tierSource.value.allSearchedRows);
-  const extraFilters = computed(() => tierSource.value.extra);
-  const activeTree = computed(() => tierSource.value.filterTree);
-  const facets = computed(() => {
-    const filters = filterRuntime.value;
-    const engine = resolved.value.filterEngine;
-    const rows = searchedRows.value;
-    if (!filters || !engine || supplied.value || !rows) return undefined;
-    // A checklist counts the rows its own choice would leave: every other
-    // filter applies, the filter tree included.
-    const tree = boundFilter<TRow, QueryFilterGroup, ExtraFilters>(
-      filterTree,
-      activeTree.value
-    );
-    const keep = joinFilters(() => [filterRows, tree]);
-    return engine.computeFacets(
-      filters.defs,
-      rows,
-      extraFilters.value,
-      keep,
-      filters.registry
-    );
-  });
-  const source = computed(() =>
-    facets.value
-      ? { ...tierSource.value, facets: facets.value }
-      : tierSource.value
-  );
-  return { filterRuntime, source };
+  return {
+    filterRuntime: computed(() => filterTier.value?.runtime.value),
+    source: computed(() => filterTier.value?.source.value ?? tierSource.value),
+  };
 }

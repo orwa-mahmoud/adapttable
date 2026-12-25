@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick, shallowRef } from "vue";
 
 import type { TableFeature } from "../src/features/tableFeature";
+import { useFilterTier } from "../src/filters/filterTier";
 import { useDataTableShell } from "../src/useDataTableShell";
 
 interface Row {
@@ -27,6 +28,7 @@ describe("optional source filter channel", () => {
         id: "filters",
         apply: () => ({
           filterEngine: FILTER_ENGINE_IMPL,
+          filterTier: useFilterTier,
           filters: defs.value,
         }),
       },
@@ -70,6 +72,7 @@ describe("optional source filter channel", () => {
             id: "filters",
             apply: () => ({
               filterEngine: FILTER_ENGINE_IMPL,
+              filterTier: useFilterTier,
               filters: [
                 {
                   key: "name",
@@ -104,6 +107,7 @@ it("publishes custom registered predicates into the initial source and retracts 
     id: "filters",
     apply: () => ({
       filterEngine: FILTER_ENGINE_IMPL,
+      filterTier: useFilterTier,
       filters: [{ key: "name", type: "text" }],
     }),
   };
@@ -147,6 +151,7 @@ it("invalidates only changed authored option loaders in table-local caches", asy
           id: "filters",
           apply: () => ({
             filterEngine: FILTER_ENGINE_IMPL,
+            filterTier: useFilterTier,
             filters: defs.value,
           }),
         },
@@ -189,6 +194,7 @@ it("applies neutral filter trees together with the host tree predicate", async (
           id: "filters",
           apply: () => ({
             filterEngine: FILTER_ENGINE_IMPL,
+            filterTier: useFilterTier,
             filters: [{ key: "name", type: "text" }],
           }),
         },
@@ -221,6 +227,7 @@ it("counts a checklist's values among the rows the filter tree keeps", async () 
           id: "filters",
           apply: () => ({
             filterEngine: FILTER_ENGINE_IMPL,
+            filterTier: useFilterTier,
             filters: [
               { key: "name", type: "text" },
               { key: "score", type: "checklist" },
@@ -257,6 +264,7 @@ it("keeps a checklist's counts through a page turn and counts a changed filter a
           id: "filters",
           apply: () => ({
             filterEngine: { ...FILTER_ENGINE_IMPL, computeFacets },
+            filterTier: useFilterTier,
             filters: [
               { key: "name", type: "text" },
               { key: "score", type: "checklist" },
