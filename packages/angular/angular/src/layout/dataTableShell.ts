@@ -385,7 +385,6 @@ function declaresFilters(options: {
   return Array.isArray(options.filters) || options.headerFilters === true;
 }
 
-/** The bulk actions a table's features declare, when they declare a list. */
 /** The selection the runtime publishes, with the id rows are selected by. */
 function publishedSelection<TRow>(
   selection: SelectionContribution | undefined,
@@ -396,6 +395,7 @@ function publishedSelection<TRow>(
     : selection;
 }
 
+/** The bulk actions a table's features declare, when they declare a list. */
 function bulkActionsOf(declared: unknown): BulkAction[] | undefined {
   return Array.isArray(declared) ? (declared as BulkAction[]) : undefined;
 }

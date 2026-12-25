@@ -47,11 +47,14 @@ export interface TableActionSource<TRow = unknown> {
   readonly actions: () => DeclaredTableActions<TRow> | undefined;
   /** The row behind a row key, among the rows the table holds. */
   readonly rowFor: (rowKey: string) => TRow | undefined;
-  /** The current selection, or `undefined` when the table has none. */
+  /**
+   * The current selection, by the ids the host's own handlers get, or
+   * `undefined` when the table has none.
+   */
   readonly selectedIds: () => readonly string[] | undefined;
   /**
-   * The ids the host's own handlers know these rows by, for a table with
-   * `selection({ getId })`. Absent, they are the row keys.
+   * The ids the table selects these rows by, in the same order, for a table
+   * with `selection({ getId })`. Absent, they are the row keys.
    */
   readonly selectionIds?: (rowKeys: readonly string[]) => readonly string[];
 }
@@ -219,21 +222,23 @@ function bulkCapability<TRow>(
       throw new Error(`the "${declared.label}" action is no longer offered`);
     }
     const asked = rowKeysOf(args);
-    const selected = source.selectedIds() ?? [];
+    // Compared by the ids the table holds, and the handler gets those as they
+    // are, as a press on the selection bar gives them. Taken back from the
+    // keys, an id that is another row's key would name that other row.
+    const ids = [...(source.selectedIds() ?? [])];
+    const asIds = source.selectionIds?.(asked) ?? asked;
+    const keyOf = new Map(asIds.map((id, index) => [id, asked[index]!]));
     const same =
-      asked.length === selected.length &&
-      asked.every((key) => selected.includes(key));
+      asked.length === ids.length && ids.every((id) => keyOf.has(id));
     if (!same) {
       throw new Error(
         "the selection has changed since it was read; read it again before running the action"
       );
     }
-    if (selected.length === 0) throw new Error("nothing is selected");
-    // The handler gets what a press on the selection bar gives it.
-    const ids = [...(source.selectionIds?.(selected) ?? selected)];
+    if (ids.length === 0) throw new Error("nothing is selected");
     const reason = action.disabledReason?.(ids);
     if (reason) throw new Error(reason);
-    return { rowKeys: selected, ids, action };
+    return { rowKeys: ids.map((id) => keyOf.get(id) ?? id), ids, action };
   };
   const ai = approvalOf(declared.ai, declared.confirm);
   return {

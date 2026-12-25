@@ -14,7 +14,7 @@ import {
   type RuntimeOverlayView,
   stampJson,
 } from "./runtimeViewStamp";
-import { selectionIdsOf } from "./tableAgentObservation";
+import { selectionIdsOf, unselectableRowKey } from "./tableAgentObservation";
 
 /** Binding-owned overlay operations supported by controlled settlement. */
 export type ControlledMethod =
@@ -240,6 +240,12 @@ function targetFor(
   };
   if (method === "setSelection") {
     const [keys, ...rest] = args;
+    const missing = strings(keys) ? unselectableRowKey(view, keys) : undefined;
+    if (missing !== undefined)
+      return refusal(
+        "invalid-arguments",
+        `row "${missing}" is not in the current view`
+      );
     // The selection to expect holds the ids the table selects by.
     const ids = strings(keys) ? selectionIdsOf(view, keys) : keys;
     return selectionTarget([ids, ...rest], overlays);
