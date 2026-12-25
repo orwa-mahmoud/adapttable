@@ -83,7 +83,7 @@ export function useFindShortcut(
   openBar: (() => void) | undefined
 ): void {
   useEffect(() => {
-    if (!root || !openBar || typeof document === "undefined") return;
+    if (!root || !openBar) return;
     const scope = createFindShortcutScope({
       contains: (target) =>
         target instanceof Node && root.current?.contains(target) === true,
