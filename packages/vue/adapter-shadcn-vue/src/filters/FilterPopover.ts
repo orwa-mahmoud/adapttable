@@ -43,6 +43,7 @@ export const FilterPopover = defineComponent(
               class: props.className,
               dir: props.dir,
               align: "start",
+              collisionPadding: 8,
               portalTo: props.container ?? undefined,
               "aria-label": props.label,
               "data-adapttable-part": props.part ?? "filters-popover",

@@ -32,6 +32,7 @@ const ManagedPanel = defineComponent(
               props.control.attrs.class as string | undefined
             ),
             align: "end",
+            collisionPadding: 8,
             style: {
               maxHeight:
                 "min(80vh, 40rem, var(--reka-popover-content-available-height))",
