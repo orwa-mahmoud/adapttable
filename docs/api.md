@@ -3565,7 +3565,7 @@ An optional `usePartClass` gives the host's class to the panel, rows and save
 row; the rule is `views-divider`, and the button carries `data-active` while
 the panel is open.
 
-`createPaginationFooter(footer)` turns a kit's footer into the `PaginationFooter` an app places itself, fed by `usePagination(link)`; `KitRowActionsProps` is what a kit's row-actions cell receives.
+`createPaginationFooter(footer)` turns a kit's footer into the `PaginationFooter` an app places itself, fed by `usePagination(link)`.
 
 `createPager(kit)` takes a `KitPager` and returns the table's footer (`KitTable.footer`): the
 page-size choice (none in a grouped table, where every row is on one page),
@@ -3591,7 +3591,7 @@ detail row, the header leaves and groups, the virtual spacers and the column
 summary. A `KitDesktopTable` gives the kit's `Row` (`KitDesktopRowProps`),
 `Cell` (`KitDesktopCellProps`, by `KitDesktopCellKind`), `HeaderCell`
 (`KitDesktopHeaderCellProps`, by `KitDesktopHeaderCellKind`), summary `Foot`,
-selection `Checkbox`, `SortLabel` (`KitSortLabelProps`), `RowActions` and an
+selection `Checkbox`, `SortLabel` (`KitSortLabelProps`) and an
 optional `HeaderCaption` that draws an unsortable column's caption and tooltip
 with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
@@ -3602,7 +3602,7 @@ table elements around the rows; the component takes `KitDesktopTableProps`. A pa
 regions (`KitCardRegions`: tree, select, expand, the fields or the host's
 card, reorder, row editor, actions, detail) and the field grid. A
 `KitMobileCards` gives the kit's `CardFrame`, `FieldLabel` and `FieldValue`
-(`KitCardTextProps`), card `Select` (`KitCardSelectProps`), `RowActions`,
+(`KitCardTextProps`), card `Select` (`KitCardSelectProps`),
 `SummaryCard` (`KitSummaryCardProps`: the `totals` laid out as a card's
 fields are, and the `fields` as `KitSummaryField`) and where it goes, a `useLook`
 hook returning `KitCardsLook`, the card element's props and the list
@@ -3645,7 +3645,11 @@ kit's working state and takes no presses.
 before a destructive one, keeping the press off the row, and a strip of
 buttons or one menu. A `KitRowActions` gives the kit's `Action`
 (`KitRowActionProps`), `Strip`, `Menu` (`KitRowActionMenuProps`, items as
-`KitRowActionItem`) and `iconFor`.
+`KitRowActionItem`) and `iconFor`. `createAdapterRowActionsFeature(RowActions)`
+turns it into the kit's `rowActions()` (`AdapterRowActionsFeature`) and
+`createAdapterRowPinningFeature(RowActions)` into its `rowPinning()`, whose pins
+share the place. Both fill `ROW_ACTIONS` (drawn by a `RowActionsDraw`), once in a
+row's trailing cell and on its card.
 
 `createCellEditor(kit)` returns the editor of the cell being edited
 (`CellEditorProps`): it picks a checkbox, multi-select, select or input for
