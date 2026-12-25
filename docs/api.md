@@ -302,6 +302,14 @@ focus restoration and the commit announcement without drawing an input in core.
 `SharedTableRenderProps.onRenameColumn` carries the same commit channel to
 semantic-table header controls; Ant Design intentionally uses the menu path.
 
+A kit whose own table places pinned columns (Ant Design's fixed columns) builds
+its layout features over `NATIVE_PINS_LAYOUT_RENDER`, a `ColumnLayoutRender`
+that loads no pin geometry: `columnLayoutOver`, `columnMenuOver`,
+`resizableColumnsOver`, `fitColumnsOver`, `collapsibleColumnGroupsOver`,
+`contextMenuOver` and `savedViewsOver` take it first, then the feature's own
+options, and `createAdapterContextMenuOver(layout, ContextMenu)` binds a kit's
+menu the same way.
+
 Adapter authors bind those slots without copying feature lifecycle through
 `createAdapterEditingFeatures`, `createAdapterFiltersFeature`,
 `createAdapterGroupingFeature`, `createAdapterRowDetailFeatures`,

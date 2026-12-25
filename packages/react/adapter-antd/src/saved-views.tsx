@@ -1,14 +1,13 @@
 import {
   extendFeature,
+  NATIVE_PINS_LAYOUT_RENDER,
   SAVED_VIEWS,
+  savedViewsOver,
   type SavedViewsSlotProps,
   slotRender,
   type StaticTableFeature,
 } from "@adapttable/react/adapter";
-import {
-  savedViews as core,
-  type UseSavedViewsOptions,
-} from "@adapttable/react/features";
+import type { UseSavedViewsOptions } from "@adapttable/react/features";
 
 import { SavedViewsMenu } from "./components/SavedViewsMenu";
 
@@ -31,5 +30,8 @@ const DRAWS = [
  * @public
  */
 export function savedViews(options: UseSavedViewsOptions): StaticTableFeature {
-  return extendFeature(core(options), DRAWS);
+  return extendFeature(
+    savedViewsOver(NATIVE_PINS_LAYOUT_RENDER, options),
+    DRAWS
+  );
 }

@@ -25,8 +25,16 @@ import type { SidePanelOptions } from "../props";
 import type { UseSavedViewsOptions } from "../url/useSavedViews";
 import { BULK_ACTIONS_BAR_RENDER } from "./barRegions";
 import { COLUMN_LAYOUT_LIVE_RENDER } from "./column-layout-live";
-import { CONTEXT_MENU_REGION_RENDER } from "./contextMenuRegion";
 import { KEPT_HEADER_RENDER } from "./keptHeader";
+import {
+  collapsibleColumnGroupsOver,
+  columnLayoutOver,
+  columnMenuOver,
+  contextMenuOver,
+  fitColumnsOver,
+  resizableColumnsOver,
+  savedViewsOver,
+} from "./layoutFeatures";
 import { SELECTION_LIVE_RENDER } from "./selection-live";
 import type {
   FeaturePatch,
@@ -35,7 +43,6 @@ import type {
   StaticTableFeature,
   TableFeature,
 } from "./tableFeature";
-import { COLUMN_MENU_ENTRY, SAVED_VIEWS_ENTRY } from "./toolbarRegions";
 
 export type { CellSpanAppearance } from "@adapttable/core";
 export type {
@@ -60,24 +67,18 @@ import {
   type ColumnMenuOptions,
   coreBulkActions,
   coreCellSpan,
-  coreCollapsibleColumnGroups,
   coreColumnGroups,
-  coreColumnMenu,
   coreColumnSelectionCheckbox,
   coreCommandPalette,
-  coreContextMenu,
   coreExtraRows,
   type CoreFeature,
   coreFeature,
   coreFilterTypes,
-  coreFitColumns,
   coreHeaderFilters,
   coreMultiSort,
   corePinnedSummaryRows,
   corePrint,
-  coreResizableColumns,
   coreRowAppearance,
-  coreSavedViews,
   coreSelection,
   coreSidePanel,
   coreStatusBar,
@@ -215,10 +216,7 @@ export function rowAppearance<TRow>(options: {
  * @public
  */
 export function columnLayout(): StaticTableFeature {
-  return {
-    ...rowFree(coreFeature("column-layout")),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER],
-  };
+  return columnLayoutOver(COLUMN_LAYOUT_LIVE_RENDER);
 }
 
 /**
@@ -227,10 +225,7 @@ export function columnLayout(): StaticTableFeature {
  * @public
  */
 export function columnMenu(options?: ColumnMenuOptions): StaticTableFeature {
-  return {
-    ...rowFree(coreColumnMenu(options)),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER, COLUMN_MENU_ENTRY],
-  };
+  return columnMenuOver(COLUMN_LAYOUT_LIVE_RENDER, options);
 }
 
 /**
@@ -239,10 +234,7 @@ export function columnMenu(options?: ColumnMenuOptions): StaticTableFeature {
  * @public
  */
 export function resizableColumns(): StaticTableFeature {
-  return {
-    ...rowFree(coreResizableColumns()),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER],
-  };
+  return resizableColumnsOver(COLUMN_LAYOUT_LIVE_RENDER);
 }
 
 /**
@@ -266,10 +258,7 @@ export function columnGroups(): StaticTableFeature {
  * @public
  */
 export function collapsibleColumnGroups(): StaticTableFeature {
-  return {
-    ...rowFree(coreCollapsibleColumnGroups()),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER, COLUMN_GROUP_HEADER_RENDER],
-  };
+  return collapsibleColumnGroupsOver(COLUMN_LAYOUT_LIVE_RENDER);
 }
 
 /**
@@ -299,10 +288,7 @@ export function contextMenu<TRow>(
 export function contextMenu<TRow>(
   options: boolean | ContextMenuOptions<TRow> = true
 ): TableFeature<TRow> {
-  return {
-    ...rowAware(coreContextMenu(options)),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER, CONTEXT_MENU_REGION_RENDER],
-  };
+  return contextMenuOver(COLUMN_LAYOUT_LIVE_RENDER, options);
 }
 
 /**
@@ -400,13 +386,7 @@ export function headerFilters(
  * @public
  */
 export function savedViews(options: UseSavedViewsOptions): StaticTableFeature {
-  return {
-    ...rowFree(coreSavedViews(options)),
-    // A view is the whole table state, columns included: restoring one writes
-    // the layout params back, so this feature has to own the layout they land
-    // in. Without it a restored view changes everything except its columns.
-    renders: [COLUMN_LAYOUT_LIVE_RENDER, SAVED_VIEWS_ENTRY],
-  };
+  return savedViewsOver(COLUMN_LAYOUT_LIVE_RENDER, options);
 }
 
 /**
@@ -454,10 +434,7 @@ export function multiSort(): StaticTableFeature {
  * @public
  */
 export function fitColumns(): StaticTableFeature {
-  return {
-    ...rowFree(coreFitColumns()),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER],
-  };
+  return fitColumnsOver(COLUMN_LAYOUT_LIVE_RENDER);
 }
 
 /**

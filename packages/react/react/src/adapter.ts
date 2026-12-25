@@ -70,6 +70,7 @@ export {
   type AdapterContextMenuFeature,
   type AdapterContextMenuProps,
   createAdapterContextMenuFeature,
+  createAdapterContextMenuOver,
 } from "./adapterFeatures/contextMenu";
 export {
   type AdapterEditingComponents,
@@ -318,6 +319,10 @@ export {
 } from "./export/useExportHandler";
 export { ChromeBodyGate, DataTableShellView } from "./features/chromeBodyGate";
 export { ChromeExtrasGate } from "./features/chromeExtrasGate";
+export {
+  type ColumnLayoutRender,
+  NATIVE_PINS_LAYOUT_RENDER,
+} from "./features/column-layout-live";
 export type { ResolvedDensity } from "./features/densityStateKey";
 export { useResolvedDensity } from "./features/densityStateKey";
 export type { EditingOptions } from "./features/editing";
@@ -330,6 +335,15 @@ export {
   useFeatureHost,
 } from "./features/featureHostContext";
 export type { GroupingExtras, StaticGroupingExtras } from "./features/grouping";
+export {
+  collapsibleColumnGroupsOver,
+  columnLayoutOver,
+  columnMenuOver,
+  contextMenuOver,
+  fitColumnsOver,
+  resizableColumnsOver,
+  savedViewsOver,
+} from "./features/layoutFeatures";
 export type {
   FeatureProviderContribution,
   FeatureProviderProps,
