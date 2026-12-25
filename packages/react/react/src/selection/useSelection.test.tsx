@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useSelection } from "./useSelection";
+import { offersAllMatching, useSelection } from "./useSelection";
 
 interface Row {
   id: string;
@@ -55,6 +55,23 @@ describe("useSelection", () => {
     expect(result.current.headerState).toBe("some");
     act(() => result.current.toggleGroupLeaves(["a", "b"]));
     expect(result.current.selectedCount).toBe(0);
+  });
+
+  it("replace takes the ids it is given in place of the selected ones", () => {
+    const { result } = renderHook(() => useSelection({ rows, getId }));
+    act(() => result.current.toggle("a"));
+    act(() => result.current.replace(["b", "c"]));
+    expect([...result.current.selectedIds]).toEqual(["b", "c"]);
+    act(() => result.current.replace(undefined));
+    expect(result.current.selectedCount).toBe(0);
+  });
+
+  it("offers every matching row once the page is selected and more exist", () => {
+    const { result } = renderHook(() => useSelection({ rows, getId }));
+    expect(offersAllMatching(result.current, 9)).toBe(false);
+    act(() => result.current.toggleAll());
+    expect(offersAllMatching(result.current, 9)).toBe(true);
+    expect(offersAllMatching(result.current, rows.length)).toBe(false);
   });
 
   it("clear empties the selection", () => {

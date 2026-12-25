@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveColumns } from "./columns/resolveColumns";
-import { paintColumn } from "./paintText";
+import { paintCells, paintColumn } from "./paintText";
 
 interface Row {
   readonly balance: number;
@@ -22,5 +22,23 @@ describe("paintColumn", () => {
 
   it("leaves text as the row holds it", () => {
     expect(paintColumn(note!, row)).toBe("-x");
+  });
+});
+
+describe("paintCells", () => {
+  it("keeps a negative total's sign in front, beside the cells as they were", () => {
+    const cells = { balance: -5, count: 3, note: "-x" };
+    expect(paintCells(cells)).toEqual({
+      balance: "\u200e-5",
+      count: 3,
+      note: "-x",
+    });
+    expect(cells.balance).toBe(-5);
+  });
+
+  it("hands back the same cells when none is negative", () => {
+    const cells = { balance: 5 };
+    expect(paintCells(cells)).toBe(cells);
+    expect(paintCells(undefined)).toBeUndefined();
   });
 });
