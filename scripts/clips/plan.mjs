@@ -62,7 +62,26 @@ export const README_GIF_FEATURES = Object.freeze([
   "editing",
   "columns",
   "pivot",
+  "mobile-cards",
 ]);
+
+/** The clip that shows the screen reader announcements. */
+const ACCESSIBILITY_FEATURE = "accessibility";
+
+/**
+ * The kits whose README shows the accessibility clip, by kit id: the ones
+ * built on a library chosen for its accessibility primitives.
+ */
+const ACCESSIBILITY_README_KITS = Object.freeze(
+  new Set([
+    "angular/aria",
+    "angular/angular-cdk",
+    "vue/reka-ui",
+    "vue/ark-ui",
+    "vue/headless-ui",
+    "react/base-ui",
+  ])
+);
 
 /**
  * The kit whose AI clip each framework's AI package shows in its README, by
@@ -180,6 +199,8 @@ export const allClipFeatures = () => [
 export function wantsGif(kit, feature) {
   if (feature === AI_FEATURE)
     return AI_README_ADAPTERS[kit.framework] === kit.key;
+  if (feature === ACCESSIBILITY_FEATURE)
+    return ACCESSIBILITY_README_KITS.has(kit.id);
   return README_GIF_FEATURES.includes(feature);
 }
 
