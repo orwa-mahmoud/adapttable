@@ -1464,7 +1464,7 @@ LazyChildrenController` — a tree's children loaded on expand, with the node
 - `handleFindBarKey` (`FindBarKeyEvent`, `FindBarKeyTarget`),
   `findMatchCountText`, `defaultFindMatchCount`, `isFindShortcut`,
   `createFindShortcutScope(options: FindShortcutScopeOptions):
-FindShortcutScope`, `scrollCurrentMatchIntoView`,
+FindShortcutScope`, `listenForFindShortcut(document, scope)`, `scrollCurrentMatchIntoView`,
   `FIND_CURRENT_MATCH_SELECTOR` and `findMatchRow` — the find bar's keys,
   count text, Ctrl/Cmd+F scope and scrolling to the current match.
 - `parseChord` (`ParsedChord`), `chordMatches` (`ChordKeyEvent`),

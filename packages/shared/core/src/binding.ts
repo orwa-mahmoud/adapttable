@@ -1808,6 +1808,7 @@ export {
   findMatchRow,
   handleFindBarKey,
   isFindShortcut,
+  listenForFindShortcut,
   scrollCurrentMatchIntoView,
 } from "./find/findBar";
 export type {

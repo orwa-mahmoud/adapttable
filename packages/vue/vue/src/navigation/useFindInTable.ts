@@ -10,6 +10,7 @@ import {
   createFindMatcher,
   createFindShortcutScope,
   type FindInTableState,
+  listenForFindShortcut,
   scrollCurrentMatchIntoView,
 } from "@adapttable/core/binding";
 import {
@@ -122,20 +123,14 @@ export function useFindInTable<TRow>(
         contains: (target) => target instanceof Node && root.contains(target),
         openBar,
       });
-      const pointer = (event: Event) => scope.pointerDown(event.target);
-      const focus = (event: Event) => scope.focusIn(event.target);
-      const key = (event: KeyboardEvent) => {
-        if (!event.defaultPrevented) scope.keyDown(event);
-      };
-      const document = root.ownerDocument;
-      document.addEventListener("pointerdown", pointer, true);
-      document.addEventListener("focusin", focus, true);
-      document.addEventListener("keydown", key, true);
-      cleanup(() => {
-        document.removeEventListener("pointerdown", pointer, true);
-        document.removeEventListener("focusin", focus, true);
-        document.removeEventListener("keydown", key, true);
-      });
+      cleanup(
+        listenForFindShortcut(root.ownerDocument, {
+          ...scope,
+          keyDown: (event) => {
+            if (!event.defaultPrevented) scope.keyDown(event);
+          },
+        })
+      );
     },
     { immediate: true, flush: "sync" }
   );
