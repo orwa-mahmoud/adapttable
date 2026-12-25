@@ -3108,6 +3108,7 @@
         "injectLiveContextMenu": "Angular injection function its kits call; React and Vue kits call a hook or a composable of their own",
         "injectMeasuredWindowScrollMargin": "Angular kit API: the structural components, models and templates an Angular kit extends or binds; React kits fill KitPrimitives and compose regions with the binding's create… factories; Vue kits render through the binding's Chrome components and their slots",
         "injectMenuAtPoint": "Angular injection function its kits call; React and Vue kits call a hook or a composable of their own",
+        "injectMenuOutsidePress": "Angular injection function its kits call; React and Vue kits call a hook or a composable of their own",
         "injectOutsidePress": "Angular injection function its kits call; React and Vue kits call a hook or a composable of their own",
         "injectPopoverSpace": "Angular kit API: the structural components, models and templates an Angular kit extends or binds; React kits fill KitPrimitives and compose regions with the binding's create… factories; Vue kits render through the binding's Chrome components and their slots",
         "injectRowDetail": "Angular kit API: the structural components, models and templates an Angular kit extends or binds; React kits fill KitPrimitives and compose regions with the binding's create… factories; Vue kits render through the binding's Chrome components and their slots",

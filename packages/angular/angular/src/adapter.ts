@@ -23,6 +23,7 @@ export {
   type ContextMenuSlots,
   type ContextMenuSurfaceSlotProps,
   injectMenuAtPoint,
+  injectMenuOutsidePress,
 } from "./actions/contextMenuChrome";
 export {
   AdaptCommandEmpty,

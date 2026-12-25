@@ -90,6 +90,26 @@ export interface ContextMenuItemSlotProps {
 }
 
 /**
+ * Close a kit's menu on a press outside it.
+ *
+ * @param menu - The menu element.
+ * @param props - The surface's props.
+ *
+ * @public
+ */
+export function injectMenuOutsidePress(
+  menu: Signal<ElementRef<HTMLElement> | undefined>,
+  props: Signal<ContextMenuSurfaceSlotProps>
+): void {
+  injectOutsidePress(
+    () => menu()?.nativeElement,
+    () => {
+      props().onClose();
+    }
+  );
+}
+
+/**
  * Keep a kit's own menu element at the point it was opened, and close it on a
  * press outside. For a kit whose library draws no menu at a point.
  *
@@ -106,12 +126,7 @@ export function injectMenuAtPoint(
     const element = menu()?.nativeElement;
     if (element) placeMenuAtPoint(element, props().at);
   });
-  injectOutsidePress(
-    () => menu()?.nativeElement,
-    () => {
-      props().onClose();
-    }
-  );
+  injectMenuOutsidePress(menu, props);
 }
 
 /**
