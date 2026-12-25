@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { describe, expect, it } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
+import { readsRuntime } from "../internal/testRuntime";
 import {
   type DataTableShellProps,
   type DataTableShellResult,
@@ -86,7 +87,7 @@ function Harness({
   ) => void;
 }) {
   const props = applyTableFeatures({
-    features,
+    features: [readsRuntime, ...features],
     data: ROWS,
     columns,
     rowKey: (r: Row) => r.id,

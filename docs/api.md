@@ -269,7 +269,7 @@ feature-id order. It publishes through `FeatureStateScope` under a
 `useFeatureState`. A provider sits above the chrome, so it reads the live rows
 and labels through `useTableRuntime` (`TableRuntime`, `TableRuntimeView`) rather than being handed
 them (`featureIds()`, optional `query` for page/search/sort, and `subscribe(listener)`, which
-reports each commit of the table to a feature that is not drawn with it); chrome offers them with `usePublishTableRuntime(reader)` (`TableRuntimeReader`: `rows()`, `labels()` and `view()`, called from handlers, so the view is built only when read). A feature also fills
+reports each commit of the table to a feature that is not drawn with it); chrome offers them with `usePublishTableRuntime(reader)` (`TableRuntimeReader`: `rows()`, `labels()` and `view()`, called from handlers, so the view is built only when read). The feature that brings the provider brings the runtime as well: `TABLE_RUNTIME_RENDER` in its `renders`. `groupingPanel()`, `rowReorder()`, `useTableLink()` and `tableAgent()` do; a table whose features read none builds none, and `useTableRuntime` says so in development. A feature also fills
 named positions: `renders` is a list of `FeatureRender` entries, each pairing a
 `FeatureSlotKey` from `featureSlotKey` with what to draw — built with
 `slotRender`, which keeps the props typed — chrome asks through `FeatureSlot`.

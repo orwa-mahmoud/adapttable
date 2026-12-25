@@ -477,6 +477,7 @@ export type {
 } from "./features/tableFeature";
 export type { FeatureApplyInput, FeaturePatch } from "./features/tableFeature";
 export { featureLabelsFor } from "./features/tableFeature";
+export { TABLE_RUNTIME_RENDER } from "./features/tableRuntime";
 export type { TreeFeatureOptions } from "./features/tree";
 export {
   type CreateViewStore,

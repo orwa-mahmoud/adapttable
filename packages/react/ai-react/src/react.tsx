@@ -23,6 +23,7 @@ import {
   type FeatureProviderProps,
   FeatureStateScope,
   type StaticTableFeature,
+  TABLE_RUNTIME_RENDER,
   useLatest,
   useTableRuntime,
 } from "@adapttable/react/adapter";
@@ -181,6 +182,7 @@ export function tableAgent(options: TableAgentOptions): StaticTableFeature {
     id: "table-agent",
     options,
     provider: { Provider: TableAgentProvider },
+    renders: [TABLE_RUNTIME_RENDER],
   };
   return feature;
 }

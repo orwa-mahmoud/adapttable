@@ -39,6 +39,7 @@ import { FRONTEND_ROW_MODEL } from "./rowModelKey";
 import { type ChromeExtraDraw, GROUPING_LIVE } from "./slotKeys";
 import { GROUPING_PANEL_VIEW_STATE } from "./stateKeys";
 import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
+import { TABLE_RUNTIME_RENDER } from "./tableRuntime";
 
 interface GroupingPanelFeature<TRow> extends TableFeature<TRow> {
   initialGroupBy?: string | readonly string[];
@@ -149,6 +150,7 @@ const DRAWS = [
     <LiveGrouping {...props} Panel={GroupingPanelStage} />
   )),
   GROUPING_PANEL_RENDER,
+  TABLE_RUNTIME_RENDER,
 ];
 
 /** The row is the table's own when the feature is written inside it. @public */

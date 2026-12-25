@@ -30,6 +30,7 @@
 
 import {
   createFillsKeeper,
+  devWarn,
   drawnSlotFills,
   ensureForcedColorsStyles,
   type FeatureRender as NeutralFeatureRender,
@@ -172,6 +173,9 @@ function NestedProviders({
 interface RuntimeCell {
   reader: TableRuntimeReader<unknown>;
   featureIds: readonly string[];
+  /** Whether a provider read the runtime, and whether the table is up. */
+  read?: boolean;
+  mounted?: boolean;
   /** Who hears a commit; absent until a provider subscribes. */
   listeners?: Set<() => void>;
 }
@@ -219,7 +223,7 @@ function commitReader(
 ): void {
   if (!cell) return;
   const { listeners } = cell.current;
-  cell.current = { reader, featureIds, listeners };
+  cell.current = { ...cell.current, reader, featureIds };
   listeners?.forEach((listener) => listener());
 }
 
@@ -315,16 +319,35 @@ export function useCurrentTableRuntimeReader<TRow>(): TableRuntimeReader<TRow> {
     NO_RUNTIME) as TableRuntimeReader<TRow>;
 }
 
+/** Say in development that a read found no runtime, once the table is up. */
+function warnNoRuntime(cell: RuntimeCell): void {
+  if (cell.mounted !== true || cell.reader !== NO_RUNTIME) return;
+  devWarn(
+    "`useTableRuntime()` reads an empty table: no composed feature brings the table runtime. Add `TABLE_RUNTIME_RENDER` from `@adapttable/react/adapter` to the `renders` of the feature that reads it."
+  );
+}
+
+/** The table is up: a read made while it mounted is judged now. */
+function settle(cell: RefObject<RuntimeCell>): void {
+  cell.current.mounted = true;
+  if (cell.current.read === true) warnNoRuntime(cell.current);
+}
+
 /** The live table behind a provider's cell; inert without one. */
 function runtimeOf<TRow>(
   cell: RefObject<RuntimeCell> | undefined
 ): TableRuntime<TRow> {
+  const read = (): TableRuntimeReader<unknown> | undefined => {
+    if (!cell) return undefined;
+    cell.current.read = true;
+    warnNoRuntime(cell.current);
+    return cell.current.reader;
+  };
   return {
     rowAt: (localIndex: number) =>
-      cell?.current.reader.rows()[localIndex] as TRow | undefined,
-    labels: () => cell?.current.reader.labels(),
-    view: () =>
-      cell?.current.reader.view?.() as TableRuntimeView<TRow> | undefined,
+      read()?.rows()[localIndex] as TRow | undefined,
+    labels: () => read()?.labels(),
+    view: () => read()?.view?.() as TableRuntimeView<TRow> | undefined,
     featureIds: () => cell?.current.featureIds ?? [],
     subscribe: (listener: () => void) => {
       if (!cell) return () => undefined;
@@ -338,12 +361,18 @@ function runtimeOf<TRow>(
 }
 
 /**
- * Read the live table from inside a provider.
+ * Read the live table from inside a provider. The feature that brings the
+ * provider brings the runtime too: `TABLE_RUNTIME_RENDER` in its `renders`.
  *
  * @public
  */
 export function useTableRuntime<TRow = unknown>(): TableRuntime<TRow> {
   const cell = useContext(TableRuntimeContext);
+  // The table below has committed its runtime by now, if it has one: a read
+  // from here on, or one made while mounting, found an empty table.
+  useEffect(() => {
+    if (cell) settle(cell);
+  }, [cell]);
   return useMemo(() => runtimeOf<TRow>(cell), [cell]);
 }
 

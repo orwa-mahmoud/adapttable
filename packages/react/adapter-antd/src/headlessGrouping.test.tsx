@@ -32,7 +32,6 @@ const mount = (feature: TableFeature<Row>) =>
       data={ROWS}
       columns={COLUMNS}
       rowKey={(row) => row.id}
-      urlSync={false}
       features={[feature]}
     />
   );
@@ -68,7 +67,7 @@ describe("grouping without the kit's group rows", () => {
 
   it.each([
     ["grouping", grouping("team")],
-    ["groupingPanel", groupingPanel<Row>(["team"])],
+    ["groupingPanel", groupingPanel<Row>(["team"], {})],
   ])(
     "draws the groups for the kit's %s() and says nothing",
     (_name, feature) => {
