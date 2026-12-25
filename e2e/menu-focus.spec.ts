@@ -5,7 +5,8 @@ import { configureFeatureLab } from "./feature-lab";
 
 /**
  * A row's menu gives the focus back to its button as it closes, unless what
- * was chosen in it opened something in the page: a dialog, a field.
+ * was chosen in it opened something in the page: a dialog, a field. While a
+ * menu is open, the focus stays where the reader puts it.
  */
 
 const KITS = (["react", "angular", "vue"] as const).flatMap((framework) =>
@@ -14,6 +15,7 @@ const KITS = (["react", "angular", "vue"] as const).flatMap((framework) =>
     key: kit.key,
     name: `${framework}/${kit.key}`,
     path: `${framework === "vue" ? "/vue" : ""}/${pathOf(kit)}/rows/?locale=en`,
+    columns: `${framework === "vue" ? "/vue" : ""}/${pathOf(kit)}/columns/?locale=en`,
   }))
 );
 
@@ -161,4 +163,41 @@ for (const kit of KITS.filter(({ framework }) => framework === "react")) {
       );
     });
   }
+}
+
+for (const kit of KITS) {
+  test(`${kit.name}: the Columns menu leaves the focus where the reader puts it`, async ({
+    page,
+  }) => {
+    await page.goto(kit.columns);
+    const trigger = page.locator(partOf("column-menu-button")).first();
+    await expect(trigger).toBeVisible();
+    // A menu may take the focus in its first frames. The reader then moves to
+    // its last column, and stays there.
+    await page.evaluate((selector) => {
+      let frames = 0;
+      const watch = () => {
+        const last = [
+          ...document.querySelectorAll<HTMLElement>(selector),
+        ].findLast((button) => button.checkVisibility());
+        if (last) frames += 1;
+        if (frames >= 3) last?.focus();
+        if (last && document.activeElement === last) last.id = "readers-place";
+        else requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+    }, partOf("column-menu-more"));
+    await trigger.press("Enter");
+    const place = page.locator("#readers-place");
+    await expect(place).toBeFocused();
+    await page.waitForTimeout(SETTLED_MS);
+    await expect(place).toBeFocused();
+    // Nor does the list's scrolling move it.
+    await page
+      .locator(partOf("column-menu-item"))
+      .first()
+      .evaluate((element) => element.scrollIntoView({ block: "start" }));
+    await page.waitForTimeout(300);
+    await expect(place).toBeFocused();
+  });
 }
