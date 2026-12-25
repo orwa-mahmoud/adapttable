@@ -749,6 +749,13 @@ and `onChange(): void`. The model remains the state owner, so a controlled
 host can accept or reject the requested selection without a kit maintaining
 a second selection store.
 
+A kit's checkbox comes with its selection features. `createAdapterSelectionFeature(draw)`
+returns the kit's `selection()`, and `selectionCheckboxDraw(draw)` is the fill its
+`bulkActions()` adds with `extendFeature`. `draw` takes
+`SelectionCheckboxDrawProps`: the control's props and `mobile`, which is true on
+a card. The kit's table spreads `featureRowControls(shell)` into its controls to
+draw what those features bring.
+
 Slots `RowActions`, `ResizeHandle`, `GroupRow`,
 `TreeToggle` and `RowDetailToggle` are
 optional in the type because their features are optional. When a model needs
@@ -1092,8 +1099,9 @@ while composing the feature, including server setup, rather than being an alias
 for Vue's `onMounted`.
 
 `feature(id, patch?, setup?)` creates a declaration, with the code the patch's
-options run on: `feature("mine", { selectable: true })` selects rows. An object
-written without it brings no code, so compose `selection()` with it; a
+options run on: `feature("mine", { selectable: true })` selects rows. The kit's
+checkbox comes with its `selection()` or `bulkActions()`. An object
+written by hand brings no code, so compose `selection()` with it; a
 development warning says so. `extendFeature(base, renders)` appends typed render fills. `normalizeFeatures(features)` validates
 IDs/callbacks and resolves duplicates before application: the last declaration
 wins, with a development warning. `featureOptionsOf(features)` merges patches;

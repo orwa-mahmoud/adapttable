@@ -124,9 +124,7 @@ describe("createTableViewStore — reading", () => {
       limit: 50,
       defaultLimit: 25,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
-      sortLevels: [],
+      sortLevels: [{ key: "name", dir: "desc" }],
       groupBy: ["team"],
       groupAggregateOverrides: {},
       extra: { status: "Active" },
@@ -139,7 +137,7 @@ describe("createTableViewStore — reading", () => {
       page: 2,
       limit: 10,
       search: "seed",
-      sortBy: "age",
+      sortLevels: [{ key: "age", dir: "asc" as const }],
       groupBy: ["team"],
       extra: { status: "Active", tier: "gold" },
     };
@@ -149,8 +147,7 @@ describe("createTableViewStore — reading", () => {
       limit: 10,
       defaultLimit: 10,
       search: "seed",
-      sortBy: "age",
-      sortDir: "asc",
+      sortLevels: [{ key: "age", dir: "asc" }],
       groupBy: ["team"],
       extra: { status: "Active", tier: "gold" },
     });
@@ -159,24 +156,22 @@ describe("createTableViewStore — reading", () => {
     }).store.getSnapshot();
     expect(cleared).toMatchObject({
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
+      sortLevels: [],
       groupBy: [],
       extra: { tier: "gold" },
     });
   });
 
-  it("adopts a defaulted direction, and falls back to ascending for an explicit sort", () => {
+  it("opens a link that holds one sorted column sorted, whatever the default", () => {
+    const defaults = { sortLevels: [{ key: "age", dir: "desc" as const }] };
     expect(
-      tableStore("", {
-        defaults: { sortBy: "age", sortDir: "desc" },
-      }).store.getSnapshot().sortDir
-    ).toBe("desc");
+      tableStore("sortBy=name&sortDir=desc", {
+        defaults,
+      }).store.getSnapshot().sortLevels
+    ).toEqual([{ key: "name", dir: "desc" }]);
     expect(
-      tableStore("sortBy=name", {
-        defaults: { sortDir: "desc" },
-      }).store.getSnapshot().sortDir
-    ).toBe("asc");
+      tableStore("sortBy=name", { defaults }).store.getSnapshot().sortLevels
+    ).toEqual([{ key: "name", dir: "asc" }]);
   });
 
   it("parses the configured number and array extra keys", () => {
@@ -207,9 +202,14 @@ describe("createTableViewStore — snapshots", () => {
 
   it("keeps the snapshot for an equal configuration and rebuilds it for a changed one", () => {
     const extra = { status: "Active" };
-    const { store } = tableStore("", { defaults: { extra, limit: 10 } });
+    const written = () => ({
+      extra,
+      limit: 10,
+      sortLevels: [{ key: "name", dir: "asc" as const }],
+    });
+    const { store } = tableStore("", { defaults: written() });
     const first = store.getSnapshot();
-    store.configure({ defaults: { extra, limit: 10 } });
+    store.configure({ defaults: written() });
     expect(store.getSnapshot()).toBe(first);
 
     store.configure({ defaults: { extra, limit: 20 } });
@@ -225,15 +225,20 @@ describe("createTableViewStore — snapshots", () => {
     const heard = vi.fn();
     store.subscribe(heard);
 
-    store.configure({ defaults: { limit: 20, sortBy: "name" } });
+    store.configure({
+      defaults: { limit: 20, sortLevels: [{ key: "name", dir: "asc" }] },
+    });
 
     expect(heard).not.toHaveBeenCalled();
-    expect(store.getSnapshot()).toMatchObject({ limit: 20, sortBy: "name" });
+    expect(store.getSnapshot()).toMatchObject({
+      limit: 20,
+      sortLevels: [{ key: "name", dir: "asc" }],
+    });
     // The next action works from the new defaults: clearing the defaulted
     // sort keeps it cleared.
-    store.setSort(undefined);
+    store.setSortLevels([]);
     expect(heard).toHaveBeenCalledTimes(1);
-    expect(store.getSnapshot().sortBy).toBeUndefined();
+    expect(store.getSnapshot().sortLevels).toEqual([]);
   });
 
   it("serves the hydration search on the server, empty by default", () => {
@@ -294,18 +299,20 @@ describe("createTableViewStore — mutators", () => {
     expect(defaulted.adapter.getSearch()).toBe("q=&atv=1");
   });
 
-  it("sets and clears a single sort, dropping any sort chain", () => {
-    const { adapter, store } = tableStore("sort=name:asc,age:desc");
-    store.setSort("age", "desc");
-    expect(adapter.getSearch()).toBe("sortBy=age&sortDir=desc&atv=1");
-    store.setSort("name");
-    expect(adapter.getSearch()).toBe("sortBy=name&sortDir=asc&atv=1");
-    store.setSort(undefined);
+  it("sets and clears the sort, over the pair a link may hold", () => {
+    const { adapter, store } = tableStore("sortBy=name&sortDir=asc");
+    store.setSortLevels([{ key: "age", dir: "desc" }]);
+    expect(adapter.getSearch()).toBe("sort=age%3Adesc&atv=1");
+    store.setSortLevels([{ key: "name", dir: "asc" }]);
+    expect(adapter.getSearch()).toBe("sort=name%3Aasc&atv=1");
+    store.setSortLevels([]);
     expect(adapter.getSearch()).toBe("atv=1");
 
-    const defaulted = tableStore("", { defaults: { sortBy: "age" } });
-    defaulted.store.setSort(undefined);
-    expect(defaulted.adapter.getSearch()).toBe("sortBy=&atv=1");
+    const defaulted = tableStore("", {
+      defaults: { sortLevels: [{ key: "age", dir: "asc" }] },
+    });
+    defaulted.store.setSortLevels([]);
+    expect(defaulted.adapter.getSearch()).toBe("sort=&atv=1");
   });
 
   it("sets, clears and initializes grouping", () => {
@@ -351,11 +358,10 @@ describe("createTableViewStore — mutators", () => {
     expect(adapter.getSearch()).toBe("atv=1");
   });
 
-  it("toggles a sort chain seeded from the single sort", () => {
+  it("adds a column to the sort, flips it and takes it off", () => {
     const { store } = tableStore("sortBy=name&sortDir=desc");
     store.toggleSortLevel("age");
     expect(store.getSnapshot()).toMatchObject({
-      sortBy: undefined,
       sortLevels: [
         { key: "name", dir: "desc" },
         { key: "age", dir: "asc" },
@@ -372,31 +378,23 @@ describe("createTableViewStore — mutators", () => {
     ]);
   });
 
-  it("clears a seeded single sort toggled away, as setSort(undefined) does", () => {
+  it("clears a sort toggled away", () => {
     const plain = tableStore("sortBy=name&sortDir=desc");
     plain.store.toggleSortLevel("name");
     expect(plain.adapter.getSearch()).toBe("atv=1");
 
-    // A chain that empties without a seed leaves the default to resurface.
-    const defaulted = tableStore("", { defaults: { sortBy: "name" } });
+    const defaulted = tableStore("", {
+      defaults: { sortLevels: [{ key: "name", dir: "asc" }] },
+    });
     defaulted.store.toggleSortLevel("name");
     expect(defaulted.store.getSnapshot().sortLevels).toEqual([
       { key: "name", dir: "desc" },
     ]);
     defaulted.store.toggleSortLevel("name");
     expect(defaulted.store.getSnapshot()).toMatchObject({
-      sortBy: "name",
-      sortDir: "asc",
       sortLevels: [],
     });
-  });
-
-  it("stamps a seeded default sort toggled away as cleared", () => {
-    const { adapter, store } = tableStore("", {
-      defaults: { sortBy: "name", sortDir: "desc" },
-    });
-    store.toggleSortLevel("name");
-    expect(adapter.getSearch()).toBe("sortBy=&atv=1");
+    expect(defaulted.adapter.getSearch()).toBe("sort=&atv=1");
   });
 
   it("writes extra filters over the effective bag and marks cleared defaults", () => {
@@ -432,14 +430,14 @@ describe("createTableViewStore — mutators", () => {
       {
         defaults: {
           search: "s",
-          sortBy: "age",
+          sortLevels: [{ key: "age", dir: "asc" }],
           groupBy: ["team"],
           extra: { status: "Active" },
         },
       }
     );
     store.clearAll();
-    expect(adapter.getSearch()).toBe("q=&sortBy=&groupBy=&f_status=&atv=1");
+    expect(adapter.getSearch()).toBe("q=&sort=&groupBy=&f_status=&atv=1");
 
     const plain = tableStore("page=3&q=ada&sortBy=age&groupBy=team");
     plain.store.clearAll();
@@ -680,15 +678,17 @@ describe("createTableViewStore — a filter the URL has no room for", () => {
 
   it("is never left out of a link that holds the changes after it", () => {
     const { adapter, store } = filtered("f_person=person-1&atv=1");
-    store.setSort("name", "asc");
-    expect(store.getSnapshot()).toMatchObject({ sortBy: "name" });
+    store.setSortLevels([{ key: "name", dir: "asc" }]);
+    expect(store.getSnapshot()).toMatchObject({
+      sortLevels: [{ key: "name", dir: "asc" }],
+    });
     expect(store.getSnapshot().extra.person).toEqual(people);
-    expect(adapter.getSearch()).not.toContain("sortBy");
+    expect(adapter.getSearch()).not.toContain("sort");
 
     store.setExtra("person", ["person-2"]);
     const params = new URLSearchParams(adapter.getSearch());
     expect(params.get("f_person")).toBe("person-2");
-    expect(params.get("sortBy")).toBe("name");
+    expect(params.get("sort")).toBe("name:asc");
   });
 
   it("gives way to a URL that says something else", () => {

@@ -15,8 +15,6 @@ import {
   PARAM_LIMIT,
   PARAM_PAGE,
   PARAM_SEARCH,
-  PARAM_SORT_BY,
-  PARAM_SORT_DIR,
 } from "./urlParams";
 
 /**
@@ -55,9 +53,6 @@ export function serializeTableQuery(
   set(PARAM_SEARCH, query.search);
   if (query.sortLevels?.length) {
     writeSortLevels(params, query.sortLevels, prefix);
-  } else {
-    set(PARAM_SORT_BY, query.sortBy);
-    set(PARAM_SORT_DIR, query.sortDir);
   }
   writeExtra(params, query.filters ?? {}, prefix);
   writeFilterTreeParam(params, query.filterTree, prefix);

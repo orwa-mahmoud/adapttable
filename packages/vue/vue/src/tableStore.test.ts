@@ -35,12 +35,12 @@ it("keeps a table's view state and id state in the store it provides", () => {
     // which only happens when they share the store.
     store.batch(() => {
       ids!.store.commit(new Set(["a"]));
-      url!.setSort("name", "asc");
+      url!.setSortLevels([{ key: "name", dir: "asc" }]);
       expect(heard).toEqual([]);
-      expect(stop.value.sortBy).toBeUndefined();
+      expect(stop.value.sortLevels).toEqual([]);
     });
     expect(heard).toEqual(["ids"]);
-    expect(url!.state.value.sortBy).toBe("name");
+    expect(url!.state.value.sortLevels).toEqual([{ key: "name", dir: "asc" }]);
   } finally {
     app.unmount();
   }

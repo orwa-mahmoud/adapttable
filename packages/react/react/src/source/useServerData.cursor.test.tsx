@@ -139,7 +139,7 @@ describe("cursor pagination", () => {
     act(() => t.source.setPage(2));
     await waitFor(() => expect(t.source.page).toBe(2));
 
-    act(() => t.source.setSort("name", "asc"));
+    act(() => t.source.setSortLevels([{ key: "name", dir: "asc" }]));
 
     await waitFor(() => expect(t.source.page).toBe(1));
     expect(t.queries.at(-1)?.cursor).toBeUndefined();

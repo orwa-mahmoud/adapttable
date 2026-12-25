@@ -26,11 +26,11 @@ describe("one store per table in Angular", () => {
     // it ends, which only happens when they share the store.
     store.batch(() => {
       expansion().toggle("a");
-      url.setSort("name", "asc");
+      url.setSortLevels([{ key: "name", dir: "asc" }]);
       expect(expansion().isExpanded("a")).toBe(false);
     });
     expect(expansion().isExpanded("a")).toBe(true);
-    expect(url.state().sortBy).toBe("name");
+    expect(url.state().sortLevels).toEqual([{ key: "name", dir: "asc" }]);
   });
 
   it("gives a part outside a table a store of its own", () => {

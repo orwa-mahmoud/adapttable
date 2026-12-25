@@ -12,11 +12,7 @@ import {
 import { h, type VNodeChild } from "vue";
 
 import { Button } from "./components/button";
-import {
-  shadcnControlAttrs,
-  shadcnDangerClass,
-  shadcnSelectionCheckbox,
-} from "./controls";
+import { shadcnControlAttrs, shadcnDangerClass } from "./controls";
 
 export function shadcnAction(attrs: Attrs, content: VNodeChild): VNodeChild {
   return h(
@@ -39,7 +35,10 @@ export const chevron = (expanded: boolean) =>
   });
 
 /** Binding-prepared actions are rendered without introducing table state. */
-export function shadcnTableControls<TRow>(): TableChromeSlots<TRow> {
+export function shadcnTableControls<TRow>(): Omit<
+  TableChromeSlots<TRow>,
+  "SelectionCheckbox"
+> {
   const sortIcon = (direction: "asc" | "desc" | undefined) => {
     const sorted = direction === "asc" ? ArrowUp : ArrowDown;
     return h(direction ? sorted : ArrowUpDown, {
@@ -53,7 +52,6 @@ export function shadcnTableControls<TRow>(): TableChromeSlots<TRow> {
         content,
         sortIcon(context.sortDir),
       ]),
-    SelectionCheckbox: shadcnSelectionCheckbox,
     ResizeHandle: ({ attrs }) =>
       shadcnAction(
         { variant: "ghost", ...attrs },

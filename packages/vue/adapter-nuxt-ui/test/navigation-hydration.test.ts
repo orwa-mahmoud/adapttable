@@ -8,6 +8,7 @@ import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { columnSelectionCheckbox } from "../src/column-selection";
 import { findInTable } from "../src/find-in-table";
+import { selection } from "../src/selection";
 import { selectionStats, statusBar } from "../src/status-bar";
 
 it.each([false, true])(
@@ -23,7 +24,9 @@ it.each([false, true])(
       features: [
         cards(),
         cellNavigation(),
+        selection(),
         columnSelectionCheckbox(),
+        selection(),
         findInTable({ button: true }),
         selectionStats(),
         statusBar(),

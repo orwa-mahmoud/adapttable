@@ -30,7 +30,7 @@ function table(rows: Row[], visible?: Row[]) {
   });
   return createNeutralTable(engine, "demo", {
     visibleRows: () => visible ?? rows,
-    operations: () => ({ setPage: true, setSearch: true, setSort: true }),
+    operations: () => ({ setPage: true, setSearch: true, setSortLevels: true }),
   });
 }
 

@@ -30,6 +30,7 @@ import { computed, onScopeDispose, shallowRef, toValue, watch } from "vue";
 
 import { FILTERS_PANEL } from "./features/toolbarEntries";
 import type { FilterPanelModel } from "./filters/filterPanelChrome";
+import { useFilterTier } from "./filters/filterTier";
 export type { AdapterFiltersFeature } from "./filters/filterWidgets";
 import type { AdapterFiltersFeature } from "./filters/filterWidgets";
 import { FULLSCREEN_MODEL } from "./viewControls/contracts";
@@ -244,6 +245,7 @@ export function filtersOn(
       apply: () => ({
         filters: defs,
         filterEngine: engine,
+        filterTier: useFilterTier,
         filtersMode: options.mode,
         filterTreeBuilder: options.tree,
         filterFields: options.fields,

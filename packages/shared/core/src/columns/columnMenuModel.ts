@@ -1,7 +1,9 @@
 import type { ColumnMetadata } from "../contracts/columns";
+import type { SortLevel } from "../contracts/query";
 import type { FeatureHostState } from "../features/currentHost";
 import type { GroupingPanelState } from "../grouping/groupingPanelModel";
 import { aggregationName } from "../labelGroups/aggregationNames";
+import { singleSort } from "../sort/sortLevels";
 import type { Direction } from "../types";
 import {
   applyColumnOrder,
@@ -281,10 +283,8 @@ export interface ColumnMenuActionContext<TRow = unknown> {
   labels: ColumnMenuLabels;
   /** Column layout state the actions operate on. */
   layout: UseColumnLayoutResult<TRow>;
-  /** Column key currently sorted by, if any. */
-  sortBy?: string;
-  /** Direction for `sortBy`. */
-  sortDir?: "asc" | "desc";
+  /** The table's sort, so the direction in force can be marked. */
+  sortLevels?: readonly SortLevel[];
   /** Sorts a column, absent when sorting is not offered. */
   onSortColumn?: (key: string, dir: "asc" | "desc") => void;
   /** Sizes a column to its content, absent when unavailable. */
@@ -333,17 +333,19 @@ export function columnMenuActions<TRow>(
 ): ColumnMenuItem[] {
   const actions: ColumnMenuItem[] = [];
   if (row.canSort && ctx.onSortColumn) {
+    const sorted = singleSort(ctx.sortLevels ?? []);
+    const inForce = sorted?.key === row.key ? sorted.dir : undefined;
     actions.push(
       {
         id: "sort-asc",
         label: ctx.labels.sortAscending,
-        disabled: ctx.sortBy === row.key && ctx.sortDir === "asc",
+        disabled: inForce === "asc",
         run: () => ctx.onSortColumn?.(row.key, "asc"),
       },
       {
         id: "sort-desc",
         label: ctx.labels.sortDescending,
-        disabled: ctx.sortBy === row.key && ctx.sortDir === "desc",
+        disabled: inForce === "desc",
         run: () => ctx.onSortColumn?.(row.key, "desc"),
       }
     );
@@ -634,10 +636,8 @@ export interface ColumnMenuSlotProps<TRow> extends ColumnMenuChromeProps<TRow> {
   onFilterColumn?: (key: string) => void;
   /** Commit a trimmed display name for a renameable column. */
   onRenameColumn?: (key: string, name: string) => void;
-  /** Column key currently sorted by, if any. */
-  sortBy?: string;
-  /** Direction for `sortBy`. */
-  sortDir?: "asc" | "desc";
+  /** The table's sort, so the direction in force can be marked. */
+  sortLevels?: readonly SortLevel[];
   /**
    * Text direction. A kit that portals its menu to `<body>` loses the table's
    * direction unless it is handed over, and RTL flips grip against pin.

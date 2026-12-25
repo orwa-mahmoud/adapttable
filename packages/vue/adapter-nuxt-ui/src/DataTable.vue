@@ -9,6 +9,7 @@ import {
   type DataTableSlots,
   DataTableSurfaceChrome,
   defaultConfirm,
+  featureRowControls,
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
@@ -20,7 +21,6 @@ import {
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
-  touchTarget,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
@@ -32,7 +32,6 @@ import { h } from "vue";
 import { disclosureButton, glyphButton } from "./controls/disclosure";
 import NuxtButton from "./controls/NuxtButton.vue";
 import { provideNuxtPortalContainer } from "./controls/portalContext";
-import { nuxtSelection } from "./controls/selection";
 import { provideNuxtDensity } from "./densityContext";
 import { useNuxtLibrary } from "./libraryEnvironment";
 import { nuxtSurface } from "./surface";
@@ -80,10 +79,7 @@ function controls(): TableChromeSlots<TRow> {
         { attrs: mergeVueAttrs({ variant: "ghost" }, attrs) },
         () => [content, sortGlyph(context.sortDir)]
       ),
-    SelectionCheckbox: (control) =>
-      shell.table.isMobile.value
-        ? touchTarget(nuxtSelection(control))
-        : nuxtSelection(control),
+    ...featureRowControls(shell),
     ResizeHandle: ({ attrs }) =>
       h(NuxtButton, { attrs: mergeVueAttrs({ variant: "ghost" }, attrs) }),
     TreeToggle: ({ attrs, expanded, loading }) =>

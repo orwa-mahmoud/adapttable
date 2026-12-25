@@ -1,9 +1,11 @@
 import type { Attrs } from "@adapttable/vue";
 import {
   type SelectionCheckboxControl,
+  type SelectionCheckboxDrawProps,
   selectionCheckboxInputAttrs,
+  touchTarget,
 } from "@adapttable/vue/adapter";
-import { h, mergeProps } from "vue";
+import { h, mergeProps, type VNode } from "vue";
 
 import { HeadlessPrimitive } from "./primitive";
 import { headlessTarget } from "./target";
@@ -69,4 +71,10 @@ export function headlessSelectionCheckbox(control: SelectionCheckboxControl) {
     ...control,
     onChange: control.onToggle,
   });
+}
+
+/** The checkbox of a row, a card and the header; a card's takes a fingertip. */
+export function headlessRowCheckbox(props: SelectionCheckboxDrawProps): VNode {
+  const box = headlessSelectionCheckbox(props);
+  return props.mobile ? touchTarget(box) : box;
 }

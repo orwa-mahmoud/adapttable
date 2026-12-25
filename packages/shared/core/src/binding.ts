@@ -937,7 +937,6 @@ export {
   type DesktopStickyPlan,
   desktopStickyPlan,
   desktopTableStyle,
-  headerSortDir,
   type LeafColumn,
   type LeafSortProps,
   type WiringReorder,
@@ -2125,8 +2124,8 @@ export {
   type RowTest,
 } from "./rows/rowTest";
 export { compareValues } from "./sort/compare";
-export { nextSort } from "./sort/cycleSort";
 export { deriveSortByOptions, toolbarSortOptions } from "./sort/sortByOptions";
+export { nextSortLevels, singleSort } from "./sort/sortLevels";
 export type {
   DataTier,
   FilterOptionsLoader,

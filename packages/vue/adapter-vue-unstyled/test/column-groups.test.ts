@@ -39,7 +39,6 @@ function mount(
     columns,
     rowKey: (row) => row.id,
     urlSync: false,
-    collapsibleColumnGroups: true,
     features: [cards(), collapsibleColumnGroups()],
     ...initial,
   });
@@ -115,25 +114,16 @@ describe("native collapsible column groups", () => {
     ).toEqual([["Person"], undefined]);
   });
 
-  it("draws a toggle only with the feature that closes a group", async () => {
-    const view = mount({ features: [columnGroups()] });
+  it("draws a toggle only with collapsibleColumnGroups()", async () => {
+    const view = mount({ features: [columnGroups(), columnLayout()] });
     await nextTick();
     expect(view.root.querySelector('th[scope="colgroup"]')).not.toBeNull();
     expect(
       view.root.querySelector('[data-adapttable-part="column-group-toggle"]')
     ).toBeNull();
-    // A live layout alone brings no toggle either.
     view.props.value = {
       ...view.props.value,
-      features: [columnGroups(), columnLayout()],
-    };
-    await nextTick();
-    expect(
-      view.root.querySelector('[data-adapttable-part="column-group-toggle"]')
-    ).toBeNull();
-    view.props.value = {
-      ...view.props.value,
-      features: [columnGroups(), collapsibleColumnGroups()],
+      features: [collapsibleColumnGroups()],
     };
     await nextTick();
     button(view.root).click();
@@ -214,7 +204,7 @@ describe("native collapsible column groups", () => {
     };
     await nextTick();
     expect(button(view.root).getAttribute("aria-expanded")).toBe("true");
-    view.props.value = { ...view.props.value, collapsibleColumnGroups: false };
+    view.props.value = { ...view.props.value, features: [columnGroups()] };
     await nextTick();
     expect(
       view.root.querySelector('[data-adapttable-part="column-group-toggle"]')
@@ -268,7 +258,6 @@ describe("column group host updates and hydration", () => {
           columns,
           rowKey: (row) => row.id,
           urlSync: false,
-          collapsibleColumnGroups: true,
           features: [collapsibleColumnGroups()],
           defaultColumnLayout: { collapsedGroups: ["Person"] },
           "onUpdate:columnLayout": update,

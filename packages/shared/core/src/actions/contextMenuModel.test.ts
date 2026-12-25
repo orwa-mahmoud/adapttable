@@ -199,8 +199,7 @@ describe("contextMenuItems", () => {
       columns: COLUMNS,
       labels: defaultLabels,
       actions: ALL,
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
     });
 
     expect(items.find((i) => i.key === "sort-asc")?.disabled).toBe(true);

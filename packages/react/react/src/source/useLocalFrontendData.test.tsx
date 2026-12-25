@@ -61,7 +61,7 @@ describe("useLocalFrontendData", () => {
         paginationMode: "paged",
       })
     );
-    act(() => result.current.setSort("count", "desc"));
+    act(() => result.current.setSortLevels([{ key: "count", dir: "desc" }]));
     expect(result.current.rows.map((r) => r.id)).toEqual(["b", "a", "c"]);
     act(() => result.current.setSearch("ali"));
     expect(result.current.rows.map((r) => r.id)).toEqual(["a"]);

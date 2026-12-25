@@ -5,6 +5,7 @@ import {
   type ColumnMetadata,
   type NeutralTable,
   revisionToken,
+  type SortLevel,
   type TableRevisions,
   type TableRowScope,
 } from "@adapttable/core";
@@ -338,8 +339,8 @@ export interface NeutralQueryOverlay {
   readonly page?: number;
   readonly limit?: number;
   readonly search?: string;
-  readonly sortBy?: string;
-  readonly sortDir?: "asc" | "desc";
+  /** The columns the rows are sorted by, first level first; absent when unsorted. */
+  readonly sortLevels?: readonly SortLevel[];
   /**
    * Pin state the host chrome owns.
    *
@@ -381,7 +382,8 @@ export function observationFromNeutral<TRow>(
     commit: options.commit ?? "stage",
     hasPagination: ops.setPage === true || options.apply?.setPage !== undefined,
     hasSearch: ops.setSearch === true || options.apply?.setSearch !== undefined,
-    hasSort: ops.setSort === true || options.apply?.setSort !== undefined,
+    hasSort:
+      ops.setSortLevels === true || options.apply?.setSortLevels !== undefined,
     hasFilters:
       ops.setFilters === true || options.apply?.setFilters !== undefined,
     hasExport: options.apply?.runExport !== undefined,
@@ -414,8 +416,7 @@ export function observationFromNeutral<TRow>(
     page,
     limit,
     search: query?.search ?? "",
-    sortBy: query?.sortBy,
-    sortDir: query?.sortDir,
+    ...(query?.sortLevels?.length ? { sortLevels: query.sortLevels } : {}),
     pageMax: pageMaxFromNeutral(table, limit, page, query?.pageSizeOptions),
     pagination: paginationFromNeutral(table, page, limit, {
       ...(query?.pageSizeOptions

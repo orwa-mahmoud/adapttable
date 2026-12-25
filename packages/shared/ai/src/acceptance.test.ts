@@ -80,7 +80,7 @@ function table(patch: Partial<AgentObservation> = {}) {
       state.page = page;
       state.revision += 1;
     },
-    setSort: () => {
+    setSortLevels: () => {
       counts.sort += 1;
       state.revision += 1;
     },
@@ -183,7 +183,10 @@ describe("(a) one model invocation per requested change", () => {
     const route = backend([
       [
         { key: "view.setFilters", args: { filters: { team: ["Core"] } } },
-        { key: "view.setSort", args: { key: "person", dir: "asc" } },
+        {
+          key: "view.setSortLevels",
+          args: { levels: [{ key: "person", dir: "asc" }] },
+        },
       ],
     ]);
 
@@ -209,7 +212,7 @@ describe("(a) one model invocation per requested change", () => {
 describe("(b) three requested guides come back in one discovery", () => {
   it("answers the whole list at once", () => {
     const live = table();
-    const keys = ["view.setPage", "view.setSort", "view.setFilters"];
+    const keys = ["view.setPage", "view.setSortLevels", "view.setFilters"];
     // The source the HTTP bridge builds from a live session.
     const source = {
       available: () => live.session.catalog().map((entry) => entry.key),

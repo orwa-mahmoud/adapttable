@@ -71,8 +71,7 @@ const RESTORES: Readonly<Record<string, string>> = {
   page: "view.setPage",
   limit: "view.setPage",
   search: "view.setSearch",
-  sortBy: "view.setSort",
-  sortDir: "view.setSort",
+  sortLevels: "view.setSortLevels",
   groupBy: "view.setGroupBy",
   filters: "view.setFilters",
   pinnedColumns: "view.pinColumn",
@@ -84,8 +83,7 @@ const RESTORES: Readonly<Record<string, string>> = {
 /** Fields compared between the two views, in restore order. */
 const FIELDS = [
   "search",
-  "sortBy",
-  "sortDir",
+  "sortLevels",
   "groupBy",
   "filters",
   "pinnedColumns",
@@ -138,16 +136,10 @@ function restoreCall(
       };
     case "search":
       return { key: "view.setSearch", args: { query: before.search } };
-    case "sortBy":
-    case "sortDir":
-      // A null key is how the guide says "no sort", which is what a turn that
-      // introduced one has to be put back to.
+    case "sortLevels":
       return {
-        key: "view.setSort",
-        args: {
-          key: before.sortBy ?? null,
-          ...(before.sortDir ? { dir: before.sortDir } : {}),
-        },
+        key: "view.setSortLevels",
+        args: { levels: before.sortLevels ?? [] },
       };
     case "groupBy":
       return { key: "view.setGroupBy", args: { keys: before.groupBy ?? [] } };
@@ -180,7 +172,7 @@ function restoreCall(
 export const UNDO_FIELDS_FOR: Readonly<Record<string, readonly string[]>> = {
   "view.setPage": ["page", "limit"],
   "view.setSearch": ["search"],
-  "view.setSort": ["sortBy", "sortDir"],
+  "view.setSortLevels": ["sortLevels"],
   "view.setGroupBy": ["groupBy"],
   "view.setFilters": ["filters"],
   "view.pinColumn": ["pinnedColumns"],
@@ -237,7 +229,7 @@ export function planUndo(
   const calls: UndoCall[] = [];
   for (const field of moved) {
     const call = restoreCall(field, before, moved);
-    // `page` and `limit` — and `sortBy` and `sortDir` — share one call.
+    // `page` and `limit` share one call.
     if (calls.some((existing) => existing.key === call.key)) continue;
     calls.push(call);
   }

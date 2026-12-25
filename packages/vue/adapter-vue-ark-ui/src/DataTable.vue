@@ -10,6 +10,7 @@ import {
   type DataTableProps,
   type DataTableSlots,
   DataTableSurfaceChrome,
+  featureRowControls,
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
@@ -29,7 +30,6 @@ import { computed, getCurrentInstance } from "vue";
 import { useArkConfirm } from "./arkConfirm";
 import { provideArkClasses } from "./context";
 import { arkButton } from "./controls/basic";
-import { arkSelectionCheckbox } from "./controls/checkbox";
 import { ArkLocale } from "./controls/direction";
 import { provideArkPortalContainer } from "./controls/portal";
 import { useArkLibrary } from "./libraryEnvironment";
@@ -88,14 +88,7 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       arkButton(attrs, [content, sortGlyph(context.sortDir)]),
-    // Ark's checkbox is its own label, so a card's touch target is that label.
-    SelectionCheckbox: (control) =>
-      arkSelectionCheckbox(
-        control,
-        shell.table.isMobile.value
-          ? { class: "adapttable-ark-ui-checkbox-touch" }
-          : undefined
-      ),
+    ...featureRowControls(shell),
     ResizeHandle: arkResizeHandle,
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(

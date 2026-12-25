@@ -36,6 +36,15 @@ export function okWith(properties: Record<string, JsonSchema>): JsonSchema {
   });
 }
 
+/** One level of a sort: a column id and its direction. */
+export const SORT_LEVEL: JsonSchema = objectSchema(
+  {
+    key: { type: "string" },
+    dir: { type: "string", enum: ["asc", "desc"] },
+  },
+  ["key"]
+);
+
 /** A list of strings. */
 export const STRING_LIST: JsonSchema = {
   type: "array",

@@ -92,8 +92,8 @@ export type SelectionFeatureOptions<TRow = unknown> =
     MaybeRefOrGetterOptional<readonly string[]>
   >;
 /**
- * Let rows be selected. Bulk actions, column selection and selection stats
- * select rows too; this carries the selection's options to all of them.
+ * Let rows be selected. `bulkActions()` selects rows too; this carries the
+ * selection's options to both.
  *
  * @public
  */

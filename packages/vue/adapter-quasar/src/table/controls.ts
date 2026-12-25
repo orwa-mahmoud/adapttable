@@ -3,7 +3,6 @@ import { QSpinner } from "quasar";
 import { h } from "vue";
 
 import QuasarButton from "../controls/QuasarButton.vue";
-import QuasarCheckbox from "../controls/QuasarCheckbox.vue";
 import { part } from "./parts";
 
 /** The sign of a control that opens and closes. */
@@ -12,11 +11,7 @@ export const disclosureGlyph = (expanded: boolean) =>
 
 export function quasarTableControls<TRow>(): Pick<
   TableChromeSlots<TRow>,
-  | "SortButton"
-  | "SelectionCheckbox"
-  | "TreeToggle"
-  | "RowDetailToggle"
-  | "ResizeHandle"
+  "SortButton" | "TreeToggle" | "RowDetailToggle" | "ResizeHandle"
 > {
   return {
     SortButton: ({ attrs, content, context }) =>
@@ -25,10 +20,6 @@ export function quasarTableControls<TRow>(): Pick<
         { attrs },
         { default: () => [content, sortGlyph(context.sortDir)] }
       ),
-    SelectionCheckbox: (control) =>
-      h(QuasarCheckbox, {
-        control: { ...control, onChange: control.onToggle },
-      }),
     TreeToggle: ({ attrs, expanded, loading }) =>
       h(
         QuasarButton,

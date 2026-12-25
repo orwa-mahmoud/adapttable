@@ -11,6 +11,7 @@ import {
   type DataTableSlots,
   DataTableSurfaceChrome,
   defaultConfirm,
+  featureRowControls,
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
@@ -20,7 +21,6 @@ import {
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
-  touchTarget,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
@@ -31,7 +31,6 @@ import { computed } from "vue";
 
 import { provideRekaClasses } from "./context";
 import { rekaButton } from "./controls/basic";
-import { rekaSelectionCheckbox } from "./controls/checkbox";
 import { provideRekaPortalContainer } from "./controls/portal";
 import { useRekaLibrary } from "./libraryEnvironment";
 import { rekaSurfaceControls } from "./surfaceControls";
@@ -81,10 +80,7 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       rekaButton(attrs, [content, sortGlyph(context.sortDir)]),
-    SelectionCheckbox: (control) =>
-      shell.table.isMobile.value
-        ? touchTarget(rekaSelectionCheckbox(control))
-        : rekaSelectionCheckbox(control),
+    ...featureRowControls(shell),
     ResizeHandle: rekaResizeHandle,
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(

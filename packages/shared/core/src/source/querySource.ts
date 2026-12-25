@@ -274,8 +274,6 @@ export function createQuerySource<
       nextView.page,
       nextView.limit,
       nextView.search,
-      nextView.sortBy,
-      nextView.sortDir,
       nextView.sortLevels,
       nextView.groupBy,
       nextView.groupAggregateOverrides,
@@ -298,16 +296,14 @@ export function createQuerySource<
     const groupBy = queryGroupBy(nextView.groupBy);
     // baseParams are DEFAULTS: everything live is written after them, so a
     // static param can never beat the user's current state. Filter values
-    // travel under their own `filters` key, so a filter named `sortBy` can
+    // travel under their own `filters` key, so a filter named `sortLevels` can
     // never collide with a state param.
     const merged: Record<string, unknown> = { ...nextConfig.baseParams };
     merged.page = nextView.page;
     merged.limit = nextView.limit;
     merged.search = nextView.search || undefined;
-    merged.sortBy = nextView.sortBy;
-    merged.sortDir = nextView.sortDir;
-    // Sent only for a chain, so the params of any other sort, which key the
-    // query library's cache, hold nothing about it.
+    // Sent only while sorted, so the params of an unsorted table, which key
+    // the query library's cache, hold nothing about it.
     if (nextView.sortLevels.length > 0) {
       merged.sortLevels = nextView.sortLevels;
     }
@@ -345,8 +341,6 @@ export function createQuerySource<
       trailKey: cursorTrailKey({
         limit: nextView.limit,
         search: nextView.search,
-        sortBy: nextView.sortBy,
-        sortDir: nextView.sortDir,
         sortLevels: nextView.sortLevels,
         groupBy: nextView.groupBy,
         groupAggregateOverrides: nextView.groupAggregateOverrides,

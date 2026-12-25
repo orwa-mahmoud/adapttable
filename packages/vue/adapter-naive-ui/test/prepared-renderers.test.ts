@@ -14,6 +14,7 @@ import { h } from "vue";
 import { DataTable } from "../src";
 import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/column-groups";
+import { naiveCheckbox } from "../src/controls/checkbox";
 import { naiveTableControls } from "../src/controls/table";
 import { grouping } from "../src/grouping";
 import { naiveLoadingState } from "../src/NaiveLoadingState";
@@ -82,6 +83,7 @@ function preparedModel(): DesktopTableModel<Person> {
 
 const controls = base({
   ...naiveTableControls<Person>(),
+  SelectionCheckbox: naiveCheckbox,
   RowActions: ({ controls: actions }) =>
     h(NaiveRowActions<Person>, { controls: actions, label: "Actions" }),
   GroupRow: ({ slot }) =>
@@ -440,7 +442,6 @@ describe("Naive table surfaces over the real binding", () => {
         rowKey: (row: Person) => row.id,
         urlSync: false,
         forceMobile: false,
-        collapsibleColumnGroups: true,
         features: [collapsibleColumnGroups()],
       })
     );

@@ -30,6 +30,7 @@ import { DataTable, type DataTableProps } from "../src";
 import { cards } from "../src/cards";
 import { exportCsv } from "../src/export";
 import { filters } from "../src/filters";
+import { multiSort } from "../src/multi-sort";
 import { rowActions } from "../src/row-actions";
 import { search } from "../src/search";
 import {
@@ -325,7 +326,7 @@ describe("native table surfaces", () => {
         {
           ...base,
           columns: own,
-          multiSort: true,
+          features: [search(), multiSort()],
           classNames: { sortIndex: "rank", headerActions: "actions" },
         },
         {

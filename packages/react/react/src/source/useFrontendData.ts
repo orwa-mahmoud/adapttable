@@ -208,7 +208,7 @@ export function useFrontendTier<TRow>(
   const createEngine =
     requestedEngine ?? publishedEngine ?? createBasicTableEngine;
 
-  const { limit, search, sortBy, sortDir, groupBy } = state;
+  const { limit, search, groupBy } = state;
 
   const [source] = useState<FrontendSource<TRow>>(() =>
     createFrontendSourceWith(createEngine)
@@ -289,7 +289,7 @@ export function useFrontendTier<TRow>(
     filterTree,
     setPage,
     setLimit,
-    setSort,
+    setSortLevels,
     setGroupBy,
     initializeGroupBy,
     setGroupAggregateOverrides,
@@ -324,15 +324,13 @@ export function useFrontendTier<TRow>(
         limit,
         defaultLimit,
         search,
-        sortBy,
-        sortDir,
         groupBy,
         groupAggregateOverrides,
         extra,
         filterTree,
         setPage,
         setLimit,
-        setSort,
+        setSortLevels,
         setGroupBy,
         initializeGroupBy,
         setGroupAggregateOverrides,
@@ -363,15 +361,13 @@ export function useFrontendTier<TRow>(
       limit,
       defaultLimit,
       search,
-      sortBy,
-      sortDir,
       groupBy,
       groupAggregateOverrides,
       extra,
       filterTree,
       setPage,
       setLimit,
-      setSort,
+      setSortLevels,
       setGroupBy,
       initializeGroupBy,
       setGroupAggregateOverrides,

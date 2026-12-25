@@ -109,9 +109,7 @@ import {
   FILTER_DRAWER,
   FILTER_ENGINE,
   FILTER_HEADER,
-  FILTER_POPOVER,
-  FILTERS_FORM,
-  FILTERS_ICON,
+  FILTERS_CONTROL,
   FIND_BAR,
   type FindBarProps,
   flattenFeatures,
@@ -209,6 +207,7 @@ import { warnMissingCode } from "./missingCode";
 import {
   warnMissingCards,
   warnMissingEditing,
+  warnMissingFilters,
   warnMissingRowActions,
   warnMissingSearch,
 } from "./missingFeatures";
@@ -691,8 +690,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   protected readonly columnMenuSlot = COLUMN_MENU;
   /** The filter slots. @internal */
   protected readonly filterSlots = {
-    form: FILTERS_FORM,
-    popover: FILTER_POPOVER,
+    control: FILTERS_CONTROL,
     drawer: FILTER_DRAWER,
     chips: ACTIVE_FILTER_CHIPS,
     header: FILTER_HEADER,
@@ -720,8 +718,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   });
   /** The row-reorder announcer slot. @internal */
   protected readonly reorderAnnouncerSlot = ROW_REORDER_ANNOUNCER;
-  /** The Filters button's glyph. @internal */
-  protected readonly filtersIcon = FILTERS_ICON;
   /**
    * The desktop body, when rendered — owns the scroll box virtualization
    * tracks.
@@ -733,9 +729,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   /** The phone card list's outlet, when rendered. @internal */
   protected readonly mobileCards =
     viewChild<NgComponentOutlet<DataTableSurface>>("mobileSurface");
-  private readonly filtersForm = viewChild<TemplateRef<unknown>>("filtersForm");
-  private readonly filtersTrigger =
-    viewChild<TemplateRef<unknown>>("filtersTrigger");
   private scrollToGridRow: ((rowIndex: number) => void) | undefined;
   /** The box a host's own layout scrolls in, while one is drawn. */
   private layoutScrollBox: () => HTMLElement | null = () => null;
@@ -1200,21 +1193,22 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
   }
 
-  /** Say in development that a column is editable and nothing edits it. */
-  private noticeMissingEditing(
+  /** Say in development that a column asks for a feature nothing brings. */
+  private noticeUnreadColumns(
     resources: FeatureResources,
     features: Signal<readonly AdaptTableFeature[]>
   ): void {
     if (!ngDevMode) return;
-    resources.use("missing-editing", [], (injector) =>
+    resources.use("unread-columns", [], (injector) =>
       effect(
         () => {
-          const editing = featureImplementation(
-            features(),
-            FEATURE_IMPLEMENTATIONS.editing
-          );
-          if (!editing)
-            warnMissingEditing(flattenColumns(this.columns()).leaves);
+          const composed = features();
+          const { editing, filtersView } = FEATURE_IMPLEMENTATIONS;
+          const columns = flattenColumns(this.columns()).leaves;
+          if (!featureImplementation(composed, editing))
+            warnMissingEditing(columns);
+          if (!featureImplementation(composed, filtersView))
+            warnMissingFilters(columns);
         },
         { injector }
       )
@@ -1349,7 +1343,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         )
       );
     }
-    this.noticeMissingEditing(resources, liveFeatures);
+    this.noticeUnreadColumns(resources, liveFeatures);
     const data = resources.use("data", [], (injector) =>
       injectTableDataLean<TRow>({
         source: computed(() => readMaybe(this.source())),
@@ -1574,8 +1568,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                     (chips as readonly ActiveFilterChip[] | undefined) ?? []
                   );
                 }),
-                form: this.filtersForm,
-                trigger: this.filtersTrigger,
               })
           )
         : undefined;
@@ -1813,8 +1805,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       layout: table.layout(),
       labels: table.labels(),
       dir: table.dir(),
-      sortBy: table.sortBy(),
-      sortDir: table.sortDir(),
+      sortLevels: table.sortLevels(),
       onAutoSize: () => {
         table.autoSizeColumns(root());
       },
@@ -1822,7 +1813,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         table.autoSizeColumn(root(), key);
       },
       onSortColumn: (key, dir) => {
-        table.source().setSort(key, dir);
+        table.source().setSortLevels([{ key, dir }]);
       },
       onRenameColumn: featureOptions.onColumnRename
         ? table.layout().setName

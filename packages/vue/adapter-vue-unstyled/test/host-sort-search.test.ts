@@ -95,8 +95,9 @@ describe("a host-drawn sort control", () => {
     ]);
     sort?.set("date", "desc");
     await until(() => rowIds().join() === "2,3,1");
-    expect(adapter.getSearch()).toContain("sortBy=date");
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(new URLSearchParams(adapter.getSearch()).get("sort")).toBe(
+      "date:desc"
+    );
     expect(sort?.value).toBe("date");
     expect(sort?.direction).toBe("desc");
 

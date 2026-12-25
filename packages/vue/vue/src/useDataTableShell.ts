@@ -73,8 +73,9 @@ import { devEffect } from "./devEffect";
 import { componentDrawer } from "./drawNow";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
 import { missingCards } from "./features/missingCards";
-import { missingCode } from "./features/missingCode";
+import { missingCode, missingFigures } from "./features/missingCode";
 import { missingColumnLayout } from "./features/missingColumnLayout";
+import { missingFilters } from "./features/missingFilters";
 import { missingGrouping } from "./features/missingGrouping";
 import { missingSearch } from "./features/missingSearch";
 import {
@@ -127,7 +128,6 @@ import {
 } from "./layout/tableSummaryModel";
 import { useMountStagger } from "./motion/useMountStagger";
 import {
-  FEATURE_NOTICES,
   FILL_HANDLE_CONTROL,
   FIND_STATE,
   findNavigationKey,
@@ -137,7 +137,8 @@ import {
   SELECTION_STATS_MODEL,
 } from "./navigation/contracts";
 import { keptByRow } from "./rows/keptByRow";
-import { withLiveSelection, withRowFields } from "./rows/liveRowState";
+import { withRowFields } from "./rows/liveRowState";
+import { SELECTION_CHECKBOX } from "./selection/selectionCheckboxSlot";
 import type {
   DataTableHandle,
   DataTableSurface,
@@ -176,6 +177,7 @@ const ROW_SLOTS: ReadonlySet<string> = new Set([
   FILL_HANDLE_CONTROL.id,
   rowEditActionsSlotKey().id,
   rowReorderControlKey().id,
+  SELECTION_CHECKBOX.id,
 ]);
 
 /** One source, feature lifecycle and model composition shared by every Vue kit. */
@@ -254,6 +256,7 @@ export function useDataTableShell<TRow>(
   const registered = shallowRef<FeatureHostState<TRow>>(
     new LiveFeatureHost<TRow>()
   );
+  const keptPart = partKeeper();
   // One store per table: its view state, column layout, expansion and row
   // pinning are its slices. What this setup calls gets it passed; the
   // components inside the table inject it.
@@ -266,7 +269,8 @@ export function useDataTableShell<TRow>(
     supplied,
     urlAdapter,
     isMobile,
-    tableStore
+    tableStore,
+    keptPart
   );
   // Whichever source the table draws, its rekeyed rows move what the table
   // keeps by row id. It runs ahead of every reader of the rows.
@@ -334,58 +338,24 @@ export function useDataTableShell<TRow>(
       pinning: pinning.value,
     })
   );
-  const selectionEnabled = computed(
-    () =>
-      toValue(resolved.value.selectable) === true ||
-      resolved.value.selectedIds !== undefined ||
-      resolved.value.onSelectionChange !== undefined
-  );
   const setupScope = getCurrentScope();
-  const keptPart = partKeeper();
   const tableActive = shallowRef<Readonly<ShallowRef<boolean>>>();
-  const selectionOptions = () => ({
-    enabled: selectionEnabled,
-    rows: rowInventory.value.visibleRows,
-    rowKey: resolved.value.selectionGetId ?? resolved.value.rowKey,
-    selectedIds: resolved.value.selectedIds,
-    // Read once, as the selection is made: the option fields change one after
-    // another, and this one may not have its turn yet.
-    get defaultSelectedIds() {
-      return composed.value.defaultSelectedIds;
-    },
-    onSelectionChange: resolved.value.onSelectionChange,
-    labels: resolved.value.labels,
-    acrossPages: sourceCapabilities(source.value).selectAcrossPages,
-  });
-  const selectionState = keptPart(
-    () => resolved.value.rowSelectionModel,
-    (useModel) =>
+  const madeSelection = keptPart(
+    () => resolved.value.selectionParts?.use,
+    (useSelection) =>
       withTableStore(tableStore, () =>
-        // Active is unset during setup, where the selection follows the
-        // component.
-        useModel<TRow>(selectionOptions, tableActive.value)
+        useSelection<TRow>({
+          options: () => resolved.value,
+          defaultSelectedIds: () => composed.value.defaultSelectedIds,
+          source: () => source.value,
+          rowInventory: () => rowInventory.value,
+          // Unset during setup, where the selection follows the component.
+          active: tableActive.value,
+        })
       )
   );
-  const selection = computed(() =>
-    selectionEnabled.value ? selectionState.value : undefined
-  );
-  // What the table draws names its rows by their keys.
-  const byRowKey = computed(() =>
-    resolved.value.selectionGetId ? resolved.value.selectionByRowKey : undefined
-  );
-  const rowSelection = computed(() => {
-    const current = selection.value;
-    if (!current || !byRowKey.value) return current;
-    return byRowKey.value(current, () => ({
-      rows: [
-        ...(source.value.allFilteredRows ?? source.value.rows),
-        ...rowInventory.value.loadedRows,
-        ...rowInventory.value.visibleRows,
-      ],
-      rowKey: resolved.value.rowKey,
-      getId: resolved.value.selectionGetId ?? resolved.value.rowKey,
-    }));
-  });
+  const selection = computed(() => madeSelection.value?.selection.value);
+  const rowSelection = computed(() => madeSelection.value?.rowSelection.value);
   // Published by the layout feature's mount; absent, the columns stay as
   // declared.
   const layoutModel = state.get(columnLayoutModelKey<TRow>());
@@ -409,31 +379,9 @@ export function useDataTableShell<TRow>(
       search: (make) => keptPart(() => resolved.value.searchModel, make),
     }
   );
-  watch(
-    () => ({
-      key: selectionResetKey(source.value),
-      selectedIds: toValue(resolved.value.selectedIds),
-    }),
-    (current, previous) => {
-      if (current.key === previous.key) return;
-      // An explicit host selection arriving with a restored query owns that
-      // scope. Ordinary query edits keep the same controlled value until reset.
-      if (
-        current.selectedIds !== undefined &&
-        current.selectedIds !== previous.selectedIds
-      )
-        return;
-      // Query changes start a new selection scope; page and sort changes do not.
-      const made = selectionState.value;
-      if (made && (made.selectedCount.value > 0 || made.allMatching.value))
-        made.clear();
-    },
-    { flush: "post" }
-  );
   const gridFocus = state.get(GRID_FOCUS_STATE);
   const find = state.get(FIND_STATE);
   const selectionStats = state.get(SELECTION_STATS_MODEL);
-  const featureNotices = state.get(FEATURE_NOTICES);
   const ownDensity = shallowRef(resolved.value.defaultDensity ?? "comfortable");
   const featureDensity = state.get(DENSITY_STATE);
   const density = computed(
@@ -531,13 +479,12 @@ export function useDataTableShell<TRow>(
         })
       : [];
   const editing = state.get(editingStateKey<TRow>());
-  watch(
-    () => table.allColumns.value.some((column) => column.editable),
-    (editable) => {
-      warnEditableWithoutWriter(editable, resolved.value);
-    },
-    { immediate: true }
-  );
+  devEffect(() => {
+    warnEditableWithoutWriter(
+      table.allColumns.value.some((column) => column.editable),
+      resolved.value
+    );
+  });
   const editingChrome = state.get(editingChromeModelKey<TRow>());
   const approval = state.get(AGENT_APPROVAL_STATE);
   const renderAgentApproval = (
@@ -615,6 +562,8 @@ export function useDataTableShell<TRow>(
       devWarn(() => missingColumnLayout(resolved.value));
     if (!composes("grouping", "grouping-panel"))
       devWarn(() => missingGrouping(source.value));
+    devWarn(() => missingFilters(resolved.value, table.allColumns.value));
+    devWarn(() => missingFigures(resolved.value, slotFills.value));
   });
   const mergedActions = computed(() =>
     withRowPinActions({
@@ -750,21 +699,13 @@ export function useDataTableShell<TRow>(
   const renderNavigationAfter = (
     classNames?: Readonly<Record<string, string | undefined>>
   ) => [
-    ...renderFeatureSlot(STATUS_BAR, slotFills.value, {
-      enabled: resolved.value.statusBar === true,
-      shown: bodyRows.value.length,
-      page: source.value.page,
-      limit: source.value.limit,
-      total: source.value.total,
-      selected: selection.value?.allMatching.value
-        ? source.value.total
-        : (selection.value?.selectedIds.value.size ?? 0),
-      stats: selectionStats.value ?? null,
-      notices: featureNotices.value?.value,
-      labels: table.labels.value,
-      locale: toValue(resolved.value.locale),
-      className: classNames?.statusBar,
-    }),
+    ...(resolved.value.statusFigures
+      ? renderFeatureSlot(
+          STATUS_BAR,
+          slotFills.value,
+          resolved.value.statusFigures(lifecycleInput, classNames?.statusBar)
+        )
+      : []),
     ...(gridFocus.value
       ? renderFeatureSlot(GRID_ANNOUNCER, slotFills.value, {
           focus: gridFocus.value,
@@ -902,7 +843,9 @@ export function useDataTableShell<TRow>(
   // Each row is decorated by a computed of its own, keyed by the row model it
   // decorates: Vue re-runs it only when something that row's decoration read
   // changes, so a change to one row does not hand every row new props.
-  const selectable = computed(() => selection.value !== undefined);
+  const liveSelection = computed(() =>
+    selection.value ? resolved.value.selectionParts?.live : undefined
+  );
   const currentSelection = () => rowSelection.value;
   const rowActionList = computed<readonly RowAction<TRow>[] | undefined>(
     (previous) => {
@@ -923,9 +866,7 @@ export function useDataTableShell<TRow>(
             : row;
         // Whether rows are selectable, not the selection itself: a row reads
         // its own selected state when it is drawn.
-        return selectable.value
-          ? withLiveSelection(drawn, currentSelection, element)
-          : drawn;
+        return liveSelection.value?.(drawn, currentSelection, element) ?? drawn;
       })
     );
   const decorated = { row: decorator("row"), card: decorator("card") };
@@ -1334,6 +1275,7 @@ export function useDataTableShell<TRow>(
     renderGroupingPanel,
     groupingPanel,
     slotFills,
+    rowFills,
     runtime,
     handle,
     reconcile,

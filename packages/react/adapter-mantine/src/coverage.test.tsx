@@ -282,7 +282,7 @@ describe("Toolbar onChange + placeholder branches", () => {
       .getAllByText("Name")
       .find((el) => el.closest('[role="option"]'))!;
     fireEvent.click(option);
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
   });
 
   it("commits a new limit from the footer rows-per-page select", () => {

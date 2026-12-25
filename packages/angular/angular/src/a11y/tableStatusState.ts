@@ -61,8 +61,6 @@ export function trackTableStatus<TRow>(
         page: current.page,
         limit: current.limit,
         paged: current.paginationMode === "paged",
-        sortBy: current.sortBy,
-        sortDir: current.sortDir,
         sortLevels: current.sortLevels,
       };
     },
@@ -74,8 +72,6 @@ export function trackTableStatus<TRow>(
         a.page === b.page &&
         a.limit === b.limit &&
         a.paged === b.paged &&
-        a.sortBy === b.sortBy &&
-        a.sortDir === b.sortDir &&
         sameSort(a.sortLevels, b.sortLevels),
     }
   );

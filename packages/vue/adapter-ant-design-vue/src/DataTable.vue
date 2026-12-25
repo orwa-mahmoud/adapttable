@@ -8,6 +8,7 @@ import {
   type DataTableProps,
   type DataTableSlots,
   DataTableSurfaceChrome,
+  featureRowControls,
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
@@ -29,7 +30,6 @@ import { antdSurfaceControls } from "./antdSurfaceControls";
 import { useAntdTokenStyle } from "./antdTheme";
 import { provideClassNames } from "./classNamesContext";
 import { antdButton } from "./controls/button";
-import { antdSelectionCheckbox } from "./controls/checkbox";
 import { useAntDesignVueLibrary } from "./libraryEnvironment";
 
 defineOptions({ inheritAttrs: false });
@@ -81,7 +81,7 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       antdButton(attrs, [content, sortGlyph(context.sortDir)]),
-    SelectionCheckbox: antdSelectionCheckbox,
+    ...featureRowControls(shell),
     ResizeHandle: ({ attrs }) => antdButton(attrs, null),
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(

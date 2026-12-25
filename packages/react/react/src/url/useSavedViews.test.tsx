@@ -955,8 +955,8 @@ describe("useSavedViews", () => {
     act(() => result.current.save("chained"));
     expect(result.current.views[0]!.search).toContain("t.sort=");
 
-    // A live chain must be DISPLACED by a chainless view (the chain
-    // supersedes sortBy/sortDir, so leaving it wins over the view's sort).
+    // A live sort must be DISPLACED by a view saved with the older sortBy and
+    // sortDir pair: `sort` wins over the pair, so it may not stay beside it.
     adapter.setSearch("t.sortBy=city&t.sortDir=asc");
     act(() => result.current.save("single"));
     adapter.setSearch("t.sort=team%3Aasc");
