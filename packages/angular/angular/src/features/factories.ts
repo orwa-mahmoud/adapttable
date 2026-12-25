@@ -10,6 +10,7 @@ import {
   columnLayoutFor,
   FEATURE_IMPLEMENTATIONS,
   type MaybeSignalOptional,
+  rowActionsModel,
   selectionModel,
 } from "@adapttable/angular";
 import {
@@ -158,6 +159,15 @@ function filtersFeature(base: AdaptTableFeature): AdaptTableFeature {
   );
 }
 
+/** A patch that lists row actions brings what runs them. */
+function rowActionsRun(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.rowActions,
+    rowActionsModel
+  );
+}
+
 /** A feature that makes rows selectable brings the selection it runs on. */
 function selectionFeature(base: AdaptTableFeature): AdaptTableFeature {
   return withFeatureCode(
@@ -182,6 +192,7 @@ const OPTION_CODE: Readonly<
   fitColumns: layoutFeature,
   collapsibleColumnGroups: layoutFeature,
   savedViews: layoutFeature,
+  rowActions: rowActionsRun,
   selectable: selectionFeature,
   bulkActions: selectionFeature,
 };
@@ -419,8 +430,7 @@ export interface SelectionFeatureOptions<TRow = unknown> {
 
 /**
  * Let rows be selected, with the selection the host holds or the table's own.
- * Bulk actions, column selection and selection stats select rows too; this
- * carries the selection's options to all of them.
+ * Bulk actions select rows too; this carries the selection's options to them.
  *
  * @param options - See {@link SelectionFeatureOptions}.
  * @returns The feature.
