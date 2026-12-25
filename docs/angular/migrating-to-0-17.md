@@ -254,6 +254,12 @@ slot of `AdaptDesktopSlots` and `AdaptMobileSlots`. `rowActionsFeature` builds t
 kit's `rowActions()`, and `withRowActionButtons` gives `rowPinning()` the same
 buttons.
 
+Its header rename control comes with the kit's `columnMenu()`, which fills
+`COLUMN_HEADER_RENAME` in place of `AdaptDesktopSlots.headerRename`.
+`AdaptColumnHeaderRename` takes one `props` input, with `columnKey`, `name`, `labels`,
+`onRenameColumn` and a `children` template, in place of its separate inputs, its
+`onRename` and its projected content.
+
 `TableRowDetail` has a `panel`, the component that draws one open row.
 
 A `FilterEngine` written by hand also provides `createTableFilters`, from
