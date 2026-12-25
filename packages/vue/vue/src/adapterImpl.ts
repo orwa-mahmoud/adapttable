@@ -807,6 +807,7 @@ export type {
   KitCheckboxProps,
 } from "./controls/controlledCheckbox";
 export { useControlledCheckbox } from "./controls/controlledCheckbox";
+export { hintsIn } from "./controls/controlHint";
 export { useControlRoot } from "./controls/controlRoot";
 export { focusWasTaken, returnMenuFocus } from "./controls/menuFocus";
 export {
