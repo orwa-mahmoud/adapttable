@@ -136,6 +136,23 @@ describe("the column-selection header checkbox chrome", () => {
     expect(onHeaderKeyDown).not.toHaveBeenCalled();
   });
 
+  it("shows while the keyboard is on it, and fades once it leaves", () => {
+    hoveringPointer(true);
+    render(
+      <ColumnSelectCheckboxChrome
+        label="Select column: Team"
+        checked={false}
+        onToggle={vi.fn()}
+        slots={slots}
+      />
+    );
+    expect(part().style.opacity).toBe("0");
+    fireEvent.focus(screen.getByRole("checkbox"));
+    expect(part().style.opacity).toBe("1");
+    fireEvent.blur(screen.getByRole("checkbox"));
+    expect(part().style.opacity).toBe("0");
+  });
+
   it("stays visible where there is no hover to wait for", () => {
     hoveringPointer(false);
     render(

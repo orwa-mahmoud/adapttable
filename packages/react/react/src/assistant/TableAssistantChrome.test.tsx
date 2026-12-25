@@ -6,7 +6,7 @@
  */
 
 import { defaultLabels } from "@adapttable/core/binding";
-import { fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { AgentApprovalPending } from "../editing/AgentApprovalChrome";
@@ -549,6 +549,23 @@ describe("the examples, once a conversation has started", () => {
     expect(items).toHaveLength(2);
     fireEvent.click(items[1]!);
     expect(runSuggestion).toHaveBeenCalledWith("sort");
+  });
+
+  it("gives an example of a known kind its glyph, and another none", () => {
+    mount({
+      assistant: view({
+        ...started,
+        suggestions: [
+          { id: "f", title: "Only active", kind: "filter" },
+          { id: "o", title: "Something else", kind: "other" },
+        ],
+      }),
+    });
+    const items = parts("assistant-examples-item");
+    expect(items.map((item) => item.querySelector("svg") !== null)).toEqual([
+      true,
+      false,
+    ]);
   });
 
   it("is there from the first frame, before anything has been asked", () => {
@@ -1329,6 +1346,47 @@ describe("the narrow-viewport sheet", () => {
     fireEvent.click(part("assistant-back")!);
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("takes the place of a floating window the page gets too narrow for", () => {
+    let narrowed = (): void => undefined;
+    const stop = vi.fn();
+    vi.stubGlobal("matchMedia", (query: string) =>
+      query.includes("min-width")
+        ? {
+            matches: true,
+            addEventListener: (_type: string, listener: () => void) => {
+              narrowed = listener;
+            },
+            removeEventListener: stop,
+          }
+        : {
+            matches: false,
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+          }
+    );
+    try {
+      vi.stubGlobal("innerWidth", 1200);
+      const { unmount } = render(
+        <TableAssistantChrome
+          slots={tableAssistantTestSlots}
+          labels={defaultLabels}
+          assistant={view()}
+          open
+          onOpenChange={() => undefined}
+          presentation="floating"
+        />
+      );
+      expect(part("assistant-sheet")).toBeNull();
+      vi.stubGlobal("innerWidth", 400);
+      act(() => narrowed());
+      expect(part("assistant-sheet")).not.toBeNull();
+      unmount();
+      expect(stop).toHaveBeenCalledWith("change", narrowed);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("draws no back control in the nonmodal panel", () => {

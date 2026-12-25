@@ -627,6 +627,7 @@ export const tableAssistantTestSlots: TableAssistantSlots = {
                 onSelect(item.id);
               }}
             >
+              {item.icon}
               {item.title}
             </button>
           </li>
