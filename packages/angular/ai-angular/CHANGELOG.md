@@ -1,5 +1,12 @@
 # @adapttable/ai-angular
 
+## 0.2.1
+
+### Patch Changes
+
+- @adapttable/angular@0.16.1
+  - @adapttable/ai@0.10.1
+
 ## 0.2.0
 
 ### Minor Changes

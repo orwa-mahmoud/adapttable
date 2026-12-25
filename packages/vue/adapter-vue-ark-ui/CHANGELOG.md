@@ -1,5 +1,11 @@
 # @adapttable/vue-ark-ui
 
+## 0.1.1
+
+### Patch Changes
+
+- @adapttable/vue@0.12.2
+
 ## 0.1.0
 
 ### Minor Changes

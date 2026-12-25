@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/angular",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Headless Angular binding for AdaptTable. Signals over the framework-neutral engine in @adapttable/core \u2014 tables with sorting, filtering, editing, grouping, URL state and server data.",
   "keywords": [
     "angular",
@@ -107,8 +107,8 @@
     }
   },
   "dependencies": {
-    "@adapttable/core": "5.0.0",
-    "@adapttable/i18n": "4.0.7",
+    "@adapttable/core": "5.0.1",
+    "@adapttable/i18n": "4.0.8",
     "@tanstack/angular-virtual": "^6.0.6",
     "tslib": "^2.8.1"
   },

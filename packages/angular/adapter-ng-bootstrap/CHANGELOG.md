@@ -1,5 +1,11 @@
 # @adapttable/ng-bootstrap
 
+## 0.10.1
+
+### Patch Changes
+
+- @adapttable/angular@0.16.1
+
 ## 0.10.0
 
 ### Minor Changes
