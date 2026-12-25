@@ -1463,7 +1463,7 @@ export class AdaptChecklistChrome<TRow> {
     };
     protected read(): void;
     readonly slots: InputSignal<ChecklistSlots>;
-    readonly source: InputSignal<Pick<TableSource<TRow>, "extra" | "setExtra" | "setExtras" | "allFilteredRows" | "facets">>;
+    readonly source: InputSignal<Pick<TableSource<TRow>, "allFilteredRows" | "extra" | "setExtra" | "setExtras" | "facets">>;
     // (undocumented)
     protected readonly windowedListStyle: {
         "max-height": null;
@@ -3386,7 +3386,7 @@ export class AdaptGridFocusAnnouncer {
 // @public
 export abstract class AdaptGroupHeaderCardModel {
     // (undocumented)
-    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, AggregateOperationId | "none">>> | undefined>;
+    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, "none" | AggregateOperationId>>> | undefined>;
     // (undocumented)
     protected readonly aggregates: Signal<GroupRowCell<unknown, ColumnDef<unknown>>[]>;
     // (undocumented)
@@ -3470,7 +3470,7 @@ export abstract class AdaptGroupHeaderCardModel {
 // @public
 export abstract class AdaptGroupHeaderRowModel {
     // (undocumented)
-    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, AggregateOperationId | "none">>> | undefined>;
+    protected readonly aggregateOps: Signal<Readonly<Partial<Record<string, "none" | AggregateOperationId>>> | undefined>;
     // (undocumented)
     protected readonly chevron: Signal<IconDescriptor>;
     // (undocumented)
@@ -5028,7 +5028,7 @@ export class AdaptTableAssistantChrome {
     protected readonly modalReview: Signal<ApprovalReview | null>;
     // (undocumented)
     protected readonly modalSheet: Signal<{
-        dir?: "rtl" | "ltr" | undefined;
+        dir?: "ltr" | "rtl" | undefined;
         label: string;
         part: string;
         open: boolean;
@@ -5123,7 +5123,7 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
 export class AdaptTableRegion {
     readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
     readonly reserved: InputSignal<boolean>;
-    readonly side: InputSignal<"end" | "start">;
+    readonly side: InputSignal<"start" | "end">;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
         "panel": {

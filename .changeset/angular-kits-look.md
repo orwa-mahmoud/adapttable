@@ -23,6 +23,7 @@ Angular tables use more of their library's own components, and phone cards read 
 - The chevrons that open a tree branch or a column group have a press area of at least 24 px in every kit, and your own classes still set the button's size and margin. On a phone, a group's checkbox and the row move menu's button are 44 px targets, and a long group name wraps inside its card.
 - **Taiga UI**: the right-click menu and an export's progress stand above the assistant's window.
 - **Taiga UI**: the table and its cards use Taiga's own body fonts, 16 px with 14 px card labels. `--tui-typography-family-text` on the table's root sets another family.
+- For a kit of your own: a phone card's `controls`, `footer` and `detail` are `null` when the row has nothing for them, so a card can leave out their boxes.
 
 The library's tooltip on a blocked row action comes with `rowActions()`, and the refresh bar of Material, Spartan and Taiga UI loads at the first refresh, so a table without them carries neither.
 
