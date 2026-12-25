@@ -145,7 +145,7 @@ function sort(engine, { localized = false, multi = false } = {}) {
     data: ROWS,
     columns: COLUMNS,
     rowKey,
-    defaults: { sortBy: "work.score", sortDir: "desc", limit: 50 },
+    defaults: { sortLevels: [{ key: "work.score", dir: "desc" }], limit: 50 },
     ...(localized && { locale: "fr-CA" }),
   });
   if (multi) {
@@ -172,8 +172,7 @@ function filteredPage({ createTableEngine }) {
       row.work.score >= filters.minScore,
     defaults: {
       search: "Łódź",
-      sortBy: "work.score",
-      sortDir: "desc",
+      sortLevels: [{ key: "work.score", dir: "desc" }],
       page: 2,
       limit: 4,
       extra: {

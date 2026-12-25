@@ -8,11 +8,7 @@
  * @packageDocumentation
  */
 
-import type {
-  ColumnModel,
-  ExtraFilters,
-  SortDirection,
-} from "./contracts/columns";
+import type { ColumnModel, ExtraFilters } from "./contracts/columns";
 import type { FacetMap, SortLevel } from "./contracts/query";
 import type { RowCallback } from "./contracts/rowCallback";
 import type { DisplayValue } from "./display";
@@ -305,20 +301,16 @@ export interface TableQueryParams {
   limit?: number;
   /** The free-text search term, as typed. */
   search?: string;
-  /** Column key to sort by. */
-  sortBy?: string;
-  /** Direction for `sortBy`. */
-  sortDir?: SortDirection;
   /**
-   * The multi-column sort, first level first. Present only while the reader
-   * sorts by a chain, which leaves `sortBy` and `sortDir` empty.
+   * The columns to sort by, first level first. Absent from a request while
+   * the table is unsorted.
    */
   sortLevels?: readonly SortLevel[];
   /** Row grouping keys, outermost first (URL-synced; frontend chrome only). */
   groupBy?: readonly string[];
   /**
    * The active filter values, namespaced so a user filter named like a
-   * state param (`sortBy`, `search`, …) can never collide with one.
+   * state param (`page`, `search`, …) can never collide with one.
    */
   filters?: ExtraFilters;
   /**

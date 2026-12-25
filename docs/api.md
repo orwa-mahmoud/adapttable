@@ -12,13 +12,13 @@ exports `DataTable<TRow>`. The props below are the shared core surface
 
 ### Data
 
-| Prop             | Type                                                   | Default  | Description                                                                                                                                                                 |
-| ---------------- | ------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`         | `TableSource<TRow>`                                    | —        | Data + state contract from `useFrontendData` / `useQuerySource`; adapters make it optional when you pass `data` instead.                                                    |
-| `rowKey`         | `(row: TRow) => string`                                | —        | Stable React key extractor for a row (required).                                                                                                                            |
-| `features`       | `readonly TableFeature<TRow>[]`                        | —        | Compose opt-in features from `@adapttable/<kit>/<feature>` subpaths. The import is the switch, and the only way to arm a feature. See [feature composition](./features.md). |
-| `defaults`       | `Partial<TableQueryParams> & { extra?: ExtraFilters }` | —        | Initial state applied while the URL is silent about a key (e.g. `{ limit: 10, sortBy: "name" }`); the user's changes and explicit URL params win.                           |
-| `paginationMode` | `PaginationMode`                                       | `"auto"` | `"paged"`, `"infinite"`, or `"auto"` (mobile resolves to infinite, desktop to paged). `virtualize()` applies in infinite mode.                                              |
+| Prop             | Type                                                   | Default  | Description                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`         | `TableSource<TRow>`                                    | —        | Data + state contract from `useFrontendData` / `useQuerySource`; adapters make it optional when you pass `data` instead.                                                     |
+| `rowKey`         | `(row: TRow) => string`                                | —        | Stable React key extractor for a row (required).                                                                                                                             |
+| `features`       | `readonly TableFeature<TRow>[]`                        | —        | Compose opt-in features from `@adapttable/<kit>/<feature>` subpaths. The import is the switch, and the only way to arm a feature. See [feature composition](./features.md).  |
+| `defaults`       | `Partial<TableQueryParams> & { extra?: ExtraFilters }` | —        | Initial state applied while the URL is silent about a key (e.g. `{ limit: 10, sortLevels: [{ key: "name", dir: "asc" }] }`); the user's changes and explicit URL params win. |
+| `paginationMode` | `PaginationMode`                                       | `"auto"` | `"paged"`, `"infinite"`, or `"auto"` (mobile resolves to infinite, desktop to paged). `virtualize()` applies in infinite mode.                                               |
 
 Feature factory options are not `DataTable` props. For example, compose
 `columnMenu()`, `filters(defs)`, `editing(save)` or `virtualize()` in
@@ -428,7 +428,7 @@ panel's `classNames`.
 
 | Prop                 | Type                                                                                 | Default       | Description                                                                                                                                                                                                                                                              |
 | -------------------- | ------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `key`                | `string`                                                                             | —             | Unique id (required); also the backend `sortBy` value and — absent `accessor`/`Cell` — the row's dot-path for the cell value.                                                                                                                                            |
+| `key`                | `string`                                                                             | —             | Unique id (required); also the backend sort key and — absent `accessor`/`Cell` — the row's dot-path for the cell value.                                                                                                                                                  |
 | `header`             | `ReactNode`                                                                          | humanized key | Header content; omit it and the header derives from `key` (`"hiredAt"` → "Hired At").                                                                                                                                                                                    |
 | `renderHeader`       | `(ctx: ColumnHeaderContext<TRow>) => ReactNode`                                      | —             | Replace the header caption. The cell still owns sort, resize and the menu; `ctx.controller` exposes them.                                                                                                                                                                |
 | `renderFooter`       | `(ctx: ColumnFooterContext<TRow>) => ReactNode`                                      | —             | Replace one summary-row cell. `value` is the `summaryRow` result for this key.                                                                                                                                                                                           |
@@ -719,9 +719,9 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
   `updateTableUrlState(search, namespace, mutate)` returns the next one;
   `applyTableUrlState` / `captureTableUrlState` move that state on and off a
   live table. Per param: `PARAM_PAGE`, `PARAM_LIMIT`, `PARAM_SEARCH`,
-  `PARAM_FIND`, `PARAM_SORT`, `PARAM_SORT_BY`, `PARAM_SORT_DIR`, `PARAM_GROUP_BY`,
+  `PARAM_FIND`, `PARAM_SORT`, `PARAM_GROUP_BY`,
   `PARAM_GROUP_AGGREGATES`, `PARAM_COL_HIDDEN`, `PARAM_DENSITY`,
-  `PARAM_FORMULA`, `PARAM_PIVOT`, with `readPage`, `readLimit`, `readSortDir`,
+  `PARAM_FORMULA`, `PARAM_PIVOT`, with `readPage`, `readLimit`,
   `readSortLevels` / `writeSortLevels`, `readColumnLayout` /
   `writeColumnLayout`, `readExtra` / `writeExtra`, `readFilterTreeParam` /
   `writeFilterTreeParam`, and `readRowPins` / `writeRowPins`. A
@@ -731,7 +731,7 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
 - `useTableUrlState(options?): UseTableUrlStateResult` — page / limit /
   search / sort / grouping / group-aggregation overrides / extra-filter bag in
   the query string, with setters
-  (`setPage`, `setLimit`, `setSearch`, `setSort`, `toggleSortLevel`, `setExtra`,
+  (`setPage`, `setLimit`, `setSearch`, `setSortLevels`, `toggleSortLevel`, `setExtra`,
   `setExtras`, `setFilterTree`, `setGroupBy`,
   `setGroupAggregateOverrides`, `initializeGroupBy`, `clearExtras`, `clearAll`). Group keys use
   `groupBy`; overrides use `groupAgg`.
@@ -839,7 +839,7 @@ Framework-free — see [concepts](./concepts.md#the-framework-neutral-engine).
   this through `useTableEngine` and `useFrontendData` and never call it.
 - `TableSnapshot` — query state plus `page` (the page actually shown),
   `requestedPage`, `lastPage`, `total` and `revisions`.
-- `TableOperation` — a person's action: `setSort`, `setSearch`, `setPage`,
+- `TableOperation` — a person's action: `setSortLevels`, `setSearch`, `setPage`,
   `setLimit`, `setFilters`, `setGroupBy`, `setSelection`.
 - `TableRowScope` — `"page"`, `"visible"` or `"full"`.
 - `TableRevisions` / `TableRevisionAxis` — the four counters (`data`, `view`,
@@ -1584,7 +1584,8 @@ table's own props; every binding re-exports them.
   `sortButtonAttributes`, `rowAttributes`, `cellAttributes`,
   `searchInputAttributes` — the prop getters, with `data-adapttable-part` names.
   `ChromeSortState`, `ChromeCellSizing`, `columnAriaSort`, `columnTextAlign`,
-  `sortLevelOf`, `sortIndexOf`.
+  `sortLevelOf`, `sortIndexOf`, `singleSort` (the sort when it is by one
+  column) and `nextSortLevels` (the sort after a header click).
 - `commitSearchOnBlur` — commits a debounced search box's pending term once
   the box loses focus, so the next control acts on the typed term; returns a
   function that disarms it.
@@ -1738,7 +1739,7 @@ shares, so a new binding calls them rather than re-deriving them.
   `desktopEdgeBodyStyle` and `desktopTableStyle` are the sticky, pin and
   min-width rules. `desktopHeaderLeaf` (`DesktopHeaderLeafContext`,
   `LeafColumn`, `LeafSortProps`), `columnHeaderControllerFor`,
-  `headerSortDir` and `absoluteColumnIndex` assemble a header cell.
+  `sortLevelOf` and `absoluteColumnIndex` assemble a header cell.
 - **Body windows.** `chromeRenderModel` (`ChromeRenderModel`,
   `ChromeRenderModelInput`) and `SummaryCellsCache` build what the body
   renders. `isBodyEligible`, `virtualizeIgnoredOnPage`,
@@ -3055,7 +3056,7 @@ Adapter-machinery names (`headerGroupRows`, `insertExtraRows`, `useFullscreen`,
 
 Notable non-hook helpers: `rowsToCsv` / `downloadCsv` / `downloadTableCsv`
 (CSV export — or compose `exportCsv()` for a built-in button),
-`compareValues` / `nextSort`,
+`compareValues`,
 `computePagination`, `headerGroupRow` / `headerGroupRows` /
 `htmlGroupedHeaderPlan` / `groupedHeaderChildRule` /
 `groupedHeaderCellStyle` / `groupedHeaderLabelStyle` / `groupedHeaderAlign` / `columnGroupStubStyle` / `COLUMN_GROUP_STUB_WIDTH`,
@@ -3181,7 +3182,7 @@ the source's shape. See [data tiers](./data-tiers.md#what-a-source-can-do--capab
 | Type                                                                                                                                                                                                                                                                                                                     | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `TableSource<TRow>`                                                                                                                                                                                                                                                                                                      | The uniform data + state contract a table consumes (rows, total, `pageCount` for a source that pages without a count, `requestPaginationMode` for one that pages as the table asks, `defaultLimit`, `allFilteredRows`, `allSearchedRows`, `facets`, loading flags, state read/write). Server grouping that cannot honour `query.aggregates` sets `honorsAggregates: false`.                                                                                                                          |
-| `TableQuery`                                                                                                                                                                                                                                                                                                             | The consolidated server-tier query: `page`, `limit`, `search`, `sortBy`, `sortDir`, `sortLevels`, `filters`.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `TableQuery`                                                                                                                                                                                                                                                                                                             | The consolidated server-tier query: `page`, `limit`, `search`, `sortLevels`, `filters`.                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `TableQueryParams`                                                                                                                                                                                                                                                                                                       | Baseline query params a backend list endpoint receives.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `QuerySupport`                                                                                                                                                                                                                                                                                                           | What a server endpoint can answer: `grouping`, `aggregates`, `filterTree`, `facets`, `cursor`.                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `QueryExtensions`                                                                                                                                                                                                                                                                                                        | The optional query fields those capabilities unlock, carried on `TableQuery`.                                                                                                                                                                                                                                                                                                                                                                                                                        |

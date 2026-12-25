@@ -383,8 +383,6 @@ export function exportAllQueryOf<TRow>(
   );
   return {
     search: source.search,
-    sortBy: source.sortBy,
-    sortDir: source.sortDir,
     sortLevels: source.sortLevels,
     filters: source.extra,
     filterTree: settledFilterTree(source.filterTree),
@@ -411,8 +409,6 @@ export function exportQueryOf<TRow>(
     page: paged ? source.page : undefined,
     limit: paged ? source.limit : undefined,
     search: source.search,
-    sortBy: source.sortBy,
-    sortDir: source.sortDir,
     sortLevels: source.sortLevels,
     filters: source.extra,
     filterTree: settledFilterTree(source.filterTree),

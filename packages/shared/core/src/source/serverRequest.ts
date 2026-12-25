@@ -8,11 +8,7 @@
  * tier reaches this module, so a table on any other tier never loads it.
  */
 
-import type {
-  ColumnMetadata,
-  ExtraFilters,
-  SortDirection,
-} from "../contracts/columns";
+import type { ColumnMetadata, ExtraFilters } from "../contracts/columns";
 import type {
   QueryAggregate,
   QueryFilterGroup,
@@ -107,11 +103,7 @@ export interface TableQueryInput {
   readonly limit: number;
   /** Committed search term. */
   readonly search: string;
-  /** Single sort key. */
-  readonly sortBy: string | undefined;
-  /** Single sort direction. */
-  readonly sortDir: SortDirection | undefined;
-  /** Multi-column sort chain. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   readonly sortLevels: readonly SortLevel[];
   /** The extra-filter bag. */
   readonly filters: ExtraFilters;
@@ -143,8 +135,6 @@ export function buildTableQuery(input: TableQueryInput): TableQuery {
     page: input.page,
     limit: input.limit,
     search: input.search,
-    sortBy: input.sortBy,
-    sortDir: input.sortDir,
     sortLevels: input.sortLevels,
     filters: input.filters,
     ...applyQuerySupport(
@@ -172,8 +162,6 @@ export interface ServerQueryInput {
     readonly page: number;
     readonly limit: number;
     readonly search: string;
-    readonly sortBy: string | undefined;
-    readonly sortDir: SortDirection | undefined;
     readonly sortLevels: readonly SortLevel[];
     readonly groupBy: readonly string[];
     readonly extra: ExtraFilters;
@@ -205,8 +193,6 @@ export function serverQuery(input: ServerQueryInput): {
     page: view.page,
     limit: view.limit,
     search: view.search,
-    sortBy: view.sortBy,
-    sortDir: view.sortDir,
     sortLevels: view.sortLevels,
     filters: view.extra,
     groupBy: queryGroupBy(view.groupBy),
@@ -449,8 +435,6 @@ export function trailWith(
 export function cursorTrailKey(query: {
   readonly limit: number;
   readonly search: string;
-  readonly sortBy: string | undefined;
-  readonly sortDir: SortDirection | undefined;
   readonly sortLevels: readonly SortLevel[];
   readonly groupBy: readonly string[];
   readonly groupAggregateOverrides: GroupAggregateOverrides;
@@ -476,16 +460,12 @@ export function cursorTrailKey(query: {
 export function appendBaseKey(query: {
   readonly limit: number;
   readonly search: string;
-  readonly sortBy: string | undefined;
-  readonly sortDir: SortDirection | undefined;
   readonly sortLevels: readonly SortLevel[];
   readonly filters: ExtraFilters;
 }): string {
   return stableKey({
     limit: query.limit,
     search: query.search,
-    sortBy: query.sortBy,
-    sortDir: query.sortDir,
     sortLevels: query.sortLevels,
     filters: query.filters,
   });

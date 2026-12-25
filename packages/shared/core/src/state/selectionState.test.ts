@@ -11,7 +11,7 @@ import {
 import { createTableStore, selectFrom } from "./tableStore";
 import {
   configureView,
-  setSort,
+  setSortLevels,
   VIEW_CONFIG,
   VIEW_OVERRIDES,
   viewStateReader,
@@ -81,17 +81,7 @@ describe("one store for the view and the rows", () => {
     );
     const sortReader = selectFrom(
       store,
-      (read) => {
-        const { sortBy, sortDir, sortLevels } = view(
-          read(VIEW_OVERRIDES),
-          read(VIEW_CONFIG)
-        );
-        return { sortBy, sortDir, sortLevels };
-      },
-      (a, b) =>
-        a.sortBy === b.sortBy &&
-        a.sortDir === b.sortDir &&
-        a.sortLevels === b.sortLevels
+      (read) => view(read(VIEW_OVERRIDES), read(VIEW_CONFIG)).sortLevels
     );
     const heard = {
       view: vi.fn(),
@@ -104,15 +94,12 @@ describe("one store for the view and the rows", () => {
     store.slice(SELECTED_IDS).subscribe(heard.selection);
     rowSelectedReader(store, "a").subscribe(heard.row);
 
-    store.dispatch(setSort({ key: "name" }));
+    store.dispatch(setSortLevels([{ key: "name", dir: "asc" }]));
 
     expect(heard.view).toHaveBeenCalledTimes(1);
     expect(heard.sort).toHaveBeenCalledTimes(1);
     expect(heard.selection).not.toHaveBeenCalled();
     expect(heard.row).not.toHaveBeenCalled();
-    expect(sortReader.getSnapshot()).toMatchObject({
-      sortBy: "name",
-      sortDir: "asc",
-    });
+    expect(sortReader.getSnapshot()).toEqual([{ key: "name", dir: "asc" }]);
   });
 });

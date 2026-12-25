@@ -8,6 +8,7 @@ import type { SortableValue } from "../contracts/columns";
 import type { SortLevel } from "../contracts/query";
 import { cellSortReader } from "../engine/cellValue";
 import { engineSearchText } from "../engine/searchText";
+import { NO_SORT } from "../sort/sortLevels";
 import { stableKey } from "../utils/stableKey";
 import type { IncrementalViewConfig } from "./incremental";
 import { everyTest, type RowTest, rowTest } from "./rowTest";
@@ -47,8 +48,6 @@ function queryStateFingerprint<TRow>(
     search: config.search ?? "",
     extra: config.extra ?? {},
     filterTree: config.filterTree ?? null,
-    sortBy: config.sortBy ?? null,
-    sortDir: config.sortDir ?? null,
     sortLevels: (config.sortLevels ?? []).map((level) => ({
       key: level.key,
       dir: level.dir,
@@ -64,12 +63,7 @@ function queryStateFingerprint<TRow>(
 export function sortLevels<TRow>(
   config: IncrementalViewConfig<TRow>
 ): readonly SortLevel[] {
-  if (config.sortLevels && config.sortLevels.length > 0) {
-    return config.sortLevels;
-  }
-  return config.sortBy && config.sortDir
-    ? [{ key: config.sortBy, dir: config.sortDir }]
-    : [];
+  return config.sortLevels ?? NO_SORT;
 }
 
 export function searchTerm<TRow>(config: IncrementalViewConfig<TRow>): string {

@@ -29,13 +29,13 @@ import {
   reorderRowsCommand,
 } from "./rowWrites";
 import { setFiltersCommand, setSearchCommand } from "./searchFilters";
-import { setSortCommand } from "./sort";
+import { setSortLevelsCommand } from "./sort";
 
 const COMMANDS: { readonly [K in CapabilityKey]: TableCommand<K> } = {
   "columns.describe": describeColumnsCommand,
   "view.describe": describeViewCommand,
   "view.setPage": setPageCommand,
-  "view.setSort": setSortCommand,
+  "view.setSortLevels": setSortLevelsCommand,
   "view.setSearch": setSearchCommand,
   "view.setFilters": setFiltersCommand,
   "view.setGroupBy": setGroupByCommand,

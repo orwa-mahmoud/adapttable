@@ -30,7 +30,7 @@ describe("createTableEngine", () => {
       data: people,
       columns,
       rowKey: (row) => row.id,
-      defaults: { limit: 2, sortBy: "spend", sortDir: "asc" },
+      defaults: { limit: 2, sortLevels: [{ key: "spend", dir: "asc" }] },
       filterFn: (row, extra) =>
         extra.team === undefined || row.team === extra.team,
     });
@@ -49,7 +49,10 @@ describe("createTableEngine", () => {
 
     engine.dispatch({ type: "setSearch", search: "" });
     engine.dispatch({ type: "setFilters", filters: {} });
-    engine.dispatch({ type: "setSort", key: "name", dir: "desc" });
+    engine.dispatch({
+      type: "setSortLevels",
+      levels: [{ key: "name", dir: "desc" }],
+    });
     expect(engine.rows("page").map((row) => row.name)).toEqual([
       "Grace",
       "Alan",
@@ -101,14 +104,14 @@ describe("createTableEngine", () => {
       columns,
       rowKey: (row) => row.id,
       tableId: "left",
-      defaults: { sortBy: "name", sortDir: "asc", limit: 10 },
+      defaults: { sortLevels: [{ key: "name", dir: "asc" }], limit: 10 },
     });
     const right = createTableEngine({
       data: people,
       columns,
       rowKey: (row) => row.id,
       tableId: "right",
-      defaults: { sortBy: "name", sortDir: "desc", limit: 10 },
+      defaults: { sortLevels: [{ key: "name", dir: "desc" }], limit: 10 },
     });
     expect(left.rows("full").map((row) => row.name)[0]).toBe("Ada");
     expect(right.rows("full").map((row) => row.name)[0]).toBe("Grace");
@@ -117,7 +120,7 @@ describe("createTableEngine", () => {
     expect(right.rows("full")).toHaveLength(3);
     const table = createNeutralTable(left, left.tableId);
     expect(table.tableId).toBe("left");
-    expect(table.operations.setSort).toBe(true);
+    expect(table.operations.setSortLevels).toBe(true);
     expect(table.rows("full").map((row) => row.id)).toEqual(["2"]);
     left.dispose();
     right.dispose();
@@ -145,7 +148,7 @@ describe("createTableEngine", () => {
       data: people,
       columns,
       rowKey: (row) => row.id,
-      defaults: { sortBy: "name", sortDir: "asc" },
+      defaults: { sortLevels: [{ key: "name", dir: "asc" }] },
     });
     engine.configure({ search: "Ada" });
     expect(engine.snapshot().search).toBe("Ada");
@@ -155,9 +158,8 @@ describe("createTableEngine", () => {
     expect(engine.snapshot().search).toBe("Grace");
     expect(engine.rows("full").map((row) => row.id)).toEqual(["3"]);
 
-    engine.configure({ sortBy: undefined, sortDir: undefined });
-    expect(engine.snapshot().sortBy).toBeUndefined();
-    expect(engine.snapshot().sortDir).toBeUndefined();
+    engine.configure({ sortLevels: undefined });
+    expect(engine.snapshot().sortLevels).toEqual([]);
 
     engine.configure({ groupBy: ["team"] });
     expect(engine.snapshot().groupBy).toEqual(["team"]);
@@ -226,7 +228,7 @@ describe("createTableEngine", () => {
       data: people,
       columns,
       rowKey: (row) => row.id,
-      defaults: { limit: 1, sortBy: "spend", sortDir: "asc" },
+      defaults: { limit: 1, sortLevels: [{ key: "spend", dir: "asc" }] },
     });
     const derivedBefore = engine.rows("full");
     engine.configure({ page: 2 });
