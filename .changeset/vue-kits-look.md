@@ -51,6 +51,7 @@ Vue tables use more of their library's own components, and phone cards read at a
 - The column menu's show and pin buttons and the fullscreen button say what a press does. A stylesheet that reads `aria-pressed` on them reads `data-active` instead.
 - The page scrolls back to the table's top when the search, sort, filters or page change while that top is out of view. `scrollTopGap` sets the space above it, and `scrollToTopOnChange={false}` turns it off.
 - With `headerFilters()`, the filter panel keeps the AND/OR builder and leaves the fields to the headers; phone cards keep the fields in the panel. `filters(defs, { fields: true })` keeps them in both.
+- **Vuetify**: the Columns menu puts the focus in its search field once, as it opens, and leaves it alone when the list scrolls.
 - **Element Plus, Quasar, Reka UI and shadcn-vue**: a dialog or a field of your own that a row's action or move opens keeps the focus while the menu closes.
 
 A library's date picker loads with the first date field, and in BootstrapVue Next and shadcn-vue the tooltip with the first hinted control in use, so a table with other filters carries neither.

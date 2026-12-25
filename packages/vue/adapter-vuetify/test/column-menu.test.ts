@@ -160,8 +160,8 @@ it("opens a genuine RTL column dialog with native search and restores Escape foc
     panel,
     `${part("column-menu-search")} input`
   );
-  expect(search.autofocus).toBe(true);
-  search.focus();
+  // Opening puts the reader in the search field, once.
+  await vi.waitFor(() => expect(document.activeElement).toBe(search));
   expect(search.closest(".v-text-field")).not.toBeNull();
   expect(
     panel.querySelectorAll(`${part("column-menu-grip")} .v-icon`)
