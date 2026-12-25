@@ -58,7 +58,7 @@ import type { RowReorderState } from "./rows/rowReorder";
 import type { RowExpansionState } from "./rows/useRowExpansion";
 import type { SelectionState } from "./selection/useSelection";
 import type { TreeExpansionState } from "./tree/useTreeExpansion";
-import type { UseDataTableResult } from "./useDataTable/useDataTable";
+import type { TableCore } from "./useDataTable/useTableCore";
 import type { RowPairMeasurer } from "./virtual/measureRowPair";
 import type { ColumnWindow } from "./virtual/useColumnWindow";
 
@@ -83,7 +83,7 @@ export interface SharedTableRenderProps<TRow> {
   /** Injected assembly heavies — present when optional features compose them. */
   assembly?: Partial<AssemblyFns<TRow>>;
   /** The resolved table model from `useDataTable`. */
-  table: UseDataTableResult<TRow>;
+  table: TableCore<TRow>;
   /** The rows to render for the current page/window. */
   rows: readonly TRow[];
   /**
@@ -386,10 +386,7 @@ export function tableRenderModel<TRow>(
     | "extraRows"
     | "assembly"
   > & {
-    readonly table: Pick<
-      UseDataTableResult<TRow>,
-      "columns" | "labels" | "selection"
-    >;
+    readonly table: Pick<TableCore<TRow>, "columns" | "labels" | "selection">;
   }
 ): TableRenderModel<TRow> {
   return chromeRenderModel(props);

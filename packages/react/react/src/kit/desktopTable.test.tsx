@@ -6,12 +6,14 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type CSSProperties, useState } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { createAdapterSearchFeature } from "../adapterFeatures/search";
 import type { ColumnDef } from "../columnDef";
 import { selection } from "../features/factories";
 import { useTableFeatures } from "../features/featureHost";
 import {
   extendFeature,
   FeatureProviders,
+  FeatureSlot,
   slotRender,
 } from "../features/providers";
 import { rowReorder } from "../features/row-reorder";
@@ -19,6 +21,7 @@ import { ROW_REORDER_HANDLE } from "../features/slotKeys";
 import { useFrontendData } from "../source/useFrontendData";
 import { createMemoryAdapter } from "../url/adapter";
 import { createDesktopTable, type KitDesktopPaint } from "./desktopTable";
+import { SEARCH_FIELD } from "./searchRegion";
 import {
   type KitTable,
   type KitTableProps,
@@ -96,6 +99,10 @@ const DesktopTable = createDesktopTable<object>({
   useChrome: () => ({}),
 });
 
+const searchField = createAdapterSearchFeature(({ input }) => (
+  <input {...input} />
+));
+
 const kit: KitTable = {
   Frame: ({ rootProps, rootRef, toolbar, main }) => (
     <div ref={rootRef} {...rootProps}>
@@ -103,7 +110,7 @@ const kit: KitTable = {
       {main}
     </div>
   ),
-  toolbar: (props) => <input {...props.table.getSearchInputProps()} />,
+  toolbar: ({ table }) => <FeatureSlot slot={SEARCH_FIELD} props={{ table }} />,
   body: (view) => <DesktopTable {...view.tableProps} />,
   skeleton: () => null,
   empty: () => null,
@@ -113,7 +120,7 @@ const kit: KitTable = {
 
 type Override = Partial<Omit<KitTableProps<Row>, "mode" | "source">>;
 
-const SELECTABLE: Override = { features: [selection()] };
+const SELECTABLE: Override = { features: [searchField(), selection()] };
 
 function Table({
   override,
@@ -168,7 +175,7 @@ beforeEach(reset);
 
 describe("the shared desktop table", () => {
   it("draws no data cell again for a search keystroke", () => {
-    render(<Table />);
+    render(<Table override={{ features: [searchField()] }} />);
     expect(drawn.length).toBeGreaterThan(0);
     reset();
     const search = screen.getByRole("searchbox");

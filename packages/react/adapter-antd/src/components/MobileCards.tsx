@@ -3,7 +3,6 @@ import {
   type EditableCellEditing,
   type ReactMobileCardRenderer,
   type RowExpansionState,
-  type UseDataTableResult,
 } from "@adapttable/react";
 import {
   type AssemblyFns,
@@ -33,6 +32,7 @@ import {
   rowIsDirty,
   type RowReorderState,
   type RowStyle,
+  type TableCore,
   treeCardStyle,
   type TreeEntry,
   useSummaryCells,
@@ -480,7 +480,7 @@ function placeInList({ gridColumn, gridColumnStart }: CSSProperties = {}):
 
 /** What the card list's callbacks read beside each card's entry. */
 interface CardSlotInputs<TRow> {
-  readonly table: UseDataTableResult<TRow>;
+  readonly table: TableCore<TRow>;
   readonly CardItem: ComponentType<CardItemProps<TRow>>;
   readonly cardClassName?: string;
   readonly prefetch?: (row: TRow) => void;
@@ -585,7 +585,7 @@ function cardSlotKit<TRow>({
  */
 export function MobileCards<TRow>(
   props: Readonly<{
-    table: UseDataTableResult<TRow>;
+    table: TableCore<TRow>;
     /** Class applied to every card (merged before `rowClassName`). */
     cardClassName?: string;
     rows: readonly TRow[];

@@ -6,10 +6,12 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { createAdapterCardsFeature } from "../adapterFeatures/cards";
+import { createAdapterSearchFeature } from "../adapterFeatures/search";
 import type { ColumnDef } from "../columnDef";
 import { selection } from "../features/factories";
 import { useTableFeatures } from "../features/featureHost";
-import { FeatureProviders } from "../features/providers";
+import { FeatureProviders, FeatureSlot } from "../features/providers";
 import { useFrontendData } from "../source/useFrontendData";
 import { createMemoryAdapter } from "../url/adapter";
 import {
@@ -17,6 +19,7 @@ import {
   type KitCardsLook,
   type KitMobileCards,
 } from "./mobileCards";
+import { SEARCH_FIELD } from "./searchRegion";
 import {
   type KitTable,
   type KitTableProps,
@@ -78,6 +81,10 @@ const MobileCards = createMobileCards<object>({
   useChrome: () => ({}),
 });
 
+const searchField = createAdapterSearchFeature(({ input }) => (
+  <input {...input} />
+));
+
 const kit: KitTable = {
   Frame: ({ rootProps, rootRef, toolbar, main }) => (
     <div ref={rootRef} {...rootProps}>
@@ -85,15 +92,20 @@ const kit: KitTable = {
       {main}
     </div>
   ),
-  toolbar: (props) => <input {...props.table.getSearchInputProps()} />,
-  body: (view) => <MobileCards {...view.tableProps} />,
+  toolbar: ({ table }) => <FeatureSlot slot={SEARCH_FIELD} props={{ table }} />,
+  body: () => null,
   skeleton: () => null,
   empty: () => null,
   error: () => null,
   footer: () => null,
 };
 
-const FEATURES = [selection()];
+const cards = createAdapterCardsFeature({
+  Cards: ({ view }) => <MobileCards {...view.tableProps} />,
+  SortChoice: () => null,
+});
+
+const FEATURES = [cards(), searchField(), selection()];
 
 function Table({
   features = () => FEATURES,
@@ -173,7 +185,7 @@ describe("the shared card list", () => {
   });
 
   it("draws only that card when the host writes its features inline", () => {
-    render(<Table features={() => [selection()]} />);
+    render(<Table features={() => [cards(), searchField(), selection()]} />);
     drawn.cards = 0;
     fireEvent.click(screen.getByRole("button", { name: "Rename Ada" }));
     expect(screen.getByText("Adele")).toBeInTheDocument();

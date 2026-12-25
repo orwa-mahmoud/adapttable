@@ -35,6 +35,7 @@ import { findButtonRender } from "../adapterFeatures/findButton";
 import { createAdapterGroupingFeature } from "../adapterFeatures/grouping";
 import { createAdapterRowDetailFeatures } from "../adapterFeatures/rowDetail";
 import { createAdapterRowReorderFeature } from "../adapterFeatures/rowReorder";
+import { createAdapterSearchFeature } from "../adapterFeatures/search";
 import { createAdapterTreeFeature } from "../adapterFeatures/tree";
 import type { ColumnDef, ColumnInput } from "../columnDef";
 import {
@@ -740,6 +741,11 @@ export const cards = createAdapterCardsFeature({
   }),
 });
 
+/** The search field. */
+export const search = createAdapterSearchFeature(({ input }) => (
+  <input {...input} />
+));
+
 /** The kit's toolbar, its filters popover anchored or wrapped. */
 const toolbarOf = (filtersPopover: "anchor" | "wrap") =>
   createToolbar({
@@ -750,7 +756,6 @@ const toolbarOf = (filtersPopover: "anchor" | "wrap") =>
         {controls}
       </div>
     ),
-    Search: ({ input }) => <input {...input} />,
     Button,
     FiltersButton: ({ elementRef, label, count, expanded, open, ...rest }) => (
       <button
@@ -876,7 +881,7 @@ export function NativeTable({
     urlAdapter,
     forceMobile: false,
     ...rest,
-    features: composes ?? [cards(), ...(rest.features ?? [])],
+    features: composes ?? [cards(), search(), ...(rest.features ?? [])],
     columns: columnTree ?? columns,
     source,
   });

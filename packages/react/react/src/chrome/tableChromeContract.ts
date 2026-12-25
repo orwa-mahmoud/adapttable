@@ -11,7 +11,7 @@ import { type RefObject } from "react";
 
 import type { ColumnDef } from "../columnDef";
 import type { ReactUseColumnLayoutResult } from "../columns/useColumnLayout";
-import { type UseDataTableResult } from "../useDataTable/useDataTable";
+import { type TableCore } from "../useDataTable/useTableCore";
 
 /**
  * Which body region a `DataTable` should render. Named `TableBodyRegion`
@@ -37,12 +37,12 @@ export interface TableChrome<TRow> {
    */
   source: TableSource<TRow>;
   /** The headless table state + prop-getters. */
-  table: UseDataTableResult<TRow>;
+  table: TableCore<TRow>;
   /**
    * The columns the body draws, in order: the reader's layout without the
    * columns hidden for this device or dropped for width.
    */
-  columns?: UseDataTableResult<TRow>["columns"];
+  columns?: TableCore<TRow>["columns"];
   /** The view mode and the active row, when the table composes `views`. */
   views?: ViewsContribution;
   /** Resolved mobile layout flag. */

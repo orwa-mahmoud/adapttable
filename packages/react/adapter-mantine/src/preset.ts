@@ -40,11 +40,13 @@ import { headerFilters } from "./header-filters";
 import { multiSort } from "./multi-sort";
 import { resizableColumns } from "./resizable-columns";
 import { savedViews } from "./saved-views";
+import { search } from "./search";
 import { statusBar } from "./status-bar";
 
 /** The features a good table has by default. @public */
 export const standardFeatures = createAdapterStandardFeatures({
   cards,
+  search,
   columnMenu,
   densityChooser,
   exportCsv,
