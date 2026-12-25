@@ -44,7 +44,6 @@ const COLS: ColumnDef<Task>[] = [
       [data]="data()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [dir]="direction()"
       [paginationMode]="paginationMode()"

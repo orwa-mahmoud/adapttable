@@ -107,3 +107,44 @@ export function warnMissingSearch(uses: {
 }): void {
   devWarn(() => missingFeature({ feature: "search", entry: "/search", uses }));
 }
+
+/** Name the columns a passed layout renames. */
+export function warnUnappliedColumnNames(
+  names: Readonly<Record<string, string>> | undefined
+): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "columnLayout",
+      entry: "/column-layout",
+      uses: { "the names of a column layout": Object.keys(names ?? {}) },
+    })
+  );
+}
+
+/** Name the groups a source asks for. */
+export function warnMissingGrouping(source: {
+  readonly groupBy: readonly string[];
+  readonly groups?: readonly unknown[];
+}): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "grouping",
+      entry: "/grouping",
+      uses: {
+        "source.groupBy": source.groupBy,
+        "source.groups": source.groups,
+      },
+    })
+  );
+}
+
+/** Name the adapter the application provides, for a table that never reads it. */
+export function warnMissingUrlState(provided: boolean): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "urlState",
+      entry: "/url-state",
+      uses: { ADAPTTABLE_URL_ADAPTER: provided },
+    })
+  );
+}

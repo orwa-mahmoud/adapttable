@@ -92,7 +92,6 @@ import type {
 import type { SelectionState } from "../selection/useSelection";
 import type { DataTableShellResult } from "../shell/shellContract";
 import type { TreeCellProps } from "../tree/TreeCell";
-import type { UrlStateAdapter } from "../url/adapter";
 import type { UseSavedViewsOptions } from "../url/useSavedViews";
 import type { ChromeBodyData } from "../virtual/chromeBodyShared";
 import type { KeyedVirtualization } from "../virtual/useTableVirtualization";
@@ -452,11 +451,7 @@ export type FullscreenLiveSlotProps = NeutralFullscreenLiveSlotProps<
  */
 export type ChromeExtraSlotProps<TRow = never> = NeutralChromeExtraSlotProps<
   TableChrome<TRow>,
-  ComposedTableProps<TRow> & {
-    urlAdapter?: UrlStateAdapter;
-    urlSync?: boolean;
-    urlKey?: string;
-  },
+  ComposedTableProps<TRow>,
   ReactNode
 >;
 

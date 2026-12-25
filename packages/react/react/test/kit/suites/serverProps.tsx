@@ -67,7 +67,7 @@ export function serverPropsTests(
           source={source}
           columns={COLS}
           rowKey={(r) => r.id}
-          urlSync={false}
+
           forceMobile={false}
           features={features}
         />
@@ -109,7 +109,7 @@ export function serverPropsTests(
               source={source}
               columns={COLS}
               rowKey={(r) => r.id}
-              urlSync={false}
+
               forceMobile={false}
             />
           );
@@ -136,7 +136,7 @@ export function serverPropsTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             error={new Error("Backend unavailable")}
           />
         );

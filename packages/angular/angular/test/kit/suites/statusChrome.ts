@@ -62,7 +62,6 @@ export function statusChromeTests(
           [source]="source"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile()"
           [defaults]="{ limit: 2 }"
           [skeletonRows]="skeletonRows()"
@@ -149,7 +148,6 @@ export function statusChromeTests(
               [error]="error"
               [columns]="columns"
               [rowKey]="rowKey"
-              [urlSync]="false"
               [forceMobile]="false"
             />
           `,
@@ -193,7 +191,6 @@ export function statusChromeTests(
               [source]="source"
               [columns]="columns"
               [rowKey]="rowKey"
-              [urlSync]="false"
               [forceMobile]="false"
             >
               <ng-template #loading><p>Fetching cities</p></ng-template>

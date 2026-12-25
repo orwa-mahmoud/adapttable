@@ -59,7 +59,6 @@ export function dataTableTests(
           [data]="data()"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [defaults]="{ limit: 5 }"
           [forceMobile]="mobile()"
           searchPlaceholder="Find a city"
@@ -296,7 +295,6 @@ export function dataTableTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [defaults]="{ limit: 10 }"
           [features]="features()"
           [paginationMode]="paginationMode()"
@@ -517,7 +515,6 @@ export function dataTableTests(
             [data]="rows"
             [columns]="columns"
             [rowKey]="rowKey"
-            [urlSync]="false"
             [forceMobile]="true"
           />
         `,

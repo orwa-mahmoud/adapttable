@@ -20,12 +20,14 @@ import {
 
 import type { CommandPaletteOptions } from "../actions/useCommandPalette";
 import type { ContextMenuOptions } from "../actions/useTableContextMenu";
+import { COLUMN_GROUP_HEADER_RENDER } from "../kit/columnGroupHeader";
 import type { SidePanelOptions } from "../props";
 import type { UseSavedViewsOptions } from "../url/useSavedViews";
 import { BULK_ACTIONS_BAR_RENDER } from "./barRegions";
 import { COLUMN_LAYOUT_LIVE_RENDER } from "./column-layout-live";
 import { CONTEXT_MENU_REGION_RENDER } from "./contextMenuRegion";
 import { KEPT_HEADER_RENDER } from "./keptHeader";
+import { MemoryView } from "./queryStringView";
 import { SELECTION_LIVE_RENDER } from "./selection-live";
 import type {
   FeaturePatch,
@@ -252,7 +254,10 @@ export function resizableColumns(): StaticTableFeature {
  * @public
  */
 export function columnGroups(): StaticTableFeature {
-  return rowFree(coreColumnGroups());
+  return {
+    ...rowFree(coreColumnGroups()),
+    renders: [COLUMN_GROUP_HEADER_RENDER],
+  };
 }
 
 /**
@@ -264,7 +269,7 @@ export function columnGroups(): StaticTableFeature {
 export function collapsibleColumnGroups(): StaticTableFeature {
   return {
     ...rowFree(coreCollapsibleColumnGroups()),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER],
+    renders: [COLUMN_LAYOUT_LIVE_RENDER, COLUMN_GROUP_HEADER_RENDER],
   };
 }
 
@@ -402,6 +407,9 @@ export function savedViews(options: UseSavedViewsOptions): StaticTableFeature {
     // the layout params back, so this feature has to own the layout they land
     // in. Without it a restored view changes everything except its columns.
     renders: [COLUMN_LAYOUT_LIVE_RENDER, SAVED_VIEWS_ENTRY],
+    // A view is captured from a query string. Without `urlState()` the table
+    // keeps one in memory, so the address is never touched.
+    viewProvider: { Provider: MemoryView },
   };
 }
 

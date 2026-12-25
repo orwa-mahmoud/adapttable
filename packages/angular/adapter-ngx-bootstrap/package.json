@@ -209,6 +209,10 @@
       "types": "./dist/types/adapttable-ngx-bootstrap-tree.d.ts",
       "default": "./dist/fesm2022/adapttable-ngx-bootstrap-tree.mjs"
     },
+    "./url-state": {
+      "types": "./dist/types/adapttable-ngx-bootstrap-url-state.d.ts",
+      "default": "./dist/fesm2022/adapttable-ngx-bootstrap-url-state.mjs"
+    },
     "./virtualize": {
       "types": "./dist/types/adapttable-ngx-bootstrap-virtualize.d.ts",
       "default": "./dist/fesm2022/adapttable-ngx-bootstrap-virtualize.mjs"

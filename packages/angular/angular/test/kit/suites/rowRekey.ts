@@ -70,7 +70,6 @@ export function rowRekeyTests(
           [data]="rows()"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [features]="features"
         />
       `,
@@ -111,7 +110,6 @@ export function rowRekeyTests(
           [data]="rows()"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [features]="features"
         />
       `,
@@ -130,7 +128,6 @@ export function rowRekeyTests(
           [source]="source()"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [features]="features"
         />
       `,
@@ -186,7 +183,6 @@ export function rowRekeyTests(
           [data]="rows()"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [features]="features()"
         />

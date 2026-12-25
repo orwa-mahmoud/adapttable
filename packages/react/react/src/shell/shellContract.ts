@@ -22,7 +22,6 @@ import type { GridFocusState } from "../focus/useGridFocus";
 import type { FullscreenState } from "../layout/useFullscreen";
 import type { ComposedTableProps, ToolbarSlots } from "../props";
 import type { SharedTableRenderProps } from "../tableRenderProps";
-import { type UrlStateAdapter } from "../url/adapter";
 import type { TableCore } from "../useDataTable/useTableCore";
 import type { ColumnWindow } from "../virtual/useColumnWindow";
 
@@ -49,12 +48,6 @@ export type DataTableShellProps<TRow> = Omit<
   loading?: boolean;
   /** Forwarded error to display in the table's error state. */
   error?: Error | null;
-  /** URL-state backend (defaults to the History API). */
-  urlAdapter?: UrlStateAdapter;
-  /** Sync table state to the URL (default `true`). */
-  urlSync?: boolean;
-  /** Namespace for this table's URL params. */
-  urlKey?: string;
 };
 /**
  * Chrome props the shell passes into {@link TableChrome}. Named so the
@@ -67,8 +60,6 @@ export type DataTableShellChromeProps<TRow> = DataTableShellProps<TRow> & {
   density: TableDensity;
   /** Request a density change. */
   onDensityChange: (next: TableDensity) => void;
-  /** The table's resolved URL backend. */
-  urlAdapter: UrlStateAdapter;
   /** The resolved data source. */
   source: TableSource<TRow>;
   /** Filter form node, declarative or host-supplied. */
@@ -161,8 +152,6 @@ export interface DataTableShellResult<TRow> {
   source: TableSource<TRow>;
   /** Declarative-filter runtime. */
   runtime: FilterRuntime<TRow>;
-  /** The table's resolved URL backend. */
-  urlAdapter: UrlStateAdapter;
   /** Shared adapter chrome. */
   chrome: TableChrome<TRow>;
   /** Props the chrome was built with. */

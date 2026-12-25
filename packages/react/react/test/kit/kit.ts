@@ -37,6 +37,7 @@ import type {
   TableLabels,
   TableQueryHandler,
   TableSource,
+  UrlStateAdapter,
   UseServerDataOptions,
 } from "@adapttable/react/adapter";
 import type * as bindingFeatures from "@adapttable/react/features";
@@ -126,12 +127,21 @@ export interface HarnessServerProps {
   readonly arrayExtraKeys?: readonly string[];
 }
 
+/** Where a test keeps the view: the harness composes `urlState()` from these. */
+export interface HarnessAddressProps {
+  readonly urlAdapter?: UrlStateAdapter;
+  /** `false` keeps the view in memory. */
+  readonly urlSync?: boolean;
+  readonly urlKey?: string;
+}
+
 /**
  * The props a kit test table takes: the shipped props plus the enabling
  * props the harness turns into the kit's own features, and the server props
  * it turns into a server source.
  */
 export type HarnessProps<TRow> = KitTableProps<TRow> &
+  HarnessAddressProps &
   FeatureProps<TRow> &
   HarnessServerProps & {
     /** Compose row reorder, handing each move here. */

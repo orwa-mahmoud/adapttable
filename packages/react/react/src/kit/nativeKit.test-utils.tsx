@@ -89,6 +89,7 @@ import type {
   StaticTableFeature,
   TableFeature,
 } from "../features/tableFeature";
+import { urlState } from "../features/url-state";
 import {
   ColumnSelectCheckboxChrome,
   type ColumnSelectSlots,
@@ -886,10 +887,14 @@ export function NativeTable({
   });
   const props = useTableFeatures<KitTableProps<Person>>({
     rowKey: (row) => row.id,
-    urlAdapter,
     forceMobile: false,
     ...rest,
-    features: composes ?? [cards(), search(), ...(rest.features ?? [])],
+    features: composes ?? [
+      cards(),
+      search(),
+      urlState({ adapter: urlAdapter }),
+      ...(rest.features ?? []),
+    ],
     columns: columnTree ?? columns,
     source,
   });

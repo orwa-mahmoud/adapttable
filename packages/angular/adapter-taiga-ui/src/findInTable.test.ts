@@ -39,7 +39,6 @@ const COLUMNS: ColumnDef<Row>[] = [
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
     />

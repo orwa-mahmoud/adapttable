@@ -57,7 +57,7 @@ export function columnLayoutFeatureTests(
         data={ROWS}
         columns={COLS}
         rowKey={(row) => row.id}
-        urlSync={false}
+
         forceMobile={mobile}
         features={[cards(), columnLayout()]}
         {...layout}

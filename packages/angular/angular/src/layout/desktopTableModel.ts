@@ -1,9 +1,8 @@
 import { type Attrs } from "@adapttable/angular";
-import { type TableLabels } from "@adapttable/core";
 import {
   COLUMN_GROUP_TOGGLE,
+  COLUMN_HEADER_RENAME,
   COLUMN_SELECT,
-  columnGroupHeaderCaption,
   type ColumnSelectCheckboxChromeProps,
   EDITABLE_CELL,
   EXPAND_TOGGLE,
@@ -13,8 +12,6 @@ import {
   FILL_HANDLE,
   FILTER_HEADER,
   GROUP_HEADER_ROW,
-  groupedHeaderCellStyle,
-  groupedHeaderLabelStyle,
   isCurrentMatchCell,
   isMatchedCell,
   isSelectedCell,
@@ -35,12 +32,10 @@ import {
   type TemplateRef,
 } from "@angular/core";
 
-import { type ColumnGroupToggleProps } from "../columns/columnGroupToggle";
-import { injectColumnResize } from "../columns/columnResize";
+import type { HeaderEntry } from "../columns/groupedHeader";
 import { columnSelectLabel } from "../focus/columnSelectCheckbox";
 import { type RowReorderState } from "../rows/rowReorder";
 import { type RowReorderHandleProps } from "../rows/rowReorderHandle";
-import { type TableTree } from "../tree/tableTree";
 import { recentProps } from "./recentCache";
 import { AdaptTableSurface, scrollBoxStyle } from "./tableSurface";
 import { type BodyCellView, type BodyRow } from "./tableSurfaceHost";
@@ -58,12 +53,10 @@ export abstract class AdaptDesktopTableModel<
   protected readonly groupHeaderRowSlot = GROUP_HEADER_ROW;
   protected readonly columnSelectSlot = COLUMN_SELECT;
   protected readonly columnGroupToggleSlot = COLUMN_GROUP_TOGGLE;
+  protected readonly headerRenameSlot = COLUMN_HEADER_RENAME;
   protected readonly noAttrs: Attrs = {};
   protected readonly extraParts = EXTRA_ROW_PARTS;
   protected readonly extraRowStyle = EXTRA_OVER_SPAN_ROW_STYLE;
-  protected readonly groupLabelAttrs: Attrs = {
-    style: groupedHeaderLabelStyle(),
-  };
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
@@ -142,60 +135,40 @@ export abstract class AdaptDesktopTableModel<
   }): Attrs | undefined {
     const table = this.view().table;
     if (table.featureOptions.resizableColumns !== true) return undefined;
-    const name = this.columnName(column);
-    // An attribute record copies the handle's own properties.
-    return {
-      ...injectColumnResize(
-        column.key,
-        table.layout().setWidth,
-        `${table.labels().resizeColumn}: ${name}`,
-        { column: name, labels: table.labels(), say: table.announce }
-      ),
-    };
-  }
-  protected readonly headerPlan = computed(() => {
-    const view = this.view();
-    const table = view.table;
-    return table.groupedHeaderPlan()(
-      view.columns(),
-      table.layout().state.collapsedGroups ?? [],
-      table.featureOptions.collapsibleColumnGroups === true,
-      table.columnGroups()
-    );
-  });
-  protected readonly groupCells = computed(() => {
-    const view = this.view();
-    const table = view.table;
+    const { drawing, setWidth } = table.layout();
     const labels = table.labels();
-    const layout = table.layout();
-    const toggles = table.hasSlot(COLUMN_GROUP_TOGGLE);
-    const cells = new Map<
-      string,
-      {
-        readonly attrs: Attrs;
-        readonly caption: string | null;
-        readonly toggle: ColumnGroupToggleProps | undefined;
-      }
-    >();
-    for (const row of this.headerPlan() ?? []) {
-      for (const cell of row) {
-        if (cell.kind !== "group") continue;
-        cells.set(cell.key, {
-          attrs: {
-            style: groupedHeaderCellStyle(
-              cell,
-              "color-mix(in srgb, CanvasText 22%, transparent)"
-            ),
-          },
-          caption: columnGroupHeaderCaption(cell.cell),
-          toggle: toggles
-            ? { cell: cell.cell, labels, onToggle: layout.toggleColumnGroup }
-            : undefined,
-        });
-      }
+    const name = this.columnName(column);
+    const handle = drawing?.resizeHandle(
+      column.key,
+      setWidth,
+      `${labels.resizeColumn}: ${name}`,
+      { announce: { column: name, labels, say: table.announce } }
+    );
+    // An attribute record copies the handle's own properties.
+    return handle && { ...handle };
+  }
+  /**
+   * The header's rows: one row of columns, or the planned rows while a
+   * feature draws the columns' groups over them.
+   */
+  protected readonly headerRows = computed(
+    (): readonly (readonly HeaderEntry<TRow>[])[] => {
+      const view = this.view();
+      const { table } = view;
+      const columns = view.columns();
+      const plan = table.groupedHeaderPlan()(
+        columns,
+        table.layout().state.collapsedGroups ?? [],
+        table.featureOptions.collapsibleColumnGroups === true,
+        table.columnGroups()
+      );
+      if (plan && view.groupedHeader)
+        return view.groupedHeader(plan, columns, table);
+      return [
+        columns.map((column) => ({ key: column.key, rowSpan: 1, column })),
+      ];
     }
-    return cells;
-  });
+  );
   protected readonly columnSelects = computed(() => {
     const view = this.view();
     const selects = new Map<string, ColumnSelectCheckboxChromeProps>();
@@ -219,9 +192,6 @@ export abstract class AdaptDesktopTableModel<
   protected readonly expandToggleSlot = EXPAND_TOGGLE;
   protected readonly treeCellSlot = TREE_CELL;
   private readonly handleProps = new Map<string, RowReorderHandleProps<TRow>>();
-  private treeCellCache = new Map<string, TreeCellProps<unknown>>();
-  private treeCellModel: TableTree<TRow> | undefined;
-  private treeCellLabels: TableLabels | undefined;
   protected readonly headerCells = computed(() => {
     const view = this.view();
     const panel = view.groupingPanel?.().state;
@@ -298,27 +268,14 @@ export abstract class AdaptDesktopTableModel<
   ): TreeCellProps<unknown> | undefined {
     const view = this.view();
     const tree = view.tree?.();
-    if (!tree || !view.treeCellFilled || !entry.treeEntry) return undefined;
-    if (columnKey !== tree.columnKey) return undefined;
-    const labels = view.table.labels();
-    if (tree !== this.treeCellModel || labels !== this.treeCellLabels) {
-      this.treeCellCache = new Map();
-      this.treeCellModel = tree;
-      this.treeCellLabels = labels;
-    }
-    const cached = this.treeCellCache.get(entry.treeEntry.key);
-    if (cached?.children === children) return cached;
-    // Slot props erase the row type: core types every slot's row as `never`.
-    const props = {
+    if (!tree || !view.treeCellFilled) return undefined;
+    return tree.drawing.cellProps({
+      tree,
       entry: entry.treeEntry,
       columnKey,
-      treeColumnKey: tree.columnKey,
-      labels,
-      onToggle: tree.expansion.toggle,
+      labels: view.table.labels(),
       children,
-    };
-    this.treeCellCache.set(entry.treeEntry.key, props);
-    return props;
+    });
   }
   protected boxStyle(): Record<string, string> | null {
     return scrollBoxStyle(

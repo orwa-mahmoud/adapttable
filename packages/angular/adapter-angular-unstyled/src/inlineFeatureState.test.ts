@@ -50,7 +50,6 @@ const report = (name: string, version: number) => () => {
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features()"
     />

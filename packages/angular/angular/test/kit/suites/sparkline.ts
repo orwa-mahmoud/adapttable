@@ -34,7 +34,6 @@ export function sparklineTests(
           [data]="services"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
         />
       `,

@@ -90,7 +90,6 @@ function Harness({
     data: ROWS,
     columns,
     rowKey: (r: Row) => r.id,
-    urlSync: false,
   });
   return (
     <FeatureProviders props={props}>
