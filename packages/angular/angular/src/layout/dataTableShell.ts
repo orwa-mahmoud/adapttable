@@ -27,7 +27,6 @@ import {
   FULLSCREEN_TOOLBAR_STATE,
   type FullscreenToolbar,
   injectDataTableLean,
-  injectFullscreen,
   injectIsMobile,
   injectPrefersReducedMotion,
   injectTableDataLean,
@@ -1812,12 +1811,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         densityState?.density() ?? defaultDensity
       )
     );
+    const createFullscreen = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.fullscreen
+    );
     const fullscreen = resources.use(
       "fullscreen",
-      [featureOptions.fullscreen],
+      [featureOptions.fullscreen, createFullscreen],
       (injector) =>
         featureOptions.fullscreen === true
-          ? injectFullscreen(
+          ? createFullscreen?.(
               computed(() => {
                 const root = this.root()?.nativeElement;
                 return root && this.fullscreenElement(root);

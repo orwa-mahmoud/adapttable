@@ -10,6 +10,7 @@ import {
   columnLayoutFor,
   FEATURE_IMPLEMENTATIONS,
   injectDensity,
+  injectFullscreen,
   type MaybeSignalOptional,
   rowActionsModel,
   selectionModel,
@@ -192,6 +193,15 @@ function densityFeature(base: AdaptTableFeature): AdaptTableFeature {
   return withFeatureCode(base, FEATURE_IMPLEMENTATIONS.density, injectDensity);
 }
 
+/** A feature that adds the fullscreen button brings what it runs. */
+function fullscreenFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.fullscreen,
+    injectFullscreen
+  );
+}
+
 /**
  * The code an option runs on, for a patch that sets the option without its
  * factory. A filter patch brings no engine: its filters run on the one a
@@ -208,6 +218,7 @@ const OPTION_CODE: Readonly<
   collapsibleColumnGroups: layoutFeature,
   savedViews: savedViewsCode,
   densityChooser: densityFeature,
+  fullscreen: fullscreenFeature,
   virtualize: withFeatureNotices,
   groupBy: withFeatureNotices,
   pinnedRowIds: withFeatureNotices,

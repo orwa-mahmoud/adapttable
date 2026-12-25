@@ -144,19 +144,6 @@ describe.each(WAYS)("table options set with %s", (_name, set) => {
     expect(host.layouts.at(-1)?.widths.name).toBeGreaterThan(0);
   });
 
-  it("gives a host's button the fullscreen toggle", async () => {
-    Object.defineProperty(document, "fullscreenEnabled", {
-      configurable: true,
-      value: true,
-    });
-    const { part } = await mount([
-      extendFeature(set({ fullscreen: true }), [
-        slotRender(TOOLBAR_EXTRAS, () => AdaptFullscreenButton),
-      ]),
-    ]);
-    expect(part("fullscreen-toggle")).not.toBeNull();
-  });
-
   it("draws the Filters button beside a filters feature", async () => {
     const { part } = await mount([
       filters([]),
@@ -179,6 +166,19 @@ describe.each(WAYS)("table options set with %s", (_name, set) => {
 });
 
 describe("options that need code only feature() brings", () => {
+  it("gives a host's button the fullscreen toggle", async () => {
+    Object.defineProperty(document, "fullscreenEnabled", {
+      configurable: true,
+      value: true,
+    });
+    const { part } = await mount([
+      extendFeature(feature("mine", { fullscreen: true }), [
+        slotRender(TOOLBAR_EXTRAS, () => AdaptFullscreenButton),
+      ]),
+    ]);
+    expect(part("fullscreen-toggle")).not.toBeNull();
+  });
+
   it("reads the density from the address", async () => {
     const { part } = await mount(
       [feature("mine", { densityChooser: true })],

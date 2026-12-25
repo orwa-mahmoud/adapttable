@@ -4504,8 +4504,9 @@ groups)` builds that layout; the layout features file it under
   a signal) keeps a kit table's view in the address. It files
   `injectTableUrlStateFor` under `FEATURE_IMPLEMENTATIONS.viewState`, which
   `savedViews()` files too, and `urlAdapterFor` under `urlAdapter`. The
-  density a `densityChooser()` changes travels under `density`; the adapter
-  entry's `coreDensityChooser` files it.
+  density a `densityChooser()` changes travels under `density` and what
+  `fullscreen()` runs under `fullscreen`; the adapter entry's
+  `coreDensityChooser` and `coreFullscreen` file them.
 - `injectLocalTableViewState(options)` is the same `TableUrlState` held in
   memory, configured by `LocalTableViewStateOptions` (`defaults`,
   `numberExtraKeys`, `arrayExtraKeys`, `injector`).

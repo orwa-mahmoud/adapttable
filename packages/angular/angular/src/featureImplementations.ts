@@ -59,7 +59,7 @@ import type { groupingModel } from "./grouping/groupingModel";
 import type { groupingPanelModel } from "./grouping/groupingPanelModel";
 import type { injectGroupPaging } from "./grouping/groupPaging";
 import type { FeatureNoticesImplementation } from "./layout/featureNotices";
-import type { injectDensity } from "./layout/toolbar";
+import type { injectDensity, injectFullscreen } from "./layout/toolbar";
 import type { rowActionsModel } from "./rows/rowActionsModel";
 import type { injectRowPinning } from "./rows/rowPinning";
 import type { rowPinningModel } from "./rows/rowPinningModel";
@@ -286,6 +286,8 @@ export const FEATURE_IMPLEMENTATIONS = {
   urlAdapter: featureStateKey<typeof urlAdapterFor>("url-adapter"),
   /** The density the chooser changes, from `densityChooser()`. */
   density: featureStateKey<typeof injectDensity>("density"),
+  /** Takes the table fullscreen, from `fullscreen()`. */
+  fullscreen: featureStateKey<typeof injectFullscreen>("fullscreen"),
   /** The phone cards, from a kit's `cards()`. */
   cards: featureStateKey<CardsImplementation>("cards"),
   /** The toolbar's search box, from a kit's `search()`. */

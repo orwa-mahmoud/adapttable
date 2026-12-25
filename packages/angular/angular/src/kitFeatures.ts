@@ -9,6 +9,7 @@ import {
   FIND_IN_TABLE_IMPLEMENTATION,
   injectDensity,
   injectExportCsv,
+  injectFullscreen,
   rowActionsModel,
   type SearchImplementation,
   selectionModel,
@@ -27,6 +28,7 @@ import {
   type CoreFeature,
   coreFilters as neutralFilters,
   coreFindInTable as neutralFindInTable,
+  coreFullscreen as neutralFullscreen,
   coreHeaderFilters as neutralHeaderFilters,
   coreRowActions,
   coreSearch,
@@ -198,6 +200,21 @@ export function coreDensityChooser(): CoreFeature {
     neutralDensityChooser(),
     FEATURE_IMPLEMENTATIONS.density,
     injectDensity
+  );
+}
+
+/**
+ * The fullscreen button, with what takes the table fullscreen.
+ *
+ * @returns The feature.
+ *
+ * @public
+ */
+export function coreFullscreen(): CoreFeature {
+  return withFeatureCode(
+    neutralFullscreen(),
+    FEATURE_IMPLEMENTATIONS.fullscreen,
+    injectFullscreen
   );
 }
 

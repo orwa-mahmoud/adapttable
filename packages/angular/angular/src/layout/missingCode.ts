@@ -25,6 +25,7 @@ const OPTIONS: readonly (readonly [
   ["filters", "filtersView"],
   ["headerFilters", "filtersView"],
   ["densityChooser", "density"],
+  ["fullscreen", "fullscreen"],
   ["renderRowDetail", "rowDetailModel", "rowDetail"],
   ["nestedTable", "rowDetailModel"],
 ];

@@ -50,8 +50,8 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   it to every table whose search, sort, filters or page a link should hold. An
   adapter provided with `ADAPTTABLE_URL_ADAPTER` is read only by a table that
   has it. `standardFeatures({ urlState: false })` leaves it out.
-- A feature written by hand that sets `densityChooser: true` brings the code for
-  it with `feature(id, { densityChooser: true })`.
+- A feature written by hand that sets `densityChooser: true` or
+  `fullscreen: true` brings the code for it with `feature(id, { … })`.
 - The Filters button and its popover come with the kit's `filters()`.
   `headerFilters()` draws filters in the header alone. A kit of your own fills
   the `FILTERS_CONTROL` slot from its filters feature with a component over
