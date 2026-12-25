@@ -15,6 +15,7 @@ import {
 
 import { type Attrs, type ElementRef, elementRef } from "../attrs";
 import { missingCardSlot } from "../features/missingCards";
+import { missingRowProps } from "../features/missingRowProps";
 import { renderFeatureSlot } from "../features/tableFeature";
 import { drawsSomething } from "../features/toolbarEntries";
 import { plainEmpty, plainError } from "../onDemand/plainStates";
@@ -444,6 +445,7 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
         );
     if (!shell.slotFills.value.has(CARDS_BODY.id))
       devWarn(() => missingCardSlot(content.card));
+    devWarn(() => missingRowProps(context.attrs));
     const { table } = shell;
     const names = options.classNames ?? NO_CLASS_NAMES;
     const labels = table.labels.value;

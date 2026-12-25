@@ -22,7 +22,6 @@ import { computed, toValue, watch } from "vue";
 
 import { toolbarEntry } from "../features/toolbarEntries";
 import { editHistoryModelKey, editingStateKey } from "../layout/modelChannels";
-import { selectingFeature } from "../selection/selectionFeature";
 import {
   type CellNavigationOptions,
   FILL_HANDLE_CONTROL,
@@ -134,7 +133,7 @@ export function cellNavigation<TRow = unknown>(
 }
 export function columnSelectionCheckbox(): StaticTableFeature {
   return {
-    ...selectingFeature(coreColumnSelectionCheckbox()),
+    ...coreColumnSelectionCheckbox(),
     requiredSlots: [COLUMN_SELECT],
   };
 }
@@ -203,7 +202,7 @@ function withStatusFigures(base: StaticTableFeature): StaticTableFeature {
 }
 export function selectionStats(): StaticTableFeature {
   return {
-    ...withStatusFigures(selectingFeature(coreSelectionStats())),
+    ...withStatusFigures(coreSelectionStats()),
     mount: mountStats,
     requiredSlots: [STATUS_BAR],
   };

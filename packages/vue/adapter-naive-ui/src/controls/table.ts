@@ -6,14 +6,12 @@ import {
 import { h } from "vue";
 
 import { naiveButton } from "./button";
-import { naiveCheckbox } from "./checkbox";
 import { naiveTooltip } from "./tooltip";
 
 /** Required table controls are Naive components; structure remains in Chrome. */
 export function naiveTableControls<TRow>(): Pick<
   TableChromeSlots<TRow>,
   | "SortButton"
-  | "SelectionCheckbox"
   | "ColumnGroupToggle"
   | "ResizeHandle"
   | "TreeToggle"
@@ -24,7 +22,6 @@ export function naiveTableControls<TRow>(): Pick<
   return {
     SortButton: ({ attrs, content, context }) =>
       naiveButton(attrs, [content, sortGlyph(context.sortDir)], { text: true }),
-    SelectionCheckbox: naiveCheckbox,
     ColumnGroupToggle: (props) =>
       ColumnGroupToggleChrome({
         ...props,
