@@ -14,9 +14,7 @@ import {
   type CellSpanAppearance,
   cellSpanMark,
   columnFlexShares,
-  columnGroupHeaderCaption,
   columnHeaderController,
-  columnResizeHandleProps,
   columnSelectLabel,
   columnSizeStyle,
   type ConfirmHandler,
@@ -29,12 +27,7 @@ import {
   type GridFocusState,
   groupAggregateNode,
   type GroupCollapseState,
-  groupedHeaderAlign,
-  groupedHeaderChildRule,
-  groupedHeaderLabelStyle,
   type GroupingPanelState,
-  type HeaderGroupCell,
-  isColumnGroupSummaryKey,
   isFromPopup,
   mergedCellStyle,
   pinnedSummaryRowId,
@@ -59,12 +52,11 @@ import type {
   HTMLAttributes,
   KeyboardEvent,
   MouseEvent,
-  ReactElement,
   ReactNode,
 } from "react";
 
+import type { NestColumnGroups } from "./antdColumnGroupsKey";
 import {
-  OptionalColumnGroupToggle,
   OptionalColumnHeaderRename,
   OptionalColumnSelect,
   OptionalFillHandle,
@@ -261,127 +253,6 @@ function headerCellProps<TRow>(
   return props;
 }
 
-/** Title for one antd group parent — label plus an optional collapse toggle. */
-function groupTitle(
-  cell: HeaderGroupCell,
-  labels: Required<TableLabels>,
-  onToggle?: (id: string) => void
-): ReactElement {
-  return (
-    <span style={groupedHeaderLabelStyle()}>
-      {onToggle ? (
-        <OptionalColumnGroupToggle
-          cell={cell}
-          labels={labels}
-          onToggle={onToggle}
-        />
-      ) : null}
-      {columnGroupHeaderCaption(cell)}
-    </span>
-  );
-}
-
-/**
- * Walk one depth of the group rows into antd parent columns.
- * Gap cells flatten; labelled cells nest their next depth (or the leaves).
- */
-function nestGroupLevel<TRow>(
-  rows: HeaderGroupCell[][],
-  leaves: TableColumnsType<TRow>,
-  depth: number,
-  start: number,
-  end: number,
-  titleFor: (cell: HeaderGroupCell) => ReactNode
-): TableColumnsType<TRow> {
-  if (depth >= rows.length) return leaves.slice(start, end);
-  const row = rows[depth]!;
-  const out: TableColumnsType<TRow> = [];
-  let col = 0;
-  for (const cell of row) {
-    const cellStart = col;
-    const cellEnd = col + cell.span;
-    col = cellEnd;
-    if (cellEnd <= start || cellStart >= end) continue;
-    // Clamp to the parent's range. A deeper row merges adjacent unlabelled
-    // cells across the boundaries above it — one gap can span several parents
-    // — so descending on the cell's own range would hand every one of those
-    // parents the whole span, and the leaves inside it would render once per
-    // parent.
-    const children = nestGroupLevel(
-      rows,
-      leaves,
-      depth + 1,
-      Math.max(cellStart, start),
-      Math.min(cellEnd, end),
-      titleFor
-    );
-    if (cell.label === null) {
-      out.push(...children);
-      continue;
-    }
-    // A collapsedRender / stub group has no child header to show — flatten
-    // so antd rowspans the title like an ungrouped leaf.
-    const first = children[0];
-    if (
-      first !== undefined &&
-      children.every((child) =>
-        isColumnGroupSummaryKey(String(child.key ?? ""))
-      )
-    ) {
-      out.push({ ...first, title: titleFor(cell) });
-      continue;
-    }
-    out.push({
-      key: cell.key,
-      title: titleFor(cell),
-      children,
-      onHeaderCell: () => ({
-        "data-adapttable-part": "header-group-cell",
-        style: {
-          textAlign: groupedHeaderAlign(cell.align),
-          ...groupedHeaderChildRule(
-            "var(--ant-color-split, rgba(5, 5, 5, 0.06))"
-          ),
-        },
-      }),
-    });
-  }
-  return out;
-}
-
-/** How the column groups fold: collapse state, the toggle, per-group alignment. */
-interface GroupColumnsOptions {
-  readonly collapsedIds?: readonly string[];
-  readonly collapsible?: boolean;
-  readonly onToggle?: (id: string) => void;
-  readonly groups?: ReadonlyMap<
-    string,
-    { readonly align?: "start" | "center" | "end" }
-  >;
-}
-
-/**
- * Fold contiguous same-`group` leaves into antd's NATIVE grouped columns.
- * The core group-row model owns the ordering rules (adjacency-based, a
- * reorder splits the group), so the antd column tree always mirrors the
- * shared group-row model: labelled cells become parent columns with
- * `children`, unlabelled gap cells leave their leaves at the top level.
- */
-function groupColumns<TRow>(
-  headerRows: AssemblyFns<TRow>["groupedHeaderRows"],
-  columns: readonly ColumnDef<TRow>[],
-  leaves: TableColumnsType<TRow>,
-  labels: Required<TableLabels>,
-  grouping: GroupColumnsOptions
-): TableColumnsType<TRow> {
-  const { collapsedIds = [], collapsible = false, onToggle, groups } = grouping;
-  const rows = headerRows(columns, collapsedIds, collapsible, groups);
-  if (!rows) return leaves;
-  return nestGroupLevel(rows, leaves, 0, 0, leaves.length, (cell) =>
-    groupTitle(cell, labels, onToggle)
-  );
-}
-
 /** Opt-in grouping chrome passed into {@link buildColumns} when armed. */
 export interface BuildColumnsGrouping {
   /** Whether the group is collapsed. */
@@ -485,6 +356,10 @@ export interface BuildColumnsOptions<TRow> {
   collapsibleColumnGroups?: boolean;
   /** The group-row planner the `columnGroups` feature supplies. */
   groupedHeaderRows: AssemblyFns<TRow>["groupedHeaderRows"];
+  /** Folds the leaves under those rows, brought by the same feature. */
+  nestColumnGroups?: NestColumnGroups;
+  /** The resize handle's wiring, which the `resizableColumns` feature supplies. */
+  columnResizeHandleProps: AssemblyFns<TRow>["columnResizeHandleProps"];
   /** Collapsed column-group ids from the layout. */
   collapsedColumnGroups?: readonly string[];
   /** Tree groups for the declared columns — header align lives here. */
@@ -808,6 +683,8 @@ export function buildColumns<TRow>({
   cellSpanAppearance,
   collapsibleColumnGroups,
   groupedHeaderRows,
+  nestColumnGroups,
+  columnResizeHandleProps,
   collapsedColumnGroups,
   columnGroups,
   onToggleColumnGroup,
@@ -1055,18 +932,16 @@ export function buildColumns<TRow>({
       };
     }
   );
-  const cols = groupColumns(
-    groupedHeaderRows,
+  const headerRows = groupedHeaderRows(
     columns,
-    leaves as TableColumnsType<TRow>,
-    labels,
-    {
-      collapsedIds: collapsedColumnGroups,
-      collapsible: collapsibleColumnGroups,
-      onToggle: onToggleColumnGroup,
-      groups: columnGroups,
-    }
-  ) as TableColumnsType<GroupedDataRecord<TRow>>;
+    collapsedColumnGroups,
+    collapsibleColumnGroups,
+    columnGroups
+  );
+  const cols =
+    headerRows && nestColumnGroups
+      ? nestColumnGroups(headerRows, leaves, labels, onToggleColumnGroup)
+      : leaves;
 
   if (rowReorder) {
     const reorderFixed =

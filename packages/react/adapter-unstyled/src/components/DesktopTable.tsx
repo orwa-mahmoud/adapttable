@@ -2,7 +2,6 @@
 import {
   createDesktopTable,
   edgePinStyle,
-  groupedHeaderCellStyle,
   isCurrentMatchCell,
   isMatchedCell,
   isSelectedCell,
@@ -72,11 +71,8 @@ const PAINT: KitDesktopPaint = {
   summaryCell: {},
   headRail: (side, pinned, _inset, pin) => pin.edgeHeadStyle(side, pinned),
   leaf: (leaf) => leaf.style,
-  group: (cell) =>
-    groupedHeaderCellStyle(
-      cell,
-      "color-mix(in srgb, CanvasText 22%, transparent)"
-    ),
+  group: (cell, shared) =>
+    shared(cell, "color-mix(in srgb, CanvasText 22%, transparent)"),
   resizeHandle: (style) => style,
   // The caption sits in the header cell's own flow.
   captionRow: () => CAPTION_IN_FLOW,

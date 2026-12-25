@@ -24,19 +24,13 @@ import {
   desktopBodySlots,
   desktopChromeMetrics,
   type DesktopChromeWidths,
-  desktopEdgeBodyStyle,
-  desktopEdgeHeadStyle as neutralDesktopEdgeHeadStyle,
-  desktopHasPinned,
-  desktopHeadCellStyle as neutralDesktopHeadCellStyle,
   desktopHeaderLeaf,
-  desktopPinEdges,
   desktopRowWiring,
   type DesktopRowWiringContext as DesktopRowWiringContextModel,
   desktopRowWiringEqual as neutralDesktopRowWiringEqual,
   desktopScrollBoxStyle as neutralDesktopScrollBoxStyle,
   desktopStickyPlan,
   desktopTableStyle,
-  fittedPinOffset,
   type HtmlGroupedHeaderCell,
   type pinnedRowCellStyle,
   type pinnedRowPart,
@@ -71,6 +65,8 @@ import {
 } from "../columns/reactColumnResize";
 import { type EditableCellEditing } from "../editing/editableCellController";
 import { useEveryEntry } from "../features/drawnRows";
+import { useFeatureState } from "../features/featureState";
+import { COLUMN_PINS_STATE } from "../features/stateKeys";
 import type { GridFocusState } from "../focus/useGridFocus";
 import { useKept } from "../hooks/useKept";
 import { useLatest } from "../hooks/useLatest";
@@ -90,7 +86,7 @@ import type {
 import type { RowPairMeasurer } from "../virtual/measureRowPair";
 import { useHorizontalOverflow } from "./useHorizontalOverflow";
 import { unmeasuredElementRef, useOffsetHeight } from "./useOffsetHeight";
-import { useRailWidths } from "./useRailWidths";
+import { useRails } from "./useRailWidths";
 
 export type { DesktopChromeWidths } from "@adapttable/core/binding";
 export {
@@ -559,42 +555,6 @@ export function desktopBodyPinStyle(
 }
 
 /**
- * Header-cell sticky / pin / width style.
- *
- * @param column - The column.
- * @param options - Pin, widths, resize, sticky.
- */
-export function desktopHeadCellStyle(
-  column: { key: string; width?: number | string },
-  options: {
-    pinOffset?: (key: string) => PinOffset | undefined;
-    leads: PinLeads;
-    columnWidths?: Readonly<Record<string, number>>;
-    setWidth?: (key: string, width: number) => void;
-    stickyStyle?: CSSProperties;
-    /** A column is pinned, so an unpinned cell isolates its content. */
-    anyPinned?: boolean;
-  }
-): CSSProperties | undefined {
-  return neutralDesktopHeadCellStyle(column, options);
-}
-
-/**
- * Sticky + edge-pin style for an injected header cell.
- *
- * @param side - Start or end.
- * @param active - Whether a data column on that side is pinned.
- * @param stickyStyle - Sticky-header style, if any.
- */
-export function desktopEdgeHeadStyle(
-  side: "start" | "end",
-  active: boolean,
-  stickyStyle: CSSProperties | undefined
-): CSSProperties | undefined {
-  return neutralDesktopEdgeHeadStyle(side, active, stickyStyle);
-}
-
-/**
  * Re-render a row only when a visual input changes.
  *
  * @typeParam TRow - The row type.
@@ -653,6 +613,9 @@ export function createDesktopRow<TRow, TProps extends DesktopRowWiring<TRow>>(
 
 /** A table without row details draws none. */
 const NO_DETAIL = (): ReactNode => undefined;
+
+/** The edges of a table whose layout pins no column. */
+const NO_PIN_EDGES = { hasStartPin: false, hasEndPin: false, signature: "" };
 
 /** A row with no reorder hover has nothing to follow. */
 const NO_HOVER = (): (() => void) => () => undefined;
@@ -772,13 +735,16 @@ export function useDesktopTableAssembly<TRow>(
     overflowing,
     boxWidth,
   } = useHorizontalOverflow<HTMLDivElement>();
+  // Columns are pinned by the layout a feature owns; a table without one has
+  // no pins to place.
+  const pins = useFeatureState(COLUMN_PINS_STATE);
   // Pins that would cover each other in this box stand down before anything
   // reads them.
   const pinOffset = useMemo(
     () =>
       layoutPinOffset &&
-      fittedPinOffset(table.columns, layoutPinOffset, columnWidths, boxWidth),
-    [table.columns, layoutPinOffset, columnWidths, boxWidth]
+      pins?.fitted(table.columns, layoutPinOffset, columnWidths, boxWidth),
+    [pins, table.columns, layoutPinOffset, columnWidths, boxWidth]
   );
 
   const model = tableRenderModel({
@@ -852,13 +818,16 @@ export function useDesktopTableAssembly<TRow>(
   );
   const renderDetail = renderRowDetail ?? NO_DETAIL;
 
-  const hasPinned = desktopHasPinned(
-    columns,
-    pinOffset,
-    stickActions,
-    showReorder && reorderPinned
+  const hasPinned =
+    pins?.hasPinned(
+      columns,
+      pinOffset,
+      stickActions,
+      showReorder && reorderPinned
+    ) === true;
+  const [railRef, measuredRails] = useRails(
+    hasPinned ? pins?.observeRails : undefined
   );
-  const [railRef, measuredRails] = useRailWidths(hasPinned);
   const bindHead = useCallback(
     (node: HTMLElement | null) => {
       theadRef(node);
@@ -894,22 +863,24 @@ export function useDesktopTableAssembly<TRow>(
     hasStartPin,
     hasEndPin,
     signature: columnPinSignature,
-  } = desktopPinEdges(columns, pinOffset);
+  } = pins?.edges(columns, pinOffset) ?? NO_PIN_EDGES;
   // Rows repaint their pinned cells when a rail's width moves the insets.
   const pinSignature = `${columnPinSignature}|${metrics.railSignature}`;
   const headStyle = (column: { key: string; width?: number | string }) =>
-    desktopHeadCellStyle(column, {
-      pinOffset,
-      leads: metrics.leads,
-      columnWidths,
-      setWidth,
-      stickyStyle,
-      anyPinned: hasStartPin || hasEndPin,
-    });
+    pins
+      ? pins.headStyle(column, {
+          pinOffset,
+          leads: metrics.leads,
+          columnWidths,
+          setWidth,
+          stickyStyle,
+          anyPinned: hasStartPin || hasEndPin,
+        })
+      : stickyStyle;
   const edgeHeadStyle = (side: "start" | "end", active: boolean) =>
-    desktopEdgeHeadStyle(side, active, stickyStyle);
+    pins ? pins.edgeHeadStyle(side, active, stickyStyle) : stickyStyle;
   const edgeBodyStyle = (side: "start" | "end", active: boolean) =>
-    desktopEdgeBodyStyle(side, active);
+    pins?.edgeBodyStyle(side, active);
 
   const headerPlan = assemblyFns.groupedHeaderPlan(
     columns,

@@ -18,6 +18,7 @@ import type {
 import { featureStateKey } from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
+import type { ColumnPins } from "../columns/columnPins";
 import type { EditableCellEditing } from "../editing/editableCellController";
 import type { ExportHandlerState } from "../export/useExportHandler";
 import type { GroupCollapseState } from "../grouping/useGroupCollapse";
@@ -161,6 +162,9 @@ export interface ColumnSizingState {
 /** The live column layout, published by the column-layout stage. */
 export const COLUMN_SIZING_STATE =
   featureStateKey<ColumnSizingState>("column-sizing");
+
+/** What pins columns, published by the column-layout stage. */
+export const COLUMN_PINS_STATE = featureStateKey<ColumnPins>("column-pins");
 
 /** The armed cell editing, published by the editing stage. */
 export const EDITING_STATE =
