@@ -14,7 +14,9 @@ npx @adapttable/cli migrate-v6 src
 It gives every table the features it needs to look and work as it did, moves
 the address props into `urlState()`, and rewrites the old sort calls. It names
 each place it leaves, with the file, the line and the reason. `--check` reports
-without writing and exits non-zero when a file would change.
+without writing and exits non-zero when a file would change. A second run changes
+nothing. A file whose tables keep their view in memory and gain no feature gets a
+one-line comment that says so, which is what the second run reads.
 
 A table is left to you when the file does not show what it is given: props
 spread from elsewhere, a `features` prop that may be absent, or two tables that
@@ -139,6 +141,20 @@ checkboxes. A table that wants them composes `selection()` or `bulkActions()`:
 The codemod adds `selection()`, so the table keeps its checkboxes. Take it out
 where they were not wanted.
 
+## Row actions and row pins come from the kit
+
+`rowActions()` and `rowPinning()` bring the kit's buttons and row menu, from the
+kit's own entries. The factories of the same names on `@adapttable/react/features`
+draw none:
+
+```diff
+- import { rowActions, rowPinning } from "@adapttable/react/features";
++ import { rowActions } from "@adapttable/mantine/row-actions";
++ import { rowPinning } from "@adapttable/mantine/row-pinning";
+```
+
+The codemod moves the imports in a file that names one kit, and names the others.
+
 ## Agent context and capabilities
 
 | v5                                                          | v6                                                       |
@@ -156,10 +172,12 @@ model that still sends `{ key, dir }` is understood. The compiler names a
 
 A kit built on `@adapttable/react/adapter` hands its cards to a feature:
 
-| v5                                           | v6                                                                                                                                      |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `KitTable.body` draws the table or the cards | `KitTable.body` draws the table; the card list is a `cards()` of the kit's own, from `createAdapterCardsFeature({ Cards, SortChoice })` |
-| `createToolbar({ SortSelect, … })`           | `createSortChoice({ SortSelect, Button })`, passed as `SortChoice`                                                                      |
+| v5                                                           | v6                                                                                                                                      |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `KitTable.body` draws the table or the cards                 | `KitTable.body` draws the table; the card list is a `cards()` of the kit's own, from `createAdapterCardsFeature({ Cards, SortChoice })` |
+| `createToolbar({ SortSelect, … })`                           | `createSortChoice({ SortSelect, Button })`, passed as `SortChoice`                                                                      |
+| `RowActions` of `createDesktopTable` and `createMobileCards` | `createAdapterRowActionsFeature(RowActions)` and `createAdapterRowPinningFeature(RowActions)`                                           |
+| `KitRowActionsProps`                                         | `RowActionButtonsProps`                                                                                                                 |
 
 A `FilterEngine` written by hand also provides `createTableFilters`, from
 `@adapttable/core/binding`.

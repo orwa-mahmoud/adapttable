@@ -53,14 +53,14 @@ control of its own.
 | `@adapttable/<kit>/search`              | `search` — the search box                                                                                     | kit      |
 | `@adapttable/<kit>/cards`               | `cards` — one card per row on a phone, and the Sort by select                                                 | kit      |
 | `@adapttable/<kit>/row-reorder`         | `rowReorder`                                                                                                  | kit      |
-| `@adapttable/<kit>/row-pinning`         | `rowPinning`                                                                                                  | headless |
+| `@adapttable/<kit>/row-pinning`         | `rowPinning`                                                                                                  | kit      |
 | `@adapttable/<kit>/pinned-summary-rows` | `pinnedSummaryRows`                                                                                           | headless |
 | `@adapttable/<kit>/cell-span`           | `cellSpan`                                                                                                    | headless |
 | `@adapttable/<kit>/extra-rows`          | `extraRows`                                                                                                   | headless |
 | `@adapttable/<kit>/row-appearance`      | `rowAppearance`                                                                                               | headless |
 | `@adapttable/<kit>/row-detail`          | `rowDetail`, `nestedTable`                                                                                    | kit      |
 | `@adapttable/<kit>/nested-table`        | `nestedTable`                                                                                                 | kit      |
-| `@adapttable/<kit>/row-actions`         | `rowActions`                                                                                                  | headless |
+| `@adapttable/<kit>/row-actions`         | `rowActions`                                                                                                  | kit      |
 | `@adapttable/<kit>/editing`             | `editing`, `rowEditing`, `batchEditing`, `editHistory`, `dirtyIndicators`, `undoRedoButtons`, `editingFamily` | kit      |
 | `@adapttable/<kit>/batch-editing`       | `batchEditing`                                                                                                | kit      |
 | `@adapttable/<kit>/grouping`            | `grouping` — code-fixed grouping without the interactive panel                                                | kit      |

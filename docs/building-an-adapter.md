@@ -592,10 +592,26 @@ A feature that draws no control of its own is re-exported unchanged:
 export { multiSort } from "@adapttable/react/features";
 ```
 
-`rowPinning`, `pinnedSummaryRows`, `cellSpan`, `extraRows`, `rowAppearance`,
-`rowActions`, `virtualize`, `resizableColumns`, `fitColumns` and `multiSort`
+`pinnedSummaryRows`, `cellSpan`, `extraRows`, `rowAppearance`, `virtualize`, `resizableColumns`, `fitColumns` and `multiSort`
 take this form. The `/pivot` entry exports the kit's `PivotPanel` and
 re-exports `@adapttable/react/pivot`.
+
+### Row actions and row pins
+
+A row's buttons and menu are the kit's. Build them once with
+`createRowActionButtons` and hand them to both features that draw them:
+
+```ts
+// src/row-actions.ts
+import { createAdapterRowActionsFeature } from "@adapttable/react/adapter";
+
+import { RowActions } from "./RowActions";
+
+export const rowActions = createAdapterRowActionsFeature(RowActions);
+```
+
+`rowPinning` is `createAdapterRowPinningFeature(RowActions)`, on its own
+`/row-pinning` entry. With both composed the buttons are drawn once.
 
 ## Where the table places slots
 
