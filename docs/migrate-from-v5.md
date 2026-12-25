@@ -179,16 +179,17 @@ model that still sends `{ key, dir }` is understood. The compiler names a
 
 A kit built on `@adapttable/react/adapter` hands its cards to a feature:
 
-| v5                                                                                     | v6                                                                                                                                      |
-| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `KitTable.body` draws the table or the cards                                           | `KitTable.body` draws the table; the card list is a `cards()` of the kit's own, from `createAdapterCardsFeature({ Cards, SortChoice })` |
-| `createToolbar({ SortSelect, … })`                                                     | `createSortChoice({ SortSelect, Button })`, passed as `SortChoice`                                                                      |
-| `createToolbar({ Search, … })`                                                         | `createAdapterSearchFeature(SearchField)`, the kit's `search()`                                                                         |
-| `searchValue`, `setSearchValue` and `getSearchInputProps()` on the `table` a kit reads | the input attributes `search()` hands the field; the headless `useDataTable` keeps all three                                            |
-| `RowActions` of `createDesktopTable` and `createMobileCards`                           | `createAdapterRowActionsFeature(RowActions)` and `createAdapterRowPinningFeature(RowActions)`                                           |
-| `KitRowActionsProps`                                                                   | `RowActionButtonsProps`                                                                                                                 |
-| `createToolbar({ FiltersButton, filtersPopover, … })`                                  | `createFiltersControl({ FiltersButton, filtersPopover })`, passed to `createAdapterFiltersFeature` as `FiltersControl`                  |
-| `TableChrome.featureNotices` in every table                                            | filled by the features a notice is about; empty with `statusBar()` or `selectionStats()` alone                                          |
+| v5                                                                                     | v6                                                                                                                                        |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `KitTable.body` draws the table or the cards                                           | `KitTable.body` draws the table; the card list is a `cards()` of the kit's own, from `createAdapterCardsFeature({ Cards, SortChoice })`   |
+| `createToolbar({ SortSelect, … })`                                                     | `createSortChoice({ SortSelect, Button })`, passed as `SortChoice`                                                                        |
+| `createToolbar({ Search, … })`                                                         | `createAdapterSearchFeature(SearchField)`, the kit's `search()`                                                                           |
+| `searchValue`, `setSearchValue` and `getSearchInputProps()` on the `table` a kit reads | the input attributes `search()` hands the field; the headless `useDataTable` keeps all three                                              |
+| `RowActions` of `createDesktopTable` and `createMobileCards`                           | `createAdapterRowActionsFeature(RowActions)` and `createAdapterRowPinningFeature(RowActions)`                                             |
+| `KitRowActionsProps`                                                                   | `RowActionButtonsProps`                                                                                                                   |
+| `createToolbar({ FiltersButton, filtersPopover, … })`                                  | `createFiltersControl({ FiltersButton, filtersPopover })`, passed to `createAdapterFiltersFeature` as `FiltersControl`, a required member |
+| `TableChrome.featureNotices` in every table                                            | filled by the features a notice is about; empty with `statusBar()` or `selectionStats()` alone                                            |
+| `filterChips`, `activeFilterCount` and `filterLabels` on the `table` a kit reads       | read by the parts `filters()` draws; the headless `useDataTable` keeps all three                                                          |
 
 A `virtualize`, `rowPinning`, `grouping`, `exportCsv` or editing feature the kit
 builds from core's factory, and not from the binding's, adds
