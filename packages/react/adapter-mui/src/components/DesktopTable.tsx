@@ -2,7 +2,6 @@
 import {
   createDesktopTable,
   groupedHeaderCellStyle,
-  isDangerColor,
   type KitCheckboxProps,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
@@ -32,11 +31,6 @@ import {
 import { type CSSProperties, type ReactNode } from "react";
 
 import { RowActionButtons } from "./RowActionButtons";
-
-/** Map a destructive colour token to MUI's `"error"` palette, else default. */
-export function muiColor(color: string | undefined): "default" | "error" {
-  return isDangerColor(color) ? "error" : "default";
-}
 
 export interface SharedProps<TRow> extends SharedTableRenderProps<TRow> {
   /** The kit's size token for the table. */

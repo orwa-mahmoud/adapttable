@@ -15,6 +15,7 @@ import type { HarnessProps, ReactKitUnderTest } from "../../react/test/kit/kit";
 import { agentApproval } from "./agent-approval";
 import { TableAssistant, tableAssistant } from "./assistant";
 import { bulkActions } from "./bulk-actions";
+import { cards } from "./cards";
 import { cellNavigation } from "./cell-navigation";
 import { collapsibleColumnGroups, columnGroups } from "./column-groups";
 import { columnLayout, columnLayoutFamily } from "./column-layout";
@@ -99,6 +100,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
   features: {
     batchEditing,
     bulkActions,
+    cards,
     cellNavigation,
     cellSpan,
     collapsibleColumnGroups,

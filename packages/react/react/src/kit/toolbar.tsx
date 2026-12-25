@@ -2,15 +2,14 @@
  * The toolbar, drawn once for every kit.
  *
  * The binding owns what the toolbar holds and in which order: the host's
- * start slot, search, the mobile sort controls, the host's toolbar content,
+ * start slot, search, the sort choice `cards()` fills, the host's toolbar content,
  * the filters button and its popover, the entries the composed features add
  * (saved views and columns first), add-row, the host's end slot and the
  * rows-per-page choice. A kit hands over each control and a frame that lays
  * the search and the controls out.
  */
 
-import { pageSizeOptions, type SortByOption } from "@adapttable/core";
-import { toolbarSortOptions } from "@adapttable/core/binding";
+import { pageSizeOptions } from "@adapttable/core";
 import {
   type ComponentType,
   type ReactElement,
@@ -23,6 +22,7 @@ import { useFeatureState } from "../features/featureState";
 import { FeatureSlot } from "../features/providers";
 import { FILTER_POPOVER, TOOLBAR_EXTRAS } from "../features/slotKeys";
 import { FILTER_CHIPS_STATE } from "../features/stateKeys";
+import { SORT_CHOICE } from "./cardsRegion";
 import type { KitButtonProps } from "./primitives";
 import type { KitToolbarProps } from "./tableComposition";
 
@@ -37,22 +37,6 @@ export interface KitToolbarSearchProps {
   readonly input: ReturnType<
     KitToolbarProps<unknown>["table"]["getSearchInputProps"]
   >;
-}
-
-/**
- * The sort-by choice on a phone.
- *
- * @public
- */
-export interface KitToolbarSortProps {
-  /** The control's name. */
-  readonly label: string;
-  /** The sorted column's key; empty while unsorted. */
-  readonly value: string;
-  /** The sortable columns. */
-  readonly options: readonly SortByOption[];
-  /** Sort by a column, or stop sorting. */
-  readonly onValueChange: (value: string | undefined) => void;
 }
 
 /**
@@ -117,9 +101,7 @@ export interface KitToolbar {
   readonly Frame: ComponentType<KitToolbarFrameProps>;
   /** The search field. */
   readonly Search: ComponentType<KitToolbarSearchProps>;
-  /** The sort-by choice on a phone. */
-  readonly SortSelect: ComponentType<KitToolbarSortProps>;
-  /** The toolbar's buttons: the sort direction outlined, add-row filled. */
+  /** The toolbar's add-row button, filled. */
   readonly Button: ComponentType<KitButtonProps>;
   /** The button that opens the filters. */
   readonly FiltersButton: ComponentType<KitFiltersButtonProps>;
@@ -143,7 +125,7 @@ export interface KitToolbar {
 export function createToolbar(
   kit: KitToolbar
 ): <TRow>(props: Readonly<KitToolbarProps<TRow>>) => ReactElement {
-  const { Frame, Search, SortSelect, Button, FiltersButton, RowsPerPage } = kit;
+  const { Frame, Search, Button, FiltersButton, RowsPerPage } = kit;
   return function Toolbar<TRow>(
     props: Readonly<KitToolbarProps<TRow>>
   ): ReactElement {
@@ -152,12 +134,6 @@ export function createToolbar(
     const anchorRef = useRef<HTMLButtonElement>(null);
     const activeFilterCount =
       useFeatureState(FILTER_CHIPS_STATE)?.activeFilterCount ?? 0;
-    const sortOptions = toolbarSortOptions(
-      props.sortByOptions,
-      table.isMobile,
-      table.sortByOptions
-    );
-    const sortable = sortOptions.length > 0;
     const popover = hasFilters && filtersMode === "popover";
     const filtersButton = hasFilters ? (
       <FiltersButton
@@ -198,7 +174,6 @@ export function createToolbar(
         </>
       );
     }
-    const descending = source.sortDir === "desc";
     return (
       <Frame
         start={props.toolbarSlots?.start}
@@ -215,28 +190,10 @@ export function createToolbar(
         }
         controls={
           <>
-            {sortable && (
-              <SortSelect
-                label={labels.sortBy}
-                value={source.sortBy ?? ""}
-                options={sortOptions}
-                onValueChange={(value) =>
-                  source.setSort(value, source.sortDir ?? "asc")
-                }
-              />
-            )}
-            {table.isMobile && sortable && (
-              <Button
-                variant="outlined"
-                data-adapttable-part="sort-direction"
-                disabled={!source.sortBy}
-                onClick={() =>
-                  source.setSort(source.sortBy, descending ? "asc" : "desc")
-                }
-              >
-                {descending ? labels.sortAscending : labels.sortDescending}
-              </Button>
-            )}
+            <FeatureSlot
+              slot={SORT_CHOICE}
+              props={{ table, sortByOptions: props.sortByOptions }}
+            />
             {props.toolbar}
             {filters}
             <FeatureSlot slot={TOOLBAR_EXTRAS} props={{ labels }} />

@@ -64,7 +64,7 @@ export function groupingChoicesTests(
   choose: (name: string, option: string) => void
 ): readonly ConformanceTest[] {
   const { Table, render } = kit;
-  const { groupingPanel } = kit.features;
+  const { cards, groupingPanel } = kit.features;
   return collectConformanceTests(({ describe, it }) => {
     function mount(mobile = false) {
       render(
@@ -74,7 +74,7 @@ export function groupingChoicesTests(
           rowKey={(row) => row.id}
           urlSync={false}
           forceMobile={mobile}
-          features={[groupingPanel<Row>(["team"])]}
+          features={[cards(), groupingPanel<Row>(["team"])]}
         />
       );
     }

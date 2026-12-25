@@ -2,9 +2,11 @@
 import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
 import { createTheme, ThemeProvider } from "@mui/material";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { cardsInWindow } from "../../react/test/kit/cardsInWindow";
 import { bulkActions as bulkActionsFeature } from "./bulk-actions";
+import { cards } from "./cards";
 import { columnMenu } from "./column-menu";
 import { LoadingState } from "./components/TableSkeleton";
 import { DataTable } from "./data-table.test-utils";
@@ -26,64 +28,7 @@ const columns: ColumnDef<Row>[] = [
 ];
 const theme = createTheme();
 
-import type * as AdapterModule from "@adapttable/react/adapter";
-import {
-  TableComposition,
-  type VirtualTableRow,
-} from "@adapttable/react/adapter";
-
-vi.mock("@adapttable/react/adapter", async (importOriginal) => {
-  const actual = await importOriginal<typeof AdapterModule>();
-  return { ...actual, TableComposition: vi.fn(actual.TableComposition) };
-});
-
-const actualAdapter = await vi.importActual<typeof AdapterModule>(
-  "@adapttable/react/adapter"
-);
-
-/**
- * Force a controlled virtual window by overriding the `tableProps` the kit's
- * body receives — the body renderers read `rowEntries` exactly as from a real
- * virtualizer.
- */
-function mockBodyData(
-  rows: VirtualTableRow<Row>[],
-  top: number,
-  bottom: number
-) {
-  vi.mocked(TableComposition).mockImplementation(({ props, kit }) =>
-    actualAdapter.TableComposition({
-      props,
-      kit: {
-        ...kit,
-        body: (view, headerOffset, tableProps) =>
-          kit.body(
-            {
-              ...view,
-              tableProps: {
-                ...view.tableProps,
-                rowEntries: rows as never,
-                paddingTop: top,
-                paddingBottom: bottom,
-                measureElement: vi.fn(),
-              },
-            },
-            headerOffset,
-            tableProps
-          ),
-      },
-    })
-  );
-}
-
 let adapter: ReturnType<typeof createMemoryAdapter>;
-
-beforeEach(() => {
-  // Default: the real composition, so non-virtual tests run untouched.
-  vi.mocked(TableComposition).mockImplementation(
-    actualAdapter.TableComposition
-  );
-});
 
 function mount(
   override: Partial<
@@ -449,12 +394,16 @@ describe("MUI coverage gaps", () => {
   it("virtualizes mobile cards with a trailing bottom-pad spacer", () => {
     // paddingBottom > 0 → the trailing `paddingBottom > 0 &&` spacer renders
     // (MobileCards true branch). paddingTop is 0 so only the bottom spacer.
-    mockBodyData([{ row: ROWS[1]!, index: 1, key: "b" }], 0, 80);
+    const windowed = cardsInWindow(cards(), {
+      rows: [{ row: ROWS[1]!, index: 1, key: "b" }],
+      paddingTop: 0,
+      paddingBottom: 80,
+    });
     mount(
       {
         forceMobile: true,
         virtualize: true,
-        features: [virtualize()],
+        features: [windowed, virtualize()],
       },
       "infinite"
     );

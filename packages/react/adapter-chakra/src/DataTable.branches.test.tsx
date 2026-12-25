@@ -10,12 +10,13 @@ import {
   type KitTable,
   type KitTableFrameProps,
   TableComposition,
-  type VirtualTableRow,
 } from "@adapttable/react/adapter";
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { cardsInWindow } from "../../react/test/kit/cardsInWindow";
+import { cards } from "./cards";
 import { FilterDrawer } from "./components/FilterDrawer";
 import { FilterPopover } from "./components/FilterPopover";
 import { LoadingState } from "./components/TableSkeleton";
@@ -48,47 +49,12 @@ const actualCore = await vi.importActual<typeof AdapterModule>(
   "@adapttable/react/adapter"
 );
 
-/**
- * Run the real composition, then patch what the kit receives: the finished
- * view its body draws (the windowed `tableProps`, as from a real virtualizer)
- * or the regions its frame lays out (no next page to load).
- */
-function mockComposition(edit: {
-  readonly window?: {
-    readonly rows: VirtualTableRow<Row>[];
-    readonly paddingTop: number;
-    readonly paddingBottom: number;
-  };
-  readonly frame?: (props: KitTableFrameProps) => KitTableFrameProps;
-}) {
+/** Run the real composition, then patch the regions the kit's frame lays out. */
+function mockFrame(edit: (props: KitTableFrameProps) => KitTableFrameProps) {
   let Frame: KitTable["Frame"] | undefined;
   vi.mocked(TableComposition).mockImplementation(({ props, kit }) => {
-    Frame ??= (frame) => kit.Frame(edit.frame ? edit.frame(frame) : frame);
-    const { window } = edit;
-    return actualCore.TableComposition({
-      props,
-      kit: {
-        ...kit,
-        Frame,
-        body: (view, headerOffset, tableProps) =>
-          kit.body(
-            window
-              ? {
-                  ...view,
-                  tableProps: {
-                    ...view.tableProps,
-                    rowEntries: window.rows as never,
-                    paddingTop: window.paddingTop,
-                    paddingBottom: window.paddingBottom,
-                    measureElement: vi.fn(),
-                  },
-                }
-              : view,
-            headerOffset,
-            tableProps
-          ),
-      },
-    });
+    Frame ??= (frame) => kit.Frame(edit(frame));
+    return actualCore.TableComposition({ props, kit: { ...kit, Frame } });
   });
 }
 
@@ -384,17 +350,19 @@ describe("tables.tsx branches", () => {
   });
 
   it("renders trailing padding in virtualized mobile cards (paddingBottom > 0 true branch)", () => {
-    mockComposition({
-      window: {
-        rows: [{ row: ROWS[1]!, index: 1, key: "b" }],
-        paddingTop: 0,
-        paddingBottom: 40,
-      },
+    const windowed = cardsInWindow(cards(), {
+      rows: [{ row: ROWS[1]!, index: 1, key: "b" }],
+      paddingTop: 0,
+      paddingBottom: 40,
     });
-    mount({ virtualize: true, estimateCardSize: 40 }, "", {
-      mode: "infinite",
-      isMobile: true,
-    });
+    mount(
+      { virtualize: true, estimateCardSize: 40, features: [windowed] },
+      "",
+      {
+        mode: "infinite",
+        isMobile: true,
+      }
+    );
     expect(screen.getByText("Bob")).toBeInTheDocument();
   });
 });
@@ -457,7 +425,7 @@ describe("DataTable.tsx branches", () => {
   it("hides the load-more affordance when the body data says it cannot load more", () => {
     // canLoadMore=false (paged mode / error in core) reaches the frame as no
     // load-more region, even when the source reports a next page.
-    mockComposition({ frame: (frame) => ({ ...frame, loadMore: undefined }) });
+    mockFrame((frame) => ({ ...frame, loadMore: undefined }));
     mount({}, "limit=1", { mode: "infinite" });
     expect(
       screen.queryByRole("button", { name: defaultLabels.loadMore })

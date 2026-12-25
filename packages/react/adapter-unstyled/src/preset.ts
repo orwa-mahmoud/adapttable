@@ -27,6 +27,7 @@ import { createAdapterStandardFeatures } from "@adapttable/react/adapter";
 export type { StandardFeatureOptions } from "@adapttable/react/adapter";
 
 import { bulkActions } from "./bulk-actions";
+import { cards } from "./cards";
 import { columnMenu } from "./column-menu";
 import { densityChooser } from "./density";
 import { exportCsv } from "./export";
@@ -43,6 +44,7 @@ import { statusBar } from "./status-bar";
 
 /** The features a good table has by default. @public */
 export const standardFeatures = createAdapterStandardFeatures({
+  cards,
   columnMenu,
   densityChooser,
   exportCsv,

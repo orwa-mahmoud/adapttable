@@ -397,6 +397,7 @@ describe("adapter feature assembly", () => {
 
   it("builds the standard preset from the families and adds only options", () => {
     const standardFeatures = createAdapterStandardFeatures({
+      cards: () => ({ id: "cards" }),
       columnMenu: () => ({ id: "column-menu" }),
       densityChooser: () => ({ id: "density" }),
       exportCsv: () => ({ id: "export-csv" }),
@@ -413,8 +414,9 @@ describe("adapter feature assembly", () => {
       savedViews,
     });
 
-    // The column-layout family, the other fixed members, then header filters.
+    // The cards, the column-layout family, the other fixed members, then header filters.
     expect(standardFeatures().map((feature) => feature.id)).toEqual([
+      "cards",
       "column-menu",
       "resizable-columns",
       "fit-columns",
@@ -434,6 +436,7 @@ describe("adapter feature assembly", () => {
         savedViews: { storageKey: "views" },
       }).map((feature) => feature.id)
     ).toEqual([
+      "cards",
       "column-menu",
       "resizable-columns",
       "fit-columns",

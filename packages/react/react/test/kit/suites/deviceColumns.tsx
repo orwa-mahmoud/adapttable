@@ -49,7 +49,7 @@ export function deviceColumnsTests(
   kit: ReactKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: DataTable, render } = kit;
-  const { cellNavigation, columnMenu, exportCsv, findInTable, tree } =
+  const { cards, cellNavigation, columnMenu, exportCsv, findInTable, tree } =
     kit.features;
   type Features = NonNullable<Parameters<typeof DataTable<Row>>[0]["features"]>;
 
@@ -65,7 +65,7 @@ export function deviceColumnsTests(
         rowKey={(row) => row.id}
         urlSync={false}
         forceMobile={mobile}
-        features={features}
+        features={[cards(), ...features]}
         defaultColumnLayout={defaultColumnLayout}
       />
     );

@@ -42,6 +42,7 @@ export function mobileSortTests(
                 columns={columns}
                 rowKey={(row) => row.id}
                 forceMobile
+                features={[kit.features.cards()]}
                 dir={dir}
               />
             );
