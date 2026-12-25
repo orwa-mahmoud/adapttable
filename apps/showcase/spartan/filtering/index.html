@@ -202,7 +202,6 @@ const columns: ColumnDef&lt;Person&gt;[] = [
       [data]=&quot;rows()&quot;
       [columns]=&quot;columns&quot;
       [rowKey]=&quot;rowKey&quot;
-      filtersMode=&quot;popover&quot;
       [features]=&quot;features&quot;
     /&gt;
   `,
@@ -212,7 +211,7 @@ export class People {
   readonly columns = columns;
   readonly rowKey = (row: Person) =&gt; row.id;
   readonly features = [
-    filters([]),
+    filters([], { mode: &quot;popover&quot; }),
     headerFilters(),
     urlState({ key: &quot;f&quot; }),
   ];

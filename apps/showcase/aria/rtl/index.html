@@ -194,7 +194,6 @@ import { filters } from &quot;@adapttable/angular-aria/filters&quot;;
     &lt;adapt-data-table
       [data]=&quot;rows()&quot; [columns]=&quot;columns()&quot; [rowKey]=&quot;rowKey&quot;
       [dir]=&quot;dir&quot; [labels]=&quot;labels&quot; [features]=&quot;features&quot;
-      filtersMode=&quot;popover&quot;
     /&gt;
   `,
 })
@@ -204,7 +203,11 @@ export class ArabicPeople {
   readonly rowKey = (row: Person) =&gt; row.id;
   readonly dir = getDirection(&quot;ar&quot;);
   readonly labels = getLabels(&quot;ar&quot;);
-  readonly features = [filters([{ key: &quot;name&quot;, type: &quot;text&quot;, label: &quot;الاسم&quot; }])];
+  readonly features = [
+    filters([{ key: &quot;name&quot;, type: &quot;text&quot;, label: &quot;الاسم&quot; }], {
+      mode: &quot;popover&quot;,
+    }),
+  ];
 }</code></pre>
         <h2>Install</h2>
         <pre><code>pnpm add @adapttable/angular-aria @adapttable/angular @angular/aria@^22.2.1 @angular/cdk@^22.2.1</code></pre>

@@ -170,6 +170,7 @@
         <p><code>locale=&quot;ar&quot;</code> sets the strings and the direction. The table and the popover are shadcn.</p>
         <h2>The code</h2>
         <pre><code>import { DataTable } from &quot;@adapttable/shadcn&quot;;
+import { filters } from &quot;@adapttable/shadcn/filters&quot;;
 
 export function People({ rows, columns }) {
   return (
@@ -178,7 +179,11 @@ export function People({ rows, columns }) {
       columns={columns}
       rowKey={(row) =&gt; row.id}
       locale=&quot;ar&quot;
-      filtersMode=&quot;popover&quot;
+      features={[
+        filters([{ key: &quot;name&quot;, type: &quot;text&quot;, label: &quot;الاسم&quot; }], {
+          mode: &quot;popover&quot;,
+        }),
+      ]}
     /&gt;
   );
 }</code></pre>

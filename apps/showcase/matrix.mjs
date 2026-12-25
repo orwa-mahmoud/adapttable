@@ -2170,7 +2170,6 @@ const columns: ColumnDef<Person>[] = [
       [data]="rows()"
       [columns]="columns"
       [rowKey]="rowKey"
-      filtersMode="popover"
       [features]="features"
     />
   \`,
@@ -2180,7 +2179,7 @@ export class People {
   readonly columns = columns;
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
-    filters([]),
+    filters([], { mode: "popover" }),
     headerFilters(),
     urlState({ key: "f" }),
   ];
@@ -2260,8 +2259,7 @@ export function People({ rows }) {
       data={rows}
       columns={columns}
       rowKey={(row) => row.id}
-      features={[filters([]), urlState({ key: "f" })]}
-      filtersMode="popover"
+      features={[filters([], { mode: "popover" }), urlState({ key: "f" })]}
     />
   );
 }`,
@@ -2937,7 +2935,6 @@ import { filters } from "{pkg}/filters";
     <adapt-data-table
       [data]="rows()" [columns]="columns()" [rowKey]="rowKey"
       [dir]="dir" [labels]="labels" [features]="features"
-      filtersMode="popover"
     />
   \`,
 })
@@ -2947,7 +2944,11 @@ export class ArabicPeople {
   readonly rowKey = (row: Person) => row.id;
   readonly dir = getDirection("ar");
   readonly labels = getLabels("ar");
-  readonly features = [filters([{ key: "name", type: "text", label: "الاسم" }])];
+  readonly features = [
+    filters([{ key: "name", type: "text", label: "الاسم" }], {
+      mode: "popover",
+    }),
+  ];
 }`,
       vue: `<script setup lang="ts">
 import { getDirection } from "@adapttable/i18n";
@@ -2990,6 +2991,7 @@ const features = [
     ],
     card: "Arabic strings, a flipped axis, and a popover that opens from the right edge.",
     snippet: `import { DataTable } from "{pkg}";
+import { filters } from "{pkg}/filters";
 
 export function People({ rows, columns }) {
   return (
@@ -2998,7 +3000,11 @@ export function People({ rows, columns }) {
       columns={columns}
       rowKey={(row) => row.id}
       locale="ar"
-      filtersMode="popover"
+      features={[
+        filters([{ key: "name", type: "text", label: "الاسم" }], {
+          mode: "popover",
+        }),
+      ]}
     />
   );
 }`,

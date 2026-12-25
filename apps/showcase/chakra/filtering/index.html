@@ -189,8 +189,7 @@ export function People({ rows }) {
       data={rows}
       columns={columns}
       rowKey={(row) =&gt; row.id}
-      features={[filters([]), urlState({ key: &quot;f&quot; })]}
-      filtersMode=&quot;popover&quot;
+      features={[filters([], { mode: &quot;popover&quot; }), urlState({ key: &quot;f&quot; })]}
     /&gt;
   );
 }</code></pre>
