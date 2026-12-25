@@ -146,19 +146,20 @@ checkboxes. A table that wants them composes `selection()` or `bulkActions()`:
 The codemod adds `selection()`, so the table keeps its checkboxes. Take it out
 where they were not wanted.
 
-## Row actions and row pins come from the kit
+## Row buttons and checkboxes come from the kit
 
-`rowActions()` and `rowPinning()` bring the kit's buttons and row menu, from the
-kit's own entries. The factories of the same names on `@adapttable/react/features`
-draw none:
+`selection()`, `bulkActions()`, `rowActions()` and `rowPinning()` bring the kit's
+checkboxes, buttons and row menu, from the kit's own entries. The factories of the
+same names on `@adapttable/react/features` draw none:
 
 ```diff
-- import { rowActions, rowPinning } from "@adapttable/react/features";
+- import { rowActions, selection } from "@adapttable/react/features";
 + import { rowActions } from "@adapttable/mantine/row-actions";
-+ import { rowPinning } from "@adapttable/mantine/row-pinning";
++ import { selection } from "@adapttable/mantine/selection";
 ```
 
 The codemod moves the imports in a file that names one kit, and names the others.
+The headless `useDataTable` keeps its own selection.
 
 ## Notices of features that cannot run
 
@@ -191,6 +192,7 @@ A kit built on `@adapttable/react/adapter` hands its cards to a feature:
 | `createToolbar({ Search, … })`                                                         | `createAdapterSearchFeature(SearchField)`, the kit's `search()`                                                                           |
 | `searchValue`, `setSearchValue` and `getSearchInputProps()` on the `table` a kit reads | the input attributes `search()` hands the field; the headless `useDataTable` keeps all three                                              |
 | `RowActions` of `createDesktopTable` and `createMobileCards`                           | `createAdapterRowActionsFeature(RowActions)` and `createAdapterRowPinningFeature(RowActions)`                                             |
+| `Checkbox` of `createDesktopTable`                                                     | `createAdapterSelectionFeature(Checkbox)` and `createAdapterBulkActionsFeature({ Checkbox, BulkBar })`                                    |
 | `KitRowActionsProps`                                                                   | `RowActionButtonsProps`                                                                                                                   |
 | `createToolbar({ FiltersButton, filtersPopover, … })`                                  | `createFiltersControl({ FiltersButton, filtersPopover })`, passed to `createAdapterFiltersFeature` as `FiltersControl`, a required member |
 | `TableChrome.featureNotices` in every table                                            | filled by the features a notice is about; empty with `statusBar()` or `selectionStats()` alone                                            |
