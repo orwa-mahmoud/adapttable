@@ -717,6 +717,30 @@ describe("what the table refuses", () => {
     ).toBe("|none:budget");
   });
 
+  it("gives one configuration one fingerprint, whatever order it is written in", () => {
+    const column = (key: string): ColumnMetadata<Row> => ({
+      key,
+      aggregatable: { default: "sum", operations: ["sum", "avg"] },
+    });
+    const columns = ["cost", "budget", "seats", "load"].map(column);
+    const key = serializeAggregationDerivedKey<Row>({
+      columns,
+      overrides: { seats: "none", load: "none", cost: "avg" },
+    });
+    expect(key).toBe(
+      serializeAggregationDerivedKey<Row>({
+        columns: [...columns].reverse(),
+        overrides: { cost: "avg", load: "none", seats: "none" },
+      })
+    );
+    expect(key).not.toBe(
+      serializeAggregationDerivedKey<Row>({
+        columns,
+        overrides: { seats: "none", cost: "avg" },
+      })
+    );
+  });
+
   it("does not keep a computed key from a different dataset", () => {
     const columns: ColumnMetadata<Row>[] = [
       { key: "budget", aggregatable: { operations: ["sum"] } },

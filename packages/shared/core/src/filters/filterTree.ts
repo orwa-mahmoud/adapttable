@@ -68,20 +68,23 @@ export function evaluateFilterTree<TRow>(
   return prepareFilterTree(tree, defs, registry)?.(row) ?? true;
 }
 
-/** One condition with its definition, rule and filter values resolved. */
+/**
+ * One condition with its definition, rule and filter values resolved;
+ * `undefined` when it keeps every row.
+ */
 function prepareCondition<TRow>(
   condition: QueryCondition,
   defs: readonly FilterDef<TRow>[],
   registry: FilterTypeRegistry
-): (row: TRow) => boolean {
+): RowTest<TRow> {
   const def = defs.find((item) => item.key === condition.key);
-  const test =
+  return (
     def &&
     rowTest(
       filterPredicate(def, registry),
       conditionToExtra(def, condition, registry)
-    );
-  return test ?? (() => true);
+    )
+  );
 }
 
 /**
@@ -98,10 +101,13 @@ export function prepareFilterTree<TRow>(
   if (!settled) return undefined;
   const parts = settled.conditions.map((node) =>
     isFilterGroup(node)
-      ? (prepareFilterTree(node, defs, registry) ?? (() => true))
+      ? prepareFilterTree(node, defs, registry)
       : prepareCondition(node, defs, registry)
   );
-  return settled.combinator === "and"
-    ? everyTest(parts)
-    : (row) => parts.some((part) => part(row));
+  if (settled.combinator === "and") return everyTest(parts);
+  const active = parts.filter((part) => part !== undefined);
+  // One part that keeps every row keeps them all.
+  return active.length < parts.length
+    ? undefined
+    : (row) => active.some((part) => part(row));
 }

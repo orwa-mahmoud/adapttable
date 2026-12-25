@@ -172,6 +172,35 @@ describe("editing state after a rekey", () => {
     expect(dirty.getSnapshot().cells.size).toBe(0);
   });
 
+  it("moves a row's validation message to its new id", async () => {
+    const store = createEditValidationStore<Row>({
+      validateRow: (row) => (row.title === "" ? "Give it a title" : undefined),
+    });
+    for (const row of ROWS) {
+      await store.check({
+        target: { rowId: row.id, columnKey: "title" },
+        value: "",
+        row,
+      });
+    }
+    store.rekey(moves);
+    expect([...store.getSnapshot().rowErrors]).toEqual([
+      ["a2", "Give it a title"],
+      ["b", "Give it a title"],
+    ]);
+  });
+
+  it("leaves the marks of other rows as they were, and tells nobody", () => {
+    const marks = createDirtyCellStore({ enabled: true });
+    marks.mark("b", "title");
+    const before = marks.getSnapshot();
+    const heard = vi.fn();
+    marks.subscribe(heard);
+    marks.rekey(moves);
+    expect(marks.getSnapshot()).toBe(before);
+    expect(heard).not.toHaveBeenCalled();
+  });
+
   it("forgets the unsaved and failed marks of a row the log removed", async () => {
     const removed = rowRekeyMoves(
       applyRowPatchesWithLog(

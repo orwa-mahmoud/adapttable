@@ -367,6 +367,15 @@ describe("recordingCellEdit", () => {
     expect(history.getSnapshot()).toEqual({ past: 0, future: 0 });
   });
 
+  it("takes back an edit the host applied at once", () => {
+    const { history, onCellEdit } = setup();
+    const channel = recordingCellEdit<Person>(() => "applied", history.record)!;
+    expect(channel(ADA, "name", "Augusta")).toBe("applied");
+    expect(history.getSnapshot()).toEqual({ past: 1, future: 0 });
+    expect(history.undo()).toBe(1);
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(ADA, "name", "Ada");
+  });
+
   it("is absent without a channel", () => {
     expect(recordingCellEdit(undefined, vi.fn())).toBeUndefined();
   });

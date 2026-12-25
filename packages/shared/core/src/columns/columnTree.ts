@@ -15,6 +15,7 @@ import {
   isColumnGroupRenderKey,
   isColumnGroupStubKey,
 } from "./headerGroups";
+import { columnPathText } from "./resolveColumns";
 
 export type { GroupedHeaderAlign };
 /**
@@ -365,22 +366,21 @@ function renderColumn<TRow>(
   render: (row: TRow) => DisplayValue | undefined,
   headerTooltip: string | undefined
 ): ColumnMetadata<TRow> {
-  const text = (row: TRow): string => {
-    const value = render(row);
-    if (typeof value === "string") return value;
-    if (typeof value === "number" || typeof value === "boolean") {
-      return String(value);
-    }
-    return "";
-  };
+  const text = (value: DisplayValue | undefined): string =>
+    columnPathText(value) ?? "";
   return {
     key: `${COLUMN_GROUP_RENDER_PREFIX}${id}:${String(index)}`,
     header: "",
     headerTooltip,
     width: 180,
     // A cell reads the accessor; export, sorting and the AI read formatValue.
-    accessor: text,
-    formatValue: text,
+    // What a binding made for the cell, such as an element, goes back to it.
+    accessor: (row: TRow) => {
+      const value = render(row);
+      const drawn = typeof value === "object" && !(value instanceof Date);
+      return drawn && value !== null ? value : text(value);
+    },
+    formatValue: (row: TRow) => text(render(row)),
     group: path.length === 1 ? path[0] : path,
     sortable: false,
   };

@@ -5,11 +5,14 @@
  * to hold is that they behave — and that a composed feature's own
  * implementation replaces exactly the entry it supplies and nothing else.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnMetadata } from "../contracts/columns";
+import { resetDevWarnings } from "../utils/devWarn";
 import {
+  type AssemblyFns,
   bodyRowEntries,
+  COLUMN_GROUPS_NEED_FEATURE,
   columnSelectLabel,
   filterDefForColumn,
   LEAN_ASSEMBLY,
@@ -110,6 +113,47 @@ describe("the lean extra-row splicing", () => {
         undefined
       )
     ).toBeUndefined();
+  });
+});
+
+describe("column groups without their feature", () => {
+  beforeEach(() => {
+    resetDevWarnings();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    resetDevWarnings();
+  });
+
+  const plan = (...args: Parameters<AssemblyFns<Row>["groupedHeaderPlan"]>) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    return {
+      header: resolveAssembly<Row>().groupedHeaderPlan(...args),
+      warned: warn.mock.calls.map(([message]) => String(message)),
+    };
+  };
+  const missing = [expect.stringContaining(COLUMN_GROUPS_NEED_FEATURE)];
+
+  it("draw a flat header and say which feature is missing", () => {
+    const grouped = COLUMNS.map((column) => ({ ...column, group: "People" }));
+    expect(plan(grouped)).toEqual({ header: null, warned: missing });
+  });
+
+  it("say so for a column tree too, whose groups are declared apart", () => {
+    const groups = new Map([["people", { align: "start" as const }]]);
+    expect(plan(COLUMNS, [], false, groups)).toEqual({
+      header: null,
+      warned: missing,
+    });
+  });
+
+  it("say nothing when no column is in a group", () => {
+    const ungrouped = COLUMNS.map((column) => ({ ...column, group: "" }));
+    expect(plan(COLUMNS, [], false, new Map())).toEqual({
+      header: null,
+      warned: [],
+    });
+    expect(plan(ungrouped).warned).toEqual([]);
   });
 });
 

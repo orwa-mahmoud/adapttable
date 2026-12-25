@@ -57,6 +57,24 @@ describe("projectFeatureHosts", () => {
     first.dispose();
     expect(projected.commands).toHaveLength(2);
   });
+
+  it("gives a name two features register to the later one", () => {
+    const first = new LiveFeatureHost();
+    const second = new LiveFeatureHost();
+    const count = (values: readonly unknown[]) => values.length;
+    const last = (values: readonly unknown[]) => String(values.at(-1));
+    const early = () => "early";
+    const late = () => "late";
+    first.registerAggregator("pick", count);
+    first.registerAggregator("count", count);
+    second.registerAggregator("pick", last);
+    first.registerEditor("rating", early);
+    second.registerEditor("rating", late);
+    const projected = projectFeatureHosts([first, second]);
+    expect(projected.aggregators.get("pick")).toBe(last);
+    expect(projected.aggregators.get("count")).toBe(count);
+    expect(projected.editors.get("rating")).toBe(late);
+  });
 });
 
 describe("invokeCleanups", () => {

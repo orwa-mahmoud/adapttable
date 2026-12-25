@@ -95,6 +95,22 @@ describe("group functions of a reactive binding", () => {
   });
 });
 
+describe("a projection over renewed group functions", () => {
+  it("still orders and keeps the groups as the host's functions say", () => {
+    const shown = (functions: Parameters<typeof groupFunctionsAnew<Row>>[0]) =>
+      project(groupFunctionsAnew<Row>(functions)).model?.entries.flatMap(
+        (entry) => (entry.kind === "group" ? [entry.value] : [])
+      );
+    expect(shown({})).toEqual(["a", "b"]);
+    expect(
+      shown({ groupSort: (a, b) => b.label.localeCompare(a.label) })
+    ).toEqual(["b", "a"]);
+    expect(shown({ groupFilter: (group) => group.value !== "a" })).toEqual([
+      "b",
+    ]);
+  });
+});
+
 describe("projectGrouping", () => {
   it("groups the full filtered set and warns only when the source cannot", () => {
     const open = project({
@@ -189,6 +205,34 @@ describe("projectGrouping", () => {
     expect(before).toBe(1);
     expect(after).toBe(2);
     stop();
+  });
+
+  it("folds nested groups below the depth a reader asks for", () => {
+    const store = createControllableStore<ReadonlySet<string>>(new Set());
+    const nested = () =>
+      project({
+        groupByKeys: ["team", "budget"],
+        collapsedGroupIds: store.getSnapshot(),
+      }).model;
+    const commands = groupingCollapseCommands(
+      nested()?.openGroups ?? [],
+      groupCollapseActions(store)
+    );
+    const drawn = () => {
+      const entries = nested()?.entries ?? [];
+      return {
+        groups: entries.filter((entry) => entry.kind === "group").length,
+        rows: entries.filter((entry) => entry.kind === "row").length,
+      };
+    };
+    // Two teams, and three budgets inside them.
+    expect(drawn()).toEqual({ groups: 5, rows: 3 });
+    commands.collapseToDepth(1);
+    expect(drawn()).toEqual({ groups: 5, rows: 0 });
+    commands.collapseToDepth(0);
+    expect(drawn()).toEqual({ groups: 2, rows: 0 });
+    commands.expandAll();
+    expect(drawn()).toEqual({ groups: 5, rows: 3 });
   });
 
   it("widens only while a model exists, and an inactive view ignores writes", () => {

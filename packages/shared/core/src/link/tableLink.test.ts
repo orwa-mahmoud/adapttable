@@ -33,6 +33,35 @@ describe("createTableLink", () => {
     expect(heard).toEqual(["first", "first", "late"]);
   });
 
+  it("ends every listener on the view a listener published in answer", () => {
+    const link = createTableLink<{ id: string }>();
+    const view = (id: string) =>
+      ({ rows: [{ id }] }) as unknown as TableRuntimeView<{ id: string }>;
+    const first = view("1");
+    const answer = view("2");
+    const seen: string[] = [];
+    const see = (name: string) => {
+      seen.push(`${name}:${link.current() === answer ? "answer" : "first"}`);
+    };
+    link.subscribe(() => {
+      see("host");
+      link.publish(answer);
+    });
+    link.subscribe(() => {
+      see("panel");
+    });
+    link.publish(first);
+    expect(link.current()).toBe(answer);
+    expect(link.revision()).toBe(2);
+    // Told again once the first round ends, never in the middle of it.
+    expect(seen).toEqual([
+      "host:first",
+      "panel:answer",
+      "host:answer",
+      "panel:answer",
+    ]);
+  });
+
   it("lets one owner claim the link and refuses a second", () => {
     const link = createTableLink<unknown>();
     const first = {};
