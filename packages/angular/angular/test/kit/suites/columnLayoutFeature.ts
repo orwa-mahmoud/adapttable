@@ -219,14 +219,18 @@ export function columnLayoutFeatureTests(
         expect(warned()).not.toContain(NOTICE);
       });
 
-      it("applies display names on every table, without a notice", async () => {
-        const root = await draw(
-          { defaultColumnLayout: { names: { name: "Account owner" } } },
-          { features: [] }
-        );
+      it("applies the layout's display names with a layout feature alone", async () => {
+        const layout = {
+          defaultColumnLayout: { names: { name: "Account owner" } },
+        };
+        const named = await draw(layout);
+        expect(head(named, "name").textContent).toContain("Account owner");
+        expect(warned()).not.toContain("the names of a column layout");
 
-        expect(head(root, "name").textContent).toContain("Account owner");
-        expect(warned()).not.toContain(NOTICE);
+        const plain = await draw(layout, { features: [] });
+        expect(head(plain, "name").textContent).not.toContain("Account owner");
+        expect(warned()).toContain("the names of a column layout");
+        expect(warned()).toContain("`columnLayout()`");
       });
     });
   });

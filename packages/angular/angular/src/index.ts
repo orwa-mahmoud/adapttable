@@ -44,6 +44,13 @@ export {
   columnLayoutFor,
   type ColumnLayoutOptions,
 } from "./columns/columnLayout";
+export type { ColumnLayoutDrawing } from "./columns/columnLayoutDrawing";
+export {
+  type ColumnHeaderEntry,
+  groupedHeader,
+  type GroupHeaderEntry,
+  type HeaderEntry,
+} from "./columns/groupedHeader";
 export {
   type DataTable,
   type DataTableLeanOptions,
@@ -190,6 +197,7 @@ export {
   type GroupCollapseState,
   injectGroupCollapse,
 } from "./grouping/groupCollapse";
+export { GROUPED_LAYOUT, type GroupedLayout } from "./grouping/groupedLayout";
 export {
   groupHeaders,
   type GroupHeadersInput,
@@ -345,6 +353,7 @@ export {
   type NestedTableFor,
   type RowDetailContext,
 } from "./tree/nestedTableContracts";
+export type { TreeCellRequest, TreeDrawing } from "./tree/treeDrawing";
 export {
   injectTreeExpansion,
   type TreeExpansionOptions,

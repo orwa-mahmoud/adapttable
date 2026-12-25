@@ -9,6 +9,7 @@ import {
   type AdaptTableFeature,
   columnLayoutFor,
   FEATURE_IMPLEMENTATIONS,
+  groupedHeader,
   injectDensity,
   injectFullscreen,
   type MaybeSignalOptional,
@@ -327,6 +328,15 @@ function layoutFeature(base: AdaptTableFeature): AdaptTableFeature {
   );
 }
 
+/** A feature that draws the columns' groups brings their header rows. */
+function groupedFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.groupedHeader,
+    groupedHeader
+  );
+}
+
 /**
  * The Columns menu: show, hide, reorder, pin, rename and auto-size columns.
  *
@@ -377,7 +387,7 @@ export function resizableColumns(): AdaptTableFeature {
  * @public
  */
 export function collapsibleColumnGroups(): AdaptTableFeature {
-  return layoutFeature(coreCollapsibleColumnGroups());
+  return groupedFeature(layoutFeature(coreCollapsibleColumnGroups()));
 }
 
 /**
@@ -390,7 +400,7 @@ export function collapsibleColumnGroups(): AdaptTableFeature {
  * @public
  */
 export function columnGroups(): AdaptTableFeature {
-  return coreColumnGroups();
+  return groupedFeature(coreColumnGroups());
 }
 
 /**

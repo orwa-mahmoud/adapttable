@@ -1,6 +1,7 @@
 import {
   type AdaptTableFeature,
   FEATURE_IMPLEMENTATIONS,
+  GROUPED_LAYOUT,
   groupHeaders,
   type GroupingImplementation,
   groupingModel,
@@ -51,12 +52,16 @@ export function withGrouping<
   return withFeatureCode(
     withFeatureCode(
       withFeatureCode(
-        withFrontendRowModel(withFeatureNotices(feature), createTableEngine),
-        FEATURE_IMPLEMENTATIONS.grouping,
-        GROUPING_IMPLEMENTATION
+        withFeatureCode(
+          withFrontendRowModel(withFeatureNotices(feature), createTableEngine),
+          FEATURE_IMPLEMENTATIONS.grouping,
+          GROUPING_IMPLEMENTATION
+        ),
+        FEATURE_IMPLEMENTATIONS.groupingModel,
+        groupingModel
       ),
-      FEATURE_IMPLEMENTATIONS.groupingModel,
-      groupingModel
+      FEATURE_IMPLEMENTATIONS.groupedLayout,
+      GROUPED_LAYOUT
     ),
     FEATURE_IMPLEMENTATIONS.groupHeaders,
     groupHeaders

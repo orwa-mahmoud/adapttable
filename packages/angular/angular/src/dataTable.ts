@@ -5,7 +5,6 @@
  * its own markup and applies the attributes with {@link AdaptAttrs}.
  */
 import {
-  autoSizeColumns,
   type ColumnGroupRecord,
   type Direction,
   pageSizeOptions,
@@ -18,7 +17,6 @@ import {
   visibleColumns,
 } from "@adapttable/core";
 import {
-  applyColumnNames,
   type AssemblyFns,
   bodyCanLoadMore,
   cardPositionAttributes,
@@ -43,7 +41,6 @@ import {
   featureLabelsOf,
   type FeatureListEntry,
   fetchNextBodyPage,
-  fittedPinOffset,
   gridCellAttributes,
   gridColumnHeaderAttributes,
   gridContainerAttributes,
@@ -54,14 +51,11 @@ import {
   nextSortLevels,
   type PaginationControl,
   paginationSlots,
-  PIN_Z,
-  pinnedCellStyle,
   resolveAssembly,
   resolveTableLabels,
   responsiveColumns,
   rowAttributes,
   sameItems,
-  SCROLLED_CELL_STYLE,
   SEARCH_DEBOUNCE_MS,
   sortButtonAttributes,
   sourceWindowStart,
@@ -176,8 +170,7 @@ export interface DataTableOptions<TRow> extends ColumnLayoutOptions {
 export interface DataTableLeanOptions<TRow> extends DataTableOptions<TRow> {
   /**
    * The live column layout a composed layout feature brings. While it is
-   * `undefined`, the table draws the declared columns under the display names
-   * of `columnLayout` or `defaultColumnLayout`.
+   * `undefined`, the table draws the columns as they are declared.
    */
   readonly liveColumnLayout: Signal<ColumnLayout<TRow> | undefined>;
   /**
@@ -337,7 +330,8 @@ export interface DataTable<TRow> {
   readonly clearSearchAndFilters: () => void;
   /**
    * Size every visible column to its rendered content, measured under
-   * `root`, and keep the widths in the layout.
+   * `root`, and keep the widths in the layout. A table whose features apply
+   * no layout keeps its widths.
    */
   readonly autoSizeColumns: (root: Element | null) => void;
   /** Size one column to its rendered content. */
@@ -519,17 +513,9 @@ function dataTableWith<TRow>(
       return collapsibleGroups();
     },
   });
-  // Without a layout feature the columns stay as declared, under the display
-  // names of the layout the table was given.
-  const passedNames = computed(
-    () =>
-      (
-        (options.columnLayout && readMaybe(options.columnLayout)) ??
-        options.defaultColumnLayout
-      )?.names
-  );
+  // Without a layout feature the columns stay as declared.
   const declaredLayout = computed((): ColumnLayout<TRow> =>
-    declaredColumnLayout(applyColumnNames(allColumns(), passedNames()))
+    declaredColumnLayout(allColumns())
   );
   const layout = computed(() => liveLayout() ?? declaredLayout());
   // The scroll box's width, reported by the desktop table while it is needed.
@@ -592,18 +578,36 @@ function dataTableWith<TRow>(
   }));
   // Pins that would cover each other in the scroll box stand down.
   const pinOffset = computed(() =>
-    fittedPinOffset(columns(), layout().pinOffset, widths(), boxWidth())
+    layout().drawing?.fittedPins(
+      columns(),
+      layout().pinOffset,
+      widths(),
+      boxWidth()
+    )
   );
-  /** A pinned column's sticky style, at the header's layer or the body's. */
-  const pinStyle = (key: string, header: boolean): CssProperties => ({
-    ...(pinnedCellStyle(
-      pinOffset()(key),
-      header ? PIN_Z.headerPinned : PIN_Z.body
-    ) ??
-      (Object.keys(layout().state.pinned).length > 0
-        ? SCROLLED_CELL_STYLE
-        : undefined)),
-  });
+  /** A pinned column's mark and sticky style, over the cell's own style. */
+  const pinAttrs = (
+    key: string,
+    header: boolean,
+    style: CssProperties | undefined
+  ): Attrs => {
+    const offset = pinOffset()?.(key);
+    const { drawing, state } = layout();
+    return {
+      "data-pinned": offset?.side,
+      style: {
+        ...style,
+        ...drawing?.pinStyle(offset, state.pinned, header),
+      },
+    };
+  };
+
+  const sizeToContent = (
+    root: Element | null,
+    keys: readonly string[]
+  ): void => {
+    layout().drawing?.autoSize(root, keys, layout().setWidth);
+  };
 
   const search = computed(() => source().search);
   const commitTerm = (term: string): void => {
@@ -674,8 +678,7 @@ function dataTableWith<TRow>(
           col: columnIndices().get(column.key) ?? -1,
         }
       ),
-      "data-pinned": pinOffset()(column.key)?.side,
-      style: { ...attributes.style, ...pinStyle(column.key, false) },
+      ...pinAttrs(column.key, false, attributes.style),
     };
   };
   // A cell reads its record on every check, so a column's cells share one
@@ -791,14 +794,13 @@ function dataTableWith<TRow>(
     },
     loadMore,
     autoSizeColumns: (root) => {
-      autoSizeColumns(
+      sizeToContent(
         root,
-        columns().map((column) => column.key),
-        layout().setWidth
+        columns().map((column) => column.key)
       );
     },
     autoSizeColumn: (root, key) => {
-      autoSizeColumns(root, [key], layout().setWidth);
+      sizeToContent(root, [key]);
     },
     clearFilters: () => {
       clearChromeFilters(source(), options.onClearFilters);
@@ -838,8 +840,7 @@ function dataTableWith<TRow>(
           },
           columnIndices().get(column.key) ?? -1
         ),
-        "data-pinned": pinOffset()(column.key)?.side,
-        style: { ...attributes.style, ...pinStyle(column.key, true) },
+        ...pinAttrs(column.key, true, attributes.style),
       };
     },
     sortButtonAttrs: (column) =>

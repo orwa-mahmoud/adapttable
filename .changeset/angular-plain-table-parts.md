@@ -44,6 +44,16 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   `rowPinning()`, from `@adapttable/<kit>/row-actions` and
   `@adapttable/<kit>/row-pinning`. Import `rowPinning()` from the kit, not from
   `@adapttable/angular/features`. `renderRowActions` needs one of the two.
+- Pinned columns, dragged widths, sizing to content, header renames and
+  spanning headers come with `columnLayout()`, `columnMenu()`,
+  `resizableColumns()` and `columnGroups()`. A table that uses one already
+  composes it. Add `columnLayout()` where a table is given a `columnLayout` or
+  `defaultColumnLayout` and uses none of them. In a kit of your own,
+  `AdaptDesktopSlots.headerRename` is gone: fill `COLUMN_HEADER_RENAME` from the kit's `columnMenu()`, and
+  `AdaptColumnHeaderRename` takes one `props` input.
+- Grouped rows come with `grouping()` or `groupingPanel()`, and tree rows with
+  `tree()`. A source whose `groupBy` asks for groups draws flat rows without
+  them, and says so in development.
 - A table's address comes with `urlState()` from `@adapttable/<kit>/url-state`.
   `urlState({ key, adapter })` replaces the inputs `[urlKey]` and `[urlSync]`;
   a table without it keeps its view in memory, as `[urlSync]="false"` did. Add

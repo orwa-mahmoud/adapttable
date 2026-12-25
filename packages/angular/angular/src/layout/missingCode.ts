@@ -8,6 +8,7 @@ import {
   featureImplementation,
 } from "@adapttable/angular";
 import {
+  type AssemblyFns,
   devWarn,
   FILTERS_CONTROL,
   missingFeature,
@@ -24,6 +25,7 @@ const OPTIONS: readonly (readonly [
 ])[] = [
   ["filters", "filtersView"],
   ["headerFilters", "filtersView"],
+  ["resizableColumns", "columnLayout"],
   ["densityChooser", "density"],
   ["fullscreen", "fullscreen"],
   ["renderRowDetail", "rowDetailModel", "rowDetail"],
@@ -74,6 +76,7 @@ export function warnMissingCode(
       );
     }
   }
+  if (!brought("groupedHeader")) warnUndrawnGroups(options);
   if (!brought("selectionCheckbox")) warnUndrawnSelection(options);
   for (const [code, model] of MODELS) {
     if (brought(code) && !brought(model)) warnFiledByHand(code);
@@ -95,6 +98,18 @@ export function warnMissingCode(
       })
     );
   warnWithoutWiring(features);
+}
+
+/** Name the header planner that no feature draws the rows of. */
+function warnUndrawnGroups(options: Readonly<Record<string, unknown>>): void {
+  const assembly = options.assembly as Partial<AssemblyFns> | undefined;
+  devWarn(() =>
+    missingFeature({
+      feature: "columnGroups",
+      entry: "/column-groups",
+      uses: { groupedHeaderPlan: assembly?.groupedHeaderPlan },
+    })
+  );
 }
 
 /** Name the selection options that no kit feature draws a checkbox for. */
