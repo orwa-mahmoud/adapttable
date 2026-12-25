@@ -26,7 +26,7 @@ page covers the second pattern.
 
 ## Example — the root table
 
-`@acme/ui` stands for your kit. `DesktopTable`, `MobileCards`, `Toolbar` and
+`@acme/ui` stands for your kit. `DesktopTable`, `Toolbar` and
 `Pager` are the adapter's own files (see
 [the worked reference](#the-worked-reference--adapttableunstyled)).
 
@@ -85,7 +85,6 @@ import {
 } from "@adapttable/react/adapter";
 
 import { DesktopTable } from "./components/DesktopTable";
-import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/Pager";
 import { Toolbar } from "./components/Toolbar";
 import type { DataTableProps } from "./types";
@@ -144,12 +143,7 @@ const kit: KitTable = {
   windowsLongLists: true,
   Frame,
   toolbar: (props) => <Toolbar {...props} />,
-  body: (view) =>
-    view.chrome.body === "mobile" ? (
-      <MobileCards {...view.tableProps} />
-    ) : (
-      <DesktopTable {...view.tableProps} />
-    ),
+  body: (view) => <DesktopTable {...view.tableProps} />,
   skeleton: (_rows, _columns, labels) => <Spinner label={labels.loading} />,
   empty: (labels, onClear) => (
     <p data-adapttable-part="empty">
@@ -184,12 +178,14 @@ the slots where it wants them:
 
 ```tsx
 // src/DataTable.tsx
-import { Alert, Button, Spinner, TextInput } from "@acme/ui";
+import { Alert, Button, Spinner } from "@acme/ui";
 import {
+  CARDS_BODY,
   DataTableShellView,
   FeatureHostProvider,
   FeatureProviders,
   FeatureSlot,
+  SEARCH_FIELD,
   STATUS_BAR,
   TableStatusAnnouncer,
   TOOLBAR_EXTRAS,
@@ -199,7 +195,6 @@ import {
 import type { ReactNode } from "react";
 
 import { DesktopTable } from "./components/DesktopTable";
-import { MobileCards } from "./components/MobileCards";
 import { Pager } from "./components/Pager";
 import type { DataTableProps } from "./types";
 
@@ -228,7 +223,7 @@ function DataTableContent<TRow>(incoming: Readonly<DataTableProps<TRow>>) {
               </p>
             ),
           desktop: <DesktopTable {...view.tableProps} />,
-          mobile: <MobileCards {...view.tableProps} />,
+          mobile: <FeatureSlot slot={CARDS_BODY} props={{ view, props }} />,
         }[chrome.body];
 
         return (
@@ -247,9 +242,13 @@ function DataTableContent<TRow>(incoming: Readonly<DataTableProps<TRow>>) {
                 className={props.classNames?.toolbar}
               >
                 {props.searchable !== false && (
-                  <TextInput
-                    {...table.getSearchInputProps()}
-                    data-adapttable-part="search"
+                  <FeatureSlot
+                    slot={SEARCH_FIELD}
+                    props={{
+                      table,
+                      placeholder: props.searchPlaceholder,
+                      debounceMs: props.searchDebounceMs,
+                    }}
                   />
                 )}
                 <FeatureSlot
@@ -517,6 +516,10 @@ returns the finished factory.
 
 | Helper                               | Returns                                                                                      | Components you supply                                                                                                                                                                                                              |
 | ------------------------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createAdapterCardsFeature`          | `cards`                                                                                      | `Cards`, `SortChoice`                                                                                                                                                                                                              |
+| `createAdapterSearchFeature`         | `search`                                                                                     | one search field, given the input's attributes                                                                                                                                                                                     |
+| `createAdapterRowActionsFeature`     | `rowActions`                                                                                 | the buttons `createRowActionButtons` returns                                                                                                                                                                                       |
+| `createAdapterRowPinningFeature`     | `rowPinning`                                                                                 | the same buttons                                                                                                                                                                                                                   |
 | `createAdapterFiltersFeature`        | `filters`                                                                                    | `FiltersForm`, `ActiveFilterChips`, `FilterDrawer`, `FilterPopover`                                                                                                                                                                |
 | `createAdapterGroupingFeature`       | `grouping`                                                                                   | `GroupHeaderRow`, `GroupHeaderCard`                                                                                                                                                                                                |
 | `createAdapterGroupingPanelFeature`  | `groupingPanel`                                                                              | `GroupHeaderRow`, `GroupHeaderCard`, `GroupingPanel`                                                                                                                                                                               |
@@ -624,13 +627,13 @@ places these in
 [`kit/tableComposition.tsx`](../packages/react/react/src/kit/tableComposition.tsx),
 and a root built by hand places them itself:
 
-| Region          | Slots                                                                                                                                          |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Announcers      | `GRID_FOCUS_ANNOUNCER`, `ROW_REORDER_ANNOUNCER`                                                                                                |
-| Toolbar         | `FIND_BAR`, `FILTER_POPOVER` (wrapping the Filters button in popover mode), `SAVED_VIEWS`, `COLUMN_MENU`, `TOOLBAR_EXTRAS`                     |
-| Above the body  | `FILTER_DRAWER` (drawer mode), `ACTIVE_FILTER_CHIPS`, `BATCH_EDIT_BAR`, `AGENT_APPROVAL`, `BULK_BAR`, `COMMAND_PALETTE_LIVE`, `GROUPING_PANEL` |
-| Around the body | `SIDE_PANEL` through `OptionalSidePanel`, then `STATUS_BAR` below the footer                                                                   |
-| Filter form     | `FILTERS_FORM`, returned from the `renderAutoForm` callback                                                                                    |
+| Region          | Slots                                                                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Announcers      | `GRID_FOCUS_ANNOUNCER`, `ROW_REORDER_ANNOUNCER`                                                                                                           |
+| Toolbar         | `SEARCH_FIELD`, `SORT_CHOICE`, `FIND_BAR`, `FILTER_POPOVER` (wrapping the Filters button in popover mode), `SAVED_VIEWS`, `COLUMN_MENU`, `TOOLBAR_EXTRAS` |
+| Above the body  | `FILTER_DRAWER` (drawer mode), `ACTIVE_FILTER_CHIPS`, `BATCH_EDIT_BAR`, `AGENT_APPROVAL`, `BULK_BAR`, `COMMAND_PALETTE_LIVE`, `GROUPING_PANEL`            |
+| Around the body | `CARDS_BODY` in place of the table while the body is cards; `SIDE_PANEL` through `OptionalSidePanel`, then `STATUS_BAR` below the footer                  |
+| Filter form     | `FILTERS_FORM`, returned from the `renderAutoForm` callback                                                                                               |
 
 The root is wrapped in `ContextMenuLiveGate`, which spreads the context-menu
 region props onto it. Inside the desktop table and mobile cards, the binding's
