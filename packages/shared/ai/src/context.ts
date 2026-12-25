@@ -297,64 +297,9 @@ export function rowProvenance(
 // Named by the signatures above: the session a context is built from, the row
 // window and envelope `rowProvenance` returns, and the catalog shapes a
 // rendered context quotes. A reader writing a helper of their own needs them.
-export type {
-  AssistantSuggestion,
-  CapabilityPresentation,
-} from "./assistantContracts";
+export type { AssistantSuggestion } from "./assistantContracts";
+export type * from "./catalogTypes";
 export type { DeferralKind, DeferralReason } from "./contextSelection";
-export type {
-  ApprovalPolicy,
-  CommitPolicy,
-  RowAddressScope,
-  WritePolicy,
-} from "./keys";
-export type {
-  AgentAggregateOperation,
-  AgentAggregationColumn,
-  AgentAggregations,
-  AgentAggregationsPatch,
-  AgentApply,
-  AgentCapabilityContext,
-  AgentCapabilityDefinition,
-  AgentCapabilityKind,
-  AgentCellEdit,
-  AgentColumn,
-  AgentColumnAuthoring,
-  AgentFilter,
-  AgentFilterOption,
-  AgentLimits,
-  AgentManifest,
-  AgentManifestAggregation,
-  AgentObservation,
-  AgentPagination,
-  AgentPolicy,
-  AgentRowAddressing,
-  AgentSession,
-  ApprovalOutcome,
-  ApprovalResult,
-  ApprovalSubject,
-  CapabilityFamily,
-  CapabilityGuide,
-  CapabilityPartial,
-  CapabilityPlan,
-  CapabilityProgress,
-  CapabilityStaging,
-  CatalogEntry,
-  ExecuteError,
-  ExecuteResult,
-  JsonSchema,
-  ResolvedRow,
-  RowKeyRef,
-  RowPositionRef,
-  RowProvenanceEnvelope,
-  RowReadQuery,
-  RowRef,
-  RowWindow,
-  RowWindowRow,
-  WriteExecuteResult,
-  WriteProposal,
-  WriteRowResult,
-} from "./types";
 
 /**
  * The token budget this build is held to, or nothing.
