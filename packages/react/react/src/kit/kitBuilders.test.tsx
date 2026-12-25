@@ -13,20 +13,27 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
+import { extraRows, pinnedSummaryRows } from "../features/factories";
 import type { GroupingExtras } from "../features/grouping";
 import { rowActions } from "../features/row-actions";
 import { aggregate } from "../index";
 import {
   bulkActions,
+  cellNavigation,
+  chipFilters,
+  columnMenu,
+  commandPalette,
+  contextMenu,
   densityChooser,
   editHistory,
   editing,
   editingWithMessage,
   exportCsv,
   filters,
+  findInTable,
   fullscreen,
   groupedUndoRedoButtons,
   grouping,
@@ -34,6 +41,11 @@ import {
   type NativeTableProps,
   type Person,
   print,
+  rowDetail,
+  rowEditing,
+  rowReorder,
+  savedViews,
+  tree,
   undoRedoButtons,
 } from "./nativeKit.test-utils";
 
@@ -286,6 +298,249 @@ describe("the toolbar's extras", () => {
     expect(
       await screen.findByRole("button", { name: "Augusta" })
     ).toBeVisible();
+  });
+});
+
+describe("the toolbar's menus", () => {
+  it("opens the command palette from its button and runs a command", async () => {
+    mount({
+      url: "f_name=ada",
+      features: [
+        chipFilters([{ key: "name", type: "text", label: "Name" }]),
+        commandPalette({ button: true }),
+      ],
+    });
+    const opener = button(labels.commandPalette);
+    expect(opener).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(opener);
+    expect(opener).toHaveAttribute("aria-expanded", "true");
+    expect(part("chips")?.children).toHaveLength(2);
+    fireEvent.click(screen.getByRole("option", { name: labels.clearAll }));
+    expect(opener).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => {
+      expect(part("chips")).toBeEmptyDOMElement();
+    });
+  });
+
+  it("opens find from its button and marks the match", () => {
+    mount({ features: [findInTable()] });
+    const opener = button(labels.findInTable);
+    expect(opener).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(opener);
+    expect(opener).toHaveAttribute("aria-expanded", "true");
+    const field = screen.getByRole("searchbox", { name: labels.findInTable });
+    expect(field).toHaveFocus();
+    fireEvent.change(field, { target: { value: "bo" } });
+    const marked = document.querySelectorAll("[data-cell-match]");
+    expect(marked).toHaveLength(1);
+    expect(marked[0]).toHaveTextContent("Bob");
+  });
+
+  it("opens find on Ctrl+F once the table was pressed, and not before", () => {
+    mount({ features: [findInTable()] });
+    fireEvent.keyDown(document.body, { key: "f", ctrlKey: true });
+    expect(part("find-bar")).toBeNull();
+    fireEvent.pointerDown(screen.getByText("Bob"));
+    fireEvent.keyDown(document.body, { key: "f", ctrlKey: true });
+    expect(part("find-bar")).not.toBeNull();
+  });
+
+  it("saves the table's search as a view and brings it back", async () => {
+    const kept = new Map<string, string>();
+    mount({
+      features: [
+        savedViews({
+          storageKey: "views",
+          storage: {
+            getItem: (key) => kept.get(key) ?? null,
+            setItem: (key, value) => {
+              kept.set(key, value);
+            },
+            removeItem: (key) => {
+              kept.delete(key);
+            },
+          },
+        }),
+      ],
+    });
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "Bob" } });
+    await waitFor(() => {
+      expect(names()).toEqual(["Bob"]);
+    });
+    fireEvent.click(button(labels.savedViews));
+    fireEvent.change(screen.getByLabelText(labels.viewName), {
+      target: { value: "Mine" },
+    });
+    fireEvent.click(button(labels.saveView));
+
+    fireEvent.change(search, { target: { value: "" } });
+    await waitFor(() => {
+      expect(names()).toEqual(["Ada", "Bob", "Cy"]);
+    });
+    fireEvent.click(button("Mine"));
+    await waitFor(() => {
+      expect(names()).toEqual(["Bob"]);
+    });
+    expect(search).toHaveValue("Bob");
+  });
+
+  it("sorts by a column from the Columns menu, and opens its filter", async () => {
+    mount({
+      columns: COLUMNS.map((column) => ({
+        ...column,
+        filter: { type: "number" as const },
+      })),
+      features: [columnMenu(), filters(<p>Only active</p>)],
+    });
+    fireEvent.click(button(labels.columns));
+    const actions = `${labels.columnActions}: Age`;
+    fireEvent.click(button(actions));
+    fireEvent.click(button(labels.sortAscending));
+    await waitFor(() => {
+      expect(names()).toEqual(["Cy", "Ada", "Bob"]);
+    });
+    expect(screen.queryByText("Only active")).toBeNull();
+    fireEvent.click(button(actions));
+    fireEvent.click(button(labels.filterColumn));
+    expect(screen.getByText("Only active")).toBeInTheDocument();
+  });
+});
+
+describe("the chips of the active filters", () => {
+  const DEFS = [
+    { key: "name", type: "text", label: "Name" },
+    { key: "team", type: "text", label: "Team" },
+  ] as const;
+  const chips = () => screen.queryAllByRole("button", { name: /^Remove/ });
+
+  it("keep the focus among them when one is removed", async () => {
+    mount({ url: "f_name=ada&f_team=core", features: [chipFilters(DEFS)] });
+    expect(chips()).toHaveLength(2);
+    act(() => chips()[0]!.focus());
+    fireEvent.click(chips()[0]!);
+    await waitFor(() => {
+      expect(chips()).toHaveLength(1);
+    });
+    await waitFor(() => {
+      expect(chips()[0]).toHaveFocus();
+    });
+  });
+
+  it("clear together, and the focus stays in the table", async () => {
+    mount({ url: "f_name=ada&f_team=core", features: [chipFilters(DEFS)] });
+    const clear = button("Clear chips");
+    act(() => clear.focus());
+    fireEvent.click(clear);
+    await waitFor(() => {
+      expect(chips()).toHaveLength(0);
+    });
+    await waitFor(() => {
+      expect(part("root")).toContainElement(
+        document.activeElement as HTMLElement
+      );
+    });
+  });
+});
+
+describe("the menu a right-click opens", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  const header = (name: string) =>
+    screen.getByRole("columnheader", { name: new RegExp(name) });
+  const choose = (over: HTMLElement, name: string) => {
+    fireEvent.contextMenu(over, { clientX: 5, clientY: 5 });
+    fireEvent.click(screen.getByRole("menuitem", { name }));
+  };
+
+  it("sorts, pins and hides the column it was opened over", async () => {
+    mount({ features: [contextMenu<Person>()] });
+    choose(header("Age"), labels.sortDescending);
+    await waitFor(() => {
+      expect(names()).toEqual(["Bob", "Ada", "Cy"]);
+    });
+    choose(header("Name"), labels.pinStart);
+    expect(header("Name")).toHaveAttribute("data-pinned", "start");
+    choose(header("Name"), labels.unpin);
+    expect(header("Name")).not.toHaveAttribute("data-pinned");
+    choose(header("Name"), labels.hideColumn);
+    expect(screen.queryByRole("columnheader", { name: /Name/ })).toBeNull();
+    expect(header("Age")).toBeInTheDocument();
+  });
+
+  it("cuts the cell it was opened over, for the host to clear", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    const onCut = vi.fn();
+    mount({ features: [cellNavigation({ onCut }), contextMenu<Person>()] });
+    choose(screen.getByText("Bob"), labels.cutCells);
+    await waitFor(() => {
+      expect(onCut).toHaveBeenCalledOnce();
+    });
+    expect(writeText).toHaveBeenCalledWith("Bob");
+  });
+});
+
+describe("a phone's cards", () => {
+  const phone = (props: Partial<NativeTableProps>) =>
+    mount({ forceMobile: true, ...props });
+
+  it("open a detail inside the card", () => {
+    phone({ features: [rowDetail<Person>((row) => <p>About {row.name}</p>)] });
+    fireEvent.click(
+      screen.getAllByRole("button", { name: labels.expandRow })[1]!
+    );
+    expect(screen.getByText("About Bob").closest("[data-row-id]")).toBe(
+      screen.getByText("Bob").closest("[data-row-id]")
+    );
+    fireEvent.click(button(labels.collapseRow));
+    expect(screen.queryByText("About Bob")).toBeNull();
+  });
+
+  it("open a branch of a tree", () => {
+    phone({
+      features: [
+        tree<Person>({ getParentId: (row) => (row.id === "b" ? "a" : null) }),
+      ],
+    });
+    expect(names()).toEqual(["Ada", "Cy"]);
+    fireEvent.click(part("tree-toggle")!);
+    expect(names()).toEqual(["Ada", "Bob", "Cy"]);
+  });
+
+  it("move up and down, but not past the ends", () => {
+    const onRowReorder = vi.fn();
+    phone({ features: [rowReorder<Person>(onRowReorder)] });
+    const up = screen.getAllByRole("button", { name: labels.moveRowUp });
+    const down = screen.getAllByRole("button", { name: labels.moveRowDown });
+    expect(up[0]).toBeDisabled();
+    expect(down[2]).toBeDisabled();
+    fireEvent.click(down[0]!);
+    expect(onRowReorder.mock.calls[0]?.slice(0, 3)).toEqual([0, 1, ROWS[0]]);
+  });
+
+  it("edit a whole row in the card", () => {
+    const onRowEdit = vi.fn();
+    phone({ columns: EDITABLE, features: [rowEditing<Person>(onRowEdit)] });
+    fireEvent.click(part("row-edit-begin")!);
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "Augusta" },
+    });
+    fireEvent.click(part("row-edit-save")!);
+    expect(onRowEdit).toHaveBeenCalledExactlyOnceWith(ROWS[0], {
+      name: "Augusta",
+    });
+  });
+
+  it("end with the totals the columns have, each under its name", () => {
+    phone({
+      summaryRow: (rows) => ({
+        age: rows.reduce((sum, row) => sum + row.age, 0),
+      }),
+    });
+    expect(screen.getByTestId("totals")).toHaveTextContent(/^Age90$/);
   });
 });
 
@@ -664,6 +919,53 @@ describe("the group rows", () => {
       screen.getAllByRole("checkbox", { name: labels.selectRow })[0]!
     );
     expect(box()).toHaveAttribute("data-indeterminate");
+  });
+
+  it("selects a group from anywhere in its touch target on a phone", () => {
+    mount({
+      columns: TEAMED,
+      forceMobile: true,
+      features: [
+        grouping<Person>("team", {}),
+        bulkActions([{ key: "x", label: "X", onClick: vi.fn() }]),
+      ],
+    });
+    const target = part("group-select")!.closest("label")!;
+    expect(target).toHaveStyle({ minWidth: "44px", minHeight: "44px" });
+    fireEvent.click(target);
+    expect(part("bulk-bar")).toHaveTextContent(labels.selectedCount(2));
+  });
+
+  it("keeps the host's totals and notes among a phone's groups", () => {
+    const total = (id: string, name: string): Person => ({
+      ...ROWS[0]!,
+      id,
+      name,
+    });
+    mount({
+      columns: TEAMED,
+      forceMobile: true,
+      features: [
+        grouping<Person>("team", {}),
+        extraRows([
+          {
+            key: "note",
+            kind: "fullWidth",
+            beforeRowId: "b",
+            render: () => "On leave",
+          },
+        ]),
+        pinnedSummaryRows<Person>({
+          top: [total("t", "Everyone")],
+          bottom: [total("u", "Average")],
+        }),
+      ],
+    });
+    const cards = part("cards")!.textContent!;
+    const order = ["Everyone", "Ada", "On leave", "Bob", "Cy", "Average"];
+    const places = order.map((text) => cards.indexOf(text));
+    expect(places).not.toContain(-1);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 
   it("names each total on a phone's group card", () => {
