@@ -143,3 +143,21 @@ describe("a status strip filled without statusBar()", () => {
     expect(aboutStrip()).toEqual([]);
   });
 });
+
+describe("a row detail set without rowDetail()", () => {
+  it("opens no row and names the feature", async () => {
+    const { parts } = await mount({}, [
+      {
+        id: "row-detail",
+        apply: () => ({
+          renderRowDetail: AdaptStatusBarLive,
+          defaultExpandedRowIds: ["1"],
+        }),
+      },
+    ]);
+    expect(parts("detail-cell")).toHaveLength(0);
+    expect(
+      warned.mock.calls.filter(([text]) => String(text).includes("rowDetail()"))
+    ).toHaveLength(1);
+  });
+});

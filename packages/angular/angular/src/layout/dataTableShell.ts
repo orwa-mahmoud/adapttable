@@ -223,7 +223,7 @@ export type {
 } from "./tableSurfaceHost";
 import type { TableGrouping } from "../grouping/tableGrouping";
 import { frontendRowModelOf } from "../source/rowModel";
-import { rowDetailOver } from "../tree/tableRowDetail";
+import type { rowDetailOver } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
@@ -1881,16 +1881,21 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         paged: current.paginationMode === "paged",
       };
     });
+    const rowDetailModel = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.rowDetailModel
+    ) as typeof rowDetailOver | undefined;
     const rowDetail = resources.use(
       "detail",
       [
+        rowDetailModel,
         features.some(
           (feature) =>
             feature.id === "row-detail" || feature.id === "nested-table"
         ),
       ],
       (injector) =>
-        rowDetailOver<TRow>({ features, injector }, () => liveOptions())
+        rowDetailModel?.<TRow>({ features, injector }, () => liveOptions())
     );
     // Pinning refuses a grouped table or a tree: a nested list is not a flat
     // pin stack.

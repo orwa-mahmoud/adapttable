@@ -61,6 +61,7 @@ import { type Signal, type TemplateRef } from "@angular/core";
 import { withFeatureCode } from "../featureCode";
 import { filtersViewFor } from "../filters/filtersModel";
 import { withFeatureNotices } from "./featureNotices";
+import { withRowDetailCode } from "./rowDetail";
 import { withStatusStrip } from "./statusStrip";
 
 /**
@@ -181,6 +182,8 @@ const OPTION_CODE: Readonly<
   exportCsv: withFeatureNotices,
   rowEditing: withFeatureNotices,
   batchEditing: withFeatureNotices,
+  renderRowDetail: withRowDetailCode,
+  nestedTable: withRowDetailCode,
   statusBar: withStatusStrip,
   selectionStats: withStatusStrip,
 };

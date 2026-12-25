@@ -12,9 +12,15 @@ import { devWarn, STATUS_BAR } from "@adapttable/core/binding";
 type CodeName = keyof typeof FEATURE_IMPLEMENTATIONS;
 
 /** An option, and the code the table draws it with. */
-const OPTIONS: readonly (readonly [option: string, code: CodeName])[] = [
+const OPTIONS: readonly (readonly [
+  option: string,
+  code: CodeName,
+  factory?: string,
+])[] = [
   ["filters", "filtersView"],
   ["headerFilters", "filtersView"],
+  ["renderRowDetail", "rowDetailModel", "rowDetail"],
+  ["nestedTable", "rowDetailModel"],
 ];
 
 /**
@@ -54,10 +60,10 @@ export function warnMissingCode(
         feature.implementations?.[FEATURE_IMPLEMENTATIONS[name].id] !==
         undefined
     );
-  for (const [option, code] of OPTIONS) {
+  for (const [option, code, factory = option] of OPTIONS) {
     if (options[option] && !brought(code)) {
       devWarn(
-        `a feature sets "${option}" and brings no code to draw it. Compose ${option}() from the kit, or set it with feature(id, { ${option} }).`
+        `a feature sets "${option}" and brings no code to draw it. Compose ${factory}() from the kit, or set it with feature(id, { ${option} }).`
       );
     }
   }

@@ -319,6 +319,9 @@ export const FEATURE_IMPLEMENTATIONS = {
    */
   featureNotices:
     featureStateKey<FeatureNoticesImplementation>("feature-notices"),
+  /** Builds the live row detail, from `rowDetail()` and `nestedTable()`. */
+  rowDetailModel:
+    featureStateKey<(...inputs: never[]) => unknown>("row-detail-model"),
   /** The status strip's props, from `statusBar()` and `selectionStats()`. */
   statusStrip: featureStateKey<typeof statusStrip>("status-strip"),
   /** Keyboard grid focus, from `cellNavigation()`. */

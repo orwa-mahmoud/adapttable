@@ -25,3 +25,6 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   features that can be refused: `virtualize()`, `grouping()`, `rowPinning()`,
   the exports and the editing features. An `editable` column in a table with
   none of them is named in the development console.
+- Open rows come with `rowDetail()` and `nestedTable()`. A feature object of
+  your own that sets `renderRowDetail` or `nestedTable` takes
+  `feature("row-detail", { ... })` instead.
