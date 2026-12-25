@@ -14,8 +14,6 @@ import {
 
 for (const test of lazyRowActionsTests({
   cards,
-  name: "Ant Design Vue",
-  packageName: "@adapttable/ant-design-vue",
   DataTable,
   rowActions,
   rowPinning,

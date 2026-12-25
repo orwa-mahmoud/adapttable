@@ -12,7 +12,6 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
-  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -72,7 +71,6 @@ const shell = useDataTableShell<TRow>(() =>
     kit.value
   )
 );
-const { table } = shell;
 const names = keptAttrs(() => ({
   ...props.classNames,
   root: ["adapttable-ant-design-vue", props.classNames?.root]
@@ -84,21 +82,12 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       antdButton(attrs, [content, sortGlyph(context.sortDir)]),
-    ...featureRowControls(shell),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ColumnGroupToggle: antdColumnGroupToggle,
     ResizeHandle: ({ attrs }) => antdButton(attrs, null),
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: Ant Design Vue row actions require rowActions() from @adapttable/ant-design-vue/row-actions or rowPinning() from @adapttable/ant-design-vue/row-pinning."
-      ),
     ...antdHierarchyControls<TRow>(),
     GroupRow: (props) =>
       renderRequiredSlot(

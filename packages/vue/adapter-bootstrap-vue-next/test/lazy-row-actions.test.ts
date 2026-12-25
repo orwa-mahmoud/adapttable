@@ -14,8 +14,6 @@ import {
 
 for (const test of lazyRowActionsTests({
   cards,
-  name: "BootstrapVue Next",
-  packageName: "@adapttable/bootstrap-vue-next",
   DataTable,
   rowActions,
   rowPinning,

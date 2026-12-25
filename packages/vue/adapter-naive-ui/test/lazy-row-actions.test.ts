@@ -10,8 +10,6 @@ import { rowPinning } from "../src/row-pinning";
 
 for (const test of lazyRowActionsTests({
   cards,
-  name: "Naive UI",
-  packageName: "@adapttable/naive-ui",
   DataTable,
   rowActions,
   rowPinning,

@@ -118,6 +118,13 @@ it("names bulkActions() for bulk actions passed as a prop", async () => {
   expect(said).not.toContain("`selection()`");
 });
 
+it("names rowActions() for row actions passed as a prop", async () => {
+  const actions = [{ key: "open", label: "Open", onClick: vi.fn() }];
+  const { said } = await mount({}, { "row-actions": actions });
+  expect(said).toContain("`rowActions()`");
+  expect(said).toContain("`/row-actions`");
+});
+
 it("names bulkActions() for the actions of a feature() patch", async () => {
   const bulkActions = [{ key: "archive", label: "Archive", onClick: vi.fn() }];
   const { said } = await mount({

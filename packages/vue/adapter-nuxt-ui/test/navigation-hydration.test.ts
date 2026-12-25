@@ -24,7 +24,6 @@ it.each([false, true])(
       features: [
         cards(),
         cellNavigation(),
-        selection(),
         columnSelectionCheckbox(),
         selection(),
         findInTable({ button: true }),
