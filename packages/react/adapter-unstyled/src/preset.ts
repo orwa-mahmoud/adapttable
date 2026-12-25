@@ -41,11 +41,13 @@ import { resizableColumns } from "./resizable-columns";
 import { savedViews } from "./saved-views";
 import { search } from "./search";
 import { statusBar } from "./status-bar";
+import { urlState } from "./url-state";
 
 /** The features a good table has by default. @public */
 export const standardFeatures = createAdapterStandardFeatures({
   cards,
   search,
+  urlState,
   columnMenu,
   densityChooser,
   exportCsv,

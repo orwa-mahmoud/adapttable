@@ -66,7 +66,7 @@ describe("a host-drawn filter and the assistant", () => {
             data={ROWS}
             columns={[{ key: "status", header: "Status" }]}
             rowKey={(row) => row.id}
-            urlSync={false}
+
             features={[statusFilters, agent, link.feature]}
           />
         </>
@@ -123,7 +123,7 @@ describe("a host-drawn filter and the assistant", () => {
             data={ROWS}
             columns={[{ key: "status", header: "Status", sortable: true }]}
             rowKey={(row) => row.id}
-            urlSync={false}
+
             searchable={false}
             features={[agent, link.feature]}
           />

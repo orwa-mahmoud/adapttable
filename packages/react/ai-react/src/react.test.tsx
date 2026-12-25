@@ -1565,7 +1565,7 @@ describe("rendering on the server", () => {
         ]}
         columns={[{ key: "name", header: "Name" }]}
         rowKey={(row) => row.id}
-        urlSync={false}
+
         features={[tableAgent({ tableId: "ssr", bridge: { publish, attach } })]}
       />
     );

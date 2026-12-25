@@ -96,7 +96,7 @@ async function mounted(
       ]}
       rowKey={(row) => row.id}
       features={features}
-      urlSync={false}
+
       defaults={limit === undefined ? undefined : { limit }}
     />
   );

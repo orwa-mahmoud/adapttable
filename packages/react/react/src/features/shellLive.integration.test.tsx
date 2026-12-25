@@ -77,7 +77,6 @@ function mount(
     data: ROWS,
     columns,
     rowKey: (r: Row) => r.id,
-    urlSync: false,
   });
   let view: DataTableShellResult<Row> | undefined;
   let exportState: ExportHandlerState | undefined;
@@ -143,7 +142,6 @@ describe("a paged table without cell navigation", () => {
       data: ROWS,
       columns,
       rowKey: (r: Row) => r.id,
-      urlSync: false,
       defaults: { limit: 1 },
     });
     const seen: DataTableShellResult<Row>[] = [];
@@ -242,7 +240,6 @@ describe("each live feature replaces its stand-in with the real hook", () => {
       data: ROWS,
       columns,
       rowKey: (r: Row) => r.id,
-      urlSync: false,
     });
     const focus = {
       enabled: true,
@@ -289,7 +286,6 @@ describe("each live feature replaces its stand-in with the real hook", () => {
         data: ROWS,
         columns,
         rowKey: (r: Row) => r.id,
-        urlSync: false,
       });
       let view: DataTableShellResult<Row> | undefined;
       function Probe() {
@@ -402,7 +398,6 @@ describe("each live feature replaces its stand-in with the real hook", () => {
         data,
         columns: editableColumns,
         rowKey: (r: Row) => r.id,
-        urlSync: false,
       });
     const before = withData(ROWS);
     const after = withData(changed);
@@ -524,7 +519,6 @@ it.each(["nested", "parent-id"] as const)(
         rowKey: (row: TreeExportRow) => row.id,
         defaults: { limit: 1 },
         features,
-        urlSync: false,
       });
       return (
         <FeatureProviders props={props}>

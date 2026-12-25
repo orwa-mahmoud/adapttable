@@ -103,6 +103,12 @@ export interface TableFeature<TRow = unknown> extends PatchFeature<TRow> {
    */
   readonly provider?: FeatureProviderContribution;
   /**
+   * Where the table's view is kept, mounted around every other provider so
+   * they all keep their part of it in the same place. One feature of a table
+   * decides: the last by id, so `url-state` stands before `saved-views`.
+   */
+  readonly viewProvider?: FeatureProviderContribution;
+  /**
    * Named positions this feature draws into, built with `slotRender`.
    *
    * The table computes each slot's props and asks; what appears there is the
@@ -181,6 +187,8 @@ export interface StaticTableFeature {
   readonly dependencies?: readonly unknown[];
   /** The React component this feature needs, as {@link TableFeature.provider}. */
   readonly provider?: FeatureProviderContribution;
+  /** Where the view is kept, as {@link TableFeature.viewProvider}. */
+  readonly viewProvider?: FeatureProviderContribution;
   /** Named positions this feature draws into, as {@link TableFeature.renders}. */
   readonly renders?: readonly FeatureRender<never>[];
 }

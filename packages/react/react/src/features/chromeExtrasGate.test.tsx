@@ -40,7 +40,6 @@ function Probe({
   columns: ColumnDef<Row>[];
   extraProps?: {
     groupBy?: string;
-    urlSync?: boolean;
     filterDefs?: readonly FilterDef<Row>[];
   };
   onView: (view: TableRuntimeView<Row> | undefined) => void;
@@ -169,7 +168,6 @@ describe("ChromeExtrasGate runtime publish", () => {
       <Probe
         features={[rowPinning({ onPinnedRowIdsChange })]}
         columns={[{ key: "name", accessor: (row) => row.name }]}
-        extraProps={{ urlSync: false }}
         onView={(view) => views.push(view)}
       />
     );

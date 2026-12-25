@@ -205,6 +205,16 @@
         "default": "./dist/search.cjs"
       }
     },
+    "./url-state": {
+      "import": {
+        "types": "./dist/url-state.d.ts",
+        "default": "./dist/url-state.js"
+      },
+      "require": {
+        "types": "./dist/url-state.d.cts",
+        "default": "./dist/url-state.cjs"
+      }
+    },
     "./column-layout": {
       "import": {
         "types": "./dist/column-layout.d.ts",

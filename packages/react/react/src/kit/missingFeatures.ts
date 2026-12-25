@@ -9,6 +9,7 @@ import { useEffect } from "react";
 
 import { flattenColumns } from "../columns/flattenColumnTree";
 import { useFeatureSlotFilled, useFeatureState } from "../features/providers";
+import { QUERY_STRING_VIEW } from "../features/urlStateKey";
 import { CARDS_BODY } from "./cardsRegion";
 import { SEARCH_FIELD } from "./searchRegion";
 import type { KitTableProps } from "./tableComposition";
@@ -65,5 +66,38 @@ export function useSearchWarning<TRow>(props: KitTableProps<TRow>): void {
         },
       })
     );
+  }, [composed, props]);
+}
+
+/** The address options `urlState()` takes the place of. */
+interface AddressProps {
+  readonly urlKey?: unknown;
+  readonly urlAdapter?: unknown;
+  readonly urlSync?: unknown;
+}
+
+/**
+ * Say in development that a table without `urlState()` was given an address
+ * to keep its view in, and name the feature.
+ *
+ * @param props - The table's props, as a host may still write them.
+ */
+export function useUrlStateWarning(props: object): void {
+  const composed = useFeatureState(QUERY_STRING_VIEW) !== undefined;
+  useEffect(() => {
+    devWarn(() => {
+      const { urlKey, urlAdapter, urlSync }: AddressProps = props;
+      if (!composed)
+        return missingFeature({
+          feature: "urlState",
+          entry: "/url-state",
+          uses: { urlKey, urlAdapter, urlSync },
+        });
+      return urlKey === undefined && urlAdapter === undefined
+        ? []
+        : [
+            "`urlKey` and `urlAdapter` are not read from the table: pass them to the feature, `urlState({ key, adapter })`.",
+          ];
+    });
   }, [composed, props]);
 }

@@ -460,6 +460,11 @@ export type { FeatureApplyInput, FeaturePatch } from "./features/tableFeature";
 export { featureLabelsFor } from "./features/tableFeature";
 export type { TreeFeatureOptions } from "./features/tree";
 export {
+  type CreateViewStore,
+  QUERY_STRING_VIEW,
+  type QueryStringView,
+} from "./features/urlStateKey";
+export {
   type ChecklistButtonProps,
   type ChecklistCheckboxProps,
   ChecklistChrome,

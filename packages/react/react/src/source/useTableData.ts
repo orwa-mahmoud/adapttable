@@ -20,6 +20,8 @@ export { isDeclarativeFilters } from "@adapttable/core/binding";
 
 import { FILTER_ENGINE_IMPL } from "@adapttable/core/binding";
 
+import { useFrontendData } from "./useFrontendData";
+
 /**
  * Resolve the table's data tier and the declarative-filter runtime.
  *
@@ -28,5 +30,5 @@ import { FILTER_ENGINE_IMPL } from "@adapttable/core/binding";
 export function useTableData<TRow>(
   options: UseTableDataOptions<TRow>
 ): UseTableDataResult<TRow> {
-  return useTableDataWithEngine(options, FILTER_ENGINE_IMPL);
+  return useTableDataWithEngine(options, FILTER_ENGINE_IMPL, useFrontendData);
 }
