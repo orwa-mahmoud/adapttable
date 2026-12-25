@@ -11,6 +11,7 @@ or status area, using native HTML in the unstyled kit and NG-ZORRO in that kit.
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { densityChooser } from "@adapttable/angular-unstyled/density";
 import { fullscreen } from "@adapttable/angular-unstyled/fullscreen";
 import { statusBar } from "@adapttable/angular-unstyled/status-bar";
@@ -28,7 +29,6 @@ interface Order {
   template: `
     <adapt-data-table
       tableLabel="Orders"
-      urlKey="orders"
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
@@ -41,6 +41,7 @@ export class OrdersToolbar {
   readonly columns: readonly ColumnDef<Order>[] = [{ key: "customer" }];
   readonly rowKey = (row: Order) => row.id;
   readonly features = [
+    urlState({ key: "orders" }),
     densityChooser(),
     fullscreen(),
     statusBar(),

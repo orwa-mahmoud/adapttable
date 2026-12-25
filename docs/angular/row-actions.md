@@ -25,7 +25,6 @@ interface Person {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      [urlSync]="false"
     />
     @if (inspected(); as person) {
       <p>Selected record: {{ person.name }}</p>

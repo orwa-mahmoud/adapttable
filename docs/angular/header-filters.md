@@ -8,6 +8,7 @@ second predicate or a second URL representation.
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { filters } from "@adapttable/angular-unstyled/filters";
 import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 
@@ -26,7 +27,6 @@ interface Person {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      urlKey="people"
     />
   `,
 })
@@ -41,6 +41,7 @@ export class HeaderFilters {
   ];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
+    urlState({ key: "people" }),
     filters<Person>(),
     headerFilters({ closeOnSelect: true }),
   ];

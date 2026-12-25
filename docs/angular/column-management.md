@@ -14,6 +14,7 @@ import {
   type ColumnDef,
 } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/ng-zorro";
+import { urlState } from "@adapttable/ng-zorro/url-state";
 import { columnMenu } from "@adapttable/ng-zorro/column-menu";
 import { fitColumns } from "@adapttable/ng-zorro/fit-columns";
 import { resizableColumns } from "@adapttable/ng-zorro/resizable-columns";
@@ -36,7 +37,6 @@ interface Person {
       [features]="features"
       [columnLayout]="layout.layout()"
       (columnLayoutChange)="layout.onLayoutChange($event)"
-      urlKey="people"
       tableLabel="People"
     />
   `,
@@ -54,7 +54,12 @@ export class ManagedPeopleTable {
     urlKey: "people",
     defaultColumnLayout: { pinned: { name: "start" } },
   });
-  readonly features = [columnMenu(), resizableColumns(), fitColumns()];
+  readonly features = [
+    urlState({ key: "people" }),
+    columnMenu(),
+    resizableColumns(),
+    fitColumns(),
+  ];
 }
 ```
 

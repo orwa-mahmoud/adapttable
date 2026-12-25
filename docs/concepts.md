@@ -32,15 +32,13 @@ interface TableSource<TRow> {
   limit: number;
   defaultLimit: number; // page size when the URL names none
   search: string;
-  sortBy: string | undefined;
-  sortDir: "asc" | "desc" | undefined;
-  sortLevels: readonly SortLevel[]; // multi-sort chain, empty when unused
+  sortLevels: readonly SortLevel[]; // the sort, first level first; empty when not sorted
   extra: ExtraFilters; // Record<string, string | string[] | number | undefined>
   groupBy: readonly string[]; // grouping keys, outermost first; empty when not grouped
   // setters
   setPage: (next: number) => void;
   setLimit: (next: number) => void;
-  setSort: (key: string | undefined, dir?: "asc" | "desc") => void;
+  setSortLevels: (levels: readonly SortLevel[]) => void;
   toggleSortLevel: (key: string) => void;
   setSearch: (next: string) => void;
   setExtra: (key: string, value: FilterValue) => void;
@@ -87,7 +85,7 @@ const source = useQuerySource({ usePaginatedQuery, selectPage, baseParams });
 
 ```ts
 interface ColumnDef<TRow> {
-  key: string; // unique; also the backend sortBy value
+  key: string; // unique; also the sort key a backend receives
   header?: ReactNode; // pre-translated; derived from `key` when omitted
   Cell?: ComponentType<{ row: TRow; rowIndex: number }>; // stable identity
   accessor?: (row: TRow) => ReactNode; // lightweight
@@ -220,7 +218,7 @@ once, because an identity and a seed cannot be retroactively different.
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `snapshot()`                                                            | A `TableSnapshot`: the current query state, the page it is showing, `lastPage`, `selectedIds`, `capabilities`, and the four revision counters. |
 | `rows(scope)`                                                           | A `TableRowScope` — `"page"`, `"visible"` or `"full"`.                                                                                         |
-| `dispatch(operation)`                                                   | A `TableOperation` a person performed: `setSort`, `setSearch`, `setPage`, `setLimit`, `setFilters`, `setGroupBy`, `setSelection`.              |
+| `dispatch(operation)`                                                   | A `TableOperation` a person performed: `setSortLevels`, `setSearch`, `setPage`, `setLimit`, `setFilters`, `setGroupBy`, `setSelection`.        |
 | `configure(patch)`                                                      | A `TableEngineConfigPatch` — controlled state a binding replays. Pass `{ silent: true }` to move without waking subscribers.                   |
 | `invalidate(axes, next)`                                                | Tell it the data or columns changed. `invalidate(["data"])` with no new array re-derives from the rows it already holds.                       |
 | `subscribe(axes, listener)`                                             | Wake on a `TableRevisionAxis` — `data`, `view`, `schema` or `policy` — and nothing else.                                                       |

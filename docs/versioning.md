@@ -241,7 +241,7 @@ re-export it. Its subpaths are supported entries too:
 ### `@adapttable/cli`
 
 The `adapttable` binary — `init [--force] [--kit <kit>]`, `migrate-v3`,
-`migrate-v4`, `migrate-v5` and `migrate-column-layout`, each migration as
+`migrate-v4`, `migrate-v5` and `migrate-v6`, each migration as
 `[paths...] [--check]` — and the programmatic surface:
 `detectFramework` / `Framework`, `detectKit`, `runInit`, `choosePackageManager`, `installCommand`,
 `scaffoldFiles`, plus `KITS` / `Kit` / `KitInfo` / `SHADCN`,

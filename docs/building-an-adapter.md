@@ -62,9 +62,6 @@ export interface DataTablePropsBase<TRow> extends Omit<
   data?: readonly TRow[];
   loading?: boolean;
   error?: Error | null;
-  urlAdapter?: UrlStateAdapter;
-  urlSync?: boolean;
-  urlKey?: string;
   classNames?: DataTableClassNames;
   slots?: DataTableSlots;
 }
@@ -817,7 +814,6 @@ const driver: ConformanceDriver = {
         data={[...scenario.rows]}
         columns={columnsFor(scenario)}
         rowKey={(row) => row.id}
-        urlSync={false}
         tableLabel={scenario.tableLabel}
         dir={scenario.dir}
         forceMobile={scenario.mobile}

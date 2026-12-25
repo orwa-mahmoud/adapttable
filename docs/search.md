@@ -1,12 +1,12 @@
 # React table search — debounced, URL-synced and server-ready
 
-▶ **Try it live:** [open a Mantine starter in StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine?file=src%2FApp.tsx) — the search box is already in `src/App.tsx` (`searchPlaceholder`); edit it in the browser, no install. [Other UI kits →](./getting-started.md#try-it-in-stackblitz)
+▶ **Try it live:** [open a Mantine starter in StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine?file=src%2FApp.tsx) — the search box is in `src/App.tsx`; edit it in the browser, no install. [Other UI kits →](./getting-started.md#try-it-in-stackblitz)
 
-Every `DataTable` has a search box. It is part of the base table — no feature
-import — and it narrows the rows to those that match: on frontend data the
-table matches each row's searchable text, and on a server tier it hands the
-term to your backend. The committed term lives in the URL as `q`, so a
-reload or a shared link keeps it. Turn the box off with `searchable={false}`.
+Compose `search()` and a `DataTable` has a search box. It narrows the rows to
+those that match: on frontend data the table matches each row's searchable text,
+and on a server tier it hands the term to your backend. With
+[`urlState()`](./url-state.md) composed the committed term lives in the URL as
+`q`, so a reload or a shared link keeps it. `standardFeatures()` includes both.
 
 ## Example
 
@@ -16,6 +16,7 @@ import {
   DataTable,
   useFrontendData,
 } from "@adapttable/mantine"; // or mui, chakra, antd, radix, base-ui, shadcn, unstyled
+import { search } from "@adapttable/mantine/search";
 
 interface Person {
   id: string;
@@ -79,12 +80,13 @@ export function PeopleDirectory() {
       rowKey={(row) => row.id}
       searchPlaceholder="Search by name or city…"
       searchDebounceMs={200}
+      features={[search()]}
     />
   );
 }
 ```
 
-With the zero-ceremony `data` prop the box works as it is; build the source
+With the zero-ceremony `data` prop the box needs only the feature; build the source
 with `useFrontendData` (or `useTableData`) when you want to choose what a row
 is searched by.
 
@@ -92,8 +94,7 @@ is searched by.
 
 - **Typing is local, committing is debounced.** The input updates on every
   keystroke. After `searchDebounceMs` of quiet (300 ms by default) the trimmed
-  term is committed to the source, which writes `q`, resets the page to 1 and
-  re-queries. A change from outside — the back button, a link, a saved view —
+  term is committed to the source, which resets the page to 1 and re-queries. A change from outside — the back button, a link, a saved view —
   flows back into the input without clobbering a keystroke in flight.
 - **Frontend matching.** On the `data` / `useFrontendData` tier a row matches
   when its searchable text contains the trimmed term, case-insensitively, as
@@ -120,7 +121,7 @@ is searched by.
 
 | Option / prop       | Type                                   | Default                    | Description                                                                           |
 | ------------------- | -------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
-| `searchable`        | `boolean`                              | `true`                     | `DataTable` prop. `false` removes the search box.                                     |
+| `searchable`        | `boolean`                              | `true`                     | `DataTable` prop. `false` hides the box while the feature stays composed.             |
 | `searchPlaceholder` | `string`                               | `labels.searchPlaceholder` | `DataTable` prop. Placeholder text; the built-in label is "Search…".                  |
 | `searchDebounceMs`  | `number`                               | `300`                      | `DataTable` prop. Quiet time before the typed term commits to the source and the URL. |
 | `getSearchText`     | `(row) => string`                      | `defaultSearchText`        | On `useFrontendData` / `useTableData`. The text a row is searched by.                 |
@@ -136,6 +137,7 @@ backend:
 import { useState } from "react";
 import { serializeTableQuery, useServerData } from "@adapttable/react";
 import { DataTable } from "@adapttable/mantine";
+import { search } from "@adapttable/mantine/search";
 
 interface Person {
   id: string;
@@ -165,6 +167,7 @@ export function PeopleSearch() {
       columns={[{ key: "name" }, { key: "city" }]}
       rowKey={(row) => row.id}
       searchPlaceholder="Search people…"
+      features={[search()]}
     />
   );
 }
@@ -181,14 +184,14 @@ parameterise it.
 
 Search and find answer different questions, and a table can have both.
 
-|                   | Search                                        | Find in table                                          |
-| ----------------- | --------------------------------------------- | ------------------------------------------------------ |
-| Question          | "Show me only the rows that match"            | "Where does this appear in what I am looking at?"      |
-| Rows              | Filters them; server tiers ask the server     | Leaves every row in place and walks the matching cells |
-| Reads             | `getSearchText(row)` — the raw row            | What each cell shows                                   |
-| Scope             | The whole dataset                             | The loaded rows — the current page, or what is fetched |
-| URL               | `q`                                           | `find`                                                 |
-| How to turn it on | Always there; `searchable={false}` removes it | `findInTable()` from `@adapttable/<kit>/find-in-table` |
+|                   | Search                                     | Find in table                                          |
+| ----------------- | ------------------------------------------ | ------------------------------------------------------ |
+| Question          | "Show me only the rows that match"         | "Where does this appear in what I am looking at?"      |
+| Rows              | Filters them; server tiers ask the server  | Leaves every row in place and walks the matching cells |
+| Reads             | `getSearchText(row)` — the raw row         | What each cell shows                                   |
+| Scope             | The whole dataset                          | The loaded rows — the current page, or what is fetched |
+| URL               | `q`                                        | `find`                                                 |
+| How to turn it on | `search()` from `@adapttable/<kit>/search` | `findInTable()` from `@adapttable/<kit>/find-in-table` |
 
 Find works with or without `cellNavigation()`: **Ctrl/Cmd+F** opens it while
 focus is inside the table or after a click in it, and with cell navigation
@@ -201,13 +204,13 @@ find bar.
 - **URL state.** `q` holds the committed, trimmed term and is written with
   replace-state, so typing does not fill the history. An empty term deletes
   the param; when `defaults.search` is set, clearing writes `q=` so the
-  default does not come back. With `urlKey="people"` it is `people.q`.
-  `searchable={false}` removes only the box: a `q` in the URL or in
-  `defaults` still narrows the rows. See [URL state](./url-state.md).
+  default does not come back. With `urlState({ key: "people" })` it is `people.q`.
+  A table without the box still narrows its rows by a `q` in the URL or in
+  `defaults`. See [URL state](./url-state.md).
 - **Saved views** store `q` with the rest of the table state — see
   [saved views](./saved-views.md).
-- **Mobile.** The search box stays in the toolbar above the cards and
-  narrows them the same way. With the default `paginationMode`, the cards
+- **Mobile.** With [`cards()`](./mobile.md) the search box stays in the toolbar
+  above the cards and narrows them the same way. With the default `paginationMode`, the cards
   load more as you scroll instead of paging.
 - **Keyboard and screen readers.** The box is an `<input type="search">`
   with `role="searchbox"`, named by `labels.search`. Translate `search` and

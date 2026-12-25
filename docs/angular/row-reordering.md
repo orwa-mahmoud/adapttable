@@ -25,7 +25,6 @@ interface Task {
       [rowKey]="rowKey"
       [features]="features"
       [searchable]="false"
-      [urlSync]="false"
     />
   `,
 })

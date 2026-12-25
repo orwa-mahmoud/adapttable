@@ -159,8 +159,8 @@ export class Invoices {
 
 ## State and feedback
 
-URL state stores page and limit by default. Set `urlKey` for multiple tables
-on one page; see [URL state](./url-state.md). Keep the permanent table status
+[`urlState()`](./url-state.md) stores page and limit in the address. Give each of
+several tables on one page its own `key`. Keep the permanent table status
 announcer when rendering headlessly, and announce the actual visible range.
 Do not remove current rows merely to represent a background refresh. Surface
 fetch failures and offer retry only when the source supplies it.

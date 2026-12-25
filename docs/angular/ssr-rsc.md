@@ -12,6 +12,7 @@ import { Component, type ApplicationConfig } from "@angular/core";
 import { provideClientHydration } from "@angular/platform-browser";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 
 interface City {
   id: string;
@@ -24,15 +25,16 @@ interface City {
   template: `
     <adapt-data-table
       tableLabel="Cities"
-      urlKey="cities"
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
       [defaults]="{ limit: 2 }"
+      [features]="features"
     />
   `,
 })
 export class CityApp {
+  readonly features = [urlState({ key: "cities" })];
   readonly rows: readonly City[] = [
     { id: "c1", name: "Amman" },
     { id: "c2", name: "Dubai" },

@@ -84,6 +84,7 @@ Two seams matter when you render on a server:
 "use client";
 
 import { DataTable } from "@adapttable/mantine";
+import { urlState } from "@adapttable/mantine/url-state";
 
 import { useNextAdapter } from "./useNextAdapter"; // the recipe in URL state
 
@@ -101,8 +102,8 @@ export function PeopleTable({ data }: { data: Person[] }) {
       data={data}
       columns={columns}
       rowKey={(row) => row.id}
-      urlAdapter={useNextAdapter()}
       forceMobile={false} // decided per request, e.g. from the user agent
+      features={[urlState({ adapter: useNextAdapter() })]}
     />
   );
 }

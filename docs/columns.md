@@ -8,6 +8,7 @@ Columns are plain objects — declare a `key` and the table renders the value, d
 
 ```tsx
 import { type CellProps, type ColumnDef, DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, radix, shadcn, unstyled
+import { cards } from "@adapttable/mantine/cards";
 import { Badge } from "@mantine/core";
 
 interface Person {
@@ -86,6 +87,7 @@ export function People() {
       columns={columns}
       rowKey={(r) => r.id}
       locale="en"
+      features={[cards()]}
     />
   );
 }
@@ -103,13 +105,13 @@ export function People() {
   the key and localized data paths stay fixed. See
   [column management](./column-management.md).
 - `hideOnMobile` / `hideOnDesktop` drop a column per layout; `mobileLabel` overrides the label on mobile cards.
-- `key` is also the value sent to a backend as `sortBy`, so keep it API-stable.
+- `key` is also the key a backend receives in `sortLevels`, so keep it API-stable.
 
 ## Options
 
 | Prop                                                        | Type                                                 | Default                                   | Description                                                                                                   |
 | ----------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `key`                                                       | `string`                                             | required                                  | Unique id; data path for the cell value; the backend `sortBy` value.                                          |
+| `key`                                                       | `string`                                             | required                                  | Unique id; data path for the cell value; the sort key a backend receives.                                     |
 | `header`                                                    | `ReactNode`                                          | humanised from `key`                      | Header content, pre-translated by the caller.                                                                 |
 | `renderHeader`                                              | `(ctx) => ReactNode`                                 | —                                         | Custom caption; receives a controller so sort/resize stay available.                                          |
 | `renderFooter`                                              | `(ctx) => ReactNode`                                 | —                                         | Custom summary-row cell.                                                                                      |

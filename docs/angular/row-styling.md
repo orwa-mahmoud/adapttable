@@ -24,7 +24,6 @@ interface Task {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      [urlSync]="false"
     />
   `,
 })

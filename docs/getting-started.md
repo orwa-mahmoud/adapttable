@@ -302,14 +302,17 @@ has a longer stylesheet:
 
 ## Your first table
 
-Pass `data` and declare columns — that's the whole thing:
+Pass `data`, declare columns, and compose what the table should do:
 
 ```tsx
 // or import from "@adapttable/mui", "@adapttable/chakra", "@adapttable/antd",
 // "@adapttable/radix", "@adapttable/base-ui", "@adapttable/shadcn",
 // "@adapttable/unstyled" — same props everywhere.
 import { DataTable } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
 import { filters } from "@adapttable/mantine/filters";
+import { search } from "@adapttable/mantine/search";
+import { urlState } from "@adapttable/mantine/url-state";
 
 interface Person {
   id: string;
@@ -354,21 +357,21 @@ export function PeopleTable() {
         { key: "hiredAt", filter: "dateRange" },
       ]}
       rowKey={(r) => r.id}
-      features={[filters([])]}
+      features={[search(), filters([]), cards(), urlState()]}
     />
   );
 }
 ```
 
-Filters, selection with bulk actions, and every other feature are opt-in
-imports composed in `features={[...]}`. Column `filter` declarations need the
+Search, filters, phone cards, the view in the URL, selection with bulk actions, and
+every other feature are opt-in imports composed in `features={[...]}`. Column `filter` declarations need the
 filters feature — `filters([])` when
 every filter lives on a column, or pass standalone defs to the factory (below).
 See [feature composition](./features.md).
 
-What you just got without writing any of it: search, sorting, pagination
-(paged on desktop, infinite scroll on mobile), URL-synced state (reload-safe,
-shareable links), empty/loading states, a mobile card layout, and a filter
+What that gives you: search, sorting, pagination (paged on desktop, infinite
+scroll on mobile), state in the URL (reload-safe, shareable links), empty/loading
+states, a mobile card layout, and a filter
 form built from those `filter` declarations with kit-native widgets — each
 filter also drives its own removable chip, URL parsing, and row predicate.
 

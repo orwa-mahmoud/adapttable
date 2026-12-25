@@ -11,6 +11,7 @@ and host buttons update the same live lists:
 import { Component, signal } from "@angular/core";
 import type { ColumnDef, RowPinState } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { rowPinning } from "@adapttable/angular-unstyled/row-pinning";
 
 interface Person {
@@ -30,7 +31,6 @@ interface Person {
       [rowKey]="rowKey"
       [features]="features"
       [maxHeight]="320"
-      urlKey="people"
     />
   `,
 })
@@ -44,6 +44,7 @@ export class PinnedPeople {
   readonly rowKey = (row: Person) => row.id;
   readonly pinnedRowIds = signal<RowPinState>({ top: [], bottom: [] });
   readonly features = [
+    urlState({ key: "people" }),
     rowPinning({
       pinnedRowIds: this.pinnedRowIds,
       onPinnedRowIdsChange: (next) => this.pinnedRowIds.set(next),
@@ -88,9 +89,9 @@ host-supplied records.
 ## URL and host control
 
 Uncontrolled `rowPinning()` stores `{ top: string[], bottom: string[] }`
-and writes it to the `rowPin` URL slice. `urlKey` namespaces that slice;
-`[urlSync]="false"` keeps the table's state in memory. Saved views capture
-the same slice.
+and, beside [`urlState()`](./url-state.md), writes it to the `rowPin` URL slice
+under that feature's `key`. A table without `urlState()` keeps the lists in memory.
+Saved views capture the same slice.
 
 To observe changes without taking control, pass
 `onPinnedRowIdsChange(next)` in the factory options and leave

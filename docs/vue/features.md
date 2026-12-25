@@ -15,6 +15,9 @@ factory from its own entry, which is what states which behaviors a table needs.
 
 | Native import suffix   | Exports and purpose                                                                                                                                              |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/url-state`           | `urlState`: the table's page, sort, search and filters in the address bar.                                                                                       |
+| `/search`              | `search`: the search box and its delay.                                                                                                                          |
+| `/cards`               | `cards`: one card per row on a phone, and the Sort by select.                                                                                                    |
 | `/filters`             | `filters`, `filterTypes`: filter definitions, fields, checklist choices and the optional AND/OR filter tree.                                                     |
 | `/header-filters`      | `headerFilters`: desktop column-filter controls over the same filter state.                                                                                      |
 | `/filtering`           | `filteringFamily`: the filter panel and header filters as one entry.                                                                                             |
@@ -215,9 +218,10 @@ applicable toolbar controls.
   `agentApproval()`; the host supplies transport and approval decisions.
 - `/preset`: `standardFeatures()` and `StandardFeatureOptions<TRow>`.
 
-Every Vue kit's preset installs the same ten zero-argument features described
+Every Vue kit's preset installs the same zero-argument features described
 below, each using its own kit's controls. Their `filters`, `savedViews`,
-`grouping` and `bulkActions` options add configured features; `findButton` controls
+`grouping` and `bulkActions` options add configured features; `urlState` takes the
+options of [`urlState()`](./url-state.md) or `false`; `findButton` controls
 the optional Find button. Import from the chosen kit's `/preset` and load that
 kit's `/styles.css` once in the application. Fullscreen depends on
 browser support. Keep PDF and XLSX writers on their separate optional entries
@@ -263,7 +267,8 @@ side panels, Saved Views, keyboard actions and mobile moves.
 ## Standard native features
 
 `standardFeatures()` from `@adapttable/vue-unstyled/preset` returns an ordinary
-array of working native features: columns menu, density chooser, CSV export,
+array of working native features: the view in the address bar, the search box, phone
+cards, columns menu, density chooser, CSV export,
 keyboard Find, fit columns, fullscreen, header filters, multi-sort, resizable
 columns and status bar. Each member is also available from its own public entry.
 On mobile, toolbar controls remain available; header filters and resize handles

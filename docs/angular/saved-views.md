@@ -8,6 +8,7 @@ search, sort, filters and layout. It does not copy rows or persist an edit.
 import { Component } from "@angular/core";
 import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { filters } from "@adapttable/angular-unstyled/filters";
 import { savedViews } from "@adapttable/angular-unstyled/saved-views";
 
@@ -25,7 +26,6 @@ interface Person {
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features"
-      urlKey="people"
     />
   `,
 })
@@ -34,6 +34,7 @@ export class SavedPeople {
   readonly columns: ColumnDef<Person>[] = [{ key: "name", filter: "text" }];
   readonly rowKey = (row: Person) => row.id;
   readonly features = [
+    urlState({ key: "people" }),
     filters<Person>(),
     savedViews({ storageKey: "people-views" }),
   ];
@@ -44,7 +45,7 @@ Use the corresponding `@adapttable/ng-zorro` imports for NG-ZORRO.
 See [getting started](./getting-started.md) for installation.
 
 The shell supplies its actual URL backend and namespace to the menu. This
-also works with `[urlSync]="false"`: the view captures the table's private
+also works without `urlState()`: the view captures the table's private
 memory backend. An explicit `urlAdapter` or `urlKey` in the feature options
 overrides those supplied values, so keep overrides aligned with the table.
 

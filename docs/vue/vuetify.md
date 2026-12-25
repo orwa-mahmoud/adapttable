@@ -66,7 +66,6 @@ const columns: readonly ColumnDef<Person>[] = [
       :data="people"
       :columns="columns"
       :row-key="(person) => person.id"
-      :url-sync="false"
     />
   </VApp>
 </template>

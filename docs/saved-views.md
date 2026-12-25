@@ -245,6 +245,7 @@ The card names four parts for styling and testing: `saved-views-panel` and
 ```tsx
 // Needs your kit's provider once at the root (e.g. <MantineProvider>).
 import { DataTable } from "@adapttable/mantine"; // or mui, chakra, antd, radix, base-ui, shadcn, unstyled
+import { urlState } from "@adapttable/mantine/url-state";
 import { columnMenu } from "@adapttable/mantine/column-menu";
 import { filters } from "@adapttable/mantine/filters";
 import { savedViews } from "@adapttable/mantine/saved-views";
@@ -304,6 +305,7 @@ export function PeopleTable() {
         { key: "salary", filter: "numberRange", sortable: true },
       ]}
       features={[
+        urlState(),
         columnMenu(),
         filters([]),
         savedViews({ storageKey: "people-views" }),
@@ -356,7 +358,7 @@ The hook returns `UseSavedViewsResult`: `views`, `save`, `apply`, `remove`,
 
 - **SSR-safe**: stored views hydrate in an effect after mount (no
   hydration mismatch); blocked storage is tolerated.
-- With `urlSync={false}` the menu captures and applies the table's
+- Without `urlState()` the menu captures and applies the table's
   IN-MEMORY state — the address bar never changes and foreign query
   params are never touched (`apply` writes only params the table owns).
 

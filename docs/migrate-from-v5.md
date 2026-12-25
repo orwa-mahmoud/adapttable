@@ -1,0 +1,152 @@
+# Upgrading from v5
+
+In v6 a plain table is smaller, because three more parts are features: the
+table state in the address bar, the search box and the phone cards. A table
+composes the ones it uses. A sort is one list of levels everywhere. This guide
+covers `@adapttable/core` 6, `@adapttable/react` 4 and the eight React kits at 6. Links and saved views written by v5 open the same view in v6.
+
+## Run the codemod
+
+```bash
+npx @adapttable/cli migrate-v6 src
+```
+
+It gives every table the features it needs to look and work as it did, moves
+the address props into `urlState()`, and rewrites the old sort calls. It names
+each place it leaves, with the file, the line and the reason. `--check` reports
+without writing and exits non-zero when a file would change.
+
+A table is left to you when the file does not show what it is given: props
+spread from elsewhere, a `features` prop that may be absent, or two tables that
+share one list and need different features.
+
+## Address, search and cards are features
+
+| Feature      | Import                        | What it brings                                           |
+| ------------ | ----------------------------- | -------------------------------------------------------- |
+| `urlState()` | `@adapttable/<kit>/url-state` | The view in the address bar: page, sort, search, filters |
+| `search()`   | `@adapttable/<kit>/search`    | The search box                                           |
+| `cards()`    | `@adapttable/<kit>/cards`     | One card per row on a phone, and the **Sort by** select  |
+
+```diff
+  import { DataTable } from "@adapttable/mantine";
++ import { cards } from "@adapttable/mantine/cards";
++ import { search } from "@adapttable/mantine/search";
++ import { urlState } from "@adapttable/mantine/url-state";
+
+  <DataTable
+    data={people}
+    columns={columns}
+    rowKey={(row) => row.id}
++   features={[urlState(), search(), cards()]}
+  />
+```
+
+[`standardFeatures()`](./features.md#the-standard-preset--one-import-for-a-good-table)
+includes all three, so a table that composes the preset gains nothing by hand.
+
+A table without them keeps its view in memory, has no search box, and scrolls
+sideways on a phone. A development build says so once when the table is given
+something only a missing feature reads, and names the feature and its import.
+
+### The address props are options of `urlState()`
+
+| v5                               | v6                                                  |
+| -------------------------------- | --------------------------------------------------- |
+| `urlKey="people"`                | `urlState({ key: "people" })`                       |
+| `urlAdapter={adapter}`           | `urlState({ adapter })`                             |
+| `urlSync={false}`                | leave `urlState()` out                              |
+| `urlSync={false}` and the preset | `standardFeatures({ urlState: false })`             |
+| `urlKey="people"` and the preset | `standardFeatures({ urlState: { key: "people" } })` |
+
+```diff
+- <DataTable data={people} urlKey="people" features={[selection()]} … />
++ <DataTable
++   data={people}
++   features={[urlState({ key: "people" }), selection()]}
++   …
++ />
+```
+
+A table given a `source` needs `urlState()` only for state the table itself
+keeps in the address: `densityChooser()`, `findInTable()`, `rowPinning()`,
+`savedViews()` and `views()`. The source hooks keep `urlKey`, `urlAdapter` and
+`urlSync`, and work as before.
+
+### Search and card props stay props
+
+`searchable`, `searchPlaceholder` and `searchDebounceMs` configure `search()`.
+`renderCard`, `mobileBreakpoint`, `forceMobile`, `sortByOptions` and a column's
+`mobileLabel` and `hideOnMobile` configure `cards()`. They take effect when the
+table composes the feature.
+
+`forceMobile={false}` needs no `cards()`: a table without cards is a table at
+every width.
+
+## A sort is a list of levels
+
+`sortLevels` holds the sort and `setSortLevels` sets it, on a source, a table, a
+query, a view and in `defaults`. A one-column sort is a list of one level, and an
+empty list is no sort.
+
+| v5                                               | v6                                                          |
+| ------------------------------------------------ | ----------------------------------------------------------- |
+| `source.sortBy`, `source.sortDir`                | `source.sortLevels[0]?.key`, `source.sortLevels[0]?.dir`    |
+| `source.setSort("name", "desc")`                 | `source.setSortLevels([{ key: "name", dir: "desc" }])`      |
+| `source.setSort("name")`                         | `source.setSortLevels([{ key: "name", dir: "asc" }])`       |
+| `source.setSort(undefined)`                      | `source.setSortLevels([])`                                  |
+| `defaults={{ sortBy: "name", sortDir: "desc" }}` | `defaults={{ sortLevels: [{ key: "name", dir: "desc" }] }}` |
+| `query.sortBy`, `query.sortDir`                  | `query.sortLevels[0]?.key`, `query.sortLevels[0]?.dir`      |
+| `engine.dispatch({ type: "setSort", key, dir })` | `engine.dispatch({ type: "setSortLevels", levels })`        |
+| `engine.configure({ sortBy, sortDir })`          | `engine.configure({ sortLevels })`                          |
+
+A [source written by hand](./custom-table-source.md) offers `sortLevels` and
+`setSortLevels(levels)`; the codemod names each one it finds.
+
+A link reads `sort=name:asc` for one column and `sort=name:asc,age:desc` for
+several. A v5 link with `sortBy` and `sortDir` opens with its sort, and so does a
+saved view that holds one. An endpoint that reads the query string itself reads
+`sort`; [`parseTableQuery`](./server-queries.md) reads both forms.
+
+## A passed column layout needs a layout feature
+
+The hidden columns, order, pins and widths of `columnLayout` or
+`defaultColumnLayout` apply when the table composes `columnLayout()`,
+`columnMenu()`, `resizableColumns()`, `fitColumns()`,
+`collapsibleColumnGroups()`, `contextMenu()` or `savedViews()`. `columnLayout()`
+draws no control:
+
+```diff
++ import { columnLayout } from "@adapttable/mantine/column-layout";
+
+  <DataTable
+    defaultColumnLayout={{ hidden: ["notes"] }}
++   features={[columnLayout()]}
+    …
+  />
+```
+
+## Row checkboxes come from `selection()`
+
+`columnSelectionCheckbox()` and `selectionStats()` add no column of row
+checkboxes. A table that wants them composes `selection()` or `bulkActions()`:
+
+```diff
+- features={[columnSelectionCheckbox(), selectionStats()]}
++ features={[selection(), columnSelectionCheckbox(), selectionStats()]}
+```
+
+The codemod adds `selection()`, so the table keeps its checkboxes. Take it out
+where they were not wanted.
+
+## Agent context and capabilities
+
+| v5                                                          | v6                                                       |
+| ----------------------------------------------------------- | -------------------------------------------------------- |
+| capability `"view.setSort"` with `{ key, dir }`             | `"view.setSortLevels"` with `{ levels: [{ key, dir }] }` |
+| an agent table's `apply.setSort(key, dir)`                  | `apply.setSortLevels(levels)`                            |
+| `sortBy`, `sortDir` in the context view and `view.describe` | `sortLevels`                                             |
+| `pinnedRows` of any shape in `buildAgentContext`'s `view`   | `pinnedRows: { top, bottom }`, two lists of row ids      |
+
+The codemod renames the capability key. A model that still sends
+`{ key, dir }` is understood.

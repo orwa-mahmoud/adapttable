@@ -6,13 +6,14 @@ Choose the behavior that matches the reader's task.
 
 ## Choose the searchable text
 
-The kit's search box is present by default. A frontend source searches row
-values; supply `getSearchText` when only particular fields should participate.
+`search()` from the kit's `/search` entry draws the search box, and
+`standardFeatures()` includes it. A frontend source searches row values; supply `getSearchText` when only particular fields should participate.
 
 ```ts
 import { Component, signal } from "@angular/core";
 import { injectFrontendData, type ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { search } from "@adapttable/angular-unstyled/search";
 import { findInTable } from "@adapttable/angular-unstyled/find-in-table";
 
 interface Person {
@@ -48,13 +49,14 @@ export class SearchablePeopleTable {
     getSearchText: (row) => `${row.name} ${row.email}`,
     urlKey: "people",
   });
-  readonly features = [findInTable({ button: true })];
+  readonly features = [search(), findInTable({ button: true })];
 }
 ```
 
 The shell does not expose `getSearchText` as an input; use a prebuilt frontend
-source as above. `[searchable]="false"` hides the search box, but does not
-clear a search restored in the source. Avoid leaving a hidden active search
+source as above. `[searchable]="false"` hides the box of a table that keeps the
+feature. Neither that nor leaving the feature out clears a search restored in the
+source. Avoid leaving a hidden active search
 unless the host provides another way to inspect and clear it.
 
 ## Typing and committed search
@@ -87,8 +89,8 @@ Keep the kit's focus and scroll handling when customizing the find surface.
 For a server table, unloaded rows cannot be found locally. Use query search
 when the user needs to locate records across the full remote dataset.
 
-Search state is URL-backed by default and can be part of a saved view.
-Use distinct `urlKey` values when independent tables share the page.
+With [`urlState()`](./url-state.md) the search is in the address and can be part of
+a saved view. Give independent tables distinct keys.
 
 To bind a search box elsewhere on the page, use `injectSearch` — see
 [host-drawn controls](./host-controls.md).

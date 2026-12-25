@@ -100,6 +100,7 @@ export const DOCS = [
   "migrate-from-mui-datatables.md",
   "migrate-from-material-table.md",
   "migrate-from-ag-grid.md",
+  "migrate-from-v5.md",
   "migrate-from-v3.md",
   "migrate-from-v4.md",
   "migrate-from-v2.md",

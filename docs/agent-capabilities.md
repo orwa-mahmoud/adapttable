@@ -71,7 +71,7 @@ fetched into the prompt.
 (`AgentFilter` / `AgentFilterOption`).
 
 Pagination, sort and search already publish current state and a typed
-schema (`page` / `pageMax`, `sortBy` / sortable columns, the search
+schema (`page` / `pageMax`, `sortLevels` / sortable columns, the search
 string). Filters were the gap this catalog closes.
 
 ## Pinning

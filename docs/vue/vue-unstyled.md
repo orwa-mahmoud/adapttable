@@ -53,7 +53,6 @@ const rowKey = (person: Person) => person.id;
     :data="rows"
     :columns="columns"
     :row-key="rowKey"
-    :url-sync="false"
     table-label="People"
     :features="[selection({ selectedIds, onSelectionChange: changeSelection })]"
   />
