@@ -205,6 +205,21 @@ The command moves the imports. It names a `feature(id, { … })` that sets
 `selectable`, `selectedIds` or `onSelectionChange`: compose the kit's
 `selection()` in its place.
 
+## Extend the kit's strip and filters
+
+The strip below the table comes with `statusBar()` or `selectionStats()`, and the
+filter engine with `filters()` or `headerFilters()`. A feature of your own that fills
+the `STATUS_BAR` slot, or sets `filterEngine`, extends one of them. The command names
+each one that stands alone:
+
+```diff
+- myFeature([slotRender(STATUS_BAR, draw)]);
++ extendFeature(statusBar(), [slotRender(STATUS_BAR, draw)]);
+```
+
+`filterTreeFn` works without a feature. A column with a `filter` in a table that
+composes neither filter feature is named in the development console.
+
 ## Name the assistant's sort by its new key
 
 The capability `"view.setSort"` is `"view.setSortLevels"`, and takes
