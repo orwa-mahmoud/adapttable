@@ -519,6 +519,54 @@ describe("required Chrome controls", () => {
     expect(state?.views.value.length).toBe(1);
     fixture.stop();
   });
+  it("puts a name being typed away when its view is taken over or removed", async () => {
+    const views = shallowRef<readonly SavedView[]>([
+      { name: "Mine", search: "" },
+      { name: "Other", search: "" },
+    ]);
+    const rename = vi.fn();
+    const labels = resolveLabels({});
+    const fixture = mount(() =>
+      h(SavedViewsPanelChrome, {
+        views: views.value,
+        onApply: vi.fn(),
+        onRename: rename,
+        onMove: vi.fn(),
+        onSetDefault: vi.fn(),
+        onRemove: vi.fn(),
+        slots: nativePanelSlots,
+      })
+    );
+    await nextTick();
+    const field = () => fixture.root.querySelector("input");
+    const edit = async (view: string) => {
+      fixture.root
+        .querySelector<HTMLButtonElement>(
+          `button[aria-label="${labels.renameView}: ${view}"]`
+        )
+        ?.click();
+      await nextTick();
+    };
+    await edit("Mine");
+    expect(field()).not.toBeNull();
+    // A list that comes again with the view still in it keeps the field.
+    views.value = [...views.value];
+    await nextTick();
+    expect(field()).not.toBeNull();
+    views.value = [
+      { name: "Mine", search: "", readOnly: true },
+      { name: "Other", search: "" },
+    ];
+    await nextTick();
+    expect(field()).toBeNull();
+    await edit("Other");
+    expect(field()).not.toBeNull();
+    views.value = [{ name: "Mine", search: "", readOnly: true }];
+    await nextTick();
+    expect(field()).toBeNull();
+    expect(rename).not.toHaveBeenCalled();
+    fixture.stop();
+  });
 });
 
 it("wires native density and fullscreen through the same mounted shell", async () => {
