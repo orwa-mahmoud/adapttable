@@ -14,8 +14,7 @@
  * whole architecture exists to avoid. Pass the option and the feature joins.
  *
  * Selection statistics is callable bare but still excluded: it needs a cell
- * range, which needs `cellNavigation`, while arming a row-selection column on
- * its own. Import it directly when you want it.
+ * range, which needs `cellNavigation`. Import it directly when you want it.
  *
  * Because this entry statically imports everything it can compose, its own
  * bundle contains the optional members whether or not you pass their options.
