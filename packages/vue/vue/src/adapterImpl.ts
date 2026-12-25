@@ -933,6 +933,12 @@ export {
   useTableSurface,
 } from "./layout/tableSurface";
 export { fillHandleDraw } from "./navigation/fillHandle";
+export { createKitFillHandle } from "./navigation/kitFillHandle";
+export {
+  createKitStatusBar,
+  statusElementSlots,
+  statusTextSlots,
+} from "./navigation/kitStatusBar";
 export type { SelectionCheckboxAttrs } from "./selection/checkboxControl";
 export type { RowSelection } from "./selection/selection";
 export type { SourceViewportOptions } from "./source/sourceLifecycle";
