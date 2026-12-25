@@ -28,3 +28,5 @@
   `setSort(key, dir)` on sources, view states and `useDataTable()`, and `defaults` takes `sortLevels`. A sort by one column
   is one level, and `setSortLevels([])` clears it. The address holds `sort=name:asc`; links and saved views in the older
   form still open sorted. `npx @adapttable/cli migrate-v6` rewrites the calls.
+- The table props `multi-sort`, `fit-columns` and `collapsible-column-groups` are gone: add `multiSort()`, `fitColumns()` or
+  `collapsibleColumnGroups()` to `features`. `npx @adapttable/cli migrate-v6` does it.

@@ -436,7 +436,6 @@ describe("Naive table surfaces over the real binding", () => {
         rowKey: (row: Person) => row.id,
         urlSync: false,
         forceMobile: false,
-        collapsibleColumnGroups: true,
         features: [collapsibleColumnGroups()],
       })
     );
