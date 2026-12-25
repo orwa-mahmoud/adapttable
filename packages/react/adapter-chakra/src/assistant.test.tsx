@@ -6,7 +6,7 @@
  */
 import { defaultLabels } from "@adapttable/react/adapter";
 import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
-import { fireEvent, render, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -32,6 +32,7 @@ interface View {
       capabilityKey?: string;
       status: string;
       idempotencyKey: string;
+      undoable?: boolean;
       subject?: { kind?: string; detail?: string };
     }[];
   }[];
@@ -39,9 +40,10 @@ interface View {
   setDraft: (draft: string) => void;
   send: (text?: string) => void;
   stop: () => void;
-  suggestions: { id: string; title: string }[];
+  suggestions: { id: string; title: string; description?: string }[];
   runSuggestion: (id: string) => void;
   answer?: (answer: { optionId?: string; text?: string }) => void;
+  undoAction?: (idempotencyKey: string) => void;
 }
 
 function view(patch: Partial<View> = {}): View {
@@ -282,11 +284,6 @@ describe("the kit's own controls", () => {
   });
 
   it("takes the sheet down when the host closes it", () => {
-    // Chakra's Escape / interact-outside handlers are wired with native
-    // pointer events jsdom cannot dispatch, which this repo already documents
-    // for the filters drawer. The dismissal a reader reaches still arrives
-    // here as the controlled `open` prop going false, so that is what is
-    // driven — asserting a keypress jsdom cannot deliver would prove nothing.
     const { rerender } = mount(
       <TableAssistant
         assistant={view()}
@@ -389,5 +386,108 @@ describe("the dictation language chooser", () => {
         '[data-adapttable-part="assistant-voice-language"]'
       )
     ).toBeNull();
+  });
+
+  it("dictates in the language the reader picks", () => {
+    const setLanguage = vi.fn();
+    mount(
+      <TableAssistant
+        assistant={view()}
+        labels={defaultLabels}
+        speech={{ ...speech, setLanguage }}
+        open
+        onOpenChange={() => undefined}
+      />
+    );
+    fireEvent.change(part("assistant-voice-language")!, {
+      target: { value: "ar-SA" },
+    });
+    expect(setLanguage).toHaveBeenCalledWith("ar-SA");
+  });
+});
+
+describe("what a control tells the reader", () => {
+  it("says under a shortcut what it does", async () => {
+    mount(
+      <TableAssistant
+        assistant={view({
+          suggestions: [
+            {
+              id: "s1",
+              title: "Group by city",
+              description: "One group for each city",
+            },
+          ],
+        })}
+        labels={defaultLabels}
+        open
+        onOpenChange={() => undefined}
+      />
+    );
+    fireEvent.click(part("assistant-examples-menu")!);
+    const description = await screen.findByText("One group for each city");
+    expect(
+      description.closest('[data-adapttable-part="assistant-examples-item"]')
+    ).toHaveTextContent("Group by city");
+  });
+
+  it("closes the sheet through the kit's own dismiss", async () => {
+    const onOpenChange = vi.fn();
+    mount(
+      <TableAssistant
+        assistant={view()}
+        labels={defaultLabels}
+        presentation="sheet"
+        open
+        onOpenChange={onOpenChange}
+      />
+    );
+    // Chakra listens from the frame after the sheet opens.
+    await waitFor(() => {
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+  });
+
+  it("draws the undo mark beside its word", async () => {
+    const undoAction = vi.fn();
+    const receipt = (key: string, kind: string) => ({
+      capabilityKey: `view.${key}`,
+      status: "executed",
+      idempotencyKey: key,
+      undoable: true,
+      subject: { kind },
+    });
+    mount(
+      <TableAssistant
+        assistant={view({
+          messages: [
+            {
+              id: "m1",
+              role: "assistant",
+              text: "Done.",
+              receipts: [
+                receipt("setFilters", "filter"),
+                receipt("setSort", "sort"),
+              ],
+            },
+          ],
+          undoAction,
+        })}
+        labels={defaultLabels}
+        open
+        onOpenChange={() => undefined}
+      />
+    );
+    fireEvent.click(part("assistant-receipts-toggle-button")!);
+    const undo = await waitFor(() => {
+      const found = part("assistant-receipt-undo-button");
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    expect(undo).toHaveTextContent("Undo");
+    expect(undo.querySelector("svg")).not.toBeNull();
+    fireEvent.click(undo);
+    expect(undoAction).toHaveBeenCalledWith("setFilters");
   });
 });
