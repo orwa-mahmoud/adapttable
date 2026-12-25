@@ -1,79 +1,48 @@
 # @adapttable/ng-bootstrap
 
+A data table for ng-bootstrap: Bootstrap form controls with ng-bootstrap's own
+popovers, dropdowns, offcanvas, modals and pagination. Its Bootstrap styles are
+scoped to the table, so the rest of the page keeps the look it has.
+
+**[Live demo](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/)** · **[Guide](https://adapttable.orwamahmoud.com/angular/ng-bootstrap/)** · **[All features](https://adapttable.orwamahmoud.com/angular/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: angular/ng-bootstrap tour -->
 
 [![ng-bootstrap data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/angular/ng-bootstrap/tour-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/)
 
 <!-- /clips -->
 
-Requires Node.js **22.22.3+ on Node 22, 24.15.0+ on Node 24, or Node 26+**, matching Angular 22.
-
-Available on npm. Install a compatible binding and kit release together; their
-versions are independent and the kit declares its binding/core dependencies.
-
-AdaptTable's Angular binding and structural Chrome, rendered with Bootstrap form
-controls and ng-bootstrap overlays. The kit includes scoped Bootstrap 5.3.8 CSS;
-loading it does not reset another adapter, the docs, or application navigation.
-
-## Compatibility and setup
-
-- Angular 22 (`@angular/common`, `core`, `forms`, and `localize`)
-- ng-bootstrap 21, Popper 2.11.8, and RxJS 7.4 or newer within v7
-- Bootstrap CSS 5.3.8 is compiled into the kit's scoped stylesheet
-
-This matches [ng-bootstrap's official compatibility table](https://github.com/ng-bootstrap/ng-bootstrap#dependencies).
-Do not import `bootstrap/dist/css/bootstrap.css`, its RTL variant, or Bootstrap's
-JavaScript bundle for this adapter. ng-bootstrap owns widget behavior.
-
-Install the kit and its native peers in an Angular 22 app:
-
 ```sh
 npx ng add @angular/localize
 npm install @adapttable/ng-bootstrap @adapttable/angular @ng-bootstrap/ng-bootstrap@^21.0.0 @popperjs/core@^2.11.8
 ```
 
-With pnpm, write `pnpm ng add` in place of `npx ng add` and `pnpm add` in place
-of `npm install`. The schematic installs the `@angular/localize` release that
-matches the application's Angular and adds `@angular/localize/init` to the
-build's `polyfills` in `angular.json`. The kit also uses Angular Forms and RxJS,
-which `ng new` installs.
+With pnpm, write `pnpm ng add` in place of `npx ng add` and `pnpm add` in place of `npm install`.
 
-For local source development, link `@adapttable/ng-bootstrap@workspace:*` and
-`@adapttable/angular@workspace:*` from this monorepo. AdaptTable package
-versions are independent; the adapter resolves its exact binding/core dependencies.
-
-Import the package CSS once in the application's global stylesheet,
-`src/styles.css`:
+Load the styles once, in the application's global stylesheet, `src/styles.css`:
 
 ```css
 @import "@adapttable/ng-bootstrap/styles.css";
 ```
 
-The CSS is scoped even when loaded globally. It is not sufficient to import Bootstrap's
-upstream CSS instead: that would style the whole application. To customize tokens,
-set Bootstrap custom properties on `.adapttable-ng-bootstrap`. Pass `theme="dark"`
-or `theme="light"` to the table. Standalone exported controls should be placed inside
-`<div class="adapttable-ng-bootstrap" data-bs-theme="dark">` (or `light`). Keep their
-overlays inside that boundary; no kit overlay is portaled to `document.body`.
-
-## Usage
+## Quickstart
 
 ```ts
 import { Component } from "@angular/core";
-import { AdaptCellTemplate, type ColumnDef } from "@adapttable/angular";
+import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/ng-bootstrap";
-import { cellNavigation } from "@adapttable/ng-bootstrap/cell-navigation";
-import { selection } from "@adapttable/ng-bootstrap/selection";
+import { standardFeatures } from "@adapttable/ng-bootstrap/preset";
 
 interface Person {
   id: string;
   name: string;
-  age: number;
+  team: string;
+  budget: number;
 }
 
 @Component({
   selector: "people-table",
-  imports: [AdaptDataTable, AdaptCellTemplate],
+  imports: [AdaptDataTable],
   template: `
     <adapt-data-table
       [data]="people"
@@ -81,49 +50,55 @@ interface Person {
       [rowKey]="rowKey"
       [features]="features"
       tableLabel="People"
-    >
-      <ng-template adaptCellTemplate="name" let-value="value">
-        <strong>{{ value }}</strong>
-      </ng-template>
-    </adapt-data-table>
+    />
   `,
 })
 export class PeopleTable {
-  readonly people: Person[] = [];
+  readonly people: Person[] = [
+    { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+    { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+  ];
   readonly columns: ColumnDef<Person>[] = [
     { key: "name", sortable: true },
-    { key: "age", sortable: true },
+    { key: "team", filter: { type: "select", options: "auto" } },
+    { key: "budget", sortable: true, filter: "numberRange" },
   ];
-  readonly rowKey = (row: Person) => row.id;
-  readonly features = [selection(), cellNavigation()];
+  readonly rowKey = (person: Person) => person.id;
+  readonly features = standardFeatures<Person>({ filters: [] });
 }
 ```
 
-Use `data` for in-memory rows, or a prebuilt `source` — `injectServerData`'s
-for host-fetched server pages. The table never owns the
-rows: edits, additions, deletes and reorders call the host.
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/angular/features/), such as `filters` from
+`@adapttable/ng-bootstrap/filters`.
+
+`data` holds rows in memory; `source` takes rows
+[from a server](https://adapttable.orwamahmoud.com/angular/data-tiers/), such as `injectServerData`'s. The rows stay yours:
+edits, additions, deletes and reorders call your code.
 
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/ng-bootstrap/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: angular/ng-bootstrap filtering grouping editing columns pivot -->
+<!-- clips: angular/ng-bootstrap columns filtering editing grouping pivot -->
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![ng-bootstrap data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/angular/ng-bootstrap/columns-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/columns/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![ng-bootstrap data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/ng-bootstrap/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/filtering/)
 
-**Grouping**: fold the groups and change their order
-
-[![ng-bootstrap data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/angular/ng-bootstrap/grouping-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/grouping/)
-
 **Editing**: double-click a cell, change it, undo it
 
 [![ng-bootstrap data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/angular/ng-bootstrap/editing-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/editing/)
 
-**Columns**: hide a column, show it again, drag another one wider
+**Grouping**: fold the groups and change their order
 
-[![ng-bootstrap data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/angular/ng-bootstrap/columns-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/columns/)
+[![ng-bootstrap data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/angular/ng-bootstrap/grouping-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/grouping/)
 
 **Pivot**: add a field to the rows, fold a group, remove the field
 
@@ -133,8 +108,8 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 
 ## Features
 
-Import a feature from its own secondary entry and compose it through the
-`features` input. The implemented surface includes:
+Each feature is an import from its own entry and one item in the table's
+`features`:
 
 - **Feature composition** through individual kit subpaths and `standardFeatures()`;
   import only the behavior you need
@@ -185,17 +160,57 @@ const features = [
 ```
 
 Individual kit subpaths export each feature factory. `/preset` exports
-`standardFeatures()`: columns menu, resizing, fitting, density, CSV export, keyboard Find,
+`standardFeatures()`: search, saved links, phone cards, the columns menu, resizing, fitting, density, CSV export, keyboard Find,
 fullscreen, multi-sort, header filters and status bar, with grouping, bulk actions, filters and saved views
 included when their options are supplied. Import individual entries when
 controlling bundle cost. See the
 [Angular feature guide](https://adapttable.orwamahmoud.com/angular/features/)
 for the complete entrypoint list and composition rules.
 
+## Compatibility and setup
+
+- Angular 22 (`@angular/common`, `core`, `forms`, and `localize`)
+- ng-bootstrap 21, Popper 2.11.8, and RxJS 7.4 or newer within v7
+- Bootstrap CSS 5.3.8 is compiled into the kit's scoped stylesheet
+
+This matches [ng-bootstrap's official compatibility table](https://github.com/ng-bootstrap/ng-bootstrap#dependencies).
+Do not import `bootstrap/dist/css/bootstrap.css`, its RTL variant, or Bootstrap's
+JavaScript bundle for this adapter. ng-bootstrap owns widget behavior.
+
+The schematic installs the `@angular/localize` release that
+matches the application's Angular and adds `@angular/localize/init` to the
+build's `polyfills` in `angular.json`. The kit also uses Angular Forms and RxJS,
+which `ng new` installs.
+
+The CSS is scoped even when loaded globally. It is not sufficient to import Bootstrap's
+upstream CSS instead: that would style the whole application. To customize tokens,
+set Bootstrap custom properties on `.adapttable-ng-bootstrap`. Pass `theme="dark"`
+or `theme="light"` to the table. Standalone exported controls should be placed inside
+`<div class="adapttable-ng-bootstrap" data-bs-theme="dark">` (or `light`). Keep their
+overlays inside that boundary; no kit overlay is portaled to `document.body`.
+
+## Custom cells
+
+An `ng-template` draws a column's cells. Add `AdaptCellTemplate` from
+`@adapttable/angular` to the component's `imports`:
+
+```html
+<adapt-data-table
+  [data]="people"
+  [columns]="columns"
+  [rowKey]="rowKey"
+  [features]="features"
+>
+  <ng-template adaptCellTemplate="name" let-value="value">
+    <strong>{{ value }}</strong>
+  </ng-template>
+</adapt-data-table>
+```
+
 ## Mobile cards and custom renderers
 
-The same table switches to cards on narrow screens; `forceMobile` can select
-that layout explicitly. Cards retain selection, editable fields, row
+With `cards()` from `/cards`, or with the preset, the table switches to cards on
+narrow screens; `forceMobile` selects that layout explicitly. Cards retain selection, editable fields, row
 editing/actions, tree/detail expansion, reorder controls, row pins and
 virtualization. Summary rows stay read-only. Labels come from `TableLabels`,
 and `dir="rtl"` sets the reading direction.
@@ -287,9 +302,12 @@ control/surface elements. All feature entry points follow the Angular unstyled
 feature inventory, including mobile cards, RTL, filtering, editing, grouping,
 pivot, tree, row and column operations, saved views, export and optional AI slots.
 
-## Verification
+## Documentation
 
-`pnpm styles` regenerates the scoped CSS from the pinned Bootstrap source and
-retains its MIT license. `node --test scripts/styles.test.mjs` verifies all emitted
-selectors, animation names, theme variables and license metadata. Angular tests
-include shared conformance plus native overlay/control regression coverage.
+[Getting started](https://adapttable.orwamahmoud.com/angular/getting-started/) · [Customization](https://adapttable.orwamahmoud.com/angular/customization/) · [API](https://adapttable.orwamahmoud.com/react/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/) · [Building an adapter](https://adapttable.orwamahmoud.com/angular/building-an-adapter/)
+
+Requires Node.js **22.22.3+ on Node 22, 24.15.0+ on Node 24, or Node 26+**, matching Angular 22.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

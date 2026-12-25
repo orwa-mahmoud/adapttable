@@ -1,138 +1,80 @@
 # @adapttable/vue-unstyled
 
+A complete data table for Vue with native HTML controls and no theme. Every part has a
+`data-adapttable-part` name and a `classNames` key, for Tailwind or your own CSS.
+
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/unstyled/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/vue-unstyled/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: vue/unstyled tour -->
 
 [![Vue Unstyled data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/unstyled/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/)
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-
-Native HTML controls for the AdaptTable Vue binding. The table ships no theme;
-style semantic elements with `classNames` or `data-adapttable-part` selectors.
-It requires Vue `^3.5.0`.
-
-```sh
+```bash
 pnpm add @adapttable/vue-unstyled vue@^3.5.0
 ```
 
 With npm, write `npm install` in place of `pnpm add`.
 
-The adapter installs its matching binding and core automatically. Follow the
-[Vue getting-started guide](https://adapttable.orwamahmoud.com/vue/getting-started/)
-for your first table.
-
-## Native overlay stylesheet
-
-When using filter drawers, load the native stylesheet once from your client
-application entry:
-
-```ts
-import "@adapttable/vue-unstyled/styles.css";
-```
-
-It scopes the native dialog backdrop to this component and provides minimal
-Canvas panel colors plus a 20% black scrim on the real backdrop button.
-`filtersPanel`, `filtersDrawer` and `filtersBackdrop` class hooks style the
-foreground panel and backdrop separately. The package's JavaScript entries
-remain usable by bare ESM, CommonJS and server rendering without a CSS loader.
-Your application or framework owns loading the stylesheet; the library does
-not insert stylesheet elements at runtime.
-
-## Basic table
+## Quickstart
 
 ```vue
 <script setup lang="ts">
-import { shallowRef } from "vue";
 import { DataTable, type ColumnDef } from "@adapttable/vue-unstyled";
-import { selection } from "@adapttable/vue-unstyled/selection";
+import { standardFeatures } from "@adapttable/vue-unstyled/preset";
 
 interface Person {
   id: string;
   name: string;
-  score: number;
+  team: string;
+  budget: number;
 }
-const rows = shallowRef<readonly Person[]>([
-  { id: "ada", name: "Ada", score: 10 },
-]);
-const selectedIds = shallowRef<string[]>([]);
-function changeSelection(ids: string[]) {
-  selectedIds.value = ids;
-}
+
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+];
 const columns: ColumnDef<Person>[] = [
   { key: "name", sortable: true },
-  { key: "score", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
 ];
-const rowKey = (person: Person) => person.id;
+const features = standardFeatures<Person>({ filters: [] });
 </script>
+
 <template>
   <DataTable
-    :data="rows"
+    :data="people"
     :columns="columns"
-    :row-key="rowKey"
-    :url-sync="false"
-    table-label="People"
-    :features="[selection({ selectedIds, onSelectionChange: changeSelection })]"
+    :row-key="(person) => person.id"
+    :features="features"
   />
 </template>
 ```
 
-The native surface supports search, sorting, pagination, row selection,
-responsive mobile cards, grouped column headings with optional native desktop
-collapse buttons, source replacement, loading/refreshing, empty results and
-error/retry rendering. Pass `source` to use a source
-created by `@adapttable/vue` instead of the built-in frontend data path.
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/vue-unstyled/filters`.
 
-`columnLayout` is controlled when supplied. Its `update:columnLayout` event
-requests changes; the host may accept or reject each request. Prop replacement
-never emits another request. Row selection is the `selection()` feature from
-`/selection`: pass `selectedIds` and `onSelectionChange` to control it, or
-`defaultSelectedIds` for local selection. The table does
-not modify the host's rows. Defaults seed initial state only.
-
-`summaryRow` maps the current source rows to column-aligned totals. Column
-`footer` renderers and the `footer` scoped slot also work without a mapper.
-Mobile cards show the same footer values with column labels. Use `tableFooter`
-for free content below the table and above pagination. Summary cells follow
-effective column order, visibility, width and pinning. See the
-[footer guide](https://adapttable.orwamahmoud.com/vue/summary-row/) for row scope
-and styling hooks.
-
-`cell` and `header` scoped slots receive typed row/column contexts. An explicit
-column renderer wins over the matching table slot. A `ColumnDef<Person, number>`
-provides a numeric value to its renderer; a heterogeneous table cell slot has an
-`unknown` value and a typed `Person` row. The `toolbar` slot appends content
-after the built-in toolbar controls. The `loading`, `empty` and `error` slots
-replace status content; an error slot receives the real error, retry action
-and retrying state. No retry is offered without a source
-retry callback.
-
-Set `collapsibleColumnGroups` to show native desktop group-header buttons.
-Cards honor the same collapsed layout but do not render desktop group controls.
-
-All `classNames` keys are exported in `DataTableClassNames`. Ordinary attributes,
-classes and listeners fall through to the root. Column, row and native-control
-semantics remain on their actual table or input elements. Labels come from the
-binding's localized label contract; pass `labels` and `dir="rtl"` together for
-an RTL locale. For SSR, provide equivalent server/client data and URL state;
-the initial responsive surface is desktop unless `forceMobile` is supplied.
-
-A template ref exposes `DataTableHandle<Person>` with `focus()`, `runtime` and
-`getView()`. `focus()` targets the actual scroll surface.
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
 
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/vue-unstyled/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/unstyled filtering grouping editing columns pivot -->
-
-**Filtering**: filter the rows, then remove the filter by its chip
-
-[![Vue Unstyled data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/unstyled/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/filtering/)
+<!-- clips: vue/unstyled grouping filtering editing columns pivot -->
 
 **Grouping**: fold the groups and change their order
 
 [![Vue Unstyled data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/unstyled/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/grouping/)
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Vue Unstyled data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/unstyled/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/filtering/)
 
 **Editing**: double-click a cell, change it, undo it
 
@@ -150,8 +92,9 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 
 ## Features
 
-Feature composition adds the optional behaviors below to the native global
-search box, sorting, pagination, row selection and responsive mobile cards.
+Feature composition adds the optional behaviors below to a table that
+already has sorting and pagination. `/search` adds the global search box, `/selection` row selection,
+`/cards` the responsive mobile cards and `/url-state` saved links.
 Controlled column management exposes order, visibility, width and pin state.
 Import each factory from its own entry. The base entry does not import a
 feature. Models, validation, data coordination and persistence stay in the Vue
@@ -246,6 +189,65 @@ const features = [
 ];
 ```
 
+## Table state and slots
+
+Pass `source` to use a source created by `@adapttable/vue` instead of `data`. Loading,
+refreshing, empty and failed states are drawn for you.
+
+`columnLayout` is controlled when supplied. Its `update:columnLayout` event
+requests changes; the host may accept or reject each request. Prop replacement
+never emits another request. Row selection is the `selection()` feature from
+`/selection`: pass `selectedIds` and `onSelectionChange` to control it, or
+`defaultSelectedIds` for local selection. The table does
+not modify the host's rows. Defaults seed initial state only.
+
+`summaryRow` maps the current source rows to column-aligned totals. Column
+`footer` renderers and the `footer` scoped slot also work without a mapper.
+Mobile cards show the same footer values with column labels. Use `tableFooter`
+for free content below the table and above pagination. Summary cells follow
+effective column order, visibility, width and pinning. See the
+[footer guide](https://adapttable.orwamahmoud.com/vue/summary-row/) for row scope
+and styling hooks.
+
+`cell` and `header` scoped slots receive typed row/column contexts. An explicit
+column renderer wins over the matching table slot. A `ColumnDef<Person, number>`
+provides a numeric value to its renderer; a heterogeneous table cell slot has an
+`unknown` value and a typed `Person` row. The `toolbar` slot appends content
+after the built-in toolbar controls. The `loading`, `empty` and `error` slots
+replace status content; an error slot receives the real error, retry action
+and retrying state. No retry is offered without a source
+retry callback.
+
+Set `collapsibleColumnGroups` to show native desktop group-header buttons.
+Cards honor the same collapsed layout but do not render desktop group controls.
+
+All `classNames` keys are exported in `DataTableClassNames`. Ordinary attributes,
+classes and listeners fall through to the root. Column, row and native-control
+semantics remain on their actual table or input elements. Labels come from the
+binding's localized label contract; pass `labels` and `dir="rtl"` together for
+an RTL locale. For SSR, provide equivalent server/client data and URL state;
+the initial responsive surface is desktop unless `forceMobile` is supplied.
+
+A template ref exposes `DataTableHandle<Person>` with `focus()`, `runtime` and
+`getView()`. `focus()` targets the actual scroll surface.
+
+## Native overlay stylesheet
+
+When using filter drawers, load the native stylesheet once from your client
+application entry:
+
+```ts
+import "@adapttable/vue-unstyled/styles.css";
+```
+
+It scopes the native dialog backdrop to this component and provides minimal
+Canvas panel colors plus a 20% black scrim on the real backdrop button.
+`filtersPanel`, `filtersDrawer` and `filtersBackdrop` class hooks style the
+foreground panel and backdrop separately. The package's JavaScript entries
+remain usable by bare ESM, CommonJS and server rendering without a CSS loader.
+Your application or framework owns loading the stylesheet; the library does
+not insert stylesheet elements at runtime.
+
 ## State and lifecycle
 
 `density` is controlled when supplied. `update:density` requests a change;
@@ -272,9 +274,6 @@ client render has the same shape, and controls activate after mount. Importing
 or server-rendering the native package does not require browser globals.
 Provide equivalent server/client rows, controlled state and URL input to hydrate.
 
-Seven styled Vue kits share the same feature model and supply their own controls.
-See the Vue guides for each kit's setup and peer requirements.
-
 Read [getting started](https://adapttable.orwamahmoud.com/vue/getting-started/),
 [feature composition](https://adapttable.orwamahmoud.com/vue/features/) and the
 [Vue API reference](https://adapttable.orwamahmoud.com/vue/api/) for exact
@@ -293,8 +292,8 @@ provided by `@adapttable/ai-vue`. See the
 
 ## Standard features and exports
 
-Import `standardFeatures` from `@adapttable/vue-unstyled/preset` for native
-columns, density, CSV export, Find, fit columns, fullscreen, header filters,
+Import `standardFeatures` from `@adapttable/vue-unstyled/preset` for
+search, saved links, phone cards, columns, density, CSV export, Find, fit columns, fullscreen, header filters,
 multi-sort, resize handles and status controls. Add typed `grouping`,
 `bulkActions`, `filters` or `savedViews` options only when you need them.
 
@@ -308,3 +307,13 @@ writers out of the application.
 See the [feature guide](https://adapttable.orwamahmoud.com/vue/features/) and
 [export guide](https://adapttable.orwamahmoud.com/vue/actions/) for composition,
 selection, range, server jobs and host callbacks.
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

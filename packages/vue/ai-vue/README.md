@@ -1,5 +1,11 @@
 # @adapttable/ai-vue
 
+An AI assistant for a Vue data table. `tableAgent` gives an agent the actions your table
+allows, `useTableAssistant` holds the conversation, and `useSpeechInput` adds dictation. A
+write can wait for a person's approval.
+
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/element-plus/ai/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/assistant/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: vue/element-plus ai -->
 
 **AI**: ask the assistant for a view, then approve a change
@@ -8,20 +14,12 @@
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-
-Optional Vue 3.5 bindings for AdaptTable agents, conversations, and speech.
-
 ```bash
 pnpm add @adapttable/ai-vue @adapttable/vue-unstyled vue@^3.5.0
 ```
 
-With npm, write `npm install` in place of `pnpm add`. Any Vue kit takes the place of `@adapttable/vue-unstyled`.
-
-The framework-neutral `@adapttable/ai` owns policy, approval transactions,
-capability execution, conversation state, and speech. This package connects
-those stores to Vue scopes and readonly refs. The Vue binding and native kit
-remain usable without any AI dependency.
+With npm, write `npm install` in place of `pnpm add`. Any Vue kit takes the place of
+`@adapttable/vue-unstyled`, and no model SDK is needed.
 
 ## A table agent
 
@@ -103,5 +101,12 @@ reconnects with current inputs. Unmounting or stopping an effect scope disposes
 the stores and ignores late work. Switching sessions or transport keys
 invalidates queued actions and ends the old connection.
 
-See [the Vue assistant guide](https://adapttable.orwamahmoud.com/vue/assistant/)
-for the presentation and approval contract.
+## Documentation
+
+[Assistant and approvals](https://adapttable.orwamahmoud.com/vue/assistant/) · [Agent integrations](https://adapttable.orwamahmoud.com/ai-integrations/) · [Connect a backend](https://adapttable.orwamahmoud.com/ai-http/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

@@ -1,28 +1,85 @@
 # @adapttable/bootstrap-vue-next
 
+A data table for BootstrapVue Next. It is drawn with BootstrapVue Next components and
+Bootstrap's own theme variables, so your Bootstrap theme and its dark mode carry through.
+
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/bootstrap-vue-next/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: vue/bootstrap-vue-next tour -->
 
 [![BootstrapVue Next data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/)
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-
-A Vue data table drawn with BootstrapVue Next components and Bootstrap's own
-theme variables, so a host's Bootstrap theme and dark mode carry through.
-AdaptTable owns the data models and interactions; the host owns the data.
-
-```sh
+```bash
 pnpm add @adapttable/bootstrap-vue-next bootstrap-vue-next@^1.5.0 bootstrap@^5.3.9 vue@^3.5.13
 ```
 
 With npm, write `npm install` in place of `pnpm add`.
 
+## Quickstart
+
+Install BootstrapVue Next and load the styles once, in `main.ts`:
+
+```ts
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap-vue-next/dist/bootstrap-vue-next.css";
+import "@adapttable/bootstrap-vue-next/styles.css";
+import { createBootstrap } from "bootstrap-vue-next";
+import { createApp } from "vue";
+import App from "./App.vue";
+
+createApp(App).use(createBootstrap()).mount("#app");
+```
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnDef } from "@adapttable/bootstrap-vue-next";
+import { standardFeatures } from "@adapttable/bootstrap-vue-next/preset";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+];
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
+];
+const features = standardFeatures<Person>({ filters: [] });
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(person) => person.id"
+    :features="features"
+  />
+</template>
+```
+
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/bootstrap-vue-next/filters`.
+
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
+
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/bootstrap-vue-next/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/bootstrap-vue-next filtering grouping editing columns pivot -->
+<!-- clips: vue/bootstrap-vue-next filtering grouping columns editing pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
@@ -32,13 +89,13 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 
 [![BootstrapVue Next data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/grouping/)
 
-**Editing**: double-click a cell, change it, undo it
-
-[![BootstrapVue Next data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/editing/)
-
 **Columns**: hide a column, show it again, drag another one wider
 
 [![BootstrapVue Next data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/columns/)
+
+**Editing**: double-click a cell, change it, undo it
+
+[![BootstrapVue Next data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/editing/)
 
 **Pivot**: add a field to the rows, fold a group, remove the field
 
@@ -75,51 +132,7 @@ Optional writers, assistant surfaces and feature entries stay outside the
 base entry. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/#styled-adapter-feature-entries)
 for imports and preset composition.
 
-## Usage
-
-Requires Vue 3.5.13 or later, BootstrapVue Next 1.5 and Bootstrap 5.3 within
-their current majors. Load Bootstrap's stylesheet, the kit's and the adapter's
-once, and install BootstrapVue Next as your application already does. A table
-needs no router.
-
-```ts
-import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap-vue-next/dist/bootstrap-vue-next.css";
-import "@adapttable/bootstrap-vue-next/styles.css";
-import { createBootstrap } from "bootstrap-vue-next";
-import { createApp } from "vue";
-import App from "./App.vue";
-
-createApp(App).use(createBootstrap()).mount("#app");
-```
-
-```vue
-<script setup lang="ts">
-import { DataTable, type ColumnInput } from "@adapttable/bootstrap-vue-next";
-import { filters } from "@adapttable/bootstrap-vue-next/filters";
-
-interface Person {
-  id: string;
-  name: string;
-  team: string;
-}
-const rows: Person[] = [{ id: "ada", name: "Ada", team: "Engineering" }];
-const columns: readonly ColumnInput<Person>[] = [
-  { key: "name", sortable: true },
-  { key: "team" },
-];
-const features = [filters<Person>([{ key: "name", type: "text" }])];
-</script>
-
-<template>
-  <DataTable
-    :data="rows"
-    :columns="columns"
-    :features="features"
-    :row-key="(row) => row.id"
-  />
-</template>
-```
+## Row types and controlled state
 
 Generic row types flow into column renderers, slots, row keys and update events.
 Compose `selection({ selectedIds, onSelectionChange })`. A controlled host
@@ -219,3 +232,13 @@ controlled `PivotPanel` with `BFormSelect` and `BButton` controls.
 - [BootstrapVue Next documentation](https://bootstrap-vue-next.github.io/bootstrap-vue-next/)
 - [Bootstrap documentation](https://getbootstrap.com/docs/5.3/)
 - [BootstrapVue Next source and MIT license](https://github.com/bootstrap-vue-next/bootstrap-vue-next)
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)
