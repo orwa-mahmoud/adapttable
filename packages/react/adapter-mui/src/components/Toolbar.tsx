@@ -6,7 +6,6 @@ import {
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
   type KitToolbarSearchProps,
-  type KitToolbarSortProps,
 } from "@adapttable/react/adapter";
 import {
   Badge,
@@ -91,38 +90,9 @@ function Search({ input }: Readonly<KitToolbarSearchProps>) {
   );
 }
 
-const SORT_SELECT = /* @__PURE__ */ selectControl({
-  "data-adapttable-part": "sort-select",
-});
 const ROWS_PER_PAGE = /* @__PURE__ */ selectControl({
   "data-adapttable-part": "rows-per-page",
 });
-
-function SortSelect({
-  label,
-  value,
-  options,
-  onValueChange,
-}: Readonly<KitToolbarSortProps>) {
-  return (
-    <TextField
-      select
-      size="small"
-      label={label}
-      value={value}
-      onChange={(event) => onValueChange(event.target.value || undefined)}
-      slotProps={SORT_SELECT}
-      sx={{ minWidth: 128 }}
-    >
-      <MenuItem value="">—</MenuItem>
-      {options.map((option) => (
-        <MenuItem key={option.value} value={option.value}>
-          {option.label}
-        </MenuItem>
-      ))}
-    </TextField>
-  );
-}
 
 const INLINE_FLEX = { display: "inline-flex" } as const;
 const COUNT_BADGE: HTMLAttributes<HTMLSpanElement> & KitDataAttributes = {
@@ -193,7 +163,6 @@ function RowsPerPage({
 export const Toolbar = /* @__PURE__ */ createToolbar({
   Frame,
   Search,
-  SortSelect,
   Button,
   FiltersButton,
   filtersPopover: "anchor",

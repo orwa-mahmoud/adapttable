@@ -31,6 +31,7 @@ import {
 } from "./features/stateKeys";
 import { applyTableFeatures } from "./features/tableFeature";
 import { tree } from "./features/tree";
+import { WithCards } from "./internal/testCards";
 import {
   type LiveChromeResult,
   renderLiveChrome,
@@ -63,25 +64,28 @@ function mount(
   } = {}
 ) {
   const adapter = createMemoryAdapter(initial);
-  return renderHook(() => {
-    const source = useFrontendData<Row>({
-      data: opts.rows ?? ROWS,
-      urlAdapter: adapter,
-      columns,
-      paginationMode: "paged",
-      isLoading: opts.isLoading,
-    });
-    return useTableChrome<Row>({
-      source,
-      columns,
-      rowKey: (r) => r.id,
-      forceMobile: opts.isMobile,
-      extraChips: opts.extraChips,
-      filterLabels: opts.filterLabels,
-      activeFilterCount: opts.activeFilterCount,
-      onRowsChange: opts.onRowsChange,
-    });
-  });
+  return renderHook(
+    () => {
+      const source = useFrontendData<Row>({
+        data: opts.rows ?? ROWS,
+        urlAdapter: adapter,
+        columns,
+        paginationMode: "paged",
+        isLoading: opts.isLoading,
+      });
+      return useTableChrome<Row>({
+        source,
+        columns,
+        rowKey: (r) => r.id,
+        forceMobile: opts.isMobile,
+        extraChips: opts.extraChips,
+        filterLabels: opts.filterLabels,
+        activeFilterCount: opts.activeFilterCount,
+        onRowsChange: opts.onRowsChange,
+      });
+    },
+    { wrapper: WithCards }
+  );
 }
 
 describe("useTableChrome", () => {

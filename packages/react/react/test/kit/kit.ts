@@ -54,6 +54,8 @@ export type KitFeatureFactories = Omit<
 > & {
   /** Filtering, drawn with the kit's own form controls. */
   readonly filters: AdapterFiltersFeature;
+  /** Rows as cards on a phone. */
+  readonly cards: () => StaticTableFeature;
   /** Find-in-table, with the kit's toolbar button unless `button` is false. */
   readonly findInTable: (options?: {
     readonly button?: boolean;

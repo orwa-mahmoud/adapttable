@@ -38,7 +38,9 @@ import type {
 } from "../shell/shellContract";
 import { fillSlot, type Slot } from "../state/slots";
 import { useDataTableShell } from "../useDataTableShell";
+import { CARDS_BODY } from "./cardsRegion";
 import { KEPT_HEADER, type KeptHeaderProps, skeletonOf } from "./keptHeader";
+import { useCardsWarning } from "./missingCards";
 import {
   ANNOUNCERS_AREA,
   BARS_AREA,
@@ -259,8 +261,8 @@ export interface KitTable {
   /** The kit's toolbar. */
   readonly toolbar: <TRow>(props: KitToolbarProps<TRow>) => ReactNode;
   /**
-   * The desktop table or the mobile cards, per `view.chrome.body`. Under a
-   * header that stays while there are no rows it is `"desktop"`; a kit with
+   * The desktop table; `cards()` draws the cards. Under a header that stays
+   * while there are no rows `view.chrome.body` is `"desktop"`; a kit with
    * `emptyInTable` is told `"empty"` or `"skeleton"` there.
    *
    * @param view - The finished shell.
@@ -348,6 +350,8 @@ function builtInBodyOf<TRow>(
       (noResults ? slots?.noResults : undefined) ??
       slots?.empty ??
       kit.empty(labels, noResults ? chrome.clearSearchAndFilters : undefined);
+  } else if (chrome.body === "mobile") {
+    body = <FeatureSlot slot={CARDS_BODY} props={{ view, props }} />;
   } else {
     body = kit.body(view, headerOffset, props);
   }
@@ -417,6 +421,7 @@ export function TableComposition<TRow>({
 }): ReactNode {
   const { classNames, sidePanel } = props;
   const simpleFields = panelDrawsFields(props, useDrawsCards(props));
+  useCardsWarning(props);
   const shell = useDataTableShell<TRow>(
     props,
     (defs, source, registry, labels) => {

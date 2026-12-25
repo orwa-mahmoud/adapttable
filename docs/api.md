@@ -3103,6 +3103,7 @@ options those factories set.
 | `filteringFamily(defs)`        | On each kit's `/filtering` entry: the filter panel for `defs` and the header filter controls, as one entry.                                                                                                                          |
 | `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
 | `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins and widths of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                                  |
+| `cards()`                      | On each kit's `/cards` entry: the rows as cards on a phone, and the sort choice beside them. Without it the table scrolls sideways there.                                                                                            |
 | `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
 | `RowDetailFeatureOptions`      | What `rowDetail` and `nestedTable` take in React and Vue, from the same `/features` entry: which panels start open, and `expandedRowIds` with `onExpandedRowIdsChange` for an app that holds the open rows.                          |
 | `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
@@ -3608,14 +3609,19 @@ hook returning `KitCardsLook`, the card element's props and the list
 elements; the component takes `KitMobileCardsProps`.
 
 `createToolbar(kit)` builds the toolbar in its fixed order: the host's start
-slot, search, the phone's sort controls, the host's toolbar content, the
+slot, search, the sort choice `cards()` fills, the host's toolbar content, the
 filters button and its popover, the saved-views and columns menus, the
 features' extras, add-row, the host's end slot and rows-per-page. A
 `KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`), `Search`
-(`KitToolbarSearchProps`), `SortSelect` (`KitToolbarSortProps`), `Button`,
-`FiltersButton` (`KitFiltersButtonProps`), `RowsPerPage`
+(`KitToolbarSearchProps`), `Button`, `FiltersButton` (`KitFiltersButtonProps`), `RowsPerPage`
 (`KitRowsPerPageProps`), and whether its filters popover anchors to the
 button or wraps it.
+
+`createSortChoice(kit)` builds the sort choice from a `KitSortChoice`: the
+kit's `SortSelect` (`KitToolbarSortProps`) and `Button`.
+`createAdapterCardsFeature` (`AdapterCardsComponents` in) turns it and the
+kit's card list into `cards()`, which fills `CARDS_BODY` (`CardsBodyProps`,
+drawn by a `CardsBodyDraw`) and `SORT_CHOICE` (`SortChoiceProps`).
 
 `createGroupHeader(kit)` returns `GroupHeaderRow` and `GroupHeaderCard`: a
 group's toggle (none on a footer or "show more"), select-all, label, count,

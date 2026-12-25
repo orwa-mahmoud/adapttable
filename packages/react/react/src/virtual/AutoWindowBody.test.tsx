@@ -13,6 +13,7 @@ import {
   type TableFeature,
 } from "../features/tableFeature";
 import { virtualize } from "../features/virtualize";
+import { testCards } from "../internal/testCards";
 import { useFrontendData } from "../source/useFrontendData";
 import { createMemoryAdapter } from "../url/adapter";
 import { useTableChrome } from "../useTableChrome";
@@ -282,7 +283,7 @@ describe("a long table that composed no window", () => {
   });
 
   it("windows a phone's cards by the height of the ones on the page", () => {
-    render(<Table phone maxHeight={BOX_HEIGHT} />);
+    render(<Table phone features={[testCards()]} maxHeight={BOX_HEIGHT} />);
     screen.getByTestId("box").scrollTop = 100 * ROW_HEIGHT;
     windowArrives();
     expect(screen.getByLabelText("Row 100")).toBeInTheDocument();

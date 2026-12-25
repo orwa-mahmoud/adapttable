@@ -56,6 +56,10 @@ export {
 export { createAdapterAgentApprovalFeature } from "./adapterFeatures/agentApproval";
 export { withAssistantLocaleLabels } from "./adapterFeatures/assistantLocaleLabels";
 export {
+  type AdapterCardsComponents,
+  createAdapterCardsFeature,
+} from "./adapterFeatures/cards";
+export {
   type AdapterCommandPaletteFeature,
   type AdapterCommandPaletteProps,
   type AdapterCommandPaletteTriggerProps,
@@ -585,6 +589,13 @@ export {
   type KitBulkTextProps,
 } from "./kit/bulkBar";
 export {
+  CARDS_BODY,
+  type CardsBodyDraw,
+  type CardsBodyProps,
+  SORT_CHOICE,
+  type SortChoiceProps,
+} from "./kit/cardsRegion";
+export {
   type CellEditorProps,
   createCellEditor,
   createEditableCell,
@@ -727,6 +738,11 @@ export {
   type KitSavedViewsLook,
 } from "./kit/savedViewsMenu";
 export {
+  createSortChoice,
+  type KitSortChoice,
+  type KitToolbarSortProps,
+} from "./kit/sortChoice";
+export {
   type KitErrorProps,
   type KitLoadingProps,
   type KitSkeletonShape,
@@ -745,7 +761,6 @@ export {
   type KitToolbar,
   type KitToolbarFrameProps,
   type KitToolbarSearchProps,
-  type KitToolbarSortProps,
 } from "./kit/toolbar";
 export {
   createCommandPaletteButton,

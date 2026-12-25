@@ -1,5 +1,4 @@
 import {
-  type DataTableShellResult,
   FeatureProviders,
   type KitSkeletonShape,
   type KitTable,
@@ -18,7 +17,6 @@ import {
 } from "./components/classNamesContext";
 import { DesktopTable } from "./components/DesktopTable";
 import { ErrorState } from "./components/ErrorState";
-import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
 import { PortalContainerProvider } from "./components/portalContainer";
 import { LoadingLine, LoadingState } from "./components/TableSkeleton";
@@ -121,18 +119,6 @@ function Frame({
   );
 }
 
-/** The desktop table or the cards, with the table's class map. */
-function Body<TRow>({
-  view,
-  headerOffset,
-}: Readonly<{ view: DataTableShellResult<TRow>; headerOffset: number }>) {
-  const classNames = useClassNames();
-  if (view.chrome.body === "mobile") {
-    return <MobileCards {...view.tableProps} classNames={classNames} />;
-  }
-  return <DesktopTable {...view.tableProps} stickyTop={headerOffset} />;
-}
-
 function Skeleton({
   rows,
   columns,
@@ -202,7 +188,7 @@ const kit: KitTable = {
   Frame,
   toolbar: (props) => <Toolbar {...props} />,
   body: (view, headerOffset) => (
-    <Body view={view} headerOffset={headerOffset} />
+    <DesktopTable {...view.tableProps} stickyTop={headerOffset} />
   ),
   skeleton: (rows, columns, labels, shape) => (
     <Skeleton rows={rows} columns={columns} labels={labels} shape={shape} />

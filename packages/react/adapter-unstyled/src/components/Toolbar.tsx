@@ -6,7 +6,6 @@ import {
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
   type KitToolbarSearchProps,
-  type KitToolbarSortProps,
 } from "@adapttable/react/adapter";
 import { type CSSProperties, forwardRef } from "react";
 
@@ -59,52 +58,23 @@ function Search({ input }: Readonly<KitToolbarSearchProps>) {
   );
 }
 
-/** The sort-by choice, labelled, with an empty option to stop sorting. */
-function SortSelect({
-  label,
-  value,
-  options,
-  onValueChange,
-}: Readonly<KitToolbarSortProps>) {
-  return (
-    <label>
-      {label}{" "}
-      <select
-        aria-label={label}
-        data-adapttable-part="sort-select"
-        className={useClassNames().sortSelect}
-        value={value}
-        onChange={(event) =>
-          onValueChange(event.currentTarget.value || undefined)
-        }
-      >
-        <option value="">—</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
 const NO_WRAP: CSSProperties = { flexShrink: 0, whiteSpace: "nowrap" };
 
 /** The toolbar's buttons; add-row keeps its caption on one line. */
-const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(props, ref) {
-    const part = props["data-adapttable-part"];
-    return (
-      <NativeButton
-        ref={ref}
-        className={useClassOfPart(part)}
-        style={part === "add-row" ? NO_WRAP : undefined}
-        {...props}
-      />
-    );
-  }
-);
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(props, ref) {
+  const part = props["data-adapttable-part"];
+  return (
+    <NativeButton
+      ref={ref}
+      className={useClassOfPart(part)}
+      style={part === "add-row" ? NO_WRAP : undefined}
+      {...props}
+    />
+  );
+});
 
 function FiltersButton({
   elementRef,
@@ -179,7 +149,6 @@ export function RowsPerPage({
 export const Toolbar = /* @__PURE__ */ createToolbar({
   Frame,
   Search,
-  SortSelect,
   Button,
   FiltersButton,
   filtersPopover: "wrap",

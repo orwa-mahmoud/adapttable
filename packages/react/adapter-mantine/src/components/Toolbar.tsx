@@ -6,7 +6,6 @@ import {
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
   type KitToolbarSearchProps,
-  type KitToolbarSortProps,
   mergeRefs,
 } from "@adapttable/react/adapter";
 import {
@@ -51,28 +50,6 @@ function Search({ input }: Readonly<KitToolbarSearchProps>) {
       leftSection={<SearchIcon size={14} />}
       size="sm"
       style={SEARCH_WIDTH}
-    />
-  );
-}
-
-function SortSelect({
-  label,
-  value,
-  options,
-  onValueChange,
-}: Readonly<KitToolbarSortProps>) {
-  return (
-    <Select
-      aria-label={label}
-      data-adapttable-part="sort-select"
-      placeholder={label}
-      data={options}
-      value={value || null}
-      onChange={(next) => onValueChange(next ?? undefined)}
-      clearable
-      size="sm"
-      w={128}
-      comboboxProps={NO_PORTAL}
     />
   );
 }
@@ -187,7 +164,6 @@ function RowsPerPage({
 export const Toolbar = /* @__PURE__ */ createToolbar({
   Frame,
   Search,
-  SortSelect,
   Button,
   FiltersButton,
   filtersPopover: "wrap",
