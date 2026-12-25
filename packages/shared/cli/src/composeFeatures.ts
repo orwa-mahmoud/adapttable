@@ -46,7 +46,6 @@ import {
   SCOPE,
   type Table,
   type TableFile,
-  valueOf,
 } from "./tables";
 
 /** A table as a rule reads it. */
@@ -54,8 +53,6 @@ export interface TableView {
   readonly framework: Framework;
   /** A prop the table is given, by its name in a script. */
   prop(name: string): Prop | undefined;
-  /** Its columns as code, where this file writes them; else empty. */
-  readonly columns: string;
   /** Whether its features hold one of these. */
   composes(...features: readonly string[]): boolean;
   /** Whether it already holds a feature that came with this release. */
@@ -85,8 +82,6 @@ export interface FeatureRule {
   readonly alias: string;
   /** The features that bring what this one brings. */
   readonly composedBy: readonly string[];
-  /** What its call is given when it takes no options object. */
-  readonly argument?: string;
   /** Every framework when absent. */
   readonly frameworks?: readonly Framework[];
   /** Every table that does not refuse it needs it. */
@@ -192,7 +187,7 @@ function callsOf(
     const options = optionsText(host, need.options, to);
     if (options === undefined) return undefined;
     const { name, line } = calledAs(host, rule, kit);
-    calls.push(`${name}(${options || (rule.argument ?? "")})`);
+    calls.push(`${name}(${options})`);
     if (line) lines.push(line);
   }
   return { calls, lines };
@@ -217,19 +212,6 @@ function adviceOf(wanted: readonly Wanted[], adapter: string): string {
     return `${rule.feature}() from ${adapter}/${rule.entry}${options}`;
   });
   return ` Add to its features, unless they hold it: ${calls.join(", ")}.`;
-}
-
-/** A table's columns as this file writes them, in the tag or under a name. */
-function columnsText({ file: { code } }: TableFile, table: Table): string {
-  const columns = table.props.get("columns");
-  if (!columns) return "";
-  const { markup, at, value } = columns;
-  const name = /^\s*(?:this\.)?([A-Za-z_$][\w$]*)(?:\(\))?\s*$/.exec(
-    value
-  )?.[1];
-  if (name === undefined) return markup.text.slice(at, at + value.length);
-  const declared = valueOf(code, name);
-  return declared ? code.slice(declared.start, declared.end) : "";
 }
 
 /** A name for a list of features that `spoken` does not hold. */
@@ -374,7 +356,6 @@ class Composer {
     return {
       framework: table.kit?.framework ?? "react",
       prop: (name) => table.props.get(name),
-      columns: columnsText(host, table),
       composes,
       upgraded: this.upgraded || composes(...NEW_FEATURES),
     };

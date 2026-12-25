@@ -160,22 +160,6 @@ const bulk = <DataTable data={PEOPLE} features={[selectionStats(), bulkActions(A
     );
   });
 
-  it("composes the filters its columns declare", () => {
-    const table = (columns: string, features = "") =>
-      expectSettled(`import { DataTable } from "@adapttable/mui";
-const columns = [{ key: "name" }, { key: "status", filter: "text" }];
-const plain = [{ key: "name", accessor: (row) => row.tags.filter(Boolean) }];
-const table = <DataTable data={PEOPLE} columns={${columns}} ${features} />;
-`);
-    const all = "[urlState(), search(), cards(), filters([])]";
-    expect(table("columns")).toContain(all);
-    expect(table('[{ key: "status", filter: "text" }]')).toContain(all);
-    expect(table("plain")).toContain("[urlState(), search(), cards()]");
-    expect(table("columns", "features={[headerFilters()]}")).toContain(
-      "[urlState(), search(), cards(), headerFilters()]"
-    );
-  });
-
   it("imports a feature under another name beside the host's own", () => {
     const code = expectSettled(`import { DataTable } from "@adapttable/mui";
 const [search, setSearch] = useState("");
