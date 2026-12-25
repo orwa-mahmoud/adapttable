@@ -192,6 +192,19 @@ add no column of row checkboxes. A table that wants one composes `selection()` o
 The command adds `selection()`, so the table keeps its checkboxes. Take it out
 where they were not wanted.
 
+Both features come from the kit's own entries, which bring its checkbox. The
+factories of the same names on `@adapttable/vue/features` select rows and draw
+none:
+
+```diff
+- import { selection } from "@adapttable/vue/features";
++ import { selection } from "@adapttable/vue-unstyled/selection";
+```
+
+The command moves the imports. It names a `feature(id, { … })` that sets
+`selectable`, `selectedIds` or `onSelectionChange`: compose the kit's
+`selection()` in its place.
+
 ## Name the assistant's sort by its new key
 
 The capability `"view.setSort"` is `"view.setSortLevels"`, and takes
