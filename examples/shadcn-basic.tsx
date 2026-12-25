@@ -1,5 +1,7 @@
 import { type ColumnDef, DataTable, useFrontendData } from "@adapttable/shadcn";
+import { cards } from "@adapttable/shadcn/cards";
 import { rowActions } from "@adapttable/shadcn/row-actions";
+import { search } from "@adapttable/shadcn/search";
 
 interface Person {
   id: string;
@@ -40,6 +42,8 @@ export function ShadcnBasicExample() {
       columns={columns}
       rowKey={(r) => r.id}
       features={[
+        search(),
+        cards(),
         rowActions<Person>([
           {
             key: "edit",

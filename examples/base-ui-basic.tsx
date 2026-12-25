@@ -3,7 +3,9 @@ import {
   DataTable,
   useFrontendData,
 } from "@adapttable/base-ui";
+import { cards } from "@adapttable/base-ui/cards";
 import { rowActions } from "@adapttable/base-ui/row-actions";
+import { search } from "@adapttable/base-ui/search";
 
 interface Person {
   id: string;
@@ -45,6 +47,8 @@ export function BaseUiBasicExample() {
       columns={columns}
       rowKey={(r) => r.id}
       features={[
+        search(),
+        cards(),
         rowActions<Person>([
           {
             key: "edit",

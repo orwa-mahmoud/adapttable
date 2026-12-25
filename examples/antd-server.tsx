@@ -1,5 +1,7 @@
 import { DataTable } from "@adapttable/antd";
+import { cards } from "@adapttable/antd/cards";
 import { filters } from "@adapttable/antd/filters";
+import { search } from "@adapttable/antd/search";
 import {
   type ColumnDef,
   serializeTableQuery,
@@ -86,7 +88,7 @@ export function AntdServerExample() {
         columns={COLUMNS}
         rowKey={(r) => r.id}
         // Composes the Filters control that column `filter` declarations use.
-        features={[filters([])]}
+        features={[search(), cards(), filters([])]}
       />
     </ConfigProvider>
   );

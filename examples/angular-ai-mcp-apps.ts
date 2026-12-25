@@ -81,9 +81,8 @@ export class AngularMcpAppExample {
     const unregister = destroy.onDestroy(bridge.dispose);
     try {
       await bridge.initialize();
-      const result = await bridge.callTool("view.setSort", {
-        key: "total",
-        dir: "desc",
+      const result = await bridge.callTool("view.setSortLevels", {
+        levels: [{ key: "total", dir: "desc" }],
       });
       return {
         resource,

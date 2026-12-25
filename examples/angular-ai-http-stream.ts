@@ -28,7 +28,7 @@ export class AngularHttpStreamExample {
             new Response(
               [
                 'event: text-delta\ndata: {"text":"Sorting by total."}\n\n',
-                'event: tool-calls\ndata: {"toolCalls":[{"id":"sort","name":"view.setSort","args":{"key":"total","dir":"desc"}}]}\n\n',
+                'event: tool-calls\ndata: {"toolCalls":[{"id":"sort","name":"view.setSortLevels","args":{"levels":[{"key":"total","dir":"desc"}]}}]}\n\n',
                 "event: done\ndata: {}\n\n",
               ].join(""),
               { headers: { "content-type": "text/event-stream" } }

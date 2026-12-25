@@ -1,7 +1,9 @@
 import "@radix-ui/themes/styles.css";
 
 import { type ColumnDef, DataTable, useFrontendData } from "@adapttable/radix";
+import { cards } from "@adapttable/radix/cards";
 import { rowActions } from "@adapttable/radix/row-actions";
+import { search } from "@adapttable/radix/search";
 import { Theme } from "@radix-ui/themes";
 
 interface Person {
@@ -44,6 +46,8 @@ export function RadixBasicExample() {
         columns={columns}
         rowKey={(r) => r.id}
         features={[
+          search(),
+          cards(),
           rowActions<Person>([
             {
               key: "edit",

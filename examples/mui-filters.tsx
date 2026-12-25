@@ -1,5 +1,8 @@
 import { DataTable } from "@adapttable/mui";
+import { cards } from "@adapttable/mui/cards";
 import { filters } from "@adapttable/mui/filters";
+import { search } from "@adapttable/mui/search";
+import { urlState } from "@adapttable/mui/url-state";
 
 interface Invoice {
   id: string;
@@ -48,6 +51,9 @@ export function MuiFiltersExample() {
       ]}
       rowKey={(r) => r.id}
       features={[
+        urlState(),
+        search(),
+        cards(),
         filters<Invoice>([
           { key: "amount", type: "numberRange", label: "Amount" },
         ]),

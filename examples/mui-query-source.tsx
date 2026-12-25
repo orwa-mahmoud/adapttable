@@ -1,4 +1,6 @@
 import { type ColumnDef, DataTable, useQuerySource } from "@adapttable/mui";
+import { cards } from "@adapttable/mui/cards";
+import { search } from "@adapttable/mui/search";
 import { serializeTableQuery, type TableQueryParams } from "@adapttable/react";
 import {
   QueryClient,
@@ -58,5 +60,12 @@ function Inner() {
     usePaginatedQuery: usePeopleQuery,
     selectPage: (page) => ({ rows: page.items, total: page.total }),
   });
-  return <DataTable source={source} columns={columns} rowKey={(r) => r.id} />;
+  return (
+    <DataTable
+      source={source}
+      columns={columns}
+      rowKey={(r) => r.id}
+      features={[search(), cards()]}
+    />
+  );
 }

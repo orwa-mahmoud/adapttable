@@ -30,13 +30,13 @@ export class AngularAgUiHostExample {
             toolCallId: "sort",
             toolCallName: aguiToolName(
               session.manifest().tableId,
-              "view.setSort"
+              "view.setSortLevels"
             ),
           };
           yield {
             type: "TOOL_CALL_ARGS",
             toolCallId: "sort",
-            delta: '{"key":"total","dir":"desc"}',
+            delta: '{"levels":[{"key":"total","dir":"desc"}]}',
           };
           yield { type: "TOOL_CALL_END", toolCallId: "sort" };
           yield {

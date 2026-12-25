@@ -81,12 +81,12 @@ def decide(message: str, offered: list[str], view: dict[str, Any]) -> dict[str, 
             "view.setPage", {"page": current + 1}, f"Page {current + 1}."
         )
 
-    if ("sort" in text or "order" in text) and "view.setSort" in offered:
+    if ("sort" in text or "order" in text) and "view.setSortLevels" in offered:
         direction = "asc" if ("ascend" in text or "lowest" in text) else "desc"
         column = "total" if "total" in text else "salary"
         return call(
-            "view.setSort",
-            {"key": column, "dir": direction},
+            "view.setSortLevels",
+            {"levels": [{"key": column, "dir": direction}]},
             f"Sorted by {column}, {'lowest' if direction == 'asc' else 'highest'} first.",
         )
 
