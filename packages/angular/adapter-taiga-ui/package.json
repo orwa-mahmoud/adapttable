@@ -45,6 +45,10 @@
       "types": "./dist/types/adapttable-taiga-ui-bulk-actions.d.ts",
       "default": "./dist/fesm2022/adapttable-taiga-ui-bulk-actions.mjs"
     },
+    "./cards": {
+      "types": "./dist/types/adapttable-taiga-ui-cards.d.ts",
+      "default": "./dist/fesm2022/adapttable-taiga-ui-cards.mjs"
+    },
     "./cell-navigation": {
       "types": "./dist/types/adapttable-taiga-ui-cell-navigation.d.ts",
       "default": "./dist/fesm2022/adapttable-taiga-ui-cell-navigation.mjs"

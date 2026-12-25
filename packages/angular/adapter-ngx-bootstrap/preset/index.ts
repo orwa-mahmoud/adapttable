@@ -20,6 +20,7 @@ import type {
 } from "@adapttable/angular";
 import { standardFeatureList } from "@adapttable/angular/adapter";
 import { bulkActions } from "@adapttable/ngx-bootstrap/bulk-actions";
+import { cards } from "@adapttable/ngx-bootstrap/cards";
 import { columnMenu } from "@adapttable/ngx-bootstrap/column-menu";
 import { densityChooser } from "@adapttable/ngx-bootstrap/density";
 import { exportCsv } from "@adapttable/ngx-bootstrap/export";
@@ -70,6 +71,7 @@ export function standardFeatures<TRow>(
     SavedViewsControllerOptions
   >(
     {
+      cards,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),

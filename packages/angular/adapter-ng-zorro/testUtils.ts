@@ -2,7 +2,7 @@
 const KIT_SELECTORS: Readonly<Record<string, string>> = {
   checkbox: 'adapt-selection-checkbox:not([part]) input[type="checkbox"]',
   "sort-index": "button[data-sort-index] > span:nth-of-type(2)",
-  "sort-select": '[data-adapttable-part="toolbar"] > span > nz-select',
+  "sort-select": "adapt-sort-choice > span > nz-select",
   "rows-per-page": "adapt-pagination-footer nz-select",
   pager: "adapt-pagination-footer > div > div[nz-flex]",
   "page-prev": "nz-pagination .ant-pagination-prev button",
