@@ -1,6 +1,7 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   isDangerColor,
+  returnMenuFocus,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -73,6 +74,7 @@ export const RekaRowActions = /* @__PURE__ */ withProps(
         }),
         { default: () => menuContent(action) }
       );
+    let root: Element | null = null;
     const content = () =>
       h(
         DropdownMenuContent,
@@ -82,6 +84,8 @@ export const RekaRowActions = /* @__PURE__ */ withProps(
           sideOffset: 5,
           collisionPadding: 8,
           align: "end",
+          onCloseAutoFocus: (event: Event) =>
+            returnMenuFocus(event, root?.querySelector("button")),
         },
         {
           default: () => props.controls.map(item),
@@ -112,6 +116,9 @@ export const RekaRowActions = /* @__PURE__ */ withProps(
       Primitive,
       {
         as: "div",
+        ref: (element: Element | null) => {
+          root = element;
+        },
         "data-adapttable-part": "row-actions-menu",
         class: props.classNames.rowActionsMenu,
         onPointerdown: (event: PointerEvent) => event.stopPropagation(),

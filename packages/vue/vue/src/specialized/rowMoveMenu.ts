@@ -2,6 +2,7 @@
 import type { RowMoveMenuSlotProps } from "@adapttable/core/binding";
 import { type Component, h, shallowRef, type VNodeChild, watch } from "vue";
 
+import { returnMenuFocus } from "../controls/menuFocus";
 import { useScopeActivity } from "../store";
 
 /** One draw of a row's move menu. @public */
@@ -132,11 +133,11 @@ export function useRowMoveFrame(
         },
         onMenuClosed: (event) => {
           if (!isCurrent() || props.confirmation) event.preventDefault();
+          else returnMenuFocus(event, trigger);
         },
         onDialogClosed: (event) => {
-          event.preventDefault();
-          if (isCurrent() && !props.confirmation && trigger?.isConnected)
-            trigger.focus();
+          if (!isCurrent() || props.confirmation) event.preventDefault();
+          else returnMenuFocus(event, trigger);
         },
       });
       return h("span", { "data-adapttable-part": "row-move-menu" }, [

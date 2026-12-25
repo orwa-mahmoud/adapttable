@@ -1,5 +1,6 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
+  returnMenuFocus,
   rowActionContent,
   rowActionIconOnly,
   type RowActionsLayout,
@@ -76,6 +77,7 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
               : action.label
           )
       );
+    let root: Element | null = null;
     const content = () =>
       h(
         DropdownMenuContent,
@@ -89,6 +91,8 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
           sideOffset: 4,
           collisionPadding: 8,
           align: "end",
+          onCloseAutoFocus: (event: Event) =>
+            returnMenuFocus(event, root?.querySelector("button")),
         },
         () => props.controls.map(item)
       );
@@ -108,6 +112,9 @@ export const ShadcnRowActions = /* @__PURE__ */ withProps(
     return h(
       "div",
       {
+        ref: (element) => {
+          root = element as Element | null;
+        },
         "data-adapttable-part": "row-actions-menu",
         class: props.classNames.rowActionsMenu,
         onPointerdown: (event: PointerEvent) => event.stopPropagation(),

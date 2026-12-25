@@ -289,8 +289,11 @@ describe("a row's move menu with a question after it", () => {
     expect(up).not.toHaveBeenCalled();
     find("#down").click();
     expect(down).toHaveBeenCalledOnce();
-    // No question follows, so the library may give focus back.
-    expect(gone("menu-gone")).toBe(false);
+    // No question follows, so the focus goes back to the grip.
+    expect(gone("menu-gone")).toBe(true);
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(find("button.grip"))
+    );
   });
 
   it("asks before the move, answers once, and gives focus back to the grip", async () => {
@@ -308,7 +311,9 @@ describe("a row's move menu with a question after it", () => {
     await settle();
     expect(states()).toEqual(["false", "false"]);
     expect(gone("dialog-gone")).toBe(true);
-    expect(document.activeElement).toBe(find("button.grip"));
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(find("button.grip"))
+    );
   });
 
   it("takes a dismissed question as a no, and never answers another one", async () => {

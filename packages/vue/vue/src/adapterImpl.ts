@@ -797,6 +797,7 @@ export type {
 } from "./controls/controlledCheckbox";
 export { useControlledCheckbox } from "./controls/controlledCheckbox";
 export { useControlRoot } from "./controls/controlRoot";
+export { focusWasTaken, returnMenuFocus } from "./controls/menuFocus";
 export {
   focusFirstMenuItem,
   focusMenuOnOpen,

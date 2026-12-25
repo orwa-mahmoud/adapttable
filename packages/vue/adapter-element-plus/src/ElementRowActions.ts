@@ -1,6 +1,7 @@
 import type { RowActionControl } from "@adapttable/vue";
 import {
   type DataTableClassNames,
+  focusWasTaken,
   isDangerColor,
   rowActionContent,
   rowActionIconOnly,
@@ -26,6 +27,8 @@ interface ElementRowActionsProps<TRow> {
   readonly label: string;
   readonly classNames: DataTableClassNames;
 }
+/** What Element Plus's focus trap sends its container as it lets go. */
+const TRAP_RELEASED = "focus-trap.focus-after-released";
 const actionProps = {
   controls: null,
   layout: null,
@@ -40,8 +43,19 @@ const ElementRowActionsPresentation = defineComponent(
       trigger.value = element;
     };
     const returnToTrigger = () => {
-      if (trigger.value?.isConnected)
-        trigger.value.focus({ preventScroll: true });
+      if (!trigger.value?.isConnected) return;
+      trigger.value.focus({ preventScroll: true });
+      // The menu's focus trap returns the focus once more as it lets go.
+      trigger.value
+        .closest(`[data-adapttable-part="row-actions-menu"]`)
+        ?.addEventListener(
+          TRAP_RELEASED,
+          (event) => {
+            if (focusWasTaken(trigger.value, event.target))
+              event.preventDefault();
+          },
+          { capture: true, once: true }
+        );
     };
     const attrs = (action: RowActionControl<unknown>) =>
       mergeProps(
