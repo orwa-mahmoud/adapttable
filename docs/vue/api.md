@@ -1027,6 +1027,9 @@ Small pieces:
 - `savedViewNameKeys(control)` is the key listener of a saved view's name field:
   Enter keeps the name, and Escape leaves the field without closing what is around
   it.
+- `savedViewsPanelSlots(names, kit)` is the markup of the saved views panel around
+  a `SavedViewsPanelKit`: your card, your badge, your field and a button, which
+  gets a `SavedViewsPanelButton`.
 - `searchGlyph(className)` is the magnifier of a search field.
 - `anchoredPanelStyle(dir, anchor)` is the width of a panel opened beside its
   control, with the shift that clears a scrollbar on the left of a right-to-left

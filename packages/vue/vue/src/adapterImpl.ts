@@ -958,6 +958,11 @@ export {
 } from "./tree/nestedTable";
 export { savedViewNameKeys } from "./url/savedViewNameKeys";
 export type {
+  SavedViewsPanelButton,
+  SavedViewsPanelKit,
+} from "./url/savedViewsPanelSlots";
+export { savedViewsPanelSlots } from "./url/savedViewsPanelSlots";
+export type {
   UseSavedViewsOptions,
   UseSavedViewsResult,
 } from "./url/useSavedViews";

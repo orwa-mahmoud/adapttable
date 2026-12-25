@@ -1,7 +1,7 @@
 import {
-  savedViewNameKeys,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
+  savedViewsPanelSlots,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
@@ -30,109 +30,13 @@ export const arkSavedMenuSlots: SavedViewsMenuSlots = {
 export function arkSavedPanelSlots(
   names: () => DataTableClassNames
 ): SavedViewsPanelSlots {
-  return {
-    Surface: (control) =>
-      h(
-        "section",
-        {
-          "data-adapttable-part": control["data-adapttable-part"],
-          class: control.className,
-        },
-        [
-          h(
-            "h2",
-            { "data-adapttable-part": "saved-views-title" },
-            control.title
-          ),
-          control.children,
-          control.footer
-            ? h("span", { "data-adapttable-part": "saved-views-footer" }, [
-                control.footer,
-              ])
-            : null,
-        ]
-      ),
-    Row: (control) =>
-      h(
-        "div",
-        {
-          key: control.viewName,
-          "data-adapttable-part": control["data-adapttable-part"],
-          class: names().viewsRow,
-          style: control.layout.row,
-        },
-        [
-          h(
-            "div",
-            {
-              "data-adapttable-part": "saved-view-caption",
-              style: control.layout.caption,
-            },
-            [
-              control.isEditing
-                ? control.name
-                : arkButton(
-                    {
-                      title: control.applyLabel,
-                      class: names().viewsItem,
-                      onClick: control.onApply,
-                    },
-                    control.name
-                  ),
-              control.isDefault
-                ? h(
-                    "span",
-                    { "data-adapttable-part": "saved-view-default" },
-                    control.defaultLabel
-                  )
-                : null,
-              control.readOnly
-                ? h(
-                    "span",
-                    { "data-adapttable-part": "saved-view-readonly" },
-                    control.readOnlyLabel
-                  )
-                : null,
-            ]
-          ),
-          h(
-            "div",
-            {
-              "data-adapttable-part": "saved-view-controls",
-              style: control.layout.controls,
-            },
-            control.controls.map((action) =>
-              arkButton(
-                {
-                  key: action.key,
-                  class: names().viewsDelete,
-                  title: action.label,
-                  "aria-label": action.label,
-                  "aria-pressed": action.pressed,
-                  disabled: !action.onPress,
-                  onClick: action.onPress,
-                  style: control.layout.control,
-                },
-                action.icon
-              )
-            )
-          ),
-        ]
-      ),
-    Input: (control) =>
-      arkNameInput(
-        {
-          value: control.value,
-          onChange: control.onChange,
-          attrs: {
-            ref: control.ref,
-            class: names().viewsInput,
-            "aria-label": control.label,
-            onKeydown: savedViewNameKeys(control),
-          },
-        },
-        true
-      ),
-    Empty: ({ message }) => h("p", message),
-  };
+  return savedViewsPanelSlots(names, {
+    surface: (attrs, children) => h("section", attrs, children()),
+    button: ({ key, text, attrs, children }) =>
+      arkButton({ key, title: text, ...attrs }, children),
+    badge: ({ part, label }) =>
+      h("span", { "data-adapttable-part": part }, label),
+    input: ({ attrs, value, onChange, ref }) =>
+      arkNameInput({ attrs: { ...attrs, ref }, value, onChange }, true),
+  });
 }

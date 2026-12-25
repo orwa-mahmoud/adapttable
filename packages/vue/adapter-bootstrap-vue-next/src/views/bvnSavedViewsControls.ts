@@ -1,8 +1,8 @@
 import {
   managedOverlayPanel,
-  savedViewNameKeys,
   type SavedViewsMenuSlots,
   type SavedViewsPanelSlots,
+  savedViewsPanelSlots,
 } from "@adapttable/vue/adapter";
 import { BBadge } from "bootstrap-vue-next";
 import { h } from "vue";
@@ -30,134 +30,23 @@ export const bvnSavedViewsMenuSlots: SavedViewsMenuSlots = {
 export function bvnSavedViewsPanelSlots(
   names: () => DataTableClassNames
 ): SavedViewsPanelSlots {
-  return {
-    Surface: (props) =>
-      h(
-        BvnCard,
-        {
-          attrs: {
-            "data-adapttable-part": props["data-adapttable-part"],
-            class: props.className,
-          },
-        },
-        {
-          default: () => [
-            h(
-              "h2",
-              {
-                class: "card-title h6",
-                "data-adapttable-part": "saved-views-title",
-              },
-              props.title
-            ),
-            props.children,
-            props.footer
-              ? h("span", { "data-adapttable-part": "saved-views-footer" }, [
-                  props.footer,
-                ])
-              : null,
-          ],
-        }
+  return savedViewsPanelSlots(names, {
+    surface: (attrs, children) => h(BvnCard, { attrs }, { default: children }),
+    titleClass: "card-title h6",
+    button: ({ key, text, name, disabled, attrs, children }) =>
+      withBvnHint({ key, text, name, disabled }, (hint) =>
+        bvnButton({ ...hint, type: "button", ...attrs }, children)
       ),
-    Row: (props) =>
+    badge: ({ part, label }) =>
       h(
-        "div",
+        BBadge,
         {
-          key: props.viewName,
-          class: names().viewsRow,
-          "data-adapttable-part": props["data-adapttable-part"],
-          style: props.layout.row,
+          variant: part === "saved-view-default" ? "primary" : "secondary",
+          "data-adapttable-part": part,
         },
-        [
-          h(
-            "div",
-            {
-              "data-adapttable-part": "saved-view-caption",
-              style: props.layout.caption,
-            },
-            [
-              props.isEditing
-                ? props.name
-                : withBvnHint(
-                    { text: props.applyLabel, name: props.viewName },
-                    (hint) =>
-                      bvnButton(
-                        {
-                          ...hint,
-                          type: "button",
-                          class: names().viewsItem,
-                          onClick: props.onApply,
-                        },
-                        [props.name]
-                      )
-                  ),
-              props.isDefault
-                ? h(
-                    BBadge,
-                    {
-                      variant: "primary",
-                      "data-adapttable-part": "saved-view-default",
-                    },
-                    { default: () => props.defaultLabel }
-                  )
-                : null,
-              props.readOnly
-                ? h(
-                    BBadge,
-                    {
-                      variant: "secondary",
-                      "data-adapttable-part": "saved-view-readonly",
-                    },
-                    { default: () => props.readOnlyLabel }
-                  )
-                : null,
-            ]
-          ),
-          h(
-            "div",
-            {
-              "data-adapttable-part": "saved-view-controls",
-              style: props.layout.controls,
-            },
-            props.controls.map((control) =>
-              withBvnHint(
-                {
-                  key: control.key,
-                  text: control.label,
-                  name: control.label,
-                  disabled: !control.onPress,
-                },
-                (hint) =>
-                  bvnButton(
-                    {
-                      ...hint,
-                      type: "button",
-                      class: names().viewsDelete,
-                      "aria-label": control.label,
-                      "aria-pressed": control.pressed,
-                      disabled: !control.onPress,
-                      onClick: control.onPress,
-                      style: props.layout.control,
-                    },
-                    [control.icon]
-                  )
-              )
-            )
-          ),
-        ]
+        { default: () => label }
       ),
-    Input: (props) =>
-      h(BvnInput, {
-        inputRef: (element) => {
-          if (element instanceof HTMLInputElement || element === null)
-            props.ref(element);
-        },
-        class: names().viewsInput,
-        "aria-label": props.label,
-        value: props.value,
-        onChange: props.onChange,
-        onKeydown: savedViewNameKeys(props),
-      }),
-    Empty: ({ message }) => h("p", message),
-  };
+    input: ({ attrs, value, onChange, inputRef }) =>
+      h(BvnInput, { ...attrs, inputRef, value, onChange }),
+  });
 }

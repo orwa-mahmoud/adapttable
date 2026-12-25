@@ -5653,6 +5653,7 @@ behaviour and structure; a kit draws every control. See
 | `assistantKitControls`, `AssistantKit`, `approvalKitControls`                                         | The assistant's and the approval review's controls, from a kit's own.                                              |
 | `useAssistantSheet`, `AssistantSheet`, `useShortcutsMenu`, `ShortcutsMenu`, `composerInput`           | The assistant's sheet and shortcuts menu sessions, and its text area's input listener.                             |
 | `savedViewNameKeys`                                                                                   | Enter and Escape of a saved view's name field.                                                                     |
+| `savedViewsPanelSlots`, `SavedViewsPanelKit`, `SavedViewsPanelButton`                                 | The saved views panel's markup around a kit's card, button, badge and field.                                       |
 | `searchGlyph`, `anchoredPanelStyle`                                                                   | The magnifier of a search field, and the width and scrollbar shift of a panel beside its control.                  |
 | `ColumnMenuClassNames`                                                                                | The class names of the column menu and of the rename form.                                                         |
 
