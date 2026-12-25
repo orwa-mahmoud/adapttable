@@ -823,6 +823,8 @@ export {
 } from "./editing/cellEditorFields";
 export type { ChoiceEditor } from "./editing/choiceEditor";
 export { useChoiceEditor } from "./editing/choiceEditor";
+export type { EditableCellKit } from "./editing/editableCellControls";
+export { editableCellControls } from "./editing/editableCellControls";
 export type {
   DirtyEdits,
   EditHistoryHandle,
