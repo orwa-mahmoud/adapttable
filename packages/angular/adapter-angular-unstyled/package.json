@@ -45,6 +45,10 @@
       "types": "./dist/types/adapttable-angular-unstyled-bulk-actions.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-unstyled-bulk-actions.mjs"
     },
+    "./cards": {
+      "types": "./dist/types/adapttable-angular-unstyled-cards.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-unstyled-cards.mjs"
+    },
     "./cell-navigation": {
       "types": "./dist/types/adapttable-angular-unstyled-cell-navigation.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-unstyled-cell-navigation.mjs"

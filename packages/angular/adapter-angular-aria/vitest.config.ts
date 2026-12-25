@@ -69,6 +69,7 @@ export default defineConfig({
         "src/**/*.ts",
         "batch-editing/**/*.ts",
         "bulk-actions/**/*.ts",
+        "cards/**/*.ts",
         "cell-navigation/**/*.ts",
         "column-groups/**/*.ts",
         "column-menu/**/*.ts",

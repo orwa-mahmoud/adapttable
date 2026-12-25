@@ -24,17 +24,10 @@ import {
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
-import { AdaptMobileCards } from "./components/mobileCards";
 import { AdaptPaginationFooter } from "./components/paginationFooter";
 import { AdaptTableRegion } from "./components/tableRegion";
 import { AdaptTableSkeleton } from "./components/tableSkeleton";
-import {
-  HlmBadge,
-  HlmButton,
-  HlmInput,
-  HlmNativeOption,
-  HlmNativeSelect,
-} from "./helm/controls";
+import { HlmBadge, HlmButton, HlmInput } from "./helm/controls";
 
 export type {
   BodyCellView,
@@ -50,8 +43,6 @@ export type {
     HlmBadge,
     HlmButton,
     HlmInput,
-    HlmNativeSelect,
-    HlmNativeOption,
     NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,
@@ -59,7 +50,6 @@ export type {
     AdaptIcon,
     AdaptErrorState,
     AdaptGridFocusAnnouncer,
-    AdaptMobileCards,
     AdaptPaginationFooter,
     AdaptSlot,
     AdaptTableRegion,

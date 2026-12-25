@@ -4,6 +4,7 @@ import {
   ADAPTTABLE_VIEW_BODY,
   type AdaptTableFeature,
   type Attrs,
+  type CardsImplementation,
   COLUMN_MENU_TOOLBAR_STATE,
   type ColumnDef,
   type ColumnInput,
@@ -147,14 +148,13 @@ import {
   TABLE_ASSISTANT,
   TOOLBAR_EXTRAS,
   type ToolbarEntrySlotProps,
-  toolbarSortOptions,
   TREE_CELL,
   VIEWS_FEATURE,
   warnUnappliedColumnLayout,
   withRowMutationActions,
   withRowPinActions,
 } from "@adapttable/core/binding";
-import { DOCUMENT } from "@angular/common";
+import { DOCUMENT, type NgComponentOutlet } from "@angular/common";
 import {
   afterRenderEffect,
   ChangeDetectorRef,
@@ -209,6 +209,7 @@ import {
 import type { KitEnvironment } from "./kitEnvironment";
 import { lastingOptions } from "./lastingOptions";
 import { warnMissingCode } from "./missingCode";
+import { warnMissingCards } from "./missingFeatures";
 import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
@@ -342,8 +343,10 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
   readonly rowActions: Signal<RowAction<TRow>[] | undefined>;
   /** A strip of buttons, or a menu. */
   readonly rowActionsLayout: RowActionsLayout | undefined;
-  /** The toolbar sort select's options; empty while the select is hidden. */
-  readonly sortSelect: Signal<readonly SortByOption[]>;
+  /** The host's own sort choices, which show the choice at every width. */
+  readonly sortByOptions: Signal<readonly SortByOption[] | undefined>;
+  /** What draws the rows as cards, while `cards()` is composed. */
+  readonly cards: CardsImplementation | undefined;
   /**
    * The toolbar element's style and measuring ref: it parks at `stickyTop`
    * while it pins with a sticky header. Kits bind it with `[adaptAttrs]`.
@@ -440,7 +443,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * library's direction. With neither, the table stays left to right.
    */
   readonly dir = input<Direction>();
-  /** Show the phone layout whatever the viewport. */
+  /** Show the phone layout of `cards()` whatever the viewport. */
   readonly forceMobile = input<boolean>();
   /** Keep the desktop header in view while the table or the page scrolls. */
   readonly stickyHeader = input(false);
@@ -462,7 +465,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    */
   readonly stickyToolbar = input<boolean>();
   /**
-   * Viewport width, in pixels, at or below which the table shows cards.
+   * Viewport width, in pixels, at or below which a table with `cards()` shows
+   * them.
    * Read when the table is created.
    */
   readonly mobileBreakpoint = input<number>();
@@ -542,8 +546,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   /** Which edge a projected side panel sits on. */
   readonly sidePanelSide = input<SidePanelSide>("end");
   /**
-   * The sort select's options. Setting them shows the select on desktop too;
-   * without them, only the card layout shows it, with the columns' options.
+   * The options of the sort select `cards()` brings. Setting them shows it on
+   * desktop too; without them, only the card layout shows it, with the
+   * columns' options.
    */
   readonly sortByOptions = input<readonly SortByOption[]>();
   /**
@@ -750,8 +755,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    */
   protected readonly desktopTable =
     viewChild<DataTableSurface>("desktopSurface");
-  /** The phone card list, when rendered — the scroll box on phones. @internal */
-  protected readonly mobileCards = viewChild<DataTableSurface>("mobileSurface");
+  /** The phone card list's outlet, when rendered. @internal */
+  protected readonly mobileCards =
+    viewChild<NgComponentOutlet<DataTableSurface>>("mobileSurface");
   private readonly filtersForm = viewChild<TemplateRef<unknown>>("filtersForm");
   private readonly filtersTrigger =
     viewChild<TemplateRef<unknown>>("filtersTrigger");
@@ -941,31 +947,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     this.contextMenuRegion()?.onPointerCancel();
   }
 
-  /** The phone sort select: a column, or none. */
-  protected sortBy(event: Event | string): void {
-    const table = this.view();
-    if (table === undefined) return;
-    const value =
-      typeof event === "string"
-        ? event
-        : (event.target as HTMLSelectElement).value;
-    table.table
-      .source()
-      .setSort(
-        value === "" ? undefined : value,
-        table.table.sortDir() ?? "asc"
-      );
-  }
-
-  /** Reverse the current phone sort while preserving its selected column. */
-  protected sortDirection(): void {
-    const table = this.view()?.table;
-    if (!table?.sortBy()) return;
-    table
-      .source()
-      .setSort(table.sortBy(), table.sortDir() === "desc" ? "asc" : "desc");
-  }
-
   constructor() {
     mountForcedColorsStyles(this.composedFeatures);
     const browser = onBrowser(this.injector);
@@ -1039,7 +1020,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         owner,
         () =>
           this.layoutScrollBox() ??
-          this.mobileCards()?.scrollElement() ??
+          this.cardsScrollBox() ??
           this.desktopTable()?.scrollElement() ??
           null,
         setPrinting
@@ -1155,6 +1136,11 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     if (typeof box === "number") return box;
     const height = this.hostDocument.defaultView?.innerHeight;
     return height === undefined || height <= 0 ? undefined : height;
+  }
+
+  /** The scroll box of the phone card list, when rendered. */
+  private cardsScrollBox(): HTMLElement | null | undefined {
+    return this.mobileCards()?.componentInstance?.scrollElement();
   }
 
   /**
@@ -1330,7 +1316,34 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     // the `cards` mode can draw the mobile layout at any width.
     const views = viewsStateFor(features, resources, urlAdapter, this.urlKey());
     const phone = computed(() => this.forceMobile() ?? viewportMobile());
-    const isMobile = computed(() => showsCards(views?.state()) || phone());
+    // The rows are cards only while a feature draws them; otherwise the table
+    // scrolls sideways on a phone.
+    const cards = resources.use("cards", [], () =>
+      computed(() =>
+        featureImplementation(liveFeatures(), FEATURE_IMPLEMENTATIONS.cards)
+      )
+    );
+    const isMobile = computed(
+      () => cards() !== undefined && (showsCards(views?.state()) || phone())
+    );
+    if (ngDevMode) {
+      resources.use("missing-cards", [views], (injector) =>
+        effect(
+          () => {
+            if (cards()) return;
+            warnMissingCards({
+              columns: flattenColumns(this.columns()).leaves,
+              renderCard: this.renderCard(),
+              mobileBreakpoint: this.mobileBreakpoint(),
+              forceMobile: this.forceMobile(),
+              sortByOptions: this.sortByOptions(),
+              cardsView: showsCards(views?.state()),
+            });
+          },
+          { injector }
+        )
+      );
+    }
     const data = resources.use("data", [], (injector) =>
       injectTableDataLean<TRow>({
         source: computed(() => readMaybe(this.source())),
@@ -2149,7 +2162,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
     const drawnScrollBox = (): HTMLElement | null =>
       (table.isMobile()
-        ? this.mobileCards()?.scrollElement()
+        ? this.cardsScrollBox()
         : this.desktopTable()?.scrollElement()) ?? null;
     const bodyWindow = resources.use(
       "body-window",
@@ -2470,13 +2483,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       rowActionsLayout: featureOptions.rowActionsLayout as
         RowActionsLayout | undefined,
       toolbarAttrs: stickyToolbar.attrs,
-      sortSelect: computed(() =>
-        toolbarSortOptions(
-          this.sortByOptions(),
-          viewTable.isMobile(),
-          viewTable.sortByOptions()
-        )
-      ),
+      sortByOptions: this.sortByOptions,
+      cards: featureImplementation(features, FEATURE_IMPLEMENTATIONS.cards),
       confirm,
     });
     table.featureState.set(DENSITY_TOOLBAR_STATE, densityToolbar);

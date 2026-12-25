@@ -19,6 +19,7 @@ import type {
 } from "@adapttable/angular";
 import { standardFeatureList } from "@adapttable/angular/adapter";
 import { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
+import { cards } from "@adapttable/angular-unstyled/cards";
 import { columnMenu } from "@adapttable/angular-unstyled/column-menu";
 import { densityChooser } from "@adapttable/angular-unstyled/density";
 import { exportCsv } from "@adapttable/angular-unstyled/export";
@@ -69,6 +70,7 @@ export function standardFeatures<TRow>(
     SavedViewsControllerOptions
   >(
     {
+      cards,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),
