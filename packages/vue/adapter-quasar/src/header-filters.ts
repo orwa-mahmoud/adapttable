@@ -1,9 +1,14 @@
 import type { StaticTableFeature } from "@adapttable/vue";
-import { extendFeature, headerFilterDraw } from "@adapttable/vue/adapter";
+import {
+  extendFeature,
+  headerFilterSlotKey,
+  slotRender,
+} from "@adapttable/vue/adapter";
 import {
   headerFilters as bindingHeaderFilters,
   type HeaderFiltersOptions,
 } from "@adapttable/vue/features";
+import { h } from "vue";
 
 import QuasarHeaderFilter from "./filters/QuasarHeaderFilter.vue";
 /** Column popovers use the same binding-owned filter fields as the toolbar. */
@@ -11,7 +16,9 @@ export function headerFilters(
   options?: HeaderFiltersOptions
 ): StaticTableFeature {
   return extendFeature(bindingHeaderFilters(options), [
-    headerFilterDraw(QuasarHeaderFilter),
+    slotRender(headerFilterSlotKey<unknown>(), (props) =>
+      h(QuasarHeaderFilter, { ...props })
+    ),
   ]);
 }
 export { default as FilterHeaderControl } from "./filters/QuasarFilterHeaderControl.vue";

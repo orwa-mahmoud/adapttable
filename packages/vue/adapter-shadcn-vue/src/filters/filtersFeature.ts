@@ -1,17 +1,20 @@
-import type { FilterTypeSpec } from "@adapttable/vue";
+import type { FilterDef, FilterTypeSpec, TableFeature } from "@adapttable/vue";
 import {
+  ACTIVE_FILTER_CHIPS,
   type ActiveFilterChipsSlotProps,
   type AdapterFiltersFeature,
-  createKitDeclaredFilters,
-  createKitFilters,
+  extendFeature,
+  filterEngineForDeclared,
+  FILTERS_PANEL,
+  filtersOn,
   filterViewKey,
   type FilterWidget,
-  type KitFilterParts,
   type RowTypedFactory,
+  slotRender,
   useDataTableClassNames,
   useFeatureState,
 } from "@adapttable/vue/adapter";
-import type { filters as bindingFilters } from "@adapttable/vue/features";
+import { filters as bindingFilters } from "@adapttable/vue/features";
 import { defineComponent, h, type PropType } from "vue";
 
 import { FilterChips } from "./FilterChips";
@@ -57,10 +60,26 @@ const ChipsFeatureControl = defineComponent(
 
 export type FiltersOptions = NonNullable<Parameters<typeof bindingFilters>[1]>;
 
-const PARTS: KitFilterParts = {
-  Panel: PanelFeatureControl,
-  Chips: ChipsFeatureControl,
-};
+function drawFilters(
+  widgets: readonly FilterWidget[],
+  feature: AdapterFiltersFeature
+): RowTypedFactory<AdapterFiltersFeature> {
+  const filters: AdapterFiltersFeature = <TRow>(
+    defs: readonly FilterDef<TRow>[] = [],
+    options: FiltersOptions = {}
+  ): TableFeature<TRow> =>
+    extendFeature(feature(defs, options), [
+      slotRender(FILTERS_PANEL, () => h(PanelFeatureControl, { widgets })),
+      slotRender(ACTIVE_FILTER_CHIPS, (props) => h(ChipsFeatureControl, props)),
+    ]);
+  return filters as RowTypedFactory<AdapterFiltersFeature>;
+}
+
+export function filtersDrawing(
+  widgets: readonly FilterWidget[]
+): RowTypedFactory<AdapterFiltersFeature> {
+  return drawFilters(widgets, bindingFilters);
+}
 
 /**
  * Declarative filters on an engine built only from `specs`. `filters` and
@@ -79,7 +98,10 @@ export function filtersDeclared(
   widgets: readonly FilterWidget[],
   specs: readonly FilterTypeSpec[]
 ): RowTypedFactory<AdapterFiltersFeature> {
-  return createKitDeclaredFilters(PARTS, widgets, specs);
+  return drawFilters(
+    widgets,
+    filtersOn(filterEngineForDeclared(widgets, specs))
+  );
 }
 
 /**
@@ -94,5 +116,5 @@ export function filtersDeclared(
 export function filtersWith(
   widgets: readonly FilterWidget[]
 ): RowTypedFactory<AdapterFiltersFeature> {
-  return createKitFilters(PARTS, widgets);
+  return filtersDrawing(widgets);
 }

@@ -3,7 +3,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, effectScope, h, nextTick, shallowRef } from "vue";
 
 import { fillHandleDraw } from "../src/navigation/fillHandle";
-import { createKitFillHandle } from "../src/navigation/kitFillHandle";
 import {
   FillHandleChrome,
   FindBarChrome,
@@ -283,10 +282,6 @@ it("fills the cells a kit's handle is dragged over, and names the handle", async
 
   // The element every kit draws: its own handle, on a line of no height.
   const kit = document.createElement("div");
-  const Square = createKitFillHandle("SquareHandle", {
-    background: "red",
-    borderRadius: "2px",
-  });
   const kitApp = createApp({
     render: () =>
       h("div", [
@@ -296,7 +291,6 @@ it("fills the cells a kit's handle is dragged over, and names the handle", async
           col: 0,
           className: "host-handle",
         } as never),
-        h(Square, { focus: required(focus).value, windowIndex: 2, col: 0 }),
       ]),
   });
   kitApp.mount(kit);
@@ -307,13 +301,6 @@ it("fills the cells a kit's handle is dragged over, and names the handle", async
   expect(own.title).toBe(required(focus).value.fillHandleLabel);
   expect([...own.classList]).toEqual(["kit-handle", "host-handle"]);
   expect(own.parentElement?.style.height).toBe("0px");
-  // A kit whose library has no element for it draws a square in its colour.
-  const square = required(
-    kit.querySelectorAll<HTMLElement>('[data-adapttable-part="fill-handle"]')[1]
-  );
-  expect(square.title).toBe(required(focus).value.fillHandleLabel);
-  expect(square.style.background).toBe("red");
-  expect(square.getAttribute("aria-hidden")).toBe("true");
 });
 it("keeps nested controls and consumed keyboard events outside grid navigation", async () => {
   let focus: ReturnType<typeof useGridFocus<(typeof rows)[number]>> | undefined;

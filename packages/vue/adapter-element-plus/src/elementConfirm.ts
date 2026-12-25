@@ -1,13 +1,33 @@
 import type { ConfirmHandler } from "@adapttable/vue";
-import { type ConfirmContext, useOwnedConfirm } from "@adapttable/vue/adapter";
 import { ElMessageBox, type MessageBoxActionHandlers } from "element-plus";
-import { h } from "vue";
+import { type AppContext, h, onDeactivated, onScopeDispose } from "vue";
+
+interface ConfirmContext {
+  readonly active: boolean;
+  readonly appContext?: AppContext | null;
+  readonly container?: HTMLElement;
+  readonly dir?: "ltr" | "rtl";
+}
+interface OwnedDialog {
+  close?: MessageBoxActionHandlers["close"];
+}
 
 /** Dispose only this table's native dialogs through their public action handlers. */
-export const useElementConfirm = (
+export function useElementConfirm(
   context: () => ConfirmContext
-): ConfirmHandler =>
-  useOwnedConfirm(context, (request, owner, dialog) => {
+): ConfirmHandler {
+  let dialogs: Set<OwnedDialog> | undefined;
+  const closeOwned = () => {
+    for (const dialog of dialogs ?? []) dialog.close?.();
+  };
+  onDeactivated(closeOwned);
+  onScopeDispose(closeOwned);
+  return (request) => {
+    const owner = context();
+    if (!owner.active || typeof window === "undefined") return;
+    const dialog: OwnedDialog = {};
+    dialogs ??= new Set();
+    dialogs.add(dialog);
     ElMessageBox.confirm(
       ({ close }: MessageBoxActionHandlers) => {
         dialog.close = close;
@@ -25,5 +45,6 @@ export const useElementConfirm = (
       owner.appContext
     )
       .then(request.onConfirm, () => undefined)
-      .finally(dialog.release);
-  });
+      .finally(() => dialogs?.delete(dialog));
+  };
+}

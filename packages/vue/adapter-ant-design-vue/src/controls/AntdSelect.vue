@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { isComposingKey } from "@adapttable/vue/adapter";
+import {
+  isComposingKey,
+  scheduleTick,
+  usePopupDirection,
+} from "@adapttable/vue/adapter";
 import { Select as AntDesignSelect } from "ant-design-vue";
 import { computed, shallowRef } from "vue";
 
-import { popupContainer } from "./popupContainer";
-import { type AntdSelectControl, usePopupSelect } from "./popupSelect";
+import { useComboboxNaming } from "./comboboxNaming";
+import { popupContainer, usePopupAlign, usePopupKey } from "./popupContainer";
 
 defineOptions({ inheritAttrs: false });
 const {
@@ -23,31 +27,42 @@ const emit = defineEmits<{
   change: [value: string];
   visibleChange: [open: boolean];
 }>();
-const control = shallowRef<AntdSelectControl>();
-const {
-  naming,
-  open,
-  popupStyle,
-  popupAlign,
-  popupKey,
-  visibleChange,
-  settle,
-  exposed,
-} = usePopupSelect(
-  control,
-  { teleported: () => teleported, appendTo: () => appendTo },
-  (next) => emit("visibleChange", next)
-);
+const control = shallowRef<{
+  focus(): void;
+  blur(): void;
+  $forceUpdate(): void;
+  readonly $el: unknown;
+}>();
 /** What the select shows while nothing is chosen: its empty choice, by name. */
 const placeholder = computed(
   () => props.options.find((option) => option.value === "")?.label
 );
 function change(value: unknown): void {
   if (typeof value === "string") emit("change", value);
-  settle();
+  scheduleTick(() => control.value?.$forceUpdate());
 }
+const naming = useComboboxNaming(control);
+const element = (): HTMLElement | null => {
+  const host: unknown = control.value?.$el;
+  return host instanceof HTMLElement ? host : null;
+};
+const [popupStyle, readDirection] = usePopupDirection(
+  element,
+  () => teleported
+);
 // The select owns its open state so Enter can open the list too, as Space and
 // ArrowDown already do in Ant Design Vue and as a select-only combobox should.
+const open = shallowRef(false);
+const popupAlign = usePopupAlign(element, () => teleported && open.value);
+const [popupKey, noteOpened] = usePopupKey(() => appendTo);
+function visibleChange(next: boolean): void {
+  if (next) {
+    readDirection();
+    noteOpened();
+  }
+  open.value = next;
+  emit("visibleChange", next);
+}
 // Caught before the select sees it, so the same Enter does not also pick the
 // active option and close the list it opened.
 function openOnEnter(event: KeyboardEvent): void {
@@ -63,7 +78,16 @@ function openOnEnter(event: KeyboardEvent): void {
   event.stopPropagation();
   visibleChange(true);
 }
-defineExpose(exposed);
+// A parent ref resolves before this template ref does, so a focus requested
+// while the select mounts waits a tick for it.
+function focus(): void {
+  if (control.value) control.value.focus();
+  else scheduleTick(() => control.value?.focus());
+}
+defineExpose({
+  focus,
+  blur: () => control.value?.blur(),
+});
 </script>
 
 <template>

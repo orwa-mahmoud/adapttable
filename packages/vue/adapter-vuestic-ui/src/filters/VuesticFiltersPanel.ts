@@ -1,24 +1,114 @@
-import { createKitFiltersPanel, funnelGlyph } from "@adapttable/vue/adapter";
-import { h } from "vue";
+import {
+  FilterPanelChrome,
+  type FilterPanelSlots,
+  filterViewKey,
+  type FilterWidget,
+  filterWidgetComponent,
+  funnelGlyph,
+  useFeatureState,
+} from "@adapttable/vue/adapter";
+import { defineComponent, h, type PropType } from "vue";
 import { VaChip } from "vuestic-ui";
 
+import { useClassNames } from "../classNamesContext";
 import { vuesticButton } from "../controls/button";
 import { vuesticIcon } from "../controls/icon";
 import { VuesticFilterSurface } from "./VuesticFilterSurface";
 import { VuesticFilterTree } from "./VuesticFilterTree";
 
-export const VuesticFiltersPanel = /* @__PURE__ */ createKitFiltersPanel(
-  "VuesticFiltersPanel",
-  {
-    button: vuesticButton,
-    icon: (attrs) =>
-      vuesticIcon(
-        { ...attrs, style: { marginInlineEnd: "0.375rem" } },
-        funnelGlyph({ width: "1em", height: "1em", focusable: "false" }, {})
+function useVuesticFiltersPanel(props: {
+  readonly widgets: readonly FilterWidget[];
+}) {
+  const widgets = props.widgets;
+  const names = useClassNames();
+  const model = useFeatureState(filterViewKey<unknown>());
+  const controls: FilterPanelSlots<unknown> = {
+    Trigger: (control) =>
+      vuesticButton(
+        {
+          ...control.attrs,
+          ref: control.triggerRef,
+          class: names.value.filtersButton,
+          onPointerdown: control.onPointerDown,
+          onClick: control.onClick,
+        },
+        [
+          vuesticIcon(
+            {
+              "data-adapttable-part": "filters-icon",
+              class: names.value.filtersIcon,
+              style: { marginInlineEnd: "0.375rem" },
+              "aria-hidden": "true",
+            },
+            funnelGlyph(
+              {
+                width: "1em",
+                height: "1em",
+                focusable: "false",
+              },
+              {}
+            )
+          ),
+          control.label,
+          control.count
+            ? h(
+                VaChip,
+                {
+                  size: "small",
+                  "data-adapttable-part": "filters-count",
+                  class: names.value.filtersCount,
+                },
+                { default: () => control.count }
+              )
+            : null,
+        ]
       ),
-    count: (attrs, count) =>
-      h(VaChip, { ...attrs, size: "small" }, { default: count }),
-    Tree: VuesticFilterTree,
-    Surface: VuesticFilterSurface,
-  }
-);
+    Button: (control) =>
+      vuesticButton(
+        {
+          "data-adapttable-part": control.part,
+          class: {
+            "filters-clear": names.value.filtersClear,
+            "filters-close": names.value.filtersClose,
+            "filters-done": names.value.filtersDone,
+          }[control.part],
+          disabled: control.disabled,
+          onClick: control.onClick,
+        },
+        control.label
+      ),
+    Field: (field) =>
+      h(filterWidgetComponent(field.def, field.registry, widgets), {
+        ...field,
+        classNames: names.value,
+      }),
+    Tree: (tree) => h(VuesticFilterTree, { ...tree, classNames: names.value }),
+    Popover: (surface) => h(VuesticFilterSurface, { ...surface, modal: false }),
+    Drawer: (surface) =>
+      h(VuesticFilterSurface, {
+        ...surface,
+        modal: true,
+        backdropClassName: names.value.filtersBackdrop,
+      }),
+  };
+  return () =>
+    model.value
+      ? FilterPanelChrome({
+          model: model.value,
+          controls,
+          classNames: names.value,
+        })
+      : null;
+}
+
+export const VuesticFiltersPanel = defineComponent({
+  name: "VuesticFiltersPanel",
+  props: {
+    /** The widgets the panel draws its fields with. */
+    widgets: {
+      type: Array as PropType<readonly FilterWidget[]>,
+      required: true,
+    },
+  },
+  setup: useVuesticFiltersPanel,
+});

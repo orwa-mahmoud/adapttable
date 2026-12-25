@@ -10,7 +10,6 @@ import {
   DataTableSurfaceChrome,
   keepTableControls,
   keptAttrs,
-  kitTableOptions,
   renderRequiredSlot,
   rowActionsControlKey,
   sortGlyph,
@@ -19,6 +18,7 @@ import {
   useDataTableShell,
   useHostSlots,
   useTableSurface,
+  withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { getCurrentInstance } from "vue";
 
@@ -58,12 +58,20 @@ const confirmRequest = useAntdConfirm(() => ({
   dir: props.dir ?? kit.value.dir,
 }));
 const shell = useDataTableShell<TRow>(() =>
-  kitTableOptions(props, {
-    footer: footer.value,
-    confirm: confirmRequest,
-    environment: kit.value,
-    emit,
-  })
+  withKitEnvironment(
+    {
+      ...props,
+      footer: footer.value,
+      confirm: props.confirm ?? confirmRequest,
+      onDensityChange: (density: TableDensity) => {
+        props.onDensityChange?.(density);
+        emit("update:density", density);
+      },
+      onColumnLayoutChange: (layout: ColumnLayoutState) =>
+        emit("update:columnLayout", layout),
+    },
+    kit.value
+  )
 );
 const { table } = shell;
 const names = keptAttrs(() => ({
