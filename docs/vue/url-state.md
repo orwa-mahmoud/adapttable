@@ -40,7 +40,7 @@ const features = [urlState({ key: "people" }), search()];
 </template>
 ```
 
-Sorting by name and searching "a" gives `?people.q=a&people.sort=name%3Aasc`.
+Sorting by name and searching "a" gives `?people.q=a&people.sort=name:asc`.
 `standardFeatures()` includes the feature: give it the same options with
 `standardFeatures({ urlState: { key: "people" } })`, or leave it out with
 `standardFeatures({ urlState: false })`.

@@ -148,8 +148,9 @@ where they were not wanted.
 | `sortBy`, `sortDir` in the context view and `view.describe` | `sortLevels`                                             |
 | `pinnedRows` of any shape in `buildAgentContext`'s `view`   | `pinnedRows: { top, bottom }`, two lists of row ids      |
 
-The codemod renames the capability key. A model that still sends
-`{ key, dir }` is understood.
+The codemod renames the capability key wherever a file names it as a string. A
+model that still sends `{ key, dir }` is understood. The compiler names a
+`pinnedRows` of another shape.
 
 ## A kit of your own
 
@@ -159,3 +160,6 @@ A kit built on `@adapttable/react/adapter` hands its cards to a feature:
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `KitTable.body` draws the table or the cards | `KitTable.body` draws the table; the card list is a `cards()` of the kit's own, from `createAdapterCardsFeature({ Cards, SortChoice })` |
 | `createToolbar({ SortSelect, … })`           | `createSortChoice({ SortSelect, Button })`, passed as `SortChoice`                                                                      |
+
+A `FilterEngine` written by hand also provides `createTableFilters`, from
+`@adapttable/core/binding`.

@@ -176,9 +176,20 @@ them reads `data-active`:
   }
 ```
 
+## Name the assistant's sort by its new key
+
+The capability `"view.setSort"` is `"view.setSortLevels"`, and takes
+`{ levels: [{ key, dir }] }`; an empty list clears the sort. The command renames
+the key wherever a file names it. An agent table's `apply.setSort(key, dir)` is
+`apply.setSortLevels(levels)`, and the agent context's `pinnedRows` takes
+`{ top, bottom }`, two lists of row ids.
+
 ## A kit of your own
 
 A kit built on `@adapttable/vue/adapter` hands its cards to a feature made with
 `createAdapterCardsFeature()`. The surface slot `Mobile` is replaced by
 `controls`, and `TableChromeSlots.Card` by the `card` prop of
 `MobileCardsChrome`.
+
+A `FilterEngine` written by hand also provides `createTableFilters`, from
+`@adapttable/core/binding`.

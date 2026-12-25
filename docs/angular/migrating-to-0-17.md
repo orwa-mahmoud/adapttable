@@ -176,9 +176,20 @@ and carry no `aria-pressed`. A stylesheet that marks them reads `data-active`:
   }
 ```
 
+## Name the assistant's sort by its new key
+
+The capability `"view.setSort"` is `"view.setSortLevels"`, and takes
+`{ levels: [{ key, dir }] }`; an empty list clears the sort. The command renames
+the key wherever a file names it. An agent table's `apply.setSort(key, dir)` is
+`apply.setSortLevels(levels)`, and the agent context's `pinnedRows` takes
+`{ top, bottom }`, two lists of row ids.
+
 ## A kit of your own
 
 A kit built on `@adapttable/angular/adapter` makes its `cards()` with
 `cardsFeature({ list, sortChoice })`. `TableView.sortSelect` is replaced by
 `TableView.sortByOptions` and `TableView.cards`, and the shell's protected
 `sortBy` and `sortDirection` live on `AdaptSortChoiceHost`.
+
+A `FilterEngine` written by hand also provides `createTableFilters`, from
+`@adapttable/core/binding`.
