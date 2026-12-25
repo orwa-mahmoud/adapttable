@@ -1,54 +1,30 @@
-import {
-  ColumnGroupToggleChrome,
-  sortGlyph,
-  type TableChromeSlots,
-} from "@adapttable/vue/adapter";
+import { sortGlyph, type TableChromeSlots } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
 import { naiveButton } from "./button";
-import { naiveTooltip } from "./tooltip";
+
+/** The sign of a control that opens and closes. */
+export const disclosureIcon = (expanded: boolean) =>
+  h("span", { "aria-hidden": "true" }, expanded ? "−" : "+");
 
 /** Required table controls are Naive components; structure remains in Chrome. */
 export function naiveTableControls<TRow>(): Pick<
   TableChromeSlots<TRow>,
-  | "SortButton"
-  | "ColumnGroupToggle"
-  | "ResizeHandle"
-  | "TreeToggle"
-  | "RowDetailToggle"
+  "SortButton" | "ResizeHandle" | "TreeToggle" | "RowDetailToggle"
 > {
-  const icon = (expanded: boolean) =>
-    h("span", { "aria-hidden": "true" }, expanded ? "−" : "+");
   return {
     SortButton: ({ attrs, content, context }) =>
       naiveButton(attrs, [content, sortGlyph(context.sortDir)], { text: true }),
-    ColumnGroupToggle: (props) =>
-      ColumnGroupToggleChrome({
-        ...props,
-        slots: {
-          Button: ({ label, expanded, className, onClick }) =>
-            naiveTooltip(label, () =>
-              naiveButton(
-                {
-                  "data-adapttable-part": "column-group-toggle",
-                  "aria-expanded": expanded,
-                  "aria-label": label,
-                  class: className,
-                  onClick,
-                },
-                icon(expanded)
-              )
-            ),
-        },
-      }),
     ResizeHandle: ({ attrs }) =>
       naiveButton(attrs, null, { tag: "span", text: true }),
     TreeToggle: ({ attrs, expanded, loading }) =>
       naiveButton(
         attrs,
-        loading ? h("span", { "aria-hidden": "true" }, "…") : icon(expanded)
+        loading
+          ? h("span", { "aria-hidden": "true" }, "…")
+          : disclosureIcon(expanded)
       ),
     RowDetailToggle: ({ attrs, expanded }) =>
-      naiveButton(attrs, icon(expanded)),
+      naiveButton(attrs, disclosureIcon(expanded)),
   };
 }

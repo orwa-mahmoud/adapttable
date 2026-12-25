@@ -28,6 +28,15 @@
 - A kit of your own built on `@adapttable/vue/adapter` passes its row controls as `controls` in place of the `Mobile`
   surface slot, and its card as the `card` prop of `MobileCardsChrome`, through `createAdapterCardsFeature()`. Its search
   field moves from the `Search` surface slot to `createAdapterSearchFeature()`.
+- The code that places pinned columns, and the headers over column groups, load with the features that use them. A
+  plain table loads about 1 KB less (gzip). Import `collapsibleColumnGroups()` from the kit's `/column-groups` entry:
+  the one on `@adapttable/vue/features` draws a plain button as its toggle.
+- The display names of a passed column layout apply with a layout feature, as its pins, widths and order do. Add
+  `columnLayout()` from the kit's `/column-layout` entry to a table that is given names and composes none.
+- A kit of your own gives its column-group toggle to `createAdapterCollapsibleColumnGroupsFeature()` in place of the
+  `ColumnGroupToggle` control, and a kit that draws its own header hands it to `tableHeaderRows()`.
+- A table whose source asks for groups, or brings them, and that composes neither `grouping()` nor `groupingPanel()`
+  says so in development.
 - Row checkboxes come with the kit's `selection()` and `bulkActions()`, from its `/selection` and `/bulk-actions`
   entries. `columnSelectionCheckbox()` and `selectionStats()` add no row checkboxes: add `selection()` where a table
   wants both. `npx @adapttable/cli migrate-v6` adds it.

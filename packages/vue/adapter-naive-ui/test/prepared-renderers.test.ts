@@ -4,7 +4,10 @@ import type {
   MobileCardsModel,
   TableRowModel,
 } from "@adapttable/vue";
-import type { TableChromeSlots } from "@adapttable/vue/adapter";
+import {
+  columnGroupHeaders,
+  type TableChromeSlots,
+} from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 
@@ -117,6 +120,7 @@ describe("Naive prepared desktop renderer", () => {
       ...model,
       columnCount: 4,
       columnSpacers: { start: 25, end: 40 },
+      headerGroups: columnGroupHeaders,
       headerPlan: [
         [
           { kind: "leaf", key: "name", columnIndex: 0, rowSpan: 1 },

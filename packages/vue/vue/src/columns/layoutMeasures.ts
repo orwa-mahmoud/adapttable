@@ -1,10 +1,7 @@
 import type { autoSizeColumns } from "@adapttable/core";
-import type {
-  columnPinInsets,
-  desktopChromeMetrics,
-  observeRailWidths,
-  pinnedCellStyle,
-} from "@adapttable/core/binding";
+import type { columnPinInsets } from "@adapttable/core/binding";
+
+import type { useColumnPins } from "./columnPins";
 
 /** Where a live column layout keeps what measures and places its columns. */
 export const LAYOUT_MEASURES = Symbol("adapttable-layout-measures");
@@ -13,12 +10,8 @@ export const LAYOUT_MEASURES = Symbol("adapttable-layout-measures");
 export interface ColumnMeasures {
   /** Each pinned column's side and inset, cut to the scroll box. */
   readonly pinInsets: typeof columnPinInsets;
-  /** The style of a cell that sticks to an edge. */
-  readonly pinnedStyle: typeof pinnedCellStyle;
-  /** Follows the rails' rendered widths. */
-  readonly observeRails: typeof observeRailWidths;
-  /** Where the rails stick, and what they reserve. */
-  readonly railMetrics: typeof desktopChromeMetrics;
+  /** Places what sticks: the pinned columns and the rails beside them. */
+  readonly usePins: typeof useColumnPins;
   /** Sizes columns to their content. */
   readonly autoSize: typeof autoSizeColumns;
 }

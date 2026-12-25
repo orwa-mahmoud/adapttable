@@ -361,7 +361,7 @@ Explicit defined table options override feature patches.
 
 Required control slots have no native fallback in the binding. A custom kit
 must fill filter/editor/view-control slots and conditional table controls such
-as ResizeHandle, ColumnGroupToggle, GroupRow, TreeToggle, RowDetailToggle and
+as ResizeHandle, GroupRow, TreeToggle, RowDetailToggle and
 RowActions. Missing required controls throw. Native factories fill these
 contracts for the unstyled kit.
 

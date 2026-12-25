@@ -29,7 +29,6 @@ import {
   gridRowAttributes,
   headerCellAttributes,
   headerRowAttributes,
-  type MeasuredRailWidths,
   nextSortLevels,
   observeScrollBoxWidth,
   paginationSlots,
@@ -40,7 +39,6 @@ import {
   responsiveColumns,
   rowAttributes,
   rowClickProps,
-  SCROLLED_CELL_STYLE,
   sortButtonAttributes,
   sourceWindowStart,
   tableAttributes,
@@ -51,7 +49,6 @@ import {
 } from "@adapttable/core/binding";
 import {
   computed,
-  type ComputedRef,
   getCurrentInstance,
   type MaybeRefOrGetter,
   shallowReadonly,
@@ -71,12 +68,14 @@ import {
 } from "./columnDef";
 import type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
 import { LAYOUT_MEASURES, type MeasuredLayout } from "./columns/layoutMeasures";
+import { devEffect } from "./devEffect";
 import { CARD_PARTS, type CardParts } from "./features/cardParts";
 import {
   type SearchField,
   type SearchFieldOptions,
   useSearchField,
 } from "./features/searchParts";
+import { partKeeper } from "./keptPart";
 import { keptByRow } from "./rows/keptByRow";
 import type { RowSelection } from "./selection/selection";
 import { useViewportMobile } from "./source/sourceLifecycle";
@@ -163,6 +162,7 @@ export function useDataTable<TRow>(
 ): UseDataTableResult<TRow> {
   return useTableModel(input, {
     cards: () => CARD_PARTS,
+    applyNames: applyColumnNames,
     search: (make) => shallowRef(make(useSearchField)),
   });
 }
@@ -171,6 +171,11 @@ export function useDataTable<TRow>(
 export interface TableModelParts {
   /** What draws the rows as cards, when something does. */
   readonly cards: () => CardParts | undefined;
+  /**
+   * Applies the display names of a passed layout where no live layout does.
+   * A table leaves it out: its layout features apply them.
+   */
+  readonly applyNames?: typeof applyColumnNames;
   /** Makes the search field's text once something brings the code for it. */
   readonly search: (
     make: (use: (options: SearchFieldOptions) => SearchField) => SearchField
@@ -229,36 +234,32 @@ export function useTableModel<TRow>(
   const groupedHeaderPlan = computed(
     () => resolveAssembly<TRow>(options.value.assembly).groupedHeaderPlan
   );
-  watch(
-    () =>
-      groupsCollapse.value &&
-      options.value.assembly?.groupedHeaderPlan === undefined,
-    (orphaned) => {
-      if (orphaned) devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
-    },
-    { immediate: true }
-  );
-  // Without a layout feature the columns stay as declared, under the display
-  // names of the layout the table was given.
+  // Without a live layout the columns stay as declared, under the display
+  // names of the passed layout where something applies them.
   const passedLayout = computed(
     () =>
       toValue(options.value.columnLayout) ?? options.value.defaultColumnLayout
   );
   const passedNames = computed(() => passedLayout.value?.names);
   const declaredLayout = computed((): ColumnLayout<TRow> =>
-    declaredColumnLayout(applyColumnNames(allColumns.value, passedNames.value))
+    declaredColumnLayout(
+      parts.applyNames?.(allColumns.value, passedNames.value) ??
+        allColumns.value
+    )
   );
   const liveLayout = computed(() => toValue(options.value.liveColumnLayout));
   // After the first render, once every feature has mounted: a layout that no
   // feature applies is known then and not before.
-  watchEffect(
-    () => {
-      if (liveLayout.value !== undefined) return;
+  devEffect(() => {
+    if (liveLayout.value === undefined)
       warnUnappliedColumnLayout(passedLayout.value);
-      if (groupsCollapse.value) devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
-    },
-    { flush: "post" }
-  );
+    if (
+      groupsCollapse.value &&
+      (liveLayout.value === undefined ||
+        options.value.assembly?.groupedHeaderPlan === undefined)
+    )
+      devWarn(COLLAPSIBLE_GROUPS_WITHOUT_FEATURE);
+  });
   // What a live layout brings to measure and place its columns with.
   const measures = computed(
     () => (liveLayout.value as MeasuredLayout | undefined)?.[LAYOUT_MEASURES]
@@ -457,33 +458,17 @@ export function useTableModel<TRow>(
     }
     current.setSortLevels(nextSortLevels(current.sortLevels, key));
   };
-  // Pinned columns sit past the rails (expand, reorder, selection, actions)
-  // at their rendered widths, read from the header while anything is pinned.
-  const railHead = shallowRef<Element | null>(null);
-  const railWidths = shallowRef<MeasuredRailWidths>({});
-  // Booleans, so a layout rebuilt for another reason redraws no rail.
-  const pinnedSides = {
-    start: computed(() =>
-      Object.values(layout.value.state.pinned).includes("start")
-    ),
-    end: computed(() =>
-      Object.values(layout.value.state.pinned).includes("end")
-    ),
-  };
-  watch(
-    [railHead, () => pinnedSides.start.value || pinnedSides.end.value],
-    ([head, pinned], _previous, onCleanup) => {
-      if (!head || !pinned) {
-        if (Object.keys(railWidths.value).length > 0) railWidths.value = {};
-        return;
-      }
-      const stop = measures.value?.observeRails(head, (widths) => {
-        railWidths.value = widths;
-      });
-      if (stop) onCleanup(stop);
-    },
-    { flush: "post", immediate: true }
+  // Made in this table's scope with the first live layout, and read while one
+  // is live.
+  const columnPins = partKeeper()(
+    () => measures.value?.usePins,
+    (usePins) =>
+      usePins({
+        pinned: () => layout.value.state.pinned,
+        offset: (key) => layout.value.pinOffset(key),
+      })
   );
+  const pins = computed(() => (measures.value ? columnPins.value : undefined));
   // The header row is drawn by every desktop table, rails or not: the scroll
   // box around it decides which pins fit and which columns are given up.
   const headerRow = shallowRef<Element | null>(null);
@@ -497,8 +482,7 @@ export function useTableModel<TRow>(
     [
       headerRow,
       () =>
-        pinnedSides.start.value ||
-        pinnedSides.end.value ||
+        Object.keys(layout.value.state.pinned).length > 0 ||
         arrangedColumns.value.some(
           (column) => column.responsivePriority !== undefined
         ),
@@ -516,43 +500,6 @@ export function useTableModel<TRow>(
     },
     { flush: "post", immediate: true }
   );
-  const railMetrics = computed(() => {
-    const measured = railWidths.value;
-    return measures.value?.railMetrics({
-      expandable: measured.expansion !== undefined,
-      showReorder: measured.reorder !== undefined,
-      hasSelection: measured.selection !== undefined,
-      showActions: measured.actions !== undefined,
-      measured,
-    });
-  });
-  // Numbers, so a cell or rail redraws only when its own inset moves.
-  const leadStart = computed(() => railMetrics.value?.leads.start ?? 0);
-  const leadEnd = computed(() => railMetrics.value?.leads.end ?? 0);
-  const railInset = (rail: TableRail): ComputedRef<number> =>
-    computed(() => railMetrics.value?.railInsets[rail] ?? 0);
-  const railInsets: Readonly<Record<TableRail, ComputedRef<number>>> = {
-    expand: railInset("expand"),
-    reorder: railInset("reorder"),
-    selection: railInset("selection"),
-    actions: railInset("actions"),
-  };
-  // A kit may draw its rail cell as a component; its root is the cell.
-  const holdRailHead = elementRef<Element>(
-    (cell) => {
-      if (cell) railHead.value = cell.closest("thead") ?? cell.parentElement;
-    },
-    (component) => (component.$el instanceof Element ? component.$el : null)
-  );
-  const pinStyle = (key: string, header: boolean) =>
-    measures.value?.pinnedStyle(
-      layout.value.pinOffset(key),
-      header ? PIN_Z.headerPinned : PIN_Z.body,
-      { start: leadStart.value, end: leadEnd.value }
-    ) ??
-    (Object.keys(layout.value.state.pinned).length > 0
-      ? SCROLLED_CELL_STYLE
-      : undefined);
   /** A header cell's sticky-header style, when the header sticks. */
   const headerStickyStyle = () =>
     toValue(options.value.stickyHeader) === true
@@ -685,7 +632,7 @@ export function useTableModel<TRow>(
      * the table hands it, so a min-width built from it would widen the table,
      * which widens the rail again; the pin insets read the rendered widths.
      */
-    railWidth: computed(() => railMetrics.value?.extraMinWidth ?? 0),
+    railWidth: computed(() => pins.value?.railWidth.value ?? 0),
     autoSizeColumn: (root: HTMLElement | null, key: string): void => {
       if (root) measures.value?.autoSize(root, [key], layout.value.setWidth);
     },
@@ -713,7 +660,7 @@ export function useTableModel<TRow>(
         "data-sticky": stickyStyle ? "" : undefined,
         style: {
           ...attrs.style,
-          ...pinStyle(column.key, true),
+          ...pins.value?.cellStyle(column.key, true),
           ...stickyStyle,
         },
       });
@@ -723,24 +670,19 @@ export function useTableModel<TRow>(
      * column is pinned to its edge. A header rail also reports the header,
      * so pinned columns can be placed past the rails' rendered widths.
      */
-    railAttrs: (rail: TableRail, header: boolean) => {
-      const side = rail === "actions" ? "end" : "start";
-      const pinned = pinnedSides[side].value;
-      const inset = railInsets[rail].value;
+    railAttrs: (
+      rail: TableRail,
+      header: boolean
+    ): Readonly<Record<string, unknown>> => {
+      const pinned = pins.value?.railAttrs(rail, header);
       const stickyStyle = header ? headerStickyStyle() : undefined;
-      const pinStyle = measures.value?.pinnedStyle(
-        pinned ? { side, inset } : undefined,
-        header ? PIN_Z.headerPinned : PIN_Z.body
-      );
-      // Only what applies, so an unpinned rail renders exactly as the kit
-      // draws it.
-      const attrs: Record<string, unknown> = {};
-      if (header) attrs.ref = holdRailHead;
-      if (pinned) attrs["data-pinned"] = side;
-      if (stickyStyle) attrs["data-sticky"] = "";
-      if (stickyStyle || pinStyle)
-        attrs.style = { ...stickyStyle, ...pinStyle };
-      return attrs;
+      return stickyStyle
+        ? {
+            ...pinned,
+            "data-sticky": "",
+            style: { ...stickyStyle, ...(pinned?.style as object) },
+          }
+        : { ...pinned };
     },
     sortButtonAttrs: (column: ColumnDef<TRow>) =>
       toVueAttrs(
@@ -778,7 +720,10 @@ export function useTableModel<TRow>(
       return toVueAttrs({
         ...attrs,
         "data-pinned": layout.value.pinOffset(column.key)?.side,
-        style: { ...attrs.style, ...pinStyle(column.key, false) },
+        style: {
+          ...attrs.style,
+          ...pins.value?.cellStyle(column.key, false),
+        },
       });
     },
     cardAttrs: (

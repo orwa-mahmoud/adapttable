@@ -23,7 +23,6 @@ import {
 import { h } from "vue";
 
 import { provideClassNames } from "./classNamesContext";
-import { nativeColumnGroupToggle } from "./nativeColumnGroupToggle";
 import { nativeHierarchyControls } from "./nativeHierarchyControls";
 import { NATIVE_GROUP_ROW } from "./nativeHierarchyControlSlots";
 import { nativeSurfaceControls } from "./nativeSurfaceControls";
@@ -59,7 +58,6 @@ function controls(): TableChromeSlots<TRow> {
       layout: props.rowActionsLayout,
       classNames: names.value,
     })),
-    ColumnGroupToggle: nativeColumnGroupToggle,
     ResizeHandle: ({ attrs }) => h("span", attrs),
     ...nativeHierarchyControls<TRow>(),
     GroupRow: (props) =>

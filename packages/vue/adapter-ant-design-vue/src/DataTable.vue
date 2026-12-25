@@ -23,10 +23,7 @@ import {
 import { getCurrentInstance } from "vue";
 
 import { useAntdConfirm } from "./antdConfirm";
-import {
-  antdColumnGroupToggle,
-  antdHierarchyControls,
-} from "./antdHierarchyControls";
+import { antdHierarchyControls } from "./antdHierarchyControls";
 import { ANTD_GROUP_ROW } from "./antdHierarchyControlSlots";
 import { antdSurfaceControls } from "./antdSurfaceControls";
 import { useAntdTokenStyle } from "./antdTheme";
@@ -86,7 +83,6 @@ function controls(): TableChromeSlots<TRow> {
       layout: props.rowActionsLayout,
       classNames: names.value,
     })),
-    ColumnGroupToggle: antdColumnGroupToggle,
     ResizeHandle: ({ attrs }) => antdButton(attrs, null),
     ...antdHierarchyControls<TRow>(),
     GroupRow: (props) =>

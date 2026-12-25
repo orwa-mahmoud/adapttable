@@ -33,11 +33,7 @@ import { rekaButton } from "./controls/basic";
 import { provideRekaPortalContainer } from "./controls/portal";
 import { useRekaLibrary } from "./libraryEnvironment";
 import { rekaSurfaceControls } from "./surfaceControls";
-import {
-  rekaColumnGroupToggle,
-  rekaHierarchyControls,
-  rekaResizeHandle,
-} from "./tableControls";
+import { rekaHierarchyControls, rekaResizeHandle } from "./tableControls";
 
 // The binding owns the table state. This component only chooses Reka paint.
 defineOptions({ inheritAttrs: false });
@@ -87,7 +83,6 @@ function controls(): TableChromeSlots<TRow> {
       layout: props.rowActionsLayout,
       classNames: names.value,
     })),
-    ColumnGroupToggle: rekaColumnGroupToggle,
     ResizeHandle: rekaResizeHandle,
     ...rekaHierarchyControls<TRow>(),
     GroupRow: (control) =>

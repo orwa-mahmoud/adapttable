@@ -341,6 +341,11 @@ it("uses the mobile chooser and retires open native popups and removed feature h
   const remove = node<HTMLButtonElement>(f.host, part("grouping-chip-remove"));
   f.props.value = { ...f.props.value, features: [cards()] };
   await tick();
+  // The source still asks for groups that nothing draws now.
+  expect(vi.mocked(console.warn).mock.calls.flat()).toEqual([
+    expect.stringContaining("grouping()"),
+  ]);
+  vi.mocked(console.warn).mockClear();
   f.notify.mockClear();
   f.write.mockClear();
   remove.click();

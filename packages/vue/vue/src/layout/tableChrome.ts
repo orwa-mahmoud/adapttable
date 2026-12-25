@@ -1,11 +1,7 @@
 /** Structural table markup. Every interactive control is an adapter slot. */
 import {
-  columnGroupHeaderCaption,
-  type ColumnGroupToggleProps,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
-  groupedHeaderAlign,
-  type HeaderGroupCell,
 } from "@adapttable/core/binding";
 import {
   Comment,
@@ -21,7 +17,6 @@ import {
 import { type Attrs, mergeVueAttrs } from "../attrs";
 import {
   type CellContext,
-  columnGroupCaption,
   type FooterContext,
   type HeaderContext,
   renderCell,
@@ -38,6 +33,7 @@ import {
 import type { DataTableSlots } from "../tableAdapterContracts";
 import type { TableRail } from "../useDataTable";
 import type { ColumnMenuClassNames } from "./columnMenuClassNames";
+import { tableHeaderRows } from "./headerRows";
 import type { RowActionControl } from "./modelChannels";
 import { desktopRowContext, tableRowView } from "./rowView";
 import {
@@ -128,7 +124,6 @@ export interface TableChromeSlots<TRow> {
     readonly controls: readonly RowActionControl<TRow>[];
     readonly mobile: boolean;
   }) => VNodeChild;
-  readonly ColumnGroupToggle?: (props: ColumnGroupToggleProps) => VNodeChild;
   readonly ResizeHandle?: (props: { readonly attrs: Attrs }) => VNodeChild;
   readonly TreeToggle?: (props: {
     readonly attrs: Attrs;
@@ -414,7 +409,7 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
       attrs: Attrs,
       row?: TableRowModel<TRow>
     ) => railCellAttrs(model, name, header, attrs, row);
-    const expandHeader = (rowspan = 1): VNodeChild =>
+    const expandHeader = (rowspan: number): VNodeChild =>
       model.expandLabel
         ? h(
             "th",
@@ -428,7 +423,7 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
             })
           )
         : null;
-    const reorderHeader = (rowspan = 1): VNodeChild =>
+    const reorderHeader = (rowspan: number): VNodeChild =>
       model.reorderLabel
         ? h(
             "th",
@@ -440,7 +435,7 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
             })
           )
         : null;
-    const selectionHeader = (rowspan = 1): VNodeChild =>
+    const selectionHeader = (rowspan: number): VNodeChild =>
       model.headerCheckboxAttrs
         ? h(
             "th",
@@ -459,7 +454,7 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
             [selection(model.headerCheckboxAttrs, true)]
           )
         : null;
-    const actionsHeader = (rowspan = 1): VNodeChild =>
+    const actionsHeader = (rowspan: number): VNodeChild =>
       model.actionsLabel
         ? h(
             "th",
@@ -473,86 +468,22 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
             model.actionsLabel
           )
         : null;
-    const groupContent = (cell: HeaderGroupCell): VNodeChild[] => {
-      const toggle = model.groupToggleProps(cell);
-      const caption = columnGroupHeaderCaption(cell);
-      return [
-        columnGroupCaption(
-          caption,
-          toggle
-            ? control(
-                slots.ColumnGroupToggle,
-                { ...toggle, className: classNames.columnGroupToggle },
-                "ColumnGroupToggle"
-              )
-            : null
-        ),
-      ];
-    };
-    const headerRows = model.headerPlan?.length
-      ? model.headerPlan.map((row, rowIndex) =>
-          h(
-            "tr",
-            {
-              ...mergeVueAttrs(model.headerRowAttrs, { class: classNames.tr }),
-              "data-adapttable-part":
-                rowIndex === model.headerPlan!.length - 1
-                  ? "header-row"
-                  : "header-group-row",
-              key: rowIndex,
-            },
-            [
-              rowIndex === 0 ? expandHeader(model.headerPlan?.length) : null,
-              rowIndex === 0 ? reorderHeader(model.headerPlan?.length) : null,
-              rowIndex === 0 ? selectionHeader(model.headerPlan?.length) : null,
-              rowIndex === 0
-                ? columnSpacer("th", "start", model.headerPlan?.length)
-                : null,
-              ...row.map((cell) =>
-                cell.kind === "leaf"
-                  ? header(cell.key, { rowspan: cell.rowSpan })
-                  : h(
-                      "th",
-                      {
-                        key: cell.key,
-                        scope: "colgroup",
-                        role: "columnheader",
-                        colspan: cell.colSpan,
-                        rowspan: cell.rowSpan,
-                        class: classNames.columnGroup,
-                        "data-adapttable-part": "header-group-cell",
-                        style: {
-                          textAlign: groupedHeaderAlign(cell.cell.align),
-                        },
-                      },
-                      groupContent(cell.cell)
-                    )
-              ),
-              rowIndex === 0
-                ? columnSpacer("th", "end", model.headerPlan?.length)
-                : null,
-              rowIndex === 0 ? actionsHeader(model.headerPlan?.length) : null,
-            ]
-          )
-        )
-      : [
-          h(
-            "tr",
-            mergeVueAttrs(model.headerRowAttrs, {
-              class: classNames.tr,
-              "data-adapttable-part": "header-row",
-            }),
-            [
-              expandHeader(),
-              reorderHeader(),
-              selectionHeader(),
-              columnSpacer("th", "start"),
-              ...model.headers.map((leaf) => header(leaf.key)),
-              columnSpacer("th", "end"),
-              actionsHeader(),
-            ]
-          ),
-        ];
+    const headerRows = tableHeaderRows({
+      model,
+      classNames,
+      leading: (rowspan) => [
+        expandHeader(rowspan),
+        reorderHeader(rowspan),
+        selectionHeader(rowspan),
+        columnSpacer("th", "start", rowspan),
+      ],
+      trailing: (rowspan) => [
+        columnSpacer("th", "end", rowspan),
+        actionsHeader(rowspan),
+      ],
+      column: header,
+      draw: (tag, attrs, content) => h(tag, attrs, content()),
+    });
     const actionContent = (row: TableRowModel<TRow>): VNodeChild[] => [
       row.editActions?.(),
       row.actionControls?.length
