@@ -3,7 +3,7 @@
  * its direction. Cards have no headers to click.
  */
 import type { SortByOption } from "@adapttable/core";
-import { toolbarSortOptions } from "@adapttable/core/binding";
+import { singleSort, toolbarSortOptions } from "@adapttable/core/binding";
 import type { ComponentType, ReactNode } from "react";
 
 import type { SortChoiceProps } from "./cardsRegion";
@@ -57,25 +57,32 @@ export function createSortChoice({
       table.sortByOptions
     );
     if (options.length === 0) return null;
-    const descending = source.sortDir === "desc";
+    // A sort by several columns has no single choice to show.
+    const sorted = singleSort(source.sortLevels);
+    const descending = sorted?.dir === "desc";
     return (
       <>
         <SortSelect
           label={labels.sortBy}
-          value={source.sortBy ?? ""}
+          value={sorted?.key ?? ""}
           options={options}
-          onValueChange={(value) =>
-            source.setSort(value, source.sortDir ?? "asc")
+          onValueChange={(key) =>
+            source.setSortLevels(
+              key ? [{ key, dir: sorted?.dir ?? "asc" }] : []
+            )
           }
         />
         {table.isMobile && (
           <Button
             variant="outlined"
             data-adapttable-part="sort-direction"
-            disabled={!source.sortBy}
-            onClick={() =>
-              source.setSort(source.sortBy, descending ? "asc" : "desc")
-            }
+            disabled={!sorted}
+            onClick={() => {
+              if (sorted)
+                source.setSortLevels([
+                  { key: sorted.key, dir: descending ? "asc" : "desc" },
+                ]);
+            }}
           >
             {descending ? labels.sortAscending : labels.sortDescending}
           </Button>

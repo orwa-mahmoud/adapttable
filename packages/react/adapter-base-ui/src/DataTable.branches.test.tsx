@@ -114,7 +114,7 @@ describe("chrome.tsx branches", () => {
     })[0]!;
     fireEvent.pointerDown(clearOption);
     fireEvent.click(clearOption);
-    expect(adapter.getSearch()).not.toContain("sortBy=name");
+    expect(adapter.getSearch()).not.toMatch(/sort(By)?=name/);
   });
 
   it("renders a bulk-action element icon (isValidElement true branch)", () => {

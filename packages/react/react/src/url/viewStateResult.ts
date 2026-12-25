@@ -25,7 +25,7 @@ export function viewStateResult(
     ...state,
     setPage: store.setPage,
     setLimit: store.setLimit,
-    setSort: store.setSort,
+    setSortLevels: store.setSortLevels,
     setGroupBy: store.setGroupBy,
     initializeGroupBy: store.initializeGroupBy,
     setGroupAggregateOverrides: store.setGroupAggregateOverrides,

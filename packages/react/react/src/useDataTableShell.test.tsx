@@ -599,7 +599,7 @@ describe("useDataTableShell", () => {
           columns,
           rowKey,
           urlAdapter: adapter,
-          defaults: { limit: 1, sortBy: "name" },
+          defaults: { limit: 1, sortLevels: [{ key: "name", dir: "asc" }] },
           paginationMode: "infinite",
         },
         noForm
@@ -607,7 +607,7 @@ describe("useDataTableShell", () => {
     );
     // defaults seeded the silent-URL state; the mode reached the source.
     expect(result.current.source.limit).toBe(1);
-    expect(result.current.source.sortBy).toBe("name");
+    expect(result.current.source.sortLevels[0]?.key).toBe("name");
     expect(result.current.source.paginationMode).toBe("infinite");
     expect(result.current.source.rows).toHaveLength(1);
   });

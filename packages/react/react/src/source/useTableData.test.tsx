@@ -238,8 +238,7 @@ describe("useTableData — tier resolution", () => {
       limit: 8,
       defaultLimit: 8,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
+      sortLevels: [],
       groupBy: [],
       extra: {},
       isLoading: false,
@@ -250,9 +249,8 @@ describe("useTableData — tier resolution", () => {
       paginationMode: "paged" as const,
       setPage: vi.fn(),
       setLimit: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
       setGroupBy: vi.fn(),
-      sortLevels: [],
       toggleSortLevel: vi.fn(),
       setSearch: vi.fn(),
       setExtra: vi.fn(),
@@ -304,10 +302,12 @@ describe("useTableData — frontend change notices", () => {
     expect(onQueryChange).not.toHaveBeenCalled();
 
     // Sort commit → one notification with the consolidated query.
-    act(() => result.current.source.setSort("name", "asc"));
+    act(() =>
+      result.current.source.setSortLevels([{ key: "name", dir: "asc" }])
+    );
     await waitFor(() => expect(onQueryChange).toHaveBeenCalledTimes(1));
     expect(onQueryChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ sortBy: "name", sortDir: "asc" }),
+      expect.objectContaining({ sortLevels: [{ key: "name", dir: "asc" }] }),
       expect.objectContaining({ signal: expect.any(AbortSignal) })
     );
     // Rows are STILL locally sorted — the handler observed, not rerouted.
