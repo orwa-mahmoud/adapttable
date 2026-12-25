@@ -56,15 +56,13 @@ function source(patch: Partial<TableSource<Row>> = {}): TableSource<Row> {
     limit: 25,
     defaultLimit: 25,
     search: "ada",
-    sortBy: "name",
-    sortDir: "asc",
+    sortLevels: [{ key: "name", dir: "asc" }],
     groupBy: [],
     extra: {},
     setPage: () => undefined,
     setLimit: () => undefined,
-    setSort: () => undefined,
+    setSortLevels: () => undefined,
     setGroupBy: () => undefined,
-    sortLevels: [],
     toggleSortLevel: () => undefined,
     setSearch: () => undefined,
     setExtra: () => undefined,
@@ -118,7 +116,7 @@ describe("fetchAllExportRows", () => {
       page: 1,
       limit: 2,
       search: "ada",
-      sortBy: "name",
+      sortLevels: [{ key: "name", dir: "asc" }],
     });
   });
 

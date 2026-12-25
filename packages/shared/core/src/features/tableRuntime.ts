@@ -13,7 +13,7 @@ import type {
   PinningContribution,
 } from "../columns/columnLayoutModel";
 import type { ColumnMetadata } from "../contracts/columns";
-import type { QueryAggregate } from "../contracts/query";
+import { type QueryAggregate, type SortLevel } from "../contracts/query";
 import type { RowCallback } from "../contracts/rowCallback";
 import type { TableSourceCapabilities } from "../contracts/source";
 import type { NeutralTable } from "../engine/neutralTable";
@@ -58,8 +58,8 @@ export interface TableRuntimeView<TRow = unknown> {
   readonly getRowId: RowCallback<[row: NoInfer<TRow>], string>;
   /** Best available human-readable row label. */
   readonly rowLabel: RowCallback<[row: NoInfer<TRow>], string>;
-  /** Active sort key, when visual order is source-controlled. */
-  readonly sortBy?: string;
+  /** The sort that owns the visual order; absent or empty when none does. */
+  readonly sortLevels?: readonly SortLevel[];
   /**
    * Grouping's owned entries.
    *

@@ -60,7 +60,7 @@ describe("multi-sort after a plain sort (antd)", () => {
     expect(adapter.getSearch()).toBe(before);
 
     fireEvent.keyDown(header("Salary"), { key: "Enter" });
-    expect(new URLSearchParams(adapter.getSearch()).get("sort")).toBeNull();
+    expect(adapter.getSearch()).toBe(before);
   });
 
   it("shift-Enter chains the same way", () => {

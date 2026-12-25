@@ -233,7 +233,7 @@ const SCENARIOS = [
   },
   {
     name: "sorted · 100k rows",
-    query: "rows=100000&scale.sortBy=budget&scale.sortDir=desc",
+    query: "rows=100000&scale.sort=budget:desc",
     smoke: false,
     expect: { maxDomRows: 60 },
   },

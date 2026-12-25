@@ -308,8 +308,6 @@ it("announces every level of a sort by several columns", async () => {
   await nextTick();
   source.value = {
     ...source.value,
-    sortBy: undefined,
-    sortDir: undefined,
     sortLevels: [
       { key: "name", dir: "asc" },
       { key: "id", dir: "desc" },
@@ -432,8 +430,7 @@ it("supports immediate search, duplicate diagnostics and reactive sort/rename pr
   expect(current.source.value.search).toBe("Ada");
   current.table.setSearch("");
   current.table.toggleSort("name");
-  expect(current.table.sortBy.value).toBe("name");
-  expect(current.table.sortDir.value).toBe("asc");
+  expect(current.table.sortLevels.value).toEqual([{ key: "name", dir: "asc" }]);
   expect(current.table.canRenameColumns.value).toBe(true);
   current.table.layout.value.setName("name", "Person");
   expect(rename).toHaveBeenCalledWith("name", "Person");

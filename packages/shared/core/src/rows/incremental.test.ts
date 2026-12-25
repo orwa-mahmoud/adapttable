@@ -18,7 +18,7 @@ import {
   buildGroupedFlatModel,
   type GroupedFlatEntry,
 } from "../grouping/groupRows";
-import { sortRows, sortRowsMulti } from "../sort/referenceSort";
+import { sortRowsMulti } from "../sort/referenceSort";
 import {
   applyRowPatchesToView,
   applyRowPatchLogToView,
@@ -152,17 +152,6 @@ function oracle(
         : (config.columns
             ?.find((column) => column.key === key)
             ?.sortValue?.(row) ?? null)
-    );
-  } else if (config.sortBy && config.sortDir) {
-    sorted = sortRows(
-      filtered,
-      (row) =>
-        config.getSortValue
-          ? config.getSortValue(row, config.sortBy!)
-          : (config.columns
-              ?.find((column) => column.key === config.sortBy)
-              ?.sortValue?.(row) ?? null),
-      config.sortDir
     );
   }
   const groups = config.groupBy
@@ -298,8 +287,7 @@ describe("createIncrementalView / applyRowPatchesToView", () => {
     const config: IncrementalViewConfig<Person> = {
       getRowId: byId,
       columns: COLS,
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     };
     const start = createIncrementalView(ROWS, config);
     expect(ids(start.sorted)).toEqual(["2", "4", "3", "1"]);
@@ -355,8 +343,7 @@ describe("createIncrementalView / applyRowPatchesToView", () => {
       columns: COLS,
       filterFn: (row) => row.budget >= 50,
       extra: {},
-      sortBy: "budget",
-      sortDir: "desc",
+      sortLevels: [{ key: "budget", dir: "desc" }],
     };
     const start = createIncrementalView(ROWS, config);
     const next = apply(start, [
@@ -547,8 +534,7 @@ describe("createIncrementalView / applyRowPatchesToView", () => {
       filterFn,
       extra: {},
       getSortValue,
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     };
     const view = createIncrementalView(ROWS, config);
     filterFn.mockClear();
@@ -565,8 +551,7 @@ describe("createIncrementalView / applyRowPatchesToView", () => {
     const config: IncrementalViewConfig<Person> = {
       getRowId: byId,
       columns: COLS,
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     };
     const view = createIncrementalView(ROWS, config);
     const nextRows = applyRowPatches(
@@ -853,8 +838,7 @@ describe("configureIncrementalView", () => {
         getRowId: (row) => row.id,
         columns: [column],
         locale: "ar",
-        sortBy: "name",
-        sortDir: "asc",
+        sortLevels: [{ key: "name", dir: "asc" }],
       });
     const order = (view: IncrementalView<Named>) =>
       view.sorted.map((row) => row.id);
@@ -1064,8 +1048,7 @@ describe("createIncrementalView — localized sort", () => {
       getRowId: idOf,
       columns: [{ key: "name", i18n: { ar: "nameAr" } }],
       locale: "ar",
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
     });
     expect(view.sorted.map(idOf)).toEqual(["2", "1"]);
   });
@@ -1074,8 +1057,7 @@ describe("createIncrementalView — localized sort", () => {
     const view = createIncrementalView(named, {
       getRowId: idOf,
       columns: [{ key: "name", i18n: { ar: "nameAr" } }],
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
     });
     expect(view.sorted.map(idOf)).toEqual(["1", "2"]);
   });
@@ -1087,8 +1069,7 @@ describe("createIncrementalView — localized sort", () => {
         { key: "name", i18n: { ar: "nameAr" }, sortValue: (row) => row.rank },
       ],
       locale: "ar",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
     });
     expect(view.sorted.map(idOf)).toEqual(["1", "2"]);
   });
@@ -1097,8 +1078,7 @@ describe("createIncrementalView — localized sort", () => {
     const view = createIncrementalView(named, {
       getRowId: idOf,
       columns: [{ key: "name", i18n: { ar: "nameAr" } }],
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
     });
     const arabic = configureIncrementalView(view, { locale: "ar" });
     expect(arabic.sorted.map(idOf)).toEqual(["2", "1"]);
@@ -1279,8 +1259,7 @@ const TRACED_PROFILES: [string, TracedProfile][] = [
       getRowId: byId,
       columns: COLS,
       getSortValue: tracedSortValue(trace),
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     }),
   ],
   [
@@ -1315,8 +1294,7 @@ const TRACED_PROFILES: [string, TracedProfile][] = [
       filterFn: tracedFilter(trace),
       extra: {},
       getSortValue: tracedSortValue(trace),
-      sortBy: "budget",
-      sortDir: "desc",
+      sortLevels: [{ key: "budget", dir: "desc" }],
       groupBy: ["team", "status"],
       groupAggregates: (rows) => ({ budget: rows.length }),
       aggregateSpec: { budget: "min" },
@@ -1421,8 +1399,7 @@ const WORK_PROFILES: [string, WorkProfile][] = [
     (work) => ({
       getRowId: (row) => (work.rowIds++, row.id),
       getSortValue: (row) => (work.sortCalls++, row.budget),
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     }),
   ],
   [
@@ -1432,8 +1409,7 @@ const WORK_PROFILES: [string, WorkProfile][] = [
       filterFn: (row) => (work.filterCalls++, row.budget % 2 === 0),
       extra: {},
       getSortValue: (row) => (work.sortCalls++, row.budget),
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     }),
   ],
 ];

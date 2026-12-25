@@ -199,8 +199,11 @@ describe("toOpenAITools", () => {
       type: "string",
     });
 
-    const sort = tools.find((tool) => tool.function.name === "view_setSort");
-    expect(sort?.function.parameters.properties?.dir).toMatchObject({
+    const sort = tools.find(
+      (tool) => tool.function.name === "view_setSortLevels"
+    );
+    const level = sort?.function.parameters.properties?.levels?.items;
+    expect(level?.properties?.dir).toMatchObject({
       type: ["string", "null"],
       enum: ["asc", "desc", null],
     });

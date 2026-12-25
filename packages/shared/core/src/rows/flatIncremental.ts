@@ -59,11 +59,7 @@ export interface FlatIncrementalConfig<TRow> {
     row: TRow,
     columnKey: string
   ) => string | number | boolean | null | undefined;
-  /** Single-column sort. Ignored when `sortLevels` is non-empty. */
-  sortBy?: string;
-  /** Single-column sort direction. */
-  sortDir?: "asc" | "desc";
-  /** Multi-column sort chain. Supersedes `sortBy` and `sortDir`. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   sortLevels?: readonly { key: string; dir: "asc" | "desc" }[];
 }
 

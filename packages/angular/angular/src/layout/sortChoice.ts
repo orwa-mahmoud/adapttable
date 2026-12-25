@@ -1,5 +1,5 @@
 /** The toolbar's sort choice, which `cards()` brings: a card has no header to click. */
-import { toolbarSortOptions } from "@adapttable/core/binding";
+import { singleSort, toolbarSortOptions } from "@adapttable/core/binding";
 import { computed, Directive, input } from "@angular/core";
 
 import type { TableView } from "./dataTableShell";
@@ -24,23 +24,32 @@ export abstract class AdaptSortChoiceHost<TRow> {
     );
   });
 
+  /** The sort while it is one column; several columns show no single choice. */
+  protected readonly sorted = computed(() =>
+    singleSort(this.view().table.sortLevels())
+  );
+
   /** Sort by the chosen column, or by none. */
-  protected sortBy(event: Event | string): void {
-    const { table } = this.view();
-    const value =
+  protected choose(event: Event | string): void {
+    const key =
       typeof event === "string"
         ? event
         : (event.target as HTMLSelectElement).value;
-    table
-      .source()
-      .setSort(value === "" ? undefined : value, table.sortDir() ?? "asc");
+    this.view()
+      .table.source()
+      .setSortLevels(
+        key === "" ? [] : [{ key, dir: this.sorted()?.dir ?? "asc" }]
+      );
   }
 
   /** Reverse the sort and keep its column. */
-  protected sortDirection(): void {
-    const { table } = this.view();
-    const sorted = table.sortBy();
+  protected reverse(): void {
+    const sorted = this.sorted();
     if (!sorted) return;
-    table.source().setSort(sorted, table.sortDir() === "desc" ? "asc" : "desc");
+    this.view()
+      .table.source()
+      .setSortLevels([
+        { key: sorted.key, dir: sorted.dir === "desc" ? "asc" : "desc" },
+      ]);
   }
 }

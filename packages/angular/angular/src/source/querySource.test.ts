@@ -56,7 +56,7 @@ async function fetchRows(
   const page = params.page ?? 1;
   const limit = params.limit ?? 3;
   const rows = [...ALL].sort((a, b) =>
-    params.sortDir === "desc" ? b.n - a.n : a.n - b.n
+    params.sortLevels?.[0]?.dir === "desc" ? b.n - a.n : a.n - b.n
   );
   return {
     rows: rows.slice((page - 1) * limit, page * limit),
@@ -143,9 +143,11 @@ describe("injectQuerySource", () => {
   it("follows the view: a sort and a page are new params and a new page", async () => {
     const { source, settle } = mount();
     await settle();
-    source().setSort("n", "desc");
+    source().setSortLevels([{ key: "n", dir: "desc" }]);
     await settle();
-    expect(asked.at(-1)).toMatchObject({ sortBy: "n", sortDir: "desc" });
+    expect(asked.at(-1)).toMatchObject({
+      sortLevels: [{ key: "n", dir: "desc" }],
+    });
     expect(ids(source())).toEqual(["7", "6", "5"]);
     source().setPage(2);
     await settle();

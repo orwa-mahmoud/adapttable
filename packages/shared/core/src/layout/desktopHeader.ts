@@ -13,6 +13,7 @@ import type { ColumnMetadata } from "../contracts/columns";
 import type { FilterDef } from "../filters/filterDefs";
 import type { CssProperties } from "../style/cssProperties";
 import type { ColumnHeaderController } from "../types";
+import { sortLevelOf } from "./chromeModel";
 import { columnSelectLabel, filterDefForColumn } from "./leanAssembly";
 
 /* ── Header leaves ─────────────────────────────────────────────────── */
@@ -67,8 +68,6 @@ export interface DesktopHeaderLeafContext<
   /** The table's prop-getters and sort state. */
   readonly table: {
     readonly columns: readonly { readonly key: string }[];
-    readonly sortBy?: string;
-    readonly sortDir?: "asc" | "desc";
     readonly source: {
       readonly sortLevels: readonly { key: string; dir: "asc" | "desc" }[];
     };
@@ -115,25 +114,6 @@ export interface DesktopHeaderLeafContext<
   readonly announceResize?: Omit<ColumnKeyAnnouncer, "column">;
   /** Resolved labels. */
   readonly labels: { readonly selectColumn?: string };
-}
-
-/**
- * A header cell's sort direction: its place in a multi-sort chain, else the
- * single sort when it is the sorted column.
- *
- * @public
- */
-export function headerSortDir(
-  table: Pick<
-    DesktopHeaderLeafContext<unknown, LeafColumn>["table"],
-    "sortBy" | "sortDir" | "source"
-  >,
-  key: string
-): "asc" | "desc" | undefined {
-  const chainDir = table.source.sortLevels.find(
-    (level) => level.key === key
-  )?.dir;
-  return chainDir ?? (table.sortBy === key ? table.sortDir : undefined);
 }
 
 /** A column's resize handle, saying its new width where there is a way to. */
@@ -207,7 +187,7 @@ export function desktopHeaderLeaf<
       ? {}
       : ctx.groupingPanel?.headerDragProps(column.key)),
   };
-  const sortDir = headerSortDir(table, column.key);
+  const sortDir = sortLevelOf(table.source.sortLevels, column.key)?.dir;
   const sortButtonProps = table.getSortButtonProps(column);
   const rawIndex = sortButtonProps["data-sort-index"];
   const sortIndex = typeof rawIndex === "number" ? rawIndex : undefined;

@@ -29,6 +29,14 @@ import { keptHeader } from "./keptHeader";
 /** Where the Filters button's panel opens. @public */
 export type FiltersMode = "popover" | "drawer";
 
+/** The templates a kit's Filters control hands the overlay. @public */
+export interface FiltersControlParts {
+  /** The filter form. */
+  readonly form: TemplateRef<unknown> | undefined;
+  /** The Filters button, which a popover anchors to. */
+  readonly trigger: TemplateRef<unknown> | undefined;
+}
+
 /**
  * Everything the template draws for filters.
  *
@@ -49,6 +57,8 @@ export interface FiltersView {
   readonly click: () => void;
   /** Open the panel. A context-menu Filter uses this. */
   readonly show: () => void;
+  /** Told what the overlay holds, by the control that draws the button. */
+  readonly drawnWith: (parts: FiltersControlParts) => void;
   /** The form's props. */
   readonly form: Signal<FiltersFormSlotProps<unknown>>;
   /** The popover's or the drawer's props. */
@@ -85,8 +95,6 @@ export interface FiltersViewInput<TRow> {
   readonly closeHeaderFilterOnSelect: boolean;
   readonly dir: Signal<Direction>;
   readonly extraChips: Signal<readonly ActiveFilterChip[]>;
-  readonly form: Signal<TemplateRef<unknown> | undefined>;
-  readonly trigger: Signal<TemplateRef<unknown> | undefined>;
   /** Waits for the drawing that removes a chip, so focus stays near it. */
   readonly injector?: Injector;
 }
@@ -103,6 +111,10 @@ export function filtersViewFor<TRow>(
 ): FiltersView {
   const { table, source, runtime } = input;
   const open = signal(false);
+  const parts = signal<FiltersControlParts>({
+    form: undefined,
+    trigger: undefined,
+  });
   const toggle = new FilterTriggerToggleState();
   const chips = filterChipsFor(source, runtime, table.labels, input.extraChips);
   const close = (): void => {
@@ -136,6 +148,9 @@ export function filtersViewFor<TRow>(
     show: () => {
       open.set(true);
     },
+    drawnWith: (next) => {
+      parts.set(next);
+    },
     form: computed(() => ({
       defs: drawnFilterDefs(runtime().defs) as never,
       source: source() as never,
@@ -147,12 +162,12 @@ export function filtersViewFor<TRow>(
     overlay: computed(() => ({
       open: open(),
       onClose: close,
-      filters: input.form()!,
+      filters: parts().form!,
       activeFilterCount: chips().count,
       onClearFilters: table.clearFilters,
       labels: table.labels(),
       dir: input.dir(),
-      children: input.trigger(),
+      children: parts().trigger,
     })),
     chips: computed(() => ({
       chips: chips().chips.map((chip) => ({

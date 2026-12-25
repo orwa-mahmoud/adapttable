@@ -76,12 +76,11 @@ function makeSource(overrides: Partial<TableSource<Row>> = {}) {
     defaultLimit: 10,
     total: 2,
     search: "",
-    sortBy: "name",
-    sortDir: "asc",
+    sortLevels: [{ key: "name", dir: "asc" }],
     setPage: vi.fn(),
     setLimit: vi.fn(),
     setSearch: vi.fn(),
-    setSort: vi.fn(),
+    setSortLevels: vi.fn(),
     extra: {},
     setExtras: vi.fn(),
     clearExtras: vi.fn(),
@@ -239,19 +238,18 @@ describe("tableRuntimeView", () => {
     expect(view.visibleRows).toBe(ROWS);
     expect(view.getRowId).toBe(getRowId);
     expect(view.rowLabel(ROWS[0]!)).toBe("Alice");
-    expect(view.sortBy).toBe("name");
+    expect(view.sortLevels).toEqual([{ key: "name", dir: "asc" }]);
     expect(view.query).toEqual({
       page: 1,
       limit: 10,
       defaultLimit: 10,
       total: 2,
       search: "",
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
       setPage: source.setPage,
       setLimit: source.setLimit,
       setSearch: source.setSearch,
-      setSort: source.setSort,
+      setSortLevels: source.setSortLevels,
       extra: {},
       setExtras: source.setExtras,
       clearExtras: source.clearExtras,
@@ -834,7 +832,7 @@ describe("overlayChromeExtras", () => {
         toggleColumnGroup: vi.fn(),
         setName: vi.fn(),
       },
-      table: { sortBy: "name" },
+      table: { dir: "ltr" },
       source: { rows: [] },
       rowMutations: { canAdd: true, addRow: vi.fn() },
       editingRows: ROWS,
@@ -912,7 +910,7 @@ describe("overlayChromeExtras", () => {
     const layout = chrome.columnLayout;
     const table = {
       base: true,
-      sortBy: "name",
+      dir: "ltr",
       columns: layout.visibleColumns,
     };
     expect(out.chrome).toBe(chrome);

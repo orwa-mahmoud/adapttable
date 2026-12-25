@@ -248,8 +248,7 @@ describe("columnMenuActions", () => {
     const onSortColumn = vi.fn();
     const { actions } = actionsFor("name", {
       onSortColumn,
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
     });
     const byId = Object.fromEntries(actions.map((a) => [a.id, a]));
     expect(byId["sort-asc"]?.disabled).toBe(true);

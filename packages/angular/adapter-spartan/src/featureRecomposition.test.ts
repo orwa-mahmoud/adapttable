@@ -223,7 +223,11 @@ describe("mounted feature recomposition (Spartan Angular)", () => {
       current.runtime.view()!.columnLayout!.setHidden!("team", true)
     );
     current.flush(() => current.runtime.view()!.query!.setSearch("Grace"));
-    current.flush(() => current.runtime.view()!.query!.setSort("name", "desc"));
+    current.flush(() =>
+      current.runtime
+        .view()!
+        .query!.setSortLevels([{ key: "name", dir: "desc" }])
+    );
     await mounted.settle();
     // Search changes the selection scope; establish selection after it settles
     // so this case isolates preservation across unrelated feature replacement.
@@ -261,8 +265,7 @@ describe("mounted feature recomposition (Spartan Angular)", () => {
     expect(current.runtime.view()!.neutralTable).toBe(neutral);
     expect(current.runtime.view()!.query).toMatchObject({
       search: "Grace",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
     });
     expect(host.selected()).toBe(selected);
     expect(host.layout()).toBe(layout);

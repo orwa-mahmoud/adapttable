@@ -60,7 +60,7 @@ describe("injectLocalFrontendData", () => {
         defaults: { limit: 2 },
       })
     );
-    source().setSort("count", "desc");
+    source().setSortLevels([{ key: "count", dir: "desc" }]);
     expect(source().rows.map((row) => row.id)).toEqual(["b", "a"]);
     source().setPage(2);
     expect(source().rows.map((row) => row.id)).toEqual(["c"]);
@@ -142,7 +142,7 @@ describe("injectFrontendData column value inputs", () => {
         locale: "ar",
         paginationMode: "paged",
         urlSync: false,
-        defaults: { sortBy: "label", sortDir: "asc" },
+        defaults: { sortLevels: [{ key: "label", dir: "asc" }] },
       })
     );
     expect(source().rows.map((row) => row.id)).toEqual(["2", "1"]);

@@ -203,7 +203,7 @@ describe("header groups (antd native grouped columns)", () => {
   it("keeps sorting working on a grouped leaf column", () => {
     renderHarness({ columns: grouped });
     fireEvent.click(screen.getByRole("columnheader", { name: "Name" }));
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
     expect(screen.getByRole("columnheader", { name: "Name" })).toHaveAttribute(
       "aria-sort",
       "ascending"
@@ -307,15 +307,16 @@ describe("multiSort (shift-click chain on antd headers)", () => {
   it("shift-click feeds the chain (badges 1/2, source.sortLevels) without antd single-sorting", () => {
     renderHarness({ columns: sortable, override: { multiSort: true } });
     fireEvent.click(nameHeader(), { shiftKey: true });
-    // The chain — not antd's own single sort — received the click.
     expect(adapter.getSearch()).toContain("sort=name%3Aasc");
-    expect(adapter.getSearch()).not.toContain("sortBy");
-    expect(nameHeader()).toHaveAttribute("data-sort-index", "1");
+    // One sorted column has no order to show.
+    expect(nameHeader()).not.toHaveAttribute("data-sort-index");
     expect(nameHeader()).toHaveAttribute("aria-sort", "ascending");
-    expect(within(nameHeader()).getByText("1")).toBeInTheDocument();
 
     fireEvent.click(cityHeader(), { shiftKey: true });
-    expect(adapter.getSearch()).toContain("city%3Aasc");
+    // The chain — not antd's own single sort — received the click.
+    expect(adapter.getSearch()).toContain("sort=name%3Aasc%2Ccity%3Aasc");
+    expect(nameHeader()).toHaveAttribute("data-sort-index", "1");
+    expect(within(nameHeader()).getByText("1")).toBeInTheDocument();
     expect(cityHeader()).toHaveAttribute("data-sort-index", "2");
     expect(within(cityHeader()).getByText("2")).toBeInTheDocument();
 
@@ -331,25 +332,26 @@ describe("multiSort (shift-click chain on antd headers)", () => {
     // on the focused header via Shift+Enter.
     fireEvent.keyDown(nameHeader(), { key: "Enter", shiftKey: true });
     expect(adapter.getSearch()).toContain("sort=name%3Aasc");
-    expect(nameHeader()).toHaveAttribute("data-sort-index", "1");
 
     fireEvent.keyDown(cityHeader(), { key: "Enter", shiftKey: true });
+    expect(nameHeader()).toHaveAttribute("data-sort-index", "1");
     expect(cityHeader()).toHaveAttribute("data-sort-index", "2");
   });
 
   it("keeps plain clicks on antd's native single-sort path", () => {
     renderHarness({ columns: sortable, override: { multiSort: true } });
     fireEvent.click(nameHeader());
-    expect(adapter.getSearch()).toContain("sortBy=name");
-    expect(adapter.getSearch()).not.toContain("sort=");
-    expect(nameHeader()).not.toHaveAttribute("data-sort-index");
+    fireEvent.click(cityHeader());
+    // Each plain click sorts by that column alone.
+    expect(adapter.getSearch()).toContain("sort=city%3Aasc&");
+    expect(cityHeader()).not.toHaveAttribute("data-sort-index");
   });
 
   it("treats shift-click as a plain antd sort without the prop", () => {
     renderHarness({ columns: sortable });
     fireEvent.click(nameHeader(), { shiftKey: true });
-    expect(adapter.getSearch()).toContain("sortBy=name");
-    expect(adapter.getSearch()).not.toContain("sort=");
+    fireEvent.click(cityHeader(), { shiftKey: true });
+    expect(adapter.getSearch()).toContain("sort=city%3Aasc&");
   });
 
   it("urlSync={false} keeps state in memory and never touches the adapter", () => {

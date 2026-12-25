@@ -14,6 +14,7 @@ import type {
   ContextMenuTarget,
   Direction,
   RowAction,
+  SortLevel,
   TableLabels,
 } from "@adapttable/core";
 import { copyContextMenuSelection } from "@adapttable/core/binding";
@@ -71,15 +72,14 @@ export function contextMenuView<TRow>(
     columns: table.columns,
     labels: table.labels,
     rowFor: (rowId) => input.rows().find((row) => input.rowKey(row) === rowId),
-    sortBy: table.sortBy,
-    sortDir: table.sortDir,
+    sortLevels: table.sortLevels,
     isPinned: (columnKey) =>
       table.layout().state.pinned[columnKey] !== undefined,
     rowPins: computed(() => input.pinning?.()?.actions ?? []),
     featureHost: table.featureHost,
     gridNavigation: grid !== undefined,
     onSort: (columnKey, direction) => {
-      table.source().setSort(columnKey, direction);
+      table.source().setSortLevels([{ key: columnKey, dir: direction }]);
     },
     onHide: (columnKey) => {
       table.layout().toggleVisible(columnKey);
@@ -107,8 +107,7 @@ function contextMenuOptionsFor<TRow>(options: {
   readonly columns: Signal<readonly ColumnDef<TRow>[]>;
   readonly labels: Signal<TableLabels>;
   readonly rowFor: (rowId: string) => TRow | undefined;
-  readonly sortBy: Signal<string | undefined>;
-  readonly sortDir: Signal<"asc" | "desc" | undefined>;
+  readonly sortLevels: Signal<readonly SortLevel[]>;
   readonly isPinned: (columnKey: string) => boolean;
   readonly rowPins: Signal<readonly RowAction<TRow>[]>;
   readonly featureHost: TableContextMenuOptions<TRow>["featureHost"];
@@ -134,8 +133,7 @@ function contextMenuOptionsFor<TRow>(options: {
       onTogglePin: options.onTogglePin,
       onFilter: options.onFilter,
     },
-    sortBy: options.sortBy(),
-    sortDir: options.sortDir(),
+    sortLevels: options.sortLevels(),
     isPinned: options.isPinned,
     rowPins: options.rowPins(),
     featureHost: options.featureHost,

@@ -13,6 +13,7 @@ import {
   cellsForRow,
   type CellSpanAppearance,
   cellSpanMark,
+  columnAriaSort,
   columnFlexShares,
   columnHeaderController,
   columnSelectLabel,
@@ -43,7 +44,9 @@ import {
   rowEditConflict,
   type RowReorderState,
   type SortDirection,
+  sortIndexOf,
   type SortLevel,
+  sortLevelOf,
   type TableLabels,
   type TreeEntry,
 } from "@adapttable/react/adapter";
@@ -129,41 +132,12 @@ function cellStyle(align: ColumnDef<unknown>["align"]): {
   return { style: { textAlign: logicalAlign(align) } };
 }
 
-/** Map our sort state onto antd's `sortOrder` for a column. */
+/** Map a column's sort direction onto antd's `sortOrder`. */
 function sortOrderFor(
-  columnKey: string,
-  sortBy: string | undefined,
-  sortDir: SortDirection | undefined
+  dir: SortDirection | undefined
 ): "ascend" | "descend" | null {
-  if (sortBy !== columnKey) return null;
-  return sortDir === "desc" ? "descend" : "ascend";
-}
-
-/** `aria-sort` for a sortable header — antd's `<Table>` doesn't emit it. */
-function ariaSortFor(
-  columnKey: string,
-  sortBy: string | undefined,
-  sortDir: SortDirection | undefined
-): "ascending" | "descending" | "none" {
-  if (sortBy !== columnKey) return "none";
-  return sortDir === "desc" ? "descending" : "ascending";
-}
-
-/** The column's direction within the multi-sort chain, if it has one. */
-function chainDir(
-  sortLevels: readonly SortLevel[],
-  key: string
-): SortDirection | undefined {
-  return sortLevels.find((level) => level.key === key)?.dir;
-}
-
-/** 1-based chain position for the header badge, or `undefined`. */
-function chainIndex(
-  sortLevels: readonly SortLevel[],
-  key: string
-): number | undefined {
-  const index = sortLevels.findIndex((level) => level.key === key);
-  return index === -1 ? undefined : index + 1;
+  if (dir === undefined) return null;
+  return dir === "desc" ? "descend" : "ascend";
 }
 
 /**
@@ -210,8 +184,7 @@ interface HeaderCellProps extends HTMLAttributes<HTMLElement> {
  */
 function headerCellProps<TRow>(
   column: ColumnDef<TRow>,
-  sortBy: string | undefined,
-  sortDir: SortDirection | undefined,
+  dir: SortDirection | undefined,
   sortIndex: number | undefined,
   hasResizeHandle: boolean,
   isPinned: boolean,
@@ -227,7 +200,7 @@ function headerCellProps<TRow>(
   if (!column.sortable) return { style };
   const props: HeaderCellProps = {
     style,
-    "aria-sort": ariaSortFor(column.key, sortBy, sortDir),
+    "aria-sort": columnAriaSort(column, dir),
     "data-sort-index": sortIndex,
   };
   if (onToggleSortLevel) {
@@ -292,10 +265,6 @@ export interface BuildColumnsOptions<TRow> {
   rowActionsLayout?: RowActionsLayout;
   /** Host override for the actions cell. */
   renderRowActions?: RowActionsRenderer<TRow>;
-  /** Column key currently sorted by, if any. */
-  sortBy: string | undefined;
-  /** Direction for `sortBy`. */
-  sortDir: SortDirection | undefined;
   /** Confirmation gate a destructive action must pass. */
   confirm: ConfirmHandler;
   /** Resolved labels, every key filled. */
@@ -584,8 +553,6 @@ export function buildColumns<TRow>({
   rowActions,
   rowActionsLayout,
   renderRowActions,
-  sortBy,
-  sortDir,
   confirm,
   labels,
   editing,
@@ -655,12 +622,8 @@ export function buildColumns<TRow>({
 
   const leaves: TableColumnsType<GroupedDataRecord<TRow>> = columns.map(
     (column, columnIndex) => {
-      // An active chain level supersedes the single sort for this column's
-      // caret and `aria-sort`, mirroring core's headless header cells.
-      const dir = chainDir(sortLevels, column.key);
-      const effectiveSortBy = dir ? column.key : sortBy;
-      const effectiveSortDir = dir ?? sortDir;
-      const sortIndex = chainIndex(sortLevels, column.key);
+      const dir = sortLevelOf(sortLevels, column.key)?.dir;
+      const sortIndex = sortIndexOf(sortLevels, column.key);
       const headerDef =
         headerFilters && filterSource
           ? filterDefForColumn(filterDefs ?? [], column.key)
@@ -668,7 +631,7 @@ export function buildColumns<TRow>({
       const caption = resolveColumnHeader(
         column,
         columnHeaderController(column, {
-          sortDir: effectiveSortDir,
+          sortDir: dir,
           sortIndex: typeof sortIndex === "number" ? sortIndex : undefined,
         })
       );
@@ -748,9 +711,7 @@ export function buildColumns<TRow>({
         // which is the one place this adapter can put per-column CSS.
         fixed: antdFixed(pinned?.[column.key]),
         sorter: column.sortable ? true : undefined,
-        sortOrder: column.sortable
-          ? sortOrderFor(column.key, effectiveSortBy, effectiveSortDir)
-          : undefined,
+        sortOrder: column.sortable ? sortOrderFor(dir) : undefined,
         showSorterTooltip: false,
         onCell: (record: GroupedDataRecord<TRow>, rowIndex?: number) => {
           if (isAdaptTableExtraRow(record)) {
@@ -812,8 +773,7 @@ export function buildColumns<TRow>({
           // place a header attribute can exist in this adapter.
           const head = headerCellProps(
             column,
-            effectiveSortBy,
-            effectiveSortDir,
+            dir,
             sortIndex,
             Boolean(setWidth),
             pinned?.[column.key] != null,

@@ -392,6 +392,10 @@ describe("parseTableQuery", () => {
       ]);
     });
 
+    it("reads an empty sort as cleared, whatever pair stands beside it", () => {
+      expect(parseTableQuery("?sort=&sortBy=team", schema).sort).toEqual([]);
+    });
+
     it("drops the single-column sort form when it names a forbidden column", () => {
       const query = parseTableQuery("?sortBy=password&sortDir=desc", schema);
 

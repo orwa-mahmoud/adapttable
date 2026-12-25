@@ -214,10 +214,12 @@ function sortChangeHandler<TRow>(
     const key =
       typeof next?.columnKey === "string" ? next.columnKey : undefined;
     if (!key || !next?.order) {
-      source.setSort(undefined);
+      source.setSortLevels([]);
       return;
     }
-    source.setSort(key, next.order === "descend" ? "desc" : "asc");
+    source.setSortLevels([
+      { key, dir: next.order === "descend" ? "desc" : "asc" },
+    ]);
   };
 }
 
@@ -1570,8 +1572,6 @@ function AntdViewBody<TRow>({
       rowActions,
       rowActionsLayout,
       renderRowActions,
-      sortBy: source.sortBy,
-      sortDir: source.sortDir,
       confirm,
       labels,
       editing,

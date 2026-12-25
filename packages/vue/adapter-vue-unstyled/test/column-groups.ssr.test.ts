@@ -31,7 +31,6 @@ describe("native column group server rendering", () => {
               rowKey: (row) => row.id,
               urlSync: false,
               dir: "rtl",
-              collapsibleColumnGroups: true,
               features: [collapsibleColumnGroups()],
               defaultColumnLayout: {
                 collapsedGroups: collapsed ? ["Person"] : [],

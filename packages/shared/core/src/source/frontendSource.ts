@@ -16,7 +16,6 @@ import type {
   ColumnMetadata,
   ExtraFilters,
   SortableValue,
-  SortDirection,
 } from "../contracts/columns";
 import type { QueryFilterGroup, SortLevel } from "../contracts/query";
 import { cellValue } from "../engine/cellValue";
@@ -130,11 +129,7 @@ export interface FrontendSourceViewState {
   readonly limit: number;
   /** Committed search term. */
   readonly search: string;
-  /** Active sort column key, if any. */
-  readonly sortBy: string | undefined;
-  /** Active sort direction, if any. */
-  readonly sortDir: SortDirection | undefined;
-  /** The multi-column sort chain, empty when a single sort (or none) applies. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   readonly sortLevels: readonly SortLevel[];
   /** Active row-grouping keys, outermost first; empty when not grouped. */
   readonly groupBy: readonly string[];
@@ -220,8 +215,6 @@ function viewFingerprint<TRow>(
     extra: view.extra,
     filterTree: view.filterTree ?? null,
     search: view.search,
-    sortBy: view.sortBy ?? null,
-    sortDir: view.sortDir ?? null,
     sortLevels: view.sortLevels.map((level) => ({
       key: level.key,
       dir: level.dir,
@@ -274,16 +267,17 @@ const toSortable = (value: unknown): SortableValue =>
  * about the others.
  */
 function unresolvableSort<TRow>(
-  sortBy: string,
-  column: ColumnMetadata<TRow> | undefined,
+  key: string,
+  columns: readonly ColumnMetadata<TRow>[] | undefined,
   rows: readonly TRow[],
   locale: string | undefined,
   getSortValue?: (row: TRow, columnKey: string) => SortableValue
 ): readonly string[] {
   if (getSortValue) return [];
+  const column = columns?.find((candidate) => candidate.key === key);
   if (!column) {
     return [
-      `sortBy "${sortBy}" matches no column — pass \`columns\` (or \`getSortValue\`) to useFrontendData so client-side sorting can resolve values.`,
+      `sort key "${key}" matches no column — pass \`columns\` (or \`getSortValue\`) to useFrontendData so client-side sorting can resolve values.`,
     ];
   }
   const first = rows[0];
@@ -293,7 +287,7 @@ function unresolvableSort<TRow>(
     : cellValue(first, column, locale);
   if (value == null || toSortable(value) !== null) return [];
   return [
-    `column "${sortBy}" has no sortable value — ${column.accessor ? "its accessor returns" : "its key holds"} a non-primitive; add a \`sortValue\` extractor to the column.`,
+    `column "${key}" has no sortable value — ${column.accessor ? "its accessor returns" : "its key holds"} a non-primitive; add a \`sortValue\` extractor to the column.`,
   ];
 }
 
@@ -411,8 +405,6 @@ export function createFrontendSourceWith<TRow>(
         page: view.page,
         limit: view.limit,
         search: view.search,
-        sortBy: view.sortBy,
-        sortDir: view.sortDir,
         extra: view.extra,
         groupBy: view.groupBy,
         sortLevels: view.sortLevels,
@@ -536,8 +528,6 @@ export function createFrontendSourceWith<TRow>(
       columns: config.columns,
       locale: config.locale,
       getSortValue: config.getSortValue,
-      sortBy: view.sortBy,
-      sortDir: view.sortDir,
       sortLevels: view.sortLevels,
       search: view.search,
       groupBy: view.groupBy,
@@ -589,18 +579,17 @@ export function createFrontendSourceWith<TRow>(
       getSortValue: viewConfig.getSortValue,
     });
 
-    const { sortBy, sortDir, sortLevels } = view;
     const sorted = reader.rows("full");
     devWarn(() =>
-      sortLevels.length === 0 && sortBy && sortDir
-        ? unresolvableSort(
-            sortBy,
-            config.columns?.find((column) => column.key === sortBy),
-            sorted,
-            config.locale,
-            config.getSortValue
-          )
-        : []
+      view.sortLevels.flatMap(({ key }) =>
+        unresolvableSort(
+          key,
+          config.columns,
+          sorted,
+          config.locale,
+          config.getSortValue
+        )
+      )
     );
 
     // The engine owns clamping, so `page` is the page actually shown.

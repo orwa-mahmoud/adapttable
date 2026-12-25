@@ -378,7 +378,7 @@ it("uses required adapter group buttons and keeps custom headers out of nested s
     .querySelector<HTMLButtonElement>("[data-custom-header]")!
     .click();
   await nextTick();
-  expect(current.shell.table.sortBy.value).toBe("name");
+  expect(current.shell.table.sortLevels.value[0]?.key).toBe("name");
   expect(
     current.root
       .querySelector<HTMLButtonElement>(".group-toggle")

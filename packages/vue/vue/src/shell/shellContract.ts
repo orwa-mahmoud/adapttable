@@ -20,12 +20,7 @@ import {
   type TableRuntime,
   type TableRuntimeView,
 } from "@adapttable/core/binding";
-import {
-  type ComputedRef,
-  type MaybeRefOrGetter,
-  type ShallowRef,
-  type VNodeChild,
-} from "vue";
+import { type MaybeRefOrGetter, type VNodeChild } from "vue";
 
 import type { SummaryRowFn } from "../aggregate/aggregate";
 import { type FooterContext } from "../columnDef";
@@ -36,11 +31,14 @@ import {
   type ComposedFeature,
   type FeatureMountContext,
 } from "../features/tableFeature";
+import type { useFilterTier } from "../filters/filterTier";
 import {
   type RowActionControlsProjector,
   type TableBodyProjector,
 } from "../layout/modelChannels";
+import type { statusFigures } from "../navigation/statusFigures";
 import type { RowSelection } from "../selection/selection";
+import type { SelectionParts } from "../selection/tableSelection";
 import { type UseFrontendDataOptions } from "../source/useFrontendData";
 import { type MaybeRefOrGetterOptional } from "../store";
 import { type UseDataTableOptions } from "../useDataTable";
@@ -129,22 +127,8 @@ export interface ResolvedTableOptions<TRow>
   readonly cardParts?: CardParts;
   /** Set by `search()`: what keeps the search field's text. */
   readonly searchModel?: typeof useSearchField;
-  /** Set by a feature that selects rows: what keeps the selection. */
-  readonly rowSelectionModel?: <TSelected>(
-    input: () => Pick<
-      ResolvedTableOptions<TSelected>,
-      | "rowKey"
-      | "labels"
-      | "selectedIds"
-      | "defaultSelectedIds"
-      | "onSelectionChange"
-    > & {
-      readonly enabled: ComputedRef<boolean>;
-      readonly rows: readonly TSelected[];
-      readonly acrossPages: boolean;
-    },
-    active?: Readonly<ShallowRef<boolean>>
-  ) => RowSelection;
+  /** Set by `selection()` and `bulkActions()`: what selects rows. */
+  readonly selectionParts?: SelectionParts;
   /** Set by `selection()`: rows can be selected. */
   readonly selectable?: MaybeRefOrGetter<boolean>;
   /** Set by `selection()`: the host's selection. */
@@ -165,6 +149,8 @@ export interface ResolvedTableOptions<TRow>
     }
   ) => RowSelection;
   readonly filterEngine?: FilterEngine;
+  /** Set by a feature with a filter engine: the filter half of the data. */
+  readonly filterTier?: typeof useFilterTier;
   readonly filters?: readonly FilterDef<TRow>[];
   /** Set by `filters()`: whether the panel draws the per-field form. */
   readonly filterFields?: boolean;
@@ -178,6 +164,8 @@ export interface ResolvedTableOptions<TRow>
   readonly columnSelectionCheckbox?: boolean;
   readonly enableColumnMenu?: boolean;
   readonly statusBar?: boolean;
+  /** Set by a feature with a status strip: what the strip prints. */
+  readonly statusFigures?: typeof statusFigures;
   readonly onCellRangeChange?: (range: CellRange | null) => void;
   readonly onCellCut?: (range: CellRange) => void;
   readonly onCellPaste?: (edits: CellEdit<TRow>[]) => unknown;

@@ -428,8 +428,8 @@ export function TableComposition<TRow>({
   const { classNames, sidePanel } = props;
   const simpleFields = panelDrawsFields(props, useDrawsCards(props));
   useCardsWarning(props);
-  useRowActionsWarning(props);
   useSearchWarning(props);
+  useRowActionsWarning(props);
   useSelectionWarning(props);
   const shell = useDataTableShell<TRow>(
     props,
