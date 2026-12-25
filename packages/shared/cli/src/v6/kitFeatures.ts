@@ -6,7 +6,13 @@ import type { Framework } from "../detect";
 import { importEdits, type ImportMoves } from "../importMigration";
 import type { MigrationStep, OpenUsage, StepResult } from "../steps";
 import { memberEnd } from "../tableProps";
-import { type HostFile, type KitImport, kitsOf, SCOPE } from "../tables";
+import {
+  frameworkOf,
+  type HostFile,
+  type KitImport,
+  kitsOf,
+  SCOPE,
+} from "../tables";
 
 /** The kit entry that serves each such feature, by framework. */
 const KIT_FEATURES: Readonly<
@@ -28,6 +34,13 @@ const KIT_FEATURES: Readonly<
     collapsibleColumnGroups: "column-groups",
     selection: "selection",
   },
+};
+
+/** The entries of one kit whose table draws more through its own features. */
+const ADAPTER_FEATURES: Readonly<
+  Record<string, Readonly<Record<string, string>>>
+> = {
+  "@adapttable/antd": { grouping: "grouping", groupingPanel: "grouping-panel" },
 };
 
 /** The kit's own feature an option of a hand-made one stands for. */
@@ -92,6 +105,22 @@ const FRAMEWORKS: readonly Framework[] = ["react", "angular", "vue"];
 
 type Entries = Readonly<Record<string, string>>;
 
+/** The features a file takes from a kit: any kit's, when it names none. */
+function entriesOf(framework: Framework, kits: readonly KitImport[]): Entries {
+  const adapters =
+    kits.length > 0
+      ? kits.map(({ adapter }) => adapter)
+      : Object.keys(ADAPTER_FEATURES).filter(
+          (adapter) => frameworkOf(adapter) === framework
+        );
+  return Object.fromEntries(
+    [
+      KIT_FEATURES[framework],
+      ...adapters.map((adapter) => ADAPTER_FEATURES[adapter] ?? {}),
+    ].flatMap((entries) => Object.entries(entries))
+  );
+}
+
 /** The binding's imports as the kit serves them. */
 function kitImports(
   source: string,
@@ -126,7 +155,7 @@ function unplacedImports(
         return [
           {
             at: end - 1,
-            message: `${imported}() from ${binding} draws no control in a kit's table. For a kit's table, import it from @adapttable/<kit>/${entry}.`,
+            message: `${imported}() from ${binding} leaves out what a kit draws for it. For a kit's table, import it from @adapttable/<kit>/${entry}.`,
           },
         ];
       })
@@ -174,11 +203,10 @@ export const kitFeatures: MigrationStep = (host) => {
   const edits: StepResult["edits"][number][] = [];
   const open: OpenUsage[] = [];
   for (const framework of FRAMEWORKS) {
-    const entries = KIT_FEATURES[framework];
     const binding = `${SCOPE}${framework}/features`;
-    const [kit, ...others] = kits.filter(
-      (each) => each.framework === framework
-    );
+    const drawnBy = kits.filter((each) => each.framework === framework);
+    const [kit, ...others] = drawnBy;
+    const entries = entriesOf(framework, drawnBy);
     if (own && kit && others.length === 0) {
       for (const edit of kitImports(host.file.source, binding, kit, entries))
         edits.push({ markup: own, edit });

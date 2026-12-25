@@ -506,6 +506,36 @@ export const features = [rowActions(ACTIONS)];
     expect(issues[0]?.message).toContain("@adapttable/<kit>/row-actions");
   });
 
+  it("takes grouping from antd, and leaves another kit's import alone", () => {
+    const file = (
+      kit: string
+    ) => `import { grouping } from "@adapttable/react/features";
+import { DataTable } from "${kit}";
+const table = <DataTable data={PEOPLE} features={[grouping("team")]} />;
+`;
+    const antd = migrate(file("@adapttable/antd"));
+    expect(antd.issues).toEqual([]);
+    expect(antd.code).toContain(
+      'import { grouping } from "@adapttable/antd/grouping";'
+    );
+    expect(antd.code).not.toContain("@adapttable/react/features");
+    expect(migrate(antd.code).changed).toBe(false);
+    const mui = migrate(file("@adapttable/mui"));
+    expect(mui.code).toContain(
+      'import { grouping } from "@adapttable/react/features";'
+    );
+    expect(mui.issues).toEqual([]);
+  });
+
+  it("names the binding's grouping where the kit may be antd", () => {
+    const alone =
+      migrate(`import { groupingPanel } from "@adapttable/react/features";
+export const features = [groupingPanel(["team"])];
+`);
+    expect(alone.issues.map(({ line }) => line)).toEqual([1]);
+    expect(alone.issues[0]?.message).toContain("/grouping-panel");
+  });
+
   it("names a feature that fills the status strip without the kit's", () => {
     const source = (
       feature: string

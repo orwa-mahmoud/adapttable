@@ -73,6 +73,17 @@ export const SCOPE = "@adapttable/";
 const KIT_BY_ADAPTER = new Map(
   KITS.map(({ adapter, framework }) => [adapter, framework ?? "react"])
 );
+
+/**
+ * The framework a kit is for.
+ *
+ * @param adapter - The kit's package.
+ * @returns Its framework.
+ */
+export function frameworkOf(adapter: string): Framework {
+  return KIT_BY_ADAPTER.get(adapter) ?? "react";
+}
+
 const KIT_ENTRY = new RegExp(
   `^(${[...KIT_BY_ADAPTER.keys()].join("|")})(?:/[\\w-]+)?$`
 );
@@ -281,7 +292,7 @@ export function kitsOf(imports: readonly ImportStatement[]): KitImport[] {
   for (const statement of imports) {
     const adapter = KIT_ENTRY.exec(statement.from)?.[1];
     if (adapter === undefined || kits.has(adapter)) continue;
-    const framework = KIT_BY_ADAPTER.get(adapter) ?? "react";
+    const framework = frameworkOf(adapter);
     kits.set(adapter, { adapter, framework, statement });
   }
   return [...kits.values()];

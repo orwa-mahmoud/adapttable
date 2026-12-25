@@ -158,6 +158,10 @@ same names on `@adapttable/react/features` draw none:
 + import { selection } from "@adapttable/mantine/selection";
 ```
 
+In Ant Design, `grouping()` and `groupingPanel()` also come from the kit, at
+`@adapttable/antd/grouping` and `@adapttable/antd/grouping-panel`. The shared ones
+draw the rows ungrouped there.
+
 The codemod moves the imports in a file that names one kit, and names the others.
 The headless `useDataTable` keeps its own selection.
 
