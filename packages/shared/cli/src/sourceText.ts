@@ -217,7 +217,7 @@ export function afterBracket(text: string, at: number): number {
 }
 
 /** The index after the character, bracket, string or type list at `at`. */
-function afterPart(text: string, at: number): number {
+export function afterPart(text: string, at: number): number {
   const char = text.charAt(at);
   if (OPENERS.includes(char)) return afterBracket(text, at);
   if (QUOTES.includes(char)) return endOfString(text, at, char);
@@ -237,4 +237,29 @@ export function expressionEnd(text: string, at: number): number {
     index = afterPart(text, index);
   }
   return index;
+}
+
+/** The opening tag of a Vue component's `<script setup>`. */
+const SETUP_TAG = /<script\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+/** The attribute, once the quoted values that may hold the word are gone. */
+const SETUP = /\ssetup\b/i;
+const QUOTED_VALUE = /"[^"]*"|'[^']*'/g;
+
+/**
+ * The body of a Vue component's `<script setup>`, whose imports its template
+ * can call.
+ *
+ * @param source - The component's text.
+ * @returns Where the body starts and ends, or `undefined` without one.
+ */
+export function vueSetupScript(
+  source: string
+): { readonly start: number; readonly end: number } | undefined {
+  for (const { index, 0: tag } of source.matchAll(SETUP_TAG)) {
+    if (!SETUP.test(tag.replaceAll(QUOTED_VALUE, ""))) continue;
+    const start = index + tag.length;
+    const script = vueScripts(source).find((found) => found.start === start);
+    if (script) return { start, end: start + script.body.length };
+  }
+  return undefined;
 }

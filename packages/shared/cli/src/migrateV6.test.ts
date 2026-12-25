@@ -1,0 +1,460 @@
+import { describe, expect, it } from "vitest";
+
+import { migrateV6File } from "./migrateV6";
+
+const noTemplate = () => undefined;
+const migrate = (source: string) => migrateV6File(source, noTemplate);
+
+/** A second run changes nothing and names nothing new. */
+function expectSettled(source: string): string {
+  const { code, issues } = migrate(source);
+  expect(issues).toEqual([]);
+  expect(migrate(code)).toMatchObject({ code, changed: false, issues: [] });
+  return code;
+}
+
+describe("the features a React table gains", () => {
+  it("gives a plain table the address, the search field and the cards", () => {
+    expect(
+      expectSettled(`import { DataTable, type ColumnDef } from "@adapttable/mantine";
+
+export function People() {
+  return <DataTable data={PEOPLE} columns={columns} rowKey={(r) => r.id} />;
+}
+`)
+    ).toBe(`import { DataTable, type ColumnDef } from "@adapttable/mantine";
+import { urlState } from "@adapttable/mantine/url-state";
+import { search } from "@adapttable/mantine/search";
+import { cards } from "@adapttable/mantine/cards";
+
+export function People() {
+  return <DataTable data={PEOPLE} columns={columns} rowKey={(r) => r.id} features={[urlState(), search(), cards()]} />;
+}
+`);
+  });
+
+  it("moves the address props into the feature", () => {
+    const code = expectSettled(`import { DataTable } from "@adapttable/mui";
+const adapter = createMemoryAdapter();
+const features = [selection()];
+export const People = () => (
+  <DataTable
+    data={PEOPLE}
+    urlKey="left"
+    urlAdapter={adapter}
+    urlSync
+    features={features}
+  />
+);
+`);
+    expect(code).toContain(
+      'features = [urlState({ key: "left", adapter }), search(), cards(), selection()]'
+    );
+    expect(code).toContain(
+      "<DataTable\n    data={PEOPLE}\n    features={features}\n  />"
+    );
+  });
+
+  it("reads a value of the component where the features are written in the tag", () => {
+    const code = expectSettled(`import { DataTable } from "@adapttable/mui";
+export const People = ({ id }) => (
+  <DataTable
+    data={PEOPLE}
+    urlKey={\`people-\${id}\`}
+  />
+);
+`);
+    expect(code).toContain(
+      "    data={PEOPLE}\n    features={[urlState({ key: `people-${id}` }), search(), cards()]}\n  />"
+    );
+  });
+
+  it("keeps a table in memory, without a field and without cards", () => {
+    const code = expectSettled(`import { DataTable } from "@adapttable/mui";
+const table = <DataTable data={PEOPLE} urlSync={false} searchable={false} forceMobile={false} />;
+const other = <DataTable data={PEOPLE} urlSync={false} />;
+`);
+    expect(code).toContain(
+      "table = <DataTable data={PEOPLE} searchable={false} forceMobile={false} />"
+    );
+    expect(code).toContain(
+      "other = <DataTable data={PEOPLE} features={[search(), cards()]} />"
+    );
+    expect(code).not.toContain("url-state");
+  });
+
+  it("gives a source's table the address only for state of its own", () => {
+    const table = (features: string) =>
+      migrate(`import { DataTable } from "@adapttable/mui";
+const table = <DataTable source={source} features={[${features}]} />;
+`).code;
+    expect(table("selection()")).toContain("[search(), cards(), selection()]");
+    expect(table("densityChooser()")).toContain(
+      "[urlState(), search(), cards(), densityChooser()]"
+    );
+  });
+
+  it("sets the preset's option in place of a second feature", () => {
+    const table = (props: string, preset: string) =>
+      expectSettled(`import { DataTable } from "@adapttable/mui";
+const table = <DataTable data={PEOPLE} ${props} features={${preset}} />;
+`);
+    expect(table('urlKey="left"', "standardFeatures()")).toContain(
+      'features={standardFeatures({ urlState: { key: "left" } })}'
+    );
+    expect(
+      table("urlSync={false}", '[...standardFeatures({ grouping: "team" })]')
+    ).toContain(
+      'features={[...standardFeatures({ urlState: false, grouping: "team" })]}'
+    );
+    expect(table("searchable", "standardFeatures()")).toContain(
+      "searchable features={standardFeatures()}"
+    );
+  });
+
+  it("gives a nested table its cards and leaves its defaults alone", () => {
+    const code = expectSettled(`import { DataTable } from "@adapttable/mui";
+const orders = nestedTable((row) => ({
+  label: row.name,
+  table: (defaults) => <DataTable {...defaults} data={row.orders} />,
+}));
+`);
+    expect(code).toContain(
+      "<DataTable {...defaults} data={row.orders} features={[cards()]} />"
+    );
+  });
+
+  it("keeps the row checkboxes column checkboxes brought", () => {
+    const code = expectSettled(`import { DataTable } from "@adapttable/mui";
+const table = <DataTable data={PEOPLE} features={[columnSelectionCheckbox()]} />;
+const bulk = <DataTable data={PEOPLE} features={[selectionStats(), bulkActions(ACTIONS)]} />;
+`);
+    expect(code).toContain(
+      "[urlState(), search(), cards(), selection(), columnSelectionCheckbox()]"
+    );
+    expect(code).toContain(
+      "[urlState(), search(), cards(), selectionStats(), bulkActions(ACTIONS)]"
+    );
+  });
+
+  it("imports a feature under another name beside the host's own", () => {
+    const code = expectSettled(`import { DataTable } from "@adapttable/mui";
+const [search, setSearch] = useState("");
+const table = <DataTable data={PEOPLE} searchable={false} />;
+const cards = 3;
+`);
+    expect(code).toContain("import { cards as phoneCards }");
+    expect(code).toContain("features={[urlState(), phoneCards()]}");
+  });
+
+  it.each([
+    [
+      "takes props the file does not spell out",
+      "const Table = (props) => <DataTable {...props} columns={columns} />;",
+      "it spreads props",
+    ],
+    [
+      "takes features that may be absent",
+      'const { features } = usePeople();\nconst table = <DataTable data={PEOPLE} features={features} urlKey="left" />;',
+      "with its key from urlKey",
+    ],
+    [
+      "decides its address while it runs",
+      "const table = <DataTable data={PEOPLE} urlSync={linked} features={[search(), cards()]} />;",
+      "its urlSync is decided while the table runs",
+    ],
+  ])("names a table that %s", (_, script, reason) => {
+    const source = `import { DataTable } from "@adapttable/mui";\n${script}\n`;
+    const { code, issues } = migrate(source);
+    expect(code).toBe(source);
+    expect(issues.map(({ message }) => message)).toEqual([
+      expect.stringContaining(reason),
+    ]);
+  });
+
+  it("names tables that share features and need different ones", () => {
+    const { code, issues } =
+      migrate(`import { DataTable } from "@adapttable/mui";
+const features = [selection()];
+const left = <DataTable data={A} urlKey="left" features={features} />;
+const right = <DataTable data={B} urlKey="right" features={features} />;
+`);
+    expect(code).toContain('urlState({ key: "left" })');
+    expect(code).toContain('<DataTable data={B} urlKey="right"');
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.line).toBe(4);
+  });
+
+  it("names a table component whose table it cannot find", () => {
+    const { issues } = migrate(`import { DataTable } from "@adapttable/mui";
+export const Table = styled(DataTable);
+`);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain("cards() from @adapttable/mui/cards");
+  });
+});
+
+describe("the features a Vue table gains", () => {
+  it("declares the list in the script of a table that had none", () => {
+    expect(
+      expectSettled(`<script setup lang="ts">
+import { DataTable } from "@adapttable/quasar";
+const rows = [];
+</script>
+
+<template>
+  <DataTable :data="rows" url-key="left" multi-sort :fit-columns="false" />
+</template>
+`)
+    ).toBe(`<script setup lang="ts">
+import { DataTable } from "@adapttable/quasar";
+import { urlState } from "@adapttable/quasar/url-state";
+import { search } from "@adapttable/quasar/search";
+import { cards } from "@adapttable/quasar/cards";
+import { multiSort } from "@adapttable/quasar/multi-sort";
+const rows = [];
+const features = [urlState({ key: "left" }), search(), cards(), multiSort()];
+</script>
+
+<template>
+  <DataTable :data="rows" :features="features" />
+</template>
+`);
+  });
+
+  it("writes the list in the template where a value is read there", () => {
+    const code = expectSettled(`<script setup>
+import { DataTable } from "@adapttable/quasar";
+const side = ref("left");
+</script>
+<template><DataTable :data="rows" :url-key="side" /></template>
+`);
+    expect(code).toContain(
+      ':features="[urlState({ key: side }), search(), cards()]"'
+    );
+  });
+
+  it("names a list in the script that cannot read a ref of the template", () => {
+    const { issues, changed } = migrate(`<script setup>
+import { DataTable } from "@adapttable/quasar";
+const side = ref("left");
+const features = [selection()];
+</script>
+<template><DataTable :data="rows" :url-key="side" :features="features" /></template>
+`);
+    expect(changed).toBe(false);
+    expect(issues[0]?.message).toContain("the value of urlKey cannot be read");
+  });
+
+  it("writes the features of a render call among its props", () => {
+    const code = expectSettled(`import { DataTable } from "@adapttable/quasar";
+export default () => h(DataTable, { data, urlSync: false });
+`);
+    expect(code).toContain(
+      "h(DataTable, { features: [search(), cards()], data })"
+    );
+  });
+});
+
+describe("the features an Angular table gains", () => {
+  const component = (template: string, body = "\n  readonly rows = [];\n") =>
+    `import { AdaptDataTable } from "@adapttable/ng-zorro";
+@Component({ imports: [AdaptDataTable], ${template} })
+export class People {${body}}
+`;
+
+  it("declares the list as a member of the component", () => {
+    const code = expectSettled(
+      component('template: `<adapt-data-table [data]="rows" urlKey="left" />`')
+    );
+    expect(code).toContain(
+      '<adapt-data-table [data]="rows" [features]="features" />'
+    );
+    expect(code).toContain(
+      `export class People {
+  protected readonly features = [urlState({ key: "left" }), search(), cards()];
+  readonly rows = [];`
+    );
+  });
+
+  it("rewrites the template file beside the component", () => {
+    const source = component('templateUrl: "./people.html"');
+    const { code, beside, issues } = migrateV6File(
+      source,
+      () => '<adapt-data-table\n  [data]="rows"\n  [urlSync]="false"\n/>\n'
+    );
+    expect(issues).toEqual([]);
+    expect(beside).toEqual([
+      {
+        path: "./people.html",
+        code: '<adapt-data-table\n  [data]="rows"\n  [features]="features"\n/>\n',
+      },
+    ]);
+    expect(code).toContain("features = [search(), cards()];");
+    expect(migrateV6File(code, () => beside[0]?.code)).toMatchObject({
+      changed: false,
+      issues: [],
+    });
+  });
+
+  it("reads a member the options name after it is declared", () => {
+    const code = expectSettled(
+      component(
+        'template: `<adapt-data-table [data]="rows" [urlKey]="side" />`',
+        '\n  readonly side = "left";\n'
+      )
+    );
+    expect(code).toContain(
+      `  readonly side = "left";
+  protected readonly features = [urlState({ key: this.side }), search(), cards()];
+}`
+    );
+  });
+});
+
+describe("one sort shape", () => {
+  const script = (body: string) =>
+    `import { useFrontendData } from "@adapttable/react";\n${body}\n`;
+
+  it.each([
+    [
+      'source.setSort("name", "desc");',
+      'source.setSortLevels([{ key: "name", dir: "desc" }]);',
+    ],
+    [
+      'source.setSort("name");',
+      'source.setSortLevels([{ key: "name", dir: "asc" }]);',
+    ],
+    ["source.setSort(undefined);", "source.setSortLevels([]);"],
+    ["source.setSort();", "source.setSortLevels([]);"],
+    [
+      "source.setSort(key, dir);",
+      'source.setSortLevels(key ? [{ key, dir: dir ?? "asc" }] : []);',
+    ],
+    [
+      'source.setSort(event.target.value || undefined, "asc");',
+      'source.setSortLevels(event.target.value ? [{ key: event.target.value, dir: "asc" }] : []);',
+    ],
+    [
+      'source.setSort(column.key, source.sortDir === "asc" ? "desc" : "asc");',
+      'source.setSortLevels([{ key: column.key, dir: source.sortLevels[0]?.dir === "asc" ? "desc" : "asc" }]);',
+    ],
+    [
+      "const by = table.sortBy === column.key && table.sortDir;",
+      "const by = table.sortLevels[0]?.key === column.key && table.sortLevels[0]?.dir;",
+    ],
+    [
+      'const people = useFrontendData({ defaults: { limit: 10, sortBy: "name", sortDir: "desc" } });',
+      'const people = useFrontendData({ defaults: { limit: 10, sortLevels: [{ key: "name", dir: "desc" }] } });',
+    ],
+    [
+      "useServerData({ onQueryChange: async ({ page, sortBy, sortDir }, { signal }) => load(page, sortBy, sortDir) });",
+      "useServerData({ onQueryChange: async ({ page, sortLevels }, { signal }) => load(page, sortLevels[0]?.key, sortLevels[0]?.dir) });",
+    ],
+    [
+      "const load = ({ sortBy, page, sortDir }: Partial<TableQueryParams>) => {\n  return send({ page, sortBy, order: sortDir });\n};",
+      "const load = ({ sortLevels, page }: Partial<TableQueryParams>) => {\n  return send({ page, sortBy: sortLevels?.[0]?.key, order: sortLevels?.[0]?.dir });\n};",
+    ],
+    [
+      "const { sortBy: by, sortDir } = source;\nconst arrow = by === column.key ? sortDir : undefined;",
+      "const { sortLevels } = source;\nconst arrow = sortLevels[0]?.key === column.key ? sortLevels[0]?.dir : undefined;",
+    ],
+    [
+      'const { setSort } = useFrontendData({ data });\nsetSort("name");',
+      'const { setSortLevels } = useFrontendData({ data });\nsetSortLevels([{ key: "name", dir: "asc" }]);',
+    ],
+    [
+      'engine.dispatch({ type: "setSort", key: "name", dir: "desc" });',
+      'engine.dispatch({ type: "setSortLevels", levels: [{ key: "name", dir: "desc" }] });',
+    ],
+  ])("rewrites %s", (before, after) => {
+    const { code, issues } = migrate(script(before));
+    expect(code).toBe(script(after));
+    expect(issues).toEqual([]);
+    expect(migrate(code).changed).toBe(false);
+  });
+
+  it("reads the first view a table is given in a tag and in a template", () => {
+    expect(
+      migrate(`import { DataTable } from "@adapttable/mui";
+const table = <DataTable data={PEOPLE} defaults={{ sortBy: "name" }} />;
+`).code
+    ).toContain('defaults={{ sortLevels: [{ key: "name", dir: "asc" }] }}');
+    expect(
+      migrate(`<script setup>
+import { DataTable } from "@adapttable/quasar";
+</script>
+<template><DataTable :data="rows" :defaults="{ sortBy: 'name', sortDir: 'desc' }" /></template>
+`).code
+    ).toContain(`:defaults="{ sortLevels: [{ key: 'name', dir: 'desc' }] }"`);
+    expect(
+      migrate(`import { DataTable } from "@adapttable/mui";
+const defaults: Partial<TableQueryParams> = { sortBy: "name" };
+const table = <DataTable data={PEOPLE} defaults={defaults} />;
+`).code
+    ).toContain('= { sortLevels: [{ key: "name", dir: "asc" }] };');
+  });
+
+  it("unwraps a signal and a ref before it reads the list", () => {
+    expect(
+      migrate(`import { injectDataTable } from "@adapttable/angular";
+@Component({ template: \`{{ table.sortBy() }} {{ source().sortDir }}\` })
+export class People {}
+`).code
+    ).toContain(
+      "{{ table.sortLevels()[0]?.key }} {{ source().sortLevels[0]?.dir }}"
+    );
+    expect(
+      migrate(`import { useDataTable } from "@adapttable/vue";
+const key = table.sortBy.value ?? source.value.sortBy;
+`).code
+    ).toContain(
+      "table.sortLevels.value[0]?.key ?? source.value.sortLevels[0]?.key"
+    );
+  });
+
+  it("renames the assistant's capability", () => {
+    expect(
+      migrate(`import { webMcpTools } from "@adapttable/ai/webmcp";
+webMcpTools(session, { exposedTo: ["view.setSort", "rows.read"] });
+`).code
+    ).toContain('["view.setSortLevels", "rows.read"]');
+  });
+
+  it("leaves the captions and the host's own state alone", () => {
+    const source = script(`const [sort, setSort] = useState();
+setSort("name");
+const caption = table.labels.sortBy;
+const order = lodash.sortBy(rows, "name");
+const header = ({ sortDir }) => sortDir;
+const sql = request.query.sortBy;`);
+    expect(migrate(source).code).toBe(source);
+  });
+
+  it.each([
+    ["a setter handed on", "const pass = { onSort: source.setSort };", 2],
+    ["a key it cannot read twice", "source.setSort(next());", 2],
+    ["a setter of an unknown object", 'grid.setSort("name");', 2],
+    ["the sort of an unknown object", "\nconst by = state.sortBy;", 3],
+    [
+      "a source written by hand",
+      "const source = { setSort: (key, dir) => {} };",
+      2,
+    ],
+  ])("names %s", (_, body, line) => {
+    const { code, issues } = migrate(script(body));
+    expect(code).toBe(script(body));
+    expect(issues.map((issue) => issue.line)).toEqual([line]);
+  });
+
+  it("counts an issue's line in the file it writes", () => {
+    const source = `import { DataTable } from "@adapttable/mui";
+const table = <DataTable data={PEOPLE} />;
+grid.setSort("name");
+`;
+    const read = migrateV6File(source, noTemplate, "read");
+    const written = migrateV6File(source, noTemplate, "written");
+    expect(read.issues[0]?.line).toBe(3);
+    expect(written.issues[0]?.line).toBe(6);
+  });
+});
