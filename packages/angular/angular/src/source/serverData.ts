@@ -164,9 +164,10 @@ export function injectServerData<TRow>(
   commitFrames(frame, url, source.commit);
   injector.get(DestroyRef).onDestroy(source.dispose);
 
+  const { state: viewState, ...changes } = url;
   return computed(() => {
     const current = frame();
-    const state = url.state();
+    const state = viewState();
     const support = supports();
     const table = {
       rows: current.rows,
@@ -196,19 +197,8 @@ export function injectServerData<TRow>(
       error: error(),
       paginationMode: mode(),
       requestPaginationMode: request(),
+      ...changes,
       setPage: source.setPage,
-      setLimit: url.setLimit,
-      setSort: url.setSort,
-      setGroupBy: url.setGroupBy,
-      initializeGroupBy: url.initializeGroupBy,
-      setGroupAggregateOverrides: url.setGroupAggregateOverrides,
-      toggleSortLevel: url.toggleSortLevel,
-      setSearch: url.setSearch,
-      setExtra: url.setExtra,
-      setExtras: url.setExtras,
-      setFilterTree: url.setFilterTree,
-      clearExtras: url.clearExtras,
-      clearAll: url.clearAll,
       fetchNextPage: source.fetchNextPage,
       refetch: source.refetch,
     };

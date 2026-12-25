@@ -188,9 +188,10 @@ export function frontendDataWith<TRow>(
     { injector }
   );
 
+  const { state: viewState, ...changes } = url;
   return computed(() => {
     const current = frame();
-    const state = url.state();
+    const state = viewState();
     const table: TableSource<TRow> = {
       rows: current.rows,
       allFilteredRows: current.allFilteredRows,
@@ -217,19 +218,7 @@ export function frontendDataWith<TRow>(
       groupAggregateOverrides: state.groupAggregateOverrides,
       extra: state.extra,
       filterTree: state.filterTree,
-      setPage: url.setPage,
-      setLimit: url.setLimit,
-      setSort: url.setSort,
-      setGroupBy: url.setGroupBy,
-      initializeGroupBy: url.initializeGroupBy,
-      setGroupAggregateOverrides: url.setGroupAggregateOverrides,
-      toggleSortLevel: url.toggleSortLevel,
-      setSearch: url.setSearch,
-      setExtra: url.setExtra,
-      setExtras: url.setExtras,
-      setFilterTree: url.setFilterTree,
-      clearExtras: url.clearExtras,
-      clearAll: url.clearAll,
+      ...changes,
       tableEngine: source.engine,
     };
     return withSourceData(table, readMaybe(options.data));
