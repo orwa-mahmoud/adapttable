@@ -702,9 +702,14 @@ async function scroll(page, cdp, selector, scenario, data) {
         async () => {
           const visible = await page.evaluate(
             ({ rowSelector, point }) => {
-              const row = document
-                .elementFromPoint(point.x, point.y)
-                ?.closest(rowSelector);
+              // The scroll may stop with the point in the gap of two cards.
+              const row = [0, 8, 16, 24]
+                .map((below) =>
+                  document
+                    .elementFromPoint(point.x, point.y + below)
+                    ?.closest(rowSelector)
+                )
+                .find(Boolean);
               if (!row) return null;
               const position =
                 row.getAttribute("aria-posinset") ??
@@ -776,8 +781,14 @@ async function windowInteractions(page, cdp, items, selector, scenario, data) {
  *
  * @param page - The page to listen to.
  * @param problems - The list each problem is added to, in the order seen.
+ * @returns A call that says how the page stands: the requests still open, how
+ *   far the document came and the start of its text.
  */
 function watchPage(page, problems) {
+  const open = new Set();
+  page.on("request", (request) => open.add(request));
+  page.on("requestfinished", (request) => open.delete(request));
+  page.on("requestfailed", (request) => open.delete(request));
   page.on("pageerror", (error) => {
     problems.push(`page error: ${error.stack ?? error.message}`);
   });
@@ -796,6 +807,20 @@ function watchPage(page, problems) {
       problems.push(`response ${response.status()}: ${response.url()}`);
     }
   });
+  return async () => {
+    const seen = await page.evaluate(() => ({
+      state: document.readyState,
+      scrollY,
+      text: (document.querySelector(".mx-demo") ?? document.body).innerText
+        .replaceAll(/\s+/g, " ")
+        .slice(0, 240),
+    }));
+    return [
+      `open requests: ${[...open].map((request) => request.url()).join(", ") || "none"}`,
+      `document ${seen.state}, scrolled to ${String(seen.scrollY)}`,
+      `on the page: ${seen.text || "nothing"}`,
+    ];
+  };
 }
 
 async function sample(
@@ -815,9 +840,10 @@ async function sample(
     ignoreHTTPSErrors: true,
   });
   const problems = [];
+  let standing = async () => [];
   try {
     const page = await context.newPage();
-    watchPage(page, problems);
+    standing = watchPage(page, problems);
     await page.addInitScript(() =>
       performance.setResourceTimingBufferSize(2000)
     );
@@ -886,8 +912,15 @@ async function sample(
       ...measured,
     };
   } catch (error) {
+    const stood = await standing().catch((reason) => [
+      `the page did not answer: ${reason.message}`,
+    ]);
     throw new Error(
-      [`${label(scenario)} failed at ${rate}x CPU`, ...problems].join("\n  "),
+      [
+        `${label(scenario)} failed at ${rate}x CPU on ${origin}`,
+        ...stood,
+        ...problems,
+      ].join("\n  "),
       { cause: error }
     );
   } finally {
