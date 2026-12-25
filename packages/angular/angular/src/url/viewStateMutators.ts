@@ -18,7 +18,7 @@ export function viewStateMutators(
   return {
     setPage: (...args) => current().setPage(...args),
     setLimit: (...args) => current().setLimit(...args),
-    setSort: (...args) => current().setSort(...args),
+    setSortLevels: (...args) => current().setSortLevels(...args),
     setGroupBy: (...args) => current().setGroupBy(...args),
     initializeGroupBy: (...args) => current().initializeGroupBy(...args),
     setGroupAggregateOverrides: (...args) =>

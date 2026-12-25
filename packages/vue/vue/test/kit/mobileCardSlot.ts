@@ -3,7 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import type { DataTableSlots } from "@adapttable/vue/adapter";
-import type { cards, rowDetail } from "@adapttable/vue/features";
+import type { cards, rowDetail, selection } from "@adapttable/vue/features";
 import { expect } from "vitest";
 import {
   type App,
@@ -14,11 +14,12 @@ import {
   shallowRef,
 } from "vue";
 
-import { selection } from "../../src/features/headlessFactories";
 /** A Vue kit as the shared card-slot suite drives it. */
 export interface VueCardSlotKit {
   /** The kit's `DataTable`. */
   readonly DataTable: Component;
+  /** The kit's `selection`. */
+  readonly selection: typeof selection;
   /** The kit's `cards`. */
   readonly cards: typeof cards;
   /** The kit's row-detail factory. */
@@ -72,7 +73,7 @@ export function mobileCardSlotTests(
                 maxHeight: 240,
                 features: [
                   kit.cards(),
-                  selection(),
+                  kit.selection(),
                   kit.rowDetail<Row>(
                     (row) => h("p", `Details for ${row.name}`),
                     { defaultExpandedRowIds: ["a"] }

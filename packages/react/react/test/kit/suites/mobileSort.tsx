@@ -62,12 +62,12 @@ export function mobileSortTests(
           expect(toDescending).toHaveTextContent("Sort descending");
           fireEvent.click(toDescending);
           expect(cards()[0]?.textContent).toContain("Grace");
-          expect(adapter.getSearch()).toContain("sortDir=desc");
+          expect(adapter.getSearch()).toContain("%3Adesc");
           fireEvent.click(
             screen.getByRole("button", { name: "Sort ascending" })
           );
           expect(cards()[0]?.textContent).toContain("Ada");
-          expect(adapter.getSearch()).toContain("sortDir=asc");
+          expect(adapter.getSearch()).toContain("%3Aasc");
           act(() => adapter.setSearch("sortBy=name&sortDir=desc"));
           expect(cards()[0]?.textContent).toContain("Grace");
           act(() => adapter.setSearch(""));

@@ -317,9 +317,9 @@ describe("<DataTable> (Chakra)", () => {
   it("cycles sort on a header", () => {
     renderHarness();
     fireEvent.click(screen.getByRole("button", { name: /sort by: name/i }));
-    expect(adapter.getSearch()).toContain("sortDir=asc");
+    expect(adapter.getSearch()).toContain("%3Aasc");
     fireEvent.click(screen.getByRole("button", { name: /sort by: name/i }));
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("%3Adesc");
   });
 
   it("paginates via prev/next", () => {
@@ -481,7 +481,7 @@ describe("<DataTable> (Chakra)", () => {
     fireEvent.change(screen.getByLabelText("Sort by"), {
       target: { value: "name" },
     });
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
   });
 
   it("renders a slots.empty override and merges extraChips", () => {

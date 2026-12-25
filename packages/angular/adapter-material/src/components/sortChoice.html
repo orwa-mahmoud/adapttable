@@ -10,8 +10,8 @@
       class="adapt-material-sort-select"
       data-adapttable-part="sort-select"
       [attr.aria-label]="v.table.labels().sortBy"
-      [value]="v.table.sortBy() ?? ''"
-      (change)="sortBy($event)"
+      [value]="sorted()?.key ?? ''"
+      (change)="choose($event)"
     >
       <option value="">—</option>
       @for (option of options(); track option.value) {
@@ -24,16 +24,16 @@
       mat-stroked-button
       type="button"
       data-adapttable-part="sort-direction"
-      [disabled]="!v.table.sortBy()"
+      [disabled]="!sorted()"
       [attr.aria-label]="
-        v.table.sortDir() === 'desc'
+        sorted()?.dir === 'desc'
           ? v.table.labels().sortAscending
           : v.table.labels().sortDescending
       "
-      (click)="sortDirection()"
+      (click)="reverse()"
     >
       {{
-        v.table.sortDir() === "desc"
+        sorted()?.dir === "desc"
           ? v.table.labels().sortAscending
           : v.table.labels().sortDescending
       }}

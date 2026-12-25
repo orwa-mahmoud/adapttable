@@ -50,15 +50,15 @@ describe("injectTableUrlState", () => {
     const url = injectTableUrlState({ urlAdapter: adapter, injector });
     url.clearAll();
     const state = url.state();
-    expect([state.search, state.sortBy, state.extra, state.page]).toEqual([
+    expect([state.search, state.sortLevels, state.extra, state.page]).toEqual([
       "",
-      undefined,
+      [],
       {},
       1,
     ]);
     expect(state.limit).toBe(50);
     await vi.waitFor(() => {
-      expect(adapter.getSearch()).not.toMatch(/q=|sortBy=|f_team=|page=/);
+      expect(adapter.getSearch()).not.toMatch(/q=|sort|f_team=|page=/);
     });
     injector.destroy();
   });

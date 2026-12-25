@@ -11,6 +11,7 @@ import {
   type DataTableSlots,
   DataTableSurfaceChrome,
   defaultConfirm,
+  featureRowControls,
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
@@ -20,7 +21,6 @@ import {
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
-  touchTarget,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
@@ -29,7 +29,6 @@ import { computed } from "vue";
 
 import { provideHeadlessClasses } from "./context";
 import { headlessButton } from "./controls/basic";
-import { headlessSelectionCheckbox } from "./controls/checkbox";
 import { provideHeadlessDirection } from "./controls/direction";
 import { provideHeadlessPortalContainer } from "./controls/portal";
 import { headlessSurfaceControls } from "./surfaceControls";
@@ -78,10 +77,7 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       headlessButton(attrs, [content, sortGlyph(context.sortDir)]),
-    SelectionCheckbox: (control) =>
-      shell.table.isMobile.value
-        ? touchTarget(headlessSelectionCheckbox(control))
-        : headlessSelectionCheckbox(control),
+    ...featureRowControls(shell),
     ColumnGroupToggle: headlessColumnGroupToggle,
     ResizeHandle: headlessResizeHandle,
     RowActions: ({ controls: actions }) =>

@@ -41,8 +41,7 @@ export function useTableStatus(
   // `shown` is in here because it decides the bounds whenever the source
   // reports no limit — leave it out and the message moves while the effect
   // never runs.
-  const { sortBy, sortDir, sortLevels, total, pageCount, page, limit, shown } =
-    options;
+  const { sortLevels, total, pageCount, page, limit, shown } = options;
   // By value: a source may hand the same levels over in a new list.
   const levels = sortLevels?.map(({ key, dir }) => `${key}:${dir}`).join(",");
   useEffect(() => {
@@ -57,18 +56,7 @@ export function useTableStatus(
     // silent settle would never alter the DOM text, and `aria-live` fires on
     // nothing.
     setAnnouncement(next);
-  }, [
-    sortBy,
-    sortDir,
-    levels,
-    total,
-    pageCount,
-    page,
-    limit,
-    shown,
-    setAnnouncement,
-    latest,
-  ]);
+  }, [levels, total, pageCount, page, limit, shown, setAnnouncement, latest]);
   return [announcement, setAnnouncement];
 }
 

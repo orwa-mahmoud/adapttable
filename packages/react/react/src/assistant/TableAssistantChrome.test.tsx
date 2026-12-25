@@ -156,7 +156,7 @@ describe("what a turn did, when the reader asks for it", () => {
         text: "Sorted.",
         receipts: [
           {
-            capabilityKey: "view.setSort",
+            capabilityKey: "view.setSortLevels",
             status: "executed",
             idempotencyKey: "k1",
             subject: { kind: "sort", terms: [{ column: "Salary" }] },
@@ -239,7 +239,7 @@ describe("what a turn did, when the reader asks for it", () => {
                 subject: { kind: "read" },
               },
               {
-                capabilityKey: "view.setSort",
+                capabilityKey: "view.setSortLevels",
                 status: "executed",
                 idempotencyKey: "k2",
                 subject: { kind: "sort", terms: [{ column: "Salary" }] },
@@ -282,7 +282,7 @@ describe("what a receipt card offers", () => {
             },
           },
           {
-            capabilityKey: "view.setSort",
+            capabilityKey: "view.setSortLevels",
             status: "executed",
             idempotencyKey: "k2",
             undoable: true,
@@ -318,7 +318,7 @@ describe("what a receipt card offers", () => {
             text: "Done.",
             receipts: [
               {
-                capabilityKey: "view.setSort",
+                capabilityKey: "view.setSortLevels",
                 status: "executed",
                 idempotencyKey: "k1",
                 subject: { kind: "sort", terms: [{ column: "Salary" }] },
@@ -391,7 +391,7 @@ describe("what a receipt card offers", () => {
             text: "Sorted.",
             receipts: [
               {
-                capabilityKey: "view.setSort",
+                capabilityKey: "view.setSortLevels",
                 status: "executed",
                 idempotencyKey: "k1",
                 undoable: true,
@@ -424,7 +424,7 @@ describe("what a receipt card offers", () => {
             text: "Done.",
             receipts: [
               {
-                capabilityKey: "view.setSort",
+                capabilityKey: "view.setSortLevels",
                 status: "executed",
                 idempotencyKey: "k1",
                 subject: { kind: "sort", terms: [{ column: "Salary" }] },
@@ -1028,7 +1028,7 @@ describe("the transcript", () => {
                 },
               },
               {
-                capabilityKey: "view.setSort",
+                capabilityKey: "view.setSortLevels",
                 status: "executed",
                 idempotencyKey: "k2",
                 subject: {

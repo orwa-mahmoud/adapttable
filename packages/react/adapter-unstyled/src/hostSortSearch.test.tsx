@@ -93,8 +93,7 @@ describe("a host-drawn sort control", () => {
     ]);
     fireEvent.click(screen.getByRole("button", { name: "newest" }));
     await waitFor(() => expect(rowIds()).toEqual(["2", "3", "1"]));
-    expect(adapter.getSearch()).toContain("sortBy=date");
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(adapter.getSearch()).toContain("sort=date%3Adesc");
     expect(select.value).toBe("date");
     expect(screen.getByTestId("direction").textContent).toBe("desc");
     fireEvent.click(screen.getByRole("button", { name: "flip" }));

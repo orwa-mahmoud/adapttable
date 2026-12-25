@@ -433,7 +433,7 @@ describe("what a control tells the reader", () => {
               text: "Done.",
               receipts: [
                 receipt("setFilters", "filter"),
-                receipt("setSort", "sort"),
+                receipt("setSortLevels", "sort"),
               ],
             },
           ],

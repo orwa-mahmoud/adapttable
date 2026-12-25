@@ -8,6 +8,7 @@ import {
   type DataTableProps,
   type DataTableSlots,
   DataTableSurfaceChrome,
+  featureRowControls,
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
@@ -24,7 +25,6 @@ import { getCurrentInstance } from "vue";
 
 import { provideClassNames } from "./classNamesContext";
 import { vuesticButton } from "./controls/button";
-import { vuesticSelectionCheckbox } from "./controls/checkbox";
 import { useVuesticUiLibrary } from "./libraryEnvironment";
 import { useVuesticConfirm } from "./vuesticConfirm";
 import {
@@ -83,7 +83,7 @@ function controls(): TableChromeSlots<TRow> {
     SortButton: ({ attrs, content, context }) =>
       // One flat list: Vuestic's button cannot read an empty nested one.
       vuesticButton(attrs, [content, sortGlyph(context.sortDir)].flat()),
-    SelectionCheckbox: vuesticSelectionCheckbox,
+    ...featureRowControls(shell),
     ColumnGroupToggle: vuesticColumnGroupToggle,
     ResizeHandle: ({ attrs }) => vuesticButton(attrs, null),
     RowActions: ({ controls: actions }) =>

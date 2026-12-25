@@ -141,10 +141,12 @@ describe("injectServerData", () => {
   it("aborts the request a newer query supersedes", async () => {
     const { host, source, settle } = await mount();
     const first = host.sent[0]!;
-    source().setSort("n", "desc");
+    source().setSortLevels([{ key: "n", dir: "desc" }]);
     await settle();
     expect(host.sent).toHaveLength(2);
-    expect(host.sent[1]!.query).toMatchObject({ sortBy: "n", sortDir: "desc" });
+    expect(host.sent[1]!.query).toMatchObject({
+      sortLevels: [{ key: "n", dir: "desc" }],
+    });
     expect(first.signal.aborted).toBe(true);
     expect(host.sent[1]!.signal.aborted).toBe(false);
     expect(host.sent[1]!.key).not.toBe(first.key);

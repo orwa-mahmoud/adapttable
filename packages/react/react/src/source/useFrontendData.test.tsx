@@ -317,11 +317,11 @@ describe("useFrontendData", () => {
 });
 
 describe("dev warnings for unresolvable sorts", () => {
-  it("warns when sortBy matches no column (columns not passed)", () => {
+  it("warns when the sort matches no column (columns not passed)", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     render("sortBy=name&sortDir=asc");
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('sortBy "name" matches no column')
+      expect.stringContaining('sort key "name" matches no column')
     );
     resetDevWarnings();
     vi.restoreAllMocks();

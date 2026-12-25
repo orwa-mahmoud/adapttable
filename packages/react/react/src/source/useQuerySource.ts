@@ -67,7 +67,7 @@ export interface UseQuerySourceOptions<
   /**
    * Static params merged into every query call (e.g. a parent scope id).
    * The live table state always wins on collision: `page`, `limit`,
-   * `search`, `sortBy`, `sortDir`, `groupBy` and `filters` come from the
+   * `search`, `sortLevels`, `groupBy` and `filters` come from the
    * table itself and can never be overridden here — seed state through
    * `defaults` instead.
    */
@@ -177,7 +177,7 @@ export function useQuerySource<
   } = useSourcePaginationMode(paginationMode, isMobile);
 
   const state = useTableUrlStateFor(urlOptions, resolvedMode);
-  const { page, limit, search, sortBy, sortDir, groupBy } = state;
+  const { page, limit, search, groupBy } = state;
   const { groupAggregateOverrides, extra } = state;
 
   const [source] = useState<QuerySource<TRow, TParams, TPage>>(
@@ -217,7 +217,7 @@ export function useQuerySource<
   const {
     setPage,
     setLimit,
-    setSort,
+    setSortLevels,
     setGroupBy,
     initializeGroupBy,
     setGroupAggregateOverrides,
@@ -248,8 +248,6 @@ export function useQuerySource<
       limit,
       defaultLimit: state.defaultLimit,
       search,
-      sortBy,
-      sortDir,
       groupBy,
       groupAggregateOverrides,
       groupAggregations,
@@ -262,7 +260,7 @@ export function useQuerySource<
       filterTree: state.filterTree,
       setPage,
       setLimit,
-      setSort,
+      setSortLevels,
       setGroupBy,
       initializeGroupBy,
       setGroupAggregateOverrides,
@@ -292,8 +290,6 @@ export function useQuerySource<
       limit,
       state.defaultLimit,
       search,
-      sortBy,
-      sortDir,
       groupBy,
       groupAggregateOverrides,
       groupAggregations,
@@ -304,7 +300,7 @@ export function useQuerySource<
       state.filterTree,
       setPage,
       setLimit,
-      setSort,
+      setSortLevels,
       setGroupBy,
       initializeGroupBy,
       setGroupAggregateOverrides,

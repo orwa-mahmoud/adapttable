@@ -68,7 +68,7 @@ const QUERY: NonNullable<TableRuntimeView<Row>["query"]> = {
   setPage: () => undefined,
   setLimit: () => undefined,
   setSearch: () => undefined,
-  setSort: () => undefined,
+  setSortLevels: () => undefined,
 };
 
 interface ViewOverrides {
