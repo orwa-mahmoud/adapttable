@@ -381,7 +381,10 @@ view. `KEYED_WINDOW_RENDER` is that window as a ready fill, for a kit whose own
 pages from its native virtual table). `@adapttable/react/adapter` and
 `@adapttable/react/window` export `KEYED_WINDOW_RENDER` and
 `useKeyedVirtualization` as the same values. A plain table that does not
-import them does not download the window. Find reaches a match outside the window through `RowScrollContext`: the
+import them does not download the window. `FEATURE_NOTICES_RENDER`, from
+`@adapttable/react/adapter`, raises the notices of features that cannot run; a
+kit whose own `virtualize`, `rowPinning`, `grouping`, `exportCsv` or editing
+feature starts from core's factory adds it to that feature's `renders`. Find reaches a match outside the window through `RowScrollContext`: the
 `virtualize` body provides it, and a kit that renders its own body provides it
 above its find stage with a scroll for its own window.
 A kit dresses a core feature with its own parts through `extendFeature`.

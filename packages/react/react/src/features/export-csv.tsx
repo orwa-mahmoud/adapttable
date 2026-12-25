@@ -22,6 +22,7 @@ import type { ReactNode } from "react";
 import { drawnColumns } from "../chrome/drawnColumns";
 import { useExportHandler } from "../export/useExportHandler";
 import { useDrawnSource, useEveryEntry } from "./drawnRows";
+import { FEATURE_NOTICES_RENDER } from "./featureNotices";
 import { FeatureStateScope } from "./featureState";
 import type { LiveStageProps } from "./liveStage";
 import { slotRender } from "./providers";
@@ -153,6 +154,7 @@ const DRAWS = [
   /* @__PURE__ */ slotRender(EXPORT_STAGE, (props) => (
     <ExportStage {...props} />
   )),
+  FEATURE_NOTICES_RENDER,
 ];
 
 /** The row is the table's own when the feature is written inside it. @public */

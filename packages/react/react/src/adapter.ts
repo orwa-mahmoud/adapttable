@@ -324,6 +324,7 @@ export {
   FeatureHostProvider,
   useFeatureHost,
 } from "./features/featureHostContext";
+export { FEATURE_NOTICES_RENDER } from "./features/featureNotices";
 export type { GroupingExtras, StaticGroupingExtras } from "./features/grouping";
 export type {
   FeatureProviderContribution,

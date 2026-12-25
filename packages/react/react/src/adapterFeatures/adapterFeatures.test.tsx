@@ -78,9 +78,14 @@ describe("adapter feature assembly", () => {
 
     // Row controls draw only while row editing is armed, so only row editing
     // fills them; each mode adds its own stage and cell.
-    expect(renderSlots(editing)).toEqual(["editing-live", "editable-cell"]);
+    expect(renderSlots(editing)).toEqual([
+      "editing-live",
+      "feature-notices",
+      "editable-cell",
+    ]);
     expect(renderSlots(rowEditing)).toEqual([
       "editing-live",
+      "feature-notices",
       "row-editing-stage",
       "row-edit-cell",
       "editable-cell",
@@ -88,6 +93,7 @@ describe("adapter feature assembly", () => {
     ]);
     expect(renderSlots(batch)).toEqual([
       "editing-live",
+      "feature-notices",
       "batch-editing-stage",
       "batch-edit-cell",
       "table-bars",
@@ -226,6 +232,7 @@ describe("adapter feature assembly", () => {
     const groupingFeature = grouping("team");
     expect(renderSlots(groupingFeature)).toEqual([
       "grouping-live",
+      "feature-notices",
       "group-header-row",
       "group-header-card",
     ]);

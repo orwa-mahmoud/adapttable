@@ -47,6 +47,7 @@ import { BATCH_EDIT_BAR_RENDER } from "./barRegions";
 import { BATCH_EDITING_RENDERS } from "./batchEditingStage";
 import { BATCH_EDITING_STAGE, ROW_EDITING_STAGE } from "./editingStageKeys";
 import { featureHostOf } from "./featureHost";
+import { FEATURE_NOTICES_RENDER } from "./featureNotices";
 import { FeatureStateScope, useFeatureState } from "./featureState";
 import { FeatureSlot, slotRender, useFeatureSlotFilled } from "./providers";
 import { ROW_EDITING_RENDERS } from "./rowEditingStage";
@@ -340,9 +341,13 @@ export type EditingOptions<TRow> = CoreEditingOptions<TRow> & {
   readonly editHistory?: boolean | EditHistoryOptions;
 };
 
-const editingRender = slotRender<ChromeExtraDraw>(EDITING_LIVE, (props) => (
-  <LiveEditing {...props} />
-));
+/** The editing stage, and the notice of columns no editor can write. */
+const EDITING_RENDERS = [
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(EDITING_LIVE, (props) => (
+    <LiveEditing {...props} />
+  )),
+  FEATURE_NOTICES_RENDER,
+];
 
 /** The row is the table's own when the feature is written inside it. @public */
 export function editing<TRow>(...form: NoCall): RowTypedFeature<TRow>;
@@ -361,7 +366,7 @@ export function editing<TRow>(
 ): TableFeature<TRow> {
   return {
     ...coreEditing(onCellEdit, extras),
-    renders: [editingRender],
+    renders: EDITING_RENDERS,
   };
 }
 
@@ -382,7 +387,7 @@ export function rowEditing<TRow>(
 ): TableFeature<TRow> {
   return {
     ...coreRowEditing(onRowEdit, extras),
-    renders: [editingRender, ...ROW_EDITING_RENDERS],
+    renders: [...EDITING_RENDERS, ...ROW_EDITING_RENDERS],
   };
 }
 
@@ -403,7 +408,11 @@ export function batchEditing<TRow>(
 ): TableFeature<TRow> {
   return {
     ...coreBatchEditing(onBatchEdit, extras),
-    renders: [editingRender, ...BATCH_EDITING_RENDERS, BATCH_EDIT_BAR_RENDER],
+    renders: [
+      ...EDITING_RENDERS,
+      ...BATCH_EDITING_RENDERS,
+      BATCH_EDIT_BAR_RENDER,
+    ],
   };
 }
 
