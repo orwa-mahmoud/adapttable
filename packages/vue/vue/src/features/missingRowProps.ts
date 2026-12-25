@@ -27,5 +27,16 @@ export function missingRowProps(
       entry: "/bulk-actions",
       uses: uses("bulkActions"),
     }),
+    ...missingFeature({
+      feature: "rowActions",
+      entry: "/row-actions",
+      uses: uses(
+        "rowActions",
+        "onAddRow",
+        "onDuplicateRow",
+        "onDeleteRow",
+        "confirmDeleteRow"
+      ),
+    }),
   ];
 }

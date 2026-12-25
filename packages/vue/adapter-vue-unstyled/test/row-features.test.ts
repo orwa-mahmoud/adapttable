@@ -1,9 +1,11 @@
-import { rowActions, rowPinning } from "@adapttable/vue/features";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { DataTable } from "../src";
 import { cards } from "../src/cards";
+import { rowActions } from "../src/row-actions";
+import { rowPinning } from "../src/row-pinning";
+import * as grouped from "../src/rows";
 
 interface Row {
   readonly id: string;
@@ -19,7 +21,7 @@ afterEach(() => {
 });
 
 it.each([false, true])(
-  "draws the row controls of features imported from the binding (cards: %s)",
+  "draws one strip for the actions and pins of both row features (cards: %s)",
   async (forceMobile) => {
     const open = vi.fn();
     const root = document.createElement("div");
@@ -58,3 +60,8 @@ it.each([false, true])(
     expect(open).toHaveBeenCalledExactlyOnceWith(data[0]);
   }
 );
+
+it("hands out the same row features from the grouped entry", () => {
+  expect(grouped.rowActions).toBe(rowActions);
+  expect(grouped.rowPinning).toBe(rowPinning);
+});

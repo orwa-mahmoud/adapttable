@@ -11,8 +11,6 @@ import QuasarRowActions from "../src/table/QuasarRowActions.vue";
 
 for (const test of lazyRowActionsTests({
   cards,
-  name: "Quasar",
-  packageName: "@adapttable/quasar",
   DataTable,
   rowActions,
   rowPinning,

@@ -14,8 +14,6 @@ import {
 
 for (const test of lazyRowActionsTests({
   cards,
-  name: "Headless UI",
-  packageName: "@adapttable/vue-headless-ui",
   DataTable,
   rowActions,
   rowPinning,

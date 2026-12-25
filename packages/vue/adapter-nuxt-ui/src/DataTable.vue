@@ -18,7 +18,6 @@ import {
   mergeVueAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
-  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -105,7 +104,10 @@ function controls(): TableChromeSlots<TRow> {
         { attrs: mergeVueAttrs({ variant: "ghost" }, attrs) },
         () => [content, sortGlyph(context.sortDir)]
       ),
-    ...featureRowControls(shell),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ColumnGroupToggle: (control) =>
       ColumnGroupToggleChrome({
         ...control,
@@ -118,18 +120,6 @@ function controls(): TableChromeSlots<TRow> {
     TreeToggle: ({ attrs, expanded, loading }) =>
       loading ? glyphButton(attrs, "…") : disclosureButton(attrs, expanded),
     RowDetailToggle: ({ attrs, expanded }) => disclosureButton(attrs, expanded),
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: shell.table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: Nuxt UI row actions require rowActions() from @adapttable/nuxt-ui/row-actions or rowPinning() from @adapttable/nuxt-ui/row-pinning."
-      ),
     GroupRow: (control) =>
       renderRequiredSlot(
         GROUP_ROW,

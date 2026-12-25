@@ -12,7 +12,6 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
-  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -70,7 +69,6 @@ const shell = useDataTableShell<TRow>(() =>
     kit.value
   )
 );
-const { table } = shell;
 const names = keptAttrs(() => ({
   ...props.classNames,
   root: ["adapttable-vuestic-ui", props.classNames?.root]
@@ -83,21 +81,12 @@ function controls(): TableChromeSlots<TRow> {
     SortButton: ({ attrs, content, context }) =>
       // One flat list: Vuestic's button cannot read an empty nested one.
       vuesticButton(attrs, [content, sortGlyph(context.sortDir)].flat()),
-    ...featureRowControls(shell),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ColumnGroupToggle: vuesticColumnGroupToggle,
     ResizeHandle: ({ attrs }) => vuesticButton(attrs, null),
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: Vuestic UI row actions require rowActions() from @adapttable/vuestic-ui/row-actions or rowPinning() from @adapttable/vuestic-ui/row-pinning."
-      ),
     ...vuesticHierarchyControls<TRow>(),
     GroupRow: (props) =>
       renderRequiredSlot(

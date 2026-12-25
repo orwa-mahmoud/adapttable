@@ -264,32 +264,25 @@ it("says what a saved view's buttons do in the kit's own tooltip", async () => {
   );
 });
 
-it("rejects a binding row-actions feature when the required kit control was omitted", async () => {
-  const host = document.createElement("div");
-  const app = createApp({
-    render: () =>
-      h(DataTable<Row>, {
-        ...base,
-        features: [
-          bindingRowActions<Row>([
-            { key: "inspect", label: "Inspect", onClick: vi.fn() },
-          ]),
-        ],
-      }),
-  });
-  const failed = vi.fn();
-  app.config.errorHandler = failed;
-  app.mount(host);
-  await flush();
-  expect(failed).toHaveBeenCalledWith(
-    expect.objectContaining({
-      message:
-        "AdaptTable: shadcn-vue row actions require the kit rowActions feature.",
-    }),
-    expect.anything(),
-    expect.any(String)
+it("names the kit's feature where the binding's row actions have no control", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const host = mount(() =>
+    h(DataTable<Row>, {
+      ...base,
+      features: [
+        bindingRowActions<Row>([
+          { key: "inspect", label: "Inspect", onClick: vi.fn() },
+        ]),
+      ],
+    })
   );
-  app.unmount();
+  await flush();
+  expect(host.querySelectorAll("[data-row-id]").length).toBeGreaterThan(0);
+  expect(
+    host.querySelector('[data-adapttable-part="action-button"]')
+  ).toBeNull();
+  expect(warn.mock.calls.flat().join(" ")).toContain("`rowActions()`");
+  warn.mockRestore();
 });
 
 it.each([false, true])(

@@ -136,6 +136,7 @@ import {
 } from "./navigation/contracts";
 import { keptByRow } from "./rows/keptByRow";
 import { withRowFields } from "./rows/liveRowState";
+import { rowActionsControlKey } from "./rows/rowActionsControl";
 import { SELECTION_CHECKBOX } from "./selection/selectionCheckboxSlot";
 import type {
   DataTableHandle,
@@ -174,6 +175,7 @@ const ROW_SLOTS: ReadonlySet<string> = new Set([
   editableCellSlotKey().id,
   FILL_HANDLE_CONTROL.id,
   rowEditActionsSlotKey().id,
+  rowActionsControlKey().id,
   rowReorderControlKey().id,
   SELECTION_CHECKBOX.id,
 ]);

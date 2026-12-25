@@ -16,7 +16,6 @@ import {
   keptAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
-  rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
@@ -67,19 +66,10 @@ provideShadcnPortalContainer(() => fullscreen.value?.container);
 function controls(): TableChromeSlots<TRow> {
   return {
     ...shadcnTableControls<TRow>(),
-    ...featureRowControls(shell),
-    RowActions: ({ controls }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls,
-          layout: props.rowActionsLayout,
-          label: shell.table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: shadcn-vue row actions require the kit rowActions feature."
-      ),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     GroupRow: (group) =>
       renderRequiredSlot(
         GROUP_ROW,

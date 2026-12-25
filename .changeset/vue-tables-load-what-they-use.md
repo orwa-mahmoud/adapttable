@@ -28,7 +28,11 @@
   entries. `columnSelectionCheckbox()` and `selectionStats()` add no row checkboxes: add `selection()` where a table
   wants both. `npx @adapttable/cli migrate-v6` adds it.
 - A kit of your own gives its checkbox to `createAdapterSelectionFeature()` for `selection()` and to
-  `selectionCheckboxDraw()` for `bulkActions()`, and its table spreads `featureRowControls(shell)` into its controls.
+  `selectionCheckboxDraw()` for `bulkActions()`, and its table spreads `featureRowControls()` into its controls in place
+  of its own `SelectionCheckbox` and `RowActions`.
+- Row action buttons and menus come with the kit's `rowActions()` and `rowPinning()`, from its `/row-actions` and
+  `/row-pinning` entries. The ones from `@adapttable/vue/features` draw no buttons.
+  `npx @adapttable/cli migrate-v6` moves the imports.
 - The code that filters rows and counts a checklist's values comes with `filters()` and `headerFilters()`, and the status
   strip's figures and notices with `statusBar()` and `selectionStats()`. A plain table loads about 0.6 KB less (gzip). A
   `filterTreeFn` works without a feature. A column's `filter` with no filters feature is named in the development console.

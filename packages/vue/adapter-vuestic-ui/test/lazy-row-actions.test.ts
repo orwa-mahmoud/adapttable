@@ -14,8 +14,6 @@ import { VuesticRowActions } from "../src/VuesticRowActions";
 
 for (const test of lazyRowActionsTests({
   cards,
-  name: "Vuestic UI",
-  packageName: "@adapttable/vuestic-ui",
   DataTable,
   rowActions,
   rowPinning,
