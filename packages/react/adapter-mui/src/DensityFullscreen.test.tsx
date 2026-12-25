@@ -1,6 +1,7 @@
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { grantFullscreen } from "../../react/test/kit/fullscreen";
 import { densityFullscreenTests } from "../../react/test/kit/suites/densityFullscreen";
 import { DataTable, kit } from "./data-table.test-utils";
 import { densityChooser } from "./density";
@@ -68,5 +69,18 @@ describe("density and fullscreen (mui)", () => {
     expect(header).toHaveClass("MuiTableCell-sizeMedium");
     fireEvent.click(part("density-toggle")!);
     expect(header).toHaveClass("MuiTableCell-sizeSmall");
+  });
+
+  it("opens its menus inside itself in fullscreen without a ThemeProvider", async () => {
+    const takeBack = grantFullscreen();
+    try {
+      table({ fullscreen: true, enableColumnMenu: true });
+      fireEvent.click(part("fullscreen-toggle")!);
+      fireEvent.click(screen.getByRole("button", { name: "Columns" }));
+      const entry = await screen.findByText("Reset columns");
+      expect(part("root")!.contains(entry)).toBe(true);
+    } finally {
+      takeBack();
+    }
   });
 });
