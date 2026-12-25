@@ -6404,7 +6404,7 @@ export function focusEditorOnMount(node: {
 export function focusExportTrigger(root?: Pick<ParentNode, "querySelector"> | undefined): boolean;
 
 // @public
-export function focusWasDropped(trigger: HTMLElement): boolean;
+export function focusWasDropped(trigger: Element): boolean;
 
 // @public
 export function formatGroupBy(value: GroupByInput): string | undefined;

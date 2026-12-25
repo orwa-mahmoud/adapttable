@@ -3092,6 +3092,9 @@ export function focusFirstMenuItem(menu: HTMLElement): void;
 export function focusMenuOnOpen(schedule: (run: () => void) => void, isCurrent?: () => boolean, whenDrawn?: (host: HTMLElement, run: () => void) => void): (instance: unknown) => void;
 
 // @public
+export function focusWasTaken(trigger: Element | null | undefined, closing: EventTarget | null | undefined): boolean;
+
+// @public
 export interface FooterContext<TRow, TValue = unknown> {
     // (undocumented)
     readonly column: ColumnDef<TRow, TValue>;
@@ -3927,6 +3930,9 @@ export { resolveLabels }
 export { resolveRowHeight }
 
 export { resolveRowStyle }
+
+// @public
+export function returnMenuFocus(event: Event, trigger: HTMLElement | null | undefined): void;
 
 // @public (undocumented)
 export const ROW_ACTIONS_MODEL: FeatureStateKey<RowActionsModel<unknown>>;

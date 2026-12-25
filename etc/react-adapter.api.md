@@ -362,6 +362,7 @@ import { flattenFeatures } from '@adapttable/core/binding';
 import { FLOATING_MENU_STYLE } from '@adapttable/core/binding';
 import { floatMenu } from '@adapttable/core/binding';
 import { focusEditorOnMount } from '@adapttable/core/editing';
+import { focusWasDropped } from '@adapttable/core/binding';
 import { formatMultiDraft } from '@adapttable/core/editing';
 import { FULL_LINE_STYLE } from '@adapttable/core/binding';
 import { FullscreenState } from '@adapttable/core/binding';
@@ -2930,6 +2931,8 @@ export { floatMenu }
 
 export { focusEditorOnMount }
 
+export { focusWasDropped }
+
 export { formatMultiDraft }
 
 export { FULL_LINE_STYLE }
@@ -4626,6 +4629,9 @@ export { resolveTableLabels }
 export { resolveVirtualRows }
 
 export { restoreFocusSoon }
+
+// @public
+export function returnFocus(triggerRef: RefObject<HTMLElement | null>): void;
 
 export { ROW_ACTIONS_LIVE }
 
