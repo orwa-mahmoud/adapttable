@@ -39,25 +39,11 @@
       @if (toolbarStart(); as start) {
         <ng-container [ngTemplateOutlet]="start" />
       }
-      @if (searchable()) {
-        <div
-          class="input-group input-group-sm"
-          data-adapttable-part="search-field"
-        >
-          <span
-            class="input-group-text"
-            data-adapttable-part="search-icon"
-            aria-hidden="true"
-          >
-            <svg [adaptIcon]="searchIcon"></svg>
-          </span>
-          <input
-            [attr.aria-label]="v.table.labels().search"
-            class="form-control form-control-sm"
-            data-adapttable-part="search"
-            [adaptAttrs]="v.table.searchInputAttrs()"
-          />
-        </div>
+      @if (searchable() && v.search; as field) {
+        <ng-container
+          [ngComponentOutlet]="field.control"
+          [ngComponentOutletInputs]="{ view: v }"
+        />
       }
       @if (v.cards; as cards) {
         <ng-container

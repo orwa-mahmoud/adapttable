@@ -117,6 +117,10 @@
       "types": "./dist/types/adapttable-ng-bootstrap-fit-columns.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-bootstrap-fit-columns.mjs"
     },
+    "./search": {
+      "types": "./dist/types/adapttable-ng-bootstrap-search.d.ts",
+      "default": "./dist/fesm2022/adapttable-ng-bootstrap-search.mjs"
+    },
     "./selection": {
       "types": "./dist/types/adapttable-ng-bootstrap-selection.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-bootstrap-selection.mjs"

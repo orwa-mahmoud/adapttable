@@ -63,7 +63,6 @@ import {
   sameItems,
   SCROLLED_CELL_STYLE,
   SEARCH_DEBOUNCE_MS,
-  searchInputAttributes,
   sortButtonAttributes,
   sourceWindowStart,
   tableAttributes,
@@ -105,7 +104,7 @@ import {
 } from "./featureHost";
 import { createFeatureState, type FeatureState } from "./featureState";
 import { withRailRoom } from "./layout/railRoom";
-import { createSearchInput } from "./searchInput";
+import { createSearchField, type SearchField } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
 import type { SlotFills } from "./slotContracts";
 import { type MaybeSignal, type MaybeSignalOptional, readMaybe } from "./store";
@@ -187,6 +186,11 @@ export interface DataTableLeanOptions<TRow> extends DataTableOptions<TRow> {
    * children of a closed row, does not load the page after it.
    */
   readonly drawnCount?: Signal<number | undefined>;
+  /**
+   * The search box a composed `search()` brings. While it is `undefined` a
+   * term commits as it is set, and `searchInputAttrs` is empty.
+   */
+  readonly searchField?: Signal<SearchField | undefined>;
 }
 
 /** What the live column layout is built over. */
@@ -393,9 +397,20 @@ export function injectDataTable<TRow>(
 ): DataTable<TRow> {
   if (!options.injector) assertInInjectionContext(injectDataTable);
   const injector = options.injector ?? inject(Injector);
-  return dataTableWith(options, injector, (parts) =>
-    columnLayoutFor(parts.allColumns, options, injector, parts)
-  );
+  return dataTableWith(options, injector, {
+    layoutOver: (parts) =>
+      columnLayoutFor(parts.allColumns, options, injector, parts),
+    searchOver: (search, setSearch, labels) => {
+      const field = createSearchField(
+        search,
+        setSearch,
+        options.searchDebounceMs ?? SEARCH_DEBOUNCE_MS,
+        labels,
+        injector
+      );
+      return () => field;
+    },
+  });
 }
 
 /**
@@ -412,21 +427,30 @@ export function injectDataTableLean<TRow>(
   options: DataTableLeanOptions<TRow>
 ): DataTable<TRow> {
   if (!options.injector) assertInInjectionContext(injectDataTableLean);
-  return dataTableWith(
-    options,
-    options.injector ?? inject(Injector),
-    () => options.liveColumnLayout,
-    options.drawnCount
-  );
+  return dataTableWith(options, options.injector ?? inject(Injector), {
+    layoutOver: () => options.liveColumnLayout,
+    searchOver: () => () => options.searchField?.(),
+    drawnCount: options.drawnCount,
+  });
+}
+
+/** The parts a table brings itself, or takes from its features. */
+interface TableParts<TRow> {
+  readonly layoutOver: (
+    parts: LayoutParts<TRow>
+  ) => Signal<ColumnLayout<TRow> | undefined>;
+  readonly searchOver: (
+    search: Signal<string>,
+    setSearch: (term: string) => void,
+    labels: Signal<Required<TableLabels>>
+  ) => () => SearchField | undefined;
+  readonly drawnCount?: Signal<number | undefined>;
 }
 
 function dataTableWith<TRow>(
   options: DataTableOptions<TRow>,
   injector: Injector,
-  layoutOver: (
-    parts: LayoutParts<TRow>
-  ) => Signal<ColumnLayout<TRow> | undefined>,
-  drawnCount?: Signal<number | undefined>
+  { layoutOver, searchOver, drawnCount }: TableParts<TRow>
 ): DataTable<TRow> {
   const { source, rowKey } = options;
 
@@ -584,14 +608,15 @@ function dataTableWith<TRow>(
   });
 
   const search = computed(() => source().search);
-  const searchInput = createSearchInput(
-    search,
-    (term) => {
-      source().setSearch(term);
-    },
-    options.searchDebounceMs ?? SEARCH_DEBOUNCE_MS,
-    injector
-  );
+  const commitTerm = (term: string): void => {
+    source().setSearch(term);
+  };
+  const searchField = searchOver(search, commitTerm, labels);
+  const setSearch = (term: string): void => {
+    const field = searchField();
+    if (field) field.commit(term);
+    else commitTerm(term.trim());
+  };
 
   const windowStart = computed(() => sourceWindowStart(source()));
   const isEmpty = computed(
@@ -692,7 +717,7 @@ function dataTableWith<TRow>(
     sortDir: computed(() => source().sortDir),
     sortByOptions: computed(() => deriveSortByOptions(columns())),
     search,
-    searchValue: searchInput.value,
+    searchValue: computed(() => searchField()?.value() ?? search()),
     bodyRegion: computed(() =>
       chromeBodyRegion({
         isLoading: source().isLoading,
@@ -756,8 +781,12 @@ function dataTableWith<TRow>(
     },
     hasSlot: (slot) => slotFills().has(slot.id),
     toggleSort,
-    setSearch: searchInput.commit,
-    setSearchValue: searchInput.setValue,
+    setSearch,
+    setSearchValue: (text) => {
+      const field = searchField();
+      if (field) field.setValue(text);
+      else setSearch(text);
+    },
     setPage: (page) => {
       source().setPage(page);
     },
@@ -779,11 +808,7 @@ function dataTableWith<TRow>(
       clearChromeFilters(source(), options.onClearFilters);
     },
     clearSearchAndFilters: () => {
-      clearSearchAndFilters(
-        source(),
-        searchInput.commit,
-        options.onClearFilters
-      );
+      clearSearchAndFilters(source(), setSearch, options.onClearFilters);
     },
     rowKey,
     cellValue: (column, row) => columnValue(column, row) ?? null,
@@ -871,12 +896,7 @@ function dataTableWith<TRow>(
         ...cardPositionAttributes(setSize, windowStart() + index, partial),
       };
     },
-    searchInputAttrs: () =>
-      searchInputAttributes(
-        searchInput.value(),
-        labels(),
-        searchInput.setValue
-      ),
+    searchInputAttrs: () => searchField()?.attrs() ?? {},
   };
 }
 

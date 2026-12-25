@@ -5,7 +5,7 @@
 import type { ColumnDef } from "@adapttable/angular";
 import { devWarn, missingFeature } from "@adapttable/core/binding";
 
-/** What a table was given for a feature it may not compose. */
+/** What a table was given that only `cards()` applies. */
 export interface CardsUse<TRow> {
   readonly columns: readonly ColumnDef<TRow>[];
   readonly renderCard: unknown;
@@ -48,4 +48,13 @@ export function warnMissingCards<TRow>(use: CardsUse<TRow>): void {
       },
     })
   );
+}
+
+/** Name what only the search box reads. */
+export function warnMissingSearch(uses: {
+  readonly searchPlaceholder: unknown;
+  readonly searchDebounceMs: unknown;
+  readonly "defaults.search": unknown;
+}): void {
+  devWarn(() => missingFeature({ feature: "search", entry: "/search", uses }));
 }

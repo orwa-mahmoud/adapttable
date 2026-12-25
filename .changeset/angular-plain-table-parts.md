@@ -28,6 +28,9 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
 - Open rows come with `rowDetail()` and `nestedTable()`. A feature object of
   your own that sets `renderRowDetail` or `nestedTable` takes
   `feature("row-detail", { ... })` instead.
+- The search box comes with `search()` from `@adapttable/<kit>/search`. A table
+  without it still answers a search its host sets. Add it to every table that
+  shows the box or passes `searchPlaceholder` or `searchDebounceMs`.
 - Row selection comes with the kit's own `selection()` and `bulkActions()`, from
   `@adapttable/<kit>/selection` and `@adapttable/<kit>/bulk-actions`. Import
   them from the kit, not from `@adapttable/angular/features`.

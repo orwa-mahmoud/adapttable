@@ -32,6 +32,7 @@ import { headerFilters } from "@adapttable/angular-material/header-filters";
 import { multiSort } from "@adapttable/angular-material/multi-sort";
 import { resizableColumns } from "@adapttable/angular-material/resizable-columns";
 import { savedViews } from "@adapttable/angular-material/saved-views";
+import { search } from "@adapttable/angular-material/search";
 import { statusBar } from "@adapttable/angular-material/status-bar";
 
 /**
@@ -71,6 +72,7 @@ export function standardFeatures<TRow>(
   >(
     {
       cards,
+      search,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),
