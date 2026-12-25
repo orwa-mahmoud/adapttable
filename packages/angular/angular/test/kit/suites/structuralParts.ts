@@ -39,12 +39,7 @@ export function structuralPartsTests(
     @Component({
       imports: [AdaptDataTable],
       template: `
-        <adapt-data-table
-          [data]="data"
-          [columns]="columns"
-          [rowKey]="rowKey"
-          [urlSync]="false"
-        />
+        <adapt-data-table [data]="data" [columns]="columns" [rowKey]="rowKey" />
       `,
     })
     class Host {
@@ -65,7 +60,6 @@ export function structuralPartsTests(
           [paginationMode]="mode()"
           [forceMobile]="mobile()"
           [defaults]="{ limit: 10 }"
-          [urlSync]="false"
         />
       `,
     })

@@ -24,12 +24,7 @@ const COLUMNS: ColumnDef<City>[] = [
 @Component({
   imports: [AdaptDataTable],
   template: `
-    <adapt-data-table
-      [data]="cities"
-      [columns]="columns"
-      [rowKey]="rowKey"
-      [urlSync]="false"
-    />
+    <adapt-data-table [data]="cities" [columns]="columns" [rowKey]="rowKey" />
   `,
 })
 class TableHost {
@@ -45,7 +40,6 @@ class TableHost {
       [data]="cities"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [labels]="labels"
     />
   `,
@@ -64,7 +58,6 @@ class ExplicitLabels {
       [data]="cities"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [animate]="true"
     />
   `,

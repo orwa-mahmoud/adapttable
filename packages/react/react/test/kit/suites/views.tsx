@@ -3,7 +3,11 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { type ColumnDef, createMemoryAdapter } from "@adapttable/react";
-import { type CustomLayoutView, views } from "@adapttable/react/features";
+import {
+  type CustomLayoutView,
+  urlState,
+  views,
+} from "@adapttable/react/features";
 import { waitFor } from "@testing-library/react";
 import { expect } from "vitest";
 
@@ -48,9 +52,10 @@ export function viewsTests(kit: ReactKitUnderTest): readonly ConformanceTest[] {
           data={ROWS}
           columns={columns}
           rowKey={(row) => row.id}
-          urlAdapter={createMemoryAdapter(search)}
+
           forceMobile={false}
           features={[
+            urlState({ adapter: createMemoryAdapter(search) }),
             kit.features.cards(),
             views<Row>({
               modes: [{ key: "list", label: "List", render: list }],

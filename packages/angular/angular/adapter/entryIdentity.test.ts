@@ -115,7 +115,6 @@ class EntryTable extends AdaptDataTableShell<Row> {
     [data]="rows"
     [columns]="columns"
     [rowKey]="rowKey"
-    [urlSync]="false"
   >
     <ng-template adaptCellTemplate="name" let-value="value"
       ><b>{{ value }}</b></ng-template

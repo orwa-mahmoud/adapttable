@@ -54,7 +54,6 @@ export function columnMenuTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [features]="features"
           [forceMobile]="false"
           (columnLayoutChange)="layouts.push($event)"

@@ -42,7 +42,6 @@ export function fillHandleTests(
         [rowKey]="rowKey"
         [features]="features()"
         [forceMobile]="mobile()"
-        [urlSync]="false"
         dir="rtl"
       />`,
     })
@@ -65,7 +64,6 @@ export function fillHandleTests(
         [rowKey]="rowKey"
         [features]="features()"
         [forceMobile]="false"
-        [urlSync]="false"
       />`,
     })
     class ScoreHost {
@@ -313,7 +311,6 @@ export function fillHandleTests(
         [columns]="columns"
         [rowKey]="rowKey"
         [features]="features"
-        [urlSync]="false"
         [defaults]="{ limit: 10, search: 'a' }"
       />`,
     })

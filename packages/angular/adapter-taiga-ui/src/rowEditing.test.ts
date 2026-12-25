@@ -67,7 +67,6 @@ function type(field: HTMLInputElement, value: string): void {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [features]="features()"
     />

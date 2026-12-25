@@ -2,13 +2,14 @@
  * Direct rename of a column from its header: a pencil, then the name field,
  * over the binding's rename editor.
  */
-import type { TableLabels } from "@adapttable/angular";
 import {
   AdaptAttrs,
   AdaptLiveRegion,
+  type ColumnHeaderRenameSlotProps,
   injectColumnRenameEditor,
 } from "@adapttable/angular/adapter";
-import { Component, computed, input } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
+import { Component, computed, input, type TemplateRef } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
@@ -22,11 +23,12 @@ import { MatInputModule } from "@angular/material/input";
 @Component({
   selector: "adapt-column-header-rename",
   imports: [
+    AdaptAttrs,
+    AdaptLiveRegion,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
-    AdaptAttrs,
-    AdaptLiveRegion,
+    NgTemplateOutlet,
   ],
   template: `
     <button
@@ -83,7 +85,7 @@ import { MatInputModule } from "@angular/material/input";
         </button>
       </form>
     } @else {
-      <ng-content />
+      <ng-container [ngTemplateOutlet]="caption()" />
     }
     <div
       [adaptLiveRegion]="editor.announcement()"
@@ -93,19 +95,21 @@ import { MatInputModule } from "@angular/material/input";
   `,
 })
 export class AdaptColumnHeaderRename {
-  /** The column's stable key. */
-  readonly columnKey = input.required<string>();
-  /** The name on screen. */
-  readonly name = input.required<string>();
-  /** Writes the new name. */
-  readonly onRename = input.required<(key: string, name: string) => void>();
+  /** The column, its name, the rename and the caption it stands beside. */
+  readonly props = input.required<ColumnHeaderRenameSlotProps>();
+
   /** The table's labels. */
-  readonly labels = input.required<Required<TableLabels>>();
+  protected readonly labels = computed(() => this.props().labels);
+
+  /** The header's caption, drawn while the name is not being edited. */
+  protected readonly caption = computed(
+    () => this.props().children as TemplateRef<unknown> | undefined
+  );
 
   private readonly column = computed(() => ({
-    key: this.columnKey(),
-    name: this.name(),
-    onRename: this.onRename(),
+    key: this.props().columnKey,
+    name: this.props().name,
+    onRename: this.props().onRenameColumn,
     requiredMessage: this.labels().columnNameRequired,
     renamedMessage: this.labels().columnRenamed,
   }));
@@ -117,7 +121,7 @@ export class AdaptColumnHeaderRename {
 
   /** The pencil's accessible name. */
   protected readonly renameLabel = computed(
-    () => `${this.labels().renameColumn}: ${this.name()}`
+    () => `${this.labels().renameColumn}: ${this.props().name}`
   );
 
   /** Save from the form or Enter, and keep the keypress from sorting. */

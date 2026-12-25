@@ -61,6 +61,7 @@ export {
 export { rowReorder } from "./features/rowReorder";
 export { selectionStats } from "./features/selectionStats";
 export { tree, type TreeFeatureOptions } from "./features/tree";
+export { urlState, type UrlStateFeatureOptions } from "./features/urlState";
 export {
   AdaptViewCell,
   AdaptViewItem,

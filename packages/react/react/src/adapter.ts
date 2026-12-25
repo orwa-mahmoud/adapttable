@@ -465,6 +465,11 @@ export type { FeatureApplyInput, FeaturePatch } from "./features/tableFeature";
 export { featureLabelsFor } from "./features/tableFeature";
 export type { TreeFeatureOptions } from "./features/tree";
 export {
+  type CreateViewStore,
+  QUERY_STRING_VIEW,
+  type QueryStringView,
+} from "./features/urlStateKey";
+export {
   type ChecklistButtonProps,
   type ChecklistCheckboxProps,
   ChecklistChrome,
@@ -651,6 +656,7 @@ export {
   createDesktopTable,
   type KitDesktopCellKind,
   type KitDesktopCellProps,
+  type KitDesktopGroupCell,
   type KitDesktopHeaderCellKind,
   type KitDesktopHeaderCellProps,
   type KitDesktopLeafState,
@@ -659,6 +665,7 @@ export {
   type KitDesktopRowState,
   type KitDesktopTable,
   type KitDesktopTableProps,
+  type KitGroupHeaderStyle,
   type KitSortLabelProps,
 } from "./kit/desktopTable";
 export { CellContent, cellDisplay } from "./kit/featureSlots";

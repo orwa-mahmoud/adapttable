@@ -139,7 +139,6 @@ const DEFS: FilterDef<Person>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="shown()"
       [labels]="labels()"
@@ -176,7 +175,6 @@ class HostFunnel {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
     />

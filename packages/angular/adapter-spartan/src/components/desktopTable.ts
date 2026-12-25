@@ -10,7 +10,6 @@ import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 
 import { HlmButton } from "../helm/controls";
-import { AdaptColumnHeaderRename } from "./columnHeaderRename";
 
 /**
  * The desktop table body. Layout, rows and part names come from
@@ -23,7 +22,6 @@ import { AdaptColumnHeaderRename } from "./columnHeaderRename";
   providers: [AdaptHeaderTemplateSlot],
   imports: [
     AdaptAttrs,
-    AdaptColumnHeaderRename,
     AdaptHeaderTemplate,
     AdaptDesktopStructure,
     AdaptHeader,

@@ -20,10 +20,12 @@ const part = <T extends HTMLElement = HTMLElement>(name: string) =>
 async function mount() {
   const fixture = TestBed.createComponent(AdaptColumnHeaderRename);
   const onRename = vi.fn();
-  fixture.componentRef.setInput("columnKey", "budget");
-  fixture.componentRef.setInput("name", "Budget");
-  fixture.componentRef.setInput("labels", labels);
-  fixture.componentRef.setInput("onRename", onRename);
+  fixture.componentRef.setInput("props", {
+    columnKey: "budget",
+    name: "Budget",
+    labels,
+    onRenameColumn: onRename,
+  });
   const root: HTMLElement = fixture.nativeElement;
   const sorted = vi.fn();
   root.addEventListener("click", sorted);

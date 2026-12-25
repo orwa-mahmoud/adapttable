@@ -44,6 +44,7 @@ import * as selectionStatsEntry from "kit-under-test/selection-stats";
 import * as sidePanelEntry from "kit-under-test/side-panel";
 import * as statusBarEntry from "kit-under-test/status-bar";
 import * as treeEntry from "kit-under-test/tree";
+import * as urlStateEntry from "kit-under-test/url-state";
 import * as virtualizeEntry from "kit-under-test/virtualize";
 
 import type { AngularKitFeatures } from "./kit";
@@ -89,5 +90,6 @@ export const kitFeatures: AngularKitFeatures = {
   ...sidePanelEntry,
   ...statusBarEntry,
   ...treeEntry,
+  ...urlStateEntry,
   ...virtualizeEntry,
 };

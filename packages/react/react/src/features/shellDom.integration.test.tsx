@@ -78,7 +78,6 @@ function mount(features: readonly TableFeature<Row>[]) {
     data: ROWS,
     columns,
     rowKey: (r: Row) => r.id,
-    urlSync: false,
     forceMobile: false,
   });
   let latest: DataTableShellResult<Row> | undefined;
@@ -219,7 +218,6 @@ describe("find without cell navigation", () => {
               enabled: false,
               rows: ROWS,
               columns,
-              urlSync: false,
               root,
               children: (find) => {
                 seen.push(find.open);

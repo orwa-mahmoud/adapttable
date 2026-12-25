@@ -73,7 +73,6 @@ export function exportPrintTests(
         [defaults]="{ limit: 2, page: page() }"
         [defaultColumnLayout]="{ hidden: hidden() }"
         [summaryRow]="summary()"
-        [urlSync]="false"
         [forceMobile]="mobile()"
       />`,
     })
@@ -539,7 +538,6 @@ export function exportPrintTests(
         [columns]="columns"
         [rowKey]="rowKey"
         [features]="features"
-        [urlSync]="false"
         [forceMobile]="false"
       />`,
     })
@@ -614,7 +612,6 @@ export function exportPrintTests(
         [columns]="columns"
         [rowKey]="rowKey"
         [features]="features"
-        [urlSync]="false"
         [forceMobile]="false"
       />`,
     })

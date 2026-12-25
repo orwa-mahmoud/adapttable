@@ -140,7 +140,7 @@ export function groupingPanelControlsTests(
           data={ROWS}
           columns={COLUMNS}
           rowKey={(row) => row.id}
-          urlSync={false}
+
           forceMobile={false}
           features={[groupingPanel<Row>("team", groups)]}
         />

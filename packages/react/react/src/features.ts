@@ -94,6 +94,7 @@ export type {
 } from "./features/tableFeature";
 export { applyTableFeatures } from "./features/tableFeature";
 export { tree, type TreeFeatureOptions } from "./features/tree";
+export { urlState, type UrlStateOptions } from "./features/url-state";
 export {
   virtualize,
   type VirtualizeOptions,

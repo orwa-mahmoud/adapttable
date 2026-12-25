@@ -57,7 +57,7 @@ it("answers a question the table was drawn again in the middle of", async () => 
       data={ROWS}
       columns={COLUMNS}
       rowKey={(row) => row.id}
-      urlSync={false}
+
       features={[tableAgent({ tableId: "people" })]}
       tableFooter={<Panel transport={transport} />}
     />

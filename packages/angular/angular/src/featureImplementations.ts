@@ -35,6 +35,7 @@ import type { asBatchGesture } from "@adapttable/core/editing";
 import type { Signal, Type } from "@angular/core";
 
 import type { columnLayoutFor } from "./columns/columnLayout";
+import type { groupedHeader } from "./columns/groupedHeader";
 import type { editableCellController } from "./editing/editableCellController";
 import type { injectEditHistory } from "./editing/editHistory";
 import type { EditHistoryWiring } from "./editing/editHistoryWiring";
@@ -54,11 +55,13 @@ import type { FindWiring } from "./find/findWiring";
 import type { GridFocus, GridFocusInjectOptions } from "./focus/gridFocus";
 import type { statusStrip } from "./focus/statusStrip";
 import type { injectGroupCollapse } from "./grouping/groupCollapse";
+import type { GroupedLayout } from "./grouping/groupedLayout";
 import type { groupHeaders } from "./grouping/groupHeaders";
 import type { groupingModel } from "./grouping/groupingModel";
 import type { groupingPanelModel } from "./grouping/groupingPanelModel";
 import type { injectGroupPaging } from "./grouping/groupPaging";
 import type { FeatureNoticesImplementation } from "./layout/featureNotices";
+import type { injectDensity, injectFullscreen } from "./layout/toolbar";
 import type { rowActionsModel } from "./rows/rowActionsModel";
 import type { injectRowPinning } from "./rows/rowPinning";
 import type { rowPinningModel } from "./rows/rowPinningModel";
@@ -69,6 +72,10 @@ import type { injectLazyChildren } from "./tree/lazyChildren";
 import type { injectTreeExpansion } from "./tree/treeExpansion";
 import type { treeModel } from "./tree/treeModel";
 import type { injectRowPinningUrlState } from "./url/rowPinningUrlState";
+import type {
+  injectTableUrlStateFor,
+  urlAdapterFor,
+} from "./url/tableUrlState";
 import type { ViewsImplementation } from "./views/contracts";
 import type {
   KeyedVirtualizationOptions,
@@ -275,12 +282,22 @@ export interface SearchImplementation {
  * @public
  */
 export const FEATURE_IMPLEMENTATIONS = {
+  /** Keeps the view in a query string, from `urlState()` and `savedViews()`. */
+  viewState: featureStateKey<typeof injectTableUrlStateFor>("view-state"),
+  /** The address the table's state is kept in, from `urlState()`. */
+  urlAdapter: featureStateKey<typeof urlAdapterFor>("url-adapter"),
+  /** The density the chooser changes, from `densityChooser()`. */
+  density: featureStateKey<typeof injectDensity>("density"),
+  /** Takes the table fullscreen, from `fullscreen()`. */
+  fullscreen: featureStateKey<typeof injectFullscreen>("fullscreen"),
   /** The phone cards, from a kit's `cards()`. */
   cards: featureStateKey<CardsImplementation>("cards"),
   /** The toolbar's search box, from a kit's `search()`. */
   search: featureStateKey<SearchImplementation>("search"),
   /** The live column layout, from every feature that reads or changes it. */
   columnLayout: featureStateKey<typeof columnLayoutFor>("column-layout"),
+  /** The header rows over grouped columns, from the column-group features. */
+  groupedHeader: featureStateKey<typeof groupedHeader>("grouped-header"),
   /** The editing controllers, from the editing features. */
   editing: featureStateKey<typeof editingBundleFor>("editing"),
   /** Opens one cell's editor from the keyboard, from the editing features. */
@@ -303,6 +320,8 @@ export const FEATURE_IMPLEMENTATIONS = {
   grouping: featureStateKey<GroupingImplementation>("grouping"),
   /** Builds the live grouped rows over that code, from the same features. */
   groupingModel: featureStateKey<typeof groupingModel>("grouping-model"),
+  /** Lays grouped rows out in the body, from the same features. */
+  groupedLayout: featureStateKey<GroupedLayout>("grouped-layout"),
   /** The group headers' props, from the same features. */
   groupHeaders: featureStateKey<typeof groupHeaders>("group-headers"),
   /** The grouping strip, from `groupingPanel()`. */

@@ -75,7 +75,6 @@ class MenuScrollProbe {
       [rowKey]="rowKey"
       [features]="features"
       [dir]="dir()"
-      [urlSync]="false"
       [forceMobile]="false"
     />
     <button class="unrelated-trigger" [cdkMenuTriggerFor]="unrelated">

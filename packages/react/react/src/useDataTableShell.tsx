@@ -31,6 +31,10 @@ import { useChromeScrollReset } from "./chrome/scrollReset";
 import { useFilterTriggerToggle } from "./chrome/toolbarChrome";
 import { flattenColumns } from "./columns/flattenColumnTree";
 import { applyReactColumnNames } from "./columns/reactColumns";
+import {
+  useLayoutNames,
+  useLayoutNamesWarning,
+} from "./columns/useLayoutNames";
 import { useResolvedDensity } from "./features/densityStateKey";
 import {
   featureHostOf,
@@ -57,7 +61,6 @@ import type {
 import { shellTableProps } from "./shell/shellTableProps";
 import { shellToolbarProps } from "./shell/shellToolbarProps";
 import { useTableDataLean } from "./source/useTableDataLean";
-import { useResolvedAdapter } from "./url/adapter";
 import { useTableChrome } from "./useTableChrome";
 import type { ChromeBodyData } from "./virtual/chromeBodyShared";
 
@@ -133,18 +136,8 @@ export function useDataTableShell<TRow>(
   const [tableStore] = useState(createTableStore);
   const { density, onDensityChange: requestDensityChange } =
     useResolvedDensity(props);
-  // ONE resolved URL backend for everything in this table: the tier hooks
-  // AND chrome that reads URL state (saved views) share this instance, so
-  // with `urlSync={false}` they share the same in-memory backend instead of
-  // the views hook silently falling back to the real address bar.
-  const urlAdapter = useResolvedAdapter(
-    props.urlSync === false ? undefined : props.urlAdapter,
-    props.urlSync !== false
-  );
-  const persistedColumnNames =
-    props.columnLayout === undefined
-      ? props.defaultColumnLayout?.names
-      : props.columnLayout.names;
+  const persistedColumnNames = useLayoutNames(props);
+  useLayoutNamesWarning(props);
   const dataColumns = useMemo(
     () =>
       applyReactColumnNames(
@@ -162,12 +155,6 @@ export function useDataTableShell<TRow>(
     loading: props.loading,
     error: props.error,
     onViewChange: props.onViewChange,
-    urlAdapter,
-    // No `urlSync` here on purpose: the decision is already baked into WHICH
-    // adapter was resolved above (memory when off, the real one when on), and
-    // the tier hooks would otherwise apply it a second time — routing the
-    // active tier to a private store that saved views cannot see.
-    urlKey: props.urlKey,
     store: tableStore,
     columns: dataColumns,
     filters: props.filters,
@@ -212,7 +199,6 @@ export function useDataTableShell<TRow>(
     ...props,
     density,
     onDensityChange: requestDensityChange,
-    urlAdapter,
     onCellEdit: props.onCellEdit,
     source,
     filters: filtersNode,
@@ -313,8 +299,6 @@ export function useDataTableShell<TRow>(
     // rendered set, so adapter footers and export buttons stay truthful.
     source: chrome.source,
     runtime,
-    /** The table's resolved URL backend — pass to saved-views UIs. */
-    urlAdapter,
     chrome,
     /**
      * Props the chrome was built with. The body gate reads these.
