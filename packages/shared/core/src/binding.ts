@@ -2281,7 +2281,10 @@ export { mergeProps } from "./utils/mergeProps";
 export { reportFailure } from "./utils/reportFailure";
 export { safeDecode } from "./utils/safeDecode";
 export {
+  type CoreCustomLayoutItemProps,
   type CoreCustomLayoutView,
+  type CoreCustomLayoutVirtual,
+  type CustomLayoutLine,
   measuredItemsPerLine,
   pageItemsOf,
   VIEW_ITEM_SELECTOR,

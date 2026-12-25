@@ -537,7 +537,9 @@ shell to draw the cards), publish them on the chrome through the
 `VIEWS_LIVE` stage, and draw a host mode through the `VIEW_BODY` slot
 (`ViewBodySlotProps`, `ViewBodyDraw`). `itemsPerLineByWidth` reads items per
 line from a line's width when the layout is drawn line by line.
-`CoreCustomLayoutView` is what a host layout draws from in every binding.
+`CoreCustomLayoutView` is what a host layout draws from in every binding,
+`CoreCustomLayoutItemProps` what each item carries and
+`CoreCustomLayoutVirtual` its window of `CustomLayoutLine` entries.
 `measuredItemsPerLine` counts the items on a drawn line (found by
 `VIEW_ITEM_SELECTOR`), and `pageItemsOf` is how many of them Page Up and Page
 Down move by.

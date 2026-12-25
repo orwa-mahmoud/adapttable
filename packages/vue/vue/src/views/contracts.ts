@@ -5,7 +5,9 @@
  */
 import type { KeyedVirtualization, RowCallback } from "@adapttable/core";
 import {
+  type CoreCustomLayoutItemProps,
   type CoreCustomLayoutView,
+  type CoreCustomLayoutVirtual,
   type FeatureStateKey,
   featureStateKey,
   type ViewsContribution,
@@ -85,33 +87,11 @@ export interface CustomLayoutContainerProps {
  *
  * @public
  */
-export interface CustomLayoutItemProps {
+export interface CustomLayoutItemProps extends CoreCustomLayoutItemProps {
   /** Roving focus: 0 on the item the keyboard lands on, -1 elsewhere. */
   readonly tabindex: 0 | -1;
-  readonly role: "listitem";
-  readonly "data-adapttable-part": "view-item";
-  readonly "data-adapttable-item-index": number;
-  /** `"true"` on the active row's item. */
-  readonly "aria-current": "true" | undefined;
-  /** Present on a selected row's item, when selection is composed. */
-  readonly "data-selected": "" | undefined;
   readonly onKeydown: (event: KeyboardEvent) => void;
   readonly onClick: (event: MouseEvent) => void;
-  readonly onFocus: () => void;
-}
-
-/**
- * One line of a windowed custom layout.
- *
- * @public
- */
-export interface CustomLayoutLine<TRow> {
-  /** Stable: the first row's id on the line. */
-  readonly key: string;
-  /** The line's index. */
-  readonly index: number;
-  /** The line's items with their absolute indexes; the last may be short. */
-  readonly items: readonly { readonly row: TRow; readonly index: number }[];
 }
 
 /**
@@ -120,23 +100,15 @@ export interface CustomLayoutLine<TRow> {
  *
  * @public
  */
-export interface CustomLayoutVirtual<TRow> {
-  /** The lines in the window, overscan included, in order. */
-  readonly lines: readonly CustomLayoutLine<TRow>[];
-  /** Empty space to draw before the first line, in px. */
-  readonly before: number;
-  /** Empty space to draw after the last line, in px. */
-  readonly after: number;
-  /** Items on one line. */
-  readonly perLine: number;
+export interface CustomLayoutVirtual<
+  TRow,
+> extends CoreCustomLayoutVirtual<TRow> {
   /** Bind on each line's element: measures its height, marks its index. */
   readonly lineProps: (line: { readonly index: number }) => {
     readonly ref: (element: unknown) => void;
     readonly "data-index": number;
     readonly "data-adapttable-part": "view-line";
   };
-  /** Bring an item into the window. */
-  readonly scrollToIndex: (index: number) => void;
 }
 
 /**
