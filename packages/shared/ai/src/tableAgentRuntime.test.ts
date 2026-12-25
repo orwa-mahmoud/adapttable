@@ -1566,7 +1566,7 @@ describe("the capabilities a session offers", () => {
     const archive = vi.fn();
     const replace = vi.fn();
     const view = wiredView({
-      // The third id is of a row on another page: it passes as it is.
+      // The second id is of a row on another page: it passes as it is.
       selection: {
         selectedIds: new Set(["sku-2", "sku-9"]),
         replace,
@@ -1596,6 +1596,81 @@ describe("the capabilities a session offers", () => {
       allMatching: false,
       total: 2,
     });
+  });
+
+  it("never takes a selected id for the key of another row", async () => {
+    const archive = vi.fn();
+    // "2" is what the host calls a row on another page. On this page it is the
+    // key of a row the host calls "sku-2".
+    const { session } = bind(
+      { tableId: "staff", approval: "never", commit: "immediate" },
+      wiredView({
+        selection: {
+          selectedIds: new Set(["2"]),
+          replace: vi.fn(),
+          getId: (row) => `sku-${idOf(row)}`,
+        },
+        actions: {
+          row: [],
+          bulk: [{ key: "archive", label: "Archive", onClick: archive }],
+        },
+      })
+    );
+    const refused = await run(session, "bulkAction.archive", {
+      rowKeys: ["2"],
+    });
+    expect(refused.ok).toBe(false);
+    expect(archive).not.toHaveBeenCalled();
+  });
+
+  it("knows the host's id of a row on another page of the table's own rows", async () => {
+    const archive = vi.fn();
+    const replace = vi.fn();
+    const { table } = neutralTable();
+    const view = wiredView({
+      rows: [ADA],
+      neutralTable: table,
+      selection: {
+        selectedIds: new Set(["sku-3"]),
+        replace,
+        getId: (row) => `sku-${idOf(row)}`,
+      },
+      actions: {
+        row: [],
+        bulk: [{ key: "archive", label: "Archive", onClick: archive }],
+      },
+    });
+    await callApply(probed({}, view).session, "setSelection", ["1", "3"]);
+    expect(replace).toHaveBeenCalledExactlyOnceWith(["sku-1", "sku-3"]);
+
+    const { session } = bind(
+      { tableId: "staff", approval: "never", commit: "immediate" },
+      view
+    );
+    const archived = await run(session, "bulkAction.archive", {
+      rowKeys: ["3"],
+    });
+    expect(archived.ok).toBe(true);
+    expect(archive.mock.calls[0]?.[0]).toEqual(["sku-3"]);
+  });
+
+  it("refuses to select a row whose id it cannot know", async () => {
+    const replace = vi.fn();
+    const selection = { selectedIds: new Set<string>(), replace };
+    const own = probed(
+      {},
+      wiredView({
+        selection: { ...selection, getId: (row) => `sku-${idOf(row)}` },
+      })
+    );
+    const refused = await callApply(own.session, "setSelection", ["1", "9"]);
+    expect(refused.error?.message).toBe('row "9" is not in the current view');
+    expect(replace).not.toHaveBeenCalled();
+
+    // Where rows are selected by their keys, a key is all it takes.
+    const byKey = probed({}, wiredView({ selection }));
+    await callApply(byKey.session, "setSelection", ["1", "9"]);
+    expect(replace).toHaveBeenCalledExactlyOnceWith(["1", "9"]);
   });
 
   it("runs the table's row and bulk actions against the live rows and selection", async () => {

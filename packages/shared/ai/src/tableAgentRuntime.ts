@@ -24,7 +24,6 @@ import {
 } from "./tableAgentLive";
 import {
   observationFromRuntime,
-  selectedRowKeys,
   selectionIdsOf,
 } from "./tableAgentObservation";
 import { asCallable, BINDING_VIEW_MUTATIONS } from "./tableAgentPolicy";
@@ -236,7 +235,10 @@ export function bindLiveSession(inputs: LiveSessionInputs): AgentSession {
             const view = runtimeRef.current.view();
             return view?.rows.find((row) => view.getRowId(row) === rowKey);
           },
-          selectedIds: () => selectedRowKeys(runtimeRef.current.view()),
+          selectedIds: () => {
+            const selection = runtimeRef.current.view()?.selection;
+            return selection ? [...selection.selectedIds] : undefined;
+          },
           selectionIds: (rowKeys) =>
             selectionIdsOf(runtimeRef.current.view(), rowKeys),
         }),

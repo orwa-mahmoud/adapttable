@@ -20,6 +20,7 @@ import {
   findRow,
   selectionIdsOf,
   type TableAgentRuntimeOptions,
+  unselectableRowKey,
 } from "./tableAgentObservation";
 import type {
   AgentApply,
@@ -137,6 +138,10 @@ function liveSetSelection(
   extra?.setSelection?.(ids);
   if (extra?.setSelection) return;
   const view = runtime.view();
+  const missing = ids && unselectableRowKey(view, ids);
+  if (missing !== undefined) {
+    throw new Error(`row "${missing}" is not in the current view`);
+  }
   view?.selection?.replace(ids && selectionIdsOf(view, ids));
 }
 

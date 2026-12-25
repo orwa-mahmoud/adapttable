@@ -157,35 +157,47 @@ export function cellHides(
   };
 }
 
+/** What the mapping from row keys to selection ids reads of a table. */
+type SelectedView = Pick<
+  TableRuntimeView,
+  "rows" | "getRowId" | "selection" | "neutralTable"
+>;
+
+/** Finds a row by key: any row of a table's engine, else a row on the page. */
+function rowReader(view: SelectedView): (rowKey: string) => unknown {
+  const page = new Map(view.rows.map((row) => [view.getRowId(row), row]));
+  return (rowKey) => view.neutralTable?.rowByKey(rowKey) ?? page.get(rowKey);
+}
+
 /**
  * The ids the table's selection knows these rows by. An agent names a row by
  * its key; a table with `selection({ getId })` selects by an id of the host's
  * own. A key with no row at hand passes as it is.
  */
 export function selectionIdsOf(
-  view: Pick<TableRuntimeView, "rows" | "getRowId" | "selection"> | undefined,
+  view: SelectedView | undefined,
   rowKeys: readonly string[]
 ): readonly string[] {
   const selection = view?.selection;
   if (!view || !selection?.getId) return rowKeys;
-  const ids = new Map(
-    view.rows.map((row) => [view.getRowId(row), selection.getId?.(row)])
-  );
-  return rowKeys.map((key) => ids.get(key) ?? key);
+  const rowOf = rowReader(view);
+  return rowKeys.map((key) => {
+    const row = rowOf(key);
+    return row === undefined ? key : (selection.getId?.(row) ?? key);
+  });
 }
 
-/** The selected rows by their keys: {@link selectionIdsOf} the other way. */
-export function selectedRowKeys(
-  view: Pick<TableRuntimeView, "rows" | "getRowId" | "selection"> | undefined
-): string[] | undefined {
-  const selection = view?.selection;
-  if (!view || !selection) return undefined;
-  const ids = [...selection.selectedIds];
-  if (!selection.getId) return ids;
-  const keys = new Map(
-    view.rows.map((row) => [selection.getId?.(row), view.getRowId(row)])
-  );
-  return ids.map((id) => keys.get(id) ?? id);
+/**
+ * The first of these keys that cannot be selected: the table selects by an id
+ * of the host's own, and the row that would tell it is not at hand.
+ */
+export function unselectableRowKey(
+  view: SelectedView | undefined,
+  rowKeys: readonly string[]
+): string | undefined {
+  if (!view?.selection?.getId) return undefined;
+  const rowOf = rowReader(view);
+  return rowKeys.find((key) => rowOf(key) === undefined);
 }
 
 export function findRow(runtime: TableRuntime, rowKey: string): unknown {
