@@ -1667,6 +1667,11 @@ export function createAdapterFiltersFeature(components: AdapterFiltersComponents
 export function createAdapterFiltersFeatureOn(components: AdapterFiltersComponents, engine: FilterEngine): RowTypedFactory<AdapterFiltersFeature>;
 
 // @public
+export function createAdapterFindInTableFeature(FindBar: AdapterFeatureComponent<FindBarProps>, FindButton: AdapterFeatureComponent<AdapterFindButtonProps>): (options?: {
+    readonly button?: boolean;
+}) => StaticTableFeature;
+
+// @public
 export function createAdapterGroupingFeature(components: AdapterGroupingComponents): RowTypedFactory<AdapterGroupingFeature>;
 
 // @public
@@ -4779,6 +4784,11 @@ export interface RowEditGlyphs {
 }
 
 export { RowEditIcons }
+
+// @public
+export function rowEditIconsIn(Frame: ComponentType<{
+    children: ReactNode;
+}>): (part: string, icon?: unknown) => ReactNode;
 
 // @public (undocumented)
 export function rowEditingSignature<TRow>(editing: EditableCellEditing<TRow> | undefined, rowId: string): string | null;

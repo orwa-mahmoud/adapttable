@@ -4,75 +4,17 @@
 
 ```ts
 
+import { AdaptBootstrapCommandPaletteButton as AdaptCommandPaletteButton } from '@adapttable/angular/adapter';
 import { AdaptTableFeature } from '@adapttable/angular';
-import { CommandInputSlotProps } from '@adapttable/angular/adapter';
-import { CommandItemSlotProps } from '@adapttable/angular/adapter';
 import { CommandPaletteInjectOptions } from '@adapttable/angular/adapter';
 import { CommandPaletteOptions } from '@adapttable/angular/features';
 import { CommandPaletteSlots } from '@adapttable/angular/adapter';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
-import { PaletteOpenState } from '@adapttable/angular/adapter';
 import { Signal } from '@angular/core';
 import { TableCommandPalette } from '@adapttable/angular/adapter';
-import { ToolbarEntrySlotProps } from '@adapttable/angular/adapter';
-import { WritableSignal } from '@angular/core';
 
-// @internal
-export class AdaptCommandInput {
-    protected readonly field: Signal<    {
-    readonly value: string;
-    readonly onChange: (next: string) => void;
-    readonly onKeyDown: (event: KeyboardEvent) => void;
-    readonly ref: (element: HTMLInputElement | null) => void;
-    readonly "aria-controls": string;
-    readonly "aria-activedescendant": string | undefined;
-    readonly "aria-label": string;
-    readonly placeholder: string;
-    }>;
-    readonly props: InputSignal<CommandInputSlotProps>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptCommandInput, "adapt-command-input", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptCommandInput, never>;
-}
-
-// @internal
-export class AdaptCommandItem {
-    readonly props: InputSignal<CommandItemSlotProps>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptCommandItem, "adapt-command-item", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptCommandItem, never>;
-}
-
-// @public
-export class AdaptCommandPaletteButton {
-    readonly open: WritableSignal<PaletteOpenState | null> | null;
-    readonly props: InputSignal<ToolbarEntrySlotProps>;
-    // (undocumented)
-    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptCommandPaletteButton, "adapt-command-palette-button", never, {
-        "props": {
-            "alias": "props";
-            "required": true;
-            "isSignal": true;
-        };
-    }, {}, never, never, true, never>;
-    // (undocumented)
-    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptCommandPaletteButton, never>;
-}
+export { AdaptCommandPaletteButton }
 
 // @public
 export class AdaptCommandPaletteLive {

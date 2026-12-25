@@ -20200,7 +20200,9 @@ shell to draw the cards), publish them on the chrome through the
 `VIEWS_LIVE` stage, and draw a host mode through the `VIEW_BODY` slot
 (`ViewBodySlotProps`, `ViewBodyDraw`). `itemsPerLineByWidth` reads items per
 line from a line's width when the layout is drawn line by line.
-`CoreCustomLayoutView` is what a host layout draws from in every binding.
+`CoreCustomLayoutView` is what a host layout draws from in every binding,
+`CoreCustomLayoutItemProps` what each item carries and
+`CoreCustomLayoutVirtual` its window of `CustomLayoutLine` entries.
 `measuredItemsPerLine` counts the items on a drawn line (found by
 `VIEW_ITEM_SELECTOR`), and `pageItemsOf` is how many of them Page Up and Page
 Down move by.
@@ -21125,7 +21127,7 @@ LazyChildrenController` — a tree's children loaded on expand, with the node
 - `handleFindBarKey` (`FindBarKeyEvent`, `FindBarKeyTarget`),
   `findMatchCountText`, `defaultFindMatchCount`, `isFindShortcut`,
   `createFindShortcutScope(options: FindShortcutScopeOptions):
-FindShortcutScope`, `scrollCurrentMatchIntoView`,
+FindShortcutScope`, `listenForFindShortcut(document, scope)`, `scrollCurrentMatchIntoView`,
   `FIND_CURRENT_MATCH_SELECTOR` and `findMatchRow` — the find bar's keys,
   count text, Ctrl/Cmd+F scope and scrolling to the current match.
 - `parseChord` (`ParsedChord`), `chordMatches` (`ChordKeyEvent`),
@@ -21188,6 +21190,8 @@ ChangedCellFlashStore` (`changedRowFields`, `patchTouchedKeys`,
   `pivotRowIndentStyle` and `PIVOT_ROW_INDENT` lay out a pivot table;
   `pivotPanelZones` (`PivotZoneModel`, `PivotZoneEntry`), `pivotZoneLabel`,
   `pivotMeasureAggName` and `PIVOT_AGGREGATIONS` model its panel.
+  `followPivotField(step, usable)`, on `@adapttable/core/binding`, keeps the
+  focus on a field the panel moves.
 
 ### `@adapttable/core/binding` — the Chrome model
 
@@ -22211,7 +22215,8 @@ typed query selects its match and leaves focus in the box. Cells carry `data-cel
 `data-cell-match-current`, which `isMatchedCell` / `isCurrentMatchCell` read and
 `cellHighlightStyle(props, base, selected)` resolves into one background. Compose
 `findInTable()` to arm it. From `@adapttable/react/adapter`,
-`findButtonRender(Button)` draws a kit's toolbar Find control
+`createAdapterFindInTableFeature(FindBar, FindButton)` makes a kit's
+`findInTable`, `findButtonRender(Button)` draws its toolbar Find control
 (`AdapterFindButtonProps`: the toolbar props plus `onOpenFind` and `findOpen`),
 `useFindState()` reads the live find state, `null` outside a table that
 composed find, and `withFindMarks(base, find, firstRowIndex)` lays the match
@@ -23090,7 +23095,8 @@ callback; call neither during render),
 itself when a new question arrives, such as a move that needs confirming),
 `createRowActionIcons(glyphs)` with `RowActionGlyphs` and
 `createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
-control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`,
+control: the host's own first, then the kit's), `rowEditIconsIn(Frame)` (the
+same with the shared pencil, check mark and cross), `pathGlyph(Frame, ...paths)`,
 `dotsGlyph(Frame, ...centers)` and `verticalDotsGlyph(Frame)` (a glyph of
 paths, of dots, or of the three dots of a "more" button, in the kit's own SVG
 frame),
@@ -23795,6 +23801,19 @@ component. Shared kit wiring exports `accentTableAssistantProps`, `assistantSele
 and `AdaptBootstrapApprovalList`. The native table accepts optional `assistant` props for that slot,
 or a host can render the component beside the table.
 
+What both Bootstrap kits draw with Bootstrap's own classes comes as components, each with one
+`props` input:
+
+- Editing: `AdaptBootstrapRowEditButton` and `AdaptBootstrapBatchEditButton`.
+- Side panel: `AdaptBootstrapSidePanelFrame`, `AdaptBootstrapSidePanelTab` and
+  `AdaptBootstrapSidePanelClose`.
+- Header filters: `AdaptBootstrapHeaderFilterSearch`, `AdaptBootstrapHeaderFilterSelect` and
+  `AdaptBootstrapHeaderFilterRange`.
+- Command palette: `AdaptBootstrapCommandInput`, `AdaptBootstrapCommandItem` and
+  `AdaptBootstrapCommandPaletteButton`.
+- Assistant: `AdaptBootstrapAssistantBadge`, `AdaptBootstrapAssistantPanel` and
+  `AdaptBootstrapAssistantWindow`.
+
 `AdaptAgentApprovalChrome` takes `AgentApprovalChromeProps` and required
 `AgentApprovalSlots`. `AdaptApprovalReviewChrome` shares the review body using
 `ApprovalReviewChromeProps`, `ApprovalReviewSlots` and Angular
@@ -23914,11 +23933,13 @@ End. `injectOutsidePress(root, close)` closes on a press outside `root`, and
 `closeOnEscape(event, close)` on an Escape that then goes no further.
 `injectLiveContextMenu(props)` is a kit's live context menu, and
 `injectMenuAtPoint(menu, props)` keeps a menu element the kit draws itself at
-the point it was opened. `AdaptUnderTrigger` keeps a native panel under its
-button, `AdaptNativeMoveMenu` makes a `<details>` a row's move menu, `injectHeaderFilterTrigger(props)` returns what a
+the point it was opened. `injectMenuOutsidePress(menu, props)` closes a menu a
+library places on a press outside it. `AdaptUnderTrigger` keeps a native panel
+under its button, `AdaptNativeMoveMenu` makes a `<details>` a row's move menu, `injectHeaderFilterTrigger(props)` returns what a
 header filter funnel draws (`HeaderFilterTrigger`), and `AdaptNativeSheet` and
 `AdaptNativeExamples` make a native `<dialog>` and `<details>` the assistant's
-sheet and examples menu.
+sheet and examples menu. `AdaptAssistantBadge` and `AdaptAssistantPanel` are its
+connection badge and in-flow panel as plain elements.
 `rowActionItems(actions, row)` and `bulkActionItems(actions, ids)` list what a
 kit draws as `ActionItem`s — icon, danger colour, reason and whether it is
 disabled — and `AdaptActionIcon` draws the icon. `RowEditButtonSlotProps`

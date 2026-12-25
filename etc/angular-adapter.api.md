@@ -714,6 +714,21 @@ export class AdaptAssistantAlwaysAllowed {
 }
 
 // @public
+export class AdaptAssistantBadge {
+    readonly props: InputSignal<TableAssistantBadgeProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptAssistantBadge, "adapt-assistant-badge", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAssistantBadge, never>;
+}
+
+// @public
 export class AdaptAssistantComposer {
     // (undocumented)
     protected readonly action: Signal<TableAssistantButtonProps>;
@@ -928,6 +943,21 @@ export class AdaptAssistantMessage {
     }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAssistantMessage, never>;
+}
+
+// @public
+export class AdaptAssistantPanel {
+    readonly props: InputSignal<TableAssistantPanelProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptAssistantPanel, "adapt-assistant-panel", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptAssistantPanel, never>;
 }
 
 // @public
@@ -1326,6 +1356,227 @@ export class AdaptBootstrapApprovalList {
     }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapApprovalList, never>;
+}
+
+// @public
+export class AdaptBootstrapAssistantBadge {
+    readonly props: InputSignal<TableAssistantBadgeProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapAssistantBadge, "adapt-assistant-badge", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapAssistantBadge, never>;
+}
+
+// @public
+export class AdaptBootstrapAssistantPanel {
+    readonly props: InputSignal<TableAssistantPanelProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapAssistantPanel, "adapt-assistant-panel", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapAssistantPanel, never>;
+}
+
+// @public
+export class AdaptBootstrapAssistantWindow {
+    readonly props: InputSignal<TableAssistantWindowProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapAssistantWindow, "adapt-assistant-window", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapAssistantWindow, never>;
+}
+
+// @public
+export class AdaptBootstrapBatchEditButton {
+    readonly props: InputSignal<BatchEditButtonProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapBatchEditButton, "adapt-batch-edit-button", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapBatchEditButton, never>;
+}
+
+// @public
+export class AdaptBootstrapCommandInput {
+    protected readonly field: Signal<    {
+    readonly value: string;
+    readonly onChange: (next: string) => void;
+    readonly onKeyDown: (event: KeyboardEvent) => void;
+    readonly ref: (element: HTMLInputElement | null) => void;
+    readonly "aria-controls": string;
+    readonly "aria-activedescendant": string | undefined;
+    readonly "aria-label": string;
+    readonly placeholder: string;
+    }>;
+    readonly props: InputSignal<CommandInputSlotProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapCommandInput, "adapt-command-input", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapCommandInput, never>;
+}
+
+// @public
+export class AdaptBootstrapCommandItem {
+    readonly props: InputSignal<CommandItemSlotProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapCommandItem, "adapt-command-item", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapCommandItem, never>;
+}
+
+// @public
+export class AdaptBootstrapCommandPaletteButton {
+    readonly open: WritableSignal<PaletteOpenState | null> | null;
+    readonly props: InputSignal<ToolbarEntrySlotProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapCommandPaletteButton, "adapt-command-palette-button", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapCommandPaletteButton, never>;
+}
+
+// @public
+export class AdaptBootstrapHeaderFilterRange {
+    readonly props: InputSignal<FilterHeaderRangeProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapHeaderFilterRange, "adapt-header-filter-range", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapHeaderFilterRange, never>;
+}
+
+// @public
+export class AdaptBootstrapHeaderFilterSearch {
+    readonly props: InputSignal<FilterHeaderSearchProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapHeaderFilterSearch, "adapt-header-filter-search", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapHeaderFilterSearch, never>;
+}
+
+// @public
+export class AdaptBootstrapHeaderFilterSelect {
+    readonly props: InputSignal<FilterHeaderSelectProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapHeaderFilterSelect, "adapt-header-filter-select", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapHeaderFilterSelect, never>;
+}
+
+// @public
+export class AdaptBootstrapRowEditButton {
+    readonly props: InputSignal<RowEditButtonSlotProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapRowEditButton, "adapt-row-edit-button", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapRowEditButton, never>;
+}
+
+// @public
+export class AdaptBootstrapSidePanelClose {
+    readonly props: InputSignal<SidePanelCloseSlotProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapSidePanelClose, "adapt-side-panel-close", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapSidePanelClose, never>;
+}
+
+// @public
+export class AdaptBootstrapSidePanelFrame {
+    readonly props: InputSignal<SidePanelFrameSlotProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapSidePanelFrame, "adapt-side-panel-frame", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapSidePanelFrame, never>;
+}
+
+// @public
+export class AdaptBootstrapSidePanelTab {
+    readonly props: InputSignal<SidePanelTabSlotProps>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AdaptBootstrapSidePanelTab, "adapt-side-panel-tab", never, {
+        "props": {
+            "alias": "props";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AdaptBootstrapSidePanelTab, never>;
 }
 
 // @public
@@ -5123,7 +5374,7 @@ export interface AdaptTableFeature extends FeatureSetup<unknown, SidePanelEntry>
 export class AdaptTableRegion {
     readonly panel: InputSignal<TemplateRef<unknown> | undefined>;
     readonly reserved: InputSignal<boolean>;
-    readonly side: InputSignal<"end" | "start">;
+    readonly side: InputSignal<"start" | "end">;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptTableRegion, "adapt-table-region", never, {
         "panel": {
@@ -6527,6 +6778,9 @@ export function injectMeasuredWindowScrollMargin(options: MeasuredWindowScrollMa
 
 // @public
 export function injectMenuAtPoint(menu: Signal<ElementRef<HTMLElement> | undefined>, props: Signal<ContextMenuSurfaceSlotProps>): void;
+
+// @public
+export function injectMenuOutsidePress(menu: Signal<ElementRef<HTMLElement> | undefined>, props: Signal<ContextMenuSurfaceSlotProps>): void;
 
 // @public
 export interface InjectorOptions {

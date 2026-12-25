@@ -5,6 +5,7 @@
 ```ts
 
 import { AdaptTableFeature } from '@adapttable/angular';
+import { closeOnEscape } from '@adapttable/angular/adapter';
 import { ContextMenuItemSlotProps } from '@adapttable/angular/adapter';
 import { ContextMenuOptions } from '@adapttable/angular/features';
 import { ContextMenuSlots } from '@adapttable/angular/adapter';
@@ -68,7 +69,7 @@ export class AdaptContextMenuSurface {
     constructor();
     // (undocumented)
     protected readonly direction: WritableSignal<"ltr" | "rtl">;
-    protected escape(event: Event): void;
+    protected readonly escape: typeof closeOnEscape;
     // (undocumented)
     protected readonly overlayStyle: {
         zIndex: string;

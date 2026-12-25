@@ -5,6 +5,7 @@
 ```ts
 
 import { AdaptTableFeature } from '@adapttable/angular';
+import { closeOnEscape } from '@adapttable/angular/adapter';
 import { ContextMenuItemSlotProps } from '@adapttable/angular/adapter';
 import { ContextMenuOptions } from '@adapttable/angular/features';
 import { ContextMenuSlots } from '@adapttable/angular/adapter';
@@ -64,7 +65,7 @@ export class AdaptContextMenuSeparator {
 
 // @public
 export class AdaptContextMenuSurface {
-    protected escape(event: Event): void;
+    protected readonly escape: typeof closeOnEscape;
     readonly props: InputSignal<ContextMenuSurfaceSlotProps>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<AdaptContextMenuSurface, "adapt-context-menu-surface", never, {

@@ -9500,6 +9500,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "followPivotField",
+      "kind": "runtime",
+      "module": "pivot/pivotFieldFocus.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "pivot/pivotFieldFocus.ts#followPivotField",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "formulaSlice",
       "kind": "runtime",
       "module": "formula/formulaUrlSlice.ts",
@@ -10916,6 +10927,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "focus/itemNavigation.ts#lineOfIndex",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "listenForFindShortcut",
+      "kind": "runtime",
+      "module": "find/findBar.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "find/findBar.ts#listenForFindShortcut",
       "subpaths": ["./binding"]
     },
     {
@@ -16650,6 +16672,17 @@
       "subpaths": ["./binding"]
     },
     {
+      "name": "CoreCustomLayoutItemProps",
+      "kind": "type",
+      "module": "views/customLayout.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "views/customLayout.ts#CoreCustomLayoutItemProps",
+      "subpaths": ["./binding"]
+    },
+    {
       "name": "CoreCustomLayoutView",
       "kind": "type",
       "module": "views/customLayout.ts",
@@ -16658,6 +16691,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "views/customLayout.ts#CoreCustomLayoutView",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CoreCustomLayoutVirtual",
+      "kind": "type",
+      "module": "views/customLayout.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "views/customLayout.ts#CoreCustomLayoutVirtual",
       "subpaths": ["./binding"]
     },
     {
@@ -16746,6 +16790,17 @@
       "forward": true,
       "deprecated": false,
       "identity": "source/serverRequest.ts#CursorTrail",
+      "subpaths": ["./binding"]
+    },
+    {
+      "name": "CustomLayoutLine",
+      "kind": "type",
+      "module": "views/customLayout.ts",
+      "audience": "binding-spi",
+      "path": "./binding",
+      "forward": true,
+      "deprecated": false,
+      "identity": "views/customLayout.ts#CustomLayoutLine",
       "subpaths": ["./binding"]
     },
     {

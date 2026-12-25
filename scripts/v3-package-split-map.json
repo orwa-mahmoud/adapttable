@@ -16219,7 +16219,23 @@
       "behavior": ""
     },
     {
+      "export": "CoreCustomLayoutItemProps",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "CoreCustomLayoutView",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "CoreCustomLayoutVirtual",
       "currentImport": "@adapttable/core/binding",
       "kind": "type",
       "class": "neutral-model",
@@ -17063,6 +17079,14 @@
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "CustomLayoutLine",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "type",
+      "class": "neutral-model",
       "proposedImport": "@adapttable/core/binding",
       "behavior": ""
     },
@@ -20227,6 +20251,14 @@
       "behavior": ""
     },
     {
+      "export": "followPivotField",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
       "export": "formatGroupBy",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
@@ -22420,6 +22452,14 @@
     },
     {
       "export": "lineOfIndex",
+      "currentImport": "@adapttable/core/binding",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/core/binding",
+      "behavior": ""
+    },
+    {
+      "export": "listenForFindShortcut",
       "currentImport": "@adapttable/core/binding",
       "kind": "value",
       "class": "neutral-operation",
@@ -49475,6 +49515,14 @@
       "behavior": ""
     },
     {
+      "export": "createAdapterFindInTableFeature",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
+      "class": "neutral-operation",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
       "export": "createAdapterGroupingFeature",
       "currentImport": "@adapttable/react/adapter",
       "kind": "value",
@@ -54974,6 +55022,14 @@
       "export": "RowEditIcons",
       "currentImport": "@adapttable/react/adapter",
       "kind": "type",
+      "class": "react-chrome",
+      "proposedImport": "@adapttable/react/adapter",
+      "behavior": ""
+    },
+    {
+      "export": "rowEditIconsIn",
+      "currentImport": "@adapttable/react/adapter",
+      "kind": "value",
       "class": "react-chrome",
       "proposedImport": "@adapttable/react/adapter",
       "behavior": ""

@@ -43,9 +43,12 @@ import { ContextMenuItem } from '@adapttable/core';
 import { ContextMenuItemsFactory } from '@adapttable/core';
 import { ContextMenuTarget } from '@adapttable/core';
 import { ContrastRules } from '@adapttable/core/binding';
+import { CoreCustomLayoutItemProps } from '@adapttable/core/binding';
 import { CoreCustomLayoutView } from '@adapttable/core/binding';
+import { CoreCustomLayoutVirtual } from '@adapttable/core/binding';
 import { CustomCellEditorCtrl } from '@adapttable/core';
 import { CustomCellEditorRender } from '@adapttable/core';
+import { CustomLayoutLine } from '@adapttable/core/binding';
 import { DisplayValue } from '@adapttable/core';
 import { EditingOptions as EditingOptions_2 } from '@adapttable/core';
 import { ExportAllControls } from '@adapttable/core';
@@ -357,33 +360,15 @@ export interface CustomLayoutContainerProps {
 }
 
 // @public
-export interface CustomLayoutItemProps {
-    readonly "aria-current": "true" | undefined;
-    // (undocumented)
-    readonly "data-adapttable-item-index": number;
-    // (undocumented)
-    readonly "data-adapttable-part": "view-item";
-    readonly "data-selected": "" | undefined;
+export interface CustomLayoutItemProps extends CoreCustomLayoutItemProps {
     // (undocumented)
     readonly onClick: (event: MouseEvent_2<HTMLElement>) => void;
     // (undocumented)
-    readonly onFocus: () => void;
-    // (undocumented)
     readonly onKeyDown: (event: KeyboardEvent_2<HTMLElement>) => void;
-    // (undocumented)
-    readonly role: "listitem";
     readonly tabIndex: 0 | -1;
 }
 
-// @public
-export interface CustomLayoutLine<TRow> {
-    readonly index: number;
-    readonly items: readonly {
-        readonly row: TRow;
-        readonly index: number;
-    }[];
-    readonly key: string;
-}
+export { CustomLayoutLine }
 
 // @public
 export type CustomLayoutRender<TRow> = RowCallback<[view: CustomLayoutView<TRow>], ReactNode>;
@@ -395,9 +380,7 @@ export interface CustomLayoutView<TRow> extends CoreCustomLayoutView<TRow, Custo
 }
 
 // @public
-export interface CustomLayoutVirtual<TRow> {
-    readonly after: number;
-    readonly before: number;
+export interface CustomLayoutVirtual<TRow> extends CoreCustomLayoutVirtual<TRow> {
     readonly lineProps: (line: {
         readonly index: number;
     }) => {
@@ -405,9 +388,6 @@ export interface CustomLayoutVirtual<TRow> {
         readonly "data-index": number;
         readonly "data-adapttable-part": "view-line";
     };
-    readonly lines: readonly CustomLayoutLine<TRow>[];
-    readonly perLine: number;
-    readonly scrollToIndex: (index: number) => void;
 }
 
 // @public

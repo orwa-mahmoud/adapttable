@@ -31,8 +31,11 @@ import { ConfirmHandler } from '@adapttable/core';
 import { ContextMenuItem } from '@adapttable/core';
 import { ContextMenuTarget } from '@adapttable/core';
 import { ContrastRules } from '@adapttable/core/binding';
+import { CoreCustomLayoutItemProps } from '@adapttable/core/binding';
 import { CoreCustomLayoutView } from '@adapttable/core/binding';
+import { CoreCustomLayoutVirtual } from '@adapttable/core/binding';
 import { CssProperties } from '@adapttable/core/binding';
+import { CustomLayoutLine } from '@adapttable/core/binding';
 import { Direction } from '@adapttable/core';
 import { DirtyCellState } from '@adapttable/core';
 import { EditableColumnLike } from '@adapttable/core';
@@ -283,33 +286,15 @@ export interface CustomLayoutContainerProps {
 }
 
 // @public
-export interface CustomLayoutItemProps {
-    readonly "aria-current": "true" | undefined;
-    // (undocumented)
-    readonly "data-adapttable-item-index": number;
-    // (undocumented)
-    readonly "data-adapttable-part": "view-item";
-    readonly "data-selected": "" | undefined;
+export interface CustomLayoutItemProps extends CoreCustomLayoutItemProps {
     // (undocumented)
     readonly onClick: (event: MouseEvent) => void;
     // (undocumented)
-    readonly onFocus: () => void;
-    // (undocumented)
     readonly onKeydown: (event: KeyboardEvent) => void;
-    // (undocumented)
-    readonly role: "listitem";
     readonly tabindex: 0 | -1;
 }
 
-// @public
-export interface CustomLayoutLine<TRow> {
-    readonly index: number;
-    readonly items: readonly {
-        readonly row: TRow;
-        readonly index: number;
-    }[];
-    readonly key: string;
-}
+export { CustomLayoutLine }
 
 // @public
 export type CustomLayoutRender<TRow> = RowCallback<[view: CustomLayoutView<TRow>], VNodeChild>;
@@ -321,9 +306,7 @@ export interface CustomLayoutView<TRow> extends CoreCustomLayoutView<TRow, Custo
 }
 
 // @public
-export interface CustomLayoutVirtual<TRow> {
-    readonly after: number;
-    readonly before: number;
+export interface CustomLayoutVirtual<TRow> extends CoreCustomLayoutVirtual<TRow> {
     readonly lineProps: (line: {
         readonly index: number;
     }) => {
@@ -331,9 +314,6 @@ export interface CustomLayoutVirtual<TRow> {
         readonly "data-index": number;
         readonly "data-adapttable-part": "view-line";
     };
-    readonly lines: readonly CustomLayoutLine<TRow>[];
-    readonly perLine: number;
-    readonly scrollToIndex: (index: number) => void;
 }
 
 // @public

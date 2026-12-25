@@ -3056,6 +3056,20 @@ export function coreContextMenu<TRow>(options?: boolean | {
 }): CoreFeature<TRow, CoreRowFeatureRegistrar<TRow>>;
 
 // @public
+export interface CoreCustomLayoutItemProps {
+    readonly "aria-current": "true" | undefined;
+    // (undocumented)
+    readonly "data-adapttable-item-index": number;
+    // (undocumented)
+    readonly "data-adapttable-part": "view-item";
+    readonly "data-selected": "" | undefined;
+    // (undocumented)
+    readonly onFocus: () => void;
+    // (undocumented)
+    readonly role: "listitem";
+}
+
+// @public
 export interface CoreCustomLayoutView<TRow, TContainer, TItem> {
     // (undocumented)
     readonly activeRowId: string | undefined;
@@ -3078,6 +3092,15 @@ export interface CoreCustomLayoutView<TRow, TContainer, TItem> {
     } | undefined;
     // (undocumented)
     readonly setActiveRow: (id: string | undefined) => void;
+}
+
+// @public
+export interface CoreCustomLayoutVirtual<TRow> {
+    readonly after: number;
+    readonly before: number;
+    readonly lines: readonly CustomLayoutLine<TRow>[];
+    readonly perLine: number;
+    readonly scrollToIndex: (index: number) => void;
 }
 
 // @public
@@ -3537,6 +3560,16 @@ export type CustomCellEditorRender = (ctrl: CustomCellEditorCtrl) => DisplayValu
 
 // @public
 export function customEditorConflict(ask: CellConflictAsk | undefined): CustomCellEditorConflict | undefined;
+
+// @public
+export interface CustomLayoutLine<TRow> {
+    readonly index: number;
+    readonly items: readonly {
+        readonly row: TRow;
+        readonly index: number;
+    }[];
+    readonly key: string;
+}
 
 // @public
 export type DataTier = "frontend" | "source";
@@ -6407,6 +6440,9 @@ export function focusExportTrigger(root?: Pick<ParentNode, "querySelector"> | un
 export function focusWasDropped(trigger: Element): boolean;
 
 // @public
+export function followPivotField(step: -1 | 0 | 1, usable: string): (() => void) | undefined;
+
+// @public
 export function formatGroupBy(value: GroupByInput): string | undefined;
 
 // @public
@@ -8321,6 +8357,11 @@ export function lineItems<TRow>(rows: readonly TRow[], line: number, perLine: nu
 
 // @public
 export function lineOfIndex(index: number, perLine: number): number;
+
+// @public
+export function listenForFindShortcut(page: Document, scope: Pick<FindShortcutScope, "pointerDown" | "focusIn"> & {
+    readonly keyDown: (event: KeyboardEvent) => void;
+}): () => void;
 
 // @public
 export function liveColumnLayout<TRow>(chrome: Pick<RuntimeChromeInput<TRow>, "columnLayoutLive" | "allColumns" | "columnLayout">): ColumnLayoutContribution | undefined;
