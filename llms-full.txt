@@ -25301,14 +25301,16 @@ behaviour and structure; a kit draws every control. See
 | `skeletonLoading`, `SkeletonLoadingProps`                                                             | The loading table or cards, with the kit's skeleton class.                                                         |
 | `pivotSlots`, `PivotSelect`                                                                           | The pivot panel's slots around a kit's button and select, and what that select receives.                           |
 | `groupingRemoveZone`, `groupingAggregationItem`                                                       | The grouping panel's drop area and aggregation caption.                                                            |
+| `groupingPanelSlots`, `GroupingPanelKit`                                                              | The grouping panel's markup around a kit's card, tag, button, select and checkbox.                                 |
 | `filterPanelTrigger`, `filterPanelButtonClass`                                                        | The Filters button, and the class of a button inside the panel.                                                    |
+| `HEADER_ROW_PROP_DEFAULTS`                                                                            | What a kit's header filter row is given for the props a table leaves out.                                          |
 | `exportMessages`                                                                                      | An export's message and error.                                                                                     |
 | `shortcutsKeydown`                                                                                    | The keys of the assistant's shortcuts menu.                                                                        |
 | `TABLE_ASSISTANT_ENTRY_PROPS`, `AGENT_APPROVAL_ENTRY_PROPS`                                           | The runtime props of the two assistant components.                                                                 |
 | `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`, `RowReorderFactory`                     | Signatures of the editing and reorder factories a kit's feature entry exports.                                     |
 | `EditingFamilyFactory`, `FilteringFamilyFactory`, `StandardFeaturesFactory`, `StandardFeatureOptions` | Signatures of the factories that return several features, and the options of the standard ones.                    |
 | `RowTypedFactory`, `RowTypedListFactory`                                                              | A factory typed by its row, returning one feature or a list.                                                       |
-| `kitFilteringFamily`, `kitStandardFeatures`                                                           | A family's members, or the standard table's, in the order a table takes them.                                      |
+| `kitFilteringFamily`, `kitStandardFeatures`, `createKitStandardFeatures`                              | A family's members, or the standard table's, in the order a table takes them.                                      |
 | `createKitEditing`, `createKitRowEditing`, `createKitBatchEditing`, `createKitEditingFamily`          | Build a kit's editing factories from the renders of its cell, buttons and bar.                                     |
 | `createKitContextMenu`, `ContextMenuFactory`, `KitContextMenuSlots`                                   | Build a kit's `contextMenu()` from its surface, entry and separator.                                               |
 | `useTableSurface`, `TableSurfaceRefs`, `useHostSlots`                                                 | A table component's root and scroll elements for its shell, and the host's card and footer slots as refs.          |
@@ -25316,26 +25318,36 @@ behaviour and structure; a kit draws every control. See
 | `useControlledCheckbox`, `ControlledCheckbox`, `KitCheckboxProps`                                     | A library checkbox kept on the value the table holds, and what the binding gives a checkbox control.               |
 | `useDensityRadios`, `DensityRadios`                                                                   | The density radios kept on the density the table holds.                                                            |
 | `useControlRoot`                                                                                      | The ref for a library component, passed on to the control's own `ref`.                                             |
+| `KitInputProps`                                                                                       | The props of a kit's text field.                                                                                   |
 | `menuListKey`, `focusFirstMenuItem`, `focusMenuOnOpen`, `menuHost`                                    | Keys and first focus of a menu whose library brings neither, and the element behind its ref.                       |
 | `returnMenuFocus`, `focusWasTaken`                                                                    | Gives a closed menu's focus back to its trigger, unless what was chosen in it holds the focus.                     |
+| `useMenuTrigger`, `MenuTrigger`                                                                       | The button that opens a menu, and the return of focus to it.                                                       |
 | `useContextMenuSession`, `ContextMenuSession`, `ContextMenuTicket`                                    | A context menu's open session; a late close from an earlier position does nothing.                                 |
 | `useContextMenuFrame`, `ContextMenuParts`                                                             | Draws the context menu of a library that opens it around a trigger.                                                |
 | `rowReorderControls`, `RowReorderKit`                                                                 | The grip, the up and down buttons and the move menu, from a kit's button and menu.                                 |
+| `rowActionsControlKey`, `rowActionsDraw`, `RowActionsControlProps`                                    | The slot of a row's actions, the feature fill that draws it with a kit's component, and what that component takes. |
+| `rowActionAttrs`, `rowActionMenuContent`                                                              | The attributes of a row action's button or menu entry, and what the entry shows.                                   |
 | `useRowMoveSession`, `RowMoveTicket`                                                                  | One draw of a row's move menu and its confirmation.                                                                |
 | `useRowMoveFrame`, `RowMoveFrame`, `RowMoveFrameDraw`, `RowMoveParts`                                 | The move menu and its confirmation for a library that leaves their open state to the caller.                       |
 | `CELL_EDITOR_PROPS`, `cellEditorFields`                                                               | A cell editor's runtime props, and the props of its checkbox, selects and value field.                             |
 | `useChoiceEditor`, `ChoiceEditor`                                                                     | Keeps a cell in edit mode while its select's popup or its list has focus.                                          |
+| `editableCellControls`, `EditableCellKit`                                                             | An editable cell's controls around a kit's button and editor.                                                      |
 | `fillHandleDraw`                                                                                      | The feature fill that draws the fill handle with a kit's element.                                                  |
 | `useFilterSurface`, `FilterSurface`, `FilterSurfacePanel`, `useAnchorKeydown`                         | A filter popover or drawer: when it is drawn, how it closes, its keys and its focus.                               |
 | `useHeaderFilterPopup`, `HeaderFilterPopup`, `HeaderFilterPopupOptions`, `headerFilterTrigger`        | A header filter's popup session, and the funnel that opens it.                                                     |
 | `filterTreeControls`, `FilterTreeKit`, `filterTreeDisclosure`, `CollapsibleParts`                     | The condition builder's controls from a kit's own, and its Advanced section from a library's collapsible.          |
 | `fieldPartWidget`                                                                                     | A filter widget that draws one part of a kit's filter field.                                                       |
+| `filterFieldset`                                                                                      | The group around a filter field of several controls, named by its label.                                           |
 | `createKitGroupingPanel`                                                                              | Builds a kit's `groupingPanel()` from its `grouping()` and its panel.                                              |
 | `commandDialogFrame`, `DialogParts`, `commandDialogOpener`, `CommandDialogOpener`                     | The command palette in a library's dialog, and the return of focus to what opened it.                              |
+| `createKitCommandPalette`, `KitCommandPaletteParts`                                                   | Builds a kit's command palette component from its dialog, field, entry and button.                                 |
 | `sidePanelParts`, `SidePanelParts`, `sidePanelContent`                                                | The side panel's frame, header and close button around a kit's tabs, and a view's content.                         |
 | `assistantKitControls`, `AssistantKit`, `approvalKitControls`                                         | The assistant's and the approval review's controls, from a kit's own.                                              |
 | `useAssistantSheet`, `AssistantSheet`, `useShortcutsMenu`, `ShortcutsMenu`, `composerInput`           | The assistant's sheet and shortcuts menu sessions, and its text area's input listener.                             |
+| `useShortcutsList`, `ShortcutsList`, `ASSISTANT_MENU_PROPS`                                           | The shortcuts menu of a library without menu keys of its own, and the runtime props of a kit's menu.               |
 | `savedViewNameKeys`                                                                                   | Enter and Escape of a saved view's name field.                                                                     |
+| `savedViewsPanelSlots`, `SavedViewsPanelKit`, `SavedViewsPanelButton`                                 | The saved views panel's markup around a kit's card, button, badge and field.                                       |
+| `createKitSavedViewsPanel`, `KitSavedViewsPanelProps`, `SavedViewsPanelClassNames`                    | Builds a kit's `SavedViewsPanel` component from its slots.                                                         |
 | `searchGlyph`, `anchoredPanelStyle`                                                                   | The magnifier of a search field, and the width and scrollbar shift of a panel beside its control.                  |
 | `ColumnMenuClassNames`                                                                                | The class names of the column menu and of the rename form.                                                         |
 
@@ -43864,6 +43876,9 @@ Small pieces:
 - `savedViewNameKeys(control)` is the key listener of a saved view's name field:
   Enter keeps the name, and Escape leaves the field without closing what is around
   it.
+- `savedViewsPanelSlots(names, kit)` is the markup of the saved views panel around
+  a `SavedViewsPanelKit`: your card, your badge, your field and a button, which
+  gets a `SavedViewsPanelButton`.
 - `searchGlyph(className)` is the magnifier of a search field.
 - `anchoredPanelStyle(dir, anchor)` is the width of a panel opened beside its
   control, with the shift that clears a scrollbar on the left of a right-to-left
@@ -43878,7 +43893,8 @@ from `EditingFactory`, `RowEditingFactory`, `BatchEditingFactory`,
 `RowTypedFactory<TFactory>` for a factory that returns a list.
 `kitFilteringFamily` and `kitStandardFeatures` put a family's members, or the
 standard table's, in the order a table takes them; `StandardFeatureOptions<TRow>`
-are the options of the last.
+are the options of the last. `createKitStandardFeatures(factories)` builds your
+`standardFeatures()` from your own feature entries.
 
 `createKitEditing`, `createKitRowEditing` and `createKitBatchEditing` build your
 editing entries from the renders of your cell, your row buttons and your bar, and

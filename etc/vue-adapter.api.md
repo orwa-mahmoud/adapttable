@@ -509,6 +509,9 @@ export type ApprovalReviewSlots = ApprovalReviewSlots_2<VNodeChild>;
 // @public (undocumented)
 export function assertRequiredSlots<TRow>(features: readonly ComposedFeature<TRow>[], fills: ReadonlyMap<string, readonly SlotFill<VNodeChild>[]>): void;
 
+// @public
+export const ASSISTANT_MENU_PROPS: (keyof TableAssistantMenuProps)[];
+
 export { assistantButtonStyle }
 
 // @public
@@ -1314,6 +1317,13 @@ export function createKitAssistantEntry(input: KitAssistantEntryOptions): {
 export function createKitBatchEditing(...draws: readonly FeatureRender<never, VNodeChild>[]): RowTypedFactory<BatchEditingFactory>;
 
 // @public
+export function createKitCommandPalette(name: string, parts: KitCommandPaletteParts): DefineSetupFnComponent<ActionPresentation & {
+readonly model: CommandPaletteModel;
+}, {}, {}, ActionPresentation & {
+readonly model: CommandPaletteModel;
+} & {}, PublicProps>;
+
+// @public
 export function createKitContextMenu(slotsOf: KitContextMenuSlots): ContextMenuFactory;
 
 // @public
@@ -1327,6 +1337,12 @@ export function createKitGroupingPanel(grouping: <TRow>(extras?: GroupingExtras<
 
 // @public
 export function createKitRowEditing(...draws: readonly FeatureRender<never, VNodeChild>[]): RowTypedFactory<RowEditingFactory>;
+
+// @public
+export function createKitSavedViewsPanel<TProps extends KitSavedViewsPanelProps>(slotsOf: (names: () => SavedViewsPanelClassNames) => SavedViewsPanelSlots, name?: string): DefineSetupFnComponent<TProps, {}, {}, TProps & {}, PublicProps>;
+
+// @public
+export function createKitStandardFeatures(factories: <TRow>() => CoreStandardFeatureFactories<TableFeature<TRow>, BulkAction, FilterDef<TRow>, UseSavedViewsOptions>): StandardFeaturesFactory;
 
 export { createMenuNavigation }
 
@@ -2150,6 +2166,9 @@ export interface EditableCellClassNames {
     readonly editCellSaveError?: string;
 }
 
+// @public
+export function editableCellControls<TRow>(names: () => DataTableClassNames, model: () => EditableCellModel<TRow>, kit: EditableCellKit<TRow>): EditableCellChromeSlots<TRow>;
+
 // @public (undocumented)
 export interface EditableCellEditorProps<TRow> {
     // (undocumented)
@@ -2170,6 +2189,15 @@ export interface EditableCellEditorProps<TRow> {
     readonly onKeyDown: (event: Parameters<CustomCellEditorCtrl["onKeyDown"]>[0] & {
         readonly stopPropagation?: () => void;
     }) => void;
+}
+
+// @public
+export interface EditableCellKit<TRow> {
+    // (undocumented)
+    readonly button: (attrs: Attrs, content: VNodeChild) => VNodeChild;
+    readonly editor: (props: EditableCellEditorProps<TRow>) => VNodeChild;
+    readonly valueAttrs?: Attrs;
+    readonly valueClass: string;
 }
 
 // @public (undocumented)
@@ -2668,6 +2696,9 @@ export interface FilterFieldPart {
     readonly kinds: readonly FilterWidgetKind[];
     readonly setup: <TRow>(def: () => FilterDef<TRow>, source: () => FilterFormSource<TRow>, choices: () => ComputedRef<FilterOptionsState>) => (draft: FilterFieldDraft<TRow>) => void;
 }
+
+// @public
+export function filterFieldset(label: string, names: DataTableClassNames, field: VNodeChild): VNode;
 
 // @public (undocumented)
 export interface FilterFieldSlots {
@@ -3224,6 +3255,24 @@ export interface GroupingPanelChromeProps<TRow> extends GroupingPanelProps<TRow>
 // @public (undocumented)
 export function groupingPanelControlKey<TRow>(): FeatureSlotKey<GroupingPanelProps<TRow>>;
 
+// @public
+export interface GroupingPanelKit {
+    readonly button: (attrs: Attrs, content: string, quiet: boolean) => VNodeChild;
+    readonly checkbox: (attrs: Attrs & {
+        readonly key: string;
+    }, control: {
+        readonly label: string;
+        readonly checked: boolean;
+        readonly onChange: (checked: boolean) => void;
+    }) => VNodeChild;
+    readonly chip: (attrs: Attrs, children: () => VNodeChild[]) => VNodeChild;
+    readonly className: string;
+    // (undocumented)
+    readonly select: (attrs: Attrs, control: Pick<Parameters<GroupingPanelSlots["Select"]>[0], "label" | "value" | "options" | "onChange">) => VNodeChild;
+    // (undocumented)
+    readonly surface: (attrs: Attrs, children: () => VNodeChild[]) => VNodeChild;
+}
+
 // @public (undocumented)
 export function groupingPanelModelKey<TRow>(): FeatureStateKey<GroupingPanelProps<TRow>>;
 
@@ -3232,6 +3281,9 @@ export type GroupingPanelProps<TRow> = GroupingPanelSlotProps<ColumnDef<TRow>>;
 
 // @public (undocumented)
 export type GroupingPanelSlots = GroupingPanelSlots_2<VNodeChild>;
+
+// @public
+export function groupingPanelSlots(names: () => DataTableClassNames, kit: GroupingPanelKit): GroupingPanelSlots;
 
 // @public
 export function groupingRemoveZone(names: () => DataTableClassNames): GroupingPanelSlots["RemoveZone"];
@@ -3306,6 +3358,16 @@ export type GroupRowSlotProps<TRow> = Parameters<NonNullable<TableChromeSlots<TR
 
 // @public (undocumented)
 export const HEADER_FILTER_MODEL: FeatureStateKey<HeaderFilterModel<unknown>>;
+
+// @public
+export const HEADER_ROW_PROP_DEFAULTS: {
+    enabled: undefined;
+    expandable: undefined;
+    showReorder: undefined;
+    selection: undefined;
+    showActions: undefined;
+    stickyAttr: undefined;
+};
 
 // @public
 export interface HeaderContext<TRow, TValue = unknown> {
@@ -3490,12 +3552,38 @@ export interface KitCheckboxProps {
 }
 
 // @public
+export interface KitCommandPaletteParts {
+    readonly button: (attrs: Attrs, label: string) => VNodeChild;
+    readonly useSlots: (props: ActionPresentation) => CommandPaletteSlots;
+}
+
+// @public
 export type KitContextMenuSlots = (names: () => Readonly<Record<string, string | undefined>>, dir: () => Direction) => ContextMenuSlots;
 
 export { KitEnvironment }
 
 // @public
 export const kitFilteringFamily: <TRow>(factories: CoreFilteringFamilyFactories<TableFeature<TRow>, FilterDef<TRow>>, defs: readonly FilterDef<TRow>[]) => readonly TableFeature<TRow>[];
+
+// @public
+export interface KitInputProps {
+    // (undocumented)
+    disabled?: boolean;
+    inputClass?: string;
+    inputRef?: (element: HTMLInputElement | HTMLTextAreaElement | null) => void;
+    // (undocumented)
+    inputStyle?: CSSProperties;
+    // (undocumented)
+    type?: "text" | "search" | "number" | "date" | "datetime-local" | "time" | "email" | "url" | "tel" | "textarea";
+    // (undocumented)
+    value: string;
+}
+
+// @public
+export interface KitSavedViewsPanelProps extends Omit<SavedViewsPanelChromeProps, "slots"> {
+    // (undocumented)
+    readonly classNames?: DataTableClassNames;
+}
 
 // @public
 export const kitStandardFeatures: <TRow>(factories: CoreStandardFeatureFactories<TableFeature<TRow>, BulkAction, FilterDef<TRow>, UseSavedViewsOptions>, options?: StandardFeatureOptions<TRow>) => TableFeature<TRow>[];
@@ -3573,6 +3661,13 @@ export { MenuNavigationController }
 export { MenuNavigationItem }
 
 export { MenuNavigationKey }
+
+// @public
+export interface MenuTrigger {
+    readonly returnToTrigger: () => void;
+    readonly setTrigger: (element: HTMLElement | null) => void;
+    readonly trigger: ShallowRef<HTMLElement | null>;
+}
 
 // @public
 export function mergeVueAttrs(binding: Attrs, host: Attrs): Record<string, unknown>;
@@ -3941,6 +4036,9 @@ export const ROW_ACTIONS_MODEL: FeatureStateKey<RowActionsModel<unknown>>;
 export const ROW_PINNING_MODEL: FeatureStateKey<RowPinningState<unknown>>;
 
 // @public
+export function rowActionAttrs<TRow>(action: RowActionControl<TRow>, className: string | undefined): Record<string, unknown>;
+
+// @public
 export const RowActionContent: ((props: {
     readonly control: RowActionControl<unknown>;
 }) => VNodeChild) & {
@@ -3984,6 +4082,29 @@ export type RowActionControlsProjector<TRow> = (input: RowActionControlsInput<TR
 
 // @public
 export function rowActionIconOnly<TRow>(control: RowActionControl<TRow>): boolean;
+
+// @public
+export function rowActionMenuContent<TRow>(action: RowActionControl<TRow>, className: string): VNodeChild[];
+
+// @public
+export function rowActionsControlKey<TRow>(): FeatureSlotKey<RowActionsControlProps<TRow>>;
+
+// @public
+export interface RowActionsControlProps<TRow> {
+    // (undocumented)
+    readonly classNames: DataTableClassNames;
+    // (undocumented)
+    readonly controls: readonly RowActionControl<TRow>[];
+    // (undocumented)
+    readonly dir?: Direction;
+    // (undocumented)
+    readonly label: string;
+    // (undocumented)
+    readonly layout?: RowActionsLayout;
+}
+
+// @public
+export function rowActionsDraw(RowActions: Component): FeatureRender<never, VNodeChild>;
 
 export { RowActionsLayout }
 
@@ -4243,6 +4364,19 @@ export interface SavedViewsMenuSlots {
     readonly Trigger: (props: ViewControlButtonProps) => VNodeChild;
 }
 
+// @public
+export interface SavedViewsPanelButton {
+    // (undocumented)
+    readonly attrs: Attrs;
+    // (undocumented)
+    readonly children: VNodeChild[];
+    // (undocumented)
+    readonly disabled?: boolean;
+    readonly key?: PropertyKey;
+    readonly name: string;
+    readonly text: string;
+}
+
 // @public (undocumented)
 export const SavedViewsPanelChrome: DefineSetupFnComponent<SavedViewsPanelChromeProps, {}, {}, SavedViewsPanelChromeProps_2<VNodeChild, CssProperties_2> & {
 readonly error?: unknown;
@@ -4253,12 +4387,37 @@ export type SavedViewsPanelChromeProps = SavedViewsPanelChromeProps_2<VNodeChild
     readonly error?: unknown;
 };
 
+// @public
+export type SavedViewsPanelClassNames = Pick<DataTableClassNames, "viewsRow" | "viewsItem" | "viewsDelete" | "viewsInput">;
+
 export { SavedViewsPanelEmptyProps }
 
 export { SavedViewsPanelInputProps }
 
+// @public
+export interface SavedViewsPanelKit {
+    readonly badge: (props: {
+        readonly part: "saved-view-default" | "saved-view-readonly";
+        readonly label: string;
+    }) => VNodeChild;
+    // (undocumented)
+    readonly button: (props: SavedViewsPanelButton) => VNodeChild;
+    readonly input: (props: {
+        readonly attrs: Attrs;
+        readonly value: string;
+        readonly onChange: (value: string) => void;
+        readonly ref: (node: HTMLInputElement | null) => void;
+        readonly inputRef: (node: unknown) => void;
+    }) => VNodeChild;
+    readonly surface: (attrs: Attrs, children: () => VNodeChild[]) => VNodeChild;
+    readonly titleClass?: string;
+}
+
 // @public (undocumented)
 export type SavedViewsPanelSlots = SavedViewsPanelSlots_2<VNodeChild>;
+
+// @public
+export function savedViewsPanelSlots(names: () => DataTableClassNames, kit: SavedViewsPanelKit): SavedViewsPanelSlots;
 
 // @public
 export function scheduleTick(work: () => void | Promise<void>): void;
@@ -4320,6 +4479,15 @@ export type SelectionStatsSlots = SelectionStatsSlots_2<VNodeChild>;
 
 // @public
 export function shortcutsKeydown(event: KeyboardEvent, navigation: ReturnType<typeof createMenuNavigation>, close: (restore: boolean) => void, itemSelector?: string): void;
+
+// @public
+export interface ShortcutsList extends Pick<ShortcutsMenu, "open" | "trigger"> {
+    readonly close: (restore: boolean) => void;
+    readonly draw: () => ((id: string) => void) | null;
+    readonly keydown: (event: KeyboardEvent) => void;
+    readonly setTrigger: (element: HTMLElement | null) => void;
+    readonly toggle: () => void;
+}
 
 // @public
 export interface ShortcutsMenu {
@@ -5816,6 +5984,9 @@ export function useLocaleLabels(environment: Readonly<Ref<KitEnvironment>>): Com
 // @public
 export function useManagedPanel(control: () => ManagedOverlayPanelProps, options: ManagedPanelOptions): ManagedPanel;
 
+// @public
+export function useMenuTrigger(): MenuTrigger;
+
 // @public (undocumented)
 export function useMobileCardsModel<TRow>(table: UseDataTableResult<TRow>, desktop: ComputedRef<DesktopTableModel<TRow>>): ComputedRef<MobileCardsModel<TRow>>;
 
@@ -5867,6 +6038,9 @@ export interface UseSavedViewsResult {
 
 // @public
 export function useScopeActivity(): Readonly<ShallowRef<boolean>>;
+
+// @public
+export function useShortcutsList(props: TableAssistantMenuProps, onOpen?: () => void): ShortcutsList;
 
 // @public
 export function useShortcutsMenu(props: TableAssistantMenuProps): ShortcutsMenu;
