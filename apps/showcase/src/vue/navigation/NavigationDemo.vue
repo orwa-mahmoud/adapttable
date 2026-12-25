@@ -16,6 +16,7 @@ import { columnMenu } from "@adapttable/vue-unstyled/column-menu";
 import { editHistory, editing } from "@adapttable/vue-unstyled/editing";
 import { findInTable } from "@adapttable/vue-unstyled/find-in-table";
 import { savedViews } from "@adapttable/vue-unstyled/saved-views";
+import { selection } from "@adapttable/vue-unstyled/selection";
 import { selectionStats, statusBar } from "@adapttable/vue-unstyled/status-bar";
 import { computed, shallowRef } from "vue";
 interface Row {
@@ -69,6 +70,7 @@ const features = computed(() =>
           onFill: fill,
           onPaste: fill,
         }),
+        selection(),
         columnSelectionCheckbox(),
         columnMenu(),
         findInTable({ button: true }),
