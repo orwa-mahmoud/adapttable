@@ -368,7 +368,7 @@ its strip state as `GROUPING_PANEL_VIEW_STATE`, and the tree its
 hierarchy as `TREE_STATE` (`TreeState`), and the live column layout its
 sizing actions as `COLUMN_SIZING_STATE` (`ColumnSizingState`); `SAVED_VIEWS` (`SavedViewsSlotProps`),
 `GRID_FOCUS_ANNOUNCER`, the filter surfaces `FILTER_POPOVER` / `FILTER_DRAWER`
-(`FilterOverlaySlotProps`) with `FiltersFormSlotProps` and
+(`FilterOverlaySlotProps`) with `FiltersFormSlotProps`, `FILTERS_CONTROL` (the toolbar's Filters button) and
 `ActiveFilterChipsSlotProps`, and `CHROME_BODY` (`ChromeBodySlotProps`), which
 `virtualize` fills with the windowed body a plain table never downloads —
 `ChromeBodyGate` is what asks for it, falling back to the plain body. A kit
