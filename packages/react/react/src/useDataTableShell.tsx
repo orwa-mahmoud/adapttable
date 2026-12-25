@@ -142,9 +142,9 @@ export function useDataTableShell<TRow>(
     props.urlSync !== false
   );
   const persistedColumnNames =
-    props.columnLayout !== undefined
-      ? props.columnLayout.names
-      : props.defaultColumnLayout?.names;
+    props.columnLayout === undefined
+      ? props.defaultColumnLayout?.names
+      : props.columnLayout.names;
   const dataColumns = useMemo(
     () =>
       applyReactColumnNames(
@@ -289,7 +289,6 @@ export function useDataTableShell<TRow>(
     chromeProps,
     chrome,
     columnWindow,
-    runtime,
     nameScrollBox,
     rowReorder,
     announce
