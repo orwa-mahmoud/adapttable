@@ -4,6 +4,7 @@ import { DataTable } from "../src";
 import { bulkActions } from "../src/bulk-actions";
 import { findInTable } from "../src/find-in-table";
 import { print } from "../src/print";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 import { selectionStats } from "../src/selection-stats";
 import { statusBar } from "../src/status-bar";
@@ -16,6 +17,7 @@ export function actionsFixture(onPrint: () => void = () => undefined) {
     forceMobile: false,
     dir: "rtl",
     features: [
+      search(),
       selection({ defaultSelectedIds: ["a"] }),
       print(onPrint, { button: true }),
       bulkActions([{ key: "run", label: "Run", onClick: () => undefined }]),

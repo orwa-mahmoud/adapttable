@@ -12,6 +12,7 @@ import {
   SavedViewsPanel,
   type SavedViewsPanelProps,
 } from "../src/saved-views";
+import { search } from "../src/search";
 import {
   clickControl,
   findControl,
@@ -208,14 +209,14 @@ describe("native view-control feature fills", () => {
   it("captures pending search and density together, preserves other tables, and restores disclosure focus", async () => {
     const adapter = testUrlAdapter("other.q=Grace");
     const fixture = mountViews({
-      features: features(),
+      features: [search(), ...features()],
       urlSync: true,
       urlAdapter: adapter,
       urlKey: "one",
     });
     cleanup.push(fixture.stop);
     const other = mountViews({
-      features: [densityChooser()],
+      features: [search(), densityChooser()],
       urlSync: true,
       urlAdapter: adapter,
       urlKey: "other",

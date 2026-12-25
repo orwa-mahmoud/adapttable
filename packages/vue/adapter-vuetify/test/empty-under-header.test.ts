@@ -7,8 +7,10 @@ import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { filters } from "../src/filters";
 import { headerFilters } from "../src/header-filters";
+import { search } from "../src/search";
 
 for (const test of emptyUnderHeaderTests({
+  search,
   cards,
   DataTable,
   filters,

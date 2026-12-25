@@ -29,6 +29,7 @@ import { collapsibleColumnGroups } from "../src/column-groups";
 import QuasarButton from "../src/controls/QuasarButton.vue";
 import { grouping } from "../src/grouping";
 import { rowActions } from "../src/row-actions";
+import { search } from "../src/search";
 import { selection as selectionFeature } from "../src/selection";
 import { quasarTableControls } from "../src/table/controls";
 import { QuasarDesktop } from "../src/table/desktop";
@@ -608,6 +609,7 @@ describe("Quasar prepared table renderer", () => {
       props: {
         data: rows,
         columns,
+        features: [search()],
         rowKey: (row: Row) => row.id,
         defaults: { limit: 1 },
         paginationMode: "paged",
@@ -644,6 +646,7 @@ describe("Quasar prepared table renderer", () => {
       props: {
         data: rows,
         columns,
+        features: [search()],
         rowKey: (row: Row) => row.id,
         urlSync: false,
         forceMobile: false,
@@ -795,7 +798,7 @@ describe("Quasar prepared table renderer", () => {
         rowKey: (row: Row) => row.id,
         urlSync: false,
         forceMobile: true,
-        features: [cards(), selectionFeature(), grouping("score")],
+        features: [search(), cards(), selectionFeature(), grouping("score")],
       },
     });
     await settle();
@@ -858,6 +861,7 @@ describe("Quasar prepared table renderer", () => {
         () => () =>
           h(DataTable<Row>, {
             features: [
+              search(),
               selectionFeature({
                 onSelectionChange: changed,
                 selectedIds: selected.value,
@@ -894,7 +898,7 @@ describe("Quasar prepared table renderer", () => {
         urlSync: false,
         forceMobile: false,
         collapsibleColumnGroups: true,
-        features: [collapsibleColumnGroups()],
+        features: [search(), collapsibleColumnGroups()],
       },
     });
     await settle();
@@ -922,7 +926,7 @@ describe("Quasar prepared table renderer", () => {
         rowKey: (row: Row) => row.id,
         urlSync: false,
         forceMobile: false,
-        features: [grouping("score")],
+        features: [search(), grouping("score")],
       },
     });
     await settle();
@@ -946,6 +950,7 @@ describe("Quasar prepared table renderer", () => {
         forceMobile: false,
         rowActionsLayout: "menu",
         features: [
+          search(),
           rowActions<Row>([{ key: "open", label: "Open", onClick: action }]),
         ],
       },
@@ -998,6 +1003,7 @@ describe("Quasar prepared table renderer", () => {
       props: {
         data: [],
         columns,
+        features: [search()],
         rowKey: (row: Row) => row.id,
         urlSync: false,
         forceMobile: false,
@@ -1039,6 +1045,7 @@ describe("Quasar prepared table renderer", () => {
           const shell = useDataTableShell<Row>({
             data: rows,
             columns,
+            features: [search()],
             rowKey: (row) => row.id,
             urlSync: false,
           });

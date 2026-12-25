@@ -39,8 +39,6 @@ import {
   responsiveColumns,
   rowAttributes,
   rowClickProps,
-  SEARCH_DEBOUNCE_MS,
-  searchInputAttributes,
   sortButtonAttributes,
   sourceWindowStart,
   tableAttributes,
@@ -73,8 +71,12 @@ import { LAYOUT_MEASURES, type MeasuredLayout } from "./columns/layoutMeasures";
 import { devEffect } from "./devEffect";
 import { CARD_PARTS, type CardParts } from "./features/cardParts";
 import { partKeeper } from "./keptPart";
+import {
+  type SearchField,
+  type SearchFieldOptions,
+  useSearchField,
+} from "./features/searchParts";
 import { keptByRow } from "./rows/keptByRow";
-import { useSearchInput } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
 import { useViewportMobile } from "./source/sourceLifecycle";
 import {
@@ -161,6 +163,7 @@ export function useDataTable<TRow>(
   return useTableModel(input, {
     cards: () => CARD_PARTS,
     applyNames: applyColumnNames,
+    search: (make) => shallowRef(make(useSearchField)),
   });
 }
 
@@ -173,6 +176,10 @@ export interface TableModelParts {
    * A table leaves it out: its layout features apply them.
    */
   readonly applyNames?: typeof applyColumnNames;
+  /** Makes the search field's text once something brings the code for it. */
+  readonly search: (
+    make: (use: (options: SearchFieldOptions) => SearchField) => SearchField
+  ) => Readonly<ShallowRef<SearchField | undefined>>;
 }
 
 /**
@@ -345,16 +352,26 @@ export function useTableModel<TRow>(
     () => parts.cards()?.deriveSortOptions(columns.value) ?? []
   );
   const search = computed(() => source.value.search);
-  const searchInput = useSearchInput({
-    committed: () => search.value,
-    resets: [() => source.value.tableEngine, () => source.value.setSearch],
-    setSearch: (value) => source.value.setSearch(value),
-    delayMs: () => options.value.searchDebounceMs ?? SEARCH_DEBOUNCE_MS,
-    active: () => active.value,
-  });
-  const searchValue = searchInput.value;
-  const setSearch = searchInput.commit;
-  const setSearchValue = searchInput.setValue;
+  const searchField = parts.search((use) =>
+    use({
+      committed: () => search.value,
+      resets: [() => source.value.tableEngine, () => source.value.setSearch],
+      setSearch: (value) => source.value.setSearch(value),
+      delayMs: () => options.value.searchDebounceMs,
+      active: () => active.value,
+    })
+  );
+  const searchValue = computed(
+    () => searchField.value?.value.value ?? search.value
+  );
+  const setSearch = (value: string): void => {
+    if (searchField.value) searchField.value.commit(value);
+    else source.value.setSearch(value);
+  };
+  const setSearchValue = (value: string): void => {
+    if (searchField.value) searchField.value.setValue(value);
+    else source.value.setSearch(value);
+  };
   const windowStart = computed(() => sourceWindowStart(source.value));
   const windowed = computed(() => source.value.total > rows.value.length);
   const isEmpty = computed(() => !rows.value.length && !source.value.isLoading);
@@ -734,7 +751,11 @@ export function useTableModel<TRow>(
     },
     searchInputAttrs: () =>
       toVueAttrs(
-        searchInputAttributes(searchValue.value, labels.value, setSearchValue)
+        searchField.value?.attributes(
+          searchValue.value,
+          labels.value,
+          setSearchValue
+        ) ?? {}
       ),
     loadMoreAttrs: () => ({ ref: loadMoreRef }),
     loadMoreButtonAttrs: () => ({

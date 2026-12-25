@@ -30,9 +30,10 @@ const base = {
   urlSync: false,
   searchable: false,
 };
-/** The phone cards, the column-layout family, then the other fixed members. */
+/** The phone cards, the search field, the column-layout family, then the other fixed members. */
 const fixedIds = [
   "cards",
+  "search",
   "column-menu",
   "resizable-columns",
   "fit-columns",

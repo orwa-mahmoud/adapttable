@@ -7,9 +7,10 @@ import { createVuetify } from "vuetify";
 import { DataTable } from "../src";
 import { standardFeatures } from "../src/preset";
 
-/** The phone cards, the column-layout family, then the other fixed members. */
+/** The phone cards, the search field, the column-layout family, then the other fixed members. */
 const FIXED_MEMBERS = [
   "cards",
+  "search",
   "column-menu",
   "resizable-columns",
   "fit-columns",

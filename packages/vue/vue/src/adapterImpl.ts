@@ -191,6 +191,7 @@ export type { FeatureLifecycle } from "./featureLifecycle";
 export { useFeatureLifecycle } from "./featureLifecycle";
 export { createAdapterCardsFeature } from "./features/cards";
 export { createAdapterCollapsibleColumnGroupsFeature } from "./features/headlessFactories";
+export { createAdapterSearchFeature } from "./features/search";
 export {
   assertRequiredSlots,
   eraseTableRuntime,
@@ -397,6 +398,8 @@ export {
   tableRowView,
   type TableRowViewContext,
 } from "./layout/rowView";
+export type { SearchFieldProps } from "./layout/searchSlot";
+export { SEARCH_FIELD } from "./layout/searchSlot";
 export {
   skeletonLoading,
   type SkeletonLoadingProps,

@@ -10,6 +10,7 @@ import { DataTable } from "../src";
 import { cards } from "../src/cards";
 import VuetifyButton from "../src/controls/VuetifyButton.vue";
 import { savedViews, SavedViewsPanel } from "../src/saved-views";
+import { search } from "../src/search";
 
 const initial: readonly SavedView[] = [
   { name: "First", search: "q=Ada", isDefault: true },
@@ -35,6 +36,7 @@ function store(): SavedViewsStore {
   };
 }
 const features = [
+  search(),
   cards(),
   savedViews({ storageKey: "menu-browser", store: store() }),
 ];

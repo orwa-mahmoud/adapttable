@@ -3,6 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { useQuerySource } from "@adapttable/vue";
+import type { createAdapterSearchFeature } from "@adapttable/vue/adapter";
 import type { cards, filters, headerFilters } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 import { effectScope, shallowRef } from "vue";
@@ -18,6 +19,8 @@ import {
 
 /** A Vue kit as the shared empty-under-header suite drives it. */
 export interface VueEmptyUnderHeaderKit extends VueKitTable {
+  /** The kit's `search`. */
+  readonly search: ReturnType<typeof createAdapterSearchFeature>;
   /** The kit's `cards`. */
   readonly cards: typeof cards;
   /** The kit's filters factory. */
@@ -235,8 +238,11 @@ export function emptyUnderHeaderTests(
     });
 
     it.each<[string, Record<string, unknown>]>([
-      ["without header filters", { features: [] }],
-      ["on cards", { features: [kit.cards()], forceMobile: true }],
+      ["without header filters", { features: [kit.search()] }],
+      [
+        "on cards",
+        { features: [kit.cards(), kit.search()], forceMobile: true },
+      ],
     ])("shows the empty view alone %s", async (_where, props) => {
       const { root } = await mount({
         ...props,
