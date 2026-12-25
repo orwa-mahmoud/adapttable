@@ -29,7 +29,7 @@ const LINES: Line[] = [
       [rowKey]="rowKey"
       [urlSync]="false"
       [forceMobile]="false"
-      [defaults]="{ sortBy: 'total', sortDir: 'asc' }"
+      [defaults]="{ sortLevels: [{ key: 'total', dir: 'asc' }] }"
     />
   `,
 })

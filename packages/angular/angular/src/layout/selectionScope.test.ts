@@ -108,8 +108,7 @@ describe("shell selection scope", () => {
       ...current,
       page: 2,
       limit: 50,
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       extra: { city: "London", team: "Core" },
     }));
     await fixture.whenStable();

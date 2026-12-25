@@ -157,7 +157,7 @@ export function rowRekeyTests(
         data: this.rows,
         columns: COLUMNS,
         urlSync: false,
-        defaults: { sortBy: "name", limit: 1 },
+        defaults: { sortLevels: [{ key: "name", dir: "asc" }], limit: 1 },
       });
       readonly source = signal(this.server);
       readonly onSelectionChange = vi.fn();

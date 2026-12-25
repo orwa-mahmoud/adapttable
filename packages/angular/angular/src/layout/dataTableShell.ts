@@ -1805,8 +1805,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       layout: table.layout(),
       labels: table.labels(),
       dir: table.dir(),
-      sortBy: table.sortBy(),
-      sortDir: table.sortDir(),
+      sortLevels: table.sortLevels(),
       onAutoSize: () => {
         table.autoSizeColumns(root());
       },
@@ -1814,7 +1813,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         table.autoSizeColumn(root(), key);
       },
       onSortColumn: (key, dir) => {
-        table.source().setSort(key, dir);
+        table.source().setSortLevels([{ key, dir }]);
       },
       onRenameColumn: featureOptions.onColumnRename
         ? table.layout().setName

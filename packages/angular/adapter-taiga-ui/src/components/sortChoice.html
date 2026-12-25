@@ -10,9 +10,9 @@
         data-taiga-part="sort-select"
         data-adapttable-part="sort-select"
         [attr.aria-label]="v.table.labels().sortBy"
-        [ngModel]="v.table.sortBy() ?? ''"
+        [ngModel]="sorted()?.key ?? ''"
         [ngModelOptions]="{ standalone: true }"
-        (ngModelChange)="sortBy($event ?? '')"
+        (ngModelChange)="choose($event ?? '')"
       /><tui-data-list *tuiDropdown>
         <button tuiOption type="button" value="">—</button>
         @for (option of options(); track option.value) {
@@ -30,16 +30,16 @@
       appearance="secondary"
       type="button"
       data-adapttable-part="sort-direction"
-      [disabled]="!v.table.sortBy()"
+      [disabled]="!sorted()"
       [attr.aria-label]="
-        v.table.sortDir() === 'desc'
+        sorted()?.dir === 'desc'
           ? v.table.labels().sortAscending
           : v.table.labels().sortDescending
       "
-      (click)="sortDirection()"
+      (click)="reverse()"
     >
       {{
-        v.table.sortDir() === "desc"
+        sorted()?.dir === "desc"
           ? v.table.labels().sortAscending
           : v.table.labels().sortDescending
       }}

@@ -11,9 +11,9 @@
         'data-adapttable-part': 'sort-select',
       }"
       [adaptAttrsTarget]="sortInput"
-      [ngModel]="v.table.sortBy() ?? ''"
+      [ngModel]="sorted()?.key ?? ''"
       [ngModelOptions]="{ standalone: true }"
-      (ngModelChange)="sortBy($event)"
+      (ngModelChange)="choose($event)"
     >
       <nz-option nzValue="" nzLabel="—" />
       @for (option of options(); track option.value) {
@@ -26,16 +26,16 @@
       nz-button
       type="button"
       data-adapttable-part="sort-direction"
-      [disabled]="!v.table.sortBy()"
+      [disabled]="!sorted()"
       [attr.aria-label]="
-        v.table.sortDir() === 'desc'
+        sorted()?.dir === 'desc'
           ? v.table.labels().sortAscending
           : v.table.labels().sortDescending
       "
-      (click)="sortDirection()"
+      (click)="reverse()"
     >
       {{
-        v.table.sortDir() === "desc"
+        sorted()?.dir === "desc"
           ? v.table.labels().sortAscending
           : v.table.labels().sortDescending
       }}
