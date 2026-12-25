@@ -281,14 +281,14 @@ export function GroupingPanelChrome<TRow>({
               style={{ display: "inline-flex", alignItems: "center" }}
               {...(mobile ? {} : ontoChip(index))}
             >
-              {!mobile ? (
+              {mobile ? null : (
                 <DropZone
                   label={labels.groupingDropColumns}
                   empty={false}
                   {...boundary(index)}
                   data-adapttable-part="grouping-drop-zone"
                 />
-              ) : null}
+              )}
               <Chip
                 label={label}
                 level={index + 1}

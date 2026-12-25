@@ -555,17 +555,17 @@ export function BatchEditBarChrome<TRow>({
   return (
     <PendingBar className={className} busy={busy}>
       <output data-adapttable-part="batch-edit-count">{model.count}</output>
-      {model.conflictMessage !== undefined ? (
-        <output data-adapttable-part="batch-edit-conflict">
-          {model.conflictMessage}
-        </output>
-      ) : (
+      {model.conflictMessage === undefined ? (
         <Button
           label={model.saveLabel}
           part="batch-edit-save"
           className={buttonClassName}
           onClick={batch.saveAll}
         />
+      ) : (
+        <output data-adapttable-part="batch-edit-conflict">
+          {model.conflictMessage}
+        </output>
       )}
       <Button
         label={model.cancelLabel}

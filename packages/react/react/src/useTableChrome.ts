@@ -84,9 +84,9 @@ export function useTableChrome<TRow>(
     [flattened.leaves, props.locale]
   );
   const persistedColumnNames =
-    props.columnLayout !== undefined
-      ? props.columnLayout.names
-      : props.defaultColumnLayout?.names;
+    props.columnLayout === undefined
+      ? props.defaultColumnLayout?.names
+      : props.columnLayout.names;
   const resolvedColumns = useMemo(
     () => applyReactColumnNames(declaredColumns, persistedColumnNames),
     [declaredColumns, persistedColumnNames]

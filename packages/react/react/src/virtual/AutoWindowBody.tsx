@@ -66,7 +66,7 @@ function useMountedInBrowser(): boolean {
 function hostDrawsRows<TRow>({ views }: TableChrome<TRow>): boolean {
   return (
     views !== undefined &&
-    !BUILT_IN_VIEW_MODES.some((mode) => mode === views.mode)
+    !(BUILT_IN_VIEW_MODES as readonly string[]).includes(views.mode)
   );
 }
 
