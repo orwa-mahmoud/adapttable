@@ -96,11 +96,15 @@ selectors). `SearchIcon` and `FiltersIcon` are also exported for reuse.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/unstyled/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: react/tailwind grouping filtering editing columns pivot -->
+<!-- clips: react/tailwind grouping mobile-cards filtering editing columns pivot -->
 
 **Grouping**: fold the groups and change their order
 
 [![Tailwind data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/react/tailwind/grouping-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/tailwind/grouping/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Tailwind data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/react/tailwind/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/react/demo/tailwind/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 

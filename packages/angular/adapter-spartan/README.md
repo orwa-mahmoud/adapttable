@@ -82,11 +82,15 @@ edits, additions, deletes and reorders call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/spartan/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: angular/spartan columns editing filtering grouping pivot -->
+<!-- clips: angular/spartan columns mobile-cards editing filtering grouping pivot -->
 
 **Columns**: hide a column, show it again, drag another one wider
 
 [![Spartan data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/angular/spartan/columns-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/spartan/columns/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Spartan data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/angular/spartan/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/spartan/mobile-cards/)
 
 **Editing**: double-click a cell, change it, undo it
 

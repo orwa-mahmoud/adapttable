@@ -68,11 +68,15 @@ stay yours: edits, reorders and row actions call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/headless-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/headless-ui grouping filtering columns editing pivot -->
+<!-- clips: vue/headless-ui grouping mobile-cards filtering columns editing pivot accessibility -->
 
 **Grouping**: fold the groups and change their order
 
 [![Headless UI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/headless-ui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/headless-ui/grouping/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Headless UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/headless-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/headless-ui/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
@@ -89,6 +93,10 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 **Pivot**: add a field to the rows, fold a group, remove the field
 
 [![Headless UI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/headless-ui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/headless-ui/pivot/)
+
+**Accessibility**: move through the cells with the arrow keys
+
+[![Headless UI data table: the focus walks the cells while the page lists each screen reader announcement](https://adapttable-media.orwamahmoud.com/vue/headless-ui/accessibility-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/headless-ui/accessibility/)
 
 <!-- /clips -->
 

@@ -68,11 +68,15 @@ stay yours: edits, reorders and row actions call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/shadcn-vue/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/shadcn-vue filtering columns editing grouping pivot -->
+<!-- clips: vue/shadcn-vue filtering mobile-cards columns editing grouping pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![shadcn-vue data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/shadcn-vue/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![shadcn-vue data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/shadcn-vue/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/shadcn-vue/mobile-cards/)
 
 **Columns**: hide a column, show it again, drag another one wider
 
