@@ -136,7 +136,10 @@ it("keeps an open cell draft and saves it through the handler declared last", as
 
 it("keeps an open row edit", async () => {
   const { remake, settle } = await mount((version) => [
-    rowEditing<Person>(report("save", version)),
+    // Written inline, so the record is another object each time.
+    rowEditing<Person>(report("save", version), {
+      rowEditIcons: { begin: false },
+    }),
   ]);
   document
     .querySelector<HTMLElement>(

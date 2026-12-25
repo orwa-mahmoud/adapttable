@@ -29,10 +29,11 @@ import { AdaptMobileCardsModel } from "./mobileCardsModel";
  * `card` wraps one card's interior. Absent, the interior is the card. Its
  * context holds the whole interior as `content`, and the same interior in
  * regions a kit's own card can place: `controls` (tree toggle, select,
- * detail toggle), `title` (the row's first field without a label, or `null`),
- * `body` (the other fields, or the host's own card), `footer` (reorder
- * buttons and row actions) and `detail`, each a template, with `selected`
- * and `expanded` beside them. A kit draws `content`, or the regions, never
+ * detail toggle), `title` (the row's first field without a label), `body`
+ * (the other fields, or the host's own card), `footer` (reorder buttons and
+ * row actions) and `detail` (an open row's), with `selected` and `expanded`
+ * beside them. Each region is a template, or `null` when the card has nothing
+ * for it; `body` always has one. A kit draws `content`, or the regions, never
  * both.
  * `field` replaces one field row. Absent, the row is the shared div.
  *

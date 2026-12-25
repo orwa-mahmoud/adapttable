@@ -467,3 +467,46 @@ it("keeps a running export when the features are declared again", async () => {
     expect(message()).toBe("Run of 2");
   });
 });
+
+it("hands plugins the registered commands, until the palette is turned off", async () => {
+  let runtime: { readonly view: () => unknown } | undefined;
+  const palette = () =>
+    (
+      runtime!.view() as
+        | { commandPalette?: { commands: readonly { key: string }[] } }
+        | undefined
+    )?.commandPalette?.commands.map((command) => command.key);
+  const reader: AdaptTableFeature = {
+    id: "reader",
+    mount: (context) => {
+      runtime = context.runtime;
+    },
+  };
+  const plugin: AdaptTableFeature = {
+    id: "plugin",
+    setup: (host) => {
+      host.registerCommand({
+        key: "refresh",
+        label: "Refresh",
+        onSelect: () => undefined,
+      });
+    },
+  };
+  const { fixture, settle } = await mountItems({
+    rows: [{ id: "a", name: "Ada", team: "Core" }],
+    features: [reader],
+  });
+  expect(palette()).toBeUndefined();
+
+  fixture.componentRef.setInput("features", [reader, plugin]);
+  await settle();
+  expect(palette()).toEqual(["refresh"]);
+
+  fixture.componentRef.setInput("features", [
+    reader,
+    plugin,
+    { id: "no-palette", apply: () => ({ commandPalette: false }) },
+  ]);
+  await settle();
+  expect(palette()).toBeUndefined();
+});

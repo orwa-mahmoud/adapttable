@@ -106,6 +106,34 @@ describe("injectFindShortcut", () => {
     expect(open).toHaveBeenCalledOnce();
   });
 
+  it("follows the last press where nothing in the table takes focus", () => {
+    const fixture = TestBed.createComponent(ShortcutHost);
+    document.body.append(fixture.nativeElement as HTMLElement);
+    fixture.detectChanges();
+    const open = vi.fn();
+    fixture.componentInstance.open.set(open);
+    fixture.detectChanges();
+    const press = (target: Element) =>
+      target.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    const find = () => {
+      const event = new KeyboardEvent("keydown", {
+        key: "f",
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      document.body.dispatchEvent(event);
+      return event;
+    };
+    press(document.querySelector("#root")!);
+    expect(find().defaultPrevented).toBe(true);
+    expect(open).toHaveBeenCalledOnce();
+
+    press(document.body);
+    expect(find().defaultPrevented).toBe(false);
+    expect(open).toHaveBeenCalledOnce();
+  });
+
   it("does nothing while find is off", () => {
     const fixture = TestBed.createComponent(ShortcutHost);
     fixture.detectChanges();

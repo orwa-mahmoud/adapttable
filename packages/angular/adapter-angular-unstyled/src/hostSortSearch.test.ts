@@ -106,6 +106,13 @@ describe("host-drawn sort and search controls", () => {
     await fixture.whenStable();
     expect(host.sort.direction()).toBe("desc");
     expect(ids(root)).toEqual(["1", "3", "2"]);
+
+    host.sort.clear();
+    await fixture.whenStable();
+    expect(host.sort.value()).toBeUndefined();
+    expect(host.sort.direction()).toBeUndefined();
+    expect(ids(root)).toEqual(["1", "2", "3"]);
+    expect(adapter.getSearch()).not.toContain("sortBy=");
   });
 
   it("search after the debounce, follow an outside change and clear at once", async () => {

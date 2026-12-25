@@ -1,4 +1,5 @@
 import {
+  type AdaptTableFeature,
   applyRowPatches,
   type CellEditHandler,
   type ColumnDef,
@@ -11,7 +12,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component, signal } from "@angular/core";
+import { Component, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
@@ -32,8 +33,10 @@ export function rowRekeyTests(
     cellNavigation,
     editHistory,
     editing,
+    rowDetail,
     rowPinning,
     selection,
+    tree,
     undoRedoButtons,
   } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
@@ -171,6 +174,44 @@ export function rowRekeyTests(
       ];
     }
 
+    @Component({ template: `<p class="notes">Notes on {{ row().name }}</p>` })
+    class Notes {
+      readonly row = input.required<Person>();
+    }
+
+    @Component({
+      imports: [AdaptDataTable],
+      template: `
+        <adapt-data-table
+          [data]="rows()"
+          [columns]="columns"
+          [rowKey]="rowKey"
+          [urlSync]="false"
+          [forceMobile]="false"
+          [features]="features()"
+        />
+      `,
+    })
+    class OpenHost {
+      readonly rows = signal<readonly Person[]>(PEOPLE);
+      readonly columns = COLUMNS;
+      readonly rowKey = rowKey;
+      readonly features = input<readonly AdaptTableFeature[]>([]);
+    }
+
+    /** A table whose first row is open, before and after its new id. */
+    async function openThenRekey(features: readonly AdaptTableFeature[]) {
+      const fixture = TestBed.createComponent(OpenHost);
+      fixture.componentRef.setInput("features", features);
+      document.body.append(fixture.nativeElement as HTMLElement);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      return async () => {
+        fixture.componentInstance.rows.set(rekeyed);
+        await fixture.whenStable();
+      };
+    }
+
     async function mount() {
       const fixture = TestBed.createComponent(Host);
       document.body.append(fixture.nativeElement as HTMLElement);
@@ -254,6 +295,39 @@ export function rowRekeyTests(
         await fixture.whenStable();
         expect(host.endless().rows.map((row) => row.id)).toEqual(["1", "2b"]);
         expect(host.onSelectionChange).toHaveBeenLastCalledWith(["2b"]);
+      });
+
+      it("keeps its detail open, and tells the host its new id", async () => {
+        const onExpandedRowIdsChange = vi.fn();
+        const rekey = await openThenRekey([
+          rowDetail<Person>(Notes, {
+            defaultExpandedRowIds: ["1"],
+            onExpandedRowIdsChange,
+          }),
+        ]);
+        expect(document.querySelectorAll(".notes")).toHaveLength(1);
+        await rekey();
+        expect(document.querySelector(".notes")?.textContent).toBe(
+          "Notes on Ada"
+        );
+        expect(onExpandedRowIdsChange.mock.calls).toEqual([[["1b"]]]);
+      });
+
+      it("keeps its branch open in a tree", async () => {
+        const child: Person = { id: "11", name: "Linus" };
+        const rekey = await openThenRekey([
+          tree<Person>({
+            getChildren: (row) => (row.name === "Ada" ? [child] : undefined),
+            defaultExpandedIds: ["1"],
+          }),
+        ]);
+        const names = () =>
+          [...document.querySelectorAll<HTMLElement>("tr[data-row-id]")].map(
+            (row) => row.dataset["rowId"]
+          );
+        expect(names()).toEqual(["1", "11", "2"]);
+        await rekey();
+        expect(names()).toEqual(["1b", "11", "2"]);
       });
 
       it("asks the host to move its selection and its pin", async () => {

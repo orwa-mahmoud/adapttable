@@ -115,6 +115,25 @@ describe("AdaptSlot", () => {
   });
 });
 
+describe("AdaptSlot outside a table", () => {
+  it("names the slot and the input it needs", () => {
+    @Component({
+      imports: [AdaptSlot],
+      template: `<ng-container
+        [adaptSlot]="slot"
+        [adaptSlotProps]="{ text: 'Hello' }"
+      />`,
+    })
+    class Loose {
+      readonly slot = LABEL;
+    }
+    const fixture = TestBed.createComponent(Loose);
+    expect(() => {
+      fixture.detectChanges();
+    }).toThrow(/"label" needs \[adaptSlotTable\]/);
+  });
+});
+
 describe("AdaptControl", () => {
   it("draws the kit's component, and redraws when it changes", async () => {
     const { fixture, host, element } = await mount();

@@ -187,6 +187,7 @@ export function viewsTests(
       ],
       template: `
         <ng-template #list let-view>
+          {{ note(view) }}
           @if (view.virtual; as virtual) {
             <div [adaptViewItems]="view">
               <div [style.height.px]="virtual.before"></div>
@@ -244,6 +245,13 @@ export function viewsTests(
       `,
     })
     class Layout {
+      /** The view the layout was last drawn with. */
+      drawn: CustomLayoutView<Invoice> | undefined;
+      /** Keep the view for the test; it draws nothing. */
+      note(view: CustomLayoutView<Invoice>): string {
+        this.drawn = view;
+        return "";
+      }
       readonly limit = input<number | undefined>(undefined);
       readonly defaults = computed(() => {
         const limit = this.limit();
@@ -395,6 +403,16 @@ export function viewsTests(
         );
         await until(fixture, () => adapter.getSearch().includes("active=r6"));
         expect(host.modes.activeRowId()).toBe("r6");
+        expect(host.modes.mode()).toBe("list");
+        // The page's own control moves the active row as a press on it does.
+        host.modes.setActiveRow("r5");
+        await until(
+          fixture,
+          () => item(3).getAttribute("aria-current") === "true"
+        );
+        expect(item(2).getAttribute("aria-current")).not.toBe("true");
+        host.modes.setActiveRow("r6");
+        await until(fixture, () => host.modes.activeRowId() === "r6");
         expect(root.querySelector(kitSelector("toolbar"))).not.toBeNull();
         host.modes.setMode("table");
         await until(fixture, () => root.querySelector("thead") !== null);
@@ -435,12 +453,66 @@ export function viewsTests(
         expect(item(0).getAttribute("aria-current")).toBeNull();
       });
 
+      it("leaves keys pressed in a control inside an item to that control", async () => {
+        const { fixture, root, item } = await layout("view=list");
+        const inner = root.querySelector<HTMLButtonElement>("article button")!;
+        for (const name of ["Enter", " ", "ArrowDown"]) {
+          const event = new KeyboardEvent("keydown", {
+            key: name,
+            bubbles: true,
+            cancelable: true,
+          });
+          inner.focus();
+          inner.dispatchEvent(event);
+          expect(event.defaultPrevented).toBe(false);
+        }
+        await settle(fixture);
+        expect(document.activeElement).toBe(inner);
+        expect(item(0).getAttribute("aria-current")).toBeNull();
+        expect(item(0).getAttribute("data-selected")).toBeNull();
+      });
+
+      it("moves by the reading direction, and leaves other keys to the page", async () => {
+        const { root, item } = await layout("view=list");
+        const typed = new KeyboardEvent("keydown", {
+          key: "a",
+          bubbles: true,
+          cancelable: true,
+        });
+        item(0).focus();
+        item(0).dispatchEvent(typed);
+        expect(typed.defaultPrevented).toBe(false);
+        expect(document.activeElement).toBe(item(0));
+        root.querySelector(kitSelector("root"))!.setAttribute("dir", "rtl");
+        key(item(0), "ArrowLeft");
+        expect(document.activeElement).toBe(item(1));
+      });
+
       it("renders a cell exactly as the table cell does", async () => {
         const { fixture, root } = await layout("view=list");
         const amount = () =>
           root.querySelector("[data-amount='r2']")?.textContent?.trim();
         await until(fixture, () => amount() === "$30.00");
         expect(amount()).toBe("$30.00");
+      });
+
+      it("lets a layout's own control select a row, and names a column no cell has", async () => {
+        const { fixture, host, item } = await layout("view=list");
+        const row = INVOICES[1]!;
+        expect(host.drawn!.selection!.isSelected(row)).toBe(false);
+        host.drawn!.selection!.toggle(row);
+        await until(
+          fixture,
+          () => item(1).getAttribute("data-selected") === ""
+        );
+        expect(host.drawn!.selection!.isSelected(row)).toBe(true);
+
+        const warned = vi.spyOn(console, "warn").mockReturnValue(undefined);
+        expect(host.drawn!.cell(row, "vendor")).toBeUndefined();
+        expect(warned.mock.calls.flat().join(" ")).toMatch(
+          /cell\(row, "vendor"\) names no column.*customer.*amount/
+        );
+        warned.mockRestore();
       });
 
       it("draws every row with no window without virtualize(), or on a paged table with it", async () => {
@@ -614,6 +686,26 @@ export function viewsTests(
             document.activeElement ===
             root.querySelector("[data-adapttable-item-index='1999']")
         );
+        expect(
+          root.querySelectorAll("[data-adapttable-part='view-item']").length
+        ).toBeLessThan(200);
+      });
+
+      it("scrolls to a row a layout asks for", async () => {
+        stubLayout(() => 960);
+        const { fixture, root, host } = await layout("view=list", {
+          rows: MANY,
+          paginationMode: "infinite",
+          maxHeight: 400,
+          windowed: true,
+          limit: 2000,
+        });
+        const asked = () =>
+          root.querySelector("[data-adapttable-item-index='1500']");
+        await until(fixture, () => viewPart(root, "view-line") !== null);
+        expect(asked()).toBeNull();
+        host.drawn!.virtual!.scrollToIndex(1500);
+        await until(fixture, () => asked() !== null);
         expect(
           root.querySelectorAll("[data-adapttable-part='view-item']").length
         ).toBeLessThan(200);

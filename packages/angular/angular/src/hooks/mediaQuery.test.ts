@@ -51,6 +51,28 @@ describe("injectMediaQuery", () => {
     expect(reduced()).toBe(false);
   });
 
+  it("stays still when the reader asks for less motion, whatever a UI library says", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ADAPTTABLE_KIT_MOTION_OFF,
+          useValue: signal(false).asReadonly(),
+        },
+      ],
+    });
+    const reduced = TestBed.runInInjectionContext(() =>
+      injectPrefersReducedMotion()
+    );
+    expect(reduced()).toBe(true);
+    TestBed.resetTestingModule();
+  });
+
   it("stays still when a UI library turns motion off", () => {
     vi.stubGlobal("matchMedia", undefined);
     TestBed.resetTestingModule();

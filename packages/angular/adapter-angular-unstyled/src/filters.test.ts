@@ -296,6 +296,22 @@ describe("the unstyled Angular filters", () => {
     expect(part("filters-popover")).toBeNull();
   });
 
+  it("stays closed on the click whose own press closed it", async () => {
+    const { part, openFilters, settle } = await mount();
+    const button = part<HTMLButtonElement>("filters-button")!;
+    await openFilters();
+    // A library that closes on the press leaves the click to come after it.
+    button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await settle();
+    button.click();
+    await settle();
+    expect(part("filters-popover")).toBeNull();
+    button.click();
+    await settle();
+    expect(part("filters-popover")).not.toBeNull();
+  });
+
   it("filters by text, and counts and chips what is set", async () => {
     const { part, parts, ids, field, type, openFilters } = await mount();
     await openFilters();

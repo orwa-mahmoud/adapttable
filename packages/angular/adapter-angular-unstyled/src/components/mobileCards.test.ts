@@ -268,6 +268,33 @@ describe("card structure", () => {
     ).toEqual(["Budget"]);
     expect(body?.textContent).not.toContain("Ada");
   });
+
+  it("draws a card's foot and detail only once the row has something for them", async () => {
+    const { fixture, settle } = await mount({ selectable: false });
+    const foot = () =>
+      part("card").querySelector(".adapt-unstyled-card-footer");
+    expect(foot()).toBeNull();
+    expect(parts("card-detail")).toHaveLength(0);
+
+    fixture.componentRef.setInput("features", [
+      rowActions<Person>([
+        { key: "edit", label: "Edit", onClick: () => undefined },
+      ]),
+      rowDetail<Person>(Detail),
+    ]);
+    await settle();
+    expect(parts("action-button", foot()!)).toHaveLength(1);
+    expect(parts("card-detail")).toHaveLength(0);
+
+    part("expand-button").click();
+    await settle();
+    expect(part("card-detail").textContent).toContain("Details for Ada");
+
+    fixture.componentRef.setInput("features", []);
+    await settle();
+    expect(foot()).toBeNull();
+    expect(parts("card-detail")).toHaveLength(0);
+  });
 });
 
 describe("card list layout", () => {
