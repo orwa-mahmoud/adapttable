@@ -1,6 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import type { RowPinState } from "@adapttable/core/binding";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
-import { buildAgentContext, rowProvenance } from "./context";
+import {
+  type AgentContextInputs,
+  buildAgentContext,
+  rowProvenance,
+} from "./context";
 import { agentPagination } from "./pagination";
 import { createAgentSession } from "./session";
 import type { AgentColumn, AgentObservation, AgentSession } from "./types";
@@ -307,14 +312,14 @@ describe("the view state", () => {
       limit: 25,
       search: "",
       pinnedColumns: { name: "start" as const },
-      pinnedRows: { top: ["r1"] },
+      pinnedRows: { top: ["r1"], bottom: [] },
       hiddenColumns: ["salary"],
       columnOrder: ["salary", "name"],
     };
 
     expect(buildAgentContext(tableSession(), {}, { view }).view).toMatchObject({
       pinnedColumns: { name: "start" },
-      pinnedRows: { top: ["r1"] },
+      pinnedRows: { top: ["r1"], bottom: [] },
       hiddenColumns: ["salary"],
       columnOrder: ["salary", "name"],
     });
@@ -353,6 +358,21 @@ describe("the view state", () => {
     );
 
     expect(context.view.filters).toEqual({ status: "Active" });
+  });
+
+  it("carries the pinned rows as the two lists the table holds", () => {
+    const pinnedRows: RowPinState = { top: ["r1"], bottom: ["r9"] };
+    const context = buildAgentContext(
+      tableSession(),
+      {},
+      { view: { pinnedRows } }
+    );
+    expect(context.view.pinnedRows).toEqual({ top: ["r1"], bottom: ["r9"] });
+    // A host that hands over another shape is told at compile time, so the
+    // model never reads pins it cannot name an edge for.
+    expectTypeOf<
+      NonNullable<AgentContextInputs["view"]>["pinnedRows"]
+    >().toEqualTypeOf<RowPinState | undefined>();
   });
 });
 

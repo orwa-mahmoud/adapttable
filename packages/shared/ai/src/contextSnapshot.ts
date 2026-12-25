@@ -109,7 +109,8 @@ export interface AgentContextView {
   /** Filter state, with excluded keys already removed. */
   readonly filters?: Readonly<Record<string, unknown>>;
   readonly pinnedColumns?: Readonly<Record<string, unknown>>;
-  readonly pinnedRows?: RowPinState | Readonly<Record<string, unknown>>;
+  /** The pinned rows, as the ids held at each edge. */
+  readonly pinnedRows?: RowPinState;
   readonly hiddenColumns?: readonly string[];
   readonly columnOrder?: readonly string[];
   /** The view mode shown, when the table composes `views`. */
