@@ -1,7 +1,7 @@
 import {
   createRowActionIcons,
-  createRowEditIcons,
   pathGlyph,
+  rowEditIconsIn,
   verticalDotsGlyph,
 } from "@adapttable/react/adapter";
 import type { CSSProperties, ReactNode } from "react";
@@ -146,25 +146,6 @@ export const UnpinRowIcon = /* @__PURE__ */ pathGlyph<IconProps>(
 export const MoreVerticalIcon =
   /* @__PURE__ */ verticalDotsGlyph<IconProps>(Svg);
 
-/** Pencil — the control that opens a row for editing. */
-export const EditRowIcon = /* @__PURE__ */ pathGlyph<IconProps>(
-  Svg,
-  "M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z",
-  "M13.5 6.5l4 4"
-);
-
-/** Check mark — the row-mode save control. */
-export const SaveRowIcon = /* @__PURE__ */ pathGlyph<IconProps>(
-  Svg,
-  "M5 12.5l4.5 4.5L19 7.5"
-);
-
-/** Cross — the row-mode cancel control. */
-export const CancelRowIcon = /* @__PURE__ */ pathGlyph<IconProps>(
-  Svg,
-  "M6 6l12 12M18 6L6 18"
-);
-
 /** A row action's glyph: the host's `icon`, else this kit's for its key. */
 export const iconForRowAction = /* @__PURE__ */ createRowActionIcons({
   Duplicate: DuplicateRowIcon,
@@ -175,8 +156,4 @@ export const iconForRowAction = /* @__PURE__ */ createRowActionIcons({
 });
 
 /** The glyph of a row's edit, save or cancel control, by its part. */
-export const iconForRowEditPart = /* @__PURE__ */ createRowEditIcons({
-  Edit: EditRowIcon,
-  Save: SaveRowIcon,
-  Cancel: CancelRowIcon,
-});
+export const iconForRowEditPart = /* @__PURE__ */ rowEditIconsIn(Svg);

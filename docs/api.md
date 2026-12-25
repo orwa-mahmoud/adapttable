@@ -3433,7 +3433,8 @@ callback; call neither during render),
 itself when a new question arrives, such as a move that needs confirming),
 `createRowActionIcons(glyphs)` with `RowActionGlyphs` and
 `createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
-control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`,
+control: the host's own first, then the kit's), `rowEditIconsIn(Frame)` (the
+same with the shared pencil, check mark and cross), `pathGlyph(Frame, ...paths)`,
 `dotsGlyph(Frame, ...centers)` and `verticalDotsGlyph(Frame)` (a glyph of
 paths, of dots, or of the three dots of a "more" button, in the kit's own SVG
 frame),

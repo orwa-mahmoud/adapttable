@@ -11,6 +11,7 @@ import {
   createRowEditIcons,
   dotsGlyph,
   pathGlyph,
+  rowEditIconsIn,
   verticalDotsGlyph,
 } from "./rowGlyphs";
 
@@ -104,5 +105,20 @@ describe("createRowEditIcons", () => {
 
   it("shows the caption when the host turns the icon off", () => {
     expect(iconFor("row-edit-save", false)).toBeUndefined();
+  });
+});
+
+describe("rowEditIconsIn", () => {
+  it("draws a different glyph for each control, in the kit's frame", () => {
+    const iconFor = rowEditIconsIn(Frame);
+    const drawn = ["row-edit-begin", "row-edit-save", "row-edit-cancel"].map(
+      (part) => {
+        const { container } = render(<>{iconFor(part)}</>);
+        expect(container.querySelector("svg")).toHaveAttribute("width", "16");
+        return container.innerHTML;
+      }
+    );
+    expect(new Set(drawn).size).toBe(3);
+    expect(iconFor("row-edit-save", "mine")).toBe("mine");
   });
 });

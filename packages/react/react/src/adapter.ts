@@ -862,6 +862,7 @@ export {
   createRowEditIcons,
   dotsGlyph,
   pathGlyph,
+  rowEditIconsIn,
   verticalDotsGlyph,
 } from "./rows/rowGlyphs";
 export type { RowPinningState, RowPinSide } from "./rows/rowPinning";

@@ -155,3 +155,27 @@ export function createRowEditIcons(
     return (icon as ReactNode | undefined) ?? (Glyph && <Glyph />);
   };
 }
+
+/**
+ * {@link createRowEditIcons} with the shared drawings, a pencil, a check mark
+ * and a cross, in the kit's own SVG frame.
+ *
+ * @param Frame - The kit's frame, 24 units across.
+ * @returns The lookup of a row-mode control's glyph.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function rowEditIconsIn(
+  Frame: ComponentType<{ children: ReactNode }>
+): (part: string, icon?: unknown) => ReactNode {
+  return createRowEditIcons({
+    Edit: pathGlyph<object>(
+      Frame,
+      "M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z",
+      "M13.5 6.5l4 4"
+    ),
+    Save: pathGlyph<object>(Frame, "M5 12.5l4.5 4.5L19 7.5"),
+    Cancel: pathGlyph<object>(Frame, "M6 6l12 12M18 6L6 18"),
+  });
+}

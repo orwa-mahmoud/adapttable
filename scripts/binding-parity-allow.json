@@ -1147,6 +1147,7 @@
         "rowClickProps": "Core name React kits import through `@adapttable/react/adapter`; Vue kits render through the binding's Chrome components and their slots, and do not need it",
         "rowEditConflict": "Core name React kits import through `@adapttable/react/adapter`; Vue kits render through the binding's Chrome components and their slots, and do not need it",
         "rowEditControls": "Core name `@adapttable/react/adapter` serves React kit authors, documented in the API reference; Vue kits render through the binding's Chrome components and their slots, and do not need it",
+        "rowEditIconsIn": "Builder of a part React's kits share, drawn with each kit's own components; Vue and Angular kits fill the same role in their own way",
         "rowEditingSignature": "Core name `@adapttable/react/adapter` serves React kit authors, documented in the API reference; Vue kits render through the binding's Chrome components and their slots, and do not need it",
         "rowFlashSignature": "Core name `@adapttable/react/adapter` serves React kit authors, documented in the API reference; Vue kits render through the binding's Chrome components and their slots; Angular kits extend AdaptDesktopStructure and bind its templates, and do not need it",
         "rowIsDirty": "Core name React kits import through `@adapttable/react/adapter`; Vue kits render through the binding's Chrome components and their slots, and do not need it",
