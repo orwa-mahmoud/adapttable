@@ -1,5 +1,14 @@
 # @adapttable/core
 
+## 5.0.1
+
+### Patch Changes
+
+- 4ff2e7b: An export the table sends to a server (`fetchAll` or `request`) carries the nested AND/OR filters and the complete multi-sort chain as `query.filterTree` and `query.sortLevels`, so the file holds the rows on screen, in their order. No export query, `onExportAll` included, sends a filter condition that is still waiting for a value.
+- 06a3513: The fill handle continues a decimal series: 0.1, 0.2, 0.3 fills 0.4, 0.5, 0.6 instead of repeating, and no filled value carries binary noise such as 0.30000000000000004.
+- 8214422: `ROUND` in a table formula rounds halves away from zero, as spreadsheets do: `ROUND(-2.5, 0)` is `-3`, not `-2`. It also rounds a decimal as it is written, so `ROUND(1.005, 2)` is `1.01`, not `1`.
+- 54e9ab7: Cell navigation keeps its one Tab stop when a page change, a filter or a hidden column removes the active cell: the nearest cell left takes over. Before, the table was left with no cell in the Tab order.
+
 ## 5.0.0
 
 ### Major Changes

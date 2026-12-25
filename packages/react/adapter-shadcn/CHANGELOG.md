@@ -1,5 +1,13 @@
 # @adapttable/shadcn
 
+## 5.0.1
+
+### Patch Changes
+
+- Updated dependencies [54e9ab7]
+  - @adapttable/react@3.0.1
+  - @adapttable/unstyled@5.0.1
+
 ## 5.0.0
 
 ### Major Changes

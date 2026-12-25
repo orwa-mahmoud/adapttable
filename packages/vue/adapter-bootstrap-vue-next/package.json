@@ -1,6 +1,6 @@
 {
   "name": "@adapttable/bootstrap-vue-next",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "BootstrapVue Next data table controls for the AdaptTable Vue binding — sorting, filters, editing, grouping, responsive cards, URL state and RTL.",
   "keywords": [
     "vue",
@@ -28,7 +28,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "dependencies": {
-    "@adapttable/vue": "0.12.1"
+    "@adapttable/vue": "0.12.2"
   },
   "peerDependencies": {
     "bootstrap": "^5.3.0",

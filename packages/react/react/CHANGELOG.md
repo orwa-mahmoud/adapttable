@@ -1,5 +1,17 @@
 # @adapttable/react
 
+## 3.0.1
+
+### Patch Changes
+
+- 54e9ab7: Cell navigation keeps its one Tab stop when a page change, a filter or a hidden column removes the active cell: the nearest cell left takes over. Before, the table was left with no cell in the Tab order.
+- Updated dependencies [4ff2e7b]
+- Updated dependencies [06a3513]
+- Updated dependencies [8214422]
+- Updated dependencies [54e9ab7]
+  - @adapttable/core@5.0.1
+  - @adapttable/i18n@4.0.8
+
 ## 3.0.0
 
 ### Major Changes

@@ -1,5 +1,15 @@
 # @adapttable/ai
 
+## 0.10.1
+
+### Patch Changes
+
+- Updated dependencies [4ff2e7b]
+- Updated dependencies [06a3513]
+- Updated dependencies [8214422]
+- Updated dependencies [54e9ab7]
+  - @adapttable/core@5.0.1
+
 ## 0.10.0
 
 ### Minor Changes

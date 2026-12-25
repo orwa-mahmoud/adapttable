@@ -1,5 +1,11 @@
 # @adapttable/ant-design-vue
 
+## 0.4.3
+
+### Patch Changes
+
+- @adapttable/vue@0.12.2
+
 ## 0.4.2
 
 ### Patch Changes
