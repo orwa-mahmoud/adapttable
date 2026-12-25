@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -37,6 +38,7 @@ function mount(extra: Partial<DataTableProps<Row>> = {}) {
         urlSync: false,
         forceMobile: false,
         features: [
+          cards(),
           cellNavigation(),
           columnSelectionCheckbox(),
           selectionStats(),

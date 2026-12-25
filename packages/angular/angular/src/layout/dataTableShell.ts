@@ -30,7 +30,6 @@ import {
   injectIsMobile,
   injectPrefersReducedMotion,
   injectRowMutations,
-  injectSelection,
   injectTableDataLean,
   type LiveEditConflictInput,
   type MaybeSignalOptional,
@@ -44,6 +43,7 @@ import {
   SAVED_VIEWS_TOOLBAR_STATE,
   type SearchField,
   type SearchImplementation,
+  type selectionModel,
   type SummaryRowFn,
   SURFACE_GRID,
   SURFACE_OCCUPIED,
@@ -1175,50 +1175,35 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   protected readonly refreshBar = signal<Type<unknown> | undefined>(undefined);
 
   /**
-   * The rows' selection while the table is selectable. It is made once, reads
-   * the live options, and keeps its ids while selecting is turned off.
+   * The rows' selection while the table is selectable. The code that makes it
+   * arrives with a selection feature. It is made once, reads the live options,
+   * and keeps its ids while selecting is turned off.
    */
   private rowSelection(
-    selectable: boolean,
+    code: typeof selectionModel | undefined,
     resources: FeatureResources,
     options: Signal<ReturnType<typeof featureOptionsOf>>,
     source: Signal<TableSource<TRow>>,
     labels: Signal<TableLabels | undefined>
   ): RowSelection | undefined {
-    const made = resources.use("selection-state", [], () => ({
-      before: false,
-    }));
-    if (!selectable && !made.before) return undefined;
-    made.before = true;
+    const made = resources.use(
+      "selection-code",
+      [],
+      (): { code: typeof code } => ({ code: undefined })
+    );
+    made.code ??= code;
+    const model = made.code;
+    if (model === undefined) return undefined;
     const selection = resources.use("selection", [], (injector) =>
-      injectSelection<TRow>({
-        rows: computed(() => source().rows),
-        rowKey: (row) => {
-          const getId = options().selectionGetId as
-            ((row: TRow) => string) | undefined;
-          return (getId ?? this.rowKey())(row);
-        },
-        selectedIds: computed(() => {
-          const ids = options().selectedIds as
-            MaybeSignalOptional<readonly string[]> | undefined;
-          return ids === undefined ? undefined : readMaybe(ids);
-        }),
-        defaultSelectedIds: options().defaultSelectedIds as
-          readonly string[] | undefined,
-        onSelectionChange: (ids) => {
-          const change = options().onSelectionChange as
-            ((ids: string[]) => void) | undefined;
-          change?.(ids);
-        },
+      model<TRow>({
+        options,
+        source,
+        rowKey: (row) => this.rowKey()(row),
         labels,
-        acrossPages: computed(
-          () => sourceCapabilities(source()).selectAcrossPages
-        ),
-        resetKey: computed(() => selectionResetKey(source())),
         injector,
       })
     );
-    return selectable ? selection : undefined;
+    return code && selection;
   }
 
   /** Say in development that a column layout was passed and nothing applies it. */
@@ -1386,7 +1371,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const source = data.source;
     const bulk = bulkActionsOf(featureOptions.bulkActions);
     const selection = this.rowSelection(
-      featureOptions.selectable === true || bulk !== undefined,
+      featureOptions.selectable === true || bulk !== undefined
+        ? featureImplementation(features, FEATURE_IMPLEMENTATIONS.selection)
+        : undefined,
       resources,
       liveOptions,
       source,
@@ -2457,6 +2444,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       renderRowActions: this.renderRowActions,
       isCellFlashing,
       selection,
+      selectionCheckbox: featureImplementation(
+        features,
+        FEATURE_IMPLEMENTATIONS.selectionCheckbox
+      ),
       selectionRowId: (row) => {
         const getId = liveOptions().selectionGetId as
           ((row: TRow) => string) | undefined;

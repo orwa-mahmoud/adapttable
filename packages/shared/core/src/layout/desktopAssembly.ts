@@ -6,7 +6,7 @@
  */
 
 export type { DesktopBodySlotsInput } from "./desktopBodySlots";
-export { desktopBodySlots } from "./desktopBodySlots";
+export { desktopBodySlots, desktopFlatBodySlots } from "./desktopBodySlots";
 export type {
   DesktopHeaderLeafContext,
   LeafColumn,

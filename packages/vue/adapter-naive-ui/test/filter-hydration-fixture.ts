@@ -5,6 +5,7 @@ import {
 import { defineComponent, h, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { naiveButton } from "../src/controls/button";
 import { naiveSelect } from "../src/controls/select";
 import { filters } from "../src/filters";
@@ -45,7 +46,7 @@ export function filterHydrationTable(
         rowKey: (row: Row) => row.id,
         urlSync: false,
         forceMobile: mobile,
-        features,
+        features: [cards(), features],
       }),
   });
 }

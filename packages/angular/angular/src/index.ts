@@ -279,6 +279,7 @@ export {
   type RowSelection,
   type SelectionInjectOptions,
 } from "./selection/selection";
+export { selectionModel } from "./selection/selectionModel";
 export {
   ADAPTTABLE_SLOT_TABLE,
   type SlotFills,

@@ -2,7 +2,6 @@
 import {
   createDesktopTable,
   groupedHeaderCellStyle,
-  isDangerColor,
   type KitCheckboxProps,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
@@ -30,13 +29,6 @@ import {
   useTheme,
 } from "@mui/material";
 import { type CSSProperties, type ReactNode } from "react";
-
-import { RowActionButtons } from "./RowActionButtons";
-
-/** Map a destructive colour token to MUI's `"error"` palette, else default. */
-export function muiColor(color: string | undefined): "default" | "error" {
-  return isDangerColor(color) ? "error" : "default";
-}
 
 export interface SharedProps<TRow> extends SharedTableRenderProps<TRow> {
   /** The kit's size token for the table. */
@@ -308,7 +300,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Foot,
   Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   useChrome: ({ size }, { tableProps, gridProps, tableStyle }) => {
     const minWidth =

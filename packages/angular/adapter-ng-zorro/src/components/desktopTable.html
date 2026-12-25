@@ -67,9 +67,6 @@
     <ng-container *ngTemplateOutlet="content" />
   </td>
 </ng-template>
-<ng-template #checkbox let-attrs="attrs">
-  <adapt-selection-checkbox [attrs]="attrs" />
-</ng-template>
 <ng-template
   #sortButton
   let-attrs="attrs"
@@ -159,7 +156,6 @@
     row: row,
     headerCell: headerCell,
     cell: cell,
-    checkbox: checkbox,
     sortButton: sortButton,
     resizeHandle: resizeHandle,
     headerCaption: headerCaption,

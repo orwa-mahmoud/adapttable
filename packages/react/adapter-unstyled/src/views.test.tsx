@@ -16,6 +16,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { viewsTests } from "../../react/test/kit/suites/views";
+import { cards } from "./cards";
 import { kit } from "./data-table.test-utils";
 import { DataTable } from "./DataTable";
 import { filters } from "./filters";
@@ -112,6 +113,7 @@ describe("views: modes", () => {
           rowKey={(row) => row.id}
           urlAdapter={adapter}
           features={[
+            cards(),
             filters<Invoice>([{ key: "status", type: "select", options: [] }]),
             selection(),
             views<Invoice>({ modes: [LIST_MODE] }),
@@ -234,6 +236,7 @@ describe("views: a host layout", () => {
         urlAdapter={adapter}
         paginationMode={paginationMode}
         features={[
+          cards(),
           views<Invoice>({ modes: [LIST_MODE], defaultMode: "list" }),
           ...extra,
         ]}
@@ -272,6 +275,7 @@ describe("views: a host layout", () => {
           rowKey={(row) => row.id}
           urlSync={false}
           features={[
+            cards(),
             views<Invoice>({
               defaultMode: "list",
               modes: [
@@ -317,6 +321,7 @@ describe("views: a host layout", () => {
           rowKey={(row) => row.id}
           urlSync={false}
           features={[
+            cards(),
             views<Invoice>({
               defaultMode: "list",
               modes: [
@@ -370,6 +375,7 @@ describe("views: a host layout", () => {
         rowKey={(row) => row.id}
         urlSync={false}
         features={[
+          cards(),
           views<Invoice>({
             defaultMode: "list",
             modes: [
@@ -551,6 +557,7 @@ describe("views: a windowed host layout", () => {
         maxHeight={400}
         defaults={limit === undefined ? undefined : { limit }}
         features={[
+          cards(),
           virtualize(),
           views<Invoice>({
             defaultMode: "lines",
@@ -622,6 +629,7 @@ describe("views: a windowed host layout", () => {
         paginationMode="infinite"
         maxHeight={400}
         features={[
+          cards(),
           virtualize(),
           views<Invoice>({
             defaultMode: "lines",

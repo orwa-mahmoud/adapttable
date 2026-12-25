@@ -15,6 +15,7 @@ import {
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import { naiveTableControls } from "../src/controls/table";
 import { selection } from "../src/selection";
 interface Row {
@@ -41,6 +42,7 @@ function fixture(mobile: boolean, dir: "ltr" | "rtl" = "ltr") {
       const selectedIds = shallowRef<string[]>([]);
       const shell = useDataTableShell<Row>(() => ({
         features: [
+          cards(),
           selection({
             selectedIds: selectedIds.value,
             onSelectionChange: (ids) => {

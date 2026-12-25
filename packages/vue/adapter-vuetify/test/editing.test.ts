@@ -5,6 +5,7 @@ import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import VuetifyInput from "../src/controls/VuetifyInput.vue";
 import {
   batchEditing,
@@ -118,7 +119,9 @@ it.each([false, true])(
   "activates real text fields, preserves draft focus and cancels without a host write, mobile=%s",
   async (forceMobile) => {
     const commit = vi.fn();
-    const { host, rows } = fixture([editing<Person>(commit)], { forceMobile });
+    const { host, rows } = fixture([cards(), editing<Person>(commit)], {
+      forceMobile,
+    });
     const input = await activate(host);
     expect(input.closest(".v-text-field")).not.toBeNull();
     expect(document.activeElement).toBe(input);

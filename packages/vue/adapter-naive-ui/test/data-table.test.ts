@@ -12,6 +12,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { naiveClassNames } from "../src/classNames";
 import { selection } from "../src/selection";
 interface Row {
@@ -132,6 +133,7 @@ describe("Naive DataTable optional shared outer layout", () => {
       const host = mount(() =>
         h(DataTable<Row>, {
           features: [
+            cards(),
             selection({
               onSelectionChange: (ids) => {
                 selected.value = ids;
@@ -193,7 +195,12 @@ describe("Naive DataTable optional shared outer layout", () => {
     "hydrates the complete kit surface without mismatch (mobile=%s)",
     async (mobile) => {
       const component = defineComponent({
-        render: () => h(DataTable<Row>, { ...base, forceMobile: mobile }),
+        render: () =>
+          h(DataTable<Row>, {
+            ...base,
+            features: [cards()],
+            forceMobile: mobile,
+          }),
       });
       const html = await renderToString(createSSRApp(component));
       const host = document.createElement("div");

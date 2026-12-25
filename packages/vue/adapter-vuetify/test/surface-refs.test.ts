@@ -9,6 +9,7 @@ import { VListItem } from "vuetify/components/VList";
 import { VSheet } from "vuetify/components/VSheet";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
+import { cards } from "../src/cards";
 import RowActions from "../src/RowActions.vue";
 import { VuetifyMobile } from "../src/table/Mobile";
 import { VuetifySurface } from "../src/table/VuetifySurface";
@@ -44,6 +45,7 @@ it("retains native card ownership when the prepared mobile model changes its cal
         columns: [{ key: "name", header: "Name" }],
         rowKey: (row) => row.id,
         urlSync: false,
+        features: [cards()],
       });
       return () =>
         h(VuetifyMobile<Person>, {

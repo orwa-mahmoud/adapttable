@@ -3,13 +3,18 @@
   "clips": {
     "angular/angular-cdk": {
       "accessibility": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.1,
+        "seconds": 6.2,
         "mp4": {
-          "bytes": 100229,
+          "bytes": 99823,
           "width": 928,
           "height": 686
+        },
+        "gif": {
+          "bytes": 157194,
+          "width": 800,
+          "height": 591
         },
         "jpg": {
           "bytes": 66494,
@@ -174,11 +179,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 6.7,
         "mp4": {
-          "bytes": 50108,
+          "bytes": 48798,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 155284,
           "width": 424,
           "height": 932
         },
@@ -366,16 +376,21 @@
     },
     "angular/aria": {
       "accessibility": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.1,
+        "seconds": 6.2,
         "mp4": {
-          "bytes": 104103,
+          "bytes": 105223,
           "width": 928,
           "height": 822
         },
+        "gif": {
+          "bytes": 162331,
+          "width": 800,
+          "height": 709
+        },
         "jpg": {
-          "bytes": 67372,
+          "bytes": 70772,
           "width": 928,
           "height": 822
         }
@@ -537,11 +552,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.7,
+        "seconds": 6.8,
         "mp4": {
-          "bytes": 51860,
+          "bytes": 49548,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 165774,
           "width": 424,
           "height": 932
         },
@@ -905,16 +925,21 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.8,
         "mp4": {
-          "bytes": 46518,
+          "bytes": 46288,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 174712,
           "width": 424,
           "height": 932
         },
         "jpg": {
-          "bytes": 21274,
+          "bytes": 21352,
           "width": 424,
           "height": 932
         }
@@ -1268,11 +1293,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.7,
+        "seconds": 6.8,
         "mp4": {
-          "bytes": 50780,
+          "bytes": 51807,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 170864,
           "width": 424,
           "height": 932
         },
@@ -1631,11 +1661,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.8,
         "mp4": {
-          "bytes": 45208,
+          "bytes": 44616,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 162341,
           "width": 424,
           "height": 932
         },
@@ -1994,11 +2029,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.7,
+        "seconds": 6.8,
         "mp4": {
-          "bytes": 50464,
+          "bytes": 49372,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 171933,
           "width": 424,
           "height": 932
         },
@@ -2357,11 +2397,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.7,
+        "seconds": 6.8,
         "mp4": {
-          "bytes": 48078,
+          "bytes": 47229,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 152785,
           "width": 424,
           "height": 932
         },
@@ -2720,11 +2765,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 6.9,
         "mp4": {
-          "bytes": 53808,
+          "bytes": 51038,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 207367,
           "width": 424,
           "height": 932
         },
@@ -3083,11 +3133,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 6.7,
         "mp4": {
-          "bytes": 43247,
+          "bytes": 42743,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 146201,
           "width": 424,
           "height": 932
         },
@@ -3446,11 +3501,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 7,
         "mp4": {
-          "bytes": 50865,
+          "bytes": 61877,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 158486,
           "width": 424,
           "height": 932
         },
@@ -3638,16 +3698,21 @@
     },
     "react/base-ui": {
       "accessibility": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.2,
         "mp4": {
-          "bytes": 105476,
+          "bytes": 102307,
           "width": 928,
           "height": 752
         },
+        "gif": {
+          "bytes": 157203,
+          "width": 800,
+          "height": 648
+        },
         "jpg": {
-          "bytes": 63878,
+          "bytes": 64040,
           "width": 928,
           "height": 752
         }
@@ -3809,11 +3874,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.9,
         "mp4": {
-          "bytes": 45891,
+          "bytes": 46323,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 134918,
           "width": 424,
           "height": 932
         },
@@ -4172,11 +4242,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 7,
         "mp4": {
-          "bytes": 48624,
+          "bytes": 48990,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 135216,
           "width": 424,
           "height": 932
         },
@@ -4540,11 +4615,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.9,
         "mp4": {
-          "bytes": 50822,
+          "bytes": 51582,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 152554,
           "width": 424,
           "height": 932
         },
@@ -4903,11 +4983,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.9,
         "mp4": {
-          "bytes": 51473,
+          "bytes": 50814,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 153248,
           "width": 424,
           "height": 932
         },
@@ -5266,11 +5351,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.9,
+        "seconds": 6.8,
         "mp4": {
-          "bytes": 47444,
+          "bytes": 47658,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 135140,
           "width": 424,
           "height": 932
         },
@@ -5629,11 +5719,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 6.9,
         "mp4": {
-          "bytes": 49163,
+          "bytes": 50005,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 134117,
           "width": 424,
           "height": 932
         },
@@ -5992,11 +6087,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 6.9,
         "mp4": {
-          "bytes": 48715,
+          "bytes": 48813,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 148871,
           "width": 424,
           "height": 932
         },
@@ -6355,11 +6455,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 6.4,
         "mp4": {
-          "bytes": 51458,
+          "bytes": 47474,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 189836,
           "width": 424,
           "height": 932
         },
@@ -6547,16 +6652,21 @@
     },
     "vue/ark-ui": {
       "accessibility": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.1,
+        "seconds": 6.2,
         "mp4": {
-          "bytes": 106612,
+          "bytes": 106115,
           "width": 928,
           "height": 776
         },
+        "gif": {
+          "bytes": 166373,
+          "width": 800,
+          "height": 669
+        },
         "jpg": {
-          "bytes": 65949,
+          "bytes": 66074,
           "width": 928,
           "height": 776
         }
@@ -6718,11 +6828,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.9,
         "mp4": {
-          "bytes": 46794,
+          "bytes": 46266,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 176395,
           "width": 424,
           "height": 932
         },
@@ -7081,11 +7196,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.8,
         "mp4": {
-          "bytes": 53387,
+          "bytes": 52033,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 176467,
           "width": 424,
           "height": 932
         },
@@ -7449,11 +7569,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 6.9,
         "mp4": {
-          "bytes": 60006,
+          "bytes": 55880,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 216210,
           "width": 424,
           "height": 932
         },
@@ -7641,13 +7766,18 @@
     },
     "vue/headless-ui": {
       "accessibility": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.2,
         "mp4": {
-          "bytes": 108774,
+          "bytes": 107954,
           "width": 928,
           "height": 776
+        },
+        "gif": {
+          "bytes": 165428,
+          "width": 800,
+          "height": 669
         },
         "jpg": {
           "bytes": 66256,
@@ -7812,11 +7942,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 6.9,
         "mp4": {
-          "bytes": 43932,
+          "bytes": 46734,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 176849,
           "width": 424,
           "height": 932
         },
@@ -8175,11 +8310,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.9,
         "mp4": {
-          "bytes": 65582,
+          "bytes": 65983,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 228905,
           "width": 424,
           "height": 932
         },
@@ -8538,16 +8678,21 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.9,
+        "seconds": 6.8,
         "mp4": {
-          "bytes": 43150,
+          "bytes": 45461,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 178872,
           "width": 424,
           "height": 932
         },
         "jpg": {
-          "bytes": 20681,
+          "bytes": 20836,
           "width": 424,
           "height": 932
         }
@@ -8901,16 +9046,21 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.9,
         "mp4": {
-          "bytes": 57780,
+          "bytes": 58425,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 179735,
           "width": 424,
           "height": 932
         },
         "jpg": {
-          "bytes": 20891,
+          "bytes": 20885,
           "width": 424,
           "height": 932
         }
@@ -9093,13 +9243,18 @@
     },
     "vue/reka-ui": {
       "accessibility": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.1,
         "mp4": {
-          "bytes": 106470,
+          "bytes": 106485,
           "width": 928,
           "height": 776
+        },
+        "gif": {
+          "bytes": 166533,
+          "width": 800,
+          "height": 669
         },
         "jpg": {
           "bytes": 66256,
@@ -9264,11 +9419,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 6.9,
         "mp4": {
-          "bytes": 46492,
+          "bytes": 46374,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 175556,
           "width": 424,
           "height": 932
         },
@@ -9627,11 +9787,16 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 6.9,
         "mp4": {
-          "bytes": 42273,
+          "bytes": 42640,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 142228,
           "width": 424,
           "height": 932
         },
@@ -9990,16 +10155,21 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
-        "seconds": 6.8,
+        "seconds": 6.9,
         "mp4": {
-          "bytes": 45202,
+          "bytes": 43168,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 168775,
           "width": 424,
           "height": 932
         },
         "jpg": {
-          "bytes": 24122,
+          "bytes": 23986,
           "width": 424,
           "height": 932
         }
@@ -10353,16 +10523,21 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.8,
         "mp4": {
-          "bytes": 45675,
+          "bytes": 45575,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 154107,
           "width": 424,
           "height": 932
         },
         "jpg": {
-          "bytes": 19480,
+          "bytes": 19391,
           "width": 424,
           "height": 932
         }
@@ -10716,16 +10891,21 @@
         }
       },
       "mobile-cards": {
-        "version": 1,
+        "version": 2,
         "live": true,
         "seconds": 6.9,
         "mp4": {
-          "bytes": 60398,
+          "bytes": 67836,
+          "width": 424,
+          "height": 932
+        },
+        "gif": {
+          "bytes": 239812,
           "width": 424,
           "height": 932
         },
         "jpg": {
-          "bytes": 20729,
+          "bytes": 20959,
           "width": 424,
           "height": 932
         }

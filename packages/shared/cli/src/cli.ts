@@ -14,9 +14,23 @@ import type { KitInfo } from "./detect";
 import type { MigrationResult } from "./importMigration";
 import type { InitIO, InitOptions } from "./init";
 import { InitError } from "./initError";
+import type { FileResult } from "./steps";
 
-/** What a migrate command does to one file: its source and its path in. */
-type FileMigration = (source: string, file: string) => MigrationResult;
+/**
+ * What a migrate command does to one file: its source and its path in, and
+ * whether the result is only looked at. A result may hold the templates the
+ * file names, each by its path from it.
+ */
+type FileMigration = (
+  source: string,
+  file: string,
+  check: boolean
+) => MigrationResult & Partial<Pick<FileResult, "beside">>;
+
+/** The result of a migration that leaves a file as it is. */
+function untouched(source: string): MigrationResult {
+  return { code: source, changed: false, movedImports: 0, issues: [] };
+}
 
 /**
  * A migration of script source, applied to a file by its kind: the script
@@ -32,9 +46,7 @@ async function scriptMigration(
   ]);
   return (source, file) => {
     if (file.endsWith(".vue")) return migrateVueScripts(source, migrate);
-    if (file.endsWith(".html")) {
-      return { code: source, changed: false, movedImports: 0, issues: [] };
-    }
+    if (file.endsWith(".html")) return untouched(source);
     return migrate(source);
   };
 }
@@ -50,13 +62,16 @@ const MIGRATIONS: Readonly<Record<string, () => Promise<FileMigration>>> = {
   "migrate-v4": async () => (await import("./migrateV4")).migrateV4File,
   "migrate-v5": () =>
     scriptMigration(async () => (await import("./migrateV5")).migrateV5Source),
-  "migrate-column-layout": async () => {
-    const { migrateColumnLayoutFile } = await import("./migrateColumnLayout");
-    return (source, file) =>
-      migrateColumnLayoutFile(source, (path) => {
+  "migrate-v6": async () => {
+    const { migrateV6File } = await import("./migrateV6");
+    return (source, file, check) => {
+      if (file.endsWith(".html")) return untouched(source);
+      const readBeside = (path: string): string | undefined => {
         const beside = resolve(dirname(file), path);
         return existsSync(beside) ? readFileSync(beside, "utf8") : undefined;
-      });
+      };
+      return migrateV6File(source, readBeside, check ? "read" : "written");
+    };
   },
 };
 
@@ -141,16 +156,22 @@ function migrateFile(
   migrate: FileMigration
 ): { changedFiles: number; movedImports: number; issueCount: number } {
   const source = readFileSync(file, "utf8");
-  const result = migrate(source, file);
+  const result = migrate(source, file, check);
+  const { beside = [] } = result;
   const displayPath = relative(cwd, file) || file;
-  if (result.changed && !check) writeFileSync(file, result.code, "utf8");
+  const ownChange = result.code !== source;
+  if (!check) {
+    if (ownChange) writeFileSync(file, result.code, "utf8");
+    for (const { path, code } of beside)
+      writeFileSync(resolve(dirname(file), path), code, "utf8");
+  }
   for (const issue of result.issues) {
     console.error(
       `${displayPath}:${issue.line}:${issue.column} ${issue.message}`
     );
   }
   return {
-    changedFiles: result.changed ? 1 : 0,
+    changedFiles: (ownChange ? 1 : 0) + beside.length,
     movedImports: result.movedImports,
     issueCount: result.issues.length,
   };
@@ -252,7 +273,7 @@ async function main(argv: readonly string[], cwd: string): Promise<number> {
     argv.includes("-h")
   ) {
     console.log(
-      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n  adapttable migrate-v5 [paths...] [--check]\n  adapttable migrate-column-layout [paths...] [--check]\n  adapttable --version\n\nScaffold a table, migrate the provably safe parts of v2, v3 or v4 source, or add the feature that applies a column layout to Vue and Angular tables."
+      "Usage:\n  adapttable init [--force] [--kit <kit>]\n  adapttable migrate-v3 [paths...] [--check]\n  adapttable migrate-v4 [paths...] [--check]\n  adapttable migrate-v5 [paths...] [--check]\n  adapttable migrate-v6 [paths...] [--check]\n  adapttable --version\n\nScaffold a table, or migrate the provably safe parts of v2, v3, v4 or v5 source. migrate-v6 also upgrades Vue tables to 0.13 and Angular tables to 0.17."
     );
     return 0;
   }
@@ -269,7 +290,7 @@ async function main(argv: readonly string[], cwd: string): Promise<number> {
     : undefined;
   if (command !== "init" && loadMigration === undefined) {
     console.error(
-      `Unknown command "${command}". Try: adapttable init, adapttable migrate-v3, adapttable migrate-v4, adapttable migrate-v5 or adapttable migrate-column-layout`
+      `Unknown command "${command}". Try: adapttable init, adapttable migrate-v3, adapttable migrate-v4, adapttable migrate-v5 or adapttable migrate-v6`
     );
     return 1;
   }

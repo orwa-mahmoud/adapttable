@@ -16,7 +16,6 @@ import { DesktopTable } from "./components/DesktopTable";
 import { EmptyState } from "./components/EmptyState";
 import { ErrorState } from "./components/ErrorState";
 import { FullscreenPortals } from "./components/FullscreenPortals";
-import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
 import { loadingLine, TableSkeleton } from "./components/TableSkeleton";
 import { Toolbar } from "./components/Toolbar";
@@ -105,10 +104,7 @@ function Frame({
   );
 }
 
-/**
- * The desktop table or the mobile cards. A component so the entrance stagger
- * can hold a ref on whichever body is drawn.
- */
+/** The desktop table. A component so the entrance stagger can hold its ref. */
 function Body<TRow>({
   view,
   headerOffset,
@@ -119,23 +115,10 @@ function Body<TRow>({
   props: KitTableProps<TRow>;
 }>) {
   const desktopBodyRef = useRef<HTMLTableSectionElement>(null);
-  const mobileBodyRef = useRef<HTMLDivElement>(null);
-  const mobile = view.chrome.body === "mobile";
   const tableProps = { ...view.tableProps, density: view.density };
-  useMountStagger(
-    mobile ? mobileBodyRef : desktopBodyRef,
-    [tableProps.rows.length, mobile],
-    { enabled: props.animate === true }
-  );
-  if (mobile) {
-    return (
-      <MobileCards
-        {...tableProps}
-        bodyRef={mobileBodyRef}
-        className={props.classNames?.card}
-      />
-    );
-  }
+  useMountStagger(desktopBodyRef, [tableProps.rows.length], {
+    enabled: props.animate === true,
+  });
   return (
     <DesktopTable
       {...tableProps}

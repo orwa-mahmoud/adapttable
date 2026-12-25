@@ -19,7 +19,6 @@ import {
 import { DesktopTable } from "./components/DesktopTable";
 import { ErrorState } from "./components/ErrorState";
 import { FullscreenPortals } from "./components/FullscreenPortals";
-import { MobileCards } from "./components/MobileCards";
 import { footer } from "./components/PaginationFooter";
 import { loadingLine, LoadingState } from "./components/TableSkeleton";
 import { Toolbar } from "./components/Toolbar";
@@ -117,11 +116,6 @@ const kit: KitTable = {
       size: view.density === "compact" ? "small" : "medium",
       stickyTop: headerOffset,
     } as const;
-    if (view.chrome.body === "mobile") {
-      return (
-        <MobileCards {...tableProps} cardClassName={props.classNames?.card} />
-      );
-    }
     return (
       <Box
         className={props.classNames?.table}

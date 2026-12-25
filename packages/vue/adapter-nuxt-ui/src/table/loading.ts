@@ -2,7 +2,7 @@ import type { DataTableSurfaceSlots } from "@adapttable/vue/adapter";
 import USkeleton from "@nuxt/ui/components/Skeleton.vue";
 import { h } from "vue";
 
-import NuxtTableRoot from "../controls/NuxtTableRoot.vue";
+import NuxtTableRoot from "../controls/NuxtTableRoot";
 import { nuxtCard, tablePart } from "../controls/tablePart";
 
 export const nuxtLoading: DataTableSurfaceSlots<unknown>["Loading"] = ({

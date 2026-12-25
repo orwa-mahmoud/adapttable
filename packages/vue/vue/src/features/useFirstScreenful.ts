@@ -28,7 +28,7 @@ import {
   type BodySections,
   bodySections,
   slotSizing,
-  windowedCards,
+  type windowedCards,
   windowedDesktop,
   type WindowedRows,
   windowEntrySize,
@@ -43,6 +43,8 @@ export interface FirstScreenfulInput<TRow> {
   readonly body: () => TableBodyProjection<TRow>;
   /** Whether the table draws cards. */
   readonly cards: () => boolean;
+  /** Cuts the cards to a window, when the table draws any. */
+  readonly cutCards: () => typeof windowedCards | undefined;
   /** The table's window options. */
   readonly options: () => WindowSizeOptions;
   /** Brings the page up to date at once, for a print. */
@@ -154,8 +156,9 @@ export function useFirstScreenful<TRow>(
     // the reader and drop the focus of a row further down.
     if (held >= count || drawn > held) return undefined;
     const rowCount = input.rowCount();
-    if (cards) {
-      const mobile = windowedCards(body.mobile, {
+    const cutCards = cards ? input.cutCards() : undefined;
+    if (cutCards) {
+      const mobile = cutCards(body.mobile, {
         window: first,
         rowCount,
         measure: unmeasured,

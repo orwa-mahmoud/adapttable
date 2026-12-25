@@ -6,6 +6,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { columnSelectionCheckbox } from "../src/column-selection";
 import { findInTable } from "../src/find-in-table";
@@ -34,6 +35,7 @@ it.each([false, true])(
           forceMobile: mobile,
           urlAdapter,
           features: [
+            cards(),
             cellNavigation({ onRangeChange: changed }),
             columnSelectionCheckbox(),
             findInTable({ button: true }),

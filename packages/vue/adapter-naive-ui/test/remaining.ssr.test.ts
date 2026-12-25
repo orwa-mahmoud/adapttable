@@ -6,6 +6,7 @@ import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
 import { bulkActions } from "../src/bulk-actions";
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -44,6 +45,7 @@ async function render(label: string, mobile: boolean) {
         forceMobile: mobile,
         dir: "rtl",
         features: [
+          cards(),
           selection(),
           bulkActions([{ key: "record", label, onClick: noop }]),
           cellNavigation(),

@@ -4,6 +4,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import type {
+  cards,
   filters,
   grouping,
   headerFilters,
@@ -18,6 +19,8 @@ import { find, part, settle, type VueKitTable } from "./harness";
 
 /** A Vue kit as the shared hydration suite drives it. */
 export interface VueHydrationKit extends VueKitTable {
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   readonly filters: typeof filters;
   readonly grouping: typeof grouping;
   readonly headerFilters: typeof headerFilters;
@@ -63,7 +66,7 @@ export function hydrationTests(
     },
     "a grouped list of cards": {
       forceMobile: true,
-      features: () => [kit.selection(), kit.grouping<Row>("team")],
+      features: () => [kit.cards(), kit.selection(), kit.grouping<Row>("team")],
       drawn: "group-card",
     },
   };

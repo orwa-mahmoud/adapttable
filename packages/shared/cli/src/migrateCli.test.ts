@@ -172,29 +172,30 @@ describe("the files a migration reads", () => {
   );
 });
 
-describe("adapttable migrate-column-layout", () => {
-  it("finds the layout in a component's own template file", async () => {
+describe("adapttable migrate-v6", () => {
+  it("writes a component and its template file together", async () => {
     const root = project();
     const component =
-      'import { AdaptDataTable } from "@adapttable/ng-zorro";\n@Component({ templateUrl: "./people.html" })\nexport class People {\n  readonly features = [];\n}\n';
+      'import { AdaptDataTable } from "@adapttable/ng-zorro";\n@Component({ templateUrl: "./people.html" })\nexport class People {\n  readonly rows = [];\n}\n';
+    const template = '<adapt-data-table [data]="rows" urlKey="left" />\n';
     write(root, "people.ts", component);
-    write(
-      root,
-      "people.html",
-      '<adapt-data-table [features]="features" [columnLayout]="layout" />\n'
-    );
-    vi.spyOn(console, "log").mockImplementation(() => undefined);
-    expect(await runCli(["migrate-column-layout", ".", "--check"], root)).toBe(
-      1
-    );
+    write(root, "people.html", template);
+    const logs: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((message: string) => {
+      logs.push(message);
+    });
+    expect(await runCli(["migrate-v6", ".", "--check"], root)).toBe(1);
     expect(readFileSync(join(root, "people.ts"), "utf8")).toBe(component);
-    expect(await runCli(["migrate-column-layout", "."], root)).toBe(0);
+    expect(readFileSync(join(root, "people.html"), "utf8")).toBe(template);
+    expect(await runCli(["migrate-v6", "."], root)).toBe(0);
     expect(readFileSync(join(root, "people.ts"), "utf8")).toContain(
-      "readonly features = [columnLayout()];"
+      'features = [urlState({ key: "left" }), search(), cards()];'
     );
-    expect(await runCli(["migrate-column-layout", ".", "--check"], root)).toBe(
-      0
+    expect(readFileSync(join(root, "people.html"), "utf8")).toBe(
+      '<adapt-data-table [data]="rows" [features]="features" />\n'
     );
+    expect(await runCli(["migrate-v6", ".", "--check"], root)).toBe(0);
+    expect(logs[1]).toBe("Updated 2 file(s); moved 0 import(s).");
     vi.restoreAllMocks();
   });
 });

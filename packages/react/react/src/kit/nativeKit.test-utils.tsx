@@ -15,6 +15,7 @@ import {
   ContextMenuChrome,
   type ContextMenuSlots,
 } from "../actions/ContextMenuChrome";
+import { createAdapterCardsFeature } from "../adapterFeatures/cards";
 import {
   type AdapterCommandPaletteProps,
   createAdapterCommandPaletteFeature,
@@ -32,6 +33,10 @@ import {
 import { createAdapterExportCsvFeature } from "../adapterFeatures/exportCsv";
 import { findButtonRender } from "../adapterFeatures/findButton";
 import { createAdapterGroupingFeature } from "../adapterFeatures/grouping";
+import {
+  createAdapterRowActionsFeature,
+  createAdapterRowPinningFeature,
+} from "../adapterFeatures/rowActions";
 import { createAdapterRowDetailFeatures } from "../adapterFeatures/rowDetail";
 import { createAdapterRowReorderFeature } from "../adapterFeatures/rowReorder";
 import { createAdapterTreeFeature } from "../adapterFeatures/tree";
@@ -113,6 +118,7 @@ import { createGroupHeader } from "./groupHeader";
 import { createMobileCards } from "./mobileCards";
 import { createRowActionButtons } from "./rowActions";
 import { createSavedViewsMenu } from "./savedViewsMenu";
+import { createSortChoice } from "./sortChoice";
 import {
   type KitTable,
   type KitTableProps,
@@ -131,7 +137,7 @@ import {
 
 const { Button, Checkbox } = testPrimitives;
 
-const RowActions = createRowActionButtons({
+const RowActionButtons = createRowActionButtons({
   Action: ({
     label,
     icon,
@@ -199,7 +205,6 @@ const DesktopTable = createDesktopTable<object>({
       {children}
     </button>
   ),
-  RowActions,
   usePaint: () => PAINT,
   useChrome: () => ({}),
 });
@@ -238,7 +243,6 @@ const MobileCards = createMobileCards<object>({
       onChange={onToggle}
     />
   ),
-  RowActions,
   SummaryCard: ({ totals }) => <div data-testid="totals">{totals}</div>,
   summaryPlacement: "after-list",
   useLook: () => LOOK,
@@ -531,6 +535,11 @@ export const { rowDetail } = createAdapterRowDetailFeatures({
   ),
 });
 
+/** Actions on each row. */
+export const rowActions = createAdapterRowActionsFeature(RowActionButtons);
+/** Keep rows at an edge. */
+export const rowPinning = createAdapterRowPinningFeature(RowActionButtons);
+
 /** Move the rows. */
 export const rowReorder = createAdapterRowReorderFeature({
   RowReorderHandle: createRowReorderHandle(testPrimitives),
@@ -714,17 +723,10 @@ export const print = (
     slotRender(TOOLBAR_EXTRAS, (props) => <PrintButton {...props} />),
   ]);
 
-/** The kit's toolbar, its filters popover anchored or wrapped. */
-const toolbarOf = (filtersPopover: "anchor" | "wrap") =>
-  createToolbar({
-    Frame: ({ start, search, controls }) => (
-      <div role="toolbar">
-        {start}
-        {search}
-        {controls}
-      </div>
-    ),
-    Search: ({ input }) => <input {...input} />,
+/** Rows as cards on a phone. */
+export const cards = createAdapterCardsFeature({
+  Cards: ({ view }) => <MobileCards {...view.tableProps} />,
+  SortChoice: createSortChoice({
     SortSelect: ({ label, value, options, onValueChange }) => (
       <select
         aria-label={label}
@@ -741,6 +743,21 @@ const toolbarOf = (filtersPopover: "anchor" | "wrap") =>
         ))}
       </select>
     ),
+    Button,
+  }),
+});
+
+/** The kit's toolbar, its filters popover anchored or wrapped. */
+const toolbarOf = (filtersPopover: "anchor" | "wrap") =>
+  createToolbar({
+    Frame: ({ start, search, controls }) => (
+      <div role="toolbar">
+        {start}
+        {search}
+        {controls}
+      </div>
+    ),
+    Search: ({ input }) => <input {...input} />,
     Button,
     FiltersButton: ({ elementRef, label, count, expanded, open, ...rest }) => (
       <button
@@ -787,12 +804,7 @@ const kitOf = (
     toolbar: (props) => (
       <Toolbar {...props} showRowsPerPage={showRowsPerPage} />
     ),
-    body: (view) =>
-      view.table.isMobile ? (
-        <MobileCards {...view.tableProps} />
-      ) : (
-        <DesktopTable {...view.tableProps} />
-      ),
+    body: (view) => <DesktopTable {...view.tableProps} />,
     skeleton: () => null,
     empty: (labels) => <p>{labels.noData}</p>,
     error: () => null,
@@ -840,6 +852,8 @@ export type NativeTableProps = Partial<
   readonly isLoading?: boolean;
   /** Rows on an endless page, this many at a time. */
   readonly endless?: number;
+  /** Exactly the features to compose, without the ones every test table has. */
+  readonly composes?: readonly TableFeature<Person>[];
 };
 
 /** The kit's table over rows held in the browser. */
@@ -851,6 +865,7 @@ export function NativeTable({
   columnTree,
   isLoading,
   endless,
+  composes,
   ...rest
 }: Readonly<NativeTableProps>) {
   const [urlAdapter] = useState(() => createMemoryAdapter(url));
@@ -868,6 +883,7 @@ export function NativeTable({
     urlAdapter,
     forceMobile: false,
     ...rest,
+    features: composes ?? [cards(), ...(rest.features ?? [])],
     columns: columnTree ?? columns,
     source,
   });

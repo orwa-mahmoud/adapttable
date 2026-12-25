@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createApp, h } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { rowActions } from "../src/row-actions";
 import { rowPinning } from "../src/row-pinning";
 import {
@@ -45,6 +46,7 @@ function table(options: {
         actionButton: "custom-action",
       },
       features: [
+        cards(),
         rowActions<Row>([
           { key: "view", label: "View", onClick: options.view ?? vi.fn() },
           {

@@ -5,7 +5,6 @@ import {
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
   type KitToolbarSearchProps,
-  type KitToolbarSortProps,
   SearchIcon,
 } from "@adapttable/react/adapter";
 import {
@@ -76,33 +75,8 @@ function Search({ input }: Readonly<KitToolbarSearchProps>) {
   );
 }
 
-function SortSelect({
-  label,
-  value,
-  options,
-  onValueChange,
-}: Readonly<KitToolbarSortProps>) {
-  return (
-    <NativeSelect
-      size="sm"
-      w="128px"
-      aria-label={label}
-      data-adapttable-part="sort-select"
-      placeholder={label}
-      value={value}
-      onChange={(event) => onValueChange(event.target.value || undefined)}
-    >
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </NativeSelect>
-  );
-}
-
 /** The toolbar's buttons: small; add-row (filled) in the table's accent. */
-const Button = /* @__PURE__ */ buttonOfSize("sm", useAccentColor);
+export const Button = /* @__PURE__ */ buttonOfSize("sm", useAccentColor);
 
 const INLINE_FLEX = { display: "inline-flex" } as const;
 
@@ -182,7 +156,6 @@ function RowsPerPage({
 export const Toolbar = /* @__PURE__ */ createToolbar({
   Frame,
   Search,
-  SortSelect,
   Button,
   FiltersButton,
   filtersPopover: "wrap",

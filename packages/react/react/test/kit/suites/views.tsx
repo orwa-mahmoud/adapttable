@@ -51,6 +51,7 @@ export function viewsTests(kit: ReactKitUnderTest): readonly ConformanceTest[] {
           urlAdapter={createMemoryAdapter(search)}
           forceMobile={false}
           features={[
+            kit.features.cards(),
             views<Row>({
               modes: [{ key: "list", label: "List", render: list }],
             }),

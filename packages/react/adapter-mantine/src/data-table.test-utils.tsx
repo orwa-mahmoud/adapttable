@@ -4,7 +4,6 @@ import {
   fitColumns,
   multiSort,
   resizableColumns,
-  rowActions,
   rowAppearance,
 } from "@adapttable/react/features";
 import { Table as MantineTable } from "@mantine/core";
@@ -15,6 +14,7 @@ import type { HarnessProps, ReactKitUnderTest } from "../../react/test/kit/kit";
 import { agentApproval } from "./agent-approval";
 import { TableAssistant, tableAssistant } from "./assistant";
 import { bulkActions } from "./bulk-actions";
+import { cards } from "./cards";
 import { cellNavigation } from "./cell-navigation";
 import { collapsibleColumnGroups, columnGroups } from "./column-groups";
 import { columnLayout, columnLayoutFamily } from "./column-layout";
@@ -67,6 +67,7 @@ import { headerFilters } from "./header-filters";
 import { pinnedSummaryRows } from "./pinned-summary-rows";
 import { standardFeatures } from "./preset";
 import { print } from "./print";
+import { rowActions } from "./row-actions";
 import { nestedTable, rowDetail } from "./row-detail";
 import { rowPinning } from "./row-pinning";
 import { rowReorder } from "./row-reorder";
@@ -101,6 +102,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
   features: {
     batchEditing,
     bulkActions,
+    cards,
     cellNavigation,
     cellSpan,
     collapsibleColumnGroups,

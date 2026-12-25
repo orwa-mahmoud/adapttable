@@ -9,6 +9,7 @@ import {
   FIND_IN_TABLE_IMPLEMENTATION,
   injectExportCsv,
   type SearchImplementation,
+  selectionModel,
   tableExport,
 } from "@adapttable/angular";
 import { type ExportWriter, type FilterDef } from "@adapttable/core";
@@ -26,6 +27,7 @@ import {
   type FilterPanelOptions,
   type HeaderFilterOptions,
 } from "@adapttable/core/binding";
+import type { Type } from "@angular/core";
 
 import { withFeatureCode } from "./featureCode";
 import { filtersViewFor } from "./filters/filtersModel";
@@ -66,6 +68,27 @@ export function searchFeature(
     coreSearch(),
     FEATURE_IMPLEMENTATIONS.search,
     { field: createSearchField, control }
+  );
+}
+
+/**
+ * A feature that makes rows selectable, with the selection it runs on and the
+ * kit's checkbox. A kit's `selection()` and `bulkActions()` are built with it.
+ *
+ * @param feature - The feature to extend.
+ * @param checkbox - The kit's checkbox. It extends `AdaptSelectionCheckboxHost`.
+ * @returns The extended feature.
+ *
+ * @public
+ */
+export function withSelectionCheckbox(
+  feature: AdaptTableFeature,
+  checkbox: Type<unknown>
+): AdaptTableFeature {
+  return withFeatureCode(
+    withFeatureCode(feature, FEATURE_IMPLEMENTATIONS.selection, selectionModel),
+    FEATURE_IMPLEMENTATIONS.selectionCheckbox,
+    checkbox
   );
 }
 

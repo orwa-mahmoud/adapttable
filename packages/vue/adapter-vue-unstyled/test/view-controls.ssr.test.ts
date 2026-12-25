@@ -4,6 +4,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 import { fullscreen } from "../src/fullscreen";
 import { savedViews, SavedViewsPanel } from "../src/saved-views";
@@ -28,6 +29,7 @@ describe("native view-controls server rendering", () => {
               dir: "rtl",
               forceMobile: true,
               features: [
+                cards(),
                 densityChooser(),
                 fullscreen(),
                 savedViews({ storageKey: "shared-key", storage: null }),

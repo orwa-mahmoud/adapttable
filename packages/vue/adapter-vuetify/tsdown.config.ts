@@ -17,6 +17,7 @@ export default defineConfig({
     "src/cell-span.ts",
     "src/column-groups.ts",
     "src/extra-rows.ts",
+    "src/cards.ts",
     "src/fit-columns.ts",
     "src/multi-sort.ts",
     "src/pinned-summary-rows.ts",

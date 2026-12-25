@@ -46,6 +46,7 @@ export default defineConfig({
     "src/editing.tsx",
     "src/virtualize.ts",
     "src/column-menu.tsx",
+    "src/cards.tsx",
     "src/column-layout.ts",
     "src/cell-navigation.tsx",
     "src/pivot.ts",

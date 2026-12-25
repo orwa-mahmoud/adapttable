@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { type ColumnDef, DataTable } from "@adapttable/naive-ui";
+import { cards } from "@adapttable/naive-ui/cards";
 import {
   batchEditing,
   dirtyIndicators,
@@ -46,6 +47,7 @@ function update(row: Person, patch: Partial<Person>) {
   changes.value++;
 }
 const features = computed(() => [
+  cards(),
   editing<Person>((row, key, value) => update(row, { [key]: value })),
   dirtyIndicators(),
   editHistory(),

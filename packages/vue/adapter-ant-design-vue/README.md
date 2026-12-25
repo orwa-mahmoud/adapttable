@@ -1,89 +1,92 @@
 # @adapttable/ant-design-vue
 
+A data table for Ant Design Vue. Its inputs, selects, checkboxes, popovers, drawers
+and cards are Ant Design Vue components, and its colours are your design tokens, so a
+`ConfigProvider` theme and the dark algorithm reach the table too.
+
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/ant-design-vue/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: vue/ant-design-vue tour -->
 
 [![Ant Design Vue data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/ant-design-vue/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/)
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-
 ```bash
 pnpm add @adapttable/ant-design-vue ant-design-vue@^4.2.6 vue@^3.5.0
 ```
 
 With npm, write `npm install` in place of `pnpm add`. Current pnpm ends the install with
-`ERR_PNPM_IGNORED_BUILDS` for `core-js`, whose install script only prints a
-message: add `--allow-build='!core-js'`, which declines it. npm needs no flag.
+`ERR_PNPM_IGNORED_BUILDS` for `core-js`, whose install script only prints a message: add
+`--allow-build='!core-js'`, which declines it. npm needs no flag.
 
-AdaptTable's Vue data table with Ant Design Vue controls and card surfaces.
+## Quickstart
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
 import { DataTable, type ColumnDef } from "@adapttable/ant-design-vue";
-import { selection } from "@adapttable/ant-design-vue/selection";
+import { standardFeatures } from "@adapttable/ant-design-vue/preset";
 import "@adapttable/ant-design-vue/styles.css";
 
 interface Person {
   id: string;
   name: string;
-  score: number;
+  team: string;
+  budget: number;
 }
 
-const rows: Person[] = [
-  { id: "ada", name: "Ada", score: 92 },
-  { id: "bea", name: "Bea", score: 87 },
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
 ];
 const columns: ColumnDef<Person>[] = [
   { key: "name", sortable: true },
-  { key: "score", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
 ];
-const selectedIds = ref<string[]>([]);
-function changeSelection(ids: string[]) {
-  selectedIds.value = ids;
-}
-const rowKey = (row: Person) => row.id;
+const features = standardFeatures<Person>({ filters: [] });
 </script>
 
 <template>
   <DataTable
-    :data="rows"
+    :data="people"
     :columns="columns"
-    :row-key="rowKey"
-    :url-sync="false"
-    :features="[selection({ selectedIds, onSelectionChange: changeSelection })]"
+    :row-key="(person) => person.id"
+    :features="features"
   />
 </template>
 ```
 
-## Feature imports
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/ant-design-vue/filters`.
 
-Import each factory from its own entry. The base `DataTable` import does not
-load a feature.
-
-```ts
-import { editing } from "@adapttable/ant-design-vue/editing";
-import { filters } from "@adapttable/ant-design-vue/filters";
-```
-
-The factories retain their individual signatures, native controls and
-host-owned callbacks. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/)
-for composition and provider requirements.
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
 
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/ant-design-vue/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/ant-design-vue filtering grouping editing columns pivot -->
+<!-- clips: vue/ant-design-vue grouping mobile-cards filtering pivot editing columns -->
+
+**Grouping**: fold the groups and change their order
+
+[![Ant Design Vue data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/ant-design-vue/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/grouping/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Ant Design Vue data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/ant-design-vue/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Ant Design Vue data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/ant-design-vue/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/filtering/)
 
-**Grouping**: fold the groups and change their order
+**Pivot**: add a field to the rows, fold a group, remove the field
 
-[![Ant Design Vue data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/ant-design-vue/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/grouping/)
+[![Ant Design Vue data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/ant-design-vue/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/pivot/)
 
 **Editing**: double-click a cell, change it, undo it
 
@@ -92,10 +95,6 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 **Columns**: hide a column, show it again, drag another one wider
 
 [![Ant Design Vue data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/ant-design-vue/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/columns/)
-
-**Pivot**: add a field to the rows, fold a group, remove the field
-
-[![Ant Design Vue data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/ant-design-vue/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/pivot/)
 
 <!-- /clips -->
 
@@ -599,3 +598,13 @@ approval contracts. Its sheet is a `Drawer`, examples use `Dropdown`, the
 composer is an `Input` textarea, and speech language choices use `Select`.
 It does not import an AI transport or own approval decisions. The `pivot` entry
 provides a controlled `PivotPanel` with `Select` and `Button` controls.
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

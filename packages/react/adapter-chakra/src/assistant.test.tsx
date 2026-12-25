@@ -10,6 +10,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { escapeUntil } from "../../react/test/kit/escape";
 import { assistantTests } from "../../react/test/kit/suites/assistant";
 import { TableAssistant } from "./assistant";
 import { kit } from "./data-table.test-utils";
@@ -443,10 +444,8 @@ describe("what a control tells the reader", () => {
       />
     );
     // Chakra listens from the frame after the sheet opens.
-    await waitFor(() => {
-      fireEvent.keyDown(document.body, { key: "Escape" });
-      expect(onOpenChange).toHaveBeenCalledWith(false);
-    });
+    await escapeUntil(() => onOpenChange.mock.calls.length > 0);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
   it("draws the undo mark beside its word", async () => {

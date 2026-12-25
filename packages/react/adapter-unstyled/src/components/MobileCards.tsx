@@ -16,7 +16,6 @@ import {
   useClassOfPart,
   usePartClass,
 } from "./classNamesContext";
-import { RowActionButtons } from "./RowActionButtons";
 
 /** Whether a region drew anything. */
 const drawn = (node: ReactNode): boolean =>
@@ -225,7 +224,6 @@ export const MobileCards =
     FieldLabel,
     FieldValue,
     Select,
-    RowActions: RowActionButtons,
     SummaryCard,
     summaryPlacement: "after-list",
     useLook,

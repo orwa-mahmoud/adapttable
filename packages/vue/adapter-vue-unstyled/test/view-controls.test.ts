@@ -4,6 +4,7 @@ import { createSSRApp, defineComponent, h, nextTick, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 import { fullscreen } from "../src/fullscreen";
 import {
@@ -112,7 +113,7 @@ describe("native view-control feature fills", () => {
       viewsSave: "save",
     };
     const fixture = mountViews({
-      features: features(),
+      features: [cards(), features()],
       searchable: false,
       forceMobile: true,
       dir: "rtl",

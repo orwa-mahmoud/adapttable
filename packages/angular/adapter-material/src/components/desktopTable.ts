@@ -12,7 +12,6 @@ import { MatButtonModule } from "@angular/material/button";
 
 import { AdaptColumnHeaderRename } from "./columnHeaderRename";
 import { AdaptRowActions } from "./rowActionButtons";
-import { AdaptSelectionCheckbox } from "./selectionCheckbox";
 
 /**
  * The desktop table body. Layout, rows and part names come from
@@ -30,7 +29,6 @@ import { AdaptSelectionCheckbox } from "./selectionCheckbox";
     AdaptDesktopStructure,
     AdaptHeader,
     AdaptRowActions,
-    AdaptSelectionCheckbox,
     MatButtonModule,
     NgTemplateOutlet,
   ],

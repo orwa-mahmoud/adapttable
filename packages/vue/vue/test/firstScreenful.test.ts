@@ -19,6 +19,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import type { ColumnDef } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import {
   cellSpan,
   extraRows,
@@ -28,9 +29,9 @@ import type {
   FeatureMountContext,
   TableFeature,
 } from "../src/features/tableFeature";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import type * as Virtualize from "../src/specialized/virtualize";
@@ -177,7 +178,10 @@ describe("a long table while its row window is on the way", () => {
 
   it("draws the first screenful of cards the same way", async () => {
     const data = rowsOf(1200);
-    const { root } = mountTable(() => data, { forceMobile: true });
+    const { root } = mountTable(() => data, {
+      features: [cards()],
+      forceMobile: true,
+    });
     await nextTick();
     const ids = drawnIds(root);
     expect(ids.length).toBeGreaterThan(0);

@@ -7,7 +7,7 @@ import { createApp, h, nextTick, shallowRef, type VNodeChild } from "vue";
 import { nuxtButton } from "../src/controls/button";
 import NuxtInput from "../src/controls/NuxtInput.vue";
 import NuxtSelect from "../src/controls/NuxtSelect.vue";
-import NuxtTableRoot from "../src/controls/NuxtTableRoot.vue";
+import NuxtTableRoot from "../src/controls/NuxtTableRoot";
 import { nuxtCard, tablePart } from "../src/controls/tablePart";
 
 const stops: (() => void)[] = [];

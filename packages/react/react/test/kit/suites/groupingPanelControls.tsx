@@ -47,7 +47,7 @@ export function groupingPanelControlsTests(
   kit: ReactKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table, render } = kit;
-  const { groupingPanel } = kit.features;
+  const { cards, groupingPanel } = kit.features;
   return collectConformanceTests(({ describe, it }) => {
     function Harness({
       initial,
@@ -65,7 +65,7 @@ export function groupingPanelControlsTests(
         urlAdapter,
       });
       const features = useMemo(
-        () => [groupingPanel<Row>(initial, extras)],
+        () => [cards(), groupingPanel<Row>(initial, extras)],
         [initial, extras]
       );
       return (

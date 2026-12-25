@@ -100,28 +100,31 @@ interface ExtraSlotEntry {
   readonly render?: () => unknown;
 }
 
+/** The adders a walk over grouped entries draws with. */
+interface BodySlotAdders<TRow, TWiring, TNode, TStyle> {
+  readonly slot: (slot: ChromeBodySlot<TRow, TWiring, TNode, TStyle>) => void;
+  readonly row: (
+    key: string,
+    place: Pick<DesktopRowWiringArgs<TRow>, "row" | "index" | "id"> &
+      Partial<DesktopRowWiringArgs<TRow>>
+  ) => void;
+  readonly extra: (entry: ExtraSlotEntry, windowIndex?: number) => void;
+}
+
 /**
- * The desktop body in reading order: summary rows, pinned rows (with their
- * extras), the top pad, the grouped or scrolled rows (with theirs), the
- * bottom pad, then the bottom pins and summaries.
- *
- * @public
+ * The body in reading order, `drawGrouped` in place of the flat or tree rows
+ * when it is given.
  */
-export function desktopBodySlots<
-  TRow,
-  TWiring,
-  TNode = unknown,
-  TStyle = unknown,
->(
-  input: DesktopBodySlotsInput<TRow, TWiring, TStyle>
+function bodySlots<TRow, TWiring, TNode, TStyle>(
+  input: DesktopBodySlotsInput<TRow, TWiring, TStyle>,
+  drawGrouped?: (add: BodySlotAdders<TRow, TWiring, TNode, TStyle>) => void
 ): ChromeBodySlot<TRow, TWiring, TNode, TStyle>[] {
   const slots: ChromeBodySlot<TRow, TWiring, TNode, TStyle>[] = [];
   const { getRowId, columnSpan, extraFill, firstEntry } = input;
 
-  const addRow = (
-    key: string,
-    place: Pick<DesktopRowWiringArgs<TRow>, "row" | "index" | "id"> &
-      Partial<DesktopRowWiringArgs<TRow>>
+  const addRow: BodySlotAdders<TRow, TWiring, TNode, TStyle>["row"] = (
+    key,
+    place
   ) => {
     slots.push({
       kind: "row",
@@ -198,25 +201,13 @@ export function desktopBodySlots<
       slots.push({ kind: "virtualPad", key, height, colSpan: columnSpan });
   };
 
-  const grouped = (entries: readonly GroupedFlatEntry<TRow>[]) => {
-    for (const [offset, entry] of entries.entries()) {
-      const windowIndex =
-        firstEntry === undefined ? undefined : firstEntry + offset;
-      if (isExtraEntry(entry)) {
-        addExtra(entry, windowIndex);
-      } else if (isGroupEntry(entry)) {
-        slots.push({ kind: "group", key: entry.key, entry, windowIndex });
-      } else {
-        const { row, index, key } = entry;
-        const id = getRowId(row);
-        addRow(key, { row, index, id, measure: true, windowIndex });
-      }
-    }
-  };
-
   const scrolled = () => {
-    if (input.grouping) {
-      grouped(input.grouping.entries);
+    if (drawGrouped) {
+      drawGrouped({
+        slot: (slot) => slots.push(slot),
+        row: addRow,
+        extra: addExtra,
+      });
       return;
     }
     for (const slot of input.insertExtraRows(
@@ -246,4 +237,58 @@ export function desktopBodySlots<
     input.pinnedSummaryTop.length + (input.rowCount ?? input.rows.length)
   );
   return slots;
+}
+
+/**
+ * {@link desktopBodySlots} for a table that is not grouped: `grouping` is not
+ * read, and a bundle that uses this one alone holds no grouped rows' code.
+ *
+ * @param input - The rows and what surrounds them.
+ * @returns The slots, in reading order.
+ *
+ * @public
+ */
+export function desktopFlatBodySlots<
+  TRow,
+  TWiring,
+  TNode = unknown,
+  TStyle = unknown,
+>(
+  input: DesktopBodySlotsInput<TRow, TWiring, TStyle>
+): ChromeBodySlot<TRow, TWiring, TNode, TStyle>[] {
+  return bodySlots(input);
+}
+
+/**
+ * The desktop body in reading order: summary rows, pinned rows (with their
+ * extras), the top pad, the grouped or scrolled rows (with theirs), the
+ * bottom pad, then the bottom pins and summaries.
+ *
+ * @public
+ */
+export function desktopBodySlots<
+  TRow,
+  TWiring,
+  TNode = unknown,
+  TStyle = unknown,
+>(
+  input: DesktopBodySlotsInput<TRow, TWiring, TStyle>
+): ChromeBodySlot<TRow, TWiring, TNode, TStyle>[] {
+  const { grouping, getRowId, firstEntry } = input;
+  if (!grouping) return bodySlots(input);
+  return bodySlots(input, (add) => {
+    for (const [offset, entry] of grouping.entries.entries()) {
+      const windowIndex =
+        firstEntry === undefined ? undefined : firstEntry + offset;
+      if (isExtraEntry(entry)) {
+        add.extra(entry, windowIndex);
+      } else if (isGroupEntry(entry)) {
+        add.slot({ kind: "group", key: entry.key, entry, windowIndex });
+      } else {
+        const { row, index, key } = entry;
+        const id = getRowId(row);
+        add.row(key, { row, index, id, measure: true, windowIndex });
+      }
+    }
+  });
 }
