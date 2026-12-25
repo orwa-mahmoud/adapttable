@@ -16,6 +16,7 @@ import {
 import { densityChooser } from "@adapttable/vue-unstyled/density";
 import { fullscreen } from "@adapttable/vue-unstyled/fullscreen";
 import { savedViews } from "@adapttable/vue-unstyled/saved-views";
+import { search } from "@adapttable/vue-unstyled/search";
 import { computed, shallowRef } from "vue";
 
 const enabled = shallowRef(true);
@@ -52,6 +53,7 @@ const applyColumnPreset = (): void =>
   });
 const labels = computed(() => getLabels(rtl.value ? "ar" : "en"));
 const features = computed(() => [
+  search(),
   collapsibleColumnGroups(),
   ...(enabled.value
     ? [
@@ -131,7 +133,7 @@ const rowKey = (row: { id: string }): string => row.id;
       :data="rows"
       :columns="columns"
       :row-key="rowKey"
-      :features="[columnGroups(), densityChooser()]"
+      :features="[search(), columnGroups(), densityChooser()]"
       url-key="independent"
     />
   </main>

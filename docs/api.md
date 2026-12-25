@@ -5365,6 +5365,10 @@ control expansion.
 rows as cards on a phone, with the sort choice in the toolbar. Without it the
 table scrolls sideways there.
 
+`search()`, on each kit's `/search` entry, draws the search field in the toolbar.
+Without it the table draws no field; its source can still be searched, and a set
+`defaults.search` still applies.
+
 ### Vue UI kits
 
 Each kit renders the same Vue `DataTable` props, public parts and feature-factory
@@ -5413,6 +5417,7 @@ These runtime helpers come from `@adapttable/vue/adapter`.
 | `renderPaginationFooter`, `PaginationFooterControls`, `createPaginationFooter`                                                                          | The footer pager drawn from the kit's select and button (`PaginationFooterControls`), and the `PaginationFooter` component an app places itself, fed by `usePagination(link)` from `@adapttable/vue/features`.                                                                    |
 | `DesktopTableChrome`, `MobileCardsChrome`                                                                                                               | Structural Vue renderers taking a model, required control slots and optional class names. The card list also takes `card`, the kit's own card around the row's regions.                                                                                                           |
 | `createAdapterCardsFeature`, `CARDS_BODY`, `CardsBodyProps`, `CardsBodyDraw`                                                                            | Turns a kit's card list into its `cards()`: the function given draws the list from its model, the table's controls and the class names, most simply `MobileCardsChrome` with the kit's `card`. Without a function each row is a plain `article`.                                  |
+| `createAdapterSearchFeature`, `SEARCH_FIELD`, `SearchFieldProps`                                                                                        | Turns a kit's input into its `search()`: the function given draws the field from its attributes, label, value and change callback.                                                                                                                                                |
 | `tableRowView`, `TableRowViewContext`, `desktopRowContext`                                                                                              | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read. `desktopRowContext(controls, model)` is the table model as a desktop row reads it, kept while those values are. |
 | `tableCellProps`                                                                                                                                        | A body cell's props: its attributes under the kit's class, its part and its key. The cells of a column share one props object; never write to it.                                                                                                                                 |
 | `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH`, `PIN_PATH`                                                                                                    | The filter funnel and the pin every Vue kit draws: the `svg` for a kit that draws it itself, the path for a kit icon that takes one.                                                                                                                                              |

@@ -6,6 +6,7 @@ import { renderToString } from "vue/server-renderer";
 import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import DataTable from "../src/DataTable.vue";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 import type { DataTableProps } from "../src/types";
 import { KIT_MOTION_MS, mount, node } from "./mount";
@@ -25,6 +26,7 @@ const columns: readonly ColumnDef<Row>[] = [
 const base: DataTableProps<Row> = {
   data: rows,
   columns,
+  features: [search()],
   rowKey: (row) => row.id,
   urlSync: false,
   forceMobile: false,
@@ -118,6 +120,7 @@ describe("BootstrapVue Next semantic table presentation", () => {
       h(DataTable<Row>, {
         ...base,
         features: [
+          search(),
           selection({
             selectedIds: [],
             onSelectionChange: selected,
@@ -141,7 +144,9 @@ describe("BootstrapVue Next semantic table presentation", () => {
     const selectedIds = ref<readonly string[]>([]);
     const { root } = mount(() =>
       h(DataTable<Row>, {
+        ...base,
         features: [
+          search(),
           cards(),
           selection({
             onSelectionChange: (ids) => {
@@ -150,7 +155,7 @@ describe("BootstrapVue Next semantic table presentation", () => {
             selectedIds: selectedIds.value,
           }),
         ],
-        ...base,
+
         forceMobile: true,
         classNames: {
           card: "host-card",
@@ -186,7 +191,7 @@ describe("BootstrapVue Next semantic table presentation", () => {
           { key: "name", header: "Name", mobileLabel: "" },
           { key: "score", header: "Score" },
         ],
-        features: [cards(), selection()],
+        features: [search(), cards(), selection()],
         forceMobile: true,
       })
     );
@@ -211,6 +216,7 @@ describe("BootstrapVue Next semantic table presentation", () => {
       h(DataTable<Row>, {
         ...base,
         features: [
+          search(),
           cellSpan<Row>(({ rowIndex, column }) =>
             rowIndex === 0 && column.key === "name" ? { colSpan: 2 } : undefined
           ),

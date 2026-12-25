@@ -189,6 +189,7 @@ export { exportMessages } from "./export/exportMessages";
 export type { FeatureLifecycle } from "./featureLifecycle";
 export { useFeatureLifecycle } from "./featureLifecycle";
 export { createAdapterCardsFeature } from "./features/cards";
+export { createAdapterSearchFeature } from "./features/search";
 export {
   assertRequiredSlots,
   eraseTableRuntime,
@@ -389,6 +390,8 @@ export {
   tableRowView,
   type TableRowViewContext,
 } from "./layout/rowView";
+export type { SearchFieldProps } from "./layout/searchSlot";
+export { SEARCH_FIELD } from "./layout/searchSlot";
 export {
   skeletonLoading,
   type SkeletonLoadingProps,

@@ -161,6 +161,16 @@
         "default": "./dist/cards.cjs"
       }
     },
+    "./search": {
+      "import": {
+        "types": "./dist/search.d.ts",
+        "default": "./dist/search.js"
+      },
+      "require": {
+        "types": "./dist/search.d.cts",
+        "default": "./dist/search.cjs"
+      }
+    },
     "./fit-columns": {
       "import": {
         "types": "./dist/fit-columns.d.ts",

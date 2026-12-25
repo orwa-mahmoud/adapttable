@@ -17,6 +17,7 @@ import {
 import { DataTable, type DataTableProps } from "../src";
 import { cards } from "../src/cards";
 import { columnLayout } from "../src/column-layout";
+import { search } from "../src/search";
 interface Row {
   id: string;
   name: string;
@@ -41,6 +42,7 @@ function mount(
   const props = shallowRef<DataTableProps<Row>>({
     data,
     columns,
+    features: [search()],
     rowKey: (row) => row.id,
     urlSync: false,
     paginationMode: "paged",
@@ -137,7 +139,7 @@ describe("native control and slot contracts", () => {
       pinned: {},
     };
     const view = mount(
-      { columnLayout: layout, features: [columnLayout(), feature] },
+      { columnLayout: layout, features: [search(), columnLayout(), feature] },
       {
         "onUpdate:columnLayout": update,
         ref: (value: object | null) => {
@@ -212,7 +214,7 @@ describe("native control and slot contracts", () => {
   });
   it("renders native load-more as the explicit accessible fallback to an intersection observer", async () => {
     const view = mount({
-      features: [cards()],
+      features: [search(), cards()],
       forceMobile: true,
       paginationMode: "infinite",
       defaults: { limit: 1 },

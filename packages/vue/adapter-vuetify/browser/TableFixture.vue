@@ -24,6 +24,7 @@ import { filters } from "../src/filters";
 import { findInTable } from "../src/find-in-table";
 import { headerFilters } from "../src/header-filters";
 import { rowDetail } from "../src/row-detail";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 import { selectionStats, statusBar } from "../src/status-bar";
 import { tree } from "../src/tree";
@@ -159,6 +160,7 @@ function changeSelection(next: string[]): void {
   if (!rejectChanges.value) selectedIds.value = next;
 }
 const features = [
+  search(),
   selection({ selectedIds, onSelectionChange: changeSelection }),
   ...pageFeatures(),
 ];
