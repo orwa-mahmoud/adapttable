@@ -1,9 +1,9 @@
 import type { ColumnDef } from "@adapttable/react";
-import { rowActions } from "@adapttable/react/features";
 import { expect, it, vi } from "vitest";
 
 import { dataTableMemoTests } from "../../react/test/kit/suites/dataTableMemo";
 import { kit } from "./data-table.test-utils";
+import { rowActions } from "./row-actions";
 
 for (const test of dataTableMemoTests(kit)) it(test.name, test.run);
 

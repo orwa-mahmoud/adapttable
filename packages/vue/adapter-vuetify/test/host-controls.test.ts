@@ -3,11 +3,13 @@ import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { hostControlTests } from "../../vue/test/kit/hostControls";
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { filters } from "../src/filters";
 import { savedViews } from "../src/saved-views";
 
 for (const test of hostControlTests({
+  cards,
   DataTable,
   filters,
   savedViews,

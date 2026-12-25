@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, h, nextTick, shallowRef, type VNodeChild } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 import { selection } from "../src/selection";
 interface Row {
@@ -167,7 +168,11 @@ describe("Nuxt UI table surface prototype", () => {
       "rtl"
     );
     expect(view.root.textContent).toContain("Note");
-    view.props.value = { ...view.props.value, forceMobile: true };
+    view.props.value = {
+      ...view.props.value,
+      features: [cards(), ...(view.props.value.features ?? [])],
+      forceMobile: true,
+    };
     await settle();
     const card = find<HTMLElement>(view.root, 'article[data-row-id="b"]');
     expect(card.getAttribute("role")).toBe("listitem");
@@ -185,6 +190,7 @@ describe("Nuxt UI table surface prototype", () => {
         data: [],
         isLoading: true,
         skeletonRows: 3,
+        features: [cards()],
         forceMobile,
         classNames: { loadingLine: "loading-paint" },
       });
@@ -202,7 +208,7 @@ describe("Nuxt UI table surface prototype", () => {
         "status"
       );
       const replacement = await fixture(
-        { data: [], isLoading: true, forceMobile },
+        { data: [], isLoading: true, features: [cards()], forceMobile },
         {},
         { loading: () => h("p", "Custom loading") }
       );

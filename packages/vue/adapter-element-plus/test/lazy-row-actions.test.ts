@@ -3,6 +3,7 @@ import { ID_INJECTION_KEY, ZINDEX_INJECTION_KEY } from "element-plus";
 import { describe, expect, it } from "vitest";
 
 import { lazyRowActionsTests } from "../../vue/test/kit/lazyRowActions";
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { ElementRowActions } from "../src/ElementRowActions";
 import { rowActions } from "../src/row-actions";
@@ -13,6 +14,7 @@ import {
 } from "../src/rows";
 
 for (const test of lazyRowActionsTests({
+  cards,
   name: "Element Plus",
   packageName: "@adapttable/element-plus",
   DataTable,

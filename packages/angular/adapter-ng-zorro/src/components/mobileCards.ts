@@ -16,7 +16,6 @@ import { NzCardModule } from "ng-zorro-antd/card";
 import { NzDescriptionsModule } from "ng-zorro-antd/descriptions";
 
 import { AdaptRowActions } from "./rowActionButtons";
-import { AdaptSelectionCheckbox } from "./selectionCheckbox";
 
 /**
  * NG-ZORRO draws a card's action bar as a list with one entry. The card is
@@ -47,7 +46,6 @@ export class AdaptPlainActionBar {
     AdaptMobileStructure,
     AdaptPlainActionBar,
     AdaptRowActions,
-    AdaptSelectionCheckbox,
     NgTemplateOutlet,
     NzCardModule,
     NzDescriptionsModule,

@@ -5,6 +5,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { groupingPanel } from "../src/grouping-panel";
 it.each([false, true])(
   "server-renders native grouping controls without callbacks (mobile=%s)",
@@ -19,7 +20,10 @@ it.each([false, true])(
           urlSync: false,
           forceMobile,
           dir: "rtl",
-          features: [groupingPanel(["team"], { onGroupByChange: notify })],
+          features: [
+            cards(),
+            groupingPanel(["team"], { onGroupByChange: notify }),
+          ],
         }),
     }).use(ui);
     const html = await renderToString(app);

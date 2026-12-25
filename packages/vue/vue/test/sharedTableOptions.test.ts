@@ -6,6 +6,7 @@ import {
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
+import { cards } from "../src/features/cards";
 import { extendFeature } from "../src/features/tableFeature";
 import { FILTERS_PANEL } from "../src/features/toolbarEntries";
 import { filters, type FiltersOptions } from "../src/filters";
@@ -26,6 +27,7 @@ import {
   useDataTableShell,
   type UseDataTableShellResult,
 } from "../src/useDataTableShell";
+import { noControls } from "./fixtures/plainControls";
 
 interface Row {
   readonly id: string;
@@ -48,7 +50,7 @@ const paint: DataTableSurfaceSlots<Row> = {
   Button: ({ attrs, content }) => h("button", attrs, [content]),
   Loading: () => null,
   Desktop: () => null,
-  Mobile: () => null,
+  controls: noControls(),
 };
 
 async function mount(
@@ -116,12 +118,13 @@ it("tells the app when the pointer enters a desktop row", async () => {
 it("offers the app's own sort choices on a desktop table too", async () => {
   const own = await mount({
     searchable: false,
+    features: [cards()],
     sortByOptions: [{ value: "team", label: "By team" }],
   });
   expect(own.host.querySelector("kit-select")?.textContent).toContain(
     "By team"
   );
-  const none = await mount({});
+  const none = await mount({ features: [cards()] });
   expect(
     none.host.querySelector('[data-adapttable-part="sort-select"]')
   ).toBeNull();

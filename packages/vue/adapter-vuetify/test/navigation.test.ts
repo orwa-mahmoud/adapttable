@@ -5,6 +5,7 @@ import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -221,7 +222,7 @@ it("walks match controls and removes optional navigation models live", async () 
 it("finds inside mobile Vuetify cards without enabling desktop grid navigation", async () => {
   const { host } = fixture({
     forceMobile: true,
-    features: [findInTable({ button: true })],
+    features: [cards(), findInTable({ button: true })],
   });
   await settle();
   node<HTMLButtonElement>(host, part("find-button")).click();

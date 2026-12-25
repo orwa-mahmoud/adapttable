@@ -12,6 +12,7 @@ import {
   cellFlashAttr,
   type ConfirmHandler,
   type ExtraRow,
+  FeatureSlot,
   FULL_LINE_STYLE,
   groupAggregateEntries,
   type GroupedFlatEntry,
@@ -23,6 +24,7 @@ import {
   mobileCardSlots,
   resolveMobileLabel,
   resolveRowEditTrigger,
+  ROW_ACTIONS,
   ROW_ID_ATTRIBUTE,
   type RowAction,
   type RowActionsLayout,
@@ -67,7 +69,6 @@ import {
 } from "./featureSlots";
 import { toGroupDataRecord } from "./grouping";
 import { MobileTarget } from "./mobileTarget";
-import { RowActionButtons } from "./RowActionButtons";
 
 /**
  * Stable list elements. An inline host is a new component every render,
@@ -395,14 +396,17 @@ function CardItemBase<TRow>(props: Readonly<CardItemProps<TRow>>) {
                     )}
                     {actions && (
                       <Space size="small" data-adapttable-part="card-actions">
-                        <RowActionButtons
-                          minTargetSize={44}
-                          row={row}
-                          actions={actions}
-                          confirm={confirm}
-                          labels={labels}
-                          layout={rowActionsLayout}
-                          render={renderRowActions}
+                        <FeatureSlot
+                          slot={ROW_ACTIONS}
+                          props={{
+                            minTargetSize: 44,
+                            row,
+                            actions,
+                            confirm,
+                            labels,
+                            layout: rowActionsLayout,
+                            render: renderRowActions,
+                          }}
                         />
                       </Space>
                     )}

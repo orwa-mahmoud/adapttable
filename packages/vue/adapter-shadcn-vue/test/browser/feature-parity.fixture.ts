@@ -2,6 +2,7 @@ import { defineComponent, h, ref } from "vue";
 
 import { ar } from "../../../../shared/i18n/src/locales/ar";
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import { commandPalette } from "../../src/command-palette";
 import { shadcnButton } from "../../src/controls";
 import { fullscreen } from "../../src/fullscreen";
@@ -98,7 +99,7 @@ export default defineComponent({
             { key: "amount", header: "Amount", aggregatable: true },
           ],
           rowKey: (row) => row.id,
-          features,
+          features: [cards(), features],
           dir: dir.value,
           locale: dir.value === "rtl" ? "ar" : "en",
           labels: dir.value === "rtl" ? ar : undefined,

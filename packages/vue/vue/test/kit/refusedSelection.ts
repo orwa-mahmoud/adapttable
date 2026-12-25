@@ -2,7 +2,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import type { grouping } from "@adapttable/vue/features";
+import type { cards, grouping } from "@adapttable/vue/features";
 import { expect } from "vitest";
 import { type App, type Component, createApp, h, shallowRef } from "vue";
 
@@ -13,6 +13,8 @@ import { boxIn, isChecked, settle, textOfIds } from "./harness";
 export interface VueRefusedSelectionKit {
   /** The kit's `DataTable`. */
   readonly DataTable: Component;
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's grouping factory. */
   readonly grouping: typeof grouping;
   /** Installs what the kit's components need on an app (a plugin). */
@@ -134,7 +136,7 @@ export function refusedSelectionTests(
                 rowKey: (row: Row) => row.id,
                 forceMobile: mobile,
                 urlSync: false,
-                features,
+                features: [kit.cards(), features],
               });
           },
         });

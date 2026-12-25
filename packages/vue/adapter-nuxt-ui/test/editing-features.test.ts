@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, h, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import {
   batchEditing,
   dirtyIndicators,
@@ -54,7 +55,7 @@ function table(
         urlSync: false,
         forceMobile: mobile,
         searchable: false,
-        features,
+        features: [cards(), features],
         dir: "rtl",
       }),
   }).use(ui);

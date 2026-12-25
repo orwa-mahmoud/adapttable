@@ -129,6 +129,11 @@ export {
   createAdapterGroupingPanelFeature,
 } from "./adapterFeatures/groupingPanel";
 export {
+  type AdapterRowActionsFeature,
+  createAdapterRowActionsFeature,
+  createAdapterRowPinningFeature,
+} from "./adapterFeatures/rowActions";
+export {
   type AdapterRowDetailComponents,
   type AdapterRowDetailFeatures,
   createAdapterRowDetailFeatures,
@@ -649,7 +654,6 @@ export {
   type KitDesktopRowState,
   type KitDesktopTable,
   type KitDesktopTableProps,
-  type KitRowActionsProps,
   type KitSortLabelProps,
 } from "./kit/desktopTable";
 export { CellContent, cellDisplay } from "./kit/featureSlots";
@@ -737,6 +741,7 @@ export {
   type KitRowActions,
   type RowActionButtonsProps,
 } from "./kit/rowActions";
+export { ROW_ACTIONS, type RowActionsDraw } from "./kit/rowActionsRegion";
 export {
   createSavedViewsMenu,
   type KitSavedViewsLook,

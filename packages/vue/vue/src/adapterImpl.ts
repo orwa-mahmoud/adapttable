@@ -188,6 +188,7 @@ export { ExportChrome, ExportProgressChrome } from "./export/exportChrome";
 export { exportMessages } from "./export/exportMessages";
 export type { FeatureLifecycle } from "./featureLifecycle";
 export { useFeatureLifecycle } from "./featureLifecycle";
+export { createAdapterCardsFeature } from "./features/cards";
 export {
   assertRequiredSlots,
   eraseTableRuntime,
@@ -315,6 +316,11 @@ export {
   useLocaleLabels,
   withKitEnvironment,
 } from "./kitEnvironment";
+export { useMobileCardsModel } from "./layout/cardModels";
+export type { CardRegions } from "./layout/cardsChrome";
+export { MobileCardsChrome } from "./layout/cardsChrome";
+export type { CardsBodyDraw, CardsBodyProps } from "./layout/cardsSlots";
+export { CARDS_BODY } from "./layout/cardsSlots";
 export type { ColumnMenuClassNames } from "./layout/columnMenuClassNames";
 export type {
   DataTableSurfaceChromeProps,
@@ -388,7 +394,6 @@ export {
   type SkeletonLoadingProps,
 } from "./layout/skeletonLoading";
 export type {
-  CardRegions,
   SelectionCheckboxProps,
   SortButtonProps,
   TableChromeClassNames,
@@ -396,15 +401,10 @@ export type {
 } from "./layout/tableChrome";
 export {
   DesktopTableChrome,
-  MobileCardsChrome,
   NO_CLASS_NAMES,
   tableCellProps,
 } from "./layout/tableChrome";
-export {
-  railCellAttrs,
-  useDesktopTableModel,
-  useMobileCardsModel,
-} from "./layout/tableModels";
+export { railCellAttrs, useDesktopTableModel } from "./layout/tableModels";
 export type {
   TableSummaryChromeProps,
   TableSummaryClassNames,

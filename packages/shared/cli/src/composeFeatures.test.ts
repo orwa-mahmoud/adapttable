@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { migrateColumnLayoutFile } from "./migrateColumnLayout";
+import { composeFeatures } from "./composeFeatures";
+import { runSteps } from "./steps";
+import type { ReadBeside } from "./tables";
+import { COLUMN_LAYOUT } from "./v6/columnLayout";
 
 const noTemplate = () => undefined;
-const migrate = (source: string) => migrateColumnLayoutFile(source, noTemplate);
+const migrateWith = (source: string, readBeside: ReadBeside) =>
+  runSteps(source, readBeside, [composeFeatures([COLUMN_LAYOUT])]);
+const migrate = (source: string) => migrateWith(source, noTemplate);
 
-describe("migrateColumnLayoutFile", () => {
+describe("composeFeatures", () => {
   it("composes the feature in a Vue table that passes a layout", () => {
     const source = `<script setup lang="ts">
 import { DataTable } from "@adapttable/quasar";
@@ -79,7 +84,7 @@ export class People {
       path === "./people.html"
         ? '<adapt-data-table [features]="features()" [defaultColumnLayout]="layout" />'
         : undefined;
-    expect(migrateColumnLayoutFile(source, read).code).toContain(
+    expect(migrateWith(source, read).code).toContain(
       "computed(() => [columnLayout(), selection()])"
     );
     expect(migrate(source).changed).toBe(false);
@@ -101,7 +106,7 @@ ${features}
 <template><DataTable :features="features" :column-layout="layout" /></template>
 `;
     for (const features of [
-      'import { features } from "./features";',
+      "const { features } = usePeople();",
       "const people = { features: [selection()] };\nconst teams = { features: [] };",
     ]) {
       const source = table(features);
@@ -159,7 +164,7 @@ const teamFeatures = ${teams};
     });
 
     it("changes one table and says why it left the other", () => {
-      const source = two("[selection()]", "featuresFor(teams)");
+      const source = two("[selection()]", "props.features");
       const result = migrate(source);
       expect(result.code).toContain(
         "peopleFeatures = [columnLayout(), selection()]"
@@ -174,7 +179,7 @@ const teamFeatures = ${teams};
     });
 
     it("reports a table the other's layout feature does not cover", () => {
-      const result = migrate(two("[columnMenu()]", "featuresFor(teams)"));
+      const result = migrate(two("[columnMenu()]", "props.features"));
       expect(result.changed).toBe(false);
       expect(result.issues).toHaveLength(1);
     });
@@ -204,7 +209,7 @@ export class Pages {
   readonly teams = computed(() => [selection()]);
 }
 `;
-      const result = migrateColumnLayoutFile(source, () => template);
+      const result = migrateWith(source, () => template);
       expect(result.code).toContain("people = [columnMenu()]");
       expect(result.code).toContain(
         "computed(() => [columnLayout(), selection()])"
@@ -214,13 +219,30 @@ export class Pages {
     });
   });
 
-  it("leaves a table alone in a file that mixes two kits, and says so", () => {
-    const result = migrate(`<script setup>
+  it("adds the feature of the kit that draws the table", () => {
+    const { code, issues } = migrate(`<script setup>
 import { DataTable } from "@adapttable/quasar";
 import { DataTable as Other } from "@adapttable/vuetify";
 const features = [selection()];
 </script>
-<template><DataTable :features="features" :column-layout="layout" /></template>
+<template><Other :features="features" :column-layout="layout" /></template>
+`);
+    expect(issues).toEqual([]);
+    expect(code).toContain(
+      'from "@adapttable/vuetify";\nimport { columnLayout } from "@adapttable/vuetify/column-layout";'
+    );
+  });
+
+  it("leaves a table whose tag two kits share, and says so", () => {
+    const result =
+      migrate(`import { AdaptDataTable } from "@adapttable/ng-zorro";
+import { AdaptDataTable as Other } from "@adapttable/angular-material";
+@Component({
+  template: \`<adapt-data-table [features]="features" [columnLayout]="layout" />\`,
+})
+export class People {
+  readonly features = [selection()];
+}
 `);
     expect(result.changed).toBe(false);
     expect(result.issues[0]?.message).toContain("more than one kit");
@@ -252,16 +274,13 @@ import { DataTable } from "@adapttable/quasar";
       "a table that only listens for a layout",
       '<script setup>\nimport { DataTable } from "@adapttable/quasar";\nconst features = [];\n</script>\n<template><DataTable :features="features" @update:column-layout="save" /></template>',
     ],
-    [
-      "a React table",
-      'import { DataTable } from "@adapttable/mui";\nconst features = [];\nconst table = <DataTable features={features} columnLayout={layout} />;',
-    ],
   ])("leaves %s alone", (_, source) => {
     expect(migrate(source)).toEqual({
       code: source,
       changed: false,
       movedImports: 0,
       issues: [],
+      beside: [],
     });
   });
 
@@ -410,18 +429,6 @@ export default {
 
     it.each([
       [
-        "has no features",
-        "const features = [];",
-        '<DataTable :column-layout="layout" />',
-      ],
-      ["is handed a call", "const list = [];", table("featuresFor(list)")],
-      ["is handed a choice", "const a = [];", table("wide ? a : []")],
-      [
-        "is handed names the file imports",
-        'import { features } from "./features";\nfunction other() {\n  const features = [];\n}',
-        table("features"),
-      ],
-      [
         "is handed names out of an object",
         "const { features } = useFeatures();\nfunction other(features = []) {}",
         table("features"),
@@ -437,11 +444,6 @@ export default {
         table("features"),
       ],
       ["is handed an unknown object's", "", table("state.features")],
-      [
-        "is written in another template language",
-        "const features = [];",
-        'DataTable(:features="features" :column-layout="layout")',
-      ],
     ])("reports a table that %s", (_, script, markup) => {
       const source = page(script, markup);
       const result = migrate(source);
@@ -449,6 +451,30 @@ export default {
       expect(result.issues.map(({ line }) => line)).toEqual([
         source.slice(0, source.indexOf(":column-layout")).split("\n").length,
       ]);
+    });
+
+    it.each([
+      ["a call", "", "featuresFor(list)", "...featuresFor(list)"],
+      ["a choice", "", "wide ? a : []", "...(wide ? a : [])"],
+      [
+        "an imported list",
+        'import { features } from "./features";',
+        "features",
+        "...features",
+      ],
+      [
+        "a constant of another shape",
+        "const features = wide ? narrow() : [];",
+        "features",
+        "...features",
+      ],
+    ])("writes the feature before %s", (_, script, features, spread) => {
+      const { code, issues } = migrate(page(script, table(features)));
+      expect(issues).toEqual([]);
+      expect(code).toContain(
+        `:features="[columnLayout(), ${spread}]" :column-layout`
+      );
+      expect(migrate(code).changed).toBe(false);
     });
 
     it("keeps quiet when the only table's file calls a layout feature", () => {
@@ -706,11 +732,13 @@ const tableProps = { defaultColumnLayout: layout, features: wide };
       expect(
         migrate(page("{ columnLayout: layout, features: wide }")).code
       ).toContain("wide = [columnLayout(), selection()]");
-      const chosen = migrate(
-        page("{ columnLayout: layout, features: size === 'a,b' ? wide : [] }")
+      expect(
+        migrate(
+          page("{ columnLayout: layout, features: size === 'a,b' ? wide : [] }")
+        ).code
+      ).toContain(
+        "features: [columnLayout(), ...(size === 'a,b' ? wide : [])] }"
       );
-      expect(chosen.changed).toBe(false);
-      expect(chosen.issues).toHaveLength(1);
     });
 
     it("leaves props that name no layout alone", () => {
@@ -746,7 +774,7 @@ export class Missing {}
       path === "./missing.html"
         ? undefined
         : `<adapt-data-table [features]="${path.slice(2, -5)}" [columnLayout]="layout" />`;
-    const { code, issues } = migrateColumnLayoutFile(source, read);
+    const { code, issues } = migrateWith(source, read);
     expect(issues).toEqual([]);
     expect(code).toContain("people = [columnLayout(), selection()]");
     expect(code).toContain("teams = [columnLayout(), filters()]");

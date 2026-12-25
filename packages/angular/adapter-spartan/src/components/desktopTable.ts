@@ -9,7 +9,7 @@ import {
 import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 
-import { HlmButton, SpartanSelection } from "../helm/controls";
+import { HlmButton } from "../helm/controls";
 import { AdaptColumnHeaderRename } from "./columnHeaderRename";
 import { AdaptRowActions } from "./rowActionButtons";
 
@@ -31,7 +31,6 @@ import { AdaptRowActions } from "./rowActionButtons";
     AdaptRowActions,
     HlmButton,
     NgTemplateOutlet,
-    SpartanSelection,
   ],
   templateUrl: "./desktopTable.html",
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,36 @@
+/**
+ * Development notices for a table given options that only a feature applies,
+ * while it does not compose that feature.
+ */
+import type { ColumnDef } from "@adapttable/angular";
+import { devWarn, missingFeature } from "@adapttable/core/binding";
+
+/** What a table was given for a feature it may not compose. */
+export interface CardsUse<TRow> {
+  readonly columns: readonly ColumnDef<TRow>[];
+  readonly renderCard: unknown;
+  readonly mobileBreakpoint: unknown;
+  readonly forceMobile: unknown;
+  readonly sortByOptions: unknown;
+  /** Whether a view mode asks for the cards. */
+  readonly cardsView: boolean;
+}
+
+/** Name what only the phone cards read. */
+export function warnMissingCards<TRow>(use: CardsUse<TRow>): void {
+  const { columns, cardsView, ...options } = use;
+  devWarn(() =>
+    missingFeature({
+      feature: "cards",
+      entry: "/cards",
+      uses: {
+        ...options,
+        mobileLabel: columns.some((column) => column.mobileLabel !== undefined),
+        hideOnMobile: columns.some(
+          (column) => column.hideOnMobile !== undefined
+        ),
+        'views({ mode: "cards" })': cardsView,
+      },
+    })
+  );
+}

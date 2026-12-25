@@ -19,6 +19,7 @@ import type {
 } from "@adapttable/angular";
 import { standardFeatureList } from "@adapttable/angular/adapter";
 import { bulkActions } from "@adapttable/taiga-ui/bulk-actions";
+import { cards } from "@adapttable/taiga-ui/cards";
 import { columnMenu } from "@adapttable/taiga-ui/column-menu";
 import { densityChooser } from "@adapttable/taiga-ui/density";
 import { exportCsv } from "@adapttable/taiga-ui/export";
@@ -69,6 +70,7 @@ export function standardFeatures<TRow>(
     SavedViewsControllerOptions
   >(
     {
+      cards,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),

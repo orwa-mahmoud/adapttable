@@ -5,11 +5,11 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
   waitForElementToBeRemoved,
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { escapeUntil } from "../../react/test/kit/escape";
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
 
@@ -173,13 +173,8 @@ describe("<DataTable> (Chakra) coverage-fill", () => {
     // Escape runs the drawer's `onOpenChange({ open: false })` → `onClose`
     // (distinct from the Cancel button, which calls `onClose` directly). The
     // drawer starts listening for Escape a frame after it opens.
-    await waitFor(
-      () => {
-        fireEvent.keyDown(document.body, { key: "Escape" });
-        expect(body).not.toBeInTheDocument();
-      },
-      { timeout: 5000 }
-    );
+    await escapeUntil(() => !body.isConnected);
+    expect(body).not.toBeInTheDocument();
     expect(screen.queryByText("filter body")).toBeNull();
   });
 

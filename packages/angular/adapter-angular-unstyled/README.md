@@ -1,49 +1,41 @@
 # @adapttable/angular-unstyled
 
+A complete data table for Angular with native HTML controls and no theme. Every part
+has a `data-adapttable-part` name and a `classNames` key, for Tailwind or your own
+CSS.
+
+**[Live demo](https://adapttable.orwamahmoud.com/angular/demo/unstyled/)** · **[Guide](https://adapttable.orwamahmoud.com/angular/angular-unstyled/)** · **[All features](https://adapttable.orwamahmoud.com/angular/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: angular/unstyled tour -->
 
 [![Unstyled data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/angular/unstyled/tour-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/)
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-Angular 20 supports that floor; Angular 22 requires Node 22.22.3+, 24.15.0+, or 26+ instead.
-
-The Angular AdaptTable drawn with native HTML over
-[`@adapttable/angular`](https://www.npmjs.com/package/@adapttable/angular). It supplies the controls and
-responsive table/card layouts; you supply the theme with CSS or Tailwind,
-using the shared `data-adapttable-part` names and `classNames` hooks.
-
-Available on npm as `@adapttable/angular-unstyled`. The native kit
-participates in the kit contracts.
-
-```bash
-pnpm add @adapttable/angular-unstyled @adapttable/angular
+```sh
+npm install @adapttable/angular-unstyled @adapttable/angular
 ```
 
-With npm, write `npm install` in place of `pnpm add`.
+With pnpm, write `pnpm add` in place of `npm install`.
 
-[Angular demo](https://adapttable.orwamahmoud.com/angular/demo/unstyled/) ·
-[API reference](https://adapttable.orwamahmoud.com/react/api/#the-angular-native-kit)
-
-## Usage
+## Quickstart
 
 ```ts
 import { Component } from "@angular/core";
-import { AdaptCellTemplate, type ColumnDef } from "@adapttable/angular";
+import type { ColumnDef } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
-import { cellNavigation } from "@adapttable/angular-unstyled/cell-navigation";
-import { selection } from "@adapttable/angular-unstyled/selection";
+import { standardFeatures } from "@adapttable/angular-unstyled/preset";
 
 interface Person {
   id: string;
   name: string;
-  age: number;
+  team: string;
+  budget: number;
 }
 
 @Component({
   selector: "people-table",
-  imports: [AdaptDataTable, AdaptCellTemplate],
+  imports: [AdaptDataTable],
   template: `
     <adapt-data-table
       [data]="people"
@@ -51,41 +43,51 @@ interface Person {
       [rowKey]="rowKey"
       [features]="features"
       tableLabel="People"
-    >
-      <ng-template adaptCellTemplate="name" let-value="value">
-        <strong>{{ value }}</strong>
-      </ng-template>
-    </adapt-data-table>
+    />
   `,
 })
 export class PeopleTable {
-  readonly people: Person[] = [];
+  readonly people: Person[] = [
+    { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+    { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+  ];
   readonly columns: ColumnDef<Person>[] = [
     { key: "name", sortable: true },
-    { key: "age", sortable: true },
+    { key: "team", filter: { type: "select", options: "auto" } },
+    { key: "budget", sortable: true, filter: "numberRange" },
   ];
-  readonly rowKey = (row: Person) => row.id;
-  readonly features = [selection(), cellNavigation()];
+  readonly rowKey = (person: Person) => person.id;
+  readonly features = standardFeatures<Person>({ filters: [] });
 }
 ```
 
-Use `data` for in-memory rows, or a prebuilt `source` — `injectServerData`'s
-for host-fetched server pages. The table never owns the
-rows: edits, additions, deletes and reorders call the host.
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/angular/features/), such as `filters` from
+`@adapttable/angular-unstyled/filters`.
+
+`data` holds rows in memory; `source` takes rows
+[from a server](https://adapttable.orwamahmoud.com/angular/data-tiers/), such as `injectServerData`'s. The rows stay yours:
+edits, additions, deletes and reorders call your code.
 
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/angular-unstyled/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: angular/unstyled filtering grouping editing columns pivot -->
-
-**Filtering**: filter the rows, then remove the filter by its chip
-
-[![Unstyled data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/unstyled/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/filtering/)
+<!-- clips: angular/unstyled grouping mobile-cards filtering editing columns pivot -->
 
 **Grouping**: fold the groups and change their order
 
 [![Unstyled data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/angular/unstyled/grouping-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/grouping/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Unstyled data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/angular/unstyled/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/mobile-cards/)
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Unstyled data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/unstyled/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/unstyled/filtering/)
 
 **Editing**: double-click a cell, change it, undo it
 
@@ -103,8 +105,8 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 
 ## Features
 
-Import a feature from its own secondary entry and compose it through the
-`features` input. The implemented surface includes:
+Each feature is an import from its own entry and one item in the table's
+`features`:
 
 - **Feature composition** through individual kit subpaths and `standardFeatures()`;
   import only the behavior you need
@@ -134,8 +136,7 @@ Import a feature from its own secondary entry and compose it through the
   panel, density, fullscreen and status bar
 - **Responsive mobile cards**, shared localized labels and RTL support;
   custom card renderers retain the selection, editing and action shell
-- **Angular SSR and hydration** with deterministic initial data.
-  React Server Components are a React-only integration, not an Angular feature
+- **Angular SSR and hydration** with deterministic initial data
 - **Optional assistant and approval controls** on `/assistant`, backed by the
   separately imported AI bindings
 
@@ -155,17 +156,35 @@ const features = [
 ```
 
 Individual kit subpaths export each feature factory. `/preset` exports
-`standardFeatures()`: columns menu, resizing, fitting, density, CSV export, keyboard Find,
+`standardFeatures()`: search, saved links, phone cards, the columns menu, resizing, fitting, density, CSV export, keyboard Find,
 fullscreen, multi-sort, header filters and status bar, with grouping, bulk actions, filters and saved views
 included when their options are supplied. Import individual entries when
 controlling bundle cost. See the
 [Angular feature guide](https://adapttable.orwamahmoud.com/angular/features/)
 for the complete entrypoint list and composition rules.
 
+## Custom cells
+
+An `ng-template` draws a column's cells. Add `AdaptCellTemplate` from
+`@adapttable/angular` to the component's `imports`:
+
+```html
+<adapt-data-table
+  [data]="people"
+  [columns]="columns"
+  [rowKey]="rowKey"
+  [features]="features"
+>
+  <ng-template adaptCellTemplate="name" let-value="value">
+    <strong>{{ value }}</strong>
+  </ng-template>
+</adapt-data-table>
+```
+
 ## Mobile cards and custom renderers
 
-The same table switches to cards on narrow screens; `forceMobile` can select
-that layout explicitly. Cards retain selection, editable fields, row
+With `cards()` from `/cards`, or with the preset, the table switches to cards on
+narrow screens; `forceMobile` selects that layout explicitly. Cards retain selection, editable fields, row
 editing/actions, tree/detail expansion, reorder controls, row pins and
 virtualization. Summary rows stay read-only. Labels come from `TableLabels`,
 and `dir="rtl"` sets the reading direction.
@@ -249,3 +268,13 @@ In particular, `CommandPaletteSlots.Surface` is required: its
 `CommandPaletteSurfaceProps` supply the label, dismissal callback, class
 and child template. The binding owns the palette's inner structure and
 focus model; the native kit owns the actual dialog surface.
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/angular/getting-started/) · [Customization](https://adapttable.orwamahmoud.com/angular/customization/) · [API](https://adapttable.orwamahmoud.com/react/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/) · [Building an adapter](https://adapttable.orwamahmoud.com/angular/building-an-adapter/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

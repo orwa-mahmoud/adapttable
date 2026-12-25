@@ -33,7 +33,6 @@ import { provideClassNames } from "./classNamesContext";
 import { bvnButton } from "./controls/button";
 import { bvnSelectionCheckbox } from "./controls/checkbox";
 import { useBootstrapVueNextLibrary } from "./libraryEnvironment";
-import { bvnCard } from "./presentation/BvnMobileCards";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(
@@ -88,7 +87,6 @@ function controls(): TableChromeSlots<TRow> {
     SortButton: ({ attrs, content, context }) =>
       bvnButton(attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: bvnSelectionCheckbox,
-    Card: bvnCard,
     ColumnGroupToggle: bvnColumnGroupToggle,
     ResizeHandle: ({ attrs }) => bvnButton(attrs, null),
     RowActions: ({ controls: actions }) =>

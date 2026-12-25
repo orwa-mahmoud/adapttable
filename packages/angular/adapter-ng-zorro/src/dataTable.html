@@ -71,48 +71,11 @@
           />
         </nz-input-wrapper>
       }
-      @if (v.sortSelect().length > 0) {
-        <span>
-          {{ v.table.labels().sortBy }}
-          <nz-select
-            adaptOverlayOrigin
-            #sortSelect
-            [attr.aria-label]="v.table.labels().sortBy"
-            [adaptAttrs]="{
-              'aria-label': v.table.labels().sortBy,
-              'data-adapttable-part': 'sort-select',
-            }"
-            [adaptAttrsTarget]="sortInput"
-            [ngModel]="v.table.sortBy() ?? ''"
-            [ngModelOptions]="{ standalone: true }"
-            (ngModelChange)="sortBy($event)"
-          >
-            <nz-option nzValue="" nzLabel="—" />
-            @for (option of v.sortSelect(); track option.value) {
-              <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
-            }
-          </nz-select>
-        </span>
-        @if (v.table.isMobile()) {
-          <button
-            nz-button
-            type="button"
-            data-adapttable-part="sort-direction"
-            [disabled]="!v.table.sortBy()"
-            [attr.aria-label]="
-              v.table.sortDir() === 'desc'
-                ? v.table.labels().sortAscending
-                : v.table.labels().sortDescending
-            "
-            (click)="sortDirection()"
-          >
-            {{
-              v.table.sortDir() === "desc"
-                ? v.table.labels().sortAscending
-                : v.table.labels().sortDescending
-            }}
-          </button>
-        }
+      @if (v.cards; as cards) {
+        <ng-container
+          [ngComponentOutlet]="cards.sortChoice"
+          [ngComponentOutletInputs]="{ view: v }"
+        />
       }
       @if (toolbar(); as content) {
         <ng-container [ngTemplateOutlet]="content" />
@@ -341,12 +304,17 @@
             }
           }
           @case ("mobile") {
-            <adapt-mobile-cards
-              #mobileSurface
-              [view]="v"
-              [rowKey]="rowKey()"
-              [maxHeight]="maxHeight()"
-            />
+            @if (v.cards; as cards) {
+              <ng-container
+                #mobileSurface="ngComponentOutlet"
+                [ngComponentOutlet]="cards.list"
+                [ngComponentOutletInputs]="{
+                  view: v,
+                  rowKey: rowKey(),
+                  maxHeight: maxHeight(),
+                }"
+              />
+            }
           }
         }
       }

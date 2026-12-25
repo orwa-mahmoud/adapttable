@@ -49,6 +49,10 @@
       "types": "./dist/types/adapttable-angular-material-bulk-actions.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-material-bulk-actions.mjs"
     },
+    "./cards": {
+      "types": "./dist/types/adapttable-angular-material-cards.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-material-cards.mjs"
+    },
     "./cell-navigation": {
       "types": "./dist/types/adapttable-angular-material-cell-navigation.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-material-cell-navigation.mjs"

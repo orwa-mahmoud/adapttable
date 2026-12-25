@@ -2,7 +2,6 @@ import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
   DesktopTableChrome,
-  MobileCardsChrome,
   type PaginationFooterControls,
   searchGlyph,
   skeletonLoading,
@@ -46,7 +45,7 @@ export function arkSurfaceControls<TRow>(
         "adapttable-ark-ui-loading-line"
       ),
     Desktop: (props) => h(DesktopTableChrome<TRow>, { ...props, slots: table }),
-    Mobile: (props) => h(MobileCardsChrome<TRow>, { ...props, slots: table }),
+    controls: table,
   };
 }
 

@@ -33,6 +33,10 @@ import {
 import { createAdapterExportCsvFeature } from "../adapterFeatures/exportCsv";
 import { findButtonRender } from "../adapterFeatures/findButton";
 import { createAdapterGroupingFeature } from "../adapterFeatures/grouping";
+import {
+  createAdapterRowActionsFeature,
+  createAdapterRowPinningFeature,
+} from "../adapterFeatures/rowActions";
 import { createAdapterRowDetailFeatures } from "../adapterFeatures/rowDetail";
 import { createAdapterRowReorderFeature } from "../adapterFeatures/rowReorder";
 import { createAdapterSearchFeature } from "../adapterFeatures/search";
@@ -134,7 +138,7 @@ import {
 
 const { Button, Checkbox } = testPrimitives;
 
-const RowActions = createRowActionButtons({
+const RowActionButtons = createRowActionButtons({
   Action: ({
     label,
     icon,
@@ -202,7 +206,6 @@ const DesktopTable = createDesktopTable<object>({
       {children}
     </button>
   ),
-  RowActions,
   usePaint: () => PAINT,
   useChrome: () => ({}),
 });
@@ -241,7 +244,6 @@ const MobileCards = createMobileCards<object>({
       onChange={onToggle}
     />
   ),
-  RowActions,
   SummaryCard: ({ totals }) => <div data-testid="totals">{totals}</div>,
   summaryPlacement: "after-list",
   useLook: () => LOOK,
@@ -533,6 +535,11 @@ export const { rowDetail } = createAdapterRowDetailFeatures({
     />
   ),
 });
+
+/** Actions on each row. */
+export const rowActions = createAdapterRowActionsFeature(RowActionButtons);
+/** Keep rows at an edge. */
+export const rowPinning = createAdapterRowPinningFeature(RowActionButtons);
 
 /** Move the rows. */
 export const rowReorder = createAdapterRowReorderFeature({

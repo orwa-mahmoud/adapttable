@@ -26,6 +26,7 @@ import {
   type DesktopBodySlotsInput,
   desktopEdgeBodyStyle,
   desktopEdgeHeadStyle,
+  desktopFlatBodySlots,
   desktopHeadCellStyle,
   desktopHeaderLeaf,
   type DesktopHeaderLeafContext,
@@ -799,6 +800,27 @@ describe("desktopBodySlots", () => {
       sourceIndex: 30,
       windowIndex: 42,
     });
+  });
+
+  it("lays out an ungrouped body the same with the flat builder", () => {
+    const body = slotsInput({
+      pinnedSummaryTop: [ROWS[0]!],
+      pinnedSummaryBottom: [ROWS[1]!],
+      pinnedTopRows: [ROWS[2]!],
+      pinnedBottomRows: [ROWS[0]!],
+      paddingTop: 20,
+      paddingBottom: 40,
+    });
+    const flat = desktopFlatBodySlots(body);
+    expect(flat).toEqual(desktopBodySlots(body));
+    expect(flat.some((slot) => slot.kind === "row")).toBe(true);
+    // Its rows are the scrolled ones, whatever grouping it is handed.
+    const grouping = {
+      entries: [
+        { kind: "group", key: "g" },
+      ] as unknown as GroupedFlatEntry<Row>[],
+    };
+    expect(desktopFlatBodySlots({ ...body, grouping })).toEqual(flat);
   });
 
   it("counts the rows a window left out before a total below", () => {

@@ -1,12 +1,16 @@
 # @adapttable/element-plus
 
+A data table for Element Plus. Its inputs, selects, checkboxes, popovers, drawers and
+cards are Element Plus components, and its colours and spacing come from your Element
+Plus theme variables.
+
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/element-plus/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/element-plus/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: vue/element-plus tour -->
 
 [![Element Plus data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/element-plus/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/)
 
 <!-- /clips -->
-
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 ```bash
 pnpm add @adapttable/element-plus element-plus@^2.14.7 vue@^3.5.0
@@ -14,71 +18,66 @@ pnpm add @adapttable/element-plus element-plus@^2.14.7 vue@^3.5.0
 
 With npm, write `npm install` in place of `pnpm add`.
 
-AdaptTable's Vue data table with Element Plus controls and card surfaces.
+## Quickstart
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
 import { DataTable, type ColumnDef } from "@adapttable/element-plus";
-import { selection } from "@adapttable/element-plus/selection";
+import { standardFeatures } from "@adapttable/element-plus/preset";
 import "element-plus/dist/index.css";
 import "@adapttable/element-plus/styles.css";
 
 interface Person {
   id: string;
   name: string;
-  score: number;
+  team: string;
+  budget: number;
 }
 
-const rows: Person[] = [
-  { id: "ada", name: "Ada", score: 92 },
-  { id: "bea", name: "Bea", score: 87 },
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
 ];
 const columns: ColumnDef<Person>[] = [
   { key: "name", sortable: true },
-  { key: "score", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
 ];
-const selectedIds = ref<string[]>([]);
-function changeSelection(ids: string[]) {
-  selectedIds.value = ids;
-}
-const rowKey = (row: Person) => row.id;
+const features = standardFeatures<Person>({ filters: [] });
 </script>
 
 <template>
   <DataTable
-    :data="rows"
+    :data="people"
     :columns="columns"
-    :row-key="rowKey"
-    :url-sync="false"
-    :features="[selection({ selectedIds, onSelectionChange: changeSelection })]"
+    :row-key="(person) => person.id"
+    :features="features"
   />
 </template>
 ```
 
-## Feature imports
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/element-plus/filters`.
 
-Import each factory from its own entry. The base `DataTable` import does not
-load a feature.
-
-```ts
-import { editing } from "@adapttable/element-plus/editing";
-import { filters } from "@adapttable/element-plus/filters";
-```
-
-The factories retain their individual signatures, native controls and
-host-owned callbacks. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/)
-for composition and provider requirements.
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
 
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/element-plus/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/element-plus filtering grouping editing columns pivot -->
+<!-- clips: vue/element-plus filtering mobile-cards grouping editing columns pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Element Plus data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/element-plus/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Element Plus data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/element-plus/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/element-plus/mobile-cards/)
 
 **Grouping**: fold the groups and change their order
 
@@ -271,8 +270,7 @@ those IDs becoming available after hydration.
 
 ### npm 10 co-installation with Popper
 
-The packed Node harness uses npm's `--legacy-peer-deps` consumer profile.
-With npm 10.9.8, Element Plus 2.14.7's declared
+With npm 10.9.8 and `--legacy-peer-deps`, Element Plus 2.14.7's declared
 `@popperjs/core: npm:@sxzz/popperjs-es@^2.11.8` dependency can be collapsed
 onto a co-installed real `@popperjs/core`, causing an ESM `placements` error.
 For that specific resolver profile, preserve the declared vendor identity
@@ -597,3 +595,13 @@ approval contracts. Its sheet is an `ElDrawer`, examples use `ElDropdown`, the
 composer is an `ElInput` textarea, and speech language choices use `ElSelect`.
 It does not import an AI transport or own approval decisions. The `pivot` entry
 provides a controlled `PivotPanel` with `ElSelect` and `ElButton` controls.
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

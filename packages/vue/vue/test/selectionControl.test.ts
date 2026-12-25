@@ -9,10 +9,11 @@ import {
 } from "vue";
 
 import type { Attrs } from "../src/attrs";
+import { cards } from "../src/features/cards";
 import { selection } from "../src/features/headlessFactories";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type SelectionCheckboxProps,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
@@ -69,6 +70,7 @@ function mount(options: FixtureOptions = {}) {
           urlSync: false,
           forceMobile: options.mobile ?? false,
           features: [
+            cards(),
             selection({
               selectedIds,
               defaultSelectedIds: options.defaultSelectedIds,

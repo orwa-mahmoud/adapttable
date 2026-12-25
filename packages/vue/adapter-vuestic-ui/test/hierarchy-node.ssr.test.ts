@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { grouping } from "../src/grouping";
 import { rowDetail } from "../src/row-detail";
@@ -36,6 +37,7 @@ describe("Vuestic UI hierarchy Node SSR", () => {
                 urlSync: false,
                 forceMobile: mobile,
                 features: [
+                  cards(),
                   tree<Row>({
                     getParentId: (row) => row.parent,
                     defaultExpandedIds: ["a"],

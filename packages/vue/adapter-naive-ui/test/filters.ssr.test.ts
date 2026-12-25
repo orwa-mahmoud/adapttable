@@ -9,6 +9,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { filters } from "../src/filters";
 import NaiveFilterField from "../src/filters/NaiveFilterField.vue";
 import NaiveFilterTree from "../src/filters/NaiveFilterTree.vue";
@@ -71,6 +72,7 @@ describe("Naive filtering in Node SSR", () => {
             urlSync: false,
             forceMobile: mobile,
             features: [
+              cards(),
               filters<{ name: string }>([{ key: "name", type: "text" }], {
                 tree: true,
               }),

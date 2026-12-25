@@ -41,6 +41,7 @@ import { useDataTableShell } from "../useDataTableShell";
 import { CARDS_BODY } from "./cardsRegion";
 import { KEPT_HEADER, type KeptHeaderProps, skeletonOf } from "./keptHeader";
 import { useCardsWarning, useSearchWarning } from "./missingFeatures";
+import { useRowActionsWarning } from "./missingRowActions";
 import {
   ANNOUNCERS_AREA,
   BARS_AREA,
@@ -423,6 +424,7 @@ export function TableComposition<TRow>({
   const simpleFields = panelDrawsFields(props, useDrawsCards(props));
   useCardsWarning(props);
   useSearchWarning(props);
+  useRowActionsWarning(props);
   const shell = useDataTableShell<TRow>(
     props,
     (defs, source, registry, labels) => {

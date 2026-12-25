@@ -94,7 +94,6 @@ const DesktopTable = createDesktopTable<object>({
       {children}
     </span>
   ),
-  RowActions: () => null,
   usePaint: () => PAINT,
   useChrome: () => ({}),
 });

@@ -15,6 +15,7 @@ import {
 } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { columnLayout } from "../src/column-layout";
 interface Row {
   id: string;
@@ -179,7 +180,11 @@ describe("native control and slot contracts", () => {
     expect(
       view.root.querySelector('[data-testid="custom-toolbar"]')
     ).not.toBeNull();
-    view.props.value = { ...view.props.value, forceMobile: true };
+    view.props.value = {
+      ...view.props.value,
+      features: [cards(), ...(view.props.value.features ?? [])],
+      forceMobile: true,
+    };
     await nextTick();
     const select = node<HTMLSelectElement>(
       view.root,
@@ -207,6 +212,7 @@ describe("native control and slot contracts", () => {
   });
   it("renders native load-more as the explicit accessible fallback to an intersection observer", async () => {
     const view = mount({
+      features: [cards()],
       forceMobile: true,
       paginationMode: "infinite",
       defaults: { limit: 1 },

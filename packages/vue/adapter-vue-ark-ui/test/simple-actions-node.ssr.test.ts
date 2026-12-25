@@ -4,6 +4,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { bulkActions } from "../src/bulk-actions";
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { print } from "../src/print";
 import { selection } from "../src/selection";
@@ -26,6 +27,7 @@ describe("Element bulk and print Node SSR", () => {
           searchable: false,
           forceMobile: mobile,
           features: [
+            cards(),
             selection({ selectedIds: ["a"] }),
             bulkActions([
               { key: "archive", label: "Archive", onClick: action },

@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, h, KeepAlive, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { QuasarDensityToggle } from "../src/controls/QuasarDensityToggle";
 import { densityChooser } from "../src/density";
 
@@ -56,7 +57,7 @@ it.each([
             data: [{ id: "a" }, { id: "b" }],
             columns: [{ key: "id" }],
             rowKey: (row) => row.id,
-            features: [densityChooser()],
+            features: [cards(), densityChooser()],
             density: density.value,
             onDensityChange: change,
             labels: {

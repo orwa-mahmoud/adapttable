@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { type ColumnDef, DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { groupingPanel } from "../src/grouping-panel";
 import { rowReorder } from "../src/row-reorder";
 
@@ -130,7 +131,7 @@ it("preserves logical RTL grouping keyboard controls and native reorder request 
   stops.pop()?.();
   document.body.replaceChildren();
   moved.mockClear();
-  mount({ forceMobile: true, features: [rowReorder<Row>(moved)] });
+  mount({ forceMobile: true, features: [cards(), rowReorder<Row>(moved)] });
   await flush();
   const up = element<HTMLButtonElement>(part("row-reorder-up"));
   expect(up.disabled).toBe(true);

@@ -11,7 +11,6 @@ import {
 import { MatCardModule } from "@angular/material/card";
 
 import { AdaptRowActions } from "./rowActionButtons";
-import { AdaptSelectionCheckbox } from "./selectionCheckbox";
 
 /**
  * The phone card list. Layout comes from `AdaptMobileStructure`; this
@@ -24,7 +23,6 @@ import { AdaptSelectionCheckbox } from "./selectionCheckbox";
   imports: [
     AdaptMobileStructure,
     AdaptRowActions,
-    AdaptSelectionCheckbox,
     MatCardModule,
     NgTemplateOutlet,
   ],

@@ -16,6 +16,7 @@ import {
   type VNodeChild,
 } from "vue";
 
+import { cards } from "../src/cards";
 import { elementButton } from "../src/controls/button";
 import { elementSelectionCheckbox } from "../src/controls/checkbox";
 import ElementCheckbox from "../src/controls/ElementCheckbox.vue";
@@ -173,12 +174,14 @@ describe("Element Plus native target ref ownership", () => {
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
+          features: [cards()],
           forceMobile: true,
           urlSync: false,
         }));
         return () =>
           h(MobileCardsChrome<Row>, {
-            slots: { ...controls, Card: elementCard },
+            slots: controls,
+            card: elementCard,
             model: {
               ...shell.mobile.value,
               rows: shell.mobile.value.rows.map((row) => ({

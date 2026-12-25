@@ -11,6 +11,7 @@ import { VSelect } from "vuetify/components/VSelect";
 import { createVuetify } from "vuetify/framework";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
@@ -353,7 +354,7 @@ it.each([false, true])(
         ...base,
         forceMobile: mobile,
         dir: "rtl",
-        features: [feature],
+        features: [cards(), feature],
         classNames: { sidePanelTab: "host-tab", sidePanelBody: "host-body" },
       },
     });
@@ -462,7 +463,7 @@ it.each([false, true])(
       props: {
         ...base,
         forceMobile: mobile,
-        features: [rowReorder<Row>(moved)],
+        features: [cards(), rowReorder<Row>(moved)],
       },
     });
     wrappers.push(wrapper);

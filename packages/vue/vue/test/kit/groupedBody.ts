@@ -3,6 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import type {
+  cards,
   grouping,
   pinnedSummaryRows,
   selection,
@@ -13,6 +14,8 @@ import { find, mountTable, part, settle, type VueKitTable } from "./harness";
 
 /** A Vue kit as the shared grouped-body suite drives it. */
 export interface VueGroupedBodyKit extends VueKitTable {
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's grouping factory. */
   readonly grouping: typeof grouping;
   /** The kit's pinned-summary-rows factory. */
@@ -79,6 +82,7 @@ export function groupedBodyTests(
         const root = await mount({
           forceMobile: mobile,
           features: [
+            kit.cards(),
             kit.grouping<Row>("team", {
               groupFooters: true,
               groupAggregates: (rows) => ({ score: total(rows) }),
@@ -98,6 +102,7 @@ export function groupedBodyTests(
         const root = await mount({
           forceMobile: mobile,
           features: [
+            kit.cards(),
             kit.grouping<Row>("team", {
               groupPageSize: 1,
               groupRowPageSize: 2,
@@ -120,6 +125,7 @@ export function groupedBodyTests(
 
       it(`draws the table's totals after its rows ${where}`, async () => {
         const root = await mount({
+          features: [kit.cards()],
           forceMobile: mobile,
           summaryRow: (rows: readonly Row[]) => ({ score: total(rows) }),
         });
@@ -139,6 +145,7 @@ export function groupedBodyTests(
         const root = await mount({
           forceMobile: mobile,
           features: [
+            kit.cards(),
             kit.selection(),
             kit.pinnedSummaryRows<Row>({
               top: [{ id: "best", name: "Best", team: "", score: 8 }],
