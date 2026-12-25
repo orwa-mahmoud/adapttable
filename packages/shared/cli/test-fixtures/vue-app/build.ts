@@ -93,6 +93,12 @@ Object.defineProperty(globalThis, "ResizeObserver", {
   configurable: true,
   value: LayoutObserver,
 });
+// Browsers load a page's module preloads themselves. Without this answer the
+// build's fallback for old ones fetches them from a server there is not.
+Object.defineProperty(window.DOMTokenList.prototype, "supports", {
+  configurable: true,
+  value: (token: string) => token === "modulepreload",
+});
 /** jsdom has no media-query or CSS-layout engine. */
 function matchMedia(media: string) {
   const target = new window.EventTarget();
