@@ -37,12 +37,15 @@
       [style]="listStyle"
       [softDisabled]="false"
       [attr.aria-label]="labels().rowActionsMenu"
+      (click)="$event.stopPropagation()"
+      (itemSelected)="choose($event)"
     >
       @if (menuDrawn()) {
         @for (item of items(); track item.action.key) {
           <button
             ngMenuItem
             type="button"
+            [value]="item.action"
             data-adapttable-part="action-button"
             [style.min-width.px]="minTargetSize()"
             [style.min-height.px]="minTargetSize()"
@@ -52,7 +55,6 @@
             [attr.data-color]="item.action.color ?? null"
             [attr.data-danger]="item.danger ? '' : null"
             [disabled]="item.disabled"
-            (click)="run($event, item.action)"
           >
             @if (item.icon; as icon) {
               <adapt-action-icon [icon]="icon" />

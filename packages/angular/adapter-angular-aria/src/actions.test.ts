@@ -191,6 +191,21 @@ describe("the Angular Aria Angular row actions", () => {
     expect(menu.open).toBe(false);
   });
 
+  it.each(["Enter", " "])(
+    "runs an action once from the keyboard (%j)",
+    async (key) => {
+      const { menu, action, settle } = await openMenu();
+      action.focus();
+      action.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true })
+      );
+      await settle();
+      expect(edits).toEqual(["1"]);
+      expect(menu.open).toBe(false);
+      expect(document.activeElement).toBe(menu.querySelector("summary"));
+    }
+  );
+
   it("closes the menu on Escape and returns focus to its trigger", async () => {
     const { menu, action, settle } = await openMenu();
     action.focus();

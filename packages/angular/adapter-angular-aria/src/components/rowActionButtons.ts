@@ -145,8 +145,18 @@ export class AdaptRowActions<TRow> implements OnDestroy {
     this.settle?.();
   }
 
+  /** Runs a button's action. */
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();
+    runRowAction(action, this.row(), this.confirm(), this.labels().cancel);
+  }
+
+  /**
+   * Runs the entry chosen in the menu, by a press, Enter or Space. The menu
+   * closes first and its trigger takes the focus, so whatever the action opens
+   * can take it from there.
+   */
+  protected choose(action: RowAction<TRow>): void {
     const menu = this.menu()?.nativeElement;
     menu?.removeAttribute("open");
     menu?.querySelector("summary")?.focus();
