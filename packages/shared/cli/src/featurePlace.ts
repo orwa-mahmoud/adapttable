@@ -2,7 +2,13 @@
 import type { TextEdit } from "./edits";
 import { type Options, optionsText } from "./movedValue";
 import { afterBracket, vueSetupScript } from "./sourceText";
-import { afterSpace, type Markup, type Prop, type Range } from "./tableProps";
+import {
+  afterLineComment,
+  afterSpace,
+  type Markup,
+  type Prop,
+  type Range,
+} from "./tableProps";
 import {
   callsImports,
   destructuredAt,
@@ -178,8 +184,10 @@ export function newProp(
     ({ whole, markup: own }) => own === markup && whole.end === at
   );
   const lead = before ? source.slice(before.whole.start, before.named) : "";
-  const space = lead.includes("\n") ? lead : " ";
-  return { start: at, end: at, text: space + written };
+  if (!lead.includes("\n")) return { start: at, end: at, text: ` ${written}` };
+  // A comment that ends the line stays with its attribute.
+  const end = isInTemplate ? at : afterLineComment(source, at);
+  return { start: end, end, text: lead + written };
 }
 
 /** A new constant of a Vue script, or a new member of an Angular class. */
@@ -200,6 +208,6 @@ export function declaration(
   // A member that reads another stands after it.
   const at = list.includes("this.") ? last : start;
   const closing = body.includes("\n") ? "" : newline;
-  const text = `${newline}  protected readonly ${name} = [${list}];${closing}`;
+  const text = `${newline}  readonly ${name} = [${list}];${closing}`;
   return { start: at, end: at, text };
 }
