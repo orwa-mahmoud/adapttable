@@ -344,6 +344,16 @@ const side = ref("left");
     );
   });
 
+  it("keeps the row checkboxes beside column checkboxes", () => {
+    const code = expectSettled(`<script setup>
+import { DataTable } from "@adapttable/quasar";
+const features = [columnSelectionCheckbox()];
+</script>
+<template><DataTable :data="rows" :features="features" /></template>
+`);
+    expect(code).toContain("cards(), selection(), columnSelectionCheckbox()]");
+  });
+
   it("names a list in the script that cannot read a ref of the template", () => {
     const { issues, changed } = migrate(`<script setup>
 import { DataTable } from "@adapttable/quasar";
