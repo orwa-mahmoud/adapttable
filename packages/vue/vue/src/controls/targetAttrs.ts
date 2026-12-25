@@ -5,6 +5,9 @@ import type { Attrs } from "../attrs";
 import { isElementRef } from "../layout/overlayFocus";
 import { useElementRef } from "../useElementRef";
 
+/** What Vue hands a template ref. */
+type RefTarget = Element | ComponentPublicInstance | null;
+
 /**
  * The HTML element of a component, or the element itself.
  *
@@ -13,9 +16,7 @@ import { useElementRef } from "../useElementRef";
  *
  * @public
  */
-export function targetElement(
-  target: Element | ComponentPublicInstance | null
-): HTMLElement | null {
+export function targetElement(target: RefTarget): HTMLElement | null {
   if (!target) return null;
   const element: unknown = "$el" in target ? target.$el : target;
   return typeof HTMLElement !== "undefined" && element instanceof HTMLElement
@@ -27,7 +28,7 @@ export function targetElement(
 export interface TargetAttrs {
   /** The attributes to put on the component, with a ref that stays the same. */
   (): Record<string, unknown> & {
-    readonly ref: (target: Element | ComponentPublicInstance | null) => void;
+    readonly ref: (target: RefTarget) => void;
   };
   /** The component's element now. */
   readonly element: () => HTMLElement | null;
@@ -44,15 +45,13 @@ export interface TargetAttrs {
  * @public
  */
 export function useTargetAttrs(attrs: () => Attrs): TargetAttrs {
-  const target = shallowRef<Element | ComponentPublicInstance | null>(null);
+  const target = shallowRef<RefTarget>(null);
   const element = (): HTMLElement | null => targetElement(target.value);
   useElementRef(element, () => {
     const { ref } = attrs();
     return isElementRef(ref) ? ref : undefined;
   });
-  const capture = (
-    component: Element | ComponentPublicInstance | null
-  ): void => {
+  const capture = (component: RefTarget): void => {
     target.value = component;
   };
   return Object.assign(() => ({ ...attrs(), ref: capture }), { element });

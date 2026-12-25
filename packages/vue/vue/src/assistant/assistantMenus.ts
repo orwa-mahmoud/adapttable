@@ -35,8 +35,6 @@ export interface ShortcutsMenu {
    * the table is put away.
    */
   readonly draw: () => (() => boolean) | null;
-  /** The same for a menu that is drawn before its table is on the page. */
-  readonly ticket: () => () => boolean;
 }
 
 /**
@@ -70,10 +68,6 @@ export function useShortcutsMenu(
     },
     { flush: "sync" }
   );
-  const ticket = (): (() => boolean) => {
-    const drawn = generation;
-    return () => active.value && !props.disabled && drawn === generation;
-  };
   return {
     open,
     trigger,
@@ -85,8 +79,11 @@ export function useShortcutsMenu(
       open.value = false;
       trigger.value?.focus({ preventScroll: true });
     },
-    draw: () => (active.value ? ticket() : null),
-    ticket,
+    draw: () => {
+      if (!active.value) return null;
+      const drawn = generation;
+      return () => active.value && !props.disabled && drawn === generation;
+    },
   };
 }
 

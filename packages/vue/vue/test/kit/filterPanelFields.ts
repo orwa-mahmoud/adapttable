@@ -71,7 +71,10 @@ export function filterPanelFieldsTests(
       });
       cleanup.push(unmount);
       find(root, part("filters-button")).click();
-      await vi.waitFor(() => find(document, part("filter-field")));
+      // A checklist may stand without the frame of a field.
+      await vi.waitFor(() =>
+        find(document, `${part("filter-field")}, ${part("filter-checkbox")}`)
+      );
       const drawn = () =>
         [...root.querySelectorAll<HTMLElement>("tbody [data-row-id]")].map(
           (row) => row.dataset.rowId

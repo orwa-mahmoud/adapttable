@@ -36,9 +36,9 @@ function exampleItem(item: ExampleItem, select: (item: ExampleItem) => void) {
 
 export const ArkExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
-    const { open, ticket } = useShortcutsMenu(props);
+    const { open, draw } = useShortcutsMenu(props);
     return () => {
-      const current = ticket();
+      const current = draw() ?? (() => false);
       const select = (item: ExampleItem) => {
         if (current() && props.items.includes(item)) props.onSelect(item.id);
       };

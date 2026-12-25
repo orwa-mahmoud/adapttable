@@ -16,9 +16,9 @@ import { rekaPortal } from "../controls/portal";
 
 export const RekaExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
-    const { open, draw, ticket } = useShortcutsMenu(props);
+    const { open, draw } = useShortcutsMenu(props);
     return () => {
-      const current = ticket();
+      const current = draw() ?? (() => false);
       const items = props.items.map((item) =>
         h(
           DropdownMenuItem,

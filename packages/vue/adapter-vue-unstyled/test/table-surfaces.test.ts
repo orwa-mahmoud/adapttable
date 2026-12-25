@@ -256,6 +256,30 @@ describe("native table surfaces", () => {
     expect(run).toHaveBeenCalledOnce();
   });
 
+  it("places a row's open menu beside its button, and hands focus back on Escape", async () => {
+    const view = mountNative(() =>
+      h(DataTable<Row>, {
+        ...base,
+        rowActionsLayout: "menu",
+        features: [
+          rowActions<Row>([{ key: "open", label: "Open", onClick: vi.fn() }]),
+        ],
+      })
+    );
+    await tick();
+    const menu = find<HTMLDetailsElement>(view.host, part("row-actions-menu"));
+    const list = find<HTMLElement>(menu, part("row-actions-list"));
+    expect(list.style.top).toBe("");
+    menu.open = true;
+    menu.dispatchEvent(new Event("toggle"));
+    await vi.waitFor(() => expect(list.style.top).not.toBe(""));
+    find<HTMLButtonElement>(list, part("action-button")).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(menu.querySelector("summary"));
+  });
+
   it("leaves a host disclosure open when an inline action is chosen", async () => {
     const run = vi.fn();
     const view = mountNative(() =>
