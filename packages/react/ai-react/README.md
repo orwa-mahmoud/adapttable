@@ -1,4 +1,10 @@
-# `@adapttable/ai-react`
+# @adapttable/ai-react
+
+An AI assistant for a React data table. `tableAgent` gives an agent the actions your table
+allows, and `useTableAssistant` holds the conversation. Use the panel of your UI kit or
+draw your own.
+
+**[Try the playground](https://adapttable.orwamahmoud.com/react/demo/mantine/ai/)** · **[Guide](https://adapttable.orwamahmoud.com/ai-integrations/)** · **[API](https://adapttable.orwamahmoud.com/ai/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
 
 <!-- clips: react/mantine ai -->
 
@@ -8,35 +14,61 @@
 
 <!-- /clips -->
 
-React bindings for AdaptTable AI. `tableAgent` publishes a live capability
-manifest from a table. `useTableAssistant` owns the conversation.
-
-Use these bindings with any model/backend bridge. A ready chat surface lives
-in each kit's optional `@adapttable/<kit>/assistant` subpath; it is not required.
-
 ```bash
 npm install @adapttable/ai-react
 ```
 
-With pnpm, write `pnpm add` in place of `npm install`. The table itself comes
-from a kit such as `@adapttable/mantine`.
+With pnpm, write `pnpm add` in place of `npm install`. The table comes from a kit such as
+[`@adapttable/mantine`](https://www.npmjs.com/package/@adapttable/mantine).
 
-```ts
+## Usage
+
+```tsx
+import { useState } from "react";
 import { tableAgent, useTableAssistant } from "@adapttable/ai-react";
+import type { AgentSession } from "@adapttable/ai";
+import { assistantHttpTransport } from "@adapttable/ai/http";
+import { DataTable } from "@adapttable/mantine";
+import { TableAssistant } from "@adapttable/mantine/assistant";
+
+const transport = assistantHttpTransport({ endpoint: "/api/agent" });
+
+function Orders({ orders }: { orders: Order[] }) {
+  const [session, setSession] = useState<AgentSession | null>(null);
+  const assistant = useTableAssistant({
+    session: session ?? undefined,
+    transport,
+  });
+
+  return (
+    <>
+      <DataTable
+        data={orders}
+        columns={columns}
+        rowKey={(order) => order.id}
+        features={[
+          tableAgent({ tableId: "orders", bridge: { attach: setSession } }),
+        ]}
+      />
+      <TableAssistant
+        assistant={assistant}
+        open={assistant.open}
+        onOpenChange={assistant.setOpen}
+      />
+    </>
+  );
+}
 ```
 
-`@adapttable/ai` is installed transitively. Add it as a direct dependency only
-when your application imports its provider-neutral helpers itself.
+`/api/agent` is your backend, which calls the model: [connect a backend](https://adapttable.orwamahmoud.com/ai-http/).
+`TableAssistant` is the optional panel of each kit, at `@adapttable/<kit>/assistant`.
 
-`@adapttable/ai` stays React-free. Kit widgets stay on
-`@adapttable/<kit>/assistant`.
-
-Requires React and React DOM **18 or 19**.
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+`@adapttable/ai` comes with this package. Add it to your own dependencies when you import from
+it, as above.
 
 ## See it work
 
-`tableAgent` plus the kit assistant — same clips as `@adapttable/ai`.
+Ask the live table: the assistant uses the features the page already has.
 
 **Filter, sort, and page size** — active people, salary high first, then 10 rows a page
 
@@ -54,5 +86,13 @@ Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 
 
 ![column-management](https://adapttable.orwamahmoud.com/media/ai/parts/column-management.gif)
 
-[Integration guide](https://adapttable.orwamahmoud.com/ai-integrations/) ·
-[API reference](https://adapttable.orwamahmoud.com/ai/)
+## Documentation
+
+[Agent integrations](https://adapttable.orwamahmoud.com/ai-integrations/) · [The headless assistant and the panel](https://adapttable.orwamahmoud.com/react/agent-capabilities/) · [Voice](https://adapttable.orwamahmoud.com/react/ai-voice/) · [API](https://adapttable.orwamahmoud.com/ai/)
+
+Requires React and React DOM **18 or 19**.
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

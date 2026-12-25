@@ -1,5 +1,11 @@
 # @adapttable/ai-angular
 
+An AI assistant for an Angular data table, on signals. `tableAgent` gives an agent the actions
+your table allows, `injectTableAssistant` holds the conversation, and `injectSpeechInput` adds
+dictation. A write can wait for a person's approval.
+
+**[Live demo](https://adapttable.orwamahmoud.com/angular/demo/material/ai/)** · **[Guide](https://adapttable.orwamahmoud.com/angular/ai-voice/)** · **[Capabilities](https://adapttable.orwamahmoud.com/angular/agent-capabilities/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: angular/material ai -->
 
 **AI**: ask the assistant for a view, then approve a change
@@ -8,33 +14,12 @@
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-Angular 20 supports that floor; Angular 22 requires Node 22.22.3+, 24.15.0+, or 26+ instead.
-
-Angular bindings for AdaptTable AI. The neutral `@adapttable/ai`
-controllers own capabilities, approvals, conversation execution and dictation;
-this package owns Angular signals and lifecycle. No provider SDK or UI kit is
-required.
-
-Available on npm as `@adapttable/ai-angular`. Add it only when your table
-needs agent, assistant or speech bindings:
-
 ```bash
 pnpm add @adapttable/ai-angular @adapttable/ai @adapttable/angular @adapttable/core
 ```
 
-With npm, write `npm install` in place of `pnpm add`.
-
-## Features
-
-- Observe a mounted table and execute its enabled capabilities through
-  `tableAgent`, preserving host callbacks, validation and approvals
-- Bind assistant messages, drafts, progress, resumable work and controlled
-  state to Angular signals with `injectTableAssistant`
-- Connect optional browser or backend dictation through `injectSpeechInput`;
-  recording updates a draft or delivers a clip to the host
-- Reuse the neutral AI package's transports without requiring a provider SDK
-  or a particular UI kit; Angular destruction cleans up subscriptions
+With npm, write `npm install` in place of `pnpm add`. No model SDK and no particular UI kit is
+needed; the table comes from a kit such as [`@adapttable/angular-material`](https://www.npmjs.com/package/@adapttable/angular-material).
 
 ## Observe a table
 
@@ -94,5 +79,24 @@ only updates the draft. Backend mode delivers one clip through `onClip`.
 Signals keep callbacks, locale, languages and mode current; destruction
 releases the microphone. Omit `voice` for an unavailable handle.
 
-See [the project documentation](https://adapttable.orwamahmoud.com/) and
-[the Angular integration examples](https://github.com/orwa-mahmoud/adapttable/blob/main/examples/README.md).
+## Features
+
+- Observe a mounted table and execute its enabled capabilities through
+  `tableAgent`, preserving host callbacks, validation and approvals
+- Bind assistant messages, drafts, progress, resumable work and controlled
+  state to Angular signals with `injectTableAssistant`
+- Connect optional browser or backend dictation through `injectSpeechInput`;
+  recording updates a draft or delivers a clip to the host
+- Reuse the neutral AI package's transports without requiring a provider SDK
+  or a particular UI kit; Angular destruction cleans up subscriptions
+
+## Documentation
+
+[Assistant and voice](https://adapttable.orwamahmoud.com/angular/ai-voice/) · [Agent capabilities](https://adapttable.orwamahmoud.com/angular/agent-capabilities/) · [Connect a backend](https://adapttable.orwamahmoud.com/ai-http/) · [Examples](https://github.com/orwa-mahmoud/adapttable/blob/main/examples/README.md)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+Angular 20 supports that floor; Angular 22 requires Node 22.22.3+, 24.15.0+, or 26+ instead.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)
