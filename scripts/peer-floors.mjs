@@ -26,21 +26,15 @@ import {
   packageClosure,
   packTarballs,
 } from "./packed-consumers.mjs";
+import { shimCommand } from "./shim-command.mjs";
 
 // Keep nested optional test peers on the workspace's actual test runner.
 const VITEST_VERSION = createRequire(import.meta.url)(
   "vitest/package.json"
 ).version;
 
-const NPM_BIN = join(
-  dirname(process.execPath),
-  process.platform === "win32" ? "npm.cmd" : "npm"
-);
-const VITEST_REL = join(
-  "node_modules",
-  ".bin",
-  process.platform === "win32" ? "vitest.cmd" : "vitest"
-);
+const NPM_BIN = join(dirname(process.execPath), "npm");
+const VITEST_REL = join("node_modules", ".bin", "vitest");
 
 // Floor cells run the OLDEST React our own peer range supports: a
 // consumer pinned to an old kit floor (Mantine 7.2, Radix Themes 3.0)
@@ -279,11 +273,18 @@ function runCell(cell, packDir) {
       join(dir, "floor.test.tsx"),
       smokeTest(cell.kit, cell.providerImport, cell.wrap(table))
     );
-    execFileSync(NPM_BIN, ["install", "--no-audit", "--no-fund"], {
-      cwd: dir,
-      stdio: "pipe",
-    });
-    execFileSync(join(dir, VITEST_REL), ["run"], { cwd: dir, stdio: "pipe" });
+    execFileSync(
+      ...shimCommand(NPM_BIN, ["install", "--no-audit", "--no-fund"], {
+        cwd: dir,
+        stdio: "pipe",
+      })
+    );
+    execFileSync(
+      ...shimCommand(join(dir, VITEST_REL), ["run"], {
+        cwd: dir,
+        stdio: "pipe",
+      })
+    );
     return { ok: true, output: "" };
   } catch (error) {
     const out = [error.stdout, error.stderr, error.message]

@@ -10,11 +10,10 @@ import { fileURLToPath } from "node:url";
 
 import { classify } from "./ci-detect.mjs";
 import { gitBinary } from "./git-binary.mjs";
+import { shimCommand } from "./shim-command.mjs";
 import { verifiedVersionDiff } from "./version-diff.mjs";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-const PNPM = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 
 /**
  * @param {ReturnType<typeof classify>} flags
@@ -109,10 +108,9 @@ function changedFiles() {
 }
 
 function runPnpm(args) {
-  execFileSync(PNPM, args, {
-    cwd: REPO_ROOT,
-    stdio: "inherit",
-  });
+  execFileSync(
+    ...shimCommand("pnpm", args, { cwd: REPO_ROOT, stdio: "inherit" })
+  );
 }
 
 function main() {

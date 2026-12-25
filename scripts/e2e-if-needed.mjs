@@ -14,6 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { gitBinary } from "./git-binary.mjs";
+import { shimCommand } from "./shim-command.mjs";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -56,12 +57,7 @@ export function e2ePlan(files) {
   return { kind: "full" };
 }
 
-const PLAYWRIGHT = join(
-  REPO_ROOT,
-  "node_modules",
-  ".bin",
-  process.platform === "win32" ? "playwright.cmd" : "playwright"
-);
+const PLAYWRIGHT = join(REPO_ROOT, "node_modules", ".bin", "playwright");
 
 /** Per-PR projects. Extra browsers and visual baselines are nightly-only. */
 export const DEFAULT_E2E_PROJECTS = [
@@ -107,10 +103,12 @@ function changedFiles() {
 }
 
 function runPlaywright(args) {
-  execFileSync(PLAYWRIGHT, ["test", ...projectsFor(args), ...args], {
-    cwd: REPO_ROOT,
-    stdio: "inherit",
-  });
+  execFileSync(
+    ...shimCommand(PLAYWRIGHT, ["test", ...projectsFor(args), ...args], {
+      cwd: REPO_ROOT,
+      stdio: "inherit",
+    })
+  );
 }
 
 async function main() {

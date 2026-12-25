@@ -27,6 +27,7 @@ import {
   packageClosure,
   packTarballs,
 } from "./packed-consumers.mjs";
+import { shimCommand } from "./shim-command.mjs";
 
 // The oldest supported 18.x with createRoot semantics, each 19 minor's
 // floor, and the current 19.2 line the workspace itself develops on.
@@ -34,15 +35,8 @@ const ALL_VERSIONS = ["18.3.1", "19.0.0", "19.2.8"];
 // Executables come from fixed locations, never a bare name off a (possibly
 // writable) PATH: npm ships beside the running node, and the packs come from
 // the repository's pinned pnpm, which rewrites `workspace:` ranges.
-const NPM_BIN = join(
-  dirname(process.execPath),
-  process.platform === "win32" ? "npm.cmd" : "npm"
-);
-const VITEST_REL = join(
-  "node_modules",
-  ".bin",
-  process.platform === "win32" ? "vitest.cmd" : "vitest"
-);
+const NPM_BIN = join(dirname(process.execPath), "npm");
+const VITEST_REL = join("node_modules", ".bin", "vitest");
 
 const VITEST_CONFIG = `import { defineConfig } from "vitest/config";
 
@@ -205,11 +199,18 @@ function runVersion(reactVersion, local) {
       join(dir, "compat.test.tsx"),
       TEST.replace("__REACT_VERSION__", reactVersion)
     );
-    execFileSync(NPM_BIN, ["install", "--no-audit", "--no-fund"], {
-      cwd: dir,
-      stdio: "pipe",
-    });
-    execFileSync(join(dir, VITEST_REL), ["run"], { cwd: dir, stdio: "pipe" });
+    execFileSync(
+      ...shimCommand(NPM_BIN, ["install", "--no-audit", "--no-fund"], {
+        cwd: dir,
+        stdio: "pipe",
+      })
+    );
+    execFileSync(
+      ...shimCommand(join(dir, VITEST_REL), ["run"], {
+        cwd: dir,
+        stdio: "pipe",
+      })
+    );
     return { ok: true, output: "" };
   } catch (error) {
     const out = [error.stdout, error.stderr, error.message]

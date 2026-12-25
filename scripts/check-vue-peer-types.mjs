@@ -27,6 +27,7 @@ import {
   invalidFixtures,
   VUE_TYPE_EXPECTATIONS,
 } from "./check-vue-types.mjs";
+import { shimCommand } from "./shim-command.mjs";
 import { isVueCssExport } from "./vue-export-kind.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -164,24 +165,23 @@ export function declaredFloor() {
 }
 
 export function installFloor(scratch, version) {
-  const npm = join(
-    dirname(process.execPath),
-    process.platform === "win32" ? "npm.cmd" : "npm"
-  );
+  const npm = join(dirname(process.execPath), "npm");
   writeFileSync(
     join(scratch, "package.json"),
     JSON.stringify({ private: true })
   );
   const result = spawnSync(
-    npm,
-    [
-      "install",
-      "--ignore-scripts",
-      "--no-audit",
-      "--no-fund",
-      `vue@${version}`,
-    ],
-    { cwd: scratch, encoding: "utf8" }
+    ...shimCommand(
+      npm,
+      [
+        "install",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        `vue@${version}`,
+      ],
+      { cwd: scratch, encoding: "utf8" }
+    )
   );
   if (result.error) throw result.error;
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
