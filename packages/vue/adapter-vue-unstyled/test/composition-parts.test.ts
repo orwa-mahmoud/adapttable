@@ -5,6 +5,7 @@ import { createSSRApp, defineComponent, effectScope, h, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { provideClassNames } from "../src/classNamesContext";
 import { densityChooser } from "../src/density";
 import {
@@ -151,6 +152,7 @@ describe("canonical composition parts and class targets", () => {
                   groupAggregate: "aggregate",
                 },
                 features: [
+                  cards(),
                   selection(),
                   grouping<(typeof rows)[number]>("team", {
                     groupFooters: true,

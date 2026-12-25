@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -156,10 +157,14 @@ describe("shadcn navigation presentations", () => {
   });
 
   it("scopes mobile find to the active table and removes optional controls live", async () => {
-    const { root, props } = mountFeatures([findInTable(), statusBar()], {
-      data: rows,
-      forceMobile: true,
-    });
+    const { root, props } = mountFeatures(
+      [cards(), findInTable(), statusBar()],
+      {
+        data: rows,
+
+        forceMobile: true,
+      }
+    );
     await tick();
     find(root, part("card-value")).dispatchEvent(
       new Event("pointerdown", { bubbles: true })

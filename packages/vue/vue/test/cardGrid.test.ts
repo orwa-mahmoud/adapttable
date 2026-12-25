@@ -19,16 +19,15 @@ import {
 } from "vue";
 
 import type { ColumnDef } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import { FilterChipsChrome } from "../src/filters/filterChipsChrome";
+import { type CardRegions, MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DataTableSurfaceChrome,
   type DataTableSurfaceSlots,
 } from "../src/layout/dataTableSurfaceChrome";
 import { tableRowView } from "../src/layout/rowView";
-import {
-  MobileCardsChrome,
-  type TableChromeSlots,
-} from "../src/layout/tableChrome";
+import { type TableChromeSlots } from "../src/layout/tableChrome";
 import type { TableBodySlot, TableRowModel } from "../src/layout/tableModels";
 import { useKeyedWindow, windowBodySlots } from "../src/specialized/virtualize";
 import type {
@@ -82,6 +81,7 @@ function mount(
           columns: COLUMNS,
           rowKey: (row) => row.id,
           urlSync: false,
+          features: [cards()],
           forceMobile: true,
           ...options,
         }));
@@ -294,18 +294,22 @@ describe("a kit's own card", () => {
     ...CONTROLS,
     RowDetailToggle: (props) =>
       h("button", { ...props.attrs, "data-testid": "toggle" }),
-    Card: (regions) =>
-      h("section", regions.attrs, [
-        h("header", [regions.select, regions.title, regions.expand]),
-        h("main", [regions.fields]),
-        h("footer", [regions.reorder, regions.actions]),
-        regions.detail,
-      ]),
   };
+  const kitCard = <TRow>(regions: CardRegions<TRow>) =>
+    h("section", regions.attrs, [
+      h("header", [regions.select, regions.title, regions.expand]),
+      h("main", [regions.fields]),
+      h("footer", [regions.reorder, regions.actions]),
+      regions.detail,
+    ]);
 
   it("places the regions itself: a title line, the other fields, the controls", () => {
     const { element } = mount((shell) =>
-      MobileCardsChrome({ model: shell.mobile.value, slots: withCard })
+      MobileCardsChrome({
+        model: shell.mobile.value,
+        slots: withCard,
+        card: kitCard,
+      })
     );
     expect(element.querySelectorAll("article")).toHaveLength(0);
     const cards = element.querySelectorAll("section");
@@ -340,6 +344,7 @@ describe("a kit's own card", () => {
       return MobileCardsChrome({
         model: { ...shell.mobile.value, rows: [open] },
         slots: withCard,
+        card: kitCard,
       });
     });
     const card = element.querySelector("section");
@@ -359,6 +364,7 @@ describe("a kit's own card", () => {
           ...withCard,
           card: ({ row }) => h("p", `own card of ${row.name}`),
         },
+        card: kitCard,
       })
     );
     const card = element.querySelector("section");
@@ -530,7 +536,7 @@ describe("a kit's own empty state, error state and refresh line", () => {
       Button: ({ attrs, content }) => h("kit-button", attrs, [content]),
       Loading: () => h("kit-loading"),
       Desktop: () => h("kit-desktop-body"),
-      Mobile: () => h("kit-mobile-body"),
+      controls: CONTROLS,
     };
   }
 

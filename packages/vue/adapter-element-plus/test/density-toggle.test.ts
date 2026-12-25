@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, KeepAlive, nextTick, ref } from "vue";
 import { renderToString, type SSRContext } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { densityChooser } from "../src/density";
 import { mount, node } from "./mount";
@@ -40,7 +41,7 @@ describe("Element two-option density toggle", () => {
           forceMobile: mobile,
           dir: "rtl",
           density: density.value,
-          features: [densityChooser()],
+          features: [cards(), densityChooser()],
           "onUpdate:density": changed,
           labels: {
             density: "الكثافة",

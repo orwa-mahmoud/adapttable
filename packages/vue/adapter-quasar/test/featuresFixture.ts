@@ -1,6 +1,7 @@
 import { h } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { editHistory, editing, undoRedoButtons } from "../src/editing";
 import { filters } from "../src/filters";
 import { headerFilters } from "../src/header-filters";
@@ -22,6 +23,7 @@ export function featuresFixture(
     dir: "rtl",
     searchable: false,
     features: [
+      cards(),
       filters<FeatureRow>([{ key: "name", type: "text" }], { tree: true }),
       headerFilters(),
       editing<FeatureRow>(onEdit),

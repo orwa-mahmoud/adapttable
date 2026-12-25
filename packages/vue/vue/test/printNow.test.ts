@@ -2,6 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { DataTable } from "../../adapter-vue-unstyled/src";
+import { cards } from "../src/features/cards";
 import { virtualize } from "../src/specialized/virtualize";
 
 const cleanup: (() => void)[] = [];
@@ -31,7 +32,7 @@ it.each([
           forceMobile,
           paginationMode: "infinite",
           defaults: { limit: ROWS.length },
-          features: [virtualize({ maxHeight: 400 })],
+          features: [cards(), virtualize({ maxHeight: 400 })],
         }),
     });
     app.mount(root);

@@ -4,6 +4,7 @@ import { createApp, createSSRApp, effectScope, h, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import type { ColumnDef } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import { grouping } from "../src/features/grouping";
 import {
   cellSpan,
@@ -20,9 +21,9 @@ import {
   GroupRowChrome,
   type GroupRowChromeProps,
 } from "../src/grouping/groupRowChrome";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import { useLazyChildren } from "../src/tree/lazyChildren";
@@ -225,6 +226,7 @@ it("renders mobile groups, footer aggregates, empty slots and required controls"
     useDataTableShell({
       ...base,
       features: [
+        cards(),
         selection(),
         grouping<Row>("team", {
           groupFooters: true,

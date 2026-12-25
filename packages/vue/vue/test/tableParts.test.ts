@@ -3,10 +3,11 @@ import { createApp, h, nextTick, shallowRef } from "vue";
 
 import { mergeVueAttrs } from "../src/attrs";
 import type { ColumnInput } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import { columnGroups, selection } from "../src/features/headlessFactories";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeClassNames,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
@@ -93,7 +94,7 @@ it.each(["first", "second"])(
           data,
           columns,
           rowKey: (row) => row.id,
-          features: [selection()],
+          features: [cards(), selection()],
           forceMobile: mobile,
           urlSync: false,
         });

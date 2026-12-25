@@ -16,6 +16,7 @@ import {
 
 import { viewsTests } from "../../vue/test/kit/views";
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { filters } from "../src/filters";
 import { selection } from "../src/selection";
 import { virtualize } from "../src/virtualize";
@@ -151,6 +152,7 @@ describe("views: modes", () => {
         rowKey: (row) => row.id,
         urlAdapter: adapter,
         features: [
+          cards(),
           filters([{ key: "status", type: "select", options: [] }]),
           selection(),
           views<Invoice>({ modes: [LIST_MODE] }),
@@ -231,7 +233,7 @@ describe("views: modes", () => {
           columns: COLUMNS,
           rowKey: (row: Invoice) => row.id,
           urlAdapter: memorySearch("view=cards"),
-          features: [views<Invoice>({ modes: [LIST_MODE] })],
+          features: [cards(), views<Invoice>({ modes: [LIST_MODE] })],
         })
     );
     await until(() => part("cards") !== null);
@@ -244,7 +246,7 @@ describe("views: modes", () => {
           columns: COLUMNS,
           rowKey: (row: Invoice) => row.id,
           urlAdapter: memorySearch("view=gallery"),
-          features: [views<Invoice>({ modes: [LIST_MODE] })],
+          features: [cards(), views<Invoice>({ modes: [LIST_MODE] })],
         })
     );
     await until(() => document.querySelector("thead") !== null);
@@ -614,5 +616,5 @@ describe("views()", () => {
   });
 });
 
-for (const test of viewsTests({ name: "vue-unstyled", DataTable }))
+for (const test of viewsTests({ cards, name: "vue-unstyled", DataTable }))
   it(test.name, test.run);

@@ -9,6 +9,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { computed, createApp, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 import {
   dirtyIndicators,
@@ -355,6 +356,7 @@ it("keeps mobile grouping and app-computed aggregate values readable without edi
       forceMobile: true,
       columns: [{ key: "team", groupable: true }, { key: "when" }],
       features: [
+        cards(),
         groupingPanel<Row>("team", {
           groupAggregates: () => ({ when: "Computed by app" }),
         }),

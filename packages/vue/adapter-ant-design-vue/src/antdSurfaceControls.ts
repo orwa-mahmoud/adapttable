@@ -2,7 +2,6 @@ import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
   mergeVueAttrs,
-  MobileCardsChrome,
   type PaginationFooterControls,
   statesOnDemand,
   type TableChromeSlots,
@@ -87,8 +86,7 @@ export function antdSurfaceControls<TRow>(
     ...pagerControls,
     Loading: (props) => h(AntdLoadingState, props),
     Desktop: (props) => h(AntdDesktopTable<TRow>, { ...props, controls }),
-    Mobile: (props) =>
-      h(MobileCardsChrome<TRow>, { ...props, slots: controls }),
+    controls,
     Empty: ({ attrs, message, clear }) =>
       h("div", attrs, [
         h(

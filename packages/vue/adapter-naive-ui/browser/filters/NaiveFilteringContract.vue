@@ -14,6 +14,7 @@ import {
 } from "../../../../../apps/showcase/src/vue/workspace/data";
 import { ar } from "../../../../shared/i18n/src/locales/ar";
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import { densityChooser } from "../../src/density";
 import { filters } from "../../src/filters";
 import { headerFilters } from "../../src/header-filters";
@@ -51,6 +52,7 @@ const columns: readonly ColumnDef<Order>[] = [
   },
 ];
 const features = [
+  cards(),
   filters<Order>(
     [
       { key: "customer", type: "text", label: text.customer },
