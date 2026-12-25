@@ -3,7 +3,7 @@
  */
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { AdaptFloatingDetails } from "./floatingDetails";
 
@@ -89,6 +89,14 @@ describe("AdaptFloatingDetails", () => {
     class OpenedEarly {
       readonly place = place;
     }
+    // The browser told of the opening before anything listened for it.
+    const missed = (event: Event) => {
+      event.stopImmediatePropagation();
+    };
+    document.addEventListener("toggle", missed, true);
+    onTestFinished(() => {
+      document.removeEventListener("toggle", missed, true);
+    });
     const fixture = TestBed.createComponent(OpenedEarly);
     document.body.append(fixture.nativeElement as HTMLElement);
     fixture.autoDetectChanges();
