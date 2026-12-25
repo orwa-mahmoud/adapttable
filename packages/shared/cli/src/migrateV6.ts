@@ -19,6 +19,9 @@ import { sortLevels } from "./v6/sortLevels";
 import { URL_STATE } from "./v6/urlState";
 import { VUE_TABLE_PROPS } from "./v6/vueTableProps";
 
+/** The assistant's sort capability as a whole string. */
+const CAPABILITY = /(["'`])(view\.setSort)\1/;
+
 const V6_STEPS: readonly MigrationStep[] = [
   sortLevels,
   composeFeatures([
@@ -45,5 +48,9 @@ export function migrateV6File(
   readBeside: ReadBeside,
   lines?: IssueLines
 ): FileResult {
-  return runSteps(source, readBeside, V6_STEPS, lines);
+  const result = runSteps(source, readBeside, V6_STEPS, lines);
+  if (result.changed || !CAPABILITY.test(source)) return result;
+  // A policy or a backend names a capability with no import of AdaptTable.
+  const code = source.replaceAll(new RegExp(CAPABILITY, "g"), "$1$2Levels$1");
+  return { ...result, code, changed: true };
 }

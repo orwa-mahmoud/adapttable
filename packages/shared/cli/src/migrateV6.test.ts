@@ -461,6 +461,12 @@ const sort = tools.find(({ name }) => name === "orders__view_setSort");
     ).toContain('"orders__view_setSortLevels"');
   });
 
+  it("renames the capability in a file that imports nothing", () => {
+    const { code } = migrate(`export const READ_ONLY = ["view.setSort"];\n`);
+    expect(code).toBe(`export const READ_ONLY = ["view.setSortLevels"];\n`);
+    expect(migrate(code).changed).toBe(false);
+  });
+
   it("leaves the captions and the host's own state alone", () => {
     const source = script(`const [sort, setSort] = useState();
 setSort("name");
