@@ -26,7 +26,6 @@ import {
   type FilterFormSource,
   type FilterTypeRegistry,
   type GridFocusState,
-  groupAggregateNode,
   type GroupCollapseState,
   type GroupingPanelState,
   isFromPopup,
@@ -58,19 +57,18 @@ import type {
 } from "react";
 
 import type { NestColumnGroups } from "./antdColumnGroupsKey";
+import type { AntdGroupRows } from "./antdRowWindowSlot";
 import {
   OptionalColumnHeaderRename,
   OptionalColumnSelect,
   OptionalFillHandle,
   OptionalFilterHeader,
-  OptionalGroupHeaderRow,
   OptionalRowEditActions,
   OptionalRowReorderHandle,
   OptionalTreeCell,
 } from "./components/featureSlots";
 import {
   type AdaptTableExtraRow,
-  type AdaptTableGroupRow,
   type GroupedDataRecord,
   isAdaptTableExtraRow,
   isAdaptTableGroupRow,
@@ -258,6 +256,8 @@ function headerCellProps<TRow>(
 export interface BuildColumnsGrouping {
   /** Whether the group is collapsed. */
   collapsed: GroupCollapseState;
+  /** What draws the group rows, brought by the grouping feature. */
+  rows: AntdGroupRows;
   /** Number of leaf data columns (for group-header colSpan). */
   dataColumnCount: number;
   /** Reveal the next page of groups, or of one group's rows. */
@@ -399,13 +399,6 @@ export interface BuildColumnsOptions<TRow> {
  * @typeParam TRow - The row type.
  * @returns The antd column definitions.
  */
-/** Whether a group header should span every data column (no aggregates). */
-function groupSpansAll(group: AdaptTableGroupRow): boolean {
-  const cells = group.aggregateCells;
-  if (!cells) return true;
-  return Object.keys(cells).length === 0;
-}
-
 /** antd's own active-item fill, on a cell inside the cell selection. */
 const SELECTED_CELL = {
   background: "var(--ant-control-item-bg-active, rgba(0, 0, 0, 0.06))",
@@ -459,80 +452,9 @@ function groupedOnCell<TRow>(
     "data-column-key": columnKey,
     ...(highlighted ? { style: highlighted } : {}),
   };
-  if (!grouping || !isAdaptTableGroupRow(record)) return base;
-  if (groupSpansAll(record)) {
-    if (columnIndex === 0) {
-      return { ...base, colSpan: grouping.dataColumnCount };
-    }
-    return { ...base, colSpan: 0 };
-  }
-  // The first column shares its cell with the group's label, so its total
-  // carries the part itself.
-  if (columnIndex === 0 || record.aggregateCells?.[columnKey] === undefined) {
-    return base;
-  }
-  return {
-    ...base,
-    "data-adapttable-part": "group-aggregate",
-    "data-column": columnKey,
-  };
-}
-
-/** Normalize optional aggregate content to a ReactNode (never bare `false`). */
-function aggregateCellContent(value: ReactNode | undefined): ReactNode {
-  if (value == null || value === false) return null;
-  return value;
-}
-
-/** Render group-header cell content for a data column. */
-function renderGroupDataCell<TRow>(
-  column: ColumnDef<TRow>,
-  columnIndex: number,
-  record: AdaptTableGroupRow,
-  options: {
-    labels: Required<TableLabels>;
-    grouping?: BuildColumnsGrouping;
-  }
-): ReactNode {
-  let content: ReactNode = null;
-  if (groupSpansAll(record)) {
-    if (columnIndex === 0) {
-      content = (
-        <OptionalGroupHeaderRow
-          group={record}
-          labels={options.labels}
-          onToggle={() => options.grouping?.collapsed.toggle(record.key)}
-          onShowMore={options.grouping?.showMore}
-        />
-      );
-    }
-  } else if (columnIndex === 0) {
-    content = (
-      <OptionalGroupHeaderRow
-        group={record}
-        labels={options.labels}
-        onToggle={() => options.grouping?.collapsed.toggle(record.key)}
-        onShowMore={options.grouping?.showMore}
-        columnKey={column.key}
-        aggregate={
-          groupAggregateNode(
-            column,
-            record.aggregateCells?.[column.key],
-            record.aggregateOps
-          ) as ReactNode
-        }
-      />
-    );
-  } else {
-    content = aggregateCellContent(
-      groupAggregateNode(
-        column,
-        record.aggregateCells?.[column.key],
-        record.aggregateOps
-      ) as ReactNode
-    );
-  }
-  return content;
+  return grouping && isAdaptTableGroupRow(record)
+    ? grouping.rows.cell(base, columnKey, columnIndex, record, grouping)
+    : base;
 }
 
 /** Render a normal editable leaf cell. */
@@ -603,7 +525,14 @@ function renderDataCell<TRow>(
     return record.extraKind === "fullWidth" ? record.render?.() : null;
   }
   if (isAdaptTableGroupRow(record)) {
-    return renderGroupDataCell(column, columnIndex, record, options);
+    const { grouping, labels } = options;
+    return grouping?.rows.content(
+      column,
+      columnIndex,
+      record,
+      grouping,
+      labels
+    );
   }
   return renderLeafDataCell(column, record, index, options, columnIndex);
 }

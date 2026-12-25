@@ -100,7 +100,7 @@ import {
   type AntdTableRef,
   useAntdRowScroll,
 } from "./antdRowScroll";
-import { type GroupRowWindow } from "./antdRowWindowSlot";
+import type { AntdGroupRows, GroupRowWindow } from "./antdRowWindowSlot";
 import { useAntdScrollBox } from "./antdScrollBox";
 import {
   ANTD_ACTIONS_COLUMN_WIDTH,
@@ -112,10 +112,8 @@ import { ErrorState } from "./components/ErrorState";
 import { OptionalExpandToggle } from "./components/featureSlots";
 import {
   ADAPTTABLE_EXTRA,
-  buildGroupedDataSource,
   type GroupedDataRecord,
   groupedRowKey,
-  GroupSelectionCheckbox,
   isAdaptTableExtraRow,
   isAdaptTableGroupRow,
 } from "./components/grouping";
@@ -580,20 +578,15 @@ function selectionCellNode<TRow>(
   record: GroupedDataRecord<TRow>,
   selection: SelectionState,
   labels: Required<TableLabels>,
-  originNode: ReactNode
+  originNode: ReactNode,
+  groupRows: AntdGroupRows | undefined
 ): ReactNode {
   if (isAdaptTableExtraRow(record)) return null;
   if (isAdaptTableGroupRow(record)) {
     // A group's footer closes the group its header opened, so a checkbox here
     // would be a second control toggling the same rows. The header owns it.
     if (record.footer === true) return null;
-    return (
-      <GroupSelectionCheckbox
-        group={record}
-        selection={selection}
-        labels={labels}
-      />
-    );
+    return <>{groupRows?.select(record, selection, labels)}</>;
   }
   return <>{originNode}</>;
 }
@@ -626,7 +619,8 @@ function buildRowSelection<TRow>(
   labels: Required<TableLabels>,
   fixedLeft: boolean,
   pinnedSummaryTop: readonly TRow[],
-  pinnedSummaryBottom: readonly TRow[]
+  pinnedSummaryBottom: readonly TRow[],
+  groupRows: AntdGroupRows | undefined
 ): TableProps<GroupedDataRecord<TRow>>["rowSelection"] {
   if (!selection) return undefined;
   return {
@@ -662,7 +656,7 @@ function buildRowSelection<TRow>(
     // that differs — findable, but one element in.
     renderCell: (_checked, record, _index, originNode) => (
       <span data-adapttable-part="selection-cell">
-        {selectionCellNode(record, selection, labels, originNode)}
+        {selectionCellNode(record, selection, labels, originNode, groupRows)}
       </span>
     ),
     // Select-all is driven by the custom `columnTitle` checkbox below; with
@@ -1440,12 +1434,13 @@ function AntdBody<TRow>({
 }>) {
   return (
     <AntdBodyWindow<TRow> view={view} props={props}>
-      {({ window, printing }, grouping, rowScroll) => (
+      {({ groupRows, window, printing }, grouping, rowScroll) => (
         <AntdViewBody<TRow>
           view={view}
           headerOffset={headerOffset}
           props={props}
           grouping={grouping}
+          groupRows={groupRows}
           rowWindow={window}
           printing={printing}
           rowScroll={rowScroll}
@@ -1460,6 +1455,7 @@ function AntdViewBody<TRow>({
   headerOffset,
   props,
   grouping,
+  groupRows,
   rowWindow,
   printing,
   rowScroll,
@@ -1469,6 +1465,8 @@ function AntdViewBody<TRow>({
   props: Readonly<ComposedProps<TRow>>;
   /** Every group and row the table holds, when it is grouped. */
   grouping: GroupingState<TRow> | undefined;
+  /** What draws the group rows, when a feature can group. */
+  groupRows: AntdGroupRows | undefined;
   /** Which of them the desktop table draws, when it is windowed. */
   rowWindow: GroupRowWindow | undefined;
   /** The page is being printed, so every row is drawn. */
@@ -1560,7 +1558,8 @@ function AntdViewBody<TRow>({
       getRowId,
       grouping
         ? (rowWindow?.records(grouping.entries) ??
-            buildGroupedDataSource(grouping.entries))
+            groupRows?.records(grouping.entries) ??
+            drawnRows)
         : (treeEntries?.map((entry) => entry.row) ?? source.rows),
       c.pinnedRows
     );
@@ -1575,7 +1574,9 @@ function AntdViewBody<TRow>({
       ),
     };
   }, [
+    drawnRows,
     grouping,
+    groupRows,
     rowWindow,
     treeEntries,
     rowPinning,
@@ -1700,13 +1701,15 @@ function AntdViewBody<TRow>({
       onToggleSortLevel: chainToggler(multiSort, source),
       fitColumns,
       tree: treeColumn,
-      grouping: grouping
-        ? {
-            collapsed: grouping.collapsed,
-            dataColumnCount: tableColumns.length,
-            showMore: grouping.showMore,
-          }
-        : undefined,
+      grouping:
+        grouping && groupRows
+          ? {
+              rows: groupRows,
+              collapsed: grouping.collapsed,
+              dataColumnCount: tableColumns.length,
+              showMore: grouping.showMore,
+            }
+          : undefined,
       collapsibleColumnGroups,
       collapsedColumnGroups,
       columnGroups,
@@ -1751,6 +1754,7 @@ function AntdViewBody<TRow>({
     fitColumns,
     treeColumn,
     grouping,
+    groupRows,
     collapsibleColumnGroups,
     collapsedColumnGroups,
     columnGroups,
@@ -1795,7 +1799,8 @@ function AntdViewBody<TRow>({
         labels,
         hasStartPin,
         pinnedSummaryTop,
-        pinnedSummaryBottom
+        pinnedSummaryBottom,
+        groupRows
       ),
     [
       selection,
@@ -1805,6 +1810,7 @@ function AntdViewBody<TRow>({
       hasStartPin,
       pinnedSummaryTop,
       pinnedSummaryBottom,
+      groupRows,
     ]
   );
   const expandable = useMemo(

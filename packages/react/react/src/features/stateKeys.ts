@@ -15,7 +15,10 @@ import type {
   TreeEntry,
   TreeShape,
 } from "@adapttable/core";
-import { featureStateKey } from "@adapttable/core/binding";
+import {
+  type desktopBodySlots,
+  featureStateKey,
+} from "@adapttable/core/binding";
 import type { ReactNode } from "react";
 
 import type { ColumnPins } from "../columns/columnPins";
@@ -114,6 +117,10 @@ export interface GroupingState<TRow = unknown> {
 
 /** The grouping, published by the grouping stage. */
 export const GROUPING_STATE = featureStateKey<GroupingState>("grouping");
+
+/** Lays out a body whose rows are grouped, published by the grouping stage. */
+export const GROUPED_BODY_STATE =
+  featureStateKey<typeof desktopBodySlots>("grouped-body");
 
 /**
  * The grouping panel's state for this render: its interactions with the

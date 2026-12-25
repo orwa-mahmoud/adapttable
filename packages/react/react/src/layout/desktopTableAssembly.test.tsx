@@ -1,6 +1,7 @@
 import {
   columnResizeHandleProps,
   defaultConfirm,
+  desktopBodySlots,
   desktopEdgeHeadStyle,
   desktopHeadCellStyle,
   insertExtraRows,
@@ -13,7 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ColumnDef } from "../columnDef";
 import { COLUMN_PINS } from "../columns/columnPins";
 import { FeatureStateScope } from "../features/featureState";
-import { COLUMN_PINS_STATE } from "../features/stateKeys";
+import { COLUMN_PINS_STATE, GROUPED_BODY_STATE } from "../features/stateKeys";
 import { REORDER_COLUMN_WIDTH } from "../rows/rowReorder";
 import { useFrontendData } from "../source/useFrontendData";
 import { tableRenderModel } from "../tableRenderProps";
@@ -48,11 +49,13 @@ const cols: ColumnDef<Row>[] = [
   { key: "name", header: "Name", accessor: (r) => r.name, sortable: true },
 ];
 
-/** Mounts a hook under a table whose layout feature brings the column pins. */
-const UNDER_COLUMN_LAYOUT = {
+/** Mounts a hook under a table that pins columns and groups rows. */
+const UNDER_LAYOUT_AND_GROUPING = {
   wrapper: ({ children }: { children: ReactNode }) => (
     <FeatureStateScope stateKey={COLUMN_PINS_STATE} value={COLUMN_PINS}>
-      {children}
+      <FeatureStateScope stateKey={GROUPED_BODY_STATE} value={desktopBodySlots}>
+        {children}
+      </FeatureStateScope>
     </FeatureStateScope>
   ),
 };
@@ -729,7 +732,7 @@ describe("useDesktopTableAssembly coverage paths", () => {
         { widths: { expansion: 40, selection: 44, actions: 100 } }
       );
       return assembly;
-    }, UNDER_COLUMN_LAYOUT);
+    }, UNDER_LAYOUT_AND_GROUPING);
     const kinds = result.current.bodySlots.map((s) => `${s.kind}:${s.key}`);
     expect(kinds).toContain("row:a");
     expect(kinds).toContain("group:g1");

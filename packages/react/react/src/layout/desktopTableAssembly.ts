@@ -21,9 +21,9 @@ import {
   type ChromeVirtualPadSlot,
   DESKTOP_RESIZE_HANDLE_STYLE as NEUTRAL_DESKTOP_RESIZE_HANDLE_STYLE,
   desktopBodyPinStyle as neutralDesktopBodyPinStyle,
-  desktopBodySlots,
   desktopChromeMetrics,
   type DesktopChromeWidths,
+  desktopFlatBodySlots,
   desktopHeaderLeaf,
   desktopRowWiring,
   type DesktopRowWiringContext as DesktopRowWiringContextModel,
@@ -66,7 +66,7 @@ import {
 import { type EditableCellEditing } from "../editing/editableCellController";
 import { useEveryEntry } from "../features/drawnRows";
 import { useFeatureState } from "../features/featureState";
-import { COLUMN_PINS_STATE } from "../features/stateKeys";
+import { COLUMN_PINS_STATE, GROUPED_BODY_STATE } from "../features/stateKeys";
 import type { GridFocusState } from "../focus/useGridFocus";
 import { useKept } from "../hooks/useKept";
 import { useLatest } from "../hooks/useLatest";
@@ -957,7 +957,10 @@ export function useDesktopTableAssembly<TRow>(
     renderDetail,
   };
 
-  const bodySlots = desktopBodySlots<
+  // Grouping brings the layout of a grouped body.
+  const layOutBody =
+    useFeatureState(GROUPED_BODY_STATE) ?? desktopFlatBodySlots;
+  const bodySlots = layOutBody<
     TRow,
     DesktopRowWiring<TRow>,
     ReactNode,

@@ -41,6 +41,7 @@ import { useDataTableShell } from "../useDataTableShell";
 import { CARDS_BODY } from "./cardsRegion";
 import { KEPT_HEADER, type KeptHeaderProps, skeletonOf } from "./keptHeader";
 import { useCardsWarning } from "./missingCards";
+import { useGroupingWarning } from "./missingGrouping";
 import { useRowActionsWarning } from "./missingRowActions";
 import {
   ANNOUNCERS_AREA,
@@ -439,6 +440,7 @@ export function TableComposition<TRow>({
       return <FeatureSlot slot={FILTERS_FORM} props={form} />;
     }
   );
+  useGroupingWarning(props.groupBy, shell.source);
   const sticky = useStickyToolbarLayout(
     resolveStickyToolbar(
       props.stickyHeader,

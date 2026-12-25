@@ -16,7 +16,11 @@ import { type AntdRowScroll, useAntdRowScrollHandles } from "./antdRowScroll";
 import { ANTD_ROW_WINDOW, type DrawnPart } from "./antdRowWindowSlot";
 
 /** Everything, on the screen. */
-const WHOLE: DrawnPart = { window: undefined, printing: false };
+const WHOLE: DrawnPart = {
+  groupRows: undefined,
+  window: undefined,
+  printing: false,
+};
 
 /**
  * Hands a body the part of the rows to draw, the table's groups and the
