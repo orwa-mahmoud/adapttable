@@ -3,7 +3,11 @@
  * test composes a feature, does what a reader does with it and checks the
  * rows, cells and headers the table then holds.
  */
-import { defaultLabels as labels } from "@adapttable/core/binding";
+import { ACTIONS_COLUMN_KEY } from "@adapttable/core";
+import {
+  defaultLabels as labels,
+  REORDER_COLUMN_KEY,
+} from "@adapttable/core/binding";
 import {
   act,
   fireEvent,
@@ -12,23 +16,29 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import {
+  cellSpan,
   columnGroups,
+  columnLayout,
   extraRows,
+  fitColumns,
   pinnedSummaryRows,
   resizableColumns,
   selection,
 } from "../features/factories";
 import { rowActions } from "../features/row-actions";
+import { virtualize } from "../features/virtualize";
 import {
   cellNavigation,
   chipFilters,
   collapsibleColumnGroups,
   columnMenu,
   columnSelectionCheckbox,
+  grouping,
   headerFilters,
   NativeTable,
   type NativeTableProps,
@@ -119,6 +129,113 @@ describe("rows under rows", () => {
     expect(screen.getByRole("treegrid")).toBeInTheDocument();
     expect(rowOf("Ada")).toHaveAttribute("aria-level", "1");
     expect(rowOf("Bob")).toHaveAttribute("aria-level", "2");
+  });
+});
+
+describe("rows under rows without a parent or children", () => {
+  it("stay the flat list they are", () => {
+    mount({ features: [tree<Person>()] });
+    expect(names()).toEqual(["Ada", "Bob", "Cy"]);
+    expect(parts("tree-toggle")).toHaveLength(0);
+    expect(screen.queryByRole("treegrid")).toBeNull();
+  });
+});
+
+describe("a merged cell", () => {
+  const span = cellSpan<Person>(({ row, column }) =>
+    row.id === "a" && column.key === "name"
+      ? { colSpan: 2, rowSpan: 2 }
+      : undefined
+  );
+
+  it("covers the cells beside and below it, which are not drawn", () => {
+    mount({ features: [span] });
+    const merged = cellOf("Ada");
+    expect(merged).toHaveAttribute("colspan", "2");
+    expect(merged).toHaveAttribute("rowspan", "2");
+    expect(merged).toHaveAttribute("data-cell-span", "2x2");
+    expect(screen.queryByText("30")).toBeNull();
+    expect(screen.queryByText("Bob")).toBeNull();
+    expect(cellOf("Cy")).not.toHaveAttribute("data-cell-span");
+    expect(cellOf("20")).toBeInTheDocument();
+  });
+});
+
+describe("a row under the pointer", () => {
+  it("lets the host fetch what it opens ahead of time", () => {
+    const prefetch = vi.fn();
+    mount({ prefetch });
+    fireEvent.mouseEnter(rowOf("Bob"));
+    expect(prefetch).toHaveBeenCalledExactlyOnceWith(ROWS[1]);
+  });
+});
+
+describe("the controls beside the columns", () => {
+  const controls = [
+    selection(),
+    rowDetail<Person>((row: Person) => row.name),
+    rowReorder<Person>(vi.fn()),
+    rowActions<Person>([{ key: "x", label: "Open", onClick: vi.fn() }]),
+    columnLayout(),
+  ];
+  const START = ["expand", "reorder", "selection"];
+  const pins = (cells: readonly string[]) =>
+    cells.map((name) => part(name).dataset.pinned);
+
+  it("stay with the columns pinned at their side, in the header and the rows", () => {
+    mount({
+      features: controls,
+      defaultColumnLayout: { pinned: { name: "start", age: "end" } },
+    });
+    for (const kind of ["header", "cell"]) {
+      expect(pins(START.map((name) => `${name}-${kind}`))).toEqual([
+        "start",
+        "start",
+        "start",
+      ]);
+      expect(part(`actions-${kind}`).dataset.pinned).toBe("end");
+    }
+  });
+
+  it("pin on their own, and not at all in a table without a pin", () => {
+    const { unmount } = mount({
+      features: controls,
+      defaultColumnLayout: {
+        pinned: { [REORDER_COLUMN_KEY]: "start", [ACTIONS_COLUMN_KEY]: "end" },
+      },
+    });
+    for (const kind of ["header", "cell"]) {
+      expect(part(`reorder-${kind}`).dataset.pinned).toBe("start");
+      expect(part(`actions-${kind}`).dataset.pinned).toBe("end");
+      expect(part(`selection-${kind}`).dataset.pinned).toBeUndefined();
+    }
+    unmount();
+    mount({ features: controls });
+    expect(pins([...START, "actions"].map((name) => `${name}-cell`))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+});
+
+describe("a server", () => {
+  it("draws the groups with their rows", () => {
+    const page = document.createElement("div");
+    page.innerHTML = renderToString(
+      <NativeTable
+        rows={ROWS}
+        columns={COLUMNS}
+        features={[grouping<Person>("team", {})]}
+      />
+    );
+    expect(
+      page.querySelector('[data-adapttable-part="group-row"]')
+    ).toHaveTextContent("core");
+    expect(page.querySelectorAll("tbody [data-row-id]")).toHaveLength(
+      ROWS.length
+    );
   });
 });
 
@@ -255,6 +372,24 @@ describe("the column headers", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
+  it("shares the table's width among the columns still shown", () => {
+    const columns = [
+      { ...NAME, flex: 3 },
+      { ...AGE, flex: 1 },
+    ];
+    const { unmount } = mount({ columns, features: [fitColumns()] });
+    expect(cellOf("Ada").style.width).toBe("75%");
+    expect(header("Age")!.style.width).toBe("25%");
+    unmount();
+    mount({
+      columns,
+      features: [fitColumns()],
+      defaultColumnLayout: { hidden: ["age"] },
+    });
+    expect(cellOf("Ada").style.width).toBe("100%");
+    expect(header("Name")!.style.width).toBe("100%");
+  });
+
   it("keeps a pinned column's width, and widens it from the keyboard", () => {
     mount({
       defaultColumnLayout: {
@@ -345,6 +480,16 @@ describe("editing a whole row", () => {
     });
   });
 
+  it("is off while the host says so, with the feature in place", () => {
+    mount({
+      columns: [{ ...NAME, editable: true }, AGE],
+      features: [rowEditing<Person>(vi.fn())],
+      rowEditing: false,
+    });
+    expect(parts("row-edit-begin")).toHaveLength(0);
+    expect(screen.getByText("Ada")).toBeInTheDocument();
+  });
+
   it("saves nothing when the reader cancels", () => {
     const onRowEdit = edit();
     fireEvent.click(part("row-edit-cancel"));
@@ -406,6 +551,38 @@ describe("a header filter while the rows are fetched", () => {
     expect(screen.getByText(labels.noData)).toBeInTheDocument();
     expect(field()).toHaveValue("zzz");
     expect(parts("loading-row")).toHaveLength(0);
+  });
+});
+
+describe("many columns in a box narrower than they are", () => {
+  it("draws the ones in view, with the same space for the rest in every row", () => {
+    mount({
+      columns: Array.from({ length: 40 }, (_, index) => ({
+        key: `c${String(index)}`,
+        header: `C${String(index)}`,
+        accessor: (row: Person) => row.name,
+      })),
+      maxHeight: 300,
+      virtualizeColumns: true,
+      features: [virtualize(false)],
+    });
+    const box = part("scroll-box");
+    Object.defineProperty(box, "clientWidth", { value: 480 });
+    box.scrollLeft = 2000;
+    fireEvent.scroll(box);
+    const drawn = parts("header-cell").length;
+    expect(drawn).toBeGreaterThan(0);
+    expect(drawn).toBeLessThan(40);
+    for (const side of ["start", "end"]) {
+      // One in the header and one in each row, all as wide.
+      const spacers = parts(`column-spacer-${side}`);
+      expect(spacers).toHaveLength(1 + ROWS.length);
+      expect(new Set(spacers.map((cell) => cell.style.width)).size).toBe(1);
+    }
+    const row = document.querySelector("tbody [data-row-id]")!;
+    expect(row.querySelectorAll('[data-adapttable-part="cell"]')).toHaveLength(
+      drawn
+    );
   });
 });
 
