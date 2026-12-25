@@ -80,7 +80,7 @@ export function useOrderAssistant(
       const key = review ? "orders.prepareReview" : "view.setSortLevels";
       const result = await current.execute(
         key,
-        review ? {} : { key: "amount", dir: "desc" },
+        review ? {} : { levels: [{ key: "amount", dir: "desc" }] },
         current.manifest().viewRevision,
         `order-desk-${++turn}`,
         signal

@@ -162,7 +162,7 @@ const transport: AssistantTransport = {
     if (text.toLowerCase().includes("sort")) {
       const result = await current.execute(
         "view.setSortLevels",
-        { key: "name", dir: "desc" },
+        { levels: [{ key: "name", dir: "desc" }] },
         current.manifest().viewRevision,
         `showcase-${turn}`,
         signal
@@ -182,7 +182,7 @@ const transport: AssistantTransport = {
           subjects: [
             subjectFor(
               "view.setSortLevels",
-              { key: "name", dir: "desc" },
+              { levels: [{ key: "name", dir: "desc" }] },
               result
             ),
             subjectFor("view.setSearch", { query: "Alan" }, search),
