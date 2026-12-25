@@ -285,17 +285,18 @@ describe("GroupingPanel", () => {
     const remove = screen.getByRole("region", {
       name: "Drop here to remove grouping",
     });
-    const { primary, error, text } = createTheme().palette;
-    expect(zones[0]).toHaveStyle({ color: primary.main });
-    expect(zones[1]).toHaveStyle({ color: text.secondary });
-    expect(remove).toHaveStyle({ color: text.secondary });
+    const { action, error } = createTheme().palette;
+    const lit = { backgroundColor: action.selected };
+    expect(zones[0]).toHaveStyle(lit);
+    expect(zones[1]).not.toHaveStyle(lit);
+    expect(remove).not.toHaveStyle({ backgroundColor: error.main });
     rerender(
       <Harness
         initial={["region", "team"]}
         drag={{ key: "team", source: "chip", overRemove: true }}
       />
     );
-    expect(zones[0]).toHaveStyle({ color: text.secondary });
+    expect(zones[0]).not.toHaveStyle(lit);
     expect(remove).toHaveStyle({ backgroundColor: error.main });
   });
 });
