@@ -4325,8 +4325,9 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   filed as `FIND_IN_TABLE_IMPLEMENTATION`), `exportCsv` (`injectExportCsv`),
   `rowReorder` (`RowReorderImplementation`), `grouping`
   (`GroupingImplementation`), `groupingPanel` (`GroupingPanelImplementation`),
-  `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`) and
-  `virtualize` (`VirtualizeImplementation`). Functions that run an
+  `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`),
+  `virtualize` (`VirtualizeImplementation`) and `cards` (`CardsImplementation`:
+  the kit's card `list` and its toolbar `sortChoice`). Functions that run an
   implementation over the table travel under `groupingModel`,
   `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`,
   and what the table draws for filters under `filtersView`. The built-in
@@ -4345,6 +4346,9 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
   for a kit to extend.
+- `cardsFeature({ list, sortChoice })` is what a kit's `cards()` returns. The
+  list extends `AdaptMobileCardsHost`; the sort choice extends
+  `AdaptSortChoiceHost`, which holds its options and what a choice does.
 - Angular kits turn the keyboard grid on by composing `cellNavigation()`.
   Filter placement is a feature option: `filters(defs, { mode })` and
   `headerFilters({ closeOnSelect })`.

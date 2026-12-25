@@ -8,6 +8,7 @@ import {
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { cards } from "../../../adapter-angular-unstyled/cards";
 import { AdaptDataTable } from "../../../adapter-angular-unstyled/src/dataTable";
 import { views } from "../features/views";
 import type { CustomLayoutRender } from "../features/viewsContract";
@@ -89,17 +90,17 @@ describe("default window layout", () => {
       readonly columns = columns;
       readonly rowKey = (row: { id: string }) => row.id;
       readonly defaults = { limit: data.length };
-      readonly features = [views({ defaultMode: "cards" })];
+      readonly features = [cards(), views({ defaultMode: "cards" })];
     }
 
-    const cards = TestBed.createComponent(CardsHost);
-    cards.autoDetectChanges();
-    await cards.whenStable();
+    const inCards = TestBed.createComponent(CardsHost);
+    inCards.autoDetectChanges();
+    await inCards.whenStable();
     expect(
-      (cards.nativeElement as HTMLElement).querySelectorAll(
+      (inCards.nativeElement as HTMLElement).querySelectorAll(
         '[data-adapttable-part="card"]'
       )
     ).toHaveLength(100);
-    cards.destroy();
+    inCards.destroy();
   });
 });

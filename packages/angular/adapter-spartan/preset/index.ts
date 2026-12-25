@@ -19,6 +19,7 @@ import type {
 } from "@adapttable/angular";
 import { standardFeatureList } from "@adapttable/angular/adapter";
 import { bulkActions } from "@adapttable/spartan/bulk-actions";
+import { cards } from "@adapttable/spartan/cards";
 import { columnMenu } from "@adapttable/spartan/column-menu";
 import { densityChooser } from "@adapttable/spartan/density";
 import { exportCsv } from "@adapttable/spartan/export";
@@ -69,6 +70,7 @@ export function standardFeatures<TRow>(
     SavedViewsControllerOptions
   >(
     {
+      cards,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),

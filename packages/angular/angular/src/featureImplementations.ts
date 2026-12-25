@@ -236,11 +236,30 @@ export interface VirtualizeImplementation {
 }
 
 /**
+ * What a kit draws for its phone cards.
+ *
+ * @public
+ */
+export interface CardsImplementation {
+  /**
+   * The card list. Its inputs are `view`, `rowKey` and `maxHeight`, and it
+   * exposes its `scrollElement()`.
+   */
+  readonly list: Type<{
+    readonly scrollElement: () => HTMLElement | null | undefined;
+  }>;
+  /** The toolbar's sort choice. Its input is `view`. */
+  readonly sortChoice: Type<unknown>;
+}
+
+/**
  * The keys a feature files its code under, and the table reads it from.
  *
  * @public
  */
 export const FEATURE_IMPLEMENTATIONS = {
+  /** The phone cards, from a kit's `cards()`. */
+  cards: featureStateKey<CardsImplementation>("cards"),
   /** The live column layout, from every feature that reads or changes it. */
   columnLayout: featureStateKey<typeof columnLayoutFor>("column-layout"),
   /** The editing controllers, from the editing features. */

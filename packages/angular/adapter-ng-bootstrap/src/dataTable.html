@@ -58,43 +58,11 @@
           />
         </div>
       }
-      @if (v.sortSelect().length > 0) {
-        <label data-ng-bootstrap-part="sort-field">
-          {{ v.table.labels().sortBy }}
-          <select
-            class="form-select form-select-sm"
-            data-ng-bootstrap-part="sort-select"
-            data-adapttable-part="sort-select"
-            [attr.aria-label]="v.table.labels().sortBy"
-            [value]="v.table.sortBy() ?? ''"
-            (change)="sortBy($event)"
-          >
-            <option value="">—</option>
-            @for (option of v.sortSelect(); track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </select>
-        </label>
-        @if (v.table.isMobile()) {
-          <button
-            class="btn btn-outline-secondary btn-sm"
-            type="button"
-            data-adapttable-part="sort-direction"
-            [disabled]="!v.table.sortBy()"
-            [attr.aria-label]="
-              v.table.sortDir() === 'desc'
-                ? v.table.labels().sortAscending
-                : v.table.labels().sortDescending
-            "
-            (click)="sortDirection()"
-          >
-            {{
-              v.table.sortDir() === "desc"
-                ? v.table.labels().sortAscending
-                : v.table.labels().sortDescending
-            }}
-          </button>
-        }
+      @if (v.cards; as cards) {
+        <ng-container
+          [ngComponentOutlet]="cards.sortChoice"
+          [ngComponentOutletInputs]="{ view: v }"
+        />
       }
       @if (toolbar(); as content) {
         <ng-container [ngTemplateOutlet]="content" />
@@ -320,12 +288,17 @@
             }
           }
           @case ("mobile") {
-            <adapt-mobile-cards
-              #mobileSurface
-              [view]="v"
-              [rowKey]="rowKey()"
-              [maxHeight]="maxHeight()"
-            />
+            @if (v.cards; as cards) {
+              <ng-container
+                #mobileSurface="ngComponentOutlet"
+                [ngComponentOutlet]="cards.list"
+                [ngComponentOutletInputs]="{
+                  view: v,
+                  rowKey: rowKey(),
+                  maxHeight: maxHeight(),
+                }"
+              />
+            }
           }
         }
       }

@@ -46,6 +46,10 @@
       "types": "./dist/types/adapttable-ng-zorro-bulk-actions.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-zorro-bulk-actions.mjs"
     },
+    "./cards": {
+      "types": "./dist/types/adapttable-ng-zorro-cards.d.ts",
+      "default": "./dist/fesm2022/adapttable-ng-zorro-cards.mjs"
+    },
     "./cell-navigation": {
       "types": "./dist/types/adapttable-ng-zorro-cell-navigation.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-zorro-cell-navigation.mjs"
