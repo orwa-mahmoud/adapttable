@@ -7,6 +7,11 @@
  * before bundling, and the development build keeps them. Only a statement can
  * go: a warning used as a value has no empty replacement, so the build fails
  * on one rather than leave its text behind.
+ *
+ * A function that exists only to warn goes the same way: a hook or a watcher
+ * around a warning would otherwise stay as an empty shell that still
+ * subscribes and runs. Its call statements are dropped, and the bundler then
+ * drops the unused function.
  */
 import { Rolldown } from "tsdown";
 
@@ -34,20 +39,54 @@ function walk(node, visit, parent = undefined) {
 }
 
 /**
+ * Whether a function is one the production build drops, by its name.
+ *
+ * @typedef {(name: string) => boolean} WarningName
+ */
+
+/**
+ * The test for one name, or the one given.
+ *
+ * @param {string | WarningName} callee
+ * @returns {WarningName}
+ */
+const namedBy = (callee) =>
+  typeof callee === "string" ? (name) => name === callee : callee;
+
+/** Each identifier a module calls, read without parsing it. */
+const CALLED = /\b([A-Za-z_$][\w$]*)\s*\(/g;
+
+/**
+ * Whether a module's text can hold a call the build drops, so that only such
+ * modules are parsed.
+ *
+ * @param {string} code
+ * @param {WarningName} isWarning
+ */
+function mayCall(code, isWarning) {
+  for (const match of code.matchAll(CALLED)) {
+    if (isWarning(match[1])) return true;
+  }
+  return false;
+}
+
+/**
  * The warning calls in a program: the statements a production build drops,
  * and any call it cannot drop because it is used as a value.
  *
  * @param {object} program
- * @param {string} callee
+ * @param {string | WarningName} callee - The warning function's name, or a
+ *   test for the names of the functions that only warn.
  */
 export function warningCalls(program, callee) {
+  const isWarning = namedBy(callee);
   const statements = [];
   const values = [];
   walk(program, (node, parent) => {
     if (
       node.type !== "CallExpression" ||
       node.callee.type !== "Identifier" ||
-      node.callee.name !== callee
+      !isWarning(node.callee.name)
     ) {
       return;
     }
@@ -60,10 +99,13 @@ export function warningCalls(program, callee) {
 /**
  * The plugin.
  *
- * @param {{ callee: string, include: (id: string) => boolean }} options -
- *   The warning function's name, and which modules' calls are dropped.
+ * @param {{ callee: string | WarningName, include: (id: string) => boolean }} options -
+ *   The warning function's name, or a test for the names of the functions
+ *   that only warn, and which modules' calls are dropped.
  */
 export function stripDevWarnings({ callee, include }) {
+  const isWarning = namedBy(callee);
+  const label = typeof callee === "string" ? `${callee}()` : "warning";
   let sourcesSeen = 0;
   let dropped = 0;
   return {
@@ -71,16 +113,18 @@ export function stripDevWarnings({ callee, include }) {
     transform(code, id) {
       if (!include(id)) return null;
       sourcesSeen += 1;
-      if (!code.includes(`${callee}(`)) return null;
+      if (!mayCall(code, isWarning)) return null;
       const lang = id.endsWith(".tsx") ? "tsx" : "ts";
       const { statements, values } = warningCalls(
         this.parse(code, { lang }),
-        callee
+        isWarning
       );
       if (values.length > 0) {
-        const at = values.map((node) => String(node.start)).join(", ");
+        const at = values
+          .map((node) => `${node.callee.name}() at ${String(node.start)}`)
+          .join(", ");
         throw new Error(
-          `${id}: ${callee}() is used as a value at offset ${at}; the production build can only drop a statement`
+          `${id}: ${at} is used as a value; the production build can only drop a statement`
         );
       }
       if (statements.length === 0) return null;
@@ -102,7 +146,7 @@ export function stripDevWarnings({ callee, include }) {
       if (error) return;
       if (sourcesSeen > 0 && dropped === 0) {
         throw new Error(
-          `strip-dev-warnings: no ${callee}() statement was dropped; the production build would ship every warning`
+          `strip-dev-warnings: no ${label} statement was dropped; the production build would ship every warning`
         );
       }
     },

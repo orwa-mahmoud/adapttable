@@ -11,7 +11,6 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 
 import { AdaptColumnHeaderRename } from "./columnHeaderRename";
-import { AdaptRowActions } from "./rowActionButtons";
 
 /**
  * The desktop table body. Layout, rows and part names come from
@@ -28,7 +27,6 @@ import { AdaptRowActions } from "./rowActionButtons";
     AdaptHeaderTemplate,
     AdaptDesktopStructure,
     AdaptHeader,
-    AdaptRowActions,
     MatButtonModule,
     NgTemplateOutlet,
   ],

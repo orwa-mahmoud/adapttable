@@ -255,6 +255,10 @@ export {
   type RowActionsRenderer,
 } from "./rows/rowActions";
 export {
+  rowActionsModel,
+  type RowActionsRuntime,
+} from "./rows/rowActionsModel";
+export {
   injectRowExpansion,
   type RowExpansionOptions,
   type RowExpansionState,

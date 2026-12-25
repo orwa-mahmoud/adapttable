@@ -4363,7 +4363,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   implementation over the table travel under `groupingModel`,
   `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`.
   The row selection travels under `selection` (`selectionModel`), and the kit's
-  checkbox for it under `selectionCheckbox`. What the table draws for filters
+  checkbox for it under `selectionCheckbox`. The host's row actions travel under
+  `rowActions` (`rowActionsModel`, a `RowActionsRuntime`), the kit's buttons for
+  them under `rowActionButtons`, and its hint for a blocked action under
+  `rowActionHint`. What the table draws for filters
   travels under `filtersView`. The built-in
   factories file these, and `withFeatureImplementation` adds the matching
   function to an implementation of your own, and what joins `findInTable` and
@@ -4376,7 +4379,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   code of the options its patch sets: the filters' view for `filters` and
   `headerFilters`, and the column layout for `resizableColumns`,
   `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`,
-  and the row selection for `selectable` and `bulkActions`.
+  the row selection for `selectable` and `bulkActions`, and what runs row
+  actions for `rowActions`.
   The filter engine travels under core's `FILTER_ENGINE` key. The adapter
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
@@ -4389,6 +4393,11 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `withSelectionCheckbox(feature, checkbox)` is what a kit's `selection()` and
   `bulkActions()` are built with: it files the row selection and the kit's
   checkbox, which extends `AdaptSelectionCheckboxHost`.
+- `rowActionsFeature({ buttons, hint }, actions, options)` is what a kit's
+  `rowActions()` returns (`RowActionsDrawn`, `RowActionsFeatureOptions`), and
+  `withRowActionButtons(feature, buttons)` what its `rowPinning()` is built
+  with. The buttons extend `AdaptRowActionsHost`, which holds the resolved
+  actions, the host's own renderer and the labels.
 - Angular kits turn the keyboard grid on by composing `cellNavigation()`.
   Filter placement is a feature option: `filters(defs, { mode })` and
   `headerFilters({ closeOnSelect })`.
@@ -4996,7 +5005,7 @@ and renders search, sorting,
 paging, the phone card layout, row selection and keyboard cell navigation
 with the `data-adapttable-part` names every kit shares. `AdaptDesktopTable`
 and `AdaptMobileCards` are the internal desktop body and phone card list;
-`AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `injectSelection` (`SelectionInjectOptions`) is row selection outside a table, and `computedColumn` (`AngularComputedColumnSpec`) a derived column. Every `inject*` that runs outside an injection context takes `InjectorOptions`, naming the injector to run in. `AdaptTableSkeleton` is the first-load
+`AdaptSortChoice`, `AdaptSelectionCheckbox` and `AdaptRowActions` are what the kit's `cards()`, `selection()` and `rowActions()` draw: the toolbar's sort choice, the row checkbox and the action buttons. `AdaptPaginationFooter` is the kit's pager, fed by `[pagination]` (the table's `paging()` or `injectPagination(link).control()`), `[labels]` and `[dir]`. `injectSelection` (`SelectionInjectOptions`) is row selection outside a table, and `computedColumn` (`AngularComputedColumnSpec`) a derived column. Every `inject*` that runs outside an injection context takes `InjectorOptions`, naming the injector to run in. `AdaptTableSkeleton` is the first-load
 placeholder (table or cards), `AdaptErrorState` is a failed load with its
 retry, and `AdaptTableRegion` sits a projected side panel beside the body.
 A `#tableFooter` template renders between the rows and the pager; `#loading`,

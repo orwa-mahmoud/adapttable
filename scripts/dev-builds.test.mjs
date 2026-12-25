@@ -14,9 +14,16 @@ import { packageDir } from "./packages.mjs";
 
 const PACKAGES = ["core", "react", "vue"];
 
-/** `devWarn(…)` calls, not the function's own declaration. */
+/** A block comment, where a call is an example of one. */
+const COMMENT = /\/\*[\s\S]*?\*\//g;
+
+/**
+ * `devWarn(…)` calls: not the function's own declaration, and not an example
+ * in a comment.
+ */
 export function warningCalls(code) {
-  return [...code.matchAll(/(?<!function )\bdevWarn\(/g)].length;
+  return [...code.replace(COMMENT, "").matchAll(/(?<!function )\bdevWarn\(/g)]
+    .length;
 }
 
 function callsIn(dir) {
@@ -29,9 +36,11 @@ function callsIn(dir) {
 }
 
 describe("development builds", () => {
-  it("counts calls, not the declaration", () => {
+  it("counts calls, not the declaration or an example in a comment", () => {
     assert.equal(
-      warningCalls("function devWarn(m) {}\nif (x) devWarn('a');"),
+      warningCalls(
+        "/**\n * devWarn(() => notice);\n */\nfunction devWarn(m) {}\nif (x) devWarn('a');"
+      ),
       1
     );
   });

@@ -8,28 +8,6 @@
   ></li>
 </ng-template>
 <ng-template
-  #rowActions
-  let-row="row"
-  let-actions="actions"
-  let-confirm="confirm"
-  let-labels="labels"
-  let-layout="layout"
-  let-render="render"
-  let-classNames="classNames"
->
-  <adapt-row-actions
-    [minTargetSize]="44"
-    [row]="row"
-    [actions]="actions"
-    [confirm]="confirm"
-    [labels]="labels"
-    [layout]="layout"
-    [render]="render"
-    [classNames]="classNames"
-    [hint]="view().rowActionHint"
-  />
-</ng-template>
-<ng-template
   #card
   let-content="content"
   let-summaryList="summaryList"
@@ -78,7 +56,6 @@
   [maxHeight]="maxHeight()"
   [slots]="{
     spacer: spacer,
-    rowActions: rowActions,
     card: card,
   }"
 />
