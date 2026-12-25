@@ -16,7 +16,9 @@ import { expect, it, vi } from "vitest";
 
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
+import { pinnedSummaryRows } from "./pinned-summary-rows";
 import { rowReorder } from "./row-reorder";
+import { virtualize } from "./virtualize";
 
 interface Task {
   id: string;
@@ -341,4 +343,48 @@ it("keeps the full leaf inventory when the native grouped body is windowed", () 
     expect.objectContaining({ label: "Web" }),
     0
   );
+});
+
+it("shows where a dragged row lands in antd's own windowed table", () => {
+  const onRowReorder = vi.fn();
+  render(
+    <DataTable
+      data={rows}
+      columns={columns}
+      rowKey={rowKey}
+      urlSync={false}
+      paginationMode="infinite"
+      maxHeight={300}
+      features={[virtualize(), rowReorder<Task>(onRowReorder)]}
+    />
+  );
+  expect(document.querySelector(".ant-table-tbody-virtual")).not.toBeNull();
+  const inventory = leaves();
+  // antd draws these rows itself, so the table follows the drag for them.
+  pointerDrop(inventory[0]!, inventory[1]!, "after");
+  expect(onRowReorder).toHaveBeenCalledExactlyOnceWith(0, 1, rows[0]);
+});
+
+it("puts no handle on a pinned total", () => {
+  render(
+    <DataTable
+      data={rows}
+      columns={columns}
+      rowKey={rowKey}
+      urlSync={false}
+      features={[
+        rowReorder<Task>(vi.fn()),
+        pinnedSummaryRows<Task>({
+          bottom: [{ id: "total", title: "3 tasks", team: "" }],
+        }),
+      ]}
+    />
+  );
+  expect(leaves()).toHaveLength(rows.length);
+  for (const row of leaves()) expect(gripOf(row)).not.toBeNull();
+  const total = document.querySelector<HTMLElement>(
+    '[data-adapttable-part="pinned-summary-bottom"]'
+  )!;
+  expect(total).toHaveTextContent("3 tasks");
+  expect(gripOf(total)).toBeNull();
 });

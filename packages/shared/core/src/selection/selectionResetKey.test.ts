@@ -57,6 +57,24 @@ describe("selectionResetKey with an advanced filter", () => {
     expect(withValue(new Date(0))).not.toBe(withValue(new Date(1)));
   });
 
+  it("still names the query of a table without filters when JSON cannot write an operand", () => {
+    const cycle: { self?: unknown } = {};
+    cycle.self = cycle;
+    for (const operand of [1n, cycle]) {
+      expect(withValue(operand)).toBe(withValue(operand));
+      expect(withValue(operand)).not.toBe(
+        selectionResetKey({
+          ...QUERY,
+          search: "grace",
+          filterTree: {
+            combinator: "and",
+            conditions: [{ key: "n", op: "eq", value: operand }],
+          },
+        })
+      );
+    }
+  });
+
   it("reads operands JSON cannot write once a table has filters, and any other as before", () => {
     const listed = withValue(["core", 1, null]);
     FILTER_ENGINE_IMPL.buildRuntime({

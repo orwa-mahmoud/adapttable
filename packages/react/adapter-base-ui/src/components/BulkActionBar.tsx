@@ -5,7 +5,6 @@ import {
   type KitBulkButtonProps,
   type KitBulkTextProps,
 } from "@adapttable/react/adapter";
-import { isValidElement } from "react";
 
 import { Button as UiButton, Flex, Text as UiText } from "../ui";
 import { actionColor } from "./accent";
@@ -69,7 +68,7 @@ function Button({
   }
   return (
     <UiButton size="1" color={actionColor(color)} title={reason} {...rest}>
-      {isValidElement(icon) ? icon : null}
+      {icon}
       {children}
     </UiButton>
   );

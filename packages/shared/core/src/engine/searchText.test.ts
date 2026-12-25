@@ -29,6 +29,17 @@ describe("engineSearchText", () => {
     );
   });
 
+  it("leaves out what a reader cannot type, and keeps the values around it", () => {
+    const row = {
+      name: "Ada",
+      open: () => "secret",
+      tag: Symbol("tag"),
+      team: undefined,
+      active: true,
+    };
+    expect(engineSearchText(row).split(/\s+/)).toEqual(["Ada", "true"]);
+  });
+
   it("writes an object shared by two branches both times", () => {
     const shared = { label: "Core" };
     expect(engineSearchText({ a: { x: shared, y: shared } })).toBe(

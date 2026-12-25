@@ -56,6 +56,58 @@ describe("a formula column's four surfaces", () => {
   });
 });
 
+describe("formula columns that read each other", () => {
+  const build = (formulas: Record<string, string>) =>
+    buildFormulaColumns<Row>(
+      Object.entries(formulas).map(([key, formula]) => ({ key, formula }))
+    );
+  const cells = (formulas: Record<string, string>) =>
+    Object.fromEntries(
+      build(formulas).columns.map((column) => [
+        column.key,
+        column.formatValue?.(ROW),
+      ])
+    );
+
+  it("uses the other column's value, however long the chain", () => {
+    const formulas = {
+      total: "=cost + fee",
+      fee: "=cost / 10",
+      cost: "=hours * rate",
+    };
+    expect(cells(formulas)).toEqual({ total: "66", fee: "6", cost: "60" });
+    expect(build(formulas).cycles).toEqual([]);
+  });
+
+  it("names every column of a loop and shows the loop in its cells", () => {
+    // `c` closes a second loop through `b`, which the first one already passed.
+    const formulas = {
+      a: "=b + c",
+      b: "=a + 1",
+      c: "=b * 2",
+      own: "=own + 1",
+      reader: "=a + 1",
+      cost: "=hours * rate",
+    };
+    expect(build(formulas).cycles).toEqual(["a", "b", "c", "own"]);
+    expect(cells(formulas)).toEqual({
+      a: "#CYCLE!",
+      b: "#CYCLE!",
+      c: "#CYCLE!",
+      own: "#CYCLE!",
+      // It reads the loop without being part of it.
+      reader: "#CYCLE!",
+      cost: "60",
+    });
+  });
+
+  it("reports a formula that does not parse and draws the rest", () => {
+    const formulas = { broken: "=hours *", cost: "=hours * rate" };
+    expect(Object.keys(build(formulas).errors)).toEqual(["broken"]);
+    expect(cells(formulas)).toEqual({ broken: "#ERROR!", cost: "60" });
+  });
+});
+
 describe("a formula column's header", () => {
   it("is made from its key the way every column's is", () => {
     const { columns } = buildFormulaColumns<Row>([

@@ -40,6 +40,17 @@ describe("resolveColumnHeader", () => {
   });
 });
 
+describe("a custom header of a column that does not sort", () => {
+  it("can offer the sort control, which then does nothing", () => {
+    const { label, sortDir, toggleSort } = columnHeaderController(bare);
+    expect(label).toBe("Hired At");
+    expect(sortDir).toBeUndefined();
+    expect(() => {
+      toggleSort({ shiftKey: true });
+    }).not.toThrow();
+  });
+});
+
 describe("resolveColumnFooter", () => {
   it("returns the summary value, or a custom cell", () => {
     expect(resolveColumnFooter(name, "12")).toBe("12");

@@ -767,6 +767,43 @@ describe("BatchEditCell", () => {
     expect(result.current.draftFor(TASK, "1", "title")).toBe("Ship it now");
   });
 
+  it("lets a custom editor in a batch drop its row's changes, never send them", () => {
+    const { result, onBatchEdit } = mountBatch();
+    render(
+      <BatchEditCell
+        batch={result.current}
+        row={TASK}
+        rowId="1"
+        column={{
+          key: "title",
+          editable: true,
+          editor: {
+            type: "custom",
+            render: (ctrl: CustomCellEditorCtrl) => (
+              <>
+                <button type="button" onClick={ctrl.commit}>
+                  done
+                </button>
+                <button type="button" onClick={ctrl.cancel}>
+                  give up
+                </button>
+              </>
+            ),
+          },
+        }}
+        display="Ship"
+        editLabel="Edit cell"
+        renderEditor={editorFor}
+      />
+    );
+    // The batch goes out from its own bar, with every row's changes.
+    fireEvent.click(screen.getByRole("button", { name: "done" }));
+    expect(onBatchEdit).not.toHaveBeenCalled();
+    expect(result.current.draftFor(TASK, "1", "title")).toBe("Ship it");
+    fireEvent.click(screen.getByRole("button", { name: "give up" }));
+    expect(result.current.draftFor(TASK, "1", "title")).toBe("Ship");
+  });
+
   it("a custom editor in a batch gets the question too", () => {
     const { result } = mountBatch();
     const take = vi.fn();

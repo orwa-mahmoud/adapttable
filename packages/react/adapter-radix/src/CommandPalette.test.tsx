@@ -1,5 +1,5 @@
 import { Theme } from "@radix-ui/themes";
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { commandPaletteTests } from "../../react/test/kit/suites/commandPalette";
@@ -62,5 +62,17 @@ describe("command palette (radix)", () => {
     expect(
       document.querySelector('[data-adapttable-part="command-empty"]')
     ).not.toBeNull();
+  });
+
+  it("closes on Escape wherever the focus is", async () => {
+    table();
+    fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+    expect(palette()).not.toBeNull();
+    // On the page and not in the search field, so the kit's dialog answers.
+    // Its listener may start a frame after it opens.
+    await waitFor(() => {
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(palette()).toBeNull();
+    });
   });
 });

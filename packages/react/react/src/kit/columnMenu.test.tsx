@@ -184,6 +184,54 @@ describe("createColumnMenu", () => {
     expect(layout.setHidden).toHaveBeenCalledWith("b", true);
   });
 
+  it("shows and unpins only the columns the search found", () => {
+    const layout = fakeLayout({
+      state: {
+        hidden: ["a", "b"],
+        order: [],
+        pinned: { a: "start", b: "end" },
+        widths: {},
+      },
+      isHidden: (key) => key !== "c",
+    });
+    open(layout);
+    fireEvent.change(part("column-menu-search")!, {
+      target: { value: "brav" },
+    });
+    fireEvent.click(screen.getByText(labels.showAllColumns));
+    expect(layout.setHidden).toHaveBeenCalledExactlyOnceWith("b", false);
+    fireEvent.click(screen.getByText(labels.unpinAllColumns));
+    expect(layout.setPinned).toHaveBeenCalledExactlyOnceWith("b", undefined);
+  });
+
+  it("dims the row being dragged and draws a line where it lands", () => {
+    const layout = fakeLayout();
+    open(layout);
+    const held = new Map<string, string>();
+    const dataTransfer = {
+      get types() {
+        return [...held.keys()];
+      },
+      setData: (type: string, value: string) => held.set(type, value),
+      getData: (type: string) => held.get(type) ?? "",
+    };
+    const row = (name: string) =>
+      screen.getByText(name).closest<HTMLElement>("[draggable]")!;
+
+    fireEvent.dragStart(row("Bravo"), { dataTransfer });
+    expect(row("Bravo").style.opacity).toBe("0.4");
+    fireEvent.dragOver(row("Alpha"), { dataTransfer });
+    expect(row("Alpha").style.boxShadow).toContain("0 2px 0 0");
+    fireEvent.dragOver(row("Charlie"), { dataTransfer });
+    expect(row("Alpha").style.boxShadow).toBe("");
+    expect(row("Charlie").style.boxShadow).toContain("0 -2px 0 0");
+
+    fireEvent.drop(row("Charlie"), { dataTransfer });
+    expect(layout.move).toHaveBeenCalledExactlyOnceWith("b", 2);
+    expect(row("Charlie").style.boxShadow).toBe("");
+    expect(row("Bravo").style.opacity).toBe("");
+  });
+
   it("manages the injected reorder and actions columns in their own rows", () => {
     const layout = fakeLayout();
     open(layout, { hasRowActions: true, hasRowReorder: true });

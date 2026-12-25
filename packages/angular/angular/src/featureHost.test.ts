@@ -190,6 +190,50 @@ describe("feature composition", () => {
     });
   });
 
+  it("sets up the features that arrive when one that leaves fails to clean up", () => {
+    const parent = Injector.create({
+      providers: [],
+      parent: TestBed.inject(Injector),
+    });
+    const cleanup = new Error("clean-up failed");
+    const setup = vi.fn(
+      (host: Parameters<NonNullable<AdaptTableFeature["setup"]>>[0]) => {
+        host.registerCommand({
+          key: "arrives",
+          label: "Arrives",
+          onSelect: () => undefined,
+        });
+      }
+    );
+    const leaves: AdaptTableFeature = {
+      id: "leaves",
+      setup: () => {
+        inject(DestroyRef).onDestroy(() => {
+          throw cleanup;
+        });
+      },
+    };
+    const arrives: AdaptTableFeature = { id: "arrives", setup };
+    const features = signal<readonly AdaptTableFeature[]>([leaves]);
+    const host = featureHostFor(parent, features);
+    host();
+
+    features.set([arrives]);
+    let failure: unknown;
+    try {
+      host();
+    } catch (error) {
+      failure = error;
+    }
+    expect((failure as AggregateError).errors).toEqual([cleanup]);
+
+    // The failure is the leaving feature's; the next change carries on.
+    features.set([arrives, { id: "later" }]);
+    expect(host().commands.map((command) => command.key)).toEqual(["arrives"]);
+    expect(setup).toHaveBeenCalledTimes(1);
+    parent.destroy();
+  });
+
   it.each(["named", "anonymous"])(
     "retains a %s feature's host and registrations when a new array keeps its members",
     async (kind) => {

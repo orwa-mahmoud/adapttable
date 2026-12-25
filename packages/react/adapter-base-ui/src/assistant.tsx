@@ -82,7 +82,7 @@ function AssistantButton({
       onClick={onClick}
     >
       {icon}
-      {iconOnly ? null : (children ?? label)}
+      {children ?? label}
     </Button>
   );
 }

@@ -313,7 +313,7 @@ describe("row reorder (chakra)", () => {
 
     rerender(<MoveHandle pendingMove={MOVE_PENDING} handlers={handlers} />);
     expect(
-      screen.getByRole("alertdialog", { name: "Confirm row move" })
+      await screen.findByRole("alertdialog", { name: "Confirm row move" })
     ).toHaveAttribute("data-adapttable-part", "row-move-confirmation");
     expect(screen.getByText("Move Parent to Destination?")).toBeInTheDocument();
     await act(async () => {
@@ -336,6 +336,58 @@ describe("row reorder (chakra)", () => {
     });
     expect(onConfirm).toHaveBeenCalledOnce();
     await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it("closes after a move that asks nothing, back on its trigger", async () => {
+    const handlers = {
+      onSelect: vi.fn(),
+      onConfirm: vi.fn(),
+      onCancel: vi.fn(),
+    };
+    render(<MoveHandle pendingMove={null} handlers={handlers} />);
+    const trigger = screen.getByRole("button", { name: "Move under…" });
+    fireEvent.click(trigger);
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Destination" })
+    );
+    expect(handlers.onSelect).toHaveBeenCalledExactlyOnceWith(MOVE_TARGET);
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "false")
+    );
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it("keeps the row in its place when the question is dismissed", async () => {
+    const handlers = {
+      onSelect: vi.fn(),
+      onConfirm: vi.fn(),
+      onCancel: vi.fn(),
+    };
+    render(<MoveHandle pendingMove={MOVE_PENDING} handlers={handlers} />);
+    await screen.findByRole("alertdialog", { name: "Confirm row move" });
+    // On the page, so it is the menu's own dismissal that answers. Chakra
+    // listens from the frame after the menu opens.
+    await waitFor(() => {
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(handlers.onCancel).toHaveBeenCalled();
+    });
+    expect(handlers.onCancel).toHaveBeenCalledOnce();
+    expect(handlers.onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("leaves Enter in the question to the button it is pressed on", async () => {
+    const handlers = {
+      onSelect: vi.fn(),
+      onConfirm: vi.fn(),
+      onCancel: vi.fn(),
+    };
+    render(<MoveHandle pendingMove={MOVE_PENDING} handlers={handlers} />);
+    const confirm = await screen.findByRole("button", { name: "Move" });
+    // The menu around the question would take the key for its own entries,
+    // and the browser would press nothing.
+    expect(fireEvent.keyDown(confirm, { key: "Enter" })).toBe(true);
+    expect(fireEvent.keyDown(confirm, { key: " " })).toBe(true);
+    expect(handlers.onCancel).not.toHaveBeenCalled();
   });
 
   it("says in the menu why a destination cannot be chosen", async () => {

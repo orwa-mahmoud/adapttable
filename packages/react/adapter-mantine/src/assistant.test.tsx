@@ -6,7 +6,7 @@
  */
 import { defaultLabels } from "@adapttable/react/adapter";
 import { MantineProvider } from "@mantine/core";
-import { fireEvent, render, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -33,7 +33,7 @@ interface View {
   setDraft: (draft: string) => void;
   send: (text?: string) => void;
   stop: () => void;
-  suggestions: { id: string; title: string }[];
+  suggestions: { id: string; title: string; description?: string }[];
   runSuggestion: (id: string) => void;
 }
 
@@ -309,5 +309,76 @@ describe("the dictation language chooser", () => {
         '[data-adapttable-part="assistant-voice-language"]'
       )
     ).toBeNull();
+  });
+
+  it("dictates in the language the reader picks", async () => {
+    const setLanguage = vi.fn();
+    mount(
+      <TableAssistant
+        assistant={view()}
+        labels={defaultLabels}
+        speech={{ ...speech, setLanguage }}
+        open
+        onOpenChange={() => undefined}
+      />
+    );
+    fireEvent.click(part("assistant-voice-language")!);
+    fireEvent.click(
+      await screen.findByRole("option", { name: "ar-SA", hidden: true })
+    );
+    expect(setLanguage).toHaveBeenCalledWith("ar-SA");
+  });
+});
+
+describe("what a control tells the reader", () => {
+  it("says under a shortcut what it does", async () => {
+    mount(
+      <TableAssistant
+        assistant={view({
+          suggestions: [
+            {
+              id: "s1",
+              title: "Group by city",
+              description: "One group for each city",
+            },
+          ],
+        })}
+        labels={defaultLabels}
+        open
+        onOpenChange={() => undefined}
+      />
+    );
+    fireEvent.click(part("assistant-examples-menu")!);
+    const description = await screen.findByText("One group for each city");
+    expect(
+      description.closest('[data-adapttable-part="assistant-examples-item"]')
+    ).toHaveTextContent("Group by city");
+  });
+
+  it("makes approving a write the prominent answer", () => {
+    const approveWrite = vi.fn();
+    mount(
+      <TableAssistant
+        assistant={view({ status: "awaiting-approval" })}
+        labels={defaultLabels}
+        approval={{
+          proposals: [
+            { rowKey: "r1", column: "salary", before: 100, after: 200 },
+          ],
+          decisions: ["pending"],
+          presentation: "widget",
+          approve: approveWrite,
+          reject: () => undefined,
+        }}
+        open
+        onOpenChange={() => undefined}
+      />
+    );
+    const approve = part("agent-approval-approve")!;
+    const reject = part("agent-approval-reject")!;
+    expect(approve).toHaveAttribute("data-variant", "filled");
+    expect(reject).toHaveAttribute("data-variant", "default");
+    fireEvent.click(approve);
+    expect(approveWrite).toHaveBeenCalledTimes(1);
   });
 });

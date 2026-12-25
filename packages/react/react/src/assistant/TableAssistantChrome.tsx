@@ -104,7 +104,6 @@ export interface TableAssistantChromeProps extends TableAssistantProps {
  */
 function useFloatingFits(): boolean {
   const subscribe = useCallback((notify: () => void) => {
-    if (typeof window === "undefined") return () => undefined;
     // `matchMedia` is absent in jsdom, and the minimal stubs test setups and
     // embedded webviews install often return nothing usable. Resize is the
     // coarser signal but it is always there, so the window still becomes a
@@ -126,8 +125,7 @@ function useFloatingFits(): boolean {
   }, []);
   return useSyncExternalStore(
     subscribe,
-    () =>
-      typeof window === "undefined" ? true : floatingFits(window.innerWidth),
+    () => floatingFits(window.innerWidth),
     () => true
   );
 }

@@ -18,6 +18,7 @@ import {
   onRowRekeys,
   rekeyedIds,
   rekeyIdList,
+  rekeyIdMap,
   rekeyIdRecord,
   rekeyIdSet,
   rekeyRowIdSet,
@@ -250,11 +251,25 @@ describe("the remappers", () => {
     expect(rekeyIdSet(set, map)).toBe(set);
     expect(rekeyIdList(list, map)).toBe(list);
     expect(rekeyIdRecord(record, map)).toBe(record);
+    const byId = new Map([["x", 1]]);
+    expect(rekeyIdMap(byId, map)).toBe(byId);
   });
   it("move each id to its new key and keep the rest in place", () => {
     expect([...rekeyIdSet(new Set(["a", "b"]), map)]).toEqual(["a2", "b"]);
     expect(rekeyIdList(["b", "a"], map)).toEqual(["b", "a2"]);
     expect(rekeyIdRecord({ a: 1, b: 2 }, map)).toEqual({ a2: 1, b: 2 });
+    expect([
+      ...rekeyIdMap(
+        new Map([
+          ["a", 1],
+          ["b", 2],
+        ]),
+        map
+      ),
+    ]).toEqual([
+      ["a2", 1],
+      ["b", 2],
+    ]);
   });
 });
 

@@ -169,6 +169,28 @@ describe("live saved-view options", () => {
     injector.destroy();
   });
 
+  it("keeps views for the visit where the browser blocks storage", () => {
+    const native = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      get: () => {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    });
+    try {
+      const views = injectSavedViews({
+        storageKey: "views",
+        urlAdapter: createMemoryAdapter("q=ada"),
+        injector: TestBed.inject(Injector),
+      });
+      views.save("Ada");
+      expect(views.views().map((view) => view.name)).toEqual(["Ada"]);
+    } finally {
+      if (native) Object.defineProperty(globalThis, "localStorage", native);
+      else Reflect.deleteProperty(globalThis, "localStorage");
+    }
+  });
+
   it("says why the store refused a change, until one is kept", async () => {
     const refusal = new Error("Quota reached");
     const { store, resolve } = deferredViews();

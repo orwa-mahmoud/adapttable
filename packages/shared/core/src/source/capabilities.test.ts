@@ -11,6 +11,7 @@ import type { TableSourceCapabilities } from "../contracts/source";
 import { exportAllFallsBackToPage } from "../export/tableCsv";
 import { groupingComputationKind } from "../grouping/groupingStrategy";
 import { defaultLabels } from "../labels";
+import type { TableLabels } from "../types";
 import { capabilityReason, sourceCapabilities } from "./capabilities";
 
 const ROWS = [{ id: "1", team: "eng" }];
@@ -116,6 +117,16 @@ describe("capabilityReason", () => {
     expect(
       capabilityReason("exportScope", { noticeExportAllPage: "Une page" })
     ).toBe("Une page");
+  });
+
+  it("names the label that is missing instead of saying nothing", () => {
+    const labels = {} as Pick<
+      Required<TableLabels>,
+      "noticeGroupingUnavailable"
+    >;
+    expect(() => capabilityReason("grouping", labels)).toThrow(
+      /noticeGroupingUnavailable/
+    );
   });
 });
 

@@ -39,6 +39,30 @@ describe("injectTableUrlState", () => {
     injector.destroy();
   });
 
+  it("clears the search, the sort and the filters at once, and keeps the page size", async () => {
+    const injector = createEnvironmentInjector(
+      [],
+      TestBed.inject(EnvironmentInjector)
+    );
+    const adapter = createMemoryAdapter(
+      "q=ada&sortBy=name&sortDir=desc&f_team=Core&limit=50&page=3"
+    );
+    const url = injectTableUrlState({ urlAdapter: adapter, injector });
+    url.clearAll();
+    const state = url.state();
+    expect([state.search, state.sortBy, state.extra, state.page]).toEqual([
+      "",
+      undefined,
+      {},
+      1,
+    ]);
+    expect(state.limit).toBe(50);
+    await vi.waitFor(() => {
+      expect(adapter.getSearch()).not.toMatch(/q=|sortBy=|f_team=|page=/);
+    });
+    injector.destroy();
+  });
+
   it("parses a filter key given later as a list", () => {
     const injector = createEnvironmentInjector(
       [],

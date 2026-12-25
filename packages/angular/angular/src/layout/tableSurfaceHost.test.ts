@@ -199,3 +199,23 @@ it("shares one cell list across rows without spans, and keeps each row's own wit
   ]);
   fixture.destroy();
 });
+
+it("totals the rows it holds with the host's summary", async () => {
+  @Component({ selector: "host", template: "" })
+  class Host {
+    readonly data = signal<readonly Person[]>(rows);
+    readonly view = injectTableSurfaceHost<Person>({
+      data: this.data,
+      columns,
+      rowKey,
+      summaryRow: (shown) => ({ name: `${String(shown.length)} people` }),
+    });
+  }
+  const fixture = TestBed.createComponent(Host);
+  const view = await settled(fixture);
+  expect(view.showSummary()).toBe(true);
+  expect(view.summary()).toEqual({ name: "2 people" });
+  fixture.componentInstance.data.set(rows.slice(0, 1));
+  expect((await settled(fixture)).summary()).toEqual({ name: "1 people" });
+  fixture.destroy();
+});

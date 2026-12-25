@@ -72,11 +72,13 @@
       nzSize="small"
       class="adapt-ng-zorro-card"
       [class.adapt-ng-zorro-card-selected]="selected"
-      [nzTitle]="cardHead"
-      [nzActions]="[cardActions]"
+      [nzTitle]="controls || title ? cardHead : undefined"
+      [nzActions]="footer ? [cardActions] : []"
     >
       <ng-container *ngTemplateOutlet="body" />
-      <ng-container *ngTemplateOutlet="detail" />
+      @if (detail) {
+        <ng-container *ngTemplateOutlet="detail" />
+      }
     </nz-card>
   }
 </ng-template>

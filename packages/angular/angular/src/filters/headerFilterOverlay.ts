@@ -89,6 +89,10 @@ export function injectHeaderFilterOverlay<TRow>(
     return host;
   };
 
+  // What still waits to give the focus back. A panel opened again before it
+  // ran keeps the focus the reader has put in it.
+  let cancelReturn = (): void => undefined;
+
   /** The panel goes away with the field in use: back to the funnel. */
   const returnFocus = (): void => {
     const session = headerFilterInsideSelector({
@@ -99,7 +103,7 @@ export function injectHeaderFilterOverlay<TRow>(
       `${session} summary,${session} button`
     );
     funnel?.focus();
-    restoreFocusSoon(funnel);
+    cancelReturn = restoreFocusSoon(funnel);
   };
 
   const open = computed(() => {
@@ -149,6 +153,7 @@ export function injectHeaderFilterOverlay<TRow>(
   return {
     open,
     setOpen: (next) => {
+      if (next) cancelReturn();
       sync();
       controller.setOpen(next);
     },

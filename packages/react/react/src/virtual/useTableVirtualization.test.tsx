@@ -5,11 +5,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   resolveVirtualRows,
   rowSourceIndex,
-  useKeyedVirtualization,
-  useTableVirtualization,
   virtualColumnSpan,
   windowGroupedEntries,
 } from "./useTableVirtualization";
+// The hooks as both public entries ship them.
+import {
+  useKeyedVirtualization,
+  useTableVirtualization,
+} from "./windowForwards";
 
 vi.mock("@tanstack/react-virtual", () => ({
   measureElement: vi.fn(),

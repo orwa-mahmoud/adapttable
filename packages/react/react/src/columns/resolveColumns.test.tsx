@@ -3,7 +3,10 @@ import { localizedColumnPath } from "@adapttable/core/binding";
 import { describe, expect, it } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
-import { resolveColumns } from "../columns/resolveColumns";
+import {
+  resolveColumns,
+  resolveNeutralColumnHeaders,
+} from "../columns/resolveColumns";
 
 interface Row {
   id: string;
@@ -20,6 +23,18 @@ const ROW: Row = {
   active: true,
   score: 9.5,
 };
+
+describe("resolveNeutralColumnHeaders", () => {
+  it("names a column after its key and generates no accessor", () => {
+    const named = { key: "score", header: "Points" };
+    const [first, second] = resolveNeutralColumnHeaders<Row>([
+      { key: "firstName" },
+      named,
+    ]);
+    expect(first).toEqual({ key: "firstName", header: "First Name" });
+    expect(second).toBe(named);
+  });
+});
 
 describe("resolveColumns", () => {
   it("auto-derives headers and dot-path accessors for bare keys", () => {

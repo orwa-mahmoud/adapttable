@@ -106,6 +106,37 @@ describe("a sort that starts from the last order", () => {
     expect(started).toHaveLength(ROWS.length - 1);
   });
 
+  it("places a large batch of equal rows in source order", () => {
+    // Every third row gets the same age, so the whole batch ties.
+    const log = applyRowPatchesWithLog(
+      ROWS,
+      ROWS.filter((_, index) => index % 3 === 0)
+        .reverse()
+        .map((item) => updateRow<Row>(item.id, { age: 3 })),
+      (item) => item.id
+    );
+    const patched = applyPatchLog(FIRST, log);
+    const fresh = evaluateRows(
+      log.rows,
+      by({ key: "age", dir: "asc" }),
+      undefined
+    );
+    expect(patched.sorted).toEqual(fresh.sorted);
+  });
+
+  it("shows the rows of a log that starts from other rows", () => {
+    const log = applyRowPatchesWithLog(
+      rowsFrom(500, 20),
+      [removeRow("500")],
+      (item) => item.id
+    );
+    const patched = applyPatchLog(FIRST, log);
+    expect(patched.rows).toBe(log.rows);
+    expect(patched.sorted).toEqual(
+      evaluateRows(log.rows, by({ key: "age", dir: "asc" }), undefined).sorted
+    );
+  });
+
   it("keeps equal rows in source order when the direction turns", () => {
     const turned = evaluateRows(
       ROWS,

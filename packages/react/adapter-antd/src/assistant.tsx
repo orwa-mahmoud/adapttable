@@ -83,6 +83,7 @@ function AssistantButton({
     <Button
       htmlType="button"
       size="small"
+      icon={icon}
       type={KIT_VARIANT[variant]}
       style={
         variant === "primary" && !disabled

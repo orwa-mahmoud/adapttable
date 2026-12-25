@@ -14,7 +14,7 @@ import {
   type TemplateRef,
 } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import type {
   TableAssistantNode,
@@ -1028,6 +1028,42 @@ describe("AdaptTableAssistantChrome", () => {
     await settle(fixture);
     expect(part("assistant-receipts-group")).toBeNull();
   });
+  it("points a receipt's arrow from the old value to the new one, as the page reads", async () => {
+    const fixture = await mounted(
+      { greeting: "" },
+      {
+        messages: [
+          {
+            id: "a",
+            role: "assistant",
+            text: "Done",
+            receipts: [
+              {
+                idempotencyKey: "one",
+                status: "executed",
+                subject: { kind: "edit", before: "A", after: "B" },
+              },
+            ],
+          },
+        ],
+      }
+    );
+    const arrow = async () => {
+      click("assistant-receipts-toggle-button");
+      await settle(fixture);
+      const drawn = part("assistant-receipt-before")!.nextElementSibling;
+      return (drawn as HTMLElement).style.transform;
+    };
+    expect(await arrow()).toBe("");
+    click("assistant-receipts-toggle-button");
+    document.body.dir = "rtl";
+    onTestFinished(() => {
+      document.body.removeAttribute("dir");
+    });
+    await settle(fixture);
+    expect(await arrow()).toBe("scaleX(-1)");
+  });
+
   it("offers a blocked lone undo when receipts are hidden and revokes allowances", async () => {
     const revokeAlwaysAllow = vi.fn();
     const fixture = await mounted(
@@ -1241,6 +1277,14 @@ describe("AdaptTableAssistantChrome", () => {
     });
     await settle(fixture);
     expect(part("assistant-approval-modal")).not.toBeNull();
+    // It is drawn outside the panel, so it is told the direction.
+    expect(part("assistant-approval-modal")?.hasAttribute("dir")).toBe(false);
+    fixture.componentInstance.extras.set({
+      approval: { ...approval, presentation: "modal" },
+      dir: "rtl",
+    });
+    await settle(fixture);
+    expect(part("assistant-approval-modal")?.getAttribute("dir")).toBe("rtl");
     expect(part("assistant-approval")).toBeNull();
     expect(part("assistant-approval-elsewhere")).not.toBeNull();
     fixture.componentInstance.open.set(false);

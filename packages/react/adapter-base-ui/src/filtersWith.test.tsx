@@ -1,13 +1,19 @@
 import {
   defaultFilterRegistry,
   defaultLabels,
+  textFilterSpecs,
 } from "@adapttable/react/adapter";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { FilterFields } from "./components/AutoFilterForm";
 import { DataTable } from "./data-table.test-utils";
-import { filtersWith, rangeFilterWidget, textFilterWidget } from "./filters";
+import {
+  filtersDeclared,
+  filtersWith,
+  rangeFilterWidget,
+  textFilterWidget,
+} from "./filters";
 
 interface Row {
   id: string;
@@ -52,6 +58,36 @@ describe("filtersWith (base-ui)", () => {
         document.querySelectorAll('[data-adapttable-part="filter-field"]')
       ).toHaveLength(2);
     });
+  });
+
+  it("filters by the types a table declares, and draws no field for another", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const filters = filtersDeclared([textFilterWidget], textFilterSpecs());
+    render(
+      <DataTable
+        data={ROWS}
+        columns={COLS}
+        rowKey={(r) => r.id}
+        urlSync={false}
+        features={[
+          filters<Row>([
+            { key: "name", label: "Name", type: "text" },
+            { key: "age", label: "Age", type: "numberRange" },
+          ]),
+        ]}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /filters/i }));
+    fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+      target: { value: "Alan" },
+    });
+    await waitFor(() => expect(screen.queryByText("Ada")).toBeNull());
+    expect(screen.getAllByText("Alan").length).toBeGreaterThan(0);
+    expect(
+      document.querySelectorAll('[data-adapttable-part="filter-field"]')
+    ).toHaveLength(1);
+    expect(warn.mock.calls.flat().join(" ")).toContain("numberRange");
+    warn.mockRestore();
   });
 
   it("names the filter and the widget it lacks", () => {

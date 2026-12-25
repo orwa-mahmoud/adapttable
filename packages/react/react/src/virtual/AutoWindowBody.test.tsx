@@ -88,23 +88,30 @@ interface TableOptions {
   readonly features?: readonly TableFeature<Row>[];
   readonly maxHeight?: number;
   readonly windowsLongLists?: boolean;
+  readonly phone?: boolean;
 }
 
-function Rows({ body }: { readonly body: ChromeBodyData<Row> }): ReactNode {
+function Rows({
+  body,
+  phone,
+}: {
+  readonly body: ChromeBodyData<Row>;
+  readonly phone: boolean;
+}): ReactNode {
   const { virtualization } = body;
   const rows = virtualization.enabled
     ? virtualization.rows
     : (body.preparedRows ?? virtualization.rows);
   return (
     <div data-testid="box" ref={body.virtualScrollRef}>
-      <div data-adapttable-part="tbody">
+      <div data-adapttable-part={phone ? "cards" : "tbody"}>
         <div style={{ height: virtualization.paddingTop }} />
         {rows.map(({ row, key, index }) => (
           <div
             key={key}
             data-index={index}
             data-row-id={key}
-            data-adapttable-part="row"
+            data-adapttable-part={phone ? "card" : "row"}
           >
             <input aria-label={row.name} />
           </div>
@@ -124,6 +131,7 @@ function Table({
   features = [],
   maxHeight,
   windowsLongLists = true,
+  phone = false,
 }: TableOptions): ReactNode {
   const applied = applyTableFeatures({ features });
   return (
@@ -134,6 +142,7 @@ function Table({
         columns={columns}
         maxHeight={maxHeight}
         windowsLongLists={windowsLongLists}
+        phone={phone}
       />
     </FeatureProviders>
   );
@@ -150,7 +159,8 @@ function Inner({
   columns,
   maxHeight,
   windowsLongLists,
-}: Required<Pick<TableOptions, "data" | "columns">> &
+  phone,
+}: Required<Pick<TableOptions, "data" | "columns" | "phone">> &
   Pick<TableOptions, "maxHeight" | "windowsLongLists"> & {
     readonly applied: object;
   }): ReactNode {
@@ -161,7 +171,14 @@ function Inner({
     defaults: EVERY_ROW,
     paginationMode: "infinite",
   });
-  const props = { ...applied, source, columns, rowKey, maxHeight };
+  const props = {
+    ...applied,
+    source,
+    columns,
+    rowKey,
+    maxHeight,
+    forceMobile: phone,
+  };
   const base = useTableChrome<Row>(props);
   return (
     <div ref={base.rootRef}>
@@ -174,7 +191,11 @@ function Inner({
           >
             {(body) =>
               // As in every kit, the empty message is drawn in place of the box.
-              chrome.body === "empty" ? <p>No rows</p> : <Rows body={body} />
+              chrome.body === "empty" ? (
+                <p>No rows</p>
+              ) : (
+                <Rows body={body} phone={phone} />
+              )
             }
           </ChromeBodyGate>
         )}
@@ -256,6 +277,14 @@ describe("a long table that composed no window", () => {
     expect(screen.getByTestId("box")).toBe(box);
     expect(box.scrollTop).toBe(100 * ROW_HEIGHT);
     // The rows drawn before said how tall a row is, so row 100 is at the top.
+    expect(screen.getByLabelText("Row 100")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Row 0")).toBeNull();
+  });
+
+  it("windows a phone's cards by the height of the ones on the page", () => {
+    render(<Table phone maxHeight={BOX_HEIGHT} />);
+    screen.getByTestId("box").scrollTop = 100 * ROW_HEIGHT;
+    windowArrives();
     expect(screen.getByLabelText("Row 100")).toBeInTheDocument();
     expect(screen.queryByLabelText("Row 0")).toBeNull();
   });

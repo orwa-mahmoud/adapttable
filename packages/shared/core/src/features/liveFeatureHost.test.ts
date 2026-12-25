@@ -225,6 +225,14 @@ describe("grouping contributions", () => {
     expect(host.commands).toHaveLength(1);
   });
 
+  it("groups by nothing once the last grouping feature is released", () => {
+    const host = new LiveFeatureHost<{ id: string }>();
+    expect(host.groupingContribution()).toBeUndefined();
+    host.contributeGrouping("grouping", later);
+    host.releaseFeature("grouping");
+    expect(host.groupingContribution()).toBeUndefined();
+  });
+
   it("clears owned grouping when setup fails and leaves another host alone", () => {
     const kept = new LiveFeatureHost<{ id: string }>();
     const keptCleanup = vi.fn();
@@ -258,6 +266,15 @@ describe("grouping contributions", () => {
 });
 
 describe("disposeFeatureHost", () => {
+  it("runs the cleanups of a table's own host", () => {
+    const cleanup = vi.fn();
+    const host = createFeatureHost([
+      { setup: (live) => live.onDispose(cleanup) },
+    ]);
+    disposeFeatureHost(host);
+    expect(cleanup).toHaveBeenCalledTimes(1);
+  });
+
   it("leaves the shared empty host and foreign hosts alone", () => {
     const dispose = vi.spyOn(LiveFeatureHost.prototype, "dispose");
     disposeFeatureHost(EMPTY_FEATURE_HOST);

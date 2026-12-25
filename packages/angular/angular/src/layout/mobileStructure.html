@@ -117,31 +117,16 @@
               />
             }
           </ng-template>
-          <ng-template #cardField let-field="field">
-            <ng-container
-              [ngTemplateOutlet]="fieldRow"
-              [ngTemplateOutletContext]="{
-                label: field.label,
-                classes: classes,
-                grid: true,
-                flash:
-                  !summary && v.isCellFlashing(entry.id, field.column.key)
-                    ? ''
-                    : null,
-                value: field.value,
-                valueContext: field.context,
-                text: null,
-              }"
-            />
-          </ng-template>
           <!-- The row's title: its first field without a label. -->
           <ng-template #cardTitle>
-            @if (card.title; as title) {
-              <ng-container
-                [ngTemplateOutlet]="cardField"
-                [ngTemplateOutletContext]="{ field: title }"
-              />
-            }
+            <ng-container
+              [ngTemplateOutlet]="cardFieldList"
+              [ngTemplateOutletContext]="{
+                fields: card.title ? [card.title] : [],
+                entry: entry,
+                summary: summary,
+              }"
+            />
           </ng-template>
           <!-- The fields, or the host's own card. With `all`, the title
                stays among them, where a card without a title line draws it. -->
@@ -158,15 +143,14 @@
               />
             } @else {
               <div class="adapt-card-fields">
-                @for (
-                  field of all ? card.context.fields : card.fields;
-                  track field.column.key
-                ) {
-                  <ng-container
-                    [ngTemplateOutlet]="cardField"
-                    [ngTemplateOutletContext]="{ field: field }"
-                  />
-                }
+                <ng-container
+                  [ngTemplateOutlet]="cardFieldList"
+                  [ngTemplateOutletContext]="{
+                    fields: all ? card.context.fields : card.fields,
+                    entry: entry,
+                    summary: summary,
+                  }"
+                />
               </div>
             }
           </ng-template>
@@ -243,11 +227,17 @@
               [ngTemplateOutletContext]="{
                 content: cardBody,
                 summaryList: false,
-                controls: cardControls,
+                controls:
+                  treeCard || (!summary && (v.selection || v.rowDetail))
+                    ? cardControls
+                    : null,
                 title: card.title ? cardTitle : null,
                 body: cardFields,
-                footer: cardFooter,
-                detail: cardDetail,
+                footer:
+                  !summary && (v.reorder || v.showActions())
+                    ? cardFooter
+                    : null,
+                detail: card.context.expanded ? cardDetail : null,
                 selected: card.context.selected,
                 expanded: card.context.expanded,
               }"
@@ -297,6 +287,28 @@
     </li>
   }
 </ul>
+<ng-template
+  #cardFieldList
+  let-fields="fields"
+  let-entry="entry"
+  let-summary="summary"
+>
+  @for (field of fields; track field.column.key) {
+    <ng-container
+      [ngTemplateOutlet]="fieldRow"
+      [ngTemplateOutletContext]="{
+        label: field.label,
+        classes: classes,
+        grid: true,
+        flash:
+          !summary && v.isCellFlashing(entry.id, field.column.key) ? '' : null,
+        value: field.value,
+        valueContext: field.context,
+        text: null,
+      }"
+    />
+  }
+</ng-template>
 <ng-template
   #fieldRow
   let-label="label"

@@ -3,7 +3,7 @@
  */
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { AdaptFloatingDetails } from "./floatingDetails";
 
@@ -75,6 +75,38 @@ describe("AdaptFloatingDetails", () => {
       );
     }
   );
+
+  it("places content a reader opened before Angular was there", async () => {
+    @Component({
+      imports: [AdaptFloatingDetails],
+      template: `
+        <details open [adaptFloatingDetails]="list" [place]="place">
+          <summary>Tags</summary>
+          <div #list style="position: fixed"></div>
+        </details>
+      `,
+    })
+    class OpenedEarly {
+      readonly place = place;
+    }
+    // The browser told of the opening before anything listened for it.
+    const missed = (event: Event) => {
+      event.stopImmediatePropagation();
+    };
+    document.addEventListener("toggle", missed, true);
+    onTestFinished(() => {
+      document.removeEventListener("toggle", missed, true);
+    });
+    const fixture = TestBed.createComponent(OpenedEarly);
+    document.body.append(fixture.nativeElement as HTMLElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    expect(place).toHaveBeenCalledWith(
+      document.querySelector("div[style]"),
+      document.querySelector("summary"),
+      "rtl"
+    );
+  });
 
   it("follows the page while it is open, and no longer once it is gone", async () => {
     const { fixture, toggle } = await mount();

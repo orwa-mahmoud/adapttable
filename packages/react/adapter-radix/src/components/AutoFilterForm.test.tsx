@@ -95,6 +95,22 @@ describe("<AutoFilterForm> (Radix)", () => {
     expect(setExtra).toHaveBeenCalledWith("core", "true");
   });
 
+  it("boolean: writes false, and Any lifts the filter", () => {
+    const first = renderForm([
+      { key: "core", type: "boolean", label: "Core team" },
+    ]);
+    pickOption("Core team", "False");
+    expect(first.setExtra).toHaveBeenCalledWith("core", "false");
+    first.view.unmount();
+
+    const { setExtra } = renderForm(
+      [{ key: "core", type: "boolean", label: "Core team" }],
+      { core: "true" }
+    );
+    pickOption("Core team", "Any");
+    expect(setExtra).toHaveBeenCalledWith("core", undefined);
+  });
+
   it("select: renders an empty All option, reads the value, writes the key, '' clears", () => {
     const { setExtra } = renderForm(
       [{ key: "status", type: "select", options: STATUS_OPTIONS }],

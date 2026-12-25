@@ -9,6 +9,7 @@ import type { ColumnDef } from "../columnDef";
 import { installAngularWindowMath } from "../layout/installWindowMath";
 import { AdaptColumnSpacer } from "./columnSpacer";
 import { injectColumnWindow } from "./columnWindow";
+import { tableColumnWindow } from "./tableColumnWindow";
 import { injectMeasuredWindowScrollMargin } from "./windowScrollMargin";
 
 installAngularWindowMath();
@@ -157,6 +158,26 @@ describe("injectColumnWindow", () => {
     expect(
       window.paddingStart + window.columns.length * 100 + window.paddingEnd
     ).toBe(2000);
+  });
+
+  it("keeps a table's pinned column, and windows one the reader let go", () => {
+    const pinned: Record<string, string | undefined> = { c19: "end" };
+    const layout = signal({ state: { widths: WIDTHS, pinned } });
+    const box = wideBox();
+    const window = tableColumnWindow(
+      { columns: signal(COLUMNS), layout },
+      {
+        enabled: true,
+        getScrollElement: () => box,
+        injector: TestBed.inject(Injector),
+      }
+    );
+    TestBed.tick();
+    const drawn = () => window().columns.map((column) => column.key);
+    expect(drawn()).toContain("c19");
+    expect(drawn()).not.toContain("c18");
+    layout.set({ state: { widths: WIDTHS, pinned: { c19: undefined } } });
+    expect(drawn()).not.toContain("c19");
   });
 
   it("moves with a horizontal scroll, either direction", async () => {

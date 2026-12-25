@@ -11,6 +11,7 @@ import {
   createFrontendSourceWith,
   defaultFrontendRowId,
   defaultSearchText,
+  type FrontendEngineFactory,
   type FrontendSourceConfig,
   type FrontendSourceViewState,
   resolvePaginationMode,
@@ -737,6 +738,37 @@ describe("createFrontendSourceWith", () => {
     expect(first.snapshot().selectedIds).toEqual(["1"]);
     expect(groupsOf(first.rows("full"))).toBeDefined();
     expect(heard).toHaveBeenCalledTimes(1);
+  });
+
+  it("replaces an engine of the host's own that cannot switch", () => {
+    // A proxy is an engine this package did not build.
+    const hostEngine: FrontendEngineFactory<Row> = (options) =>
+      new Proxy(createBasicTableEngine(options), {});
+    const source = createFrontendSourceWith<Row>(hostEngine);
+    source.update(config(), VIEW);
+    source.commit();
+    const first = source.engine;
+    const dispose = vi.spyOn(first, "dispose");
+    expect(source.engineFactory).toBe(hostEngine);
+
+    source.replaceEngine(createTableEngine);
+    expect(source.engineFactory).toBe(createTableEngine);
+    const view = { ...VIEW, search: "b", groupBy: ["name"] };
+    const renamed = ROWS.map((row) =>
+      row.id === "a" ? { ...row, name: "Abby" } : row
+    );
+    const frame = source.update(config({ data: renamed }), view);
+    source.commit();
+
+    expect(dispose).toHaveBeenCalledTimes(1);
+    expect(source.engine).not.toBe(first);
+    expect(ids(frame.rows)).toEqual(["a", "b"]);
+    expect(ids(frame.allSearchedRows)).toEqual(["a", "b"]);
+    expect(groupsOf(source.engine.rows("full"))).toBeDefined();
+    // The new engine is kept from then on.
+    const kept = source.engine;
+    source.update(config({ data: renamed }), VIEW);
+    expect(source.engine).toBe(kept);
   });
 
   it("stages the evaluator again when its candidate was dropped", () => {

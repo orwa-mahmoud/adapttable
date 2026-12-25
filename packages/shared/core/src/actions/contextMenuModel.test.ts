@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnModel } from "../contracts/columns";
 import { defaultLabels } from "../labels";
+import type { RowAction } from "../types";
 import { contextMenuItems, type ContextMenuTarget } from "./contextMenuModel";
 
 interface Row {
@@ -79,6 +80,90 @@ describe("contextMenuItems", () => {
       "copy",
       "cut",
     ]);
+  });
+
+  it("greys the clipboard on a row, where no cell was pointed at", () => {
+    const disabled = (target: ContextMenuTarget<Row>) =>
+      contextMenuItems<Row>({
+        target,
+        columns: COLUMNS,
+        labels: defaultLabels,
+        actions: ALL,
+      }).map((item) => item.disabled);
+    expect(disabled({ kind: "row", row: ROW, rowId: "1" })).toEqual([
+      true,
+      true,
+    ]);
+    expect(disabled(CELL)).toEqual([false, false]);
+  });
+
+  describe("the row's pin actions", () => {
+    const action = (
+      key: string,
+      over: Partial<RowAction<Row>> = {}
+    ): RowAction<Row> => ({
+      key,
+      label: `Pin ${key}`,
+      onClick: vi.fn(),
+      ...over,
+    });
+    const itemsWith = (
+      rowPins: readonly RowAction<Row>[],
+      target: ContextMenuTarget<Row> = CELL,
+      actions: Parameters<typeof contextMenuItems<Row>>[0]["actions"] = {
+        onCopy: vi.fn(),
+      }
+    ) =>
+      contextMenuItems<Row>({
+        target,
+        columns: COLUMNS,
+        labels: defaultLabels,
+        actions,
+        rowPins,
+      });
+
+    it("follow the clipboard behind one divider, and act on the row", () => {
+      const onClick = vi.fn();
+      const items = itemsWith([action("top", { onClick }), action("bottom")]);
+      expect(items.map(({ label }) => label)).toEqual([
+        defaultLabels.copyCells,
+        "Pin top",
+        "Pin bottom",
+      ]);
+      expect(items.map((item) => item.separatorBefore === true)).toEqual([
+        false,
+        true,
+        false,
+      ]);
+      items[1]?.onSelect();
+      expect(onClick).toHaveBeenCalledExactlyOnceWith(ROW);
+    });
+
+    it("open the menu without a divider when nothing is above them", () => {
+      const row = { kind: "row", row: ROW, rowId: "1" } as const;
+      const items = itemsWith([action("top")], row, {});
+      expect(items.map((item) => item.separatorBefore)).toEqual([false]);
+    });
+
+    it("leave out one the row hides, and grey one it refuses", () => {
+      const items = itemsWith([
+        action("hidden", { isHidden: (row) => row.id === "1" }),
+        action("shown", { isHidden: () => false }),
+        action("explained", { disabledReason: () => "Three rows at most" }),
+        action("allowed", { disabledReason: () => "" }),
+        action("refused", { isDisabled: (row) => row.id === "1" }),
+      ]).slice(1);
+      expect(items.map(({ label, disabled }) => [label, disabled])).toEqual([
+        ["Pin shown", false],
+        ["Pin explained", true],
+        ["Pin allowed", false],
+        ["Pin refused", true],
+      ]);
+    });
+
+    it("stay off a header's menu", () => {
+      expect(itemsWith([action("top")], HEADER, {})).toEqual([]);
+    });
   });
 
   it("leaves out every action the host did not wire", () => {

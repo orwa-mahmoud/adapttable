@@ -112,8 +112,6 @@ export function FilterHeaderTrigger<TRow>(
         data-adapttable-part="filter-header-cell"
         onEscapeKeyDown={keepOnComposingEscape}
         style={{ minWidth: "20rem", padding: 8 }}
-        onPointerDownOutside={(event) => event.preventDefault()}
-        onFocusOutside={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}
       >
         <AutoFilterForm

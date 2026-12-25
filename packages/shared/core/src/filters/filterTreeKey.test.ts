@@ -76,6 +76,28 @@ describe("filterTreeKey", () => {
     expect(withValue({ min: five })).not.toBe(withValue({ min: new Money(5) }));
   });
 
+  it("counts a function and a symbol by identity", () => {
+    const makeTest = () => () => true;
+    const isOpen = makeTest();
+    const open = Symbol("open");
+    expect(withValue(isOpen)).toBe(withValue(isOpen));
+    expect(withValue(isOpen)).not.toBe(withValue(makeTest()));
+    expect(withValue(open)).toBe(withValue(open));
+    expect(withValue(open)).not.toBe(withValue(Symbol("open")));
+  });
+
+  it("tells a list with a hole or a name of its own from a plain one", () => {
+    const holed: unknown[] = [1];
+    holed[2] = 3;
+    expect(withValue(holed)).not.toBe(withValue([1, undefined, 3]));
+    expect(withValue(Object.assign([1], { unit: "kg" }))).not.toBe(
+      withValue([1])
+    );
+    expect(withValue(Object.assign([1], { unit: "kg" }))).toBe(
+      withValue(Object.assign([1], { unit: "kg" }))
+    );
+  });
+
   it("reads an object that holds itself without running away", () => {
     const loop: { self?: unknown } = {};
     loop.self = loop;

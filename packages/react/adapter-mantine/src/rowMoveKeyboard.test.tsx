@@ -104,4 +104,23 @@ describe("row move menu from the keyboard (mantine)", () => {
     press("Escape");
     expect(cancelMove).toHaveBeenCalled();
   });
+
+  it("closes after a move that asks nothing, back on its trigger", async () => {
+    const selectMoveTarget = vi.fn();
+    renderMantine(handle(state({ selectMoveTarget })));
+    const trigger = screen.getByRole("button", { name: "Move row" });
+    fireEvent.click(trigger);
+    // A native button: the browser turns Enter and Space into this press.
+    const entry = await screen.findByRole("menuitem", { name: "Move to Docs" });
+    expect(entry.tagName).toBe("BUTTON");
+    fireEvent.click(entry);
+    expect(selectMoveTarget).toHaveBeenCalledExactlyOnceWith({
+      id: "docs",
+      label: "Move to Docs",
+    });
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "false")
+    );
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
 });

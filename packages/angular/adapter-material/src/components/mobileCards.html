@@ -61,21 +61,27 @@
       class="adapt-material-card"
       [class.adapt-material-card-selected]="selected"
     >
-      <div class="adapt-material-card-header">
-        <ng-container *ngTemplateOutlet="controls" />
-        @if (title) {
-          <mat-card-title class="adapt-material-card-title">
-            <ng-container *ngTemplateOutlet="title" />
-          </mat-card-title>
-        }
-      </div>
+      @if (controls || title) {
+        <div class="adapt-material-card-header">
+          <ng-container *ngTemplateOutlet="controls" />
+          @if (title) {
+            <mat-card-title class="adapt-material-card-title">
+              <ng-container *ngTemplateOutlet="title" />
+            </mat-card-title>
+          }
+        </div>
+      }
       <mat-card-content class="adapt-material-card-body">
         <ng-container *ngTemplateOutlet="body" />
       </mat-card-content>
-      <mat-card-actions class="adapt-material-card-footer">
-        <ng-container *ngTemplateOutlet="footer" />
-      </mat-card-actions>
-      <ng-container *ngTemplateOutlet="detail" />
+      @if (footer) {
+        <mat-card-actions class="adapt-material-card-footer">
+          <ng-container *ngTemplateOutlet="footer" />
+        </mat-card-actions>
+      }
+      @if (detail) {
+        <ng-container *ngTemplateOutlet="detail" />
+      }
     </mat-card>
   }
 </ng-template>

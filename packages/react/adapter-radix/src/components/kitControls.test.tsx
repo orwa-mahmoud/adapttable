@@ -2,7 +2,7 @@ import {
   defaultFilterRegistry,
   type QueryFilterGroup,
 } from "@adapttable/react/adapter";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -267,6 +267,21 @@ describe("kit header filter trigger (radix)", () => {
     expect(
       document.querySelector('[data-adapttable-part="filter-header-cell"]')
     ).not.toBeNull();
+  });
+
+  it("stays open as the focus leaves it, for a list opened over it", async () => {
+    renderRadix(
+      <>
+        <button type="button">Elsewhere</button>
+        <TriggerHarness />
+      </>
+    );
+    const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+    fireEvent.click(trigger());
+    await screen.findByRole("textbox", { name: "Name" });
+    act(() => elsewhere.focus());
+    fireEvent.focusIn(elsewhere);
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeVisible();
   });
 
   it("keeps a native operator press inside the session and dismisses a true outside press", async () => {

@@ -24,6 +24,7 @@ import {
   headerFilterLabel,
   restoreFocusSoon,
   type RowMoveMenuSlotProps,
+  useLatest,
   useMobileTarget,
 } from "@adapttable/react/adapter";
 import {
@@ -162,24 +163,45 @@ function RowMoveMenu({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const hadConfirmationRef = useRef(false);
+  const confirmationRef = useLatest(confirmation);
+  // A question is answered once: the menu that closes on an answer is not
+  // another one.
+  const answeredRef = useRef(false);
   useEffect(() => {
     const shouldOpen = Boolean(confirmation) && !hadConfirmationRef.current;
     hadConfirmationRef.current = Boolean(confirmation);
-    if (shouldOpen) setOpen(true);
+    if (!shouldOpen) return;
+    answeredRef.current = false;
+    setOpen(true);
   }, [confirmation]);
   const setMenuOpen = (next: boolean) => {
     setOpen(next);
-    if (!next) queueMicrotask(() => restoreFocusSoon(triggerRef.current));
+    if (next) answeredRef.current = false;
+    else queueMicrotask(() => restoreFocusSoon(triggerRef.current));
   };
-  const finish = (callback: () => void) => {
-    callback();
+  const finish = (answer: () => void) => {
+    if (answeredRef.current) return;
+    answeredRef.current = true;
+    answer();
     setMenuOpen(false);
+  };
+  const choose = (select: () => void) => {
+    select();
+    // A move that asks nothing is done; a question comes with the next render
+    // and is asked in this menu.
+    setTimeout(() => {
+      if (!confirmationRef.current) setMenuOpen(false);
+    }, 0);
   };
   return (
     <span data-adapttable-part="row-move-menu">
       <Menu.Root
         open={open}
-        onOpenChange={(event) => setMenuOpen(event.open)}
+        onOpenChange={(event) => {
+          // Closed without an answer, by a press outside: the row stays.
+          if (!event.open && confirmation) finish(confirmation.onCancel);
+          else setMenuOpen(event.open);
+        }}
         closeOnSelect={false}
         positioning={{ placement: "bottom-start" }}
       >
@@ -249,11 +271,11 @@ function RowMoveMenu({
                     value={item.id}
                     disabled={item.disabled}
                     data-adapttable-part="row-move-menu-item"
-                    onClick={item.onSelect}
+                    onClick={() => choose(item.onSelect)}
                     onKeyDown={(event) => {
                       if (event.key !== "Enter" && event.key !== " ") return;
                       event.preventDefault();
-                      item.onSelect();
+                      choose(item.onSelect);
                     }}
                   >
                     {item.disabledReason ? (

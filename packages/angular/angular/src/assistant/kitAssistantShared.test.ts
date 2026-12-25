@@ -61,4 +61,15 @@ describe("kitAssistantShared", () => {
     });
     expect(closed).toBe(1);
   });
+
+  it("leaves an Escape a control inside already took", () => {
+    const close = vi.fn();
+    const event = new KeyboardEvent("keydown", {
+      key: "Escape",
+      cancelable: true,
+    });
+    event.preventDefault();
+    closeDialogOnEscape(event, close);
+    expect(close).not.toHaveBeenCalled();
+  });
 });

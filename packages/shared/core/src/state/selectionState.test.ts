@@ -57,6 +57,18 @@ describe("the selection slice", () => {
     store.dispatch(replaceSelection(["b", "a"]));
     expect(heard).not.toHaveBeenCalled();
   });
+
+  it("tells a reader when as many other rows, or fewer, are selected", () => {
+    const store = createTableStore();
+    store.dispatch(replaceSelection(["a", "b"]));
+    const heard = vi.fn();
+    store.slice(SELECTED_IDS).subscribe(heard);
+    store.dispatch(replaceSelection(["a", "c"]));
+    expect(heard).toHaveBeenCalledTimes(1);
+    store.dispatch(replaceSelection(["a"]));
+    expect(heard).toHaveBeenCalledTimes(2);
+    expect([...store.read(SELECTED_IDS)]).toEqual(["a"]);
+  });
 });
 
 describe("one store for the view and the rows", () => {

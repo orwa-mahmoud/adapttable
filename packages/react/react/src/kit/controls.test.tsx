@@ -220,6 +220,50 @@ describe("createEditableCellSlots", () => {
   });
 });
 
+describe("a value that opens a popup of its own", () => {
+  const { Activate } = createEditableCellSlots(testPrimitives);
+
+  it("keeps the clicks and keys in it from opening the editor", () => {
+    const onClick = vi.fn();
+    const onDoubleClick = vi.fn();
+    const onKeyDown = vi.fn();
+    render(
+      <Activate
+        title="Edit"
+        saveStatus={undefined}
+        dirty={false}
+        activateRef={() => undefined}
+        display={
+          <>
+            Ada
+            <dialog open>
+              <em>Profile</em>
+            </dialog>
+          </>
+        }
+        onDoubleClick={onDoubleClick}
+        onClick={onClick}
+        onKeyDown={onKeyDown}
+      />
+    );
+    const inside = screen.getByText("Profile");
+    fireEvent.click(inside);
+    fireEvent.doubleClick(inside);
+    fireEvent.keyDown(inside, { key: "Enter" });
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onDoubleClick).not.toHaveBeenCalled();
+    expect(onKeyDown).not.toHaveBeenCalled();
+
+    const value = part("edit-cell-activate")!;
+    fireEvent.click(value);
+    fireEvent.doubleClick(value);
+    fireEvent.keyDown(value, { key: "Enter" });
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onDoubleClick).toHaveBeenCalledOnce();
+    expect(onKeyDown).toHaveBeenCalledOnce();
+  });
+});
+
 describe("createFilterHeader", () => {
   const FilterHeaderControl = createFilterHeaderControl(testPrimitives);
 

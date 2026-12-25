@@ -55,6 +55,33 @@ describe("filter tree snapshot", () => {
     expect(sameFilterTree(copy, snapshot)).toBe(false);
   });
 
+  it("keeps a list of anything but plain values by identity", () => {
+    const refusing = new Proxy([1], {
+      getPrototypeOf() {
+        throw new Error("must not be inspected");
+      },
+    });
+    const withGetter: unknown[] = [];
+    Object.defineProperty(withGetter, 0, {
+      get() {
+        throw new Error("must not be run");
+      },
+    });
+    const holed: unknown[] = [];
+    holed[1] = 2;
+    const withValue = (value: unknown): QueryFilterGroup => ({
+      combinator: "and",
+      conditions: [{ key: "status", op: "in", value }],
+    });
+    for (const list of [[{ id: 1 }], refusing, withGetter, holed]) {
+      const snapshot = filterTreeSnapshot(withValue(list));
+      expect(sameFilterTree(withValue(list), snapshot)).toBe(true);
+      expect(sameFilterTree(withValue([1, 2]), snapshot)).toBe(false);
+    }
+    const objects = filterTreeSnapshot(withValue([{ id: 1 }]));
+    expect(sameFilterTree(withValue([{ id: 1 }]), objects)).toBe(false);
+  });
+
   it("matches nothing without a snapshot", () => {
     expect(sameFilterTree(tree(), undefined)).toBe(false);
   });

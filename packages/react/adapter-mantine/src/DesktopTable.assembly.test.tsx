@@ -223,6 +223,25 @@ describe("DesktopTable assembly paint (Mantine)", () => {
     expect(tbody?.tagName).toBe("TBODY");
   });
 
+  it("covers what scrolls under a pinned row, and rules it off, under a sticking header", () => {
+    const { container } = mount({
+      stickyHeader: true,
+      pinnedRowIds: { top: ["a"], bottom: [] },
+    });
+    const cell = container.querySelector<HTMLElement>(
+      '[data-row-id="a"] td[data-column-key="city"]'
+    )!;
+    expect(cell.style.background).toBe(PINNED_BODY_PAINT);
+    expect(cell.style.boxShadow).toContain(HAIRLINE);
+  });
+
+  it("puts the host's class on the table beside the kit's own", () => {
+    const { container } = mount({ classNames: { table: "host-table" } });
+    expect(
+      container.querySelector('[data-adapttable-part="table"]')
+    ).toHaveClass("host-table", PIN_HOVER_CLASS);
+  });
+
   it("shifts reorder and selection past the expand column and hides the expand caption", () => {
     const { container } = mount(fullChrome);
 

@@ -4,35 +4,88 @@
  * with these controls. A test mounts {@link NativeTable} and meets a table a
  * reader could use.
  */
+import type { FilterDef } from "@adapttable/core";
 import { type ReactNode, useState } from "react";
 
 import {
+  CommandPaletteChrome,
+  type CommandPaletteSlots,
+} from "../actions/CommandPaletteChrome";
+import {
+  ContextMenuChrome,
+  type ContextMenuSlots,
+} from "../actions/ContextMenuChrome";
+import {
+  type AdapterCommandPaletteProps,
+  createAdapterCommandPaletteFeature,
+} from "../adapterFeatures/commandPalette";
+import {
+  type AdapterContextMenuProps,
+  createAdapterContextMenuFeature,
+} from "../adapterFeatures/contextMenu";
+import {
   createAdapterEditHistory,
   createAdapterEditing,
+  createAdapterRowEditing,
   createAdapterUndoRedoButtons,
 } from "../adapterFeatures/editing";
 import { createAdapterExportCsvFeature } from "../adapterFeatures/exportCsv";
+import { findButtonRender } from "../adapterFeatures/findButton";
 import { createAdapterGroupingFeature } from "../adapterFeatures/grouping";
-import type { ColumnDef } from "../columnDef";
+import { createAdapterRowDetailFeatures } from "../adapterFeatures/rowDetail";
+import { createAdapterRowReorderFeature } from "../adapterFeatures/rowReorder";
+import { createAdapterTreeFeature } from "../adapterFeatures/tree";
+import type { ColumnDef, ColumnInput } from "../columnDef";
 import {
   MultiSelectEditorChrome,
   type MultiSelectEditorSlots,
 } from "../editing/MultiSelectEditorChrome";
+import {
+  cellNavigation as coreCellNavigation,
+  type CellNavigationOptions,
+} from "../features/cell-navigation";
 import { densityChooser as coreDensity } from "../features/density";
 import {
   bulkActions as coreBulkActions,
+  collapsibleColumnGroups as coreCollapsibleColumnGroups,
+  columnMenu as coreColumnMenu,
+  columnSelectionCheckbox as coreColumnSelection,
+  headerFilters as coreHeaderFilters,
   print as corePrint,
+  savedViews as coreSavedViews,
 } from "../features/factories";
 import { useTableFeatures } from "../features/featureHost";
 import { filters as coreFilters } from "../features/filters";
+import { findInTable as coreFindInTable } from "../features/find-in-table";
 import { fullscreen as coreFullscreen } from "../features/fullscreen";
 import {
   extendFeature,
   FeatureProviders,
   slotRender,
 } from "../features/providers";
-import { BULK_BAR, FILTER_POPOVER, TOOLBAR_EXTRAS } from "../features/slotKeys";
-import type { StaticTableFeature } from "../features/tableFeature";
+import {
+  ACTIVE_FILTER_CHIPS,
+  BULK_BAR,
+  COLUMN_GROUP_TOGGLE,
+  COLUMN_HEADER_RENAME,
+  COLUMN_MENU,
+  COLUMN_SELECT,
+  FILL_HANDLE,
+  FILTER_HEADER,
+  FILTER_POPOVER,
+  FIND_BAR,
+  SAVED_VIEWS,
+  TOOLBAR_EXTRAS,
+} from "../features/slotKeys";
+import type {
+  StaticTableFeature,
+  TableFeature,
+} from "../features/tableFeature";
+import {
+  ColumnSelectCheckboxChrome,
+  type ColumnSelectSlots,
+} from "../focus/ColumnSelectCheckbox";
+import { FillHandleChrome, type FillHandleSlots } from "../focus/FillHandle";
 import { editableCellTestSlots } from "../internal/chromeTestSlots";
 import { testPrimitives } from "../internal/testPrimitives";
 import { useFrontendData } from "../source/useFrontendData";
@@ -43,11 +96,23 @@ import {
   createEditableCell,
   type KitCellEditorProps,
 } from "./cellEditor";
-import { createGroupMoreButton } from "./controls";
+import { createColumnMenu } from "./columnMenu";
+import { createColumnHeaderRename } from "./columnRename";
+import {
+  createColumnGroupToggle,
+  createFindBar,
+  createGroupMoreButton,
+  createRowEditActions,
+  createRowReorderButtons,
+  createRowReorderHandle,
+  createTreeCell,
+  createTreeToggle,
+} from "./controls";
 import { createDesktopTable, type KitDesktopPaint } from "./desktopTable";
 import { createGroupHeader } from "./groupHeader";
 import { createMobileCards } from "./mobileCards";
 import { createRowActionButtons } from "./rowActions";
+import { createSavedViewsMenu } from "./savedViewsMenu";
 import {
   type KitTable,
   type KitTableProps,
@@ -55,8 +120,10 @@ import {
 } from "./tableComposition";
 import { createToolbar } from "./toolbar";
 import {
+  createCommandPaletteButton,
   createDensityButton,
   createExportCsvButton,
+  createFindButton,
   createFullscreenButton,
   createPrintButton,
   createUndoRedoButtons,
@@ -140,11 +207,25 @@ const DesktopTable = createDesktopTable<object>({
 const LOOK = { grid: () => ({}), field: () => ({}), actions: {}, detail: {} };
 
 const MobileCards = createMobileCards<object>({
-  CardFrame: ({ select, body, actions }) => (
+  CardFrame: ({
+    tree: treeToggle,
+    select,
+    expand,
+    body,
+    reorder,
+    rowEdit,
+    actions,
+    detail,
+  }) => (
     <>
+      {treeToggle}
       {select}
+      {expand}
       {body}
+      {reorder}
+      {rowEdit}
       {actions}
+      {detail}
     </>
   ),
   FieldLabel: ({ labelled: _labelled, ...rest }) => <span {...rest} />,
@@ -158,7 +239,7 @@ const MobileCards = createMobileCards<object>({
     />
   ),
   RowActions,
-  SummaryCard: () => null,
+  SummaryCard: ({ totals }) => <div data-testid="totals">{totals}</div>,
   summaryPlacement: "after-list",
   useLook: () => LOOK,
   compact: () => false,
@@ -386,6 +467,230 @@ export const filters = (form: ReactNode): StaticTableFeature =>
     )),
   ]);
 
+/** Edit a whole row in a form of its own. */
+export const rowEditing = createAdapterRowEditing(
+  editorsOf(false),
+  createRowEditActions(testPrimitives, () => undefined)
+);
+
+/** Declared filters, their chips above the table. */
+export const chipFilters = (
+  defs: readonly FilterDef<Person>[]
+): TableFeature<Person> =>
+  extendFeature(coreFilters<Person>(defs), [
+    slotRender(ACTIVE_FILTER_CHIPS, ({ chips, onClearAll }) => (
+      <div data-adapttable-part="chips">
+        {chips.map((chip) => (
+          <button key={chip.key} type="button" onClick={chip.onRemove}>
+            Remove {chip.label}
+          </button>
+        ))}
+        {chips.length > 0 ? (
+          <button type="button" onClick={onClearAll}>
+            Clear chips
+          </button>
+        ) : null}
+      </div>
+    )),
+  ]);
+
+/** A filter's text field in each column's header. */
+export const headerFilters = (): StaticTableFeature =>
+  extendFeature(coreHeaderFilters(), [
+    slotRender(FILTER_HEADER, ({ def, source }) => {
+      const value = source.extra[def.key];
+      return (
+        <input
+          aria-label={`Filter ${def.key}`}
+          value={typeof value === "string" ? value : ""}
+          onChange={(event) => {
+            source.setExtra(def.key, event.currentTarget.value);
+          }}
+        />
+      );
+    }),
+  ]);
+
+/** Rows under rows. */
+export const tree = createAdapterTreeFeature({
+  TreeCell: createTreeCell(testPrimitives),
+  TreeToggle: createTreeToggle(testPrimitives),
+});
+
+/** A panel under an open row. */
+export const { rowDetail } = createAdapterRowDetailFeatures({
+  ExpandToggle: ({ id, expanded, onToggle, expandLabel, collapseLabel }) => (
+    <button
+      type="button"
+      aria-expanded={expanded}
+      aria-label={expanded ? collapseLabel : expandLabel}
+      onClick={() => {
+        onToggle(id);
+      }}
+    />
+  ),
+});
+
+/** Move the rows. */
+export const rowReorder = createAdapterRowReorderFeature({
+  RowReorderHandle: createRowReorderHandle(testPrimitives),
+  RowReorderButtons: createRowReorderButtons(testPrimitives),
+});
+
+const ColumnGroupToggle = createColumnGroupToggle(testPrimitives);
+/** Fold the columns of a group. */
+export const collapsibleColumnGroups = (): StaticTableFeature =>
+  extendFeature(coreCollapsibleColumnGroups(), [
+    slotRender(COLUMN_GROUP_TOGGLE, (props) => (
+      <ColumnGroupToggle {...props} />
+    )),
+  ]);
+
+const MENU_LOOK = {
+  panel: {},
+  heading: {},
+  search: {},
+  bulk: {},
+  row: {},
+  rowSpacer: {},
+  grip: {},
+  divider: {},
+  submenu: {},
+  choice: {},
+  renameForm: {},
+  renameActions: {},
+  accent: "red",
+};
+const ColumnMenu = createColumnMenu(testPrimitives, () => MENU_LOOK);
+const RENAME_LOOK = { root: {}, form: {}, actions: {} };
+const HeaderRename = createColumnHeaderRename(
+  { ...testPrimitives, editIcon: "\u270e" },
+  () => RENAME_LOOK
+);
+/** Manage the columns, and rename them from their headers. */
+export const columnMenu = (
+  ...options: Parameters<typeof coreColumnMenu>
+): StaticTableFeature =>
+  extendFeature(coreColumnMenu(...options), [
+    slotRender(COLUMN_MENU, (props) => <ColumnMenu {...props} />),
+    slotRender(COLUMN_HEADER_RENAME, (props) => <HeaderRename {...props} />),
+  ]);
+
+const VIEWS_LOOK = {
+  panel: {},
+  row: {},
+  divider: {},
+  saveRow: {},
+  nameInput: {},
+};
+const SavedViewsMenu = createSavedViewsMenu(
+  { ...testPrimitives, deleteIcon: "\u00d7" },
+  () => VIEWS_LOOK
+);
+/** Keep the table's state under a name. */
+export const savedViews = (
+  ...options: Parameters<typeof coreSavedViews>
+): StaticTableFeature =>
+  extendFeature(coreSavedViews(...options), [
+    slotRender(SAVED_VIEWS, (props) => <SavedViewsMenu {...props} />),
+  ]);
+
+const FILL_SLOTS: FillHandleSlots = {
+  Handle: ({ label, handleProps }) => (
+    <span data-testid="fill-handle" title={label} {...handleProps} />
+  ),
+};
+/** Move from cell to cell, and fill from a selection's corner. */
+export const cellNavigation = (
+  options?: CellNavigationOptions
+): StaticTableFeature =>
+  extendFeature(coreCellNavigation(options), [
+    slotRender(FILL_HANDLE, (props) => (
+      <FillHandleChrome {...props} slots={FILL_SLOTS} />
+    )),
+  ]);
+
+const COLUMN_SELECT_SLOTS: ColumnSelectSlots = {
+  Checkbox: ({ label, checked, onToggle }) => (
+    <input
+      type="checkbox"
+      aria-label={label}
+      checked={checked}
+      onChange={onToggle}
+    />
+  ),
+};
+/** Select a whole column from its header. */
+export const columnSelectionCheckbox = (): StaticTableFeature =>
+  extendFeature(coreColumnSelection(), [
+    slotRender(COLUMN_SELECT, (props) => (
+      <ColumnSelectCheckboxChrome {...props} slots={COLUMN_SELECT_SLOTS} />
+    )),
+  ]);
+
+const CONTEXT_MENU_SLOTS: ContextMenuSlots = {
+  Surface: ({ label, children }) => (
+    <div role="menu" aria-label={label}>
+      {children}
+    </div>
+  ),
+  Item: ({ item, onSelect }) => (
+    <button
+      type="button"
+      role="menuitem"
+      aria-disabled={item.disabled}
+      onClick={onSelect}
+    >
+      {item.label}
+    </button>
+  ),
+  Separator: () => <hr />,
+};
+function NativeContextMenu(props: Readonly<AdapterContextMenuProps>) {
+  return <ContextMenuChrome {...props} slots={CONTEXT_MENU_SLOTS} />;
+}
+/** The menu a right-click opens. */
+export const contextMenu = createAdapterContextMenuFeature(NativeContextMenu);
+
+const PALETTE_SLOTS: CommandPaletteSlots = {
+  Surface: ({ label, children }) => (
+    <div role="dialog" aria-label={label}>
+      {children}
+    </div>
+  ),
+  Input: ({ inputProps: { onChange, ref, ...bind } }) => (
+    <input
+      {...bind}
+      ref={ref}
+      onChange={(event) => {
+        onChange(event.currentTarget.value);
+      }}
+    />
+  ),
+  Item: ({ command, itemProps }) => (
+    <button type="button" {...itemProps}>
+      {command.label}
+    </button>
+  ),
+  Empty: ({ message }) => <p>{message}</p>,
+};
+function NativePalette(props: Readonly<AdapterCommandPaletteProps>) {
+  return <CommandPaletteChrome {...props} slots={PALETTE_SLOTS} />;
+}
+/** Every action of the table, by typing; opened from the toolbar too. */
+export const commandPalette = createAdapterCommandPaletteFeature(
+  NativePalette,
+  createCommandPaletteButton(Button)
+);
+
+const FindBar = createFindBar(testPrimitives);
+/** Find in the rows, from the toolbar's button. */
+export const findInTable = (): StaticTableFeature =>
+  extendFeature(coreFindInTable(), [
+    slotRender(FIND_BAR, (props) => <FindBar {...props} />),
+    findButtonRender(createFindButton(Button)),
+  ]);
+
 const DensityButton = createDensityButton(Button);
 /** Choose how tall the rows are. */
 export const densityChooser = (): StaticTableFeature =>
@@ -492,6 +797,7 @@ const kitOf = (
     empty: (labels) => <p>{labels.noData}</p>,
     error: () => null,
     footer: () => null,
+    loadingLine: (width) => <i data-testid="loading-line" style={{ width }} />,
   };
 };
 
@@ -500,6 +806,7 @@ const KITS = {
   anchor: kitOf("anchor"),
   wrap: kitOf("wrap"),
   paged: kitOf("anchor", true),
+  windowed: { ...kitOf("anchor"), windowsLongLists: true },
 };
 
 /** The row the tests show. */
@@ -522,8 +829,17 @@ export type NativeTableProps = Partial<
   readonly columns: ColumnDef<Person>[];
   /** The address the table opens at. */
   readonly url?: string;
-  /** Filters anchored to their button, wrapped around it, or a page size too. */
+  /**
+   * Filters anchored to their button, wrapped around it, a page size too, or
+   * a kit that draws a window of a long list.
+   */
   readonly toolbarKit?: keyof typeof KITS;
+  /** The columns as the host nests them, in place of {@link columns}. */
+  readonly columnTree?: ColumnInput<Person>[];
+  /** Whether the rows are on their way. */
+  readonly isLoading?: boolean;
+  /** Rows on an endless page, this many at a time. */
+  readonly endless?: number;
 };
 
 /** The kit's table over rows held in the browser. */
@@ -532,15 +848,27 @@ export function NativeTable({
   columns,
   url = "",
   toolbarKit = "anchor",
+  columnTree,
+  isLoading,
+  endless,
   ...rest
 }: Readonly<NativeTableProps>) {
   const [urlAdapter] = useState(() => createMemoryAdapter(url));
-  const source = useFrontendData<Person>({ data: rows, urlAdapter, columns });
+  const source = useFrontendData<Person>({
+    data: rows,
+    urlAdapter,
+    columns,
+    isLoading,
+    ...(endless === undefined
+      ? {}
+      : { paginationMode: "infinite" as const, defaults: { limit: endless } }),
+  });
   const props = useTableFeatures<KitTableProps<Person>>({
     rowKey: (row) => row.id,
+    urlAdapter,
     forceMobile: false,
     ...rest,
-    columns,
+    columns: columnTree ?? columns,
     source,
   });
   return (

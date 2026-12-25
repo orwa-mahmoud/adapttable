@@ -69,21 +69,27 @@
       [class.border-primary]="selected"
       [class.adapt-ng-bootstrap-card-selected]="selected"
     >
-      <div class="card-header adapt-ng-bootstrap-card-header">
-        <ng-container *ngTemplateOutlet="controls" />
-        @if (title) {
-          <div class="card-title adapt-ng-bootstrap-card-title">
-            <ng-container *ngTemplateOutlet="title" />
-          </div>
-        }
-      </div>
+      @if (controls || title) {
+        <div class="card-header adapt-ng-bootstrap-card-header">
+          <ng-container *ngTemplateOutlet="controls" />
+          @if (title) {
+            <div class="card-title adapt-ng-bootstrap-card-title">
+              <ng-container *ngTemplateOutlet="title" />
+            </div>
+          }
+        </div>
+      }
       <div class="card-body">
         <ng-container *ngTemplateOutlet="body" />
       </div>
-      <div class="card-footer adapt-ng-bootstrap-card-footer">
-        <ng-container *ngTemplateOutlet="footer" />
-      </div>
-      <ng-container *ngTemplateOutlet="detail" />
+      @if (footer) {
+        <div class="card-footer adapt-ng-bootstrap-card-footer">
+          <ng-container *ngTemplateOutlet="footer" />
+        </div>
+      }
+      @if (detail) {
+        <ng-container *ngTemplateOutlet="detail" />
+      }
     </div>
   }
 </ng-template>
