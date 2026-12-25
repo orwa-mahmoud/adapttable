@@ -58,7 +58,7 @@ function tableSession(): AgentSession {
   });
   return createAgentSession({
     observe: observation,
-    apply: { setPage: () => undefined, setSort: () => undefined },
+    apply: { setPage: () => undefined, setSortLevels: () => undefined },
   });
 }
 
@@ -210,16 +210,20 @@ describe("the view's side of the handshake", () => {
       channel: host.channel,
     });
 
-    const result = await bridge.callTool("view.setSort", {
-      key: "total",
-      dir: "desc",
+    const result = await bridge.callTool("view.setSortLevels", {
+      levels: [
+        {
+          key: "total",
+          dir: "desc",
+        },
+      ],
     });
 
     expect(host.sent[0]).toMatchObject({
       method: "tools/call",
       params: {
-        name: "view.setSort",
-        arguments: { key: "total", dir: "desc" },
+        name: "view.setSortLevels",
+        arguments: { levels: [{ key: "total", dir: "desc" }] },
       },
     });
     expect(result.content[0]?.text).toBe('{"ok":true}');

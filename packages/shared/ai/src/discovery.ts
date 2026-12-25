@@ -42,7 +42,7 @@ const BUILT_IN_FAMILIES: Readonly<Record<string, CapabilityFamily>> = {
   },
   "view.setGroupBy": { family: "grouping" },
   "view.setFilters": { family: "view" },
-  "view.setSort": { family: "view" },
+  "view.setSortLevels": { family: "view" },
   "view.setSearch": { family: "view" },
   "view.setPage": { family: "view" },
   "view.pinColumn": { family: "view" },

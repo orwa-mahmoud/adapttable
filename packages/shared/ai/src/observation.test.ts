@@ -34,7 +34,7 @@ function inputs(patch: Partial<ObservationInputs> = {}): ObservationInputs {
 describe("whether a capability is wired", () => {
   it("takes a host callback", () => {
     const observed = agentObservation(
-      inputs({ apply: { setPage: vi.fn(), setSort: vi.fn() } })
+      inputs({ apply: { setPage: vi.fn(), setSortLevels: vi.fn() } })
     );
     expect(observed.hasPagination).toBe(true);
     expect(observed.hasSort).toBe(true);
@@ -53,9 +53,11 @@ describe("whether a capability is wired", () => {
   it("treats the two as the same answer, not a precedence", () => {
     // A host callback and a runtime that offers the operation are two ways of
     // saying the table can do it. Neither is the "real" one.
-    const fromHost = agentObservation(inputs({ apply: { setSort: vi.fn() } }));
+    const fromHost = agentObservation(
+      inputs({ apply: { setSortLevels: vi.fn() } })
+    );
     const fromRuntime = agentObservation(
-      inputs({ operations: { setSort: true } })
+      inputs({ operations: { setSortLevels: true } })
     );
     expect(fromHost.hasSort).toBe(fromRuntime.hasSort);
   });
@@ -117,7 +119,7 @@ describe("what it publishes about the view", () => {
 
   it("omits what the binding did not state rather than inventing it", () => {
     const observed = agentObservation(inputs());
-    expect(observed.sortBy).toBeUndefined();
+    expect(observed.sortLevels).toBeUndefined();
     expect(observed.groupBy).toBeUndefined();
     expect(observed.pinnedColumns).toBeUndefined();
     expect(observed.search).toBe("");
@@ -142,8 +144,7 @@ describe("everything a binding can state", () => {
         },
         view: {
           search: "ada",
-          sortBy: "salary",
-          sortDir: "desc",
+          sortLevels: [{ key: "salary", dir: "desc" }],
           groupBy: ["team"],
           filters: { status: ["Active"] },
           pinnedColumns: { person: "start" },
@@ -170,8 +171,7 @@ describe("everything a binding can state", () => {
       presentation: "table",
       commit: "immediate",
       search: "ada",
-      sortBy: "salary",
-      sortDir: "desc",
+      sortLevels: [{ key: "salary", dir: "desc" }],
       groupBy: ["team"],
       filters: { status: ["Active"] },
       pinnedColumns: { person: "start" },

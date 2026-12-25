@@ -71,7 +71,7 @@ function session(
     apply: {
       setPage: () => undefined,
       setSearch: () => undefined,
-      setSort: () => undefined,
+      setSortLevels: () => undefined,
       setGroupBy: () => undefined,
       setFilters: () => undefined,
       ...apply,
@@ -160,7 +160,7 @@ describe("working out how to put a turn back", () => {
   it("clears a sort the turn introduced rather than leaving it", () => {
     const planned = planUndo(
       view(),
-      view({ sortBy: "total", sortDir: "desc" }),
+      view({ sortLevels: [{ key: "total", dir: "desc" }] }),
       session(),
       2
     );
@@ -168,7 +168,7 @@ describe("working out how to put a turn back", () => {
     // A null key is how the guide says "no sort"; omitting it would leave the
     // table sorted by something the reader never asked for.
     expect((planned as AssistantUndo).calls).toEqual([
-      { key: "view.setSort", args: { key: null } },
+      { key: "view.setSortLevels", args: { levels: [] } },
     ]);
   });
 
@@ -190,14 +190,17 @@ describe("working out how to put a turn back", () => {
 
   it("puts back the sort a turn replaced, direction included", () => {
     const planned = planUndo(
-      view({ sortBy: "total", sortDir: "desc" }),
-      view({ sortBy: "total", sortDir: "asc" }),
+      view({ sortLevels: [{ key: "total", dir: "desc" }] }),
+      view({ sortLevels: [{ key: "total", dir: "asc" }] }),
       session(),
       2
     );
 
     expect((planned as AssistantUndo).calls).toEqual([
-      { key: "view.setSort", args: { key: "total", dir: "desc" } },
+      {
+        key: "view.setSortLevels",
+        args: { levels: [{ key: "total", dir: "desc" }] },
+      },
     ]);
   });
 

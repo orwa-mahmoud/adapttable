@@ -10,9 +10,14 @@ export const PARAM_LIMIT = "limit";
 export const PARAM_SEARCH = "q";
 /** Find-bar query — the in-table walk, not the filter search term. */
 export const PARAM_FIND = "find";
+/** The sorted column in links that hold one sort: read, never written. */
 export const PARAM_SORT_BY = "sortBy";
+/** The direction beside {@link PARAM_SORT_BY}: read, never written. */
 export const PARAM_SORT_DIR = "sortDir";
-/** Multi-sort chain: `sort=name:asc,age:desc` (keys percent-encoded). */
+/**
+ * The sort, first level first: `sort=name:asc,age:desc` (keys
+ * percent-encoded). Present and empty, the sort is cleared.
+ */
 export const PARAM_SORT = "sort";
 /** Row grouping keys, comma-separated — outermost first. */
 export const PARAM_GROUP_BY = "groupBy";

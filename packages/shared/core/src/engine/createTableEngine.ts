@@ -5,17 +5,14 @@
  * This module injects the full row model. A table that only filters, sorts,
  * and searches uses `createBasicTableEngine`.
  */
-import type {
-  ColumnMetadata,
-  ExtraFilters,
-  SortDirection,
-} from "../contracts/columns";
+import type { ColumnMetadata, ExtraFilters } from "../contracts/columns";
 import type {
   TableOperation,
   TableRevisionAxis,
   TableRevisions,
   TableRowScope,
 } from "../contracts/lifecycle";
+import type { SortLevel } from "../contracts/query";
 import type { RowCallback } from "../contracts/rowCallback";
 import type { TableSourceCapabilities } from "../contracts/source";
 import type { IncrementalViewConfig } from "../rows/incremental";
@@ -57,10 +54,8 @@ export interface TableSnapshot<TRow = unknown> {
   readonly limit: number;
   /** The search term, or `""`. */
   readonly search: string;
-  /** The sorted column, when one is. */
-  readonly sortBy: string | undefined;
-  /** The sort direction, when a column is sorted. */
-  readonly sortDir: SortDirection | undefined;
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
+  readonly sortLevels: readonly SortLevel[];
   /** The filter values, by key. */
   readonly extra: ExtraFilters;
   /** The grouping keys, outermost first; empty when not grouped. */
@@ -90,8 +85,6 @@ export interface CreateTableEngineOptions<TRow> {
     readonly page?: number;
     readonly limit?: number;
     readonly search?: string;
-    readonly sortBy?: string;
-    readonly sortDir?: SortDirection;
     readonly extra?: ExtraFilters;
     readonly groupBy?: readonly string[];
     readonly sortLevels?: NonNullable<

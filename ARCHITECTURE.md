@@ -156,9 +156,8 @@ export type TableRowScope = "visible" | "page" | "full";
 /** View and policy operations. Row writes stay on host callbacks. */
 export type TableOperation =
   | {
-      readonly type: "setSort";
-      readonly key?: string;
-      readonly dir?: SortDirection;
+      readonly type: "setSortLevels";
+      readonly levels: readonly SortLevel[];
     }
   | { readonly type: "setSearch"; readonly search: string }
   | { readonly type: "setPage"; readonly page: number }
@@ -171,8 +170,8 @@ export interface TableSnapshot<TRow = unknown> {
   readonly revisions: TableRevisions;
   readonly columns: readonly ColumnMetadata<TRow>[];
   readonly capabilities: TableSourceCapabilities;
-  // …plus the view: page, requestedPage, lastPage, limit, search, sortBy,
-  // sortDir, extra, groupBy, selectedIds and total.
+  // …plus the view: page, requestedPage, lastPage, limit, search,
+  // sortLevels, extra, groupBy, selectedIds and total.
 }
 
 export interface TableEngineReader<TRow = unknown> {
@@ -522,7 +521,7 @@ as the binding entry, described in [versioning](docs/versioning.md).
 
 One header click: the kit paints the sortable header inside
 `data-adapttable-part="header-cell"`. The binding's `toggleSort` calls
-`source.setSort` on the view-state store. The source hook stages that view
+`source.setSortLevels` on the view-state store. The source hook stages that view
 on the engine candidate and, once the render is accepted, publishes it with
 `commitCandidate`. Subscribers then render the committed row order. The kit
 does not sort the array. The view store owns the sort keys the host asked

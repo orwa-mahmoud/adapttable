@@ -81,9 +81,9 @@ describe("what a view change says it did", () => {
   it("carries the sort's column and direction", () => {
     expect(
       subjectFor(
-        "view.setSort",
-        { key: "salary", dir: "desc" },
-        ran({ ok: true, sort: { key: "salary", dir: "desc" } }),
+        "view.setSortLevels",
+        { levels: [{ key: "salary", dir: "desc" }] },
+        ran({ ok: true, sortLevels: [{ key: "salary", dir: "desc" }] }),
         COLUMNS
       )
     ).toEqual({
@@ -93,9 +93,33 @@ describe("what a view change says it did", () => {
     });
   });
 
-  it("calls a null sort cleared", () => {
+  it("names every column of a sort by several, and a direction they share", () => {
+    const sorted = (dir: "asc" | "desc") =>
+      subjectFor(
+        "view.setSortLevels",
+        {},
+        ran({
+          ok: true,
+          sortLevels: [
+            { key: "salary", dir: "desc" },
+            { key: "ghost", dir },
+          ],
+        }),
+        COLUMNS
+      );
+    const terms = [{ column: "Salary" }, { column: "ghost" }];
+    expect(sorted("desc")).toEqual({ kind: "sort", terms, direction: "desc" });
+    expect(sorted("asc")).toEqual({ kind: "sort", terms });
+  });
+
+  it("calls an empty sort cleared", () => {
     expect(
-      subjectFor("view.setSort", {}, ran({ ok: true, sort: null }), COLUMNS)
+      subjectFor(
+        "view.setSortLevels",
+        {},
+        ran({ ok: true, sortLevels: [] }),
+        COLUMNS
+      )
     ).toEqual({
       kind: "sort",
       cleared: true,
@@ -297,7 +321,12 @@ describe("what it refuses to claim", () => {
   it("says only the kind when the action did not run", () => {
     // The absence of a sort in a refusal is not the table clearing its sort.
     expect(
-      subjectFor("view.setSort", { key: "salary" }, failed(), COLUMNS)
+      subjectFor(
+        "view.setSortLevels",
+        { levels: [{ key: "salary" }] },
+        failed(),
+        COLUMNS
+      )
     ).toEqual({
       kind: "sort",
     });

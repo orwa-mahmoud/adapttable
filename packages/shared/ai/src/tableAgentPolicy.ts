@@ -86,8 +86,7 @@ export function viewInputsFromRuntime(
       ...(query?.page === undefined ? {} : { page: query.page }),
       ...(query?.limit === undefined ? {} : { limit: query.limit }),
       ...(query?.search === undefined ? {} : { search: query.search }),
-      ...(query?.sortBy ? { sortBy: query.sortBy } : {}),
-      ...(query?.sortDir ? { sortDir: query.sortDir } : {}),
+      ...(query?.sortLevels?.length ? { sortLevels: query.sortLevels } : {}),
       ...(view?.groupingState?.groupBy.length
         ? { groupBy: view.groupingState.groupBy }
         : {}),
@@ -259,7 +258,7 @@ export const BINDING_VIEW_MUTATIONS: ReadonlySet<string> = new Set([
   "setPage",
   "setLimit",
   "setSearch",
-  "setSort",
+  "setSortLevels",
   "setFilters",
   "setGroupBy",
   "setAggregations",

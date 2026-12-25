@@ -289,8 +289,7 @@ export function observationFromRuntime(
             page: query.page,
             limit: query.limit,
             search: query.search,
-            sortBy: query.sortBy,
-            sortDir: query.sortDir,
+            sortLevels: query.sortLevels,
             pinnedColumns: view?.pinning?.columns,
             pinnedRows: view?.pinning?.rows,
             hiddenColumns: view?.columnLayout?.hidden,
@@ -341,8 +340,7 @@ export function observationFromRuntime(
     policy: observationPolicy(options),
     view: {
       search: query?.search ?? "",
-      ...(query?.sortBy === undefined ? {} : { sortBy: query.sortBy }),
-      ...(query?.sortDir === undefined ? {} : { sortDir: query.sortDir }),
+      ...(query?.sortLevels?.length ? { sortLevels: query.sortLevels } : {}),
       ...(view?.groupingState?.groupBy.length
         ? { groupBy: view.groupingState.groupBy }
         : {}),

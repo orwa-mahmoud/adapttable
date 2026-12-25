@@ -1,7 +1,7 @@
 /** `columns.describe` and `view.describe`: what the table is, without rows. */
 import type { TableCommand } from "./command";
 import { observedPagination } from "./page";
-import { objectSchema, STRING_LIST } from "./schema";
+import { objectSchema, SORT_LEVEL, STRING_LIST } from "./schema";
 
 export const describeColumnsCommand: TableCommand<"columns.describe"> = {
   key: "columns.describe",
@@ -47,8 +47,7 @@ export const describeViewCommand: TableCommand<"view.describe"> = {
     page: { type: "integer", minimum: 1 },
     limit: { type: "integer", minimum: 1 },
     search: { type: "string" },
-    sortBy: { type: ["string", "null"] },
-    sortDir: { type: ["string", "null"] },
+    sortLevels: { type: "array", items: SORT_LEVEL },
     groupBy: STRING_LIST,
     pinnedColumns: { type: "object" },
     pinnedRows: objectSchema({ top: STRING_LIST, bottom: STRING_LIST }),
@@ -68,8 +67,7 @@ export const describeViewCommand: TableCommand<"view.describe"> = {
     page: observation.page,
     limit: observation.limit,
     search: observation.search,
-    sortBy: observation.sortBy ?? null,
-    sortDir: observation.sortDir ?? null,
+    sortLevels: observation.sortLevels ?? [],
     groupBy: observation.groupBy ?? [],
     pinnedColumns: observation.pinnedColumns ?? {},
     pinnedRows: observation.pinnedRows ?? { top: [], bottom: [] },

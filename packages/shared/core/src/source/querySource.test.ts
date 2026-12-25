@@ -26,8 +26,6 @@ function viewStore(overrides: Partial<ServerSourceViewState> = {}) {
       page: 1,
       limit: 2,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
       sortLevels: [],
       groupBy: [],
       groupAggregateOverrides: {},
@@ -104,18 +102,15 @@ describe("createQuerySource", () => {
     );
     expect(params.sortLevels).toEqual(sortLevels);
     expect(params.sortLevels).toEqual(server.query.sortLevels);
-    expect(params.sortBy).toBe(server.query.sortBy);
   });
 
   // The object is a query library's cache key, and an endpoint may refuse a
   // parameter it does not know.
-  it("sends a single sort as sortBy and sortDir alone", () => {
-    const store = viewStore({ sortBy: "team", sortDir: "desc" });
+  it("sends no sort for an unsorted table", () => {
     const params = createQuerySource<Row, TableQueryParams, Page>().params(
       PAGED,
-      store.view
+      viewStore().view
     );
-    expect(params).toMatchObject({ sortBy: "team", sortDir: "desc" });
     expect(params).not.toHaveProperty("sortLevels");
   });
 

@@ -592,17 +592,19 @@ describe("header attributes", () => {
     expect(sortLevelOf(levels, "id")).toBeUndefined();
     expect(sortIndexOf(levels, "age")).toBe(2);
     expect(sortIndexOf(levels, "id")).toBeUndefined();
+    // One sorted column has no position to show.
+    expect(sortIndexOf([{ key: "age", dir: "desc" }], "age")).toBeUndefined();
   });
 
   it("announces aria-sort only on sortable headers", () => {
-    expect(columnAriaSort({ key: "a" }, "a", "asc")).toBeUndefined();
-    expect(columnAriaSort({ key: "a", sortable: true }, "b", "asc")).toBe(
+    expect(columnAriaSort({ key: "a" }, "asc")).toBeUndefined();
+    expect(columnAriaSort({ key: "a", sortable: true }, undefined)).toBe(
       "none"
     );
-    expect(columnAriaSort({ key: "a", sortable: true }, "a", "asc")).toBe(
+    expect(columnAriaSort({ key: "a", sortable: true }, "asc")).toBe(
       "ascending"
     );
-    expect(columnAriaSort({ key: "a", sortable: true }, "a", "desc")).toBe(
+    expect(columnAriaSort({ key: "a", sortable: true }, "desc")).toBe(
       "descending"
     );
   });
@@ -715,11 +717,12 @@ describe("prop getters", () => {
     expect(headerRowAttributes()).toEqual({ role: "row" });
   });
 
-  it("announces a header's sort from the chain first, then the single sort", () => {
+  it("announces the direction and position of each sorted column", () => {
     const sort = {
-      sortBy: "name",
-      sortDir: "asc" as const,
-      sortLevels: [{ key: "age", dir: "desc" as const }],
+      sortLevels: [
+        { key: "age", dir: "desc" as const },
+        { key: "name", dir: "asc" as const },
+      ],
     };
     expect(
       headerCellAttributes(
