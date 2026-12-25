@@ -33,6 +33,12 @@ export const SERVER_TIER_MARKERS = [
   "serverQuery",
 ];
 
+/**
+ * What a plain table loads on demand, once its list is long: it may be in the
+ * bundle, and must stay out of the first load.
+ */
+const VUE_ON_DEMAND_MARKERS = new Set(["planCardLines"]);
+
 /** Runtime implementations only: shared feature keys and erased types are allowed. */
 export const VUE_OPTIONAL_BASE_MARKERS = [
   // The windowed card list, part of the on-demand window.
@@ -508,14 +514,19 @@ export function vueMissingCss(fixture, css) {
   return (fixture.presentCss ?? []).filter((marker) => !css.includes(marker));
 }
 
-export function vueGraphProblems(fixture, { code, imports, css = "" }) {
+export function vueGraphProblems(
+  fixture,
+  { code, imports, css = "", firstLoad = code }
+) {
   const failures = [];
   for (const marker of fixture.present ?? [])
     if (!new RegExp(`\\b${marker}\\b`).test(code))
       failures.push(`${fixture.name}: missing ${marker}`);
-  for (const marker of fixture.absent ?? [])
-    if (new RegExp(`\\b${marker}\\b`).test(code))
+  for (const marker of fixture.absent ?? []) {
+    const loaded = VUE_ON_DEMAND_MARKERS.has(marker) ? firstLoad : code;
+    if (new RegExp(`\\b${marker}\\b`).test(loaded))
       failures.push(`${fixture.name}: leaked ${marker}`);
+  }
   for (const marker of vueMissingCss(fixture, css))
     failures.push(`${fixture.name}: missing CSS ${marker}`);
   for (const source of imports) {

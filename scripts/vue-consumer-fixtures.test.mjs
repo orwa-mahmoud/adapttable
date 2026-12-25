@@ -18,6 +18,7 @@ import {
   vueGraphProblems,
   XLSX_WRITER_MARKER,
 } from "./vue-consumer-fixtures.mjs";
+import { firstLoadChunks } from "./vue-consumer-graphs.mjs";
 
 const vue = FIXTURES.filter((fixture) => fixture.framework === "vue");
 const fixture = (name) => {
@@ -397,6 +398,30 @@ describe("optional Vue layout graphs", () => {
         imports: new Set(),
       }),
       []
+    );
+  });
+
+  it("lets a plain table hold the long-list window on demand, never in its first load", () => {
+    const base = fixture("vue-unstyled · table");
+    const graph = {
+      code: "DataTable planCardLines",
+      firstLoad: "DataTable",
+      imports: new Set(),
+    };
+    assert.deepEqual(vueGraphProblems(base, graph), []);
+    assert.deepEqual(
+      vueGraphProblems(base, { ...graph, firstLoad: graph.code }),
+      [`${base.name}: leaked planCardLines`]
+    );
+    const chunks = [
+      { fileName: "a.js", isEntry: true, imports: ["b.js", "vue"] },
+      { fileName: "b.js", isEntry: false, imports: ["c.js"] },
+      { fileName: "c.js", isEntry: false, imports: ["b.js"] },
+      { fileName: "window.js", isEntry: false, imports: ["c.js"] },
+    ];
+    assert.deepEqual(
+      firstLoadChunks(chunks).map((chunk) => chunk.fileName),
+      ["a.js", "b.js", "c.js"]
     );
   });
 
