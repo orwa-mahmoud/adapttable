@@ -250,9 +250,9 @@ describe("the host's own rows", () => {
         }),
       ],
     });
-    const rows = document.querySelectorAll("tbody tr");
+    const rows = [...document.querySelectorAll("tbody tr")];
     expect(rows[0]).toBe(rowOf("Everyone"));
-    expect(rows[rows.length - 1]).toBe(rowOf("Average"));
+    expect(rows.at(-1)).toBe(rowOf("Average"));
     expect(cellOf("Everyone").style.fontWeight).toBe("600");
     expect(cellOf("Ada").style.fontWeight).toBe("");
     expect(

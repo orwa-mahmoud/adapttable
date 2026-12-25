@@ -26,7 +26,7 @@ export interface PressedButton {
  */
 export function expectPressArea(
   button: Element | null,
-  { clips }: PressedButton = { clips: false }
+  library?: PressedButton
 ): void {
   if (!(button instanceof HTMLElement)) throw new Error("no button was drawn");
   const areas = [
@@ -37,7 +37,7 @@ export function expectPressArea(
   expect(area).toBeEmptyDOMElement();
   expect(area?.previousSibling).not.toBeNull();
   expect(area?.parentElement).toHaveStyle({ position: "relative" });
-  expect(button.style.overflow).toBe(clips ? "visible" : "");
+  expect(button.style.overflow).toBe(library?.clips ? "visible" : "");
   expect(
     HOSTS_OWN.filter((name) => button.style.getPropertyValue(name))
   ).toEqual([]);
