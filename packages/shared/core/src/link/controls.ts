@@ -21,6 +21,7 @@ import {
 import type { FilterFormSource } from "../filters/filterFormModel";
 import { hasActiveHeaderFilter } from "../filters/headerFilterCells";
 import { deriveSortByOptions } from "../sort/sortByOptions";
+import { singleSort } from "../sort/sortLevels";
 import type { SortByOption } from "../types";
 import { devWarn } from "../utils/devWarn";
 import type { ViewsContribution } from "../views/viewModes";
@@ -189,16 +190,16 @@ export function sortControlOf<TRow>(
       clear: () => notMounted("sortControlOf"),
     };
   }
-  const value = query.sortBy;
-  const direction = value === undefined ? undefined : query.sortDir;
+  const sorted = singleSort(query.sortLevels ?? []);
+  const value = sorted?.key;
+  const direction = sorted?.dir;
   return {
     ready: true,
     options: deriveSortByOptions(view.columns ?? []),
     value,
     direction,
     set: (key, next = "asc") => {
-      if (key === undefined) query.setSort(undefined);
-      else query.setSort(key, next);
+      query.setSortLevels(key === undefined ? [] : [{ key, dir: next }]);
     },
     toggleDirection: () => {
       if (value === undefined) {
@@ -207,9 +208,11 @@ export function sortControlOf<TRow>(
         );
         return;
       }
-      query.setSort(value, direction === "desc" ? "asc" : "desc");
+      query.setSortLevels([
+        { key: value, dir: direction === "desc" ? "asc" : "desc" },
+      ]);
     },
-    clear: () => query.setSort(undefined),
+    clear: () => query.setSortLevels([]),
   };
 }
 

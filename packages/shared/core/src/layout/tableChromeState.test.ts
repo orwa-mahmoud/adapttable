@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { REORDER_COLUMN_KEY } from "../columns/columnMenuModel";
 import type { ColumnMetadata } from "../contracts/columns";
+import type { SortLevel } from "../contracts/query";
 import type { GroupingPanelInteractions } from "../grouping/groupingPanelModel";
 import { groupingPanelState } from "../grouping/groupingPanelState";
 import { defaultLabels } from "../labels";
@@ -483,30 +484,42 @@ describe("scrollResetKeys", () => {
       scrollResetKeys(
         {
           search: "ada",
-          sortBy: "name",
-          sortDir: "desc",
+          sortLevels: [{ key: "name", dir: "desc" }],
           paginationMode: "paged",
           page: 3,
         },
         2
       )
-    ).toEqual(["ada", "name", "desc", 3, 2]);
+    ).toEqual(["ada", expect.any(String), 3, 2]);
     expect(
       scrollResetKeys(
         {
           search: "",
-          sortBy: undefined,
-          sortDir: undefined,
+          sortLevels: [],
           paginationMode: "infinite",
           page: 7,
         },
         0
       )
-    ).toEqual(["", "", "", 1, 0]);
+    ).toEqual(["", expect.any(String), 1, 0]);
+  });
+
+  it("changes with any level of the sort, and not with a new list of the same", () => {
+    const keys = (...levels: SortLevel[]) =>
+      scrollResetKeys(
+        { search: "", sortLevels: levels, paginationMode: "paged", page: 1 },
+        0
+      );
+    const name: SortLevel = { key: "name", dir: "asc" };
+    const age: SortLevel = { key: "age", dir: "asc" };
+    expect(keys({ ...name }, age)).toEqual(keys(name, { ...age }));
+    expect(keys(name)).not.toEqual(keys());
+    expect(keys(name, age)).not.toEqual(keys(name));
+    expect(keys(name, { ...age, dir: "desc" })).not.toEqual(keys(name, age));
   });
 
   it("reads an infinite list as its first page, so turning page one into cards does not scroll", () => {
-    const view = { search: "", sortBy: undefined, sortDir: undefined };
+    const view = { search: "", sortLevels: [] };
     expect(
       scrollResetKeys({ ...view, paginationMode: "infinite", page: 4 }, 0)
     ).toEqual(

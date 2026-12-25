@@ -296,9 +296,12 @@ describe("notification reliability", () => {
       engine.dispatch({ type: "setPage", page: 2 });
     });
 
-    engine.dispatch({ type: "setSort", key: "name", dir: "asc" });
+    engine.dispatch({
+      type: "setSortLevels",
+      levels: [{ key: "name", dir: "asc" }],
+    });
 
-    expect(engine.snapshot().sortBy).toBe("name");
+    expect(engine.snapshot().sortLevels).toEqual([{ key: "name", dir: "asc" }]);
     expect(engine.snapshot().page).toBe(2);
   });
 

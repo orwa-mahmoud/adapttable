@@ -11,12 +11,10 @@ const view: SourceViewKeyInput = {
   page: 1,
   limit: 5,
   search: "",
-  sortBy: undefined,
-  sortDir: undefined,
+  sortLevels: [],
   groupBy: [],
   extra: {},
   filterTree: undefined,
-  sortLevels: [],
   groupAggregateOverrides: undefined,
 };
 

@@ -18,8 +18,10 @@
  */
 
 import type { ColumnMetadata } from "../contracts/columns";
+import type { SortLevel } from "../contracts/query";
 import { ACTION_LABELS } from "../labelGroups/actionLabels";
 import { BASE_LABELS } from "../labelGroups/baseLabels";
+import { singleSort } from "../sort/sortLevels";
 import type { RowAction, TableLabels } from "../types";
 
 /**
@@ -82,10 +84,8 @@ export interface ContextMenuModelOptions<TRow> {
   labels: TableLabels;
   /** Actions to offer. */
   actions: ContextMenuActions<TRow>;
-  /** Which column is sorted, so the current direction can be marked. */
-  sortBy?: string;
-  /** Whether the sorted column is ascending. */
-  sortDir?: "asc" | "desc";
+  /** The table's sort, so the direction in force can be marked. */
+  sortLevels?: readonly SortLevel[];
   /** Whether the column is currently pinned, for the pin entry's wording. */
   isPinned?: (columnKey: string) => boolean;
   /**
@@ -119,12 +119,13 @@ function headerItems<TRow>(
   if (!column) return [];
   const items: ContextMenuItem[] = [];
   if (actions.onSort && column.sortable) {
-    const sorted = options.sortBy === columnKey;
+    const sorted = singleSort(options.sortLevels ?? []);
+    const inForce = sorted?.key === columnKey ? sorted.dir : undefined;
     items.push(
       {
         key: "sort-asc",
         label: labels.sortAscending ?? BASE_LABELS.sortAscending,
-        disabled: sorted && options.sortDir === "asc",
+        disabled: inForce === "asc",
         onSelect: () => {
           actions.onSort?.(columnKey, "asc");
         },
@@ -132,7 +133,7 @@ function headerItems<TRow>(
       {
         key: "sort-desc",
         label: labels.sortDescending ?? BASE_LABELS.sortDescending,
-        disabled: sorted && options.sortDir === "desc",
+        disabled: inForce === "desc",
         onSelect: () => {
           actions.onSort?.(columnKey, "desc");
         },

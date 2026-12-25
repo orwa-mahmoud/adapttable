@@ -72,7 +72,7 @@ const referenceDriver: ConformanceDriver = {
           limit: scenario.pageSize ?? scenario.rows.length,
           ...(sort === undefined
             ? {}
-            : { sortBy: "age", sortDir: sort === "asc" ? "asc" : "desc" }),
+            : { sortLevels: [{ key: "age", dir: sort }] }),
         },
         { signal: controller.signal }
       );
@@ -94,8 +94,7 @@ const referenceDriver: ConformanceDriver = {
           scenario.onViewChange?.({
             page: state.page + 1,
             limit: scenario.pageSize ?? scenario.rows.length,
-            sortBy: "age",
-            sortDir: sort === "asc" ? "asc" : "desc",
+            sortLevels: [{ key: "age", dir: sort }],
           });
           draw();
         });

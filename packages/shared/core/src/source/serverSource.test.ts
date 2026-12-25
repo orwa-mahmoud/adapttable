@@ -25,8 +25,6 @@ function viewStore(overrides: Partial<ServerSourceViewState> = {}) {
       page: 1,
       limit: 2,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
       sortLevels: [],
       groupBy: [],
       groupAggregateOverrides: {},
@@ -75,16 +73,17 @@ describe("createServerSource", () => {
   it("builds the query from the view and sends it once per change", () => {
     const listener = vi.fn<TableQueryListener>();
     const source = createServerSource<Row>();
-    const store = viewStore({ search: "ada", sortBy: "amount" });
-    store.set({ sortDir: "asc" });
+    const store = viewStore({
+      search: "ada",
+      sortLevels: [{ key: "amount", dir: "asc" }],
+    });
 
     const frame = render(source, config({ onQueryChange: listener }), store);
     expect(frame.query).toMatchObject({
       page: 1,
       limit: 2,
       search: "ada",
-      sortBy: "amount",
-      sortDir: "asc",
+      sortLevels: [{ key: "amount", dir: "asc" }],
       filters: {},
     });
     expect(listener).toHaveBeenCalledTimes(1);

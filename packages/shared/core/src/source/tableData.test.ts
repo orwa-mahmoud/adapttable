@@ -238,8 +238,6 @@ describe("createTableData", () => {
       page: 1,
       limit: 10,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
       sortLevels: [],
       groupBy: [],
       extra: {},
@@ -437,8 +435,7 @@ describe("createTableData", () => {
     const moved = sourceOf({
       extra,
       page: 2,
-      sortBy: "team",
-      sortDir: "asc",
+      sortLevels: [{ key: "team", dir: "asc" }],
       isFetching: true,
     });
     const next = table.finish({ resolved: moved, frontend: moved });
@@ -580,8 +577,6 @@ describe("tier activation", () => {
     page: 1,
     limit: 10,
     search: "n",
-    sortBy: undefined,
-    sortDir: undefined,
     sortLevels: [],
     groupBy: [],
     extra: {},
