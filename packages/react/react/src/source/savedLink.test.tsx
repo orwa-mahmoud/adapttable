@@ -77,8 +77,7 @@ describe("a saved link opened by the kit table's own data route", () => {
     const plain = open().source();
     const filtered = open(withFilters).source();
     for (const source of [plain, filtered]) {
-      expect(source.sortBy).toBe("name");
-      expect(source.sortDir).toBe("desc");
+      expect(source.sortLevels).toEqual([{ key: "name", dir: "desc" }]);
       expect(source.filterTree).toEqual(TREE);
       expect(source.groupAggregateOverrides).toEqual({ budget: "sum" });
     }
@@ -92,7 +91,7 @@ describe("a saved link opened by the kit table's own data route", () => {
   it("keeps the tree and the aggregation choices in the address through its own changes", () => {
     const { adapter, source } = open();
     act(() => {
-      source().setSort("name", "asc");
+      source().setSortLevels([{ key: "name", dir: "asc" }]);
       source().setSearch("b");
     });
     expect(names(source())).toEqual(["Bob"]);

@@ -42,8 +42,7 @@ describe("useTableUrlState", () => {
     expect(result.current.page).toBe(2);
     expect(result.current.limit).toBe(50);
     expect(result.current.search).toBe("foo");
-    expect(result.current.sortBy).toBe("name");
-    expect(result.current.sortDir).toBe("desc");
+    expect(result.current.sortLevels).toEqual([{ key: "name", dir: "desc" }]);
   });
 
   it("round-trips group aggregate overrides and clears them with the view", () => {
@@ -117,17 +116,12 @@ describe("useTableUrlState", () => {
 
   it("applies defaults when the URL is empty", () => {
     const { result } = renderWith("", {
-      defaults: { limit: 10, sortBy: "createdAt", sortDir: "asc" },
+      defaults: { limit: 10, sortLevels: [{ key: "createdAt", dir: "asc" }] },
     });
     expect(result.current.limit).toBe(10);
-    expect(result.current.sortBy).toBe("createdAt");
-    expect(result.current.sortDir).toBe("asc");
-  });
-
-  it("defaults.sortBy alone sorts ascending (no broken tri-state)", () => {
-    const { result } = renderWith("", { defaults: { sortBy: "name" } });
-    expect(result.current.sortBy).toBe("name");
-    expect(result.current.sortDir).toBe("asc");
+    expect(result.current.sortLevels).toEqual([
+      { key: "createdAt", dir: "asc" },
+    ]);
   });
 
   it("applies default extra filters and lets URL values override them", () => {
@@ -176,19 +170,12 @@ describe("useTableUrlState", () => {
     expect(adapter.getSearch()).toBe("atv=1");
   });
 
-  it("setSort writes both keys and clears them with undefined", () => {
+  it("setSortLevels writes the sort and clears it with an empty list", () => {
     const { result, adapter } = renderWith();
-    act(() => result.current.setSort("name", "desc"));
-    expect(adapter.getSearch()).toContain("sortBy=name");
-    expect(adapter.getSearch()).toContain("sortDir=desc");
-    act(() => result.current.setSort(undefined));
+    act(() => result.current.setSortLevels([{ key: "name", dir: "desc" }]));
+    expect(adapter.getSearch()).toContain("sort=name%3Adesc");
+    act(() => result.current.setSortLevels([]));
     expect(adapter.getSearch()).toBe("atv=1");
-  });
-
-  it("setSort defaults the direction to asc", () => {
-    const { result, adapter } = renderWith();
-    act(() => result.current.setSort("name"));
-    expect(adapter.getSearch()).toContain("sortDir=asc");
   });
 
   it("setExtra / setExtras round-trip and clearAll wipes state", () => {
@@ -328,8 +315,7 @@ describe("useTableUrlState", () => {
       );
       expect(result.current.page).toBe(2);
       expect(result.current.search).toBe("foo");
-      expect(result.current.sortBy).toBe("name");
-      expect(result.current.sortDir).toBe("desc");
+      expect(result.current.sortLevels).toEqual([{ key: "name", dir: "desc" }]);
       expect(result.current.extra).toEqual({ team: ["Core"] });
     });
 
@@ -339,14 +325,14 @@ describe("useTableUrlState", () => {
         arrayExtraKeys: ["team"],
       });
       act(() => result.current.setSearch("hi"));
-      act(() => result.current.setSort("name", "asc"));
+      act(() => result.current.setSortLevels([{ key: "name", dir: "asc" }]));
       act(() => result.current.setExtra("team", ["Core"]));
-      // Page last — setSort/setExtra reset it, mirroring the real flow.
+      // Page last — setSortLevels/setExtra reset it, mirroring the real flow.
       act(() => result.current.setPage(3));
       const url = adapter.getSearch();
       expect(url).toContain("left.q=hi");
       expect(url).toContain("left.page=3");
-      expect(url).toContain("left.sortBy=name");
+      expect(url).toContain("left.sort=name%3A");
       expect(url).toContain("left.f_team=Core");
       // The other table's params survive untouched.
       expect(url).toContain("right.q=keep");
@@ -373,11 +359,10 @@ describe("useTableUrlState", () => {
 
     it("clearing a defaulted sort sticks instead of resurrecting it", () => {
       const { result } = renderWith("", {
-        defaults: { sortBy: "name", sortDir: "desc" },
+        defaults: { sortLevels: [{ key: "name", dir: "desc" }] },
       });
-      act(() => result.current.setSort(undefined));
-      expect(result.current.sortBy).toBeUndefined();
-      expect(result.current.sortDir).toBeUndefined();
+      act(() => result.current.setSortLevels([]));
+      expect(result.current.sortLevels).toEqual([]);
     });
 
     it("removing a defaulted extra filter sticks (chip ✕ stays removed)", () => {
@@ -399,11 +384,15 @@ describe("useTableUrlState", () => {
 
     it("clearAll clears defaulted search/sort/extra for good", () => {
       const { result } = renderWith("", {
-        defaults: { search: "ada", sortBy: "name", extra: { team: "Core" } },
+        defaults: {
+          search: "ada",
+          sortLevels: [{ key: "name", dir: "asc" }],
+          extra: { team: "Core" },
+        },
       });
       act(() => result.current.clearAll());
       expect(result.current.search).toBe("");
-      expect(result.current.sortBy).toBeUndefined();
+      expect(result.current.sortLevels).toEqual([]);
       expect(result.current.extra).toEqual({});
     });
 
@@ -444,7 +433,7 @@ describe("clearExtras", () => {
     expect(result.current.extra).toEqual({});
     expect(result.current.page).toBe(1);
     expect(result.current.search).toBe("li");
-    expect(result.current.sortBy).toBe("name");
+    expect(result.current.sortLevels[0]?.key).toBe("name");
   });
 
   it("setFilterTree writes a versioned ft param; clearAll drops it", () => {
@@ -492,8 +481,9 @@ describe("multi-sort chain", () => {
       { key: "name", dir: "desc" },
       { key: "team", dir: "asc" },
     ]);
-    // Single-sort params dropped once a chain exists.
+    // The older pair of params is dropped once the sort changes.
     expect(adapter.getSearch()).not.toContain("sortBy");
+    expect(adapter.getSearch()).not.toContain("sortDir");
     act(() => result.current.toggleSortLevel("age"));
     act(() => result.current.toggleSortLevel("team"));
     expect(result.current.sortLevels).toEqual([
@@ -525,13 +515,12 @@ describe("multi-sort chain", () => {
     const { result } = renderHook(() =>
       useTableUrlState({
         urlAdapter: adapter,
-        defaults: { sortBy: "name", sortDir: "desc" },
+        defaults: { sortLevels: [{ key: "name", dir: "desc" }] },
       })
     );
     act(() => result.current.toggleSortLevel("name"));
     expect(result.current.sortLevels).toEqual([]);
-    expect(result.current.sortBy).toBeUndefined();
-    expect(adapter.getSearch()).toContain("sortBy=");
+    expect(adapter.getSearch()).toContain("sort=");
   });
 
   it("a plain sort after a chain resets to one level", () => {
@@ -540,9 +529,8 @@ describe("multi-sort chain", () => {
       useTableUrlState({ urlAdapter: adapter })
     );
     act(() => result.current.toggleSortLevel("team"));
-    act(() => result.current.setSort("age", "asc"));
-    expect(result.current.sortLevels).toEqual([]);
-    expect(result.current.sortBy).toBe("age");
+    act(() => result.current.setSortLevels([{ key: "age", dir: "asc" }]));
+    expect(result.current.sortLevels).toEqual([{ key: "age", dir: "asc" }]);
   });
 
   it("round-trips the chain through the URL", () => {
@@ -577,15 +565,14 @@ describe("multi-sort chain", () => {
     expect(adapter.getSearch()).not.toContain("sort");
   });
 
-  it("a plain setSort resets an active chain (clicks never look dead)", () => {
+  it("a sort by one column replaces an active chain (clicks never look dead)", () => {
     const adapter = createMemoryAdapter("sort=name%3Aasc,age%3Adesc");
     const { result } = renderHook(() =>
       useTableUrlState({ urlAdapter: adapter })
     );
     expect(result.current.sortLevels).toHaveLength(2);
-    act(() => result.current.setSort("city", "asc"));
-    expect(result.current.sortLevels).toEqual([]);
-    expect(result.current.sortBy).toBe("city");
-    expect(adapter.getSearch()).not.toContain("sort=");
+    act(() => result.current.setSortLevels([{ key: "city", dir: "asc" }]));
+    expect(result.current.sortLevels).toEqual([{ key: "city", dir: "asc" }]);
+    expect(adapter.getSearch()).toContain("sort=city%3Aasc");
   });
 });

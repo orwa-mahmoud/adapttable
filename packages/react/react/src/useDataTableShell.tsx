@@ -276,8 +276,6 @@ export function useDataTableShell<TRow>(
     page: chrome.source.page,
     limit: chrome.source.limit,
     paged: chrome.source.paginationMode === "paged",
-    sortBy: chrome.source.sortBy,
-    sortDir: chrome.source.sortDir,
     sortLevels: chrome.source.sortLevels,
     columnName: (key) => sortedColumnName(chrome.allColumns, key),
   });

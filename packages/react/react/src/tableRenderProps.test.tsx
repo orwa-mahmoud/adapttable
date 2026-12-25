@@ -848,8 +848,7 @@ describe("useVirtualChromeBodyData load-more wiring", () => {
       limit: 2,
       defaultLimit: 2,
       search: "",
-      sortBy: undefined,
-      sortDir: undefined,
+      sortLevels: [],
       groupBy: [],
       extra: {},
       isLoading: false,
@@ -860,9 +859,8 @@ describe("useVirtualChromeBodyData load-more wiring", () => {
       paginationMode: "infinite" as const,
       setPage: vi.fn(),
       setLimit: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
       setGroupBy: vi.fn(),
-      sortLevels: [],
       toggleSortLevel: vi.fn(),
       setSearch: vi.fn(),
       setExtra: vi.fn(),
@@ -899,8 +897,7 @@ function mockSource(over: Record<string, unknown> = {}) {
     limit: 2,
     defaultLimit: 2,
     search: "",
-    sortBy: undefined,
-    sortDir: undefined,
+    sortLevels: [],
     groupBy: [],
     extra: {},
     isLoading: false,
@@ -911,9 +908,8 @@ function mockSource(over: Record<string, unknown> = {}) {
     paginationMode: "infinite" as const,
     setPage: vi.fn(),
     setLimit: vi.fn(),
-    setSort: vi.fn(),
+    setSortLevels: vi.fn(),
     setGroupBy: vi.fn(),
-    sortLevels: [],
     toggleSortLevel: vi.fn(),
     setSearch: vi.fn(),
     setExtra: vi.fn(),
@@ -1146,6 +1142,7 @@ describe("multi-sort headers", () => {
         accessor: (r: Row) => r.name,
         sortable: true,
       },
+      { key: "id", header: "Id", sortable: true },
     ];
     const { result } = renderHook(() => {
       const source = useFrontendData<Row>({
@@ -1162,13 +1159,18 @@ describe("multi-sort headers", () => {
       });
     });
     const col = result.current.table.columns[0]!;
-    const btn = () =>
-      result.current.table.getSortButtonProps(col) as {
+    const other = result.current.table.columns[1]!;
+    const btn = (of = col) =>
+      result.current.table.getSortButtonProps(of) as {
         onClick: (e?: { shiftKey?: boolean }) => void;
         "data-sort-index"?: number;
       };
     act(() => btn().onClick({ shiftKey: true }));
+    // One sorted column has no order to show.
+    expect(btn()["data-sort-index"]).toBeUndefined();
+    act(() => btn(other).onClick({ shiftKey: true }));
     expect(btn()["data-sort-index"]).toBe(1);
+    expect(btn(other)["data-sort-index"]).toBe(2);
     // Header cells reflect the chain too (aria-sort + badge index).
     const cell = result.current.table.getHeaderCellProps(col) as {
       "aria-sort"?: string;
@@ -1179,9 +1181,11 @@ describe("multi-sort headers", () => {
     act(() => btn().onClick({ shiftKey: true }));
     act(() => btn().onClick({ shiftKey: true }));
     expect(btn()["data-sort-index"]).toBeUndefined();
-    // Plain click takes the single-sort path.
+    // A plain click sorts by that column alone.
     act(() => btn().onClick({}));
-    expect(result.current.table.source ?? true).toBeTruthy();
+    expect(result.current.table.source.sortLevels).toEqual([
+      { key: "name", dir: "asc" },
+    ]);
   });
 
   it("a disabled (unsortable) header ignores clicks entirely", () => {

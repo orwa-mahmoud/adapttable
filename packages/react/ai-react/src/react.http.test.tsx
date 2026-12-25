@@ -27,6 +27,7 @@ import { tableAgent } from "./react";
 
 type TurnResult = Awaited<ReturnType<typeof runAgentHttpTurn>>;
 type Query = NonNullable<TableRuntimeView["query"]>;
+type SortLevel = NonNullable<Query["sortLevels"]>[number];
 
 interface Row {
   id: string;
@@ -112,14 +113,14 @@ function ServerPublisher({
 }: {
   state: {
     search: string;
-    sortBy?: string;
+    sortLevels?: readonly SortLevel[];
     setSearch?: (value: string) => void;
   };
 }) {
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState<string>();
+  const [sortLevels, setSortLevels] = useState<readonly SortLevel[]>([]);
   state.search = search;
-  state.sortBy = sortBy;
+  state.sortLevels = sortLevels;
   state.setSearch = setSearch;
   usePublishTableRuntime({
     rows: () => ROWS,
@@ -133,12 +134,11 @@ function ServerPublisher({
         page: 1,
         limit: 10,
         search,
-        sortBy,
-        sortDir: sortBy ? "desc" : undefined,
+        sortLevels,
         setPage: () => undefined,
         setLimit: () => undefined,
         setSearch,
-        setSort: (key) => setSortBy(key),
+        setSortLevels,
       },
     }),
   });
@@ -148,7 +148,7 @@ function ServerPublisher({
 async function mountedServer() {
   const state: {
     search: string;
-    sortBy?: string;
+    sortLevels?: readonly SortLevel[];
     setSearch?: (value: string) => void;
   } = { search: "" };
   let session: AgentSession | undefined;
@@ -202,8 +202,8 @@ describe("an HTTP turn over the live React binding", () => {
               },
               {
                 id: "sort-salary",
-                name: "view.setSort",
-                args: { key: "salary", dir: "desc" },
+                name: "view.setSortLevels",
+                args: { levels: [{ key: "salary", dir: "desc" }] },
               },
             ],
           }),
@@ -221,8 +221,7 @@ describe("an HTTP turn over the live React binding", () => {
     ]);
     expect(readerQuery(live)).toMatchObject({
       search: "ada",
-      sortBy: "salary",
-      sortDir: "desc",
+      sortLevels: [{ key: "salary", dir: "desc" }],
     });
   });
 
@@ -245,8 +244,8 @@ describe("an HTTP turn over the live React binding", () => {
               },
               {
                 id: "server-sort-salary",
-                name: "view.setSort",
-                args: { key: "salary", dir: "desc" },
+                name: "view.setSortLevels",
+                args: { levels: [{ key: "salary", dir: "desc" }] },
               },
             ],
           }),
@@ -256,7 +255,7 @@ describe("an HTTP turn over the live React binding", () => {
     expect(result.results.map((entry) => entry.ok)).toEqual([true, true]);
     expect(readerQuery(live)).toMatchObject({
       search: "ada",
-      sortBy: "salary",
+      sortLevels: [{ key: "salary", dir: "desc" }],
     });
   });
 
@@ -277,8 +276,8 @@ describe("an HTTP turn over the live React binding", () => {
             toolCalls: [
               {
                 id: "sort-after-reader",
-                name: "view.setSort",
-                args: { key: "salary", dir: "desc" },
+                name: "view.setSortLevels",
+                args: { levels: [{ key: "salary", dir: "desc" }] },
               },
             ],
           });
@@ -288,7 +287,7 @@ describe("an HTTP turn over the live React binding", () => {
 
     expect(result.results[0]?.error?.code).toBe("revision-mismatch");
     expect(readerQuery(live).search).toBe("grace");
-    expect(readerQuery(live).sortBy).toBeUndefined();
+    expect(readerQuery(live).sortLevels ?? []).toEqual([]);
   });
 
   it("bumps and checks a server query revision with no neutral engine", async () => {
@@ -306,8 +305,8 @@ describe("an HTTP turn over the live React binding", () => {
             toolCalls: [
               {
                 id: "server-sort-after-reader",
-                name: "view.setSort",
-                args: { key: "salary", dir: "desc" },
+                name: "view.setSortLevels",
+                args: { levels: [{ key: "salary", dir: "desc" }] },
               },
             ],
           });
@@ -318,7 +317,7 @@ describe("an HTTP turn over the live React binding", () => {
     expect(result.results[0]?.error?.code).toBe("revision-mismatch");
     expect(session.manifest().viewRevision).toBeGreaterThan(opening);
     expect(state.search).toBe("grace");
-    expect(state.sortBy).toBeUndefined();
+    expect(state.sortLevels).toEqual([]);
   });
 
   it("refuses the reply when the table was edited during the model call", async () => {
@@ -337,8 +336,8 @@ describe("an HTTP turn over the live React binding", () => {
             toolCalls: [
               {
                 id: "sort-stale",
-                name: "view.setSort",
-                args: { key: "salary", dir: "desc" },
+                name: "view.setSortLevels",
+                args: { levels: [{ key: "salary", dir: "desc" }] },
               },
             ],
           });
@@ -350,7 +349,7 @@ describe("an HTTP turn over the live React binding", () => {
     expect(result.results[0]?.error?.code).toBe("revision-mismatch");
     // The person's search stands, and nothing was written over it.
     expect(readerQuery(live).search).toBe("grace");
-    expect(readerQuery(live).sortBy).toBeUndefined();
+    expect(readerQuery(live).sortLevels ?? []).toEqual([]);
   });
 
   it("leaves a rerender that changed nothing out of the way", async () => {

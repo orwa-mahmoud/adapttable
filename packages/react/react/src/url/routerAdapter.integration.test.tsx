@@ -83,9 +83,9 @@ describe("a router's adapter, rebuilt for each address", () => {
     expect(result.current.state.search).toBe("bea");
     expect(result.current.layout.layout.hidden).toEqual(["email"]);
     act(() => {
-      result.current.state.setSort("name", "desc");
+      result.current.state.setSortLevels([{ key: "name", dir: "desc" }]);
     });
-    expect(result.current.router.search).toContain("sortBy=name");
+    expect(result.current.router.search).toContain("sort=name%3A");
     expect(result.current.router.search).toContain("colHide=email");
   });
 
@@ -95,7 +95,9 @@ describe("a router's adapter, rebuilt for each address", () => {
     }: {
       readonly urlAdapter: UrlStateAdapter;
     }) {
-      return <output>{useTableUrlState({ urlAdapter }).sortBy}</output>;
+      return (
+        <output>{useTableUrlState({ urlAdapter }).sortLevels[0]?.key}</output>
+      );
     });
     function Table() {
       const router = useRouter("sortBy=name");

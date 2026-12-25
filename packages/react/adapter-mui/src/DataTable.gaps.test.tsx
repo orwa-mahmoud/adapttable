@@ -117,7 +117,7 @@ describe("MUI gaps", () => {
     fireEvent.mouseDown(screen.getByLabelText("Sort by"));
     const listbox = screen.getByRole("listbox");
     fireEvent.click(within(listbox).getByText("Name"));
-    expect(adapter.getSearch()).toContain("sortBy=name");
+    expect(adapter.getSearch()).toContain("sort=name%3A");
   });
 
   it("rows-per-page select commits a new limit (paged mode)", () => {
