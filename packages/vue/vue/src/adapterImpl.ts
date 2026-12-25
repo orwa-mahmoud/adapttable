@@ -304,6 +304,8 @@ export {
   createKitDeclaredFilters,
   createKitFilters,
 } from "./filters/kitFilters";
+export type { FiltersPanelKit } from "./filters/kitFiltersPanel";
+export { createKitFiltersPanel } from "./filters/kitFiltersPanel";
 export type { GroupRowChromeProps } from "./grouping/groupRowChrome";
 export { GroupRowChrome } from "./grouping/groupRowChrome";
 export {
