@@ -764,6 +764,8 @@ export {
   commandDialogFrame,
   commandDialogOpener,
 } from "./actions/commandDialog";
+export type { KitCommandPaletteParts } from "./actions/kitCommandPalette";
+export { createKitCommandPalette } from "./actions/kitCommandPalette";
 export type {
   ContextMenuParts,
   ContextMenuSession,

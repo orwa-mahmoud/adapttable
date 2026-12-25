@@ -1,53 +1,27 @@
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
-  type ActionPresentation,
   COMMAND_PALETTE_CONTROL,
-  CommandPaletteChrome,
-  type CommandPaletteModel,
+  createKitCommandPalette,
   extendFeature,
   slotRender,
 } from "@adapttable/vue/adapter";
 import { commandPalette as bindingCommandPalette } from "@adapttable/vue/features";
-import { defineComponent, h } from "vue";
+import { h } from "vue";
 
 import {
   vuesticActionButton,
   vuesticPaletteSlots,
 } from "./actions/vuesticRemainingControls";
-const VuesticCommandPaletteControl = defineComponent(
-  (props: ActionPresentation & { readonly model: CommandPaletteModel }) => {
-    const slots = vuesticPaletteSlots(
-      () => props.classNames ?? {},
-      () => props.container,
-      () => props.dir
-    );
-    return () => [
-      props.model.button
-        ? vuesticActionButton({
-            label: props.labels.commandPalette,
-            attrs: {
-              type: "button",
-              "data-adapttable-part": "command-palette-button",
-              "aria-haspopup": "dialog",
-              "aria-expanded": props.model.open,
-              class: props.classNames?.commandPaletteButton,
-              onClick: props.model.show,
-            },
-          })
-        : null,
-      h(CommandPaletteChrome, {
-        commands: props.model.commands,
-        open: props.model.open,
-        onClose: props.model.close,
-        labels: props.labels,
-        className: props.classNames?.commandPalette,
-        slots,
-      }),
-    ];
-  },
+const VuesticCommandPaletteControl = /* @__PURE__ */ createKitCommandPalette(
+  "VuesticCommandPaletteControl",
   {
-    name: "VuesticCommandPaletteControl",
-    props: ["model", "labels", "dir", "container", "classNames"],
+    useSlots: (props) =>
+      vuesticPaletteSlots(
+        () => props.classNames ?? {},
+        () => props.container,
+        () => props.dir
+      ),
+    button: (attrs, label) => vuesticActionButton({ attrs, label }),
   }
 );
 export function commandPalette(

@@ -1,10 +1,7 @@
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
-  type ActionPresentation,
   COMMAND_PALETTE_CONTROL,
-  CommandPaletteChrome,
-  type CommandPaletteModel,
-  type CommandPaletteSlots,
+  createKitCommandPalette,
   extendFeature,
   managedCommandPaletteSurface,
   slotRender,
@@ -12,14 +9,15 @@ import {
 } from "@adapttable/vue/adapter";
 import { commandPalette as bindingCommandPalette } from "@adapttable/vue/features";
 import { ark } from "@ark-ui/vue/factory";
-import { defineComponent, h } from "vue";
+import { h } from "vue";
 
 import { ArkCommandDialog } from "./actions/CommandDialog";
 import { arkButton, arkInput } from "./controls/basic";
 
-const CommandPaletteControl = defineComponent(
-  (props: ActionPresentation & { readonly model: CommandPaletteModel }) => {
-    const slots: CommandPaletteSlots = {
+const CommandPaletteControl = /* @__PURE__ */ createKitCommandPalette(
+  "ArkCommandPaletteControl",
+  {
+    useSlots: (props) => ({
       Surface: managedCommandPaletteSurface((control) =>
         h(ArkCommandDialog, {
           ...control,
@@ -60,33 +58,8 @@ const CommandPaletteControl = defineComponent(
           },
           message
         ),
-    };
-    return () => [
-      props.model.button
-        ? arkButton(
-            {
-              "data-adapttable-part": "command-palette-button",
-              "aria-haspopup": "dialog",
-              "aria-expanded": props.model.open,
-              class: props.classNames?.commandPaletteButton,
-              onClick: props.model.show,
-            },
-            props.labels.commandPalette
-          )
-        : null,
-      h(CommandPaletteChrome, {
-        commands: props.model.commands,
-        open: props.model.open,
-        onClose: props.model.close,
-        labels: props.labels,
-        className: props.classNames?.commandPalette,
-        slots,
-      }),
-    ];
-  },
-  {
-    name: "ArkCommandPaletteControl",
-    props: ["model", "labels", "dir", "classNames", "container"],
+    }),
+    button: arkButton,
   }
 );
 

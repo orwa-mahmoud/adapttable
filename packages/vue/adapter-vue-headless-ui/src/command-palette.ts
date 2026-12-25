@@ -1,25 +1,23 @@
 import type { StaticTableFeature } from "@adapttable/vue";
 import {
-  type ActionPresentation,
   COMMAND_PALETTE_CONTROL,
-  CommandPaletteChrome,
-  type CommandPaletteModel,
-  type CommandPaletteSlots,
+  createKitCommandPalette,
   extendFeature,
   managedCommandPaletteSurface,
   slotRender,
   toVueAttrs,
 } from "@adapttable/vue/adapter";
 import { commandPalette as bindingCommandPalette } from "@adapttable/vue/features";
-import { defineComponent, h } from "vue";
+import { h } from "vue";
 
 import { HeadlessCommandDialog } from "./actions/CommandDialog";
 import { headlessButton, headlessInput } from "./controls/basic";
 import { HeadlessPrimitive } from "./controls/primitive";
 
-const CommandPaletteControl = defineComponent(
-  (props: ActionPresentation & { readonly model: CommandPaletteModel }) => {
-    const slots: CommandPaletteSlots = {
+const CommandPaletteControl = /* @__PURE__ */ createKitCommandPalette(
+  "HeadlessCommandPaletteControl",
+  {
+    useSlots: (props) => ({
       Surface: managedCommandPaletteSurface((control) =>
         h(HeadlessCommandDialog, {
           ...control,
@@ -58,33 +56,8 @@ const CommandPaletteControl = defineComponent(
           },
           message
         ),
-    };
-    return () => [
-      props.model.button
-        ? headlessButton(
-            {
-              "data-adapttable-part": "command-palette-button",
-              "aria-haspopup": "dialog",
-              "aria-expanded": props.model.open,
-              class: props.classNames?.commandPaletteButton,
-              onClick: props.model.show,
-            },
-            props.labels.commandPalette
-          )
-        : null,
-      h(CommandPaletteChrome, {
-        commands: props.model.commands,
-        open: props.model.open,
-        onClose: props.model.close,
-        labels: props.labels,
-        className: props.classNames?.commandPalette,
-        slots,
-      }),
-    ];
-  },
-  {
-    name: "HeadlessCommandPaletteControl",
-    props: ["model", "labels", "dir", "classNames", "container"],
+    }),
+    button: headlessButton,
   }
 );
 
