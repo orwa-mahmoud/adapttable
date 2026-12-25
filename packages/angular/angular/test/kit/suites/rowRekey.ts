@@ -323,7 +323,7 @@ export function rowRekeyTests(
         ]);
         const names = () =>
           [...document.querySelectorAll<HTMLElement>("tr[data-row-id]")].map(
-            (row) => row.dataset["rowId"]
+            (row) => row.dataset.rowId
           );
         expect(names()).toEqual(["1", "11", "2"]);
         await rekey();
