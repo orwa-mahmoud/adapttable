@@ -13,6 +13,7 @@ import {
 import {
   composerInput,
   type FilterSurface,
+  type FilterSurfacePanel,
   keepTableControls,
   menuListKey,
   rowReorderControls,
@@ -166,14 +167,18 @@ describe("a kit's table elements", () => {
 });
 
 describe("the filter panel every kit draws", () => {
-  function panel(parent?: HTMLElement) {
+  function panel(
+    parent?: HTMLElement,
+    own?: Partial<FilterSurfacePanel>,
+    asked?: { readonly modal?: boolean; readonly container?: HTMLElement }
+  ) {
     const anchor = document.createElement("button");
     (parent ?? document.body).append(anchor);
     const open: Ref<boolean> = ref(true);
     let surface: FilterSurface | undefined;
     const element = shallowRef<HTMLElement | null>(null);
     mount(() => {
-      const own = useFilterSurface(
+      const session = useFilterSurface(
         {
           get open() {
             return open.value;
@@ -181,15 +186,16 @@ describe("the filter panel every kit draws", () => {
           anchor,
           label: "Filters",
           dir: "ltr",
-          modal: false,
+          modal: asked?.modal ?? false,
+          container: asked?.container,
           onClose: () => {
             open.value = false;
           },
           children: null,
         },
-        { panel: () => element.value, root: ".kit-drawer" }
+        { panel: () => element.value, root: ".kit-drawer", ...own }
       );
-      surface = own;
+      surface = session;
       return () =>
         open.value
           ? h("div", { class: "kit-drawer", tabindex: -1 }, [
@@ -200,7 +206,7 @@ describe("the filter panel every kit draws", () => {
                   ref: (node) => {
                     if (node instanceof HTMLElement) element.value = node;
                   },
-                  onKeydown: own.keydown,
+                  onKeydown: session.keydown,
                 },
                 [h("input")]
               ),
@@ -256,6 +262,111 @@ describe("the filter panel every kit draws", () => {
       })
     );
     expect(open.value).toBe(false);
+  });
+
+  const escape = (target: Element, handled = false) => {
+    const event = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    if (handled) event.preventDefault();
+    target.dispatchEvent(event);
+  };
+
+  it("takes the focus from its button, and leaves a field the reader chose", async () => {
+    const { anchor, surface } = panel();
+    await settle();
+    anchor.focus();
+    surface.focusPanel();
+    expect(document.activeElement).toBe(part(document, "section"));
+    const field = part<HTMLInputElement>(document, "input");
+    field.focus();
+    surface.focusPanel();
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("takes no focus once it is closed", async () => {
+    const { anchor, open, surface } = panel();
+    await settle();
+    open.value = false;
+    anchor.focus();
+    surface.focusPanel();
+    expect(document.activeElement).toBe(anchor);
+  });
+
+  it("leaves the focus alone when it is opened again at once", async () => {
+    const { open } = panel();
+    await settle();
+    const field = part<HTMLInputElement>(document, "input");
+    field.focus();
+    open.value = false;
+    open.value = true;
+    await settle();
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("closes on an Escape from a closed list, and lets an open list have it", async () => {
+    const { open, surface } = panel();
+    await settle();
+    const list = part<HTMLInputElement>(document, "input");
+    // The library's own list stops the key before it reaches the panel.
+    list.addEventListener("keydown", surface.captureKeydown);
+    list.setAttribute("role", "combobox");
+    list.setAttribute("aria-expanded", "true");
+    const capture = new KeyboardEvent("keydown", { key: "Escape" });
+    list.dispatchEvent(capture);
+    expect(open.value).toBe(true);
+    list.setAttribute("aria-expanded", "false");
+    list.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(open.value).toBe(false);
+  });
+
+  it("keeps an Escape that a control inside it has used", async () => {
+    const outside = vi.fn();
+    document.body.addEventListener("keydown", outside);
+    cleanup.push(() => document.body.removeEventListener("keydown", outside));
+    const { open } = panel();
+    await settle();
+    escape(part(document, "input"), true);
+    expect(open.value).toBe(true);
+    // A dialog around the table must not close on it either.
+    expect(outside).not.toHaveBeenCalled();
+  });
+
+  it("keeps Tab inside a modal panel", async () => {
+    const trapTab = vi.fn((event: KeyboardEvent) => event.key === "Tab");
+    const { open } = panel(undefined, { trapTab }, { modal: true });
+    await settle();
+    const field = part(document, "input");
+    field.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Tab", bubbles: true })
+    );
+    expect(trapTab).toHaveReturnedWith(true);
+    expect(trapTab.mock.calls[0]?.[0].key).toBe("Tab");
+    expect(open.value).toBe(true);
+    escape(field);
+    expect(open.value).toBe(false);
+  });
+
+  it("leaves focus and Escape to a library that manages both", async () => {
+    const { anchor, open } = panel(undefined, { managed: () => true });
+    await settle();
+    anchor.focus();
+    escape(anchor);
+    expect(open.value).toBe(true);
+    part<HTMLInputElement>(document, "input").focus();
+    open.value = false;
+    await settle();
+    expect(document.activeElement).not.toBe(anchor);
+  });
+
+  it("mounts where the table says", async () => {
+    const container = document.createElement("div");
+    expect(panel(undefined, undefined, { container }).surface.container()).toBe(
+      container
+    );
+    expect(panel().surface.container()).toBeUndefined();
   });
 });
 
