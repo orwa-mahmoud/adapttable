@@ -265,24 +265,18 @@ function AssistantWindow({
  */
 function AssistantLanguageChip({
   label,
-  value,
-  options,
   part,
-  className,
   onChange,
-  disabled,
+  ...chooser
 }: Readonly<TableAssistantLanguageChipProps>) {
   return (
     <NativeSelect
       size="1"
       width="7.5rem"
-      className={className}
       aria-label={label}
       data-adapttable-part={part}
-      value={value}
-      disabled={disabled}
-      options={options}
       onValueChange={onChange}
+      {...chooser}
     />
   );
 }
