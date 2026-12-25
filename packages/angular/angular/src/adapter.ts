@@ -113,6 +113,7 @@ export {
 export {
   AdaptBootstrapCommandInput,
   AdaptBootstrapCommandItem,
+  AdaptBootstrapCommandPaletteButton,
 } from "./bootstrap/commandControls";
 export {
   AdaptBootstrapBatchEditButton,

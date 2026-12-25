@@ -1,10 +1,16 @@
 /** The command palette's search box and rows, as both Bootstrap kits draw them. */
+import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, it, vi } from "vitest";
 
 import {
+  ADAPTTABLE_PALETTE_OPEN,
+  type PaletteOpenState,
+} from "../actions/paletteState";
+import {
   AdaptBootstrapCommandInput,
   AdaptBootstrapCommandItem,
+  AdaptBootstrapCommandPaletteButton,
 } from "./commandControls";
 
 it("hands the palette its box, and each key typed in it", async () => {
@@ -67,4 +73,27 @@ it("marks the highlighted command, and runs it on a press", async () => {
   await fixture.whenStable();
   expect(row.disabled).toBe(true);
   expect(row.classList).not.toContain("active");
+});
+
+it("opens the palette from the toolbar, once a table has one", async () => {
+  const setOpen = vi.fn();
+  const palette = signal<PaletteOpenState | null>(null);
+  TestBed.configureTestingModule({
+    providers: [{ provide: ADAPTTABLE_PALETTE_OPEN, useValue: palette }],
+  });
+  const fixture = TestBed.createComponent(AdaptBootstrapCommandPaletteButton);
+  fixture.componentRef.setInput("props", {
+    labels: { commandPalette: "Commands" },
+  });
+  await fixture.whenStable();
+  const button = () =>
+    (fixture.nativeElement as HTMLElement).querySelector("button");
+  expect(button()).toBeNull();
+
+  palette.set({ open: false, setOpen });
+  await fixture.whenStable();
+  expect(button()?.textContent.trim()).toBe("Commands");
+  expect(button()?.getAttribute("aria-expanded")).toBe("false");
+  button()!.click();
+  expect(setOpen).toHaveBeenCalledExactlyOnceWith(true);
 });

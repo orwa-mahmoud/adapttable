@@ -1,8 +1,10 @@
-/** The command palette's search box and rows, as both Bootstrap kits draw them. */
+/** The command palette's search box, rows and toolbar button, as both Bootstrap kits draw them. */
+import type { ToolbarEntrySlotProps } from "@adapttable/core/binding";
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
 } from "@angular/core";
 
@@ -11,6 +13,7 @@ import {
   type CommandInputSlotProps,
   type CommandItemSlotProps,
 } from "../actions/kitCommandPaletteShared";
+import { ADAPTTABLE_PALETTE_OPEN } from "../actions/paletteState";
 
 /** The palette's search box. @public */
 @Component({
@@ -71,4 +74,30 @@ export class AdaptBootstrapCommandInput {
 export class AdaptBootstrapCommandItem {
   /** The row's props. */
   readonly props = input.required<CommandItemSlotProps>();
+}
+
+/** A toolbar control that opens the palette. @public */
+@Component({
+  selector: "adapt-command-palette-button",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (open?.(); as state) {
+      <button
+        class="btn btn-outline-secondary btn-sm"
+        type="button"
+        data-adapttable-part="command-palette-button"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="state.open"
+        (click)="state.setOpen(true)"
+      >
+        {{ props().labels.commandPalette }}
+      </button>
+    }
+  `,
+})
+export class AdaptBootstrapCommandPaletteButton {
+  /** The toolbar's props. */
+  readonly props = input.required<ToolbarEntrySlotProps>();
+  /** The palette, when one is armed. */
+  readonly open = inject(ADAPTTABLE_PALETTE_OPEN, { optional: true });
 }

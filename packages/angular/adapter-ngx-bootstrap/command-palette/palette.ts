@@ -7,12 +7,10 @@ import {
   AdaptBootstrapCommandItem,
   AdaptCommandEmpty,
   AdaptCommandPaletteChrome,
-  ADAPTTABLE_PALETTE_OPEN,
   type CommandPaletteInjectOptions,
   type CommandPaletteSlots,
   type CommandPaletteSurfaceProps,
   injectCommandPalette,
-  type ToolbarEntrySlotProps,
 } from "@adapttable/angular/adapter";
 import { ɵbootstrapModal as bootstrapModal } from "@adapttable/ngx-bootstrap";
 import { NgTemplateOutlet } from "@angular/common";
@@ -25,6 +23,8 @@ import {
   type TemplateRef,
   viewChild,
 } from "@angular/core";
+
+export { AdaptBootstrapCommandPaletteButton as AdaptCommandPaletteButton } from "@adapttable/angular/adapter";
 
 let nextPaletteId = 0;
 
@@ -101,30 +101,4 @@ export class AdaptCommandPaletteLive {
   readonly palette = injectCommandPalette(this.props);
   /** The kit's input, rows and empty line. */
   readonly slots = SLOTS;
-}
-
-/** A toolbar control that opens the palette. */
-@Component({
-  selector: "adapt-command-palette-button",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (open?.(); as state) {
-      <button
-        class="btn btn-outline-secondary btn-sm"
-        type="button"
-        data-adapttable-part="command-palette-button"
-        aria-haspopup="dialog"
-        [attr.aria-expanded]="state.open"
-        (click)="state.setOpen(true)"
-      >
-        {{ props().labels.commandPalette }}
-      </button>
-    }
-  `,
-})
-export class AdaptCommandPaletteButton {
-  /** The toolbar's props. */
-  readonly props = input.required<ToolbarEntrySlotProps>();
-  /** The palette, when one is armed. */
-  readonly open = inject(ADAPTTABLE_PALETTE_OPEN, { optional: true });
 }

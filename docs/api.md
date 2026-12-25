@@ -4140,7 +4140,8 @@ What both Bootstrap kits draw with Bootstrap's own classes comes as components, 
   `AdaptBootstrapSidePanelClose`.
 - Header filters: `AdaptBootstrapHeaderFilterSearch`, `AdaptBootstrapHeaderFilterSelect` and
   `AdaptBootstrapHeaderFilterRange`.
-- Command palette: `AdaptBootstrapCommandInput` and `AdaptBootstrapCommandItem`.
+- Command palette: `AdaptBootstrapCommandInput`, `AdaptBootstrapCommandItem` and
+  `AdaptBootstrapCommandPaletteButton`.
 - Assistant: `AdaptBootstrapAssistantBadge`, `AdaptBootstrapAssistantPanel` and
   `AdaptBootstrapAssistantWindow`.
 
