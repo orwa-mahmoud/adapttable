@@ -465,6 +465,23 @@ export const features = [rowActions(ACTIONS)];
     expect(issues[0]?.message).toContain("@adapttable/<kit>/row-actions");
   });
 
+  it("names a feature that fills the status strip without the kit's", () => {
+    const source = (
+      feature: string
+    ) => `import { slotRender, STATUS_BAR } from "@adapttable/angular/adapter";
+import { extendFeature } from "@adapttable/angular/features";
+export const strip = ${feature};
+`;
+    const own = migrate(source("mine([slotRender(STATUS_BAR, () => Mine)])"));
+    expect(own.changed).toBe(false);
+    expect(own.issues.map(({ line }) => line)).toEqual([3]);
+    expect(own.issues[0]?.message).toContain("extendFeature(statusBar()");
+    const extended = source(
+      "extendFeature(statusBar(), [slotRender(STATUS_BAR, () => Mine)])"
+    );
+    expect(migrate(extended).issues).toEqual([]);
+  });
+
   it("names a hand-made feature that selects rows", () => {
     const { issues } =
       migrate(`import { feature } from "@adapttable/angular/features";
