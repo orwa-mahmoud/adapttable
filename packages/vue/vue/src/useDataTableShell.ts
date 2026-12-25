@@ -75,6 +75,7 @@ import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
 import { missingCards } from "./features/missingCards";
 import { missingCode } from "./features/missingCode";
 import { missingColumnLayout } from "./features/missingColumnLayout";
+import { missingGrouping } from "./features/missingGrouping";
 import { missingSearch } from "./features/missingSearch";
 import {
   assertRequiredSlots,
@@ -612,6 +613,8 @@ export function useDataTableShell<TRow>(
       );
     if (layoutModel.value === undefined)
       devWarn(() => missingColumnLayout(resolved.value));
+    if (!composes("grouping", "grouping-panel"))
+      devWarn(() => missingGrouping(source.value));
   });
   const mergedActions = computed(() =>
     withRowPinActions({

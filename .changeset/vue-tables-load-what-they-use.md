@@ -31,3 +31,5 @@
   `columnLayout()` from the kit's `/column-layout` entry to a table that is given names and composes none.
 - A kit of your own gives its column-group toggle to `createAdapterCollapsibleColumnGroupsFeature()` in place of the
   `ColumnGroupToggle` control, and a kit that draws its own header hands it to `tableHeaderRows()`.
+- A table whose source asks for groups, or brings them, and that composes neither `grouping()` nor `groupingPanel()`
+  says so in development.

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { cards } from "../src/features/cards";
+import { grouping } from "../src/features/grouping";
 import { createAdapterSearchFeature } from "../src/features/search";
 import type { DataTableProps } from "../src/tableAdapterContracts";
 import { surfaceTable } from "./fixtures/surfaceTable";
@@ -84,4 +85,20 @@ it("draws the search field and says nothing with search()", async () => {
   );
   expect(field?.value).toBe("b");
   expect(said).not.toContain("search()");
+});
+
+it("draws the rows ungrouped and names grouping() for a source that asks for groups", async () => {
+  const { root, said } = await mount({ defaults: { groupBy: ["id"] } });
+  expect(root.querySelectorAll("tr[data-row-id]")).toHaveLength(2);
+  expect(said).toContain("source.groupBy");
+  expect(said).toContain("grouping()");
+  expect(said).toContain("/grouping");
+});
+
+it("says nothing of a source that asks for groups with grouping()", async () => {
+  const { said } = await mount({
+    defaults: { groupBy: ["id"] },
+    features: [grouping("id")],
+  });
+  expect(said).not.toContain("grouping()");
 });
