@@ -276,7 +276,7 @@ function tablesOf(
 }
 
 /** The kits a file imports from, each with its first statement. */
-function kitsOf(imports: readonly ImportStatement[]): KitImport[] {
+export function kitsOf(imports: readonly ImportStatement[]): KitImport[] {
   const kits = new Map<string, KitImport>();
   for (const statement of imports) {
     const adapter = KIT_ENTRY.exec(statement.from)?.[1];

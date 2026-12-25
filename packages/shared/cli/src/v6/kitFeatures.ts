@@ -5,13 +5,14 @@
 import type { Framework } from "../detect";
 import { importEdits, type ImportMoves } from "../importMigration";
 import { afterBracket } from "../sourceText";
-import type { MigrationStep, OpenUsage } from "../steps";
-import { readTables, SCOPE } from "../tables";
+import type { MigrationStep, OpenUsage, StepResult } from "../steps";
+import { type HostFile, type KitImport, kitsOf, SCOPE } from "../tables";
 
 /** The kit entry that serves each such feature, by framework. */
 const KIT_FEATURES: Readonly<
   Partial<Record<Framework, Readonly<Record<string, string>>>>
 > = {
+  react: { rowActions: "row-actions", rowPinning: "row-pinning" },
   angular: { bulkActions: "bulk-actions", selection: "selection" },
 };
 
@@ -22,14 +23,15 @@ const PATCHED: Readonly<Record<string, string>> = {
 };
 const HAND_MADE = /(?<![\w$.])feature\s*(?:<[^()]*>)?\(/g;
 
-export const kitFeatures: MigrationStep = (host) => {
-  const { tables, imports, file, markups } = readTables(host);
-  const kit = tables.find((table) => table.kit)?.kit;
-  const entries = kit && KIT_FEATURES[kit.framework];
-  const [own] = markups;
-  if (!own || !entries) return { edits: [], open: [] };
-  const isOneKit = tables.every((table) => table.kit === kit);
-  const binding = `${SCOPE}${kit.framework}/features`;
+type Entries = Readonly<Record<string, string>>;
+
+/** The binding's imports as the kit serves them. */
+function kitImports(
+  source: string,
+  binding: string,
+  kit: KitImport,
+  entries: Entries
+): StepResult["edits"][number]["edit"][] {
   const routes = Object.fromEntries(
     Object.entries(entries).map(([name, entry]) => [
       name,
@@ -37,33 +39,77 @@ export const kitFeatures: MigrationStep = (host) => {
     ])
   );
   const moves: ImportMoves = { redirects: {}, routes: { [binding]: routes } };
-  const edits = isOneKit
-    ? importEdits(file.source, moves).filter(({ moved }) => moved > 0)
-    : [];
+  return importEdits(source, moves)
+    .filter(({ moved }) => moved > 0)
+    .map(({ start, end, text }) => ({ start, end, text }));
+}
 
-  const open: OpenUsage[] = [];
+/** The binding's imports in a file that does not say which kit draws them. */
+function unplacedImports(
+  { imports }: HostFile,
+  binding: string,
+  entries: Entries
+): OpenUsage[] {
+  return imports
+    .filter(({ from }) => from === binding)
+    .flatMap(({ names, end }) =>
+      names.flatMap(({ imported }) => {
+        const entry = entries[imported];
+        if (entry === undefined) return [];
+        return [
+          {
+            at: end - 1,
+            message: `${imported}() from ${binding} draws no control in a kit's table. For a kit's table, import it from @adapttable/<kit>/${entry}.`,
+          },
+        ];
+      })
+    );
+}
+
+/** The hand-made features that stand for one the kit draws. */
+function handMade(
+  { file: { code }, imports }: HostFile,
+  kit: KitImport,
+  entries: Entries
+): OpenUsage[] {
   const takesFeature = imports.some(
     ({ from, names }) =>
       from.startsWith(SCOPE) &&
       names.some(({ imported }) => imported === "feature")
   );
-  const calls = takesFeature ? file.code.matchAll(HAND_MADE) : [];
-  for (const { index, 0: call } of calls) {
+  if (!takesFeature) return [];
+  return [...code.matchAll(HAND_MADE)].flatMap(({ index, 0: call }) => {
     const opens = index + call.length - 1;
-    const patch = file.code.slice(opens, afterBracket(file.code, opens));
-    for (const [option, feature] of Object.entries(PATCHED)) {
-      if (!new RegExp(String.raw`[{,]\s*${option}\b`).test(patch)) continue;
-      open.push({
-        at: index,
-        message: `A feature() that sets ${option} draws no checkbox. Compose ${feature}() from ${kit.adapter}/${entries[feature] ?? feature} in its place.`,
-      });
-    }
+    const patch = code.slice(opens, afterBracket(code, opens));
+    return Object.entries(PATCHED).flatMap(([option, feature]) => {
+      const entry = entries[feature];
+      const isSet = new RegExp(String.raw`[{,]\s*${option}\b`).test(patch);
+      if (entry === undefined || !isSet) return [];
+      return [
+        {
+          at: index,
+          message: `A feature() that sets ${option} draws no checkbox. Compose ${feature}() from ${kit.adapter}/${entry} in its place.`,
+        },
+      ];
+    });
+  });
+}
+
+export const kitFeatures: MigrationStep = (host) => {
+  const [own] = host.markups;
+  const kits = kitsOf(host.imports);
+  const edits: StepResult["edits"][number][] = [];
+  const open: OpenUsage[] = [];
+  for (const [framework, entries] of Object.entries(KIT_FEATURES)) {
+    const binding = `${SCOPE}${framework}/features`;
+    const [kit, ...others] = kits.filter(
+      (each) => each.framework === framework
+    );
+    if (own && kit && others.length === 0) {
+      for (const edit of kitImports(host.file.source, binding, kit, entries))
+        edits.push({ markup: own, edit });
+      open.push(...handMade(host, kit, entries));
+    } else open.push(...unplacedImports(host, binding, entries));
   }
-  return {
-    edits: edits.map(({ start, end, text }) => ({
-      markup: own,
-      edit: { start, end, text },
-    })),
-    open,
-  };
+  return { edits, open };
 };

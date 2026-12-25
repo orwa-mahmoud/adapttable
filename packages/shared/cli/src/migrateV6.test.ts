@@ -217,6 +217,93 @@ export const Table = styled(DataTable);
   });
 });
 
+describe("a second run", () => {
+  const PROPS = [
+    ["urlKey", "'left'"],
+    ["urlSync", "false"],
+    ["searchable", "false"],
+    ["forceMobile", "false"],
+    ["source", "source"],
+  ] as const;
+  const LISTS = [
+    "[]",
+    "[selection()]",
+    "[densityChooser()]",
+    "[selectionStats()]",
+    "standardFeatures()",
+    "shared",
+  ];
+  /** Every choice of the props, by the bits of a number, as a tag has them. */
+  const chosen = (write: (name: string, value: string) => string) =>
+    Array.from({ length: 2 ** PROPS.length }, (_, bits) =>
+      PROPS.filter((_prop, index) => (bits >> index) % 2 === 1)
+        .map(([name, value]) => write(name, value))
+        .join(" ")
+    );
+  const jsx = chosen((name, value) => `${name}={${value}}`);
+  const react = (tables: readonly string[]) =>
+    [
+      'import { DataTable } from "@adapttable/mui";',
+      'import { shared } from "./shared";',
+      ...tables.map(
+        (props, index) =>
+          `const t${String(index)} = <DataTable data={PEOPLE} ${props} />;`
+      ),
+      "",
+    ].join("\n");
+  const vue = chosen((name, value) => `:${name}="${value}"`).map(
+    (props) => `<script setup>
+import { DataTable } from "@adapttable/quasar";
+</script>
+<template><DataTable :data="rows" ${props} /></template>
+`
+  );
+  const angular = chosen((name, value) => `[${name}]="${value}"`).map(
+    (props) => `import { AdaptDataTable } from "@adapttable/ng-zorro";
+@Component({ template: \`<adapt-data-table [data]="rows" ${props} />\` })
+export class People {
+  readonly rows = [];
+}
+`
+  );
+
+  it.each([
+    ["a React table", jsx.map((props) => react([props]))],
+    [
+      "a React table with features",
+      LISTS.flatMap((list) =>
+        jsx.map((props) => react([`${props} features={${list}}`]))
+      ),
+    ],
+    [
+      "two React tables",
+      jsx.flatMap((left) => jsx.map((right) => react([left, right]))),
+    ],
+    ["a Vue table", vue],
+    ["an Angular table", angular],
+  ])("changes nothing in %s, whatever the props", (_, sources) => {
+    const unstable = sources.filter((source) => {
+      const { code } = migrate(source);
+      return migrate(code).code !== code;
+    });
+    expect(unstable).toEqual([]);
+  });
+
+  it("finds in the file that a table keeps its view in memory", () => {
+    const { code } = migrate(
+      react(["urlSync={false} searchable={false} forceMobile={false}"])
+    );
+    expect(code).toContain(
+      `from "@adapttable/mui";
+// AdaptTable v6: a table without urlState() keeps its view in memory.
+`
+    );
+    expect(code).toContain(
+      "<DataTable data={PEOPLE} searchable={false} forceMobile={false} />"
+    );
+  });
+});
+
 describe("the features a Vue table gains", () => {
   it("declares the list in the script of a table that had none", () => {
     expect(
@@ -352,6 +439,30 @@ import { selection } from "@adapttable/ng-zorro/selection";
     expect(code).toContain(
       "[urlState(), search(), cards(), selection(), bulkActions([])]"
     );
+  });
+
+  it("takes row actions and pins from the React kit the file draws with", () => {
+    const { code, issues } =
+      migrate(`import { rowActions, rowPinning, virtualize } from "@adapttable/react/features";
+import { DataTable } from "@adapttable/mui";
+const table = <DataTable data={PEOPLE} features={[rowActions(ACTIONS), rowPinning(), virtualize()]} />;
+`);
+    expect(issues).toEqual([]);
+    expect(code)
+      .toContain(`import { virtualize } from "@adapttable/react/features";
+import { rowActions } from "@adapttable/mui/row-actions";
+import { rowPinning } from "@adapttable/mui/row-pinning";
+`);
+  });
+
+  it("names the binding's row actions in a file that names no kit", () => {
+    const source = `import { rowActions } from "@adapttable/react/features";
+export const features = [rowActions(ACTIONS)];
+`;
+    const { code, issues } = migrate(source);
+    expect(code).toBe(source);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.message).toContain("@adapttable/<kit>/row-actions");
   });
 
   it("names a hand-made feature that selects rows", () => {
