@@ -102,6 +102,11 @@ empty list is no sort.
 | `engine.dispatch({ type: "setSort", key, dir })` | `engine.dispatch({ type: "setSortLevels", levels })`        |
 | `engine.configure({ sortBy, sortDir })`          | `engine.configure({ sortLevels })`                          |
 
+`useDataTable` returns `table.sortLevels` in place of `table.sortBy` and
+`table.sortDir`, and `useTableContextMenu` takes `sortLevels`. A custom header's own
+`sortDir` stays: it is that column's direction. A header shows its place in the sort
+when two or more columns are sorted.
+
 A [source written by hand](./custom-table-source.md) offers `sortLevels` and
 `setSortLevels(levels)`; the codemod names each one it finds.
 
