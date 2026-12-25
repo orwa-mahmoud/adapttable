@@ -616,6 +616,57 @@ describe("TableAssistantChrome", () => {
     expect(element.scrollTop).toBe(1000);
   });
 
+  it("gives focus back to the page's own button when the table draws no launcher", async () => {
+    const opener = document.createElement("button");
+    document.body.append(opener);
+    stops.push(() => opener.remove());
+    opener.focus();
+    const host = mount({ launcher: false });
+    await nextTick();
+    expect(document.activeElement).toBe(host.find("assistant-input"));
+    await host.update({ open: false });
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("opens at the end of what was said while it was closed, with nothing to jump to", async () => {
+    const host = mount({ open: false });
+    await nextTick();
+    const messages = [
+      { id: "one", role: "assistant" as const, text: "Said meanwhile" },
+    ];
+    await host.update({ assistant: view({ messages }) });
+    await host.update({ open: true });
+    await nextTick();
+    expect(host.root.textContent).toContain("Said meanwhile");
+    expect(host.find("assistant-jump-latest")).toBeNull();
+  });
+
+  it("asks about one operation as one change, on its dialog", async () => {
+    const sheets: string[] = [];
+    mount({
+      slots: {
+        ...testSlots,
+        Sheet: (props) => {
+          sheets.push(props.label);
+          return testSlots.Sheet(props);
+        },
+      },
+      approval: {
+        ...pending("modal"),
+        proposals: [],
+        operation: {
+          capability: "archive",
+          title: "Archive rows",
+          arguments: { ids: ["a", "b"] },
+        },
+      } as unknown as AgentApprovalPending,
+    });
+    await nextTick();
+    expect(sheets).toContain(
+      defaultLabels.proposalSummary({ changes: 1, rows: 0 })
+    );
+  });
+
   it("hands the examples menu the same items and handler until the suggestions change", async () => {
     const menus: Parameters<typeof testSlots.Menu>[0][] = [];
     const slots = {
