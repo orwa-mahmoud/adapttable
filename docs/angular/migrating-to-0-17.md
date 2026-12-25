@@ -195,6 +195,22 @@ The command moves the imports and adds `selection()` where a table had the
 checkboxes. It names a `feature(id, { selectable: true })` or
 `feature(id, { bulkActions })`: compose the kit's factory in its place.
 
+## Extend the kit's status strip
+
+The strip below the table comes with `statusBar()` or `selectionStats()`. A
+feature of your own that fills the `STATUS_BAR` slot extends one of them; by
+itself it draws nothing, and a development build says so. The command names each
+one:
+
+```diff
+- myFeature([slotRender(STATUS_BAR, () => Mine)]);
++ extendFeature(statusBar(), [slotRender(STATUS_BAR, () => Mine)]);
+```
+
+A table with an `editable` column and neither an editing feature nor a strip
+lists no `edit-without-writer` in `data-adapttable-notices`; the development
+console names `editing()`.
+
 ## Name the assistant's sort by its new key
 
 The capability `"view.setSort"` is `"view.setSortLevels"`, and takes
