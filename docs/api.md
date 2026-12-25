@@ -1093,6 +1093,10 @@ remember)` reads a group's rows once and again only when they or a value the
   and generated callbacks. A custom `FilterEngine` may omit it; to refresh
   predicate meaning within the same engine, it supplies a new key. The data
   controller also tracks engine replacement and host-predicate presence.
+  A `FilterEngine` brings the filter half of the controller with it, as
+  `createTableFilters` (`TableFilters`), so a table without filters loads none
+  of it. An engine written by hand sets the member to `createTableFilters` from
+  `@adapttable/core/binding`.
 - `ResponseAggregateOps` / `ResponseAggregateOpsInput` /
   `createResponseAggregateOps` — which aggregate
   operations the rows on screen were computed with: `remember` each request's

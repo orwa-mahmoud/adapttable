@@ -1802,6 +1802,11 @@ export {
 export type { FilterTypeOps } from "./filters/operators";
 export { FILTER_TYPE_OPS } from "./filters/operators";
 export { readRangeWidget, writeRangeWidget } from "./filters/rangeWidget";
+export {
+  createTableFilters,
+  type TableFilters,
+  treeFilter,
+} from "./filters/tableFilters";
 export type {
   ChordKeyEvent,
   FindBarKeyEvent,
@@ -2195,7 +2200,6 @@ export {
   createTableData,
   INACTIVE_TIER_ROWS,
   tierRows,
-  treeFilter,
 } from "./source/tableData";
 export { createViewNotifier, type ViewNotifier } from "./source/viewNotifier";
 export { createControllableStore } from "./state/controllableStore";

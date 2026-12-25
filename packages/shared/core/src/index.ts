@@ -814,6 +814,7 @@ export {
   type FullscreenContribution,
   type PrintContribution,
 } from "./features/shellOperations";
+export type { TableFilters } from "./filters/tableFilters";
 export type { BuildGroupedFlatModelOptions } from "./grouping/groupRows";
 export type {
   CellNavigationChannelsOptions,
