@@ -9,6 +9,7 @@ import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 
+import { cards } from "./cards";
 import { DataTable } from "./DataTable";
 import { selection } from "./selection";
 
@@ -28,7 +29,7 @@ const COLUMNS: ColumnDef<Row>[] = [
   },
 ];
 const getRowId = (row: Row) => row.id;
-const FEATURES = [selection()];
+const FEATURES = [cards(), selection()];
 const breakpoint = 720;
 
 it.each([false, true])(
@@ -45,6 +46,7 @@ it.each([false, true])(
         columns={COLUMNS}
         rowKey={getRowId}
         forceMobile={mobile}
+        features={[cards()]}
         urlSync={false}
       />
     );

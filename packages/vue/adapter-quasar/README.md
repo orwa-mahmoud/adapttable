@@ -70,11 +70,15 @@ stay yours: edits, reorders and row actions call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/quasar/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/quasar columns filtering editing grouping pivot -->
+<!-- clips: vue/quasar columns mobile-cards filtering editing grouping pivot -->
 
 **Columns**: hide a column, show it again, drag another one wider
 
 [![Quasar data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/quasar/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/quasar/columns/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Quasar data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/quasar/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/quasar/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 

@@ -19,7 +19,7 @@ import { type ReactNode, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
-import { muiColor } from "./DesktopTable";
+import { muiColor } from "./muiColor";
 
 const targetOf = (size: number | undefined) => ({
   minWidth: size,

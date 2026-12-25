@@ -68,11 +68,15 @@ stay yours: edits, reorders and row actions call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/reka-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/reka-ui filtering editing grouping columns pivot -->
+<!-- clips: vue/reka-ui filtering mobile-cards editing grouping columns pivot accessibility -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Reka UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/reka-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Reka UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/reka-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/mobile-cards/)
 
 **Editing**: double-click a cell, change it, undo it
 
@@ -89,6 +93,10 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 **Pivot**: add a field to the rows, fold a group, remove the field
 
 [![Reka UI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/reka-ui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/pivot/)
+
+**Accessibility**: move through the cells with the arrow keys
+
+[![Reka UI data table: the focus walks the cells while the page lists each screen reader announcement](https://adapttable-media.orwamahmoud.com/vue/reka-ui/accessibility-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/reka-ui/accessibility/)
 
 <!-- /clips -->
 

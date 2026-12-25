@@ -67,11 +67,15 @@ stay yours: edits, reorders and row actions call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/naive-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/naive-ui filtering editing grouping columns pivot -->
+<!-- clips: vue/naive-ui filtering mobile-cards editing grouping columns pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Naive UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/naive-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/naive-ui/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Naive UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/naive-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/naive-ui/mobile-cards/)
 
 **Editing**: double-click a cell, change it, undo it
 

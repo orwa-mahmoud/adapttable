@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { describe, expect, it } from "vitest";
 
 import { expectPressArea } from "../../react/test/kit/pressArea";
+import { cards } from "./cards";
 import { shadcnClassNames } from "./classNames";
 import { DataTable } from "./DataTable";
 import { groupingPanel } from "./grouping-panel";
@@ -41,7 +42,7 @@ function Harness({ mobile = false }: Readonly<{ mobile?: boolean }>) {
       columns={columns}
       rowKey={(row) => row.id}
       forceMobile={mobile}
-      features={[groupingPanel<Row>(["team"], {})]}
+      features={[cards(), groupingPanel<Row>(["team"], {})]}
     />
   );
 }
