@@ -52,13 +52,13 @@ export function menuListKey(
 ): boolean {
   if (event.defaultPrevented || isComposingKey(event)) return false;
   const { key, target } = event;
-  if (!(target instanceof Element)) return false;
+  if (!(target instanceof HTMLElement)) return false;
   const menu = target.closest('[role="menu"]');
   if (!menu) return false;
   const items = itemsOf(menu);
   const last = items.length - 1;
   if (last < 0) return false;
-  const index = items.findIndex((item) => item === target);
+  const index = items.indexOf(target);
   let next: HTMLElement | undefined;
   if (key === "ArrowDown") next = items[index === last ? 0 : index + 1];
   else if (key === "ArrowUp") next = items[index > 0 ? index - 1 : last];

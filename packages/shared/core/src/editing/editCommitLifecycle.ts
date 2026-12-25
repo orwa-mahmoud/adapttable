@@ -231,9 +231,9 @@ export function savesAlike(
 ): boolean {
   return (
     next.enabled === current.enabled &&
-    !next[handler] === !current[handler] &&
-    !next.validateRow === !current.validateRow &&
-    !next.applyEdit === !current.applyEdit &&
+    Boolean(next[handler]) === Boolean(current[handler]) &&
+    Boolean(next.validateRow) === Boolean(current.validateRow) &&
+    Boolean(next.applyEdit) === Boolean(current.applyEdit) &&
     next.featureHost === current.featureHost
   );
 }

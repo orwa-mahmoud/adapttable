@@ -26,8 +26,8 @@ export function followPivotField(
   const zone = field?.closest(ZONE);
   if (!pressed || !field || !zone) return undefined;
   const index = [...zone.querySelectorAll(FIELD)].indexOf(field) + step;
-  const button = [...field.querySelectorAll("button")].findIndex(
-    (candidate) => candidate === pressed
+  const button = [...field.querySelectorAll<Element>("button")].indexOf(
+    pressed
   );
   return () => {
     const held = document.activeElement;

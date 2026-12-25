@@ -39,8 +39,9 @@ let trigger: HTMLElement | null = null;
 function returnFocus(event: MouseEvent): void {
   const entry = event.currentTarget;
   scheduleTick(() => {
-    const focused = trigger?.ownerDocument.activeElement;
-    if ([entry, trigger?.ownerDocument.body].some((held) => held === focused))
+    const page = trigger?.ownerDocument;
+    const dropped: readonly unknown[] = [entry, page?.body];
+    if (dropped.includes(page?.activeElement))
       trigger?.focus({ preventScroll: true });
   });
 }

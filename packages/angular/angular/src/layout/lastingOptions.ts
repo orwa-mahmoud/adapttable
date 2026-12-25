@@ -16,7 +16,7 @@ type Call = (...args: unknown[]) => unknown;
  * What the table's editing, grid and tree state is made with, beside the
  * event handlers, which are every option named `on…`.
  */
-const LASTING: readonly string[] = [
+const LASTING: ReadonlySet<string> = new Set([
   "validateRow",
   "applyEdit",
   "formatEditError",
@@ -25,7 +25,7 @@ const LASTING: readonly string[] = [
   "getParentId",
   "hasChildren",
   "rowEditIcons",
-];
+]);
 
 /**
  * The options with each lasting entry the same value while it stays declared:
@@ -48,7 +48,7 @@ export function lastingOptions(
   const lasting: Record<string, unknown> = { ...options };
   for (const [name, declared] of Object.entries(options)) {
     const handles = name.startsWith("on");
-    if (!handles && !LASTING.includes(name)) continue;
+    if (!handles && !LASTING.has(name)) continue;
     const before = held.get(name);
     let kept = declared;
     if (typeof declared === "function") {

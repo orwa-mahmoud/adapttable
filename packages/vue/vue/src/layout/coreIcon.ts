@@ -21,7 +21,7 @@ export function coreIcon(descriptor: IconDescriptor, style?: StyleValue) {
         tag,
         Object.fromEntries(
           Object.entries(shape).map(([key, value]) => [
-            key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
+            key.replaceAll(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
             value,
           ])
         )

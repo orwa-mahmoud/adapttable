@@ -19,9 +19,7 @@ function isHeld(): boolean {
 
 /** Where a control stands among those of its group. */
 const placeIn = (group: Element, control: Element | null): number =>
-  [...group.querySelectorAll(CONTROLS)].findIndex(
-    (candidate) => candidate === control
-  );
+  control ? [...group.querySelectorAll(CONTROLS)].indexOf(control) : -1;
 
 /** Focus the control now in a place of a group, else the one before it. */
 function focusPlace(group: Element, at: number): boolean {

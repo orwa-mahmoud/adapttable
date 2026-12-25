@@ -54,7 +54,10 @@ function leavesMenu(event: KeyboardEvent): boolean {
     return false;
   const actions = enabledActions(event.currentTarget);
   const edge = event.shiftKey ? 0 : actions.length - 1;
-  return actions.findIndex((action) => action === event.target) === edge;
+  return (
+    event.target instanceof HTMLElement &&
+    actions.indexOf(event.target) === edge
+  );
 }
 function dismiss(event: KeyboardEvent): void {
   if (!open.value || (event.key !== "Escape" && !leavesMenu(event))) return;
