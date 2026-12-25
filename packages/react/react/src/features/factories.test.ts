@@ -218,10 +218,7 @@ describe("feature factories", () => {
     expect(patch(findInTable())).toEqual({ findInTable: true });
     expect(patch(fullscreen())).toEqual({ fullscreen: true });
     expect(patch(headerFilters())).toEqual({ headerFilters: true });
-    expect(patch(selectionStats())).toEqual({
-      selectable: true,
-      selectionStats: true,
-    });
+    expect(patch(selectionStats())).toEqual({ selectionStats: true });
     expect(patch(densityChooser())).toEqual({ densityChooser: true });
     expect(patch(statusBar())).toEqual({ statusBar: true });
     expect(patch(undoRedoButtons())).toEqual({ undoRedoButtons: true });
