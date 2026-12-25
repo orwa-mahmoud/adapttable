@@ -13,6 +13,7 @@ import {
   insertExtrasBeforeRows,
 } from "../rows/extraRows";
 import { extraHostFillStyle } from "../rows/rowPresentation";
+import { createMemoryAdapter } from "../url/historyAdapter";
 import { coreVirtualize } from "../virtual/windowMath";
 import {
   coreBatchEditing,
@@ -59,6 +60,7 @@ import {
   coreStatusBar,
   coreTree,
   coreUndoRedoButtons,
+  coreUrlState,
 } from "./coreFeatures";
 import { applyTableFeatures } from "./featurePatch";
 
@@ -531,5 +533,13 @@ describe("coreFeatures — registering features", () => {
     const host = mockHost();
     made.setup?.(host);
     expect(host.registerWriter).toHaveBeenCalledExactlyOnceWith(writer);
+  });
+
+  it("urlState hands on its namespace and adapter", () => {
+    const adapter = createMemoryAdapter();
+    expect(patch(coreUrlState({ key: "left", adapter }))).toEqual({
+      urlState: { key: "left", adapter },
+    });
+    expect(patch(coreUrlState())).toEqual({ urlState: {} });
   });
 });
