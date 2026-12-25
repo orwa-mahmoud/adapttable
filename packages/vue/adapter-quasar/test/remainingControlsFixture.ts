@@ -10,6 +10,7 @@ import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
 import { groupingPanel } from "../src/grouping-panel";
 import { rowReorder } from "../src/row-reorder";
+import { selection } from "../src/selection";
 import { sidePanel } from "../src/side-panel";
 
 interface Row {
@@ -48,6 +49,7 @@ export function remainingControlsFixture(mobile: boolean) {
       features: [
         cards(),
         cellNavigation(),
+        selection(),
         columnSelectionCheckbox(),
         commandPalette({ button: true }),
         contextMenu<Row>(),
