@@ -15,6 +15,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, h, KeepAlive, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { columnSelectionCheckbox } from "../src/column-selection";
 import { commandPalette } from "../src/command-palette";
@@ -372,7 +373,7 @@ it.each([false, true])(
         ...base,
         forceMobile: mobile,
         dir: "rtl",
-        features: [feature],
+        features: [cards(), feature],
         classNames: { sidePanelTab: "host-tab", sidePanelBody: "host-body" },
       },
     });
@@ -477,7 +478,7 @@ it.each([false, true])(
       props: {
         ...base,
         forceMobile: mobile,
-        features: [rowReorder<Row>(moved)],
+        features: [cards(), rowReorder<Row>(moved)],
       },
     });
     wrappers.push(wrapper);

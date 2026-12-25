@@ -10,7 +10,7 @@
 import type { Attrs, rowReorderModel } from "@adapttable/angular";
 import type { CssProperties } from "@adapttable/core";
 import { PIN_Z } from "@adapttable/core/binding";
-import { NgTemplateOutlet } from "@angular/common";
+import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   afterEveryRender,
   ChangeDetectionStrategy,
@@ -173,8 +173,6 @@ export interface AdaptDesktopSlots {
   readonly headerCell: TemplateRef<unknown>;
   /** One body cell. */
   readonly cell: TemplateRef<unknown>;
-  /** The selection checkbox, in the header and on a row. */
-  readonly checkbox: TemplateRef<unknown>;
   /** The sort control. Outlets the caption the structure built. */
   readonly sortButton: TemplateRef<unknown>;
   /** The column resize control. */
@@ -205,6 +203,7 @@ export interface AdaptDesktopSlots {
     AdaptRailProbe,
     AdaptRowDetail,
     AdaptSlot,
+    NgComponentOutlet,
     NgTemplateOutlet,
   ],
   templateUrl: "./desktopStructure.html",

@@ -7,6 +7,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 
+import { cards } from "../src/cards";
 import { elementButton } from "../src/controls/button";
 import { elementSelectionCheckbox } from "../src/controls/checkbox";
 import { elementCard } from "../src/presentation/ElementMobileCards";
@@ -63,7 +64,8 @@ describe("Element Plus mobile semantic targets", () => {
             summary: undefined,
             bodySlots: undefined,
           },
-          slots: { ...paint, Card: elementCard },
+          slots: paint,
+          card: elementCard,
         })
       );
       await nextTick();
@@ -80,12 +82,14 @@ describe("Element Plus mobile semantic targets", () => {
           data: rows,
           columns,
           rowKey: (row) => row.id,
+          features: [cards()],
           forceMobile: true,
           urlSync: false,
         }));
         return () =>
           h(MobileCardsChrome<Row>, {
-            slots: { ...controls, Card: elementCard },
+            slots: controls,
+            card: elementCard,
             model: {
               ...shell.mobile.value,
               rows: shell.mobile.value.rows.map((row) => ({

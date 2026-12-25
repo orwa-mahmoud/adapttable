@@ -11,6 +11,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
 
 interface Row {
@@ -139,7 +140,7 @@ it.each(["ltr", "rtl"] as const)(
         dir,
         density: "comfortable",
         onDensityChange: changed,
-        features: [densityChooser()],
+        features: [cards(), densityChooser()],
       })
     );
     await flush();

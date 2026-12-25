@@ -2,6 +2,7 @@ import { rowActionsControlKey } from "@adapttable/vue/adapter";
 import { describe, expect, it } from "vitest";
 
 import { lazyRowActionsTests } from "../../vue/test/kit/lazyRowActions";
+import { cards } from "../src/cards";
 import { RekaRowActions } from "../src/controls/RekaRowActions";
 import DataTable from "../src/DataTable.vue";
 import { rowActions } from "../src/row-actions";
@@ -12,6 +13,7 @@ import {
 } from "../src/rows";
 
 for (const test of lazyRowActionsTests({
+  cards,
   name: "Reka UI",
   packageName: "@adapttable/reka-ui",
   DataTable,

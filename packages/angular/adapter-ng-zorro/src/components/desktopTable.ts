@@ -22,7 +22,6 @@ import { NzTableModule } from "ng-zorro-antd/table";
 
 import { AdaptColumnHeaderRename } from "./columnHeaderRename";
 import { AdaptRowActions } from "./rowActionButtons";
-import { AdaptSelectionCheckbox } from "./selectionCheckbox";
 
 /** Tells the kit where NG-ZORRO mounted its table host. */
 @Directive({ selector: "nz-table[adaptZorroTable]" })
@@ -48,7 +47,6 @@ class AdaptZorroTableHost {
     AdaptDesktopStructure,
     AdaptHeader,
     AdaptRowActions,
-    AdaptSelectionCheckbox,
     AdaptZorroTableHost,
     NgTemplateOutlet,
     NzButtonModule,

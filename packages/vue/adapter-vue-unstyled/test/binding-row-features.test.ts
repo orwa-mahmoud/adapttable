@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 
 interface Row {
   readonly id: string;
@@ -30,6 +31,7 @@ it.each([false, true])(
           columns: [{ key: "name" }],
           rowKey: (row: Row) => row.id,
           features: [
+            cards(),
             rowActions<Row>([{ key: "open", label: "Open", onClick: open }]),
             rowPinning(),
           ],

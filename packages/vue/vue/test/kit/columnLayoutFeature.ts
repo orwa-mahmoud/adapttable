@@ -3,7 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import type { ColumnLayoutState } from "@adapttable/vue";
-import type { columnLayout } from "@adapttable/vue/features";
+import type { cards, columnLayout } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 import { type App, type Component, createApp, h, nextTick } from "vue";
 
@@ -11,6 +11,8 @@ import { type App, type Component, createApp, h, nextTick } from "vue";
 export interface VueColumnLayoutKit {
   /** The kit's `DataTable`. */
   readonly DataTable: Component;
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** `columnLayout` from the kit's `/column-layout` entry. */
   readonly columnLayout: typeof columnLayout;
   /** Installs what the kit's components need on an app (a plugin). */
@@ -83,7 +85,7 @@ export function columnLayoutFeatureTests(
             rowKey: (row: Row) => row.id,
             urlSync: false,
             forceMobile: mobile,
-            features,
+            features: [kit.cards(), features],
             ...layout,
           }),
       });

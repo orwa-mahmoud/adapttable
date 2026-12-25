@@ -2,6 +2,7 @@
 import { createKitStandardFeatures } from "@adapttable/vue/adapter";
 
 import { bulkActions } from "./bulk-actions";
+import { cards } from "./cards";
 import { columnMenu } from "./column-menu";
 import { densityChooser } from "./density";
 import { exportCsv } from "./export";
@@ -19,6 +20,7 @@ import { statusBar } from "./status-bar";
 /** Compose Quasar features; append a same-ID feature to replace its default. @public */
 export const standardFeatures = /* @__PURE__ */ createKitStandardFeatures(
   () => ({
+    cards,
     columnMenu,
     densityChooser,
     exportCsv,

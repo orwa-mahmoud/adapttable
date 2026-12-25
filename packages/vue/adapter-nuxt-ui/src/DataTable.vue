@@ -37,7 +37,6 @@ import { nuxtSelection } from "./controls/selection";
 import { provideNuxtDensity } from "./densityContext";
 import { useNuxtLibrary } from "./libraryEnvironment";
 import { nuxtSurface } from "./surface";
-import { nuxtRowCard } from "./table/cards";
 
 /** A button that shows one sign; its name comes with its attributes. */
 function glyphButton(attrs: Record<string, unknown>, glyph: string) {
@@ -111,7 +110,6 @@ function controls(): TableChromeSlots<TRow> {
       shell.table.isMobile.value
         ? touchTarget(nuxtSelection(control))
         : nuxtSelection(control),
-    Card: nuxtRowCard<TRow>,
     ColumnGroupToggle: (control) =>
       ColumnGroupToggleChrome({
         ...control,

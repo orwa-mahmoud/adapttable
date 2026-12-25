@@ -30,6 +30,7 @@ import {
 import { ColumnGroupToggleChrome } from "../src/columns/columnGroupToggle";
 import { undoRedoButtons } from "../src/editing";
 import { editingModelKey } from "../src/editing/rowEditor";
+import { cards } from "../src/features/cards";
 import {
   collapsibleColumnGroups,
   selection,
@@ -43,6 +44,7 @@ import {
   TOOLBAR_EXTRAS,
   type ToolbarEntryProps,
 } from "../src/features/toolbarEntries";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   COLUMN_RESIZE_MODEL,
   editableCellSlotKey,
@@ -55,7 +57,6 @@ import {
 } from "../src/layout/modelChannels";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import type { TableBodySlot } from "../src/layout/tableModels";
@@ -233,7 +234,7 @@ it("renders optional editing, filter, resize and row-action channels on semantic
     columns: columns.map((column) => ({ ...column, editable: true })),
     rowKey: (row) => row.id,
     urlSync: false,
-    features,
+    features: [cards(), ...features.value],
     forceMobile: mobile,
   }));
   await nextTick();
@@ -324,6 +325,7 @@ it("renders projected groups, pads, extras and summary rows in desktop/mobile wi
     urlSync: false,
     forceMobile: mobile,
     features: [
+      cards(),
       selection(),
       { id: "body", apply: () => ({ bodyModel: projector }) },
     ],

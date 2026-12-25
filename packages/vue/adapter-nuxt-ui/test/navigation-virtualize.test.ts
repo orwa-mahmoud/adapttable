@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { rowDetail } from "../src/row-detail";
 import { statusBar } from "../src/status-bar";
@@ -115,7 +116,11 @@ it("keeps one virtual scroll owner through measured details, reorder, and mobile
   props.value = { ...props.value, data: [...rows].reverse() };
   await settle();
   expect(unobserved.has(detail)).toBe(true);
-  props.value = { ...props.value, forceMobile: true };
+  props.value = {
+    ...props.value,
+    features: [cards(), ...(props.value.features ?? [])],
+    forceMobile: true,
+  };
   await settle();
   expect(root.querySelector("table")).toBeNull();
   expect(
@@ -125,7 +130,7 @@ it("keeps one virtual scroll owner through measured details, reorder, and mobile
     0
   );
   expect(root.querySelector('[role="grid"]')).toBeNull();
-  props.value = { ...props.value, features: [] };
+  props.value = { ...props.value, features: [cards()] };
   await settle();
   expect(
     root.querySelectorAll('[data-adapttable-part="virtual-spacer"]')

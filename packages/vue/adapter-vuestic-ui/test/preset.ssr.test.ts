@@ -6,8 +6,9 @@ import { renderToString } from "vue/server-renderer";
 import { DataTable } from "../src";
 import { standardFeatures } from "../src/preset";
 
-/** The column-layout family, then the other fixed members. */
+/** The phone cards, the column-layout family, then the other fixed members. */
 const FIXED_MEMBERS = [
+  "cards",
   "column-menu",
   "resizable-columns",
   "fit-columns",

@@ -5,6 +5,7 @@ import { renderToString } from "vue/server-renderer";
 import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
+import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/columns";
 import DataTable from "../src/DataTable.vue";
 import { filters } from "../src/filters";
@@ -34,6 +35,7 @@ it.each([false, true])(
         urlSync: false,
         forceMobile,
         features: [
+          cards(),
           collapsibleColumnGroups(),
           filters<Row>([{ key: "name", type: "text" }], { mode: "drawer" }),
           savedViews({ storageKey: "server", storage: null }),

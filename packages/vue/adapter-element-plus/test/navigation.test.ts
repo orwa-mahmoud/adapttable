@@ -2,6 +2,7 @@ import type { DataTableProps } from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
 import { h, KeepAlive, nextTick, ref, shallowRef } from "vue";
 
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -206,6 +207,7 @@ describe("Element Plus grid navigation and status", () => {
     const { root } = fixture({
       forceMobile: true,
       features: [
+        cards(),
         cellNavigation({ onFill: fill }),
         columnSelectionCheckbox(),
         statusBar(),

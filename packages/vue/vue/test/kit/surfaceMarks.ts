@@ -2,7 +2,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import type { rowActions, selection } from "@adapttable/vue/features";
+import type { cards, rowActions, selection } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 import { type App, type Component, createApp, h, nextTick } from "vue";
 
@@ -10,6 +10,8 @@ import { type App, type Component, createApp, h, nextTick } from "vue";
 export interface VueSurfaceMarkKit {
   /** The kit's `DataTable`. */
   readonly DataTable: Component;
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's selection factory. */
   readonly selection: typeof selection;
   /** The kit's row-actions factory. */
@@ -75,7 +77,7 @@ export function surfaceMarkTests(
       it(`marks the selected ${surface} and no other`, async () => {
         const root = await mount({
           forceMobile: mobile,
-          features: [kit.selection({ defaultSelectedIds: ["b"] })],
+          features: [kit.cards(), kit.selection({ defaultSelectedIds: ["b"] })],
         });
         const marked = mobile ? "[data-selected]" : '[aria-selected="true"]';
         const selected = [
@@ -101,12 +103,13 @@ export function surfaceMarkTests(
     });
 
     it("offers a phone list its sort and turns the direction with a sort only", async () => {
-      const root = await mount({ forceMobile: true });
+      const root = await mount({ features: [kit.cards()], forceMobile: true });
       const direction = () =>
         root.querySelector<HTMLButtonElement>(part("sort-direction"));
       expect(root.querySelector(part("sort-select"))).not.toBeNull();
       expect(direction()?.disabled).toBe(true);
       const sorted = await mount({
+        features: [kit.cards()],
         forceMobile: true,
         defaults: { sortBy: "name", sortDir: "asc" },
       });

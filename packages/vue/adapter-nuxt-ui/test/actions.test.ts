@@ -10,6 +10,7 @@ import { defineComponent, effectScope, h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable } from "../src";
 import { bulkActions } from "../src/bulk-actions";
+import { cards } from "../src/cards";
 import { exportCsv } from "../src/export";
 import { print } from "../src/print";
 import { selection } from "../src/selection";
@@ -354,6 +355,7 @@ it.each([false, true])(
           exportCsvButton: "export-paint",
         },
         features: [
+          cards(),
           selection({ onSelectionChange: requested, selectedIds: [] }),
           bulkActions([{ key: "run", label: "Run", onClick: vi.fn() }]),
           print(printed, { button: true }),

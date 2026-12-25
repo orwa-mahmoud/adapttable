@@ -3,7 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import type { TableFeature } from "@adapttable/vue/adapter";
-import type { rowDetail } from "@adapttable/vue/features";
+import type { cards, rowDetail } from "@adapttable/vue/features";
 import { expect } from "vitest";
 import {
   type App,
@@ -20,6 +20,8 @@ import { rowAppearance } from "../../src/features/headlessFactories";
 export interface VueRowRedrawKit {
   /** The kit's `DataTable`. */
   readonly DataTable: Component;
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's row-detail factory. */
   readonly rowDetail: typeof rowDetail;
   /** Installs what the kit's components need on an app (a plugin). */
@@ -78,7 +80,7 @@ export function rowRedrawTests(
             columns,
             rowKey,
             forceMobile,
-            features,
+            features: [kit.cards(), features],
             tableLabel: label.value,
             // Written inline, as in a template: new objects on each render.
             classNames: { tr: rowClass.value, card: rowClass.value },
