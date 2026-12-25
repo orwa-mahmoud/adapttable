@@ -332,6 +332,44 @@ export class People {${body}}
     expect(code).toContain("features = [cards()];");
   });
 
+  it("takes the kit's own selection in place of the binding's", () => {
+    const code = expectSettled(`import {
+  type AdaptTableFeature,
+  bulkActions,
+  selection,
+} from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
+@Component({ template: \`<adapt-data-table [data]="rows" [features]="features" />\` })
+export class People {
+  readonly features = [selection(), bulkActions([])];
+}
+`);
+    expect(code)
+      .toContain(`import { type AdaptTableFeature } from "@adapttable/angular/features";
+import { bulkActions } from "@adapttable/ng-zorro/bulk-actions";
+import { selection } from "@adapttable/ng-zorro/selection";
+`);
+    expect(code).toContain(
+      "[urlState(), search(), cards(), selection(), bulkActions([])]"
+    );
+  });
+
+  it("names a hand-made feature that selects rows", () => {
+    const { issues } =
+      migrate(`import { feature } from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
+@Component({ template: \`<adapt-data-table [data]="rows" [features]="features" />\` })
+export class People {
+  readonly features = [feature("pick", { selectable: true })];
+}
+`);
+    expect(issues.map(({ message }) => message)).toEqual([
+      expect.stringContaining(
+        "selection() from @adapttable/ng-zorro/selection"
+      ),
+    ]);
+  });
+
   it("reads a member the options name after it is declared", () => {
     const code = expectSettled(
       component(

@@ -568,18 +568,17 @@ export function migrateVueScripts(
   };
 }
 
+/** One import statement as a major writes it. */
+export type ImportEdit = ModuleEdit;
+
 /**
- * Move the named imports and re-exports `moves` describes.
+ * The statements that change when the imports `moves` describes move.
  *
  * @param source - The file's text.
  * @param moves - What the major moved.
- * @returns The rewritten text, how many names moved, and the imports too
- *   complex to split safely.
+ * @returns Each statement with its place and its new text, in order.
  */
-export function rewriteImports(
-  source: string,
-  moves: ImportMoves
-): { code: string; movedImports: number; issues: MigrationIssue[] } {
+export function importEdits(source: string, moves: ImportMoves): ImportEdit[] {
   const code = codeIndexes(source);
   const edits: ModuleEdit[] = [];
   for (const match of source.matchAll(ADAPTTABLE_IMPORT)) {
@@ -595,7 +594,22 @@ export function rewriteImports(
     });
   }
   edits.push(...moduleEdits(source, moves, code));
-  edits.sort((left, right) => left.start - right.start);
+  return edits.sort((left, right) => left.start - right.start);
+}
+
+/**
+ * Move the named imports and re-exports `moves` describes.
+ *
+ * @param source - The file's text.
+ * @param moves - What the major moved.
+ * @returns The rewritten text, how many names moved, and the imports too
+ *   complex to split safely.
+ */
+export function rewriteImports(
+  source: string,
+  moves: ImportMoves
+): { code: string; movedImports: number; issues: MigrationIssue[] } {
+  const edits = importEdits(source, moves);
   let next = "";
   let cursor = 0;
   let movedImports = 0;

@@ -13,6 +13,7 @@ import {
 import type { ReadBeside } from "./tables";
 import { CARDS } from "./v6/cards";
 import { COLUMN_LAYOUT } from "./v6/columnLayout";
+import { kitFeatures } from "./v6/kitFeatures";
 import { ROW_SELECTION } from "./v6/rowSelection";
 import { SEARCH } from "./v6/search";
 import { sortLevels } from "./v6/sortLevels";
@@ -24,6 +25,7 @@ const CAPABILITY = /(["'`])(view\.setSort)\1/;
 
 const V6_STEPS: readonly MigrationStep[] = [
   sortLevels,
+  kitFeatures,
   composeFeatures([
     URL_STATE,
     SEARCH,
