@@ -70,7 +70,6 @@ export function columnToolsTests(
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile"
           [dir]="dir"
           [features]="features"
@@ -312,7 +311,6 @@ export function columnToolsTests(
               [data]="rows"
               [columns]="columns"
               [rowKey]="rowKey"
-              [urlSync]="false"
               [forceMobile]="false"
             />
           `,

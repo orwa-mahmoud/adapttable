@@ -79,7 +79,6 @@ function changedValues(): string[] {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [features]="features()"
     />

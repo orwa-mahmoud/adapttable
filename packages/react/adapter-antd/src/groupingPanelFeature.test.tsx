@@ -41,7 +41,7 @@ function renderTable() {
       data={rows}
       columns={columns}
       rowKey={(row) => row.id}
-      urlSync={false}
+
       features={[groupingPanel(["team"]), columnMenu()]}
     />
   );

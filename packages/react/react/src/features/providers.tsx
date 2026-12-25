@@ -67,6 +67,7 @@ import {
   type StaticTableFeature,
   type TableFeature,
 } from "./tableFeature";
+import { useViewSliceOptions } from "./urlStateKey";
 
 export type {
   FeatureSlotKey,
@@ -95,8 +96,8 @@ export interface FeatureProviderProps<TRow = unknown> {
   /** The table subtree. A provider MUST render this. */
   readonly children: ReactNode;
   /**
-   * Where the table keeps its URL state, for a provider whose state lives in
-   * the URL beside the table's own.
+   * Where the table keeps its view, for a provider whose state belongs to it:
+   * the address with `urlState()`, or memory while `urlSync` is `false`.
    */
   readonly table: {
     readonly urlAdapter?: UrlStateAdapter;
@@ -134,6 +135,37 @@ function providersOf<TRow>(features: readonly TableFeature<TRow>[]) {
     features as readonly TableFeature[],
     (feature) => feature.provider?.Provider,
     "provider"
+  );
+}
+
+/** The one feature that says where the view is kept, if any does. */
+function viewProviderOf(features: readonly TableFeature[]) {
+  return orderedContributions(
+    features,
+    (feature) => feature.viewProvider?.Provider,
+    "view provider"
+  ).at(-1);
+}
+
+/** The features' providers, handed where this table keeps its view. */
+function NestedProviders({
+  providers,
+  defaultDensity,
+  children,
+}: {
+  readonly providers: ReturnType<typeof providersOf>;
+  readonly defaultDensity: TableDensity | undefined;
+  readonly children: ReactNode;
+}): ReactNode {
+  const { urlAdapter, urlSync, urlKey } = useViewSliceOptions();
+  const table = { urlAdapter, urlSync, urlKey, defaultDensity };
+  return providers.reduceRight<ReactNode>(
+    (inner, { id, contribution: Provider, feature }) => (
+      <Provider key={id} feature={feature} table={table}>
+        {inner}
+      </Provider>
+    ),
+    children
   );
 }
 
@@ -498,7 +530,7 @@ export function useFeatureSlotFilled(slot: { readonly id: string }): boolean {
  * @public
  */
 export function FeatureProviders<
-  TProps extends object & FeatureProviderProps["table"],
+  TProps extends object & Pick<FeatureProviderProps["table"], "defaultDensity">,
 >({
   props,
   children,
@@ -535,13 +567,24 @@ export function FeatureProviders<
   useEffect(() => {
     ensureForcedColorsStyles(features);
   }, [features]);
-  const tree = providers.reduceRight<ReactNode>(
-    (inner, { id, contribution: Provider, feature }) => (
-      <Provider key={id} feature={feature} table={props}>
-        {inner}
-      </Provider>
-    ),
-    children
+  const view = useMemo(() => viewProviderOf(features ?? []), [features]);
+  const nested = (
+    <NestedProviders
+      providers={providers}
+      defaultDensity={props.defaultDensity}
+    >
+      {children}
+    </NestedProviders>
+  );
+  const tree = view ? (
+    <view.contribution
+      feature={view.feature}
+      table={{ defaultDensity: props.defaultDensity }}
+    >
+      {nested}
+    </view.contribution>
+  ) : (
+    nested
   );
   return (
     <TableRuntimeContext.Provider value={cell}>

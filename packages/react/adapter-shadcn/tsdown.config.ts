@@ -49,6 +49,7 @@ export default defineConfig({
     "src/column-menu.ts",
     "src/cards.ts",
     "src/search.ts",
+    "src/url-state.ts",
     "src/column-layout.ts",
     "src/cell-navigation.ts",
     "src/pivot.ts",

@@ -205,6 +205,10 @@
       "types": "./dist/types/adapttable-angular-unstyled-tree.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-unstyled-tree.mjs"
     },
+    "./url-state": {
+      "types": "./dist/types/adapttable-angular-unstyled-url-state.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-unstyled-url-state.mjs"
+    },
     "./virtualize": {
       "types": "./dist/types/adapttable-angular-unstyled-virtualize.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-unstyled-virtualize.mjs"

@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ColumnDef } from "../columnDef";
 import { selection } from "../features/factories";
 import type { TableFeature } from "../features/tableFeature";
+import { urlState } from "../features/url-state";
 import { virtualize } from "../features/virtualize";
 import { TestTable } from "../internal/testTable";
 import { useTableLink, useViews } from "../link/useTableLink";
@@ -112,9 +113,10 @@ describe("views: modes through the table link", () => {
           data={ROWS}
           columns={COLUMNS}
           rowKey={(row) => row.id}
-          urlAdapter={adapter}
+
           forceMobile={false}
           features={[
+            urlState({ adapter }),
             selection(),
             views<Invoice>({ modes: [LIST_MODE] }),
             link.feature,
@@ -199,9 +201,12 @@ describe("views: a host layout", () => {
         data={data}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlAdapter={createMemoryAdapter(search)}
+
         forceMobile={false}
-        features={[views<Invoice>({ modes, defaultMode: "list" })]}
+        features={[
+          urlState({ adapter: createMemoryAdapter(search) }),
+          views<Invoice>({ modes, defaultMode: "list" }),
+        ]}
       />
     );
   }
@@ -583,7 +588,7 @@ describe("views: a windowed host layout", () => {
         data={data}
         columns={COLUMNS}
         rowKey={rowKey}
-        urlSync={false}
+
         forceMobile={false}
         paginationMode="infinite"
         maxHeight={400}

@@ -58,7 +58,7 @@ A passed layout is applied by a layout feature. `columnLayout()` from
 `@adapttable/<kit>/column-layout` applies its hidden columns, order, pins and
 widths and draws no control; `columnMenu()`, `resizableColumns()`,
 `fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()`
-apply it too. A table with none of them reads only the layout's `names`, and
+apply it too. A table with none of them applies none of the layout, and
 says so in development.
 
 Rename persistence is the Columns menu's option: `columnMenu({ onRename })` from
@@ -3104,13 +3104,14 @@ options those factories set.
 | `TableFeatureHost<TRow>`       | What `setup(host)` registers against: filter types, editors, aggregators, writers, column-menu actions, panels, commands, context-menu items.                                                                                        |
 | `StaticFeatureHost`            | The same host minus the two row-shaped registrations, which is what a static feature sees.                                                                                                                                           |
 | `standardFeatures(options?)`   | On each kit's `/preset` entry: the zero-configuration members plus the ones whose options you supply; `findButton: true` draws the toolbar Find control. Returns a plain array you can extend.                                       |
-| `StandardFeatureOptions<TRow>` | `grouping`, `bulkActions`, `filters`, `savedViews` — each the argument its own factory already takes.                                                                                                                                |
+| `StandardFeatureOptions<TRow>` | `grouping`, `bulkActions`, `filters`, `savedViews`, `urlState` — each the argument its own factory already takes; `urlState: false` keeps the view in memory.                                                                        |
 | `editingFamily(onCellEdit)`    | On each kit's `/editing` entry: cell editing, dirty marks, edit history and undo controls, passed to `features` as one entry. Row and batch editing join beside it.                                                                  |
 | `filteringFamily(defs)`        | On each kit's `/filtering` entry: the filter panel for `defs` and the header filter controls, as one entry.                                                                                                                          |
 | `columnLayoutFamily()`         | On each kit's `/column-layout` entry: the columns menu, resizing and fitting, as one entry.                                                                                                                                          |
 | `columnLayout()`               | On each kit's `/column-layout` entry: applies the hidden columns, order, pins and widths of a passed `columnLayout` or `defaultColumnLayout`, and draws no control.                                                                  |
 | `cards()`                      | On each kit's `/cards` entry: the rows as cards on a phone, and the sort choice beside them. Without it the table scrolls sideways there.                                                                                            |
 | `search()`                     | On each kit's `/search` entry: the toolbar's search field, its delay and its search when focus leaves it. Without it the table has no search field.                                                                                  |
+| `urlState(options?)`           | On each kit's `/url-state` entry: the view in the address. `UrlStateOptions`: `key` sets this table's parameters apart, `adapter` connects a router. Without it the view stays in memory.                                            |
 | `AdapterGroupingPanelFeature`  | The overloaded kit `groupingPanel()` factory after an adapter supplies its group headers and panel chrome.                                                                                                                           |
 | `RowDetailFeatureOptions`      | What `rowDetail` and `nestedTable` take in React and Vue, from the same `/features` entry: which panels start open, and `expandedRowIds` with `onExpandedRowIdsChange` for an app that holds the open rows.                          |
 | `GroupingExtras<TRow>`         | Everything `grouping` takes beyond the key, including the row-shaped `groupAggregates` and `groupSort`.                                                                                                                              |
@@ -3603,7 +3604,7 @@ optional `HeaderCaption` that draws an unsortable column's caption and tooltip
 with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
 `KitDesktopRowState` and `KitDesktopLeafState`), and a `useChrome` hook for the
-table elements around the rows; the component takes `KitDesktopTableProps`. A paint may set `summaryCell`, the type of a pinned total row's cells (semibold when absent), `captionRow`, the row that holds a heading's caption, and `classHighlight`, when the kit marks selected and matched cells by class alone. `pinnedSurfacePaint(surface)` returns the `rail` and `cell` of a paint for a kit whose pinned surfaces are one colour. `selectedRowStyle(tint)` is the style of a selected row, and `tintedSurface(surface)` the background of a pinned cell that shows its row's tint. An optional `usePartClass` hook (`KitUsePartClass`, which `createMobileCards` also takes for each field's row, the actions and detail boxes, and the tree and reorder controls) gives the host's class for the parts the binding draws itself (caption control, header actions, resize handle, tree, reorder, column-select and column-group controls). Rails and headers carry `data-pinned` while they stick, header cells `data-sticky` while the header sticks, leaf headers `data-sorted`, and virtual spacer rows `virtual-spacer`.
+table elements around the rows; the component takes `KitDesktopTableProps`. A paint's `group` styles the header over a group of columns (`KitDesktopGroupCell`), starting from the style every kit shares (`KitGroupHeaderStyle`, given the kit's hairline colour); `columnGroups()` and `collapsibleColumnGroups()` draw it. A paint may set `summaryCell`, the type of a pinned total row's cells (semibold when absent), `captionRow`, the row that holds a heading's caption, and `classHighlight`, when the kit marks selected and matched cells by class alone. `pinnedSurfacePaint(surface)` returns the `rail` and `cell` of a paint for a kit whose pinned surfaces are one colour. `selectedRowStyle(tint)` is the style of a selected row, and `tintedSurface(surface)` the background of a pinned cell that shows its row's tint. An optional `usePartClass` hook (`KitUsePartClass`, which `createMobileCards` also takes for each field's row, the actions and detail boxes, and the tree and reorder controls) gives the host's class for the parts the binding draws itself (caption control, header actions, resize handle, tree, reorder, column-select and column-group controls). Rails and headers carry `data-pinned` while they stick, header cells `data-sticky` while the header sticks, leaf headers `data-sorted`, and virtual spacer rows `virtual-spacer`.
 
 `createMobileCards(kit)` builds the card list the same way: each card's
 regions (`KitCardRegions`: tree, select, expand, the fields or the host's
@@ -4370,7 +4371,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `editHistory` to the table (`FindWiring` and `EditHistoryWiring`). What a
   table draws for groups and editing and what runs its export travel the same
   way, under `groupHeaders` (`groupHeaders`, from `GroupHeadersInput` to
-  `GroupHeaderSlots`), `editingView` (`EDITING_VIEW_CODE`, an `EditingView`)
+  `GroupHeaderSlots`) and `groupedLayout` (`GROUPED_LAYOUT`, a `GroupedLayout`), and
+  under `editingView` (`EDITING_VIEW_CODE`, an `EditingView`)
   and `tableExport` (`tableExport`, from `TableExportInput`). The status
   strip's props travel under `statusStrip` (`statusStrip`, from
   `StatusStripInput` to `StatusStripProps`), filed by `statusBar()` and
@@ -4484,20 +4486,33 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   It returns `TableDataResult`: the `source` and the filter `runtime`, as
   signals.
 - `injectTableDataLean(options)` is the same resolver for a shell that
-  composes features: it builds filters only with the `engine` it is handed,
-  so a table without the filters feature carries no filter engine.
+  composes features (`TableDataLeanOptions`): it builds filters only with the
+  `engine` it is handed, and keeps the view in a query string only with the
+  `viewState` it is handed, so a table that composes neither carries no filter
+  engine and no URL code.
 - `injectDataTableLean(options)` is `injectDataTable` for a shell that
   composes features. `DataTableLeanOptions` adds `liveColumnLayout`, the
   layout a composed feature brings, so a table without a layout feature
   carries no layout controller. `columnLayoutFor(columns, options, injector,
 groups)` builds that layout; the layout features file it under
-  `FEATURE_IMPLEMENTATIONS.columnLayout`.
+  `FEATURE_IMPLEMENTATIONS.columnLayout`. The layout's `drawing`
+  (`ColumnLayoutDrawing`) paints its pins and resize handles and sizes a column to its content.
+  `groupedHeader(plan, columns, table)` turns a grouped header plan into rows
+  of `HeaderEntry` cells (`ColumnHeaderEntry` or `GroupHeaderEntry`); the column-group features file it under
+  `FEATURE_IMPLEMENTATIONS.groupedHeader`.
 - `injectTableUrlState(options)` is the URL-synced view state: a
   `TableUrlState` with a `state` signal and the store's setters, configured by
   `TableUrlStateOptions`, whose `defaults`, `numberExtraKeys` and
   `arrayExtraKeys` may be signals the state follows. `ADAPTTABLE_URL_ADAPTER`
-  is the injection token that sets the URL adapter every table under an
-  injector uses.
+  is the injection token that sets the URL adapter every table with
+  `urlState()` under an injector uses.
+- `urlState({ key, adapter })` (`UrlStateFeatureOptions`, each option a value or
+  a signal) keeps a kit table's view in the address. It files
+  `injectTableUrlStateFor` under `FEATURE_IMPLEMENTATIONS.viewState`, which
+  `savedViews()` files too, and `urlAdapterFor` under `urlAdapter`. The
+  density a `densityChooser()` changes travels under `density` and what
+  `fullscreen()` runs under `fullscreen`; the adapter entry's
+  `coreDensityChooser` and `coreFullscreen` file them.
 - `injectLocalTableViewState(options)` is the same `TableUrlState` held in
   memory, configured by `LocalTableViewStateOptions` (`defaults`,
   `numberExtraKeys`, `arrayExtraKeys`, `injector`).
@@ -4700,8 +4715,10 @@ groups)` builds that layout; the layout features file it under
   handle: pointer drag, arrow keys and a double-click that sizes to content.
   `@adapttable/angular-unstyled/resizable-columns`, `/multi-sort` and
   `/fit-columns` turn those on; the desktop header draws `resize-handle`,
-  `sort-index` and `header-actions`, `AdaptColumnHeaderRename` the
-  `header-rename-*` parts, and a phone draws `sort-select`.
+  `sort-index` and `header-actions`, and a phone draws `sort-select`. A kit's
+  `columnMenu()` fills `COLUMN_HEADER_RENAME` with its `AdaptColumnHeaderRename`,
+  which takes `ColumnHeaderRenameSlotProps` (the caption is `children`, a
+  template) and draws the `header-rename-*` parts.
 - Filter widgets: `filtersWith(widgets)` publishes its widgets with
   `withFilterWidgets(feature, widgets)` (`FilterWidget`,
   `AdapterFiltersFeature`); the kits' filters form extends
@@ -4886,7 +4903,10 @@ groups)` builds that layout; the layout features file it under
   nodes. Omit `expandedIds` for internal state. Tree expansion is separate
   from row detail and is not automatically persisted to URL or saved views.
   See [Angular tree data](./angular/tree-data.md). `injectTree`
-  (`TreeOptions`) is its live model, a `TableTree`: the walked entries, every
+  (`TreeOptions`) is its live model, a `TableTree`: its `drawing`
+  (`TreeDrawing`) gives the rows' semantics and the chevron cell's props (from
+  a `TreeCellRequest`), and
+  it holds the walked entries, every
   loaded node for export, the open set, which nodes are loading or failed,
   and the chevron's column. Opening a node fetches its children while it
   shows loading; a failed fetch closes the node, so the next click retries.

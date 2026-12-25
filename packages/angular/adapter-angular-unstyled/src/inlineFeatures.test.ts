@@ -42,7 +42,6 @@ const INLINE: Record<string, () => AdaptTableFeature> = {
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [searchable]="false"
       [forceMobile]="mobile()"
       [tableLabel]="label()"

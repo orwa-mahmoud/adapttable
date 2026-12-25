@@ -57,7 +57,7 @@ export function toolbarExtrasParityTests(
           source={source}
           columns={COLS}
           rowKey={(row) => row.id}
-          urlSync={false}
+
           labels={{ noticeExportAllPage: EXPORT_REASON }}
           features={[exportCsv<Row>({ scope: "all" })]}
         />
@@ -98,7 +98,7 @@ export function toolbarExtrasParityTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             onDensityChange={vi.fn()}
             features={features as never}
           />

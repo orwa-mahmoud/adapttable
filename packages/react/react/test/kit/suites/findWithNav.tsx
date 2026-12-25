@@ -55,7 +55,7 @@ export function findWithNavTests(
         data={data}
         columns={COLS}
         rowKey={(r) => r.id}
-        urlSync={false}
+
         forceMobile={false}
         features={[cellNavigation(), findInTable({ button: true })]}
       />

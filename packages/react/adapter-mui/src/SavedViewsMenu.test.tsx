@@ -11,6 +11,7 @@ import { SavedViewsMenu } from "./components/SavedViewsMenu";
 import { type ColumnDef, DataTable } from "./index";
 import { savedViews } from "./saved-views";
 import { renderMui } from "./test-utils";
+import { urlState } from "./url-state";
 
 const labels = {
   savedViews: "Saved views",
@@ -149,8 +150,11 @@ describe("DataTable savedViews feature (MUI)", () => {
         data={rows}
         columns={columns}
         rowKey={(r) => r.id}
-        urlAdapter={adapter}
-        features={[savedViews({ storageKey: "views", storage })]}
+
+        features={[
+          urlState({ adapter }),
+          savedViews({ storageKey: "views", storage }),
+        ]}
       />
     );
     fireEvent.click(trigger());

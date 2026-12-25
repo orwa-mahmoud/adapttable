@@ -1,12 +1,13 @@
 import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import {
+  COLUMN_HEADER_RENAME,
   COLUMN_MENU,
   type ColumnMenuOptions,
   slotRender,
 } from "@adapttable/angular/adapter";
 import { columnMenu as bindingColumnMenu } from "@adapttable/angular/features";
 import { COLUMN_MENU_ENTRY } from "@adapttable/angular/toolbar";
-import { AdaptColumnMenu } from "@adapttable/taiga-ui";
+import { AdaptColumnHeaderRename, AdaptColumnMenu } from "@adapttable/taiga-ui";
 
 /**
  * The Columns menu — `@adapttable/taiga-ui/column-menu`.
@@ -24,5 +25,6 @@ export function columnMenu(options?: ColumnMenuOptions): AdaptTableFeature {
   return extendFeature(bindingColumnMenu(options), [
     COLUMN_MENU_ENTRY,
     slotRender(COLUMN_MENU, () => AdaptColumnMenu),
+    slotRender(COLUMN_HEADER_RENAME, () => AdaptColumnHeaderRename),
   ]);
 }

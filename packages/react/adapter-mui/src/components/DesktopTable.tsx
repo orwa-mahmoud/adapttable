@@ -1,7 +1,6 @@
 /** The desktop `<table>`, drawn by the binding with MUI's table elements. */
 import {
   createDesktopTable,
-  groupedHeaderCellStyle,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -135,9 +134,9 @@ function paintFor(
       ...leaf.style,
       ...leaf.size,
     }),
-    group: (cell) => ({
+    group: (cell, shared) => ({
       fontWeight: 600,
-      ...groupedHeaderCellStyle(cell, palette.divider),
+      ...shared(cell, palette.divider),
     }),
     resizeHandle: () => RESIZE_HANDLE,
   };

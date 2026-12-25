@@ -11,8 +11,6 @@ import {
 import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 
-import { AdaptColumnHeaderRename } from "./columnHeaderRename";
-
 /**
  * The desktop table drawn with native elements. Layout, rows and part names
  * come from `AdaptDesktopStructure`; this kit fills the slots.
@@ -24,7 +22,6 @@ import { AdaptColumnHeaderRename } from "./columnHeaderRename";
   providers: [AdaptHeaderTemplateSlot],
   imports: [
     AdaptAttrs,
-    AdaptColumnHeaderRename,
     AdaptHeaderTemplate,
     AdaptDesktopStructure,
     NgTemplateOutlet,

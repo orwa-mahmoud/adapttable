@@ -1,11 +1,13 @@
 import {
   ADAPTTABLE_URL_ADAPTER,
   createMemoryAdapter,
+  provideAdaptTableFeatures,
 } from "@adapttable/angular";
 import {
   injectPagination,
   injectTableLink,
 } from "@adapttable/angular/features";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -76,6 +78,7 @@ describe("a pager the page draws from the link's signals", () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ADAPTTABLE_URL_ADAPTER, useValue: createMemoryAdapter() },
+        provideAdaptTableFeatures(urlState()),
       ],
     });
     const fixture = TestBed.createComponent(Host);

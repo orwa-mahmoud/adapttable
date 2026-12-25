@@ -1,6 +1,5 @@
 import {
   ADAPTTABLE_URL_ADAPTER,
-  type AdaptTableFeature,
   type ColumnDef,
   createMemoryAdapter,
   type PaginationMode,
@@ -11,7 +10,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import { Component, signal } from "@angular/core";
+import { Component, computed, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { expect, vi } from "vitest";
 
@@ -27,6 +26,7 @@ export function liveQueryInputsTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
+  const { urlState } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     /** Live query inputs change the mounted kit while its data and features stay put. */
 
@@ -51,11 +51,9 @@ export function liveQueryInputsTests(
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [features]="features"
+          [features]="features()"
           [defaults]="defaults()"
           [paginationMode]="paginationMode()"
-          [urlKey]="urlKey()"
-          [urlSync]="urlSync()"
           [forceMobile]="mobile()"
           [onViewChange]="notified"
         />
@@ -64,7 +62,9 @@ export function liveQueryInputsTests(
     class Host {
       readonly rows = CITIES;
       readonly columns = COLUMNS;
-      readonly features: readonly AdaptTableFeature[] = [];
+      readonly features = computed(() =>
+        this.urlSync() ? [urlState({ key: this.urlKey })] : []
+      );
       readonly rowKey = (row: City) => row.id;
       readonly defaults = signal({ limit: 2 });
       readonly paginationMode = signal<PaginationMode>("paged");

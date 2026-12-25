@@ -106,7 +106,6 @@ export function editableCellTests(
           [columns]="columns"
           [rowKey]="rowKey"
           [features]="features()"
-          [urlSync]="false"
           [forceMobile]="mobile()"
         />
       `,

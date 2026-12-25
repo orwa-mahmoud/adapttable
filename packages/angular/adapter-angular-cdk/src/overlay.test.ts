@@ -315,7 +315,6 @@ describe("menuPopover with native CDK placement", () => {
     [rowKey]="rowKey"
     [features]="features"
     [dir]="dir()"
-    [urlSync]="false"
     [forceMobile]="false"
   />`,
 })

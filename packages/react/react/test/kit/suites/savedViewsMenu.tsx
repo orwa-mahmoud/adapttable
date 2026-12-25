@@ -9,6 +9,7 @@ import {
   type SavedViewsStore,
 } from "@adapttable/react";
 import { defaultLabels } from "@adapttable/react/adapter";
+import { urlState } from "@adapttable/react/features";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect } from "vitest";
 
@@ -86,9 +87,10 @@ export function savedViewsMenuTests(
           data={ROWS}
           columns={COLUMNS}
           rowKey={(row) => row.id}
-          urlAdapter={urlAdapter}
+
           forceMobile={false}
           features={[
+            urlState({ adapter: urlAdapter }),
             kit.features.search(),
             savedViews({ storageKey: KEY, ...kept }),
           ]}

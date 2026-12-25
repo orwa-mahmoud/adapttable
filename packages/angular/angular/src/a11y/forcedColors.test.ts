@@ -31,7 +31,6 @@ function bind(
   fixture.componentRef.setInput("data", [{ id: "1", name: "Ada" }]);
   fixture.componentRef.setInput("columns", columns);
   fixture.componentRef.setInput("rowKey", rowKey);
-  fixture.componentRef.setInput("urlSync", false);
 }
 
 afterEach(() => {

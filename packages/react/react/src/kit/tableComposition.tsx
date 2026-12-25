@@ -45,7 +45,9 @@ import {
   useRowActionsWarning,
   useSearchWarning,
   useSelectionWarning,
+  useUrlStateWarning,
 } from "./missingFeatures";
+import { useGroupingWarning } from "./missingGrouping";
 import {
   ANNOUNCERS_AREA,
   BARS_AREA,
@@ -428,6 +430,7 @@ export function TableComposition<TRow>({
   const simpleFields = panelDrawsFields(props, useDrawsCards(props));
   useCardsWarning(props);
   useSearchWarning(props);
+  useUrlStateWarning(props);
   useRowActionsWarning(props);
   useSelectionWarning(props);
   const shell = useDataTableShell<TRow>(
@@ -445,6 +448,7 @@ export function TableComposition<TRow>({
       return <FeatureSlot slot={FILTERS_FORM} props={form} />;
     }
   );
+  useGroupingWarning(props.groupBy, shell.source);
   const sticky = useStickyToolbarLayout(
     resolveStickyToolbar(
       props.stickyHeader,

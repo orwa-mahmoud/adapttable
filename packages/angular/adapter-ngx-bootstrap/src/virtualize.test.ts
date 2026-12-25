@@ -108,7 +108,6 @@ afterEach(() => {
       [data]="data"
       [columns]="columns()"
       [rowKey]="rowKey"
-      [urlSync]="false"
       paginationMode="infinite"
       [maxHeight]="maxHeight()"
       [columnLayout]="columnLayout"
