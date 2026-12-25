@@ -29,7 +29,6 @@ describe("BootstrapVue Next filtersWith", () => {
         data: [{ id: "a", name: "Ada", age: 36 }],
         columns: [{ key: "name", header: "Name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [
           filters<Row>([

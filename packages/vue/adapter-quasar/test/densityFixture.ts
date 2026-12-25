@@ -22,7 +22,6 @@ export function densityFixture(
     },
     dir: "rtl",
     forceMobile: mobile,
-    urlSync: false,
     searchable: false,
     paginationMode: "paged",
     defaults: { limit: 1 },

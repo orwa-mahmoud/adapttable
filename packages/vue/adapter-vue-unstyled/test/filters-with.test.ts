@@ -30,7 +30,6 @@ describe("unstyled filtersWith", () => {
         data: [{ id: "1", name: "Ada", amount: 2 }],
         columns: [{ key: "name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         features: [
           filters<Row>([
             { key: "name", type: "text" },
@@ -66,7 +65,6 @@ describe("unstyled filtersWith", () => {
         ],
         columns: [{ key: "name", header: "Name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         features: [
           filtersWith([textFilterWidget])<Row>([{ key: "name", type: "text" }]),
         ],
@@ -94,7 +92,6 @@ describe("unstyled filtersWith", () => {
         ],
         columns: [{ key: "name", header: "Name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         features: [
           filtersWith([{ ...textFilterWidget, specs: [] }])<Row>([
             { key: "name", type: "text" },

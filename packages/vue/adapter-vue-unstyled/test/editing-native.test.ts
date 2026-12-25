@@ -55,7 +55,6 @@ function table(
     data: rows.value,
     columns: defaultColumns,
     rowKey: (row) => row.id,
-    urlSync: false,
     features,
     ...overrides,
   });
@@ -450,7 +449,6 @@ describe("native editing controls", () => {
       data: [original],
       columns: defaultColumns,
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       features: [batchEditing<Row>(commit)],
     };

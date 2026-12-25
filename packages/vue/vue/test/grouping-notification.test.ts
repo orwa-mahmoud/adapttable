@@ -61,7 +61,6 @@ function fixture(ordinary = false) {
       source: { ...source.value, setGroupBy: write },
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       features: features.value,
     }))
   );

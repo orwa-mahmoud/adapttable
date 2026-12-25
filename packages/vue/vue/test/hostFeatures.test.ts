@@ -52,7 +52,6 @@ function table(features: UseDataTableShellOptions<Row>["features"]) {
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
       features,
-      urlSync: false,
       forceMobile: false,
     })
   );

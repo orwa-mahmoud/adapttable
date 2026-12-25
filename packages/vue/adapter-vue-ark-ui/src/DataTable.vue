@@ -16,7 +16,6 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
-  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -92,21 +91,12 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       arkButton(attrs, [content, sortGlyph(context.sortDir)]),
-    ...featureRowControls(shell),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ColumnGroupToggle: arkColumnGroupToggle,
     ResizeHandle: arkResizeHandle,
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: shell.table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: Ark UI row actions require rowActions() from @adapttable/vue-ark-ui/row-actions or rowPinning() from @adapttable/vue-ark-ui/row-pinning."
-      ),
     ...arkHierarchyControls<TRow>(),
     GroupRow: (control) =>
       renderRequiredSlot(

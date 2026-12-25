@@ -26,7 +26,6 @@ import { provideClassNames } from "./classNamesContext";
 import { nativeColumnGroupToggle } from "./nativeColumnGroupToggle";
 import { nativeHierarchyControls } from "./nativeHierarchyControls";
 import { NATIVE_GROUP_ROW } from "./nativeHierarchyControlSlots";
-import { NativeRowActions } from "./NativeRowActions";
 import { nativeSurfaceControls } from "./nativeSurfaceControls";
 
 defineOptions({ inheritAttrs: false });
@@ -50,23 +49,18 @@ const shell = useDataTableShell<TRow>(() => ({
   },
   onColumnLayoutChange: (layout) => emit("update:columnLayout", layout),
 }));
-const { table } = shell;
 const names = keptAttrs(() => props.classNames ?? {});
 provideClassNames(() => names.value);
 function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       h("button", attrs, [content, sortGlyph(context.sortDir)]),
-    ...featureRowControls(shell),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ColumnGroupToggle: nativeColumnGroupToggle,
     ResizeHandle: ({ attrs }) => h("span", attrs),
-    RowActions: ({ controls: actions }) =>
-      h(NativeRowActions<TRow>, {
-        controls: actions,
-        layout: props.rowActionsLayout,
-        label: table.labels.value.rowActionsMenu,
-        classNames: names.value,
-      }),
     ...nativeHierarchyControls<TRow>(),
     GroupRow: (props) =>
       renderRequiredSlot(

@@ -45,7 +45,6 @@ describe("Ark UI header hydration", () => {
               data: [{ name: "Ada" }],
               columns: [{ key: "name" }],
               rowKey: (row) => row.name,
-              urlSync: false,
               forceMobile: false,
               features: [
                 filters<Row>([{ key: "name", type: "text" }]),

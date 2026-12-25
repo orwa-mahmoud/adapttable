@@ -55,7 +55,6 @@ function mount(features: readonly TableFeature<Row>[]) {
           { key: "team", header: "Team", filter: true, groupable: true },
         ],
         rowKey: (row) => row.id,
-        urlSync: false,
         features: features.map(fill),
       });
       shell.setSurface({

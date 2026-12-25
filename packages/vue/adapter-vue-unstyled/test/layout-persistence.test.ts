@@ -8,6 +8,7 @@ import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 import { type ColumnInput, DataTable } from "../src";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import { savedViews } from "../src/saved-views";
+import { urlState } from "../src/url-state";
 import {
   clickControl,
   findControl,
@@ -80,10 +81,9 @@ it("captures the host's pending layout with native Saved Views and keeps control
             columns,
             rowKey: (row: Person) => row.id,
             searchable: false,
-            urlAdapter: adapter,
-            urlKey: "people",
             columnLayout: owned.layout.value,
             features: [
+              urlState({ key: "people", adapter: adapter }),
               collapsibleColumnGroups(),
               savedViews({
                 storageKey: "views",

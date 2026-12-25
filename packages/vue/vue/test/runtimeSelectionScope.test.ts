@@ -12,7 +12,6 @@ it("publishes selection scope and clears it when explicit ids replace the select
       columns: [{ key: "id" }],
       rowKey: (row) => row.id,
       features: [selection()],
-      urlSync: false,
     })
   );
   if (!shell) throw new Error("Table scope did not initialize");

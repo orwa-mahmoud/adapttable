@@ -38,7 +38,6 @@ describe("native optional rendering without browser globals", () => {
                 ],
                 columns: [{ key: "name" }, { key: "team" }],
                 rowKey: (row) => row.id,
-                urlSync: false,
                 forceMobile: mobile,
                 features: [
                   cards(),
@@ -90,7 +89,6 @@ describe("native optional rendering without browser globals", () => {
             ],
             columns: [{ key: "name" }, { key: "team" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             dir: "rtl",
             labels: {
               collapseGroup: "Collapse localized",

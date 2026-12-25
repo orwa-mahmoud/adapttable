@@ -38,7 +38,6 @@ export function remainingControlsFixture(mobile: boolean) {
     columns,
     rowKey: (row: Row) => row.id,
     searchable: false,
-    urlSync: false,
     forceMobile: mobile,
     dir: "rtl" as const,
   };
@@ -49,9 +48,7 @@ export function remainingControlsFixture(mobile: boolean) {
       features: [
         cards(),
         cellNavigation(),
-        selection(),
         columnSelectionCheckbox(),
-        selection(),
         commandPalette({ button: true }),
         contextMenu<Row>(),
         sidePanel({

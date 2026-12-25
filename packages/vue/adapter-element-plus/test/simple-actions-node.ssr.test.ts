@@ -24,7 +24,6 @@ describe("Element bulk and print Node SSR", () => {
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           searchable: false,
           forceMobile: mobile,
           features: [

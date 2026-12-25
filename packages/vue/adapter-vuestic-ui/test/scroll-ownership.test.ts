@@ -19,7 +19,6 @@ const base = {
   data: rows,
   columns: [{ key: "name" }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
 };
 async function tick() {

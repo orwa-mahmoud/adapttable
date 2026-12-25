@@ -139,7 +139,6 @@ describe("canonical composition parts and class targets", () => {
                 data: groupedRows,
                 columns,
                 rowKey: (row) => row.id,
-                urlSync: false,
                 forceMobile: mobile,
                 classNames: {
                   groupLabel: "caption",
@@ -215,7 +214,6 @@ describe("canonical composition parts and class targets", () => {
               data: rows,
               columns,
               rowKey: (row) => row.id,
-              urlSync: false,
               classNames: {
                 densityToggle: "density",
                 densitySelect: "legacy-density",
@@ -299,7 +297,6 @@ describe("canonical composition parts and class targets", () => {
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         classNames: {
           filtersAnchor: "anchor",
           filtersButton: "trigger",

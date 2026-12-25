@@ -53,7 +53,6 @@ describe("retained row controls", () => {
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
         features,
-        urlSync: false,
       }));
     });
     if (!shell) throw new Error("Missing shell");
@@ -104,7 +103,6 @@ describe("retained row controls", () => {
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
         features,
-        urlSync: false,
       }));
     });
     if (!shell) throw new Error("Missing shell");
@@ -201,7 +199,6 @@ describe("retained row controls", () => {
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
         features,
-        urlSync: false,
       }));
     });
     if (!shell) throw new Error("Missing shell");

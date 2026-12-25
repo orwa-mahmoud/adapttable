@@ -17,7 +17,6 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
-  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -77,21 +76,12 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       headlessButton(attrs, [content, sortGlyph(context.sortDir)]),
-    ...featureRowControls(shell),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ColumnGroupToggle: headlessColumnGroupToggle,
     ResizeHandle: headlessResizeHandle,
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: shell.table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: Headless UI row actions require rowActions() from @adapttable/vue-headless-ui/row-actions or rowPinning() from @adapttable/vue-headless-ui/row-pinning."
-      ),
     ...headlessHierarchyControls<TRow>(),
     GroupRow: (control) =>
       renderRequiredSlot(

@@ -41,7 +41,6 @@ function fixture(options: () => Partial<DataTableProps<Row>>) {
         features: [search()],
         rowKey: (row) => row.id,
         forceMobile: false,
-        urlSync: false,
         searchDebounceMs: 0,
         ...options(),
       })

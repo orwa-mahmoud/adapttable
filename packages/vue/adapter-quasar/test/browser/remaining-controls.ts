@@ -34,7 +34,6 @@ createApp(
       columns,
       rowKey: (row: Row) => row.id,
       searchable: false,
-      urlSync: false,
       forceMobile: mobile,
       dir: "rtl" as const,
     };

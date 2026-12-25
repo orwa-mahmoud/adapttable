@@ -365,7 +365,6 @@ it("headless table keys follow the newest callback and exposes its live surface 
       data: rows,
       columns,
       rowKey: callback.value,
-      urlSync: false,
     }))
   );
   if (!shell) throw new Error("missing shell");
@@ -386,7 +385,7 @@ it("headless table keys follow the newest callback and exposes its live surface 
 it("hands out a neutral table that agrees with the view it stands in", () => {
   const scope = effectScope();
   const shell = scope.run(() =>
-    useDataTableShell({ data: rows, columns, rowKey, urlSync: false })
+    useDataTableShell({ data: rows, columns, rowKey })
   );
   if (!shell) throw new Error("missing shell");
   const read = () => {

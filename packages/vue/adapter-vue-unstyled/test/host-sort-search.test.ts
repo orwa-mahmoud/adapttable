@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createApp, defineComponent, h, nextTick } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { urlState } from "../src/url-state";
 
 interface Invoice {
   id: string;
@@ -83,8 +84,7 @@ describe("a host-drawn sort control", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
-        features: [link.feature],
+        features: [urlState({ adapter: adapter }), link.feature],
       };
       return () => h(DataTable<Invoice>, table);
     });
@@ -126,7 +126,6 @@ describe("a host-drawn sort control", () => {
           data: ROWS,
           columns: COLUMNS,
           rowKey: (row) => row.id,
-          urlSync: false,
           features: [link.feature],
         });
     });
@@ -151,9 +150,8 @@ describe("a host-drawn search box", () => {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row) => row.id,
-        urlAdapter: adapter,
         searchable: false,
-        features: [link.feature],
+        features: [urlState({ adapter: adapter }), link.feature],
       };
       return () => h(DataTable<Invoice>, table);
     });

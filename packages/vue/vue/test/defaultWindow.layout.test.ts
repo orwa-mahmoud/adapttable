@@ -29,7 +29,6 @@ function shell(feature: FeatureListEntry<ComposedFeature<Row>>, count = 1000) {
       data: rows(count),
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       paginationMode: "infinite",
       defaults: { limit: count },
       forceMobile: false,

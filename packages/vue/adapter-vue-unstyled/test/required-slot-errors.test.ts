@@ -16,7 +16,6 @@ const base = {
   data: [{ id: "a", name: "Ada" }],
   columns: [{ key: "name" }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
 };
 

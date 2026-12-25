@@ -51,7 +51,6 @@ type ScenarioProps = Pick<
   | "tableLabel"
   | "dir"
   | "forceMobile"
-  | "urlSync"
   | "labels"
   | "defaults"
   | "features"
@@ -97,7 +96,6 @@ export function nativeConformanceDriver(kit: NativeKit): NativeDriver {
         tableLabel: scenario.tableLabel,
         dir: scenario.dir,
         forceMobile: scenario.mobile,
-        urlSync: false,
         labels: scenario.tableLabels ?? scenario.labels,
         defaults:
           scenario.pageSize === undefined

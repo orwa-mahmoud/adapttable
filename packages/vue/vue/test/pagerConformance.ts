@@ -9,6 +9,7 @@ import {
   type UrlStateAdapter,
 } from "@adapttable/core";
 import type { ConformanceTest } from "@adapttable/core/conformance";
+import { urlState } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 import {
   type App,
@@ -23,7 +24,11 @@ import {
 } from "vue";
 
 import { useServerData } from "../src";
-import { usePagination, useTableLink } from "../src/features";
+import {
+  type ComposedFeature,
+  usePagination,
+  useTableLink,
+} from "../src/features";
 
 interface Row {
   readonly id: string;
@@ -79,15 +84,23 @@ const tableFooters = (root: ParentNode) =>
 const rowKey = (row: Row) => row.id;
 
 /** A table's props, built once so a host re-render hands the same ones back. */
-function tableProps(search: string, extra: Record<string, unknown>) {
+function tableProps(
+  search: string,
+  extra: Readonly<Record<string, unknown>> & {
+    readonly features?: readonly ComposedFeature<Row>[];
+  }
+) {
   return {
     data: ROWS,
     columns: COLUMNS,
     rowKey,
     paginationMode: "paged",
     forceMobile: false,
-    urlAdapter: createMemoryAdapter(search),
     ...extra,
+    features: [
+      urlState({ adapter: createMemoryAdapter(search) }),
+      ...(extra.features ?? []),
+    ],
   };
 }
 
@@ -121,7 +134,6 @@ function served(kit: PagerKit, options: Readonly<ShallowRef<Served>>) {
         source: source.value,
         columns: COLUMNS,
         rowKey,
-        urlSync: false,
         forceMobile: false,
         paginationMode: options.value.table,
       });
@@ -202,7 +214,6 @@ export function pagerConformanceTests(
               source: source.value,
               columns: COLUMNS,
               rowKey,
-              urlSync: false,
               forceMobile: false,
             });
         });

@@ -10,7 +10,6 @@ import type {
   TableQueryListener,
   TableSource,
   TableViewStateConfig,
-  UrlStateAdapter,
 } from "@adapttable/core";
 import {
   type FeatureListEntry,
@@ -327,9 +326,6 @@ export interface DataTableProps<TRow> {
   readonly maxHeight?: number | string;
   readonly paginationMode?: PaginationMode;
   readonly defaults?: NonNullable<TableViewStateConfig["defaults"]>;
-  readonly urlSync?: boolean;
-  readonly urlKey?: string;
-  readonly urlAdapter?: UrlStateAdapter;
   readonly getSearchText?: (row: TRow) => string;
   readonly columnLayout?: ColumnLayoutState;
   readonly defaultColumnLayout?: Partial<ColumnLayoutState>;

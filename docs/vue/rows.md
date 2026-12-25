@@ -105,7 +105,9 @@ has a key, label and optional `onClick(row)`; the host supplies its effect.
 `RowMutationHandlers` offers `onAddRow()`, `onDuplicateRow(row)`,
 `onDeleteRow(row)` and `confirmDeleteRow` (defaults to true). Native confirmation
 uses the browser dialog unless the table's `confirm: ConfirmHandler` overrides
-it. A cancelled confirmation does not call the host callback.
+it. A cancelled confirmation does not call the host callback. Import `rowActions`
+and `rowPinning` from the kit's `/row-actions` and `/row-pinning` entries: the
+ones from `@adapttable/vue/features` draw no buttons.
 
 `useRowMutations(MaybeRefOrGetter<UseRowMutationsOptions<TRow>>)` returns a
 computed `RowMutationsState`: `canAdd`, `addRow()` and mutation actions.

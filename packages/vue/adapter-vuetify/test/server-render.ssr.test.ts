@@ -32,7 +32,6 @@ it.each([false, true])(
           },
         ],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile,
         features: [
           cards(),

@@ -112,7 +112,6 @@ describe("Vue filter models", () => {
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
         features: declarations,
-        urlSync: false,
       }))
     )!;
     const view = shell.state.get(filterViewKey<Row>());
@@ -133,7 +132,6 @@ describe("Vue filter models", () => {
         rowKey: (row) => row.id,
         features: [controls(filters<Row>([{ key: "name", type: "text" }]))],
         dir: "rtl",
-        urlSync: false,
       });
     const [one, two] = scope.run(() => [make(), make()] as const)!;
     one.state.get(filterViewKey<Row>()).value!.trigger.onClick();
@@ -180,7 +178,6 @@ describe("Vue filter models", () => {
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
         features: [controls(filters<Row>(defs.value))],
-        urlSync: false,
       }))
     )!;
     const options = scope.run(() =>
@@ -506,7 +503,6 @@ describe("Vue editing lifecycle", () => {
         columns,
         rowKey: (row) => row.id,
         features,
-        urlSync: false,
       }))
     )!;
     const bundle = shell.state.get(editingModelKey<Row>());

@@ -18,7 +18,6 @@ export function featuresFixture(
     data: [{ id: "1", name: "Ada" }],
     columns: [{ key: "name", editable: true }],
     rowKey: (row) => row.id,
-    urlSync: false,
     forceMobile: mobile,
     dir: "rtl",
     searchable: false,

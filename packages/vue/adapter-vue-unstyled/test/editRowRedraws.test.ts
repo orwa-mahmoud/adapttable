@@ -56,7 +56,6 @@ it.each([
     data: data.value,
     columns,
     rowKey,
-    urlSync: false,
     searchable: false,
     features,
   });

@@ -96,7 +96,6 @@ describe("Vuestic UI loading placeholders", () => {
           data: loading.value ? [] : [{ id: "ready" }],
           columns: [{ key: "id", header: "ID" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           isLoading: loading.value,
           features: [cards()],
           forceMobile: mobile,

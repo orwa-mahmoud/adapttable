@@ -94,7 +94,6 @@ describe.each(["frontend", "server"] as const)(
               columns: [{ key: "name" }],
               rowKey: (row: Row) => row.id,
               features: [feature],
-              urlSync: false,
             })
           )
         );
@@ -152,7 +151,6 @@ describe("custom source mutator retirement", () => {
           columns: [{ key: "name" }],
           rowKey: (row: Row) => row.id,
           features: [feature],
-          urlSync: false,
         })
       )
     );
@@ -196,7 +194,6 @@ describe("export disposal", () => {
             columns: [{ key: "name" }],
             rowKey: (row: Row) => row.id,
             features: [feature],
-            urlSync: false,
           })
         )
       );
@@ -241,7 +238,6 @@ describe("non-cancelable host request retirement", () => {
             columns: [{ key: "name" }],
             rowKey: (row: Row) => row.id,
             features: [feature],
-            urlSync: false,
           })
         )
       );
@@ -298,7 +294,6 @@ describe("retained export control ownership", () => {
             columns: [{ key: "name" }],
             rowKey: (row: Row) => row.id,
             features: [feature],
-            urlSync: false,
           })
         )
       );
@@ -370,7 +365,6 @@ describe("reentrant source retirement", () => {
           columns: [{ key: "name" }],
           rowKey: (row: Row) => row.id,
           features: [feature],
-          urlSync: false,
         })
       )
     );
@@ -442,7 +436,6 @@ describe("reentrant feature replacement", () => {
           columns: [{ key: "name" }],
           rowKey: (row: Row) => row.id,
           features,
-          urlSync: false,
         })
       )
     );
@@ -476,7 +469,6 @@ describe("reentrant feature replacement", () => {
           columns: [{ key: "name" }],
           rowKey: (row: Row) => row.id,
           features,
-          urlSync: false,
         })
       )
     );
@@ -548,7 +540,6 @@ it.each(["nested", "parent-id"] as const)(
           rowKey: (row: TreeExportRow) => row.id,
           defaults: { limit: 1 },
           features,
-          urlSync: false,
         })
       )
     );

@@ -17,7 +17,6 @@ import {
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
-  rowActionsControlKey,
   sortGlyph,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
@@ -84,21 +83,12 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       rekaButton(attrs, [content, sortGlyph(context.sortDir)]),
-    ...featureRowControls(shell),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     ColumnGroupToggle: rekaColumnGroupToggle,
     ResizeHandle: rekaResizeHandle,
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: shell.table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: Reka UI row actions require rowActions() from @adapttable/reka-ui/row-actions or rowPinning() from @adapttable/reka-ui/row-pinning."
-      ),
     ...rekaHierarchyControls<TRow>(),
     GroupRow: (control) =>
       renderRequiredSlot(

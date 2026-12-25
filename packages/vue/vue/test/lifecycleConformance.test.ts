@@ -52,7 +52,6 @@ function openTable(scope = effectScope()): LifecycleObservation {
       source,
       columns,
       rowKey,
-      urlSync: false,
     });
     const table = useDataTable({ source, columns, rowKey });
     return useFeatureLifecycle({

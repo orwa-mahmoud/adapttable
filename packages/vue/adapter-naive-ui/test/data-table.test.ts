@@ -34,7 +34,6 @@ const base = {
   columns,
   features: [search()],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchDebounceMs: 0,
 };
 const cleanups: (() => void)[] = [];

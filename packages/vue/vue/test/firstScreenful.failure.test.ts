@@ -56,7 +56,6 @@ function mountTable(): HTMLElement {
           data,
           columns,
           rowKey: (row: Row) => row.id,
-          urlSync: false,
           paginationMode: "infinite",
           defaults: { limit: data.length },
           forceMobile: false,

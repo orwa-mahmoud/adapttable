@@ -86,7 +86,6 @@ describe("Nuxt filtering feature", () => {
           data: rows,
           columns,
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: false,
           features: [filters<Row>([{ key: "name", type: "text" }], { mode })],
         })
@@ -115,7 +114,6 @@ describe("Nuxt filtering feature", () => {
           data: rows,
           columns,
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: false,
           searchable: false,
           dir: dir.value,
@@ -299,7 +297,6 @@ describe("Nuxt filtering feature", () => {
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         searchable: false,
         features: [
@@ -358,7 +355,6 @@ describe("Nuxt filtering feature", () => {
           data: rows,
           columns,
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: false,
           features: [filters<Row>([{ key: "name", type: "text" }])],
         }),
@@ -375,7 +371,6 @@ describe("Nuxt filtering feature", () => {
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [
           composed<Row>([

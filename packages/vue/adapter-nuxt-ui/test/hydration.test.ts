@@ -16,7 +16,6 @@ describe("Nuxt table hydration", () => {
         columns: [{ key: "name", sortable: true }],
         rowKey: (row: { id: string; name: string }) => row.id,
         forceMobile: mobile,
-        urlSync: false,
         dir: "rtl" as const,
         features: [cards(), selection(), densityChooser()],
       };

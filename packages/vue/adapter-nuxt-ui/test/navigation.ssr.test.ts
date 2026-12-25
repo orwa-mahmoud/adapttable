@@ -11,6 +11,7 @@ import { cellNavigation } from "../src/cell-navigation";
 import { columnSelectionCheckbox } from "../src/column-selection";
 import { findInTable } from "../src/find-in-table";
 import { selectionStats, statusBar } from "../src/status-bar";
+import { urlState } from "../src/url-state";
 import { virtualize } from "../src/virtualize";
 
 it.each([false, true])(
@@ -33,8 +34,8 @@ it.each([false, true])(
           rowKey: (row) => row.id,
           dir: "rtl",
           forceMobile: mobile,
-          urlAdapter,
           features: [
+            urlState({ adapter: urlAdapter }),
             cards(),
             cellNavigation({ onRangeChange: changed }),
             columnSelectionCheckbox(),

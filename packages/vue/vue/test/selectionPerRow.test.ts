@@ -92,7 +92,6 @@ describe("the body model under a selection change", () => {
         data: rows,
         columns: [{ key: "id" }],
         rowKey,
-        urlSync: false,
         forceMobile: false,
       }))
     )!;
@@ -126,7 +125,6 @@ describe("a controlled selection change", () => {
         data: rows,
         columns,
         rowKey,
-        urlSync: false,
         forceMobile: false,
       }))
     )!;
@@ -161,7 +159,6 @@ describe("drawing a selection change", () => {
               data: rows,
               columns: [{ key: "id" }],
               rowKey,
-              urlSync: false,
               forceMobile: mobile,
               labels: { selectRow: "row" },
             }));

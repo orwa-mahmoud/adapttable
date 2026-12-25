@@ -15,7 +15,6 @@ import {
   keptAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
-  rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
   useDataTableShell,
@@ -61,19 +60,10 @@ provideDataTableClassNames(() => names.value);
 function controls(): TableChromeSlots<TRow> {
   return {
     ...quasarTableControls<TRow>(),
-    ...featureRowControls(shell),
-    RowActions: ({ controls: actions }) =>
-      renderRequiredSlot(
-        rowActionsControlKey<TRow>(),
-        shell.slotFills.value,
-        {
-          controls: actions,
-          layout: props.rowActionsLayout,
-          label: shell.table.labels.value.rowActionsMenu,
-          classNames: names.value,
-        },
-        "AdaptTable: Quasar row actions require rowActions() from @adapttable/quasar/row-actions or rowPinning() from @adapttable/quasar/row-pinning."
-      ),
+    ...featureRowControls(shell, () => ({
+      layout: props.rowActionsLayout,
+      classNames: names.value,
+    })),
     GroupRow: (props) =>
       renderRequiredSlot(
         GROUP_ROW,

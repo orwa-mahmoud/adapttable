@@ -20,7 +20,6 @@ it.each([false, true])(
             data: [{ id: "a", name: "Ada" }],
             columns: [{ key: "name", editable: true }],
             rowKey: (row) => row.id,
-            urlSync: false,
             forceMobile: false,
             features: [
               batch

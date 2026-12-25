@@ -28,7 +28,6 @@ export const viewDefaults: DataTableProps<ViewRow> = {
   columns: [{ key: "name", sortable: true }],
   features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   searchDebounceMs: 0,
 };
 export function findControl<T extends Element>(

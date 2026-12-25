@@ -21,6 +21,10 @@
 - The search field comes with `search()`, from the kit's `/search` entry. Add it to `features` to draw the field; without
   it the table can still be searched through its source. `standardFeatures()` includes it. A plain table loads about 0.4
   to 0.9 KB less (gzip). `npx @adapttable/cli migrate-v6` adds it.
+- The view in the address comes with `urlState()`, from the kit's `/url-state` entry. `urlState({ key, adapter })` replaces
+  the table props `url-key` and `url-adapter`, and each may be a ref. Without it the view lives in memory, so
+  `:url-sync="false"` goes. `standardFeatures()` includes it; `standardFeatures({ urlState: false })` leaves it out. Saved
+  views work without it, in memory. `npx @adapttable/cli migrate-v6` does it.
 - A kit of your own built on `@adapttable/vue/adapter` passes its row controls as `controls` in place of the `Mobile`
   surface slot, and its card as the `card` prop of `MobileCardsChrome`, through `createAdapterCardsFeature()`. Its search
   field moves from the `Search` surface slot to `createAdapterSearchFeature()`.
@@ -28,7 +32,11 @@
   entries. `columnSelectionCheckbox()` and `selectionStats()` add no row checkboxes: add `selection()` where a table
   wants both. `npx @adapttable/cli migrate-v6` adds it.
 - A kit of your own gives its checkbox to `createAdapterSelectionFeature()` for `selection()` and to
-  `selectionCheckboxDraw()` for `bulkActions()`, and its table spreads `featureRowControls(shell)` into its controls.
+  `selectionCheckboxDraw()` for `bulkActions()`, and its table spreads `featureRowControls()` into its controls in place
+  of its own `SelectionCheckbox` and `RowActions`.
+- Row action buttons and menus come with the kit's `rowActions()` and `rowPinning()`, from its `/row-actions` and
+  `/row-pinning` entries. The ones from `@adapttable/vue/features` draw no buttons.
+  `npx @adapttable/cli migrate-v6` moves the imports.
 - The code that filters rows and counts a checklist's values comes with `filters()` and `headerFilters()`, and the status
   strip's figures and notices with `statusBar()` and `selectionStats()`. A plain table loads about 0.6 KB less (gzip). A
   `filterTreeFn` works without a feature. A column's `filter` with no filters feature is named in the development console.

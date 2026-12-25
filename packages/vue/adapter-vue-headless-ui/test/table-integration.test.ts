@@ -38,7 +38,6 @@ const defaults: DataTableProps<Person> = {
   columns,
   features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
   searchDebounceMs: 0,
   paginationMode: "paged",

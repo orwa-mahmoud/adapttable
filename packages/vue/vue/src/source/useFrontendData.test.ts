@@ -167,12 +167,11 @@ describe("useFrontendData", () => {
     const options = shallowRef<UseFrontendDataOptions<Row>>({
       data: [],
       refetch: first,
-      urlSync: false,
     });
     const source = scope.run(() => useFrontendData(options));
     expect(first).not.toHaveBeenCalled();
     const refetch = source?.value.refetch;
-    options.value = { data: rows, refetch: second, urlSync: false };
+    options.value = { data: rows, refetch: second };
     expect(first).not.toHaveBeenCalled();
     expect(second).not.toHaveBeenCalled();
     expect(source?.value.refetch).toBe(refetch);
@@ -253,7 +252,6 @@ describe("useFrontendData", () => {
         return {
           data: stamp < 0 ? [] : data.value,
           columns,
-          urlSync: false,
           getSearchText: search.value,
           filterKey: filterKey.value,
           createEngine,

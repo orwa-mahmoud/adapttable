@@ -16,8 +16,6 @@ import {
 
 for (const test of lazyRowActionsTests({
   cards,
-  name: "Vuetify",
-  packageName: "@adapttable/vuetify",
   DataTable,
   rowActions,
   rowPinning,

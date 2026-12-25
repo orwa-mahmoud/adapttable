@@ -99,7 +99,6 @@ it.each(["Search", "بحث"])(
             features: [search()],
             rowKey: (row) => row.id,
             labels: { search: label },
-            urlSync: false,
             forceMobile: false,
           }),
       }).use(kit())
@@ -117,7 +116,6 @@ it("draws the search icon in the text field's own prepend-inner slot", async () 
       columns: [{ key: "name", header: "Name" }],
       features: [search()],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       classNames: { searchWrapper: "host-search", searchIcon: "host-icon" },
     })

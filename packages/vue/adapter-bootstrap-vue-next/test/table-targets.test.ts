@@ -84,7 +84,6 @@ describe("BootstrapVue Next mobile semantic targets", () => {
           rowKey: (row) => row.id,
           features: [cards()],
           forceMobile: true,
-          urlSync: false,
         }));
         return () =>
           h(MobileCardsChrome<Row>, {

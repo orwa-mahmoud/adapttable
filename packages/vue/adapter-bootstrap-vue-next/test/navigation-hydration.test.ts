@@ -26,7 +26,6 @@ it("hydrates the same semantic cell and kit status node before activating native
         rowKey: (row) => row.id,
         forceMobile: false,
         searchable: false,
-        urlSync: false,
         features: [cellNavigation(), columnSelectionCheckbox(), statusBar()],
       })
     );

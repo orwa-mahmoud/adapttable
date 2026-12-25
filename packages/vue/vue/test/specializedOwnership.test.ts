@@ -70,7 +70,6 @@ function setup(
       data: data(),
       columns: [{ key: "team", groupable: true }],
       rowKey: (row) => row.id,
-      urlSync: false,
       features: [...extra, feature],
     }))
   )!;

@@ -21,7 +21,6 @@ const PROPS: DataTableProps<Row> = {
   data: [{ id: "a" }, { id: "b" }],
   columns: [{ key: "id" }],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 

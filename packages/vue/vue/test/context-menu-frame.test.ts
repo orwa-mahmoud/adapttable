@@ -156,7 +156,6 @@ async function menuTable(options: Partial<UseDataTableShellOptions<Row>>) {
         data: [{ id: "a", name: "Ada" }],
         columns: [{ key: "name", sortable: true }],
         rowKey: (row) => row.id,
-        urlSync: false,
         features: [contextMenu<Row>(), menuSlot()],
         ...current.value,
       }));

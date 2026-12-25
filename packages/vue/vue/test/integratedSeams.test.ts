@@ -85,7 +85,6 @@ describe("integrated optional feature seams", () => {
           columns,
           rowKey: (value: Row) => value.id,
           features: declarations,
-          urlSync: false,
         })
       )
     );
@@ -156,7 +155,6 @@ describe("integrated optional feature seams", () => {
                 ]
               ),
             ],
-            urlSync: false,
           })
         )
       );
@@ -221,7 +219,6 @@ describe("integrated optional feature seams", () => {
           columns,
           rowKey: (value: Row) => value.id,
           features,
-          urlSync: false,
         })
       )
     );
@@ -331,7 +328,6 @@ it("suspends combined editing, filters and view controls across KeepAlive and in
         columns,
         rowKey: (value: Row) => value.id,
         features: declarations,
-        urlSync: false,
       });
       return () => h("p", "table");
     },

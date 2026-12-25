@@ -753,8 +753,15 @@ A kit's checkbox comes with its selection features. `createAdapterSelectionFeatu
 returns the kit's `selection()`, and `selectionCheckboxDraw(draw)` is the fill its
 `bulkActions()` adds with `extendFeature`. `draw` takes
 `SelectionCheckboxDrawProps`: the control's props and `mobile`, which is true on
-a card. The kit's table spreads `featureRowControls(shell)` into its controls to
-draw what those features bring.
+a card.
+
+A kit's row actions come with its `rowActions()` and `rowPinning()`, which each add
+`rowActionsDraw(RowActions)` with `extendFeature`. `RowActions` takes
+`RowActionsControlProps`.
+
+The kit's table spreads `featureRowControls(shell, look)` into its controls to
+draw what those features bring. `look()` returns the `layout` and `classNames`
+the row actions are drawn with, and `dir` for a kit that places its menu itself.
 
 Slots `RowActions`, `ColumnGroupToggle`, `ResizeHandle`, `GroupRow`,
 `TreeToggle` and `RowDetailToggle` are

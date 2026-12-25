@@ -20,7 +20,6 @@ function app(mobile: boolean, onClick: (row: Row) => void) {
       data: rows,
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: mobile,
       features: [
         cards(),

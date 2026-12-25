@@ -62,7 +62,6 @@ it("uses genuine VTable while preserving native table/header/cell contracts and 
       columns,
       features: [search()],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       tableLabel: "People",
       density: "compact",
@@ -111,7 +110,6 @@ it("keeps selection host-owned and requests once through a real Vuetify checkbox
       data: people,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
     })
   );
@@ -135,7 +133,6 @@ it("renders mobile rows as genuine Vuetify cards without creating a second row o
       data: people,
       columns,
       rowKey: (row) => row.id,
-      urlSync: false,
       features: [search(), cards()],
       forceMobile: true,
       classNames: { card: "host-card", cardValue: "host-value" },
@@ -161,7 +158,6 @@ it("preserves binding-owned grouping controls and native group rows", async () =
       columns,
       rowKey: (row) => row.id,
       features: [search(), features],
-      urlSync: false,
       forceMobile: false,
     })
   );
@@ -188,7 +184,6 @@ it("exposes the typed binding handle and preserves search value through unrelate
       columns,
       features: [search()],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       searchDebounceMs: 0,
       classNames: { root: decoration.value },

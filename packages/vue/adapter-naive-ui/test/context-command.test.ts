@@ -15,7 +15,6 @@ const base = {
   data: rows,
   columns: [{ key: "name", sortable: true }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
 };
 async function key(

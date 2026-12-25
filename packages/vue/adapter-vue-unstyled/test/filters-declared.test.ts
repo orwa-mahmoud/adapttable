@@ -29,7 +29,6 @@ describe("unstyled filtersDeclared", () => {
         data: rows,
         columns: [{ key: "name", header: "Name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         features: [
           filtersDeclared(
             [textFilterWidget],
@@ -74,7 +73,6 @@ describe("unstyled filtersDeclared", () => {
         data: rows,
         columns: [{ key: "name", header: "Name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         features: [
           filtersDeclared(
             [textFilterWidget],

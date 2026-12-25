@@ -43,7 +43,6 @@ const Table = defineComponent(
       features: [cards(), features],
       forceMobile: params.get("mobile") === "1",
       dir,
-      urlSync: false,
       searchable: false,
     })
 );

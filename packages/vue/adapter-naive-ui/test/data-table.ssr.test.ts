@@ -27,7 +27,6 @@ describe("Naive DataTable Node SSR", () => {
             data: [{ id: "ada", name: "Ada" }],
             columns,
             rowKey: (row) => row.id,
-            urlSync: false,
             forceMobile: mobile,
             dir: "rtl",
           }),

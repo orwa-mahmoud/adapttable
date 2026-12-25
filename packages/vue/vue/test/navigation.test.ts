@@ -18,6 +18,7 @@ import {
 
 import { extendFeature } from "../src/features/tableFeature";
 import { tree } from "../src/features/tree";
+import { urlState } from "../src/features/urlState";
 import { DesktopTableChrome } from "../src/layout/tableChrome";
 import { FILL_HANDLE_CONTROL, FIND_BUTTON } from "../src/navigation/contracts";
 import {
@@ -145,7 +146,6 @@ function mounted(overrides: Partial<UseDataTableShellOptions<Row>> = {}) {
     data: rows,
     columns,
     rowKey: (row) => row.id,
-    urlSync: false,
     features: features(),
     ...overrides,
   });
@@ -363,7 +363,8 @@ it("flushes find before Saved Views, walks the latest hits and rejects stale com
   vi.useFakeTimers();
   const first = createMemoryAdapter();
   const second = createMemoryAdapter("find=Grace");
-  const view = mounted({ urlAdapter: first, urlSync: true });
+  const adapter = shallowRef(first);
+  const view = mounted({ features: [urlState({ adapter }), ...features()] });
   await nextTick();
   const find = view.shell.find.value;
   if (!find) throw new Error("Missing find");
@@ -376,7 +377,7 @@ it("flushes find before Saved Views, walks the latest hits and rejects stale com
   first.setSearch("find=Ada");
   await nextTick();
   expect(view.shell.find.value?.query).toBe("Ada");
-  view.options.value = { ...view.options.value, urlAdapter: second };
+  adapter.value = second;
   await nextTick();
   expect(view.shell.find.value?.query).toBe("Grace");
   find.next();

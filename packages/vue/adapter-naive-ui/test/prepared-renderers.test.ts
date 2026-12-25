@@ -436,7 +436,6 @@ describe("Naive table surfaces over the real binding", () => {
         data: people,
         columns: [{ header: "Identity", children: columns }],
         rowKey: (row: Person) => row.id,
-        urlSync: false,
         forceMobile: false,
         features: [collapsibleColumnGroups()],
       })
@@ -462,7 +461,6 @@ describe("Naive table surfaces over the real binding", () => {
           data: people,
           columns,
           rowKey: (row: Person) => row.id,
-          urlSync: false,
           forceMobile: mobile,
           features: [cards(), grouping("score")],
         })
@@ -488,7 +486,6 @@ describe("Naive table surfaces over the real binding", () => {
             data: people,
             columns,
             rowKey: (row: Person) => row.id,
-            urlSync: false,
             forceMobile: mobile,
             rowActionsLayout: layout,
             classNames: {
@@ -557,7 +554,6 @@ describe("Naive table surfaces over the real binding", () => {
         data: people,
         columns,
         rowKey: (row: Person) => row.id,
-        urlSync: false,
         forceMobile: false,
         rowActionsLayout: "menu",
         features: [
@@ -652,7 +648,6 @@ describe("Naive row actions in right-to-left tables", () => {
         data: people,
         columns,
         rowKey: (row: Person) => row.id,
-        urlSync: false,
         forceMobile: false,
         dir: "rtl",
         rowActionsLayout: "menu",

@@ -54,7 +54,6 @@ function fixture(mobile: boolean, dir: "ltr" | "rtl" = "ltr") {
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: mobile,
         dir,
       }));

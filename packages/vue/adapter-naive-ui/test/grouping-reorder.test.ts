@@ -31,7 +31,6 @@ const base = {
   data: rows,
   columns,
   rowKey: (row: Row) => row.id,
-  urlSync: false,
 };
 async function key(target: EventTarget, value: string) {
   target.dispatchEvent(

@@ -45,7 +45,6 @@ function props(
     data,
     columns,
     rowKey: (row: Row) => row.id,
-    urlSync: false,
     searchable: false,
     forceMobile: false,
     features,

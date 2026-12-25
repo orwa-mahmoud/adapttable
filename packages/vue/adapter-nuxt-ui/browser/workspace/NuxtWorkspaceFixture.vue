@@ -155,7 +155,6 @@ const features = [
           :columns="columns"
           :row-key="(row) => row.id"
           :features="features"
-          :url-sync="false"
           :searchable="false"
           :force-mobile="mobile"
           :dir="dir"

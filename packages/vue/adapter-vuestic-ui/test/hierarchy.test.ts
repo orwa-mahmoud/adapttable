@@ -33,7 +33,6 @@ const base = {
   data: rows,
   columns,
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   forceMobile: false,
   searchable: false,
 };
@@ -316,7 +315,6 @@ describe("Vuestic UI hierarchy features", () => {
                 columns,
                 rowKey: (child) => child.id,
                 searchable: false,
-                urlSync: false,
               }),
           }),
           { defaultExpandedRowIds: ["a"] }

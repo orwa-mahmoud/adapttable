@@ -71,7 +71,6 @@ function mount(
         const options = {
           columns,
           rowKey,
-          urlSync: false,
           features: [selection(selected), ...features],
         };
         if (from === "data")

@@ -30,7 +30,6 @@ describe("Element Plus canonical feature entry SSR", () => {
           ],
           rowKey: (row) => row.id,
           forceMobile: mobile,
-          urlSync: false,
           searchable: false,
           features: [
             cards(),

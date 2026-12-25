@@ -2,7 +2,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import type { filters } from "@adapttable/vue/features";
+import { type filters, urlState } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 import { type App, type Component, createApp, h } from "vue";
 
@@ -62,8 +62,7 @@ export function localizedFilterTests(
             rowKey: (row: Place) => row.id,
             locale: "en",
             forceMobile: false,
-            urlAdapter,
-            features,
+            features: [urlState({ adapter: urlAdapter }), ...features],
           }),
       });
       kit.install?.(app);

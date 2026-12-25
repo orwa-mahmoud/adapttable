@@ -54,7 +54,6 @@ function mount(extra: Partial<DataTableProps<Row>>) {
         data: rows,
         columns,
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         ...extra,
       }),

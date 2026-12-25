@@ -23,7 +23,7 @@ Import it from `@adapttable/<kit>/column-layout`, or from
 **Breaking:** a kit table applies those parts of a passed layout only when a
 layout feature is composed — `columnLayout()`, the columns menu, resizing,
 fitting, collapsible column groups, the context menu or Saved Views. A table
-with none of them draws its columns as they are declared, and says so in development. Add `columnLayout()` to its `features` to apply the
-layout. The `collapsibleColumnGroups` table prop draws its toggles beside
-`columnGroups()` only with one of those features;
-`collapsibleColumnGroups()` brings the headings, the toggles and the layout.
+with none of them draws its columns as they are declared, and says so in
+development. Add `columnLayout()` to its `features` to apply the layout.
+`collapsibleColumnGroups()` brings the group headings, their toggles and the
+layout.

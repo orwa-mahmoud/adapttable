@@ -61,7 +61,6 @@ const base = {
   data: [{ id: "a", name: "Ada" }],
   columns: [{ key: "name" }],
   rowKey: (row: { id: string }) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 function mount(render: () => ReturnType<typeof h>) {
@@ -284,7 +283,6 @@ function mountExport(options: () => Partial<DataTableProps<Row>>) {
         data: rows,
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         ...options(),
       }),
@@ -433,7 +431,6 @@ function mountContext() {
         data: [{ id: "a", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: false,
         dir: "rtl",
         features: [

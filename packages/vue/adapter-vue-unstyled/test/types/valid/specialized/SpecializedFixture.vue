@@ -132,7 +132,6 @@ const rowKey = (row: Sale) => row.id;
       :force-mobile="mobile"
       :labels="labels"
       :dir="rtl ? 'rtl' : 'ltr'"
-      :url-sync="false"
       table-label="Virtual sales"
     />
     <h2>Pivot configuration</h2>
@@ -152,7 +151,6 @@ const rowKey = (row: Sale) => row.id;
       :features="[cards(), pinnedSummaryRows(pivotModel.pinnedRows ?? {})]"
       :labels="labels"
       :dir="rtl ? 'rtl' : 'ltr'"
-      :url-sync="false"
       :searchable="false"
       table-label="Pivot sales"
     />

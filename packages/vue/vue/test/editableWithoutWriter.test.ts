@@ -26,7 +26,6 @@ function warnings(options: Partial<ResolvedTableOptions<Row>>): string[] {
         data: [{ id: "a" }],
         columns: [{ key: "id", editable: true }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         ...options,
       }));
       return () => null;

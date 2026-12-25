@@ -2,11 +2,7 @@
  * The table's data tier: a supplied source, the host's server page, or the
  * table's own rows, under the filters a feature brings.
  */
-import {
-  type FrontendEngineFactory,
-  type TableSource,
-  type UrlStateAdapter,
-} from "@adapttable/core";
+import { type FrontendEngineFactory, type TableSource } from "@adapttable/core";
 import {
   createViewNotifier,
   type FeatureHostState,
@@ -29,8 +25,9 @@ import { type ComposedFeature } from "../features/tableFeature";
 import type { partKeeper } from "../keptPart";
 import { frontendRowModelOf } from "../source/rowModel";
 import { useRequestedPaginationMode } from "../source/sourceLifecycle";
-import { useFrontendData } from "../source/useFrontendData";
+import { useFrontendDataWith } from "../source/useFrontendData";
 import type { ResolvedTableOptions } from "./shellContract";
+import { shellViewState, type ViewPlace } from "./shellViewState";
 
 /**
  * Resolve the active data tier and the filter runtime it filters with. The
@@ -40,7 +37,7 @@ import type { ResolvedTableOptions } from "./shellContract";
  * @param declarations - The composed features.
  * @param registered - The table's feature host.
  * @param supplied - A source the host supplied, if any.
- * @param urlAdapter - The table's URL backend.
+ * @param viewPlace - Where the table keeps its view.
  * @param isMobile - Whether the viewport is a phone's.
  * @param keptPart - Makes the part of the tier a feature brings.
  * @returns The filter runtime and the table's source.
@@ -50,7 +47,7 @@ export function useShellDataTier<TRow>(
   declarations: ComputedRef<readonly ComposedFeature<TRow>[]>,
   registered: ShallowRef<FeatureHostState<TRow>>,
   supplied: ComputedRef<TableSource<TRow> | undefined>,
-  urlAdapter: ComputedRef<UrlStateAdapter>,
+  viewPlace: () => Omit<ViewPlace, "serving">,
   isMobile: Readonly<ShallowRef<boolean>>,
   tableStore: TableStore,
   keptPart: ReturnType<typeof partKeeper>
@@ -82,20 +79,24 @@ export function useShellDataTier<TRow>(
     columnLeaves = input ? flattenColumns(input).leaves : [];
     return columnLeaves;
   };
-  const frontend = useFrontendData(() => ({
-    ...resolved.value,
-    store: tableStore,
-    forceMobile: isMobile,
-    data: tierRows(onFrontend.value, toValue(resolved.value.data)),
-    columns: tierColumns(onFrontend.value),
-    getRowId: resolved.value.rowKey,
-    urlAdapter: onFrontend.value ? urlAdapter : undefined,
-    urlSync: onFrontend.value,
-    // Without filters, the host's own predicates are the ones above.
-    ...filterTier.value?.options.value,
-    createEngine: frontendRowModelOf(declarations.value) as
-      FrontendEngineFactory<TRow> | undefined,
-  }));
+  const frontend = useFrontendDataWith(
+    () => ({
+      ...resolved.value,
+      store: tableStore,
+      forceMobile: isMobile,
+      data: tierRows(onFrontend.value, toValue(resolved.value.data)),
+      columns: tierColumns(onFrontend.value),
+      getRowId: resolved.value.rowKey,
+      // Without filters, the host's own predicates are the ones above.
+      ...filterTier.value?.options.value,
+      createEngine: frontendRowModelOf(declarations.value) as
+        FrontendEngineFactory<TRow> | undefined,
+    }),
+    shellViewState(
+      () => ({ ...viewPlace(), serving: onFrontend.value }),
+      tableStore
+    )
+  );
   useRequestedPaginationMode(
     () => supplied.value,
     () => toValue(resolved.value.paginationMode),

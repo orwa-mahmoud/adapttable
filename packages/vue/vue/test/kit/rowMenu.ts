@@ -72,7 +72,6 @@ export function rowMenuTests(kit: VueRowMenuKit): readonly ConformanceTest[] {
             data: [{ id: "a", name: "Ada" }],
             columns: [{ key: "name", header: "Name" }],
             rowKey: (row: Row) => row.id,
-            urlSync: false,
             forceMobile: false,
             ...props,
           }),

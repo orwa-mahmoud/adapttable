@@ -30,7 +30,6 @@ const Table = defineComponent({
         data: [parent],
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         dir: query.has("rtl") ? "rtl" : "ltr",
         forceMobile: query.has("mobile"),
         classNames: {

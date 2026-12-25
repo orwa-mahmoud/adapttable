@@ -27,7 +27,6 @@ describe("action SSR requests", () => {
               data: [{ id: "a", name: "Ada" }],
               columns: [{ key: "name" }],
               rowKey: (row) => row.id,
-              urlSync: false,
               features: [
                 selection({ defaultSelectedIds: ["a"] }),
                 bulkActions([{ key: "run", label: "Run", onClick: run }]),

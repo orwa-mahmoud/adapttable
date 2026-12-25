@@ -46,7 +46,6 @@ function shell(features: ShallowRef<Listed>) {
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       paginationMode: "infinite",
       defaults: { limit: 1000 },
       features,

@@ -75,7 +75,6 @@ it("keeps one virtual scroll owner through measured details, reorder, and mobile
     data: rows,
     columns: [{ key: "name", header: "Name" }],
     rowKey: (row) => row.id,
-    urlSync: false,
     searchable: false,
     forceMobile: false,
     paginationMode: "infinite",

@@ -41,7 +41,6 @@ async function mount(features: readonly StaticTableFeature[], mobile = false) {
         data,
         columns: [{ key: "id", header: "Id" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: mobile,
         features,
       }),

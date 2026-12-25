@@ -3,13 +3,14 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import type {
-  cards,
-  filters,
-  grouping,
-  headerFilters,
-  rowDetail,
-  selection,
+import {
+  type cards,
+  type filters,
+  type grouping,
+  type headerFilters,
+  type rowDetail,
+  type selection,
+  urlState,
 } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 import { createSSRApp, h } from "vue";
@@ -82,9 +83,13 @@ export function hydrationTests(
                 data: ROWS,
                 columns: COLUMNS,
                 rowKey: (row: Row) => row.id,
-                urlAdapter: createMemoryAdapter("?sortBy=name&sortDir=desc"),
                 forceMobile,
-                features: features(),
+                features: [
+                  urlState({
+                    adapter: createMemoryAdapter("?sortBy=name&sortDir=desc"),
+                  }),
+                  ...features(),
+                ],
               }),
           });
           kit.install?.(value);

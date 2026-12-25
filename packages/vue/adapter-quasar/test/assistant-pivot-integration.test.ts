@@ -187,7 +187,6 @@ it("uses Quasar selects for controlled pivot configuration and mounts the comple
       data: [{ id: "a", team: "Core" }],
       columns: [{ key: "team" }],
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       forceMobile: false,
       features,
     })

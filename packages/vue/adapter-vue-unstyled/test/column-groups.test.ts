@@ -38,7 +38,6 @@ function mount(
     data,
     columns,
     rowKey: (row) => row.id,
-    urlSync: false,
     features: [cards(), collapsibleColumnGroups()],
     ...initial,
   });
@@ -257,7 +256,6 @@ describe("column group host updates and hydration", () => {
           data,
           columns,
           rowKey: (row) => row.id,
-          urlSync: false,
           features: [collapsibleColumnGroups()],
           defaultColumnLayout: { collapsedGroups: ["Person"] },
           "onUpdate:columnLayout": update,
