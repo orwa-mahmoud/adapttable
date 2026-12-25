@@ -222,6 +222,10 @@ one:
 + extendFeature(statusBar(), [slotRender(STATUS_BAR, () => Mine)]);
 ```
 
+A feature object written by hand that sets `renderRowDetail` or `nestedTable` opens no
+row; compose `rowDetail()` or `nestedTable()`, or build it with
+`feature("row-detail", { … })`.
+
 A table with an `editable` column and neither an editing feature nor a strip
 lists no `edit-without-writer` in `data-adapttable-notices`; the development
 console names `editing()`.
@@ -249,6 +253,8 @@ Its row buttons and menu extend `AdaptRowActionsHost`, in place of the `rowActio
 slot of `AdaptDesktopSlots` and `AdaptMobileSlots`. `rowActionsFeature` builds the
 kit's `rowActions()`, and `withRowActionButtons` gives `rowPinning()` the same
 buttons.
+
+`TableRowDetail` has a `panel`, the component that draws one open row.
 
 A `FilterEngine` written by hand also provides `createTableFilters`, from
 `@adapttable/core/binding`.

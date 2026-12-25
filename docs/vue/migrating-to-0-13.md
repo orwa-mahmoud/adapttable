@@ -103,8 +103,8 @@ A kit table applies the hidden columns, order, pins and widths of
 `columnLayout` or `defaultColumnLayout` when one of these features is composed:
 `columnLayout()`, `columnMenu()`, `resizableColumns()`, `fitColumns()`,
 `collapsibleColumnGroups()`, `contextMenu()` or `savedViews()`. A table with
-none of them draws its declared columns under the layout's display names, and
-says so in development. `columnLayout()` draws no control, so a table that gains
+none of them draws its declared columns under their declared names, and says so in
+development. `columnLayout()` draws no control, so a table that gains
 it looks as it did.
 
 ```vue
@@ -205,6 +205,18 @@ The command moves the imports. It names a `feature(id, { … })` that sets
 `selectable`, `selectedIds` or `onSelectionChange`: compose the kit's
 `selection()` in its place.
 
+## Take collapsible column groups from the kit
+
+The toggle of `collapsibleColumnGroups()` is the kit's, from its `/column-groups`
+entry. The factory on `@adapttable/vue/features` draws a plain button:
+
+```diff
+- import { collapsibleColumnGroups } from "@adapttable/vue/features";
++ import { collapsibleColumnGroups } from "@adapttable/vuetify/column-groups";
+```
+
+The command moves the import.
+
 ## Extend the kit's strip and filters
 
 The strip below the table comes with `statusBar()` or `selectionStats()`, and the
@@ -246,6 +258,11 @@ Its row checkbox comes with its selection features, all from
   control, and `mobile`, which is true on a card.
 - The table spreads `featureRowControls(shell)` into its controls in place of its own
   `SelectionCheckbox`. A kit that passes `SelectionCheckbox` directly keeps working.
+
+Its toggle for column groups goes to
+`createAdapterCollapsibleColumnGroupsFeature(toggle)`, in place of the
+`ColumnGroupToggle` control. A kit that draws its own header calls
+`tableHeaderRows(parts)`.
 
 A `FilterEngine` written by hand also provides `createTableFilters`, from
 `@adapttable/core/binding`.
