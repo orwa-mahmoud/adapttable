@@ -715,7 +715,6 @@ export function windowBodyColumns<TRow>(
     enabled: options.enabled && !hasSpans,
   });
   if (!plan.enabled) return desktop;
-  const keys = new Set(plan.columns.map((column) => column.key));
   const cutKeys = plan.columns.map((column) => column.key);
   const row = (value: TableRowModel<TRow>): TableRowModel<TRow> => {
     const known = options.kept?.get(value);
@@ -762,7 +761,7 @@ export function windowBodyColumns<TRow>(
           ...slot,
           model: {
             ...slot.model,
-            columns: plan.columns.filter((column) => keys.has(column.key)),
+            columns: plan.columns,
             leadingColumns: slot.model.leadingColumns + 1,
             trailingColumns: slot.model.trailingColumns + 1,
           },
