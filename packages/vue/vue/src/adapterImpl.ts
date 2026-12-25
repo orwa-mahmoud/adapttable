@@ -820,17 +820,7 @@ export {
   menuListKey,
 } from "./controls/menuKeys";
 export { type MenuTrigger, useMenuTrigger } from "./controls/menuTrigger";
-export type { SelectTicket } from "./controls/selectSession";
-export { useSelectSession } from "./controls/selectSession";
-export type { TargetAttrs } from "./controls/targetAttrs";
-export {
-  attrsKey,
-  targetElement,
-  useTargetAttrs,
-} from "./controls/targetAttrs";
 export type { EditingOptions } from "./editing";
-export type { CellEditorKit } from "./editing/cellEditorControl";
-export { cellEditorControl } from "./editing/cellEditorControl";
 export {
   CELL_EDITOR_PROPS,
   cellEditorFields,
@@ -845,8 +835,6 @@ export type {
   EditHistoryOptions,
   TableEditingOptions,
 } from "./editing/editingModels";
-export type { ExportPanelKit } from "./export/exportPanelSlots";
-export { exportPanelSlots } from "./export/exportPanelSlots";
 export type { GroupingExtras, StaticGroupingExtras } from "./features/grouping";
 export type {
   ContextMenuFactory,
@@ -920,7 +908,6 @@ export type {
   TreeCellModel,
 } from "./hierarchy/models";
 export type { TableRowInventory } from "./hierarchy/rowInventory";
-export { extraRow, virtualSpacerRow } from "./layout/bodySlotRows";
 export type {
   RowActionControl,
   RowActionControlsInput,

@@ -2,7 +2,6 @@ import type { Attrs } from "@adapttable/vue";
 import {
   type FilterPanelSurfaceProps,
   useScopeActivity,
-  useTargetAttrs,
 } from "@adapttable/vue/adapter";
 import {
   ConfigProvider,
@@ -18,6 +17,8 @@ import {
   Primitive,
 } from "reka-ui";
 import { defineComponent, h, mergeProps, watch } from "vue";
+
+import { useTargetAttrs } from "./target";
 
 type SurfaceProps = FilterPanelSurfaceProps & {
   readonly modal: boolean;

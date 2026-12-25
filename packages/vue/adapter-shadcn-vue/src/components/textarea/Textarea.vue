@@ -1,17 +1,28 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from "vue";
+import { type HTMLAttributes, ref } from "vue";
 
 import { useControlTarget } from "../../lib/useControlTarget";
-import { type OwnValueProps, useOwnValue } from "../../lib/useOwnValue";
 import { cn } from "../../lib/utils";
 
-const props = defineProps<OwnValueProps>();
+const props = defineProps<{
+  elementRef?: (element: Element | null) => void;
+  defaultValue?: string | number;
+  modelValue?: string | number;
+  class?: NonNullable<HTMLAttributes["class"]>;
+}>();
 const emits = defineEmits<{
   "update:modelValue": [value: string | number];
 }>();
-const { value, onInput } = useOwnValue(props, (typed) =>
-  emits("update:modelValue", typed)
-);
+const ownValue = ref(props.defaultValue ?? "");
+function onInput(event: Event): void {
+  const input = event.currentTarget;
+  if (!(input instanceof HTMLTextAreaElement)) return;
+  const value = input.value;
+  if (props.modelValue === undefined) ownValue.value = value;
+  emits("update:modelValue", value);
+  // Keep a controlled input truthful when its host declines the request.
+  input.value = String(props.modelValue ?? ownValue.value);
+}
 defineOptions({ name: "ShadcnTextarea" });
 const targetRef = useControlTarget(() => props.elementRef);
 </script>
@@ -23,7 +34,7 @@ const targetRef = useControlTarget(() => props.elementRef);
     :aria-labelledby="
       $attrs['aria-labelledby'] as HTMLAttributes['aria-labelledby']
     "
-    :value="value"
+    :value="props.modelValue ?? ownValue"
     data-slot="textarea"
     :class="
       cn(

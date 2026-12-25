@@ -2,7 +2,6 @@ import type { Attrs } from "@adapttable/vue";
 import {
   type FilterPanelSurfaceProps,
   useScopeActivity,
-  useTargetAttrs,
 } from "@adapttable/vue/adapter";
 import {
   DialogRoot,
@@ -22,6 +21,7 @@ import {
 import { arkDialogLayer, OVERLAY_PRESENCE, useReturnFocus } from "./dialog";
 import { arkDirection } from "./direction";
 import { arkPortal } from "./portal";
+import { useTargetAttrs } from "./target";
 
 type SurfaceProps = FilterPanelSurfaceProps & {
   readonly modal: boolean;

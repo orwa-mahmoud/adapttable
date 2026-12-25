@@ -1,6 +1,5 @@
 import {
   type RowMoveMenuSlotProps,
-  targetElement,
   useScopeActivity,
 } from "@adapttable/vue/adapter";
 import {
@@ -27,7 +26,7 @@ import {
   MENU_POSITIONING,
   MENU_PRESENCE,
 } from "../controls/menu";
-import { arkTarget } from "../controls/target";
+import { arkElement, arkTarget } from "../controls/target";
 
 type MoveDestination = RowMoveMenuSlotProps["items"][number];
 
@@ -81,7 +80,7 @@ export const ArkMoveMenu = defineComponent(
     const captureCancel = (
       target: Element | ComponentPublicInstance | null
     ) => {
-      cancelTarget.value = targetElement(target);
+      cancelTarget.value = target ? arkElement(target) : null;
     };
     // The confirmation is drawn from the first move that asks on, and stays:
     // it returns focus as it closes. A row nobody moved holds no dialog.

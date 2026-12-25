@@ -2,7 +2,6 @@
  * A kit of plain elements, made with the builders the kits share: what its
  * reader sees and does.
  */
-import type { CellEditor } from "@adapttable/core";
 import { resolveLabels } from "@adapttable/core/locale";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -17,10 +16,6 @@ import {
 import { createKitCommandPalette } from "../src/actions/kitCommandPalette";
 import { type Attrs, elementRef } from "../src/attrs";
 import { provideDataTableClassNames } from "../src/classNamesContext";
-import { cellEditorControl } from "../src/editing/cellEditorControl";
-import type { EditableCellEditorProps } from "../src/editing/editableCellChrome";
-import { ExportProgressChrome } from "../src/export/exportChrome";
-import { exportPanelSlots } from "../src/export/exportPanelSlots";
 import { filterFieldset } from "../src/filters/filterFieldset";
 import {
   rowActionAttrs,
@@ -225,69 +220,6 @@ describe("the command palette of a kit", () => {
   });
 });
 
-describe("an export's progress in a kit", () => {
-  const slots = exportPanelSlots(
-    {},
-    {
-      button,
-      spinnerClass: "spinner",
-      bar: ({ progress, label }) =>
-        h("progress", { max: 100, value: progress, "aria-label": label }),
-      link: (attrs, content) => h("a", attrs, [content()]),
-    }
-  );
-  const quiet = {
-    message: "",
-    error: "",
-    value: undefined,
-    downloadUrl: undefined,
-    onCancel: undefined,
-    onRetry: undefined,
-    onDismiss: undefined,
-  };
-
-  it("shows how far it is and can be cancelled", () => {
-    const cancel = vi.fn();
-    const host = mount(
-      () => () =>
-        ExportProgressChrome({
-          labels,
-          slots,
-          progress: { ...quiet, status: "busy", value: 40, onCancel: cancel },
-        })
-    );
-    expect(find<HTMLProgressElement>(host, "progress").value).toBe(40);
-    find<HTMLButtonElement>(host, part("export-progress-cancel")).click();
-    expect(cancel).toHaveBeenCalledOnce();
-    expect(host.querySelector(part("export-progress-retry"))).toBeNull();
-  });
-
-  it("offers the file once it is done, and a second try once it failed", () => {
-    const retry = vi.fn();
-    const host = mount(() => () => [
-      ExportProgressChrome({
-        labels,
-        slots,
-        progress: { ...quiet, status: "done", downloadUrl: "/people.csv" },
-      }),
-      ExportProgressChrome({
-        labels,
-        slots,
-        progress: {
-          ...quiet,
-          status: "failed",
-          error: "The disk is full",
-          onRetry: retry,
-        },
-      }),
-    ]);
-    expect(find(host, "a").getAttribute("href")).toBe("/people.csv");
-    expect(find(host, '[role="alert"]').textContent).toBe("The disk is full");
-    find<HTMLButtonElement>(host, part("export-progress-retry")).click();
-    expect(retry).toHaveBeenCalledOnce();
-  });
-});
-
 describe("a row action's control", () => {
   it("is drawn by the kit's component where the table asks for it", () => {
     const Part = defineComponent(
@@ -334,80 +266,5 @@ describe("a row action's control", () => {
     expect(iconed?.querySelector('[aria-hidden="true"]')?.textContent).toBe(
       "★"
     );
-  });
-});
-
-describe("a cell's editor in a kit", () => {
-  function editor(kind: CellEditor, draft: string) {
-    const onChange = vi.fn();
-    const onBlur = vi.fn();
-    const choice = { onChoiceBlur: vi.fn(), onOpenChange: vi.fn() };
-    const host = mount(
-      () => () =>
-        cellEditorControl(
-          {
-            controller: {
-              editor: kind,
-              draft,
-              selectOptions: [{ value: "a", label: "Ada" }],
-            },
-            label: "Name",
-            attrs: { "aria-label": "Name" },
-            editorRef: vi.fn(),
-            onChange,
-            onBlur,
-            onKeyDown: vi.fn(),
-          } as unknown as EditableCellEditorProps<Row>,
-          "own",
-          choice,
-          {
-            input: ({ attrs, type: kindOf, value, onChange: change }) =>
-              input({ ...attrs, type: kindOf }, value, change),
-            checkbox: ({ attrs, checked, onChange: change }) =>
-              h("input", {
-                ...attrs,
-                type: "checkbox",
-                checked,
-                onChange: () => change(!checked),
-              }),
-            select: ({ attrs, options }) =>
-              h(
-                "select",
-                attrs,
-                options.map((option) => h("option", option.label))
-              ),
-            multiSelect: () => h("ul"),
-          }
-        )
-    );
-    return { host, onChange, onBlur, choice };
-  }
-
-  it.each([
-    ["text", "text"],
-    ["number", "number"],
-    ["datetime", "datetime-local"],
-  ] as const)("takes a %s in a field of its own kind", (kind, expected) => {
-    const { host, onChange, onBlur } = editor(kind, "1");
-    const field = find<HTMLInputElement>(host, "input.own");
-    expect(field.type).toBe(expected);
-    field.dispatchEvent(new Event("input"));
-    expect(onChange).toHaveBeenCalledOnce();
-    field.dispatchEvent(new FocusEvent("blur"));
-    expect(onBlur).toHaveBeenCalledOnce();
-  });
-
-  it("ticks a yes or no, and leaves a choice when its popup lets it", () => {
-    const yes = editor("boolean", "true");
-    const box = find<HTMLInputElement>(yes.host, "input");
-    expect(box.checked).toBe(true);
-    box.click();
-    expect(yes.onChange).toHaveBeenCalledExactlyOnceWith("false");
-    const one = editor({ type: "select", options: ["a"] }, "a");
-    find(one.host, "select").dispatchEvent(new FocusEvent("blur"));
-    expect(one.onBlur).not.toHaveBeenCalled();
-    expect(one.choice.onChoiceBlur).toHaveBeenCalledOnce();
-    const several = editor({ type: "multi-select", options: ["a"] }, "a");
-    expect(several.host.querySelector("ul")).not.toBeNull();
   });
 });

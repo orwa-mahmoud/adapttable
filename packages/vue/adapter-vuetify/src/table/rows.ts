@@ -7,14 +7,14 @@ import {
   type DataTableClassNames,
   desktopRowContext,
   elementRef,
-  extraRow,
+  EXTRA_ROW_PARTS,
+  extraUncoveredColSpans,
   mergeVueAttrs,
   railCellAttrs,
   selectionCheckboxControl,
   tableCellProps,
   type TableChromeSlots,
   tableRowView,
-  virtualSpacerRow,
 } from "@adapttable/vue/adapter";
 import { Fragment, h, type VNode, type VNodeChild } from "vue";
 
@@ -193,9 +193,44 @@ export function vuetifyBodyRows<TRow>(
           }),
         ]);
       case "virtualPad":
-        return virtualSpacerRow(slot, names);
-      default:
-        return extraRow(slot);
+        return h(
+          "tr",
+          {
+            key: slot.key,
+            "aria-hidden": "true",
+            "data-adapttable-part": "virtual-spacer",
+            class: names.virtualSpacer,
+          },
+          [
+            h("td", {
+              colspan: slot.colSpan,
+              style: { height: `${slot.height}px`, padding: 0, border: 0 },
+            }),
+          ]
+        );
+      default: {
+        const parts = EXTRA_ROW_PARTS[slot.extraKind];
+        const spans = extraUncoveredColSpans(slot.colSpan, slot.coveredSlots);
+        return h(
+          "tr",
+          { ...slot.attrs, key: slot.key, "data-adapttable-part": parts.row },
+          spans.map((span, index) =>
+            h(
+              "td",
+              mergeVueAttrs(
+                {
+                  key: index,
+                  colspan: span,
+                  style: slot.fillStyle,
+                  "data-adapttable-part": parts.cell,
+                },
+                {}
+              ),
+              index === 0 ? [slot.render?.()] : []
+            )
+          )
+        );
+      }
     }
   }
   return model.bodySlots

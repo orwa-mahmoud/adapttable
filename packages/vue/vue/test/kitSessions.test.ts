@@ -15,11 +15,6 @@ import {
   useShortcutsList,
 } from "../src/assistant/assistantMenus";
 import { useMenuTrigger } from "../src/controls/menuTrigger";
-import {
-  type SelectTicket,
-  useSelectSession,
-} from "../src/controls/selectSession";
-import { type TargetAttrs, useTargetAttrs } from "../src/controls/targetAttrs";
 
 const cleanup: (() => void)[] = [];
 afterEach(() => {
@@ -50,69 +45,6 @@ const settle = async () => {
   await nextTick();
   await nextTick();
 };
-
-describe("a library's select", () => {
-  function select() {
-    const disabled = shallowRef(false);
-    const told = vi.fn();
-    const tickets: SelectTicket[] = [];
-    const control = {
-      get attrs() {
-        return { disabled: disabled.value };
-      },
-      onOpenChange: told,
-    };
-    const view = mount(() => {
-      const draw = useSelectSession(() => control);
-      return () => {
-        const ticket = draw();
-        tickets.push(ticket);
-        return h("div", { "data-open": ticket.open });
-      };
-    });
-    return { ...view, disabled, told, last: () => tickets.at(-1)! };
-  }
-
-  it("opens and closes, and tells of each change once", async () => {
-    const { last, told } = select();
-    await settle();
-    last().onOpenChange(true);
-    await settle();
-    expect(last().open).toBe(true);
-    last().onOpenChange(true);
-    last().onOpenChange(false);
-    await settle();
-    expect(last().open).toBe(false);
-    expect(told.mock.calls).toEqual([[true], [false]]);
-  });
-
-  it("drops what was asked of an earlier list", async () => {
-    const { last } = select();
-    await settle();
-    const early = last();
-    expect(early.current()).toBe(true);
-    early.onOpenChange(true);
-    await settle();
-    expect(early.current()).toBe(false);
-    early.onOpenChange(false);
-    expect(last().isOpen()).toBe(true);
-  });
-
-  it("closes when it is disabled or put away with its table", async () => {
-    const { last, told, disabled, shown } = select();
-    await settle();
-    last().onOpenChange(true);
-    disabled.value = true;
-    await settle();
-    expect(last().open).toBe(false);
-    disabled.value = false;
-    await settle();
-    last().onOpenChange(true);
-    shown.value = false;
-    await settle();
-    expect(told.mock.calls).toEqual([[true], [false], [true], [false]]);
-  });
-});
 
 describe("a shortcuts menu without menu keys of its own", () => {
   function menu() {
@@ -222,28 +154,6 @@ describe("a shortcuts menu without menu keys of its own", () => {
 });
 
 describe("a control drawn with a library's component", () => {
-  it("gives the caller's ref the element, once, however often it is drawn", async () => {
-    const Box = defineComponent({ setup: () => () => h("i") });
-    const own = vi.fn();
-    const label = shallowRef("one");
-    let target: TargetAttrs | undefined;
-    const { host, unmount } = mount(() => {
-      const attrs = useTargetAttrs(() => ({ title: label.value, ref: own }));
-      target = attrs;
-      return () => h(Box, attrs());
-    });
-    await settle();
-    const element = host.querySelector("i");
-    expect(own.mock.calls).toEqual([[element]]);
-    expect(target?.element()).toBe(element);
-    label.value = "two";
-    await settle();
-    expect(element?.title).toBe("two");
-    expect(own).toHaveBeenCalledOnce();
-    unmount();
-    expect(own).toHaveBeenLastCalledWith(null);
-  });
-
   it("gives a menu's button the focus back while it is on the page", () => {
     const { setTrigger, returnToTrigger } = useMenuTrigger();
     const button = document.createElement("button");
