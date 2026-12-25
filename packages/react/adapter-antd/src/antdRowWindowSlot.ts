@@ -5,14 +5,20 @@
  * headers, so grouped entries are windowed around it. The code that does so
  * arrives with the features it serves: antd's grouping and `virtualize`.
  */
+import type { ColumnDef } from "@adapttable/react";
 import {
   featureSlotKey,
   type GroupedFlatEntry,
+  type TableLabels,
 } from "@adapttable/react/adapter";
 import type { ReactNode, RefObject } from "react";
 
 import type { AntdRowScroll } from "./antdRowScroll";
-import type { GroupedDataRecord } from "./components/grouping";
+import type { BuildColumnsGrouping } from "./columns";
+import type {
+  AdaptTableGroupRow,
+  GroupedDataRecord,
+} from "./components/grouping";
 
 /** The run of a grouped table's entries that is drawn. */
 export interface GroupRowWindow {
@@ -34,8 +40,34 @@ export interface GroupRowWindow {
     | undefined;
 }
 
-/** How much of the table is drawn now. */
+/** How a grouped table's groups become antd rows and cells. */
+export interface AntdGroupRows {
+  /** antd's records for the grouped entries. */
+  readonly records: <TRow>(
+    entries: readonly GroupedFlatEntry<TRow>[]
+  ) => readonly GroupedDataRecord<TRow>[];
+  /** The cell props of a group row in one column. */
+  readonly cell: (
+    base: Record<string, unknown>,
+    columnKey: string,
+    columnIndex: number,
+    record: AdaptTableGroupRow,
+    grouping: BuildColumnsGrouping
+  ) => Record<string, unknown>;
+  /** What a group row shows in one column. */
+  readonly content: <TRow>(
+    column: ColumnDef<TRow>,
+    columnIndex: number,
+    record: AdaptTableGroupRow,
+    grouping: BuildColumnsGrouping,
+    labels: Required<TableLabels>
+  ) => ReactNode;
+}
+
+/** How much of the table is drawn now, and what draws its groups. */
 export interface DrawnPart {
+  /** What draws the group rows; none while nothing groups. */
+  readonly groupRows: AntdGroupRows | undefined;
   /** The grouped entries in the window, when a grouped table is windowed. */
   readonly window: GroupRowWindow | undefined;
   /** The page is being printed, so every row is drawn. */
