@@ -12,6 +12,7 @@ import {
   GROUP_ROW,
   keepTableControls,
   keptAttrs,
+  kitTableOptions,
   provideDataTableClassNames,
   renderRequiredSlot,
   rowActionsControlKey,
@@ -20,7 +21,6 @@ import {
   useDataTableShell,
   useHostSlots,
   useTableSurface,
-  withKitEnvironment,
 } from "@adapttable/vue/adapter";
 
 import { useQuasarLibrary } from "./libraryEnvironment";
@@ -40,20 +40,12 @@ const slots = defineSlots<DataTableSlots<TRow>>();
 const { card, footer } = useHostSlots(slots);
 const kit = useQuasarLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
-  withKitEnvironment(
-    {
-      ...props,
-      footer: footer.value,
-      confirm: props.confirm ?? defaultConfirm,
-      onDensityChange: (density: TableDensity) => {
-        props.onDensityChange?.(density);
-        emit("update:density", density);
-      },
-      onColumnLayoutChange: (layout: ColumnLayoutState) =>
-        emit("update:columnLayout", layout),
-    },
-    kit.value
-  )
+  kitTableOptions(props, {
+    footer: footer.value,
+    confirm: defaultConfirm,
+    environment: kit.value,
+    emit,
+  })
 );
 const names = keptAttrs(() => props.classNames ?? {});
 provideDataTableClassNames(() => names.value);
