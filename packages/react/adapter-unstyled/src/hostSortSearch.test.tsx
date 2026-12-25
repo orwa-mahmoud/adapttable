@@ -11,6 +11,7 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 
 import { DataTable } from "./DataTable";
+import { urlState } from "./url-state";
 
 interface Invoice {
   id: string;
@@ -73,8 +74,8 @@ function SortPage({
         data={ROWS}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlAdapter={adapter}
-        features={[link.feature]}
+
+        features={[urlState({ adapter }), link.feature]}
       />
     </>
   );
@@ -139,9 +140,9 @@ describe("a host-drawn search box", () => {
           data={ROWS}
           columns={COLUMNS}
           rowKey={(row) => row.id}
-          urlAdapter={adapter}
+
           searchable={false}
-          features={[link.feature]}
+          features={[urlState({ adapter }), link.feature]}
         />
       </>
     );

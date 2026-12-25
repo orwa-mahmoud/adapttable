@@ -33,7 +33,7 @@ import type { ColumnDef } from "../columnDef";
 import { resolveColumns } from "../columns/resolveColumns";
 import type { UseTableUrlStateOptions } from "../url/useTableUrlState";
 import { sourceRowsOf } from "./sourceRows";
-import { useFrontendData } from "./useFrontendData";
+import type { UseFrontendDataOptions } from "./useFrontendData";
 import type { TableQuery } from "./useServerData";
 export type { UseServerDataOptions } from "./useServerData";
 export type { UseTableDataResult } from "@adapttable/core/binding";
@@ -142,9 +142,14 @@ function frontendTierInput<TRow>(input: {
   };
 }
 
+/**
+ * The table's data, over the rows hook its caller gives: `useFrontendData`
+ * keeps the view in the URL, `useTableRows` where the table keeps it.
+ */
 export function useTableDataWithEngine<TRow>(
   options: UseTableDataOptions<TRow>,
-  engine: FilterEngine | undefined
+  engine: FilterEngine | undefined,
+  useRows: (options: UseFrontendDataOptions<TRow>) => TableSource<TRow>
 ): UseTableDataResult<TRow> {
   const {
     source,
@@ -194,7 +199,7 @@ export function useTableDataWithEngine<TRow>(
     () => resolveColumns(columns, locale),
     [columns, locale]
   );
-  const frontend = useFrontendData<TRow>({
+  const frontend = useRows({
     ...urlOptions,
     // Only the active tier keeps its view state in the table's store; the
     // idle one keeps its own.

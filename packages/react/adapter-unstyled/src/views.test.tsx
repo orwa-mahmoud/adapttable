@@ -21,6 +21,7 @@ import { kit } from "./data-table.test-utils";
 import { DataTable } from "./DataTable";
 import { filters } from "./filters";
 import { selection } from "./selection";
+import { urlState } from "./url-state";
 import { virtualize } from "./virtualize";
 
 interface Invoice {
@@ -111,8 +112,9 @@ describe("views: modes", () => {
           data={ROWS}
           columns={COLUMNS}
           rowKey={(row) => row.id}
-          urlAdapter={adapter}
+
           features={[
+            urlState({ adapter }),
             cards(),
             filters<Invoice>([{ key: "status", type: "select", options: [] }]),
             selection(),
@@ -233,9 +235,10 @@ describe("views: a host layout", () => {
         data={data}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlAdapter={adapter}
+
         paginationMode={paginationMode}
         features={[
+          urlState({ adapter }),
           cards(),
           views<Invoice>({ modes: [LIST_MODE], defaultMode: "list" }),
           ...extra,
@@ -273,7 +276,7 @@ describe("views: a host layout", () => {
           data={ROWS}
           columns={COLUMNS}
           rowKey={(row) => row.id}
-          urlSync={false}
+
           features={[
             cards(),
             views<Invoice>({
@@ -319,7 +322,7 @@ describe("views: a host layout", () => {
           data={ROWS}
           columns={COLUMNS}
           rowKey={(row) => row.id}
-          urlSync={false}
+
           features={[
             cards(),
             views<Invoice>({
@@ -373,7 +376,7 @@ describe("views: a host layout", () => {
         data={[] as Invoice[]}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlSync={false}
+
         features={[
           cards(),
           views<Invoice>({
@@ -552,7 +555,7 @@ describe("views: a windowed host layout", () => {
         data={MANY}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlSync={false}
+
         paginationMode="infinite"
         maxHeight={400}
         defaults={limit === undefined ? undefined : { limit }}
@@ -625,7 +628,7 @@ describe("views: a windowed host layout", () => {
         data={MANY.slice(0, 30)}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlSync={false}
+
         paginationMode="infinite"
         maxHeight={400}
         features={[

@@ -28,7 +28,6 @@ function mount(scrollToTopOnChange?: boolean) {
     data: ROWS,
     columns,
     rowKey: (r: Row) => r.id,
-    urlSync: false,
     forceMobile: false,
     scrollToTopOnChange,
   });
@@ -77,7 +76,6 @@ function OwnTree({ value }: Readonly<{ value: unknown }>) {
     },
     columns,
     rowKey: (row: Row) => row.id,
-    urlSync: false,
     forceMobile: false,
   });
   return (

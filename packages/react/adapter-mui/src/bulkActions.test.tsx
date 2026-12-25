@@ -25,14 +25,7 @@ describe("bulk actions (mui)", () => {
     // The shipped component, not the harness: the harness turns v2 props into
     // features, which is exactly what this test must not have happen. v3
     // removed those props, so there is no second way in to pass either.
-    render(
-      <BareDataTable
-        data={ROWS}
-        columns={COLS}
-        rowKey={(r) => r.id}
-        urlSync={false}
-      />
-    );
+    render(<BareDataTable data={ROWS} columns={COLS} rowKey={(r) => r.id} />);
     // No feature, no selection to bulk-act on: the checkbox column is part of
     // what `bulkActions` brings, so its absence is the same claim.
     expect(screen.queryByLabelText("Select all")).toBeNull();
@@ -48,7 +41,7 @@ describe("bulk actions (mui)", () => {
         data={ROWS}
         columns={COLS}
         rowKey={(r) => r.id}
-        urlSync={false}
+
         bulkActions={ACTIONS}
         features={[bulkActions(ACTIONS)]}
       />

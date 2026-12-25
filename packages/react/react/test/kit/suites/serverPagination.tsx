@@ -86,7 +86,7 @@ export function serverPaginationTests(
           source={source}
           columns={COLS}
           rowKey={(row) => row.id}
-          urlSync={false}
+
           forceMobile={mobile}
           features={[kit.features.cards()]}
           paginationMode={table}

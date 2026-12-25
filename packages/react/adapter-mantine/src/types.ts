@@ -1,8 +1,4 @@
-import {
-  type BaseDataTableProps,
-  type Slot,
-  type UrlStateAdapter,
-} from "@adapttable/react";
+import { type BaseDataTableProps, type Slot } from "@adapttable/react";
 import {
   type TableErrorState,
   type TableSource,
@@ -80,27 +76,6 @@ export interface DataTablePropsBase<TRow> extends Omit<
   loading?: boolean;
   /** Forwarded error to display in the table's error state. */
   error?: Error | null;
-  /**
-   * Namespace for this table's URL params (`urlKey="left"` → `left.q`,
-   * `left.page`, …) so multiple tables can share one URL. Applies to the
-   * frontend tier; a prebuilt `source` owns its own state.
-   */
-  urlKey?: string;
-  /**
-   * URL-state backend for the frontend tier. Defaults to
-   * the browser History API; supply a router adapter (react-router,
-   * Next.js) — or `createMemoryAdapter()` in tests — to integrate with an
-   * existing navigation stack.
-   */
-  urlAdapter?: UrlStateAdapter;
-  /**
-   * Sync table state (search, sort, page, filters) to the URL. `false`
-   * keeps everything in memory — the table works identically, the address
-   * bar never changes, and any `urlAdapter` is ignored.
-   *
-   * @default true
-   */
-  urlSync?: boolean;
   /** Replace sub-components (skeleton, empty-state). */
   slots?: DataTableSlots;
   /** Per-part class name overrides. */

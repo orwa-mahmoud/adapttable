@@ -32,6 +32,7 @@ import { slotRender, useFeatureSlotFilled } from "./providers";
 import { type FindLiveSlotProps } from "./slotKeys";
 import { CELL_NAV_STAGE } from "./stageKeys";
 import type { StaticTableFeature } from "./tableFeature";
+import { useViewSliceOptions } from "./urlStateKey";
 
 /** Find's live stage: reads nothing, writes the matches. */
 const FIND_STAGE = liveStageKey<LiveStageProps<unknown>>("find-in-table", {
@@ -80,11 +81,8 @@ function FindStage<TRow>({
     rows: source.rows,
     columns: drawnColumns(chrome),
     firstRowIndex: sourceWindowStart(source),
-    // Same resolved adapter the shell already owns — find rides the table URL
-    // and Saved Views without a second History binding.
-    urlAdapter: shell.urlAdapter,
-    urlSync: shell.chromeProps.urlSync,
-    urlKey: shell.chromeProps.urlKey,
+    // Find rides the table's own view, so a link and a saved view keep it.
+    ...useViewSliceOptions(),
     root: chrome.rootRef,
     children: (find: FindInTableState) => children({ ...live, find }),
   } satisfies FindLiveSlotProps<TRow>;

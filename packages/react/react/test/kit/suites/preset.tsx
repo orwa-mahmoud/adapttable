@@ -53,7 +53,7 @@ export function presetTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             features={features as never}
           />
         );

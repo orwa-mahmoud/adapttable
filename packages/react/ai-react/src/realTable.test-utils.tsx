@@ -71,7 +71,6 @@ export function RealTable<TRow extends ProbeRow>({
         }
         rowKey={(row) => row.id}
         features={features}
-        urlSync={false}
       />
     </div>
   );

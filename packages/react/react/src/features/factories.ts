@@ -27,6 +27,7 @@ import { BULK_ACTIONS_BAR_RENDER } from "./barRegions";
 import { COLUMN_LAYOUT_LIVE_RENDER } from "./column-layout-live";
 import { CONTEXT_MENU_REGION_RENDER } from "./contextMenuRegion";
 import { KEPT_HEADER_RENDER } from "./keptHeader";
+import { MemoryView } from "./queryStringView";
 import { SELECTION_LIVE_RENDER } from "./selection-live";
 import type {
   FeaturePatch,
@@ -406,6 +407,9 @@ export function savedViews(options: UseSavedViewsOptions): StaticTableFeature {
     // the layout params back, so this feature has to own the layout they land
     // in. Without it a restored view changes everything except its columns.
     renders: [COLUMN_LAYOUT_LIVE_RENDER, SAVED_VIEWS_ENTRY],
+    // A view is captured from a query string. Without `urlState()` the table
+    // keeps one in memory, so the address is never touched.
+    viewProvider: { Provider: MemoryView },
   };
 }
 

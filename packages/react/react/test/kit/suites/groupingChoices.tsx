@@ -72,7 +72,7 @@ export function groupingChoicesTests(
           data={ROWS}
           columns={COLUMNS}
           rowKey={(row) => row.id}
-          urlSync={false}
+
           forceMobile={mobile}
           features={[cards(), groupingPanel<Row>(["team"])]}
         />
