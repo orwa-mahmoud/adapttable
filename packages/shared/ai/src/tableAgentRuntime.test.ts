@@ -1561,6 +1561,43 @@ describe("the capabilities a session offers", () => {
     expect(session.describe("view.setSort").key).toBe("view.setSort");
   });
 
+  it("names rows by their keys where the table selects by an id of the host's own", async () => {
+    const skuOf = (row: unknown) => `sku-${textOf(fieldOf(row, "id")) ?? ""}`;
+    const archive = vi.fn();
+    const replace = vi.fn();
+    const view = wiredView({
+      // The third id is of a row on another page: it passes as it is.
+      selection: {
+        selectedIds: new Set(["sku-2", "sku-9"]),
+        replace,
+        getId: skuOf,
+      },
+      actions: {
+        row: [],
+        bulk: [{ key: "archive", label: "Archive", onClick: archive }],
+      },
+    });
+    const { session } = probed({}, view);
+
+    await callApply(session, "setSelection", ["1", "3"]);
+    expect(replace).toHaveBeenCalledWith(["sku-1", "sku-3"]);
+    await callApply(session, "setSelection", undefined);
+    expect(replace).toHaveBeenLastCalledWith(undefined);
+
+    const acting = bind(
+      { tableId: "staff", approval: "never", commit: "immediate" },
+      view
+    );
+    const archived = await run(acting.session, "bulkAction.archive", {
+      rowKeys: ["2", "sku-9"],
+    });
+    expect(archived.ok).toBe(true);
+    expect(archive).toHaveBeenCalledWith(["sku-2", "sku-9"], {
+      allMatching: false,
+      total: 2,
+    });
+  });
+
   it("runs the table's row and bulk actions against the live rows and selection", async () => {
     const open = vi.fn();
     const archive = vi.fn();

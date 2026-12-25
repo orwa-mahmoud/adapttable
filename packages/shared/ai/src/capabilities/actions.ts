@@ -49,6 +49,11 @@ export interface TableActionSource<TRow = unknown> {
   readonly rowFor: (rowKey: string) => TRow | undefined;
   /** The current selection, or `undefined` when the table has none. */
   readonly selectedIds: () => readonly string[] | undefined;
+  /**
+   * The ids the host's own handlers know these rows by, for a table with
+   * `selection({ getId })`. Absent, they are the row keys.
+   */
+  readonly selectionIds?: (rowKeys: readonly string[]) => readonly string[];
 }
 
 /** The capability key an action is offered under. */
@@ -206,7 +211,9 @@ function bulkCapability<TRow>(
   const live = (): BulkAction | undefined =>
     source.actions()?.bulk.find((action) => action.key === declared.key);
   /** The selection and the action, or why the action cannot run now. */
-  const target = (args: unknown): { ids: string[]; action: BulkAction } => {
+  const target = (
+    args: unknown
+  ): { rowKeys: readonly string[]; ids: string[]; action: BulkAction } => {
     const action = live();
     if (!action || action.ai === false) {
       throw new Error(`the "${declared.label}" action is no longer offered`);
@@ -222,10 +229,11 @@ function bulkCapability<TRow>(
       );
     }
     if (selected.length === 0) throw new Error("nothing is selected");
-    const ids = [...selected];
+    // The handler gets what a press on the selection bar gives it.
+    const ids = [...(source.selectionIds?.(selected) ?? selected)];
     const reason = action.disabledReason?.(ids);
     if (reason) throw new Error(reason);
-    return { ids, action };
+    return { rowKeys: selected, ids, action };
   };
   const ai = approvalOf(declared.ai, declared.confirm);
   return {
@@ -243,9 +251,12 @@ function bulkCapability<TRow>(
       return action !== undefined && action.ai !== false;
     },
     plan: (_context, args) => {
-      const { ids } = target(args);
+      const { rowKeys } = target(args);
       return {
-        proposals: ids.map((rowKey) => ({ rowKey, column: declared.label })),
+        proposals: rowKeys.map((rowKey) => ({
+          rowKey,
+          column: declared.label,
+        })),
       };
     },
     execute: async (_context, args) => {

@@ -157,6 +157,37 @@ export function cellHides(
   };
 }
 
+/**
+ * The ids the table's selection knows these rows by. An agent names a row by
+ * its key; a table with `selection({ getId })` selects by an id of the host's
+ * own. A key with no row at hand passes as it is.
+ */
+export function selectionIdsOf(
+  view: Pick<TableRuntimeView, "rows" | "getRowId" | "selection"> | undefined,
+  rowKeys: readonly string[]
+): readonly string[] {
+  const selection = view?.selection;
+  if (!view || !selection?.getId) return rowKeys;
+  const ids = new Map(
+    view.rows.map((row) => [view.getRowId(row), selection.getId?.(row)])
+  );
+  return rowKeys.map((key) => ids.get(key) ?? key);
+}
+
+/** The selected rows by their keys: {@link selectionIdsOf} the other way. */
+export function selectedRowKeys(
+  view: Pick<TableRuntimeView, "rows" | "getRowId" | "selection"> | undefined
+): string[] | undefined {
+  const selection = view?.selection;
+  if (!view || !selection) return undefined;
+  const ids = [...selection.selectedIds];
+  if (!selection.getId) return ids;
+  const keys = new Map(
+    view.rows.map((row) => [selection.getId?.(row), view.getRowId(row)])
+  );
+  return ids.map((id) => keys.get(id) ?? id);
+}
+
 export function findRow(runtime: TableRuntime, rowKey: string): unknown {
   const table = runtime.view()?.neutralTable;
   if (table) return table.rowByKey(rowKey);

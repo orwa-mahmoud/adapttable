@@ -22,7 +22,11 @@ import {
   type LiveSessionInputs,
   waitForAdmission,
 } from "./tableAgentLive";
-import { observationFromRuntime } from "./tableAgentObservation";
+import {
+  observationFromRuntime,
+  selectedRowKeys,
+  selectionIdsOf,
+} from "./tableAgentObservation";
 import { asCallable, BINDING_VIEW_MUTATIONS } from "./tableAgentPolicy";
 import type {
   AgentApply,
@@ -232,10 +236,9 @@ export function bindLiveSession(inputs: LiveSessionInputs): AgentSession {
             const view = runtimeRef.current.view();
             return view?.rows.find((row) => view.getRowId(row) === rowKey);
           },
-          selectedIds: () => {
-            const selection = runtimeRef.current.view()?.selection;
-            return selection ? [...selection.selectedIds] : undefined;
-          },
+          selectedIds: () => selectedRowKeys(runtimeRef.current.view()),
+          selectionIds: (rowKeys) =>
+            selectionIdsOf(runtimeRef.current.view(), rowKeys),
         }),
       ],
       ...(optionsRef.current.capabilityApproval

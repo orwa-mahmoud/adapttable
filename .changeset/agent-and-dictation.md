@@ -18,3 +18,4 @@
 - When an undo is refused, the assistant says so in plain words, in all 20 languages. `assistant.errorCode` is then `undo-failed`.
 - When a connection breaks or Stop is pressed after the assistant changed the table, the panel shows what it did, with Undo.
 - The assistant reads the nested columns of a server table, and a cell its column leaves empty as empty.
+- In Vue and Angular, the assistant selects the rows it names, and runs a bulk action on your own ids, in a table with `selection({ getId })`.

@@ -136,6 +136,7 @@ import {
   scrollResetKeys,
   SEARCH_ICON,
   selectionResetKey,
+  type SelectionContribution,
   type SelectionState,
   showsCards,
   SIDE_PANEL,
@@ -385,6 +386,16 @@ function declaresFilters(options: {
 }
 
 /** The bulk actions a table's features declare, when they declare a list. */
+/** The selection the runtime publishes, with the id rows are selected by. */
+function publishedSelection<TRow>(
+  selection: SelectionContribution | undefined,
+  getId: ((row: TRow) => string) | undefined
+): SelectionContribution | undefined {
+  return selection && getId
+    ? { ...selection, getId: (row) => getId(row as TRow) }
+    : selection;
+}
+
 function bulkActionsOf(declared: unknown): BulkAction[] | undefined {
   return Array.isArray(declared) ? (declared as BulkAction[]) : undefined;
 }
@@ -2493,7 +2504,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
             filterDefs: data.runtime().defs,
             filterRegistry: data.runtime().registry,
             columnLayoutLive: layoutRef() !== undefined,
-            selection: current?.selection?.state(),
+            selection: publishedSelection(
+              current?.selection?.state(),
+              options.selectionGetId as ((row: TRow) => string) | undefined
+            ),
             tree: current?.tree?.(),
             views: viewsLayout?.contribution(),
             rowPinning: livePinning(),

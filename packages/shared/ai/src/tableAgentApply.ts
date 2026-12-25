@@ -18,6 +18,7 @@ import {
   cellRecord,
   columnsForRuntime,
   findRow,
+  selectionIdsOf,
   type TableAgentRuntimeOptions,
 } from "./tableAgentObservation";
 import type {
@@ -134,7 +135,9 @@ function liveSetSelection(
   ids: readonly string[] | undefined
 ): void {
   extra?.setSelection?.(ids);
-  if (!extra?.setSelection) runtime.view()?.selection?.replace(ids);
+  if (extra?.setSelection) return;
+  const view = runtime.view();
+  view?.selection?.replace(ids && selectionIdsOf(view, ids));
 }
 
 function rowScope(ref: RowRef): RowAddressScope {

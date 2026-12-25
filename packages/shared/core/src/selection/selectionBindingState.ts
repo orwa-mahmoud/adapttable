@@ -23,6 +23,11 @@ export interface SelectionContribution {
   readonly acrossPages?: boolean;
   /** Replace the selection with the given ids, or clear it when omitted. */
   readonly replace: (ids: readonly string[] | undefined) => void;
+  /**
+   * The id a row is selected by, where it is not the row's key. Absent, the
+   * ids are row keys.
+   */
+  getId?(row: unknown): string;
 }
 
 /**
@@ -44,6 +49,7 @@ export function selectionContributionOf(
       ? {}
       : { acrossPages: selection.acrossPages }),
     replace: selection.replace,
+    ...(selection.getId && { getId: selection.getId }),
   };
 }
 
