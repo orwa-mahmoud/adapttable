@@ -511,6 +511,8 @@ export {
   groupingAggregationItem,
   groupingRemoveZone,
 } from "./specialized/groupingSlots";
+export type { GroupingPanelKit } from "./specialized/kitGroupingSlots";
+export { groupingPanelSlots } from "./specialized/kitGroupingSlots";
 export type {
   PivotPanelChromeProps,
   PivotPanelSlots,
