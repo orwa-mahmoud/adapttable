@@ -2,7 +2,6 @@ import {
   type ColumnDef,
   HeaderFilterOpenProvider,
   type RowExpansionState,
-  type SelectionState,
 } from "@adapttable/react";
 import {
   COLUMN_HEADER_RENAME,
@@ -62,7 +61,6 @@ import {
 } from "@adapttable/react/adapter";
 import {
   Button,
-  Checkbox,
   ConfigProvider,
   Empty,
   Flex,
@@ -72,7 +70,6 @@ import {
 } from "antd";
 import {
   createContext,
-  type CSSProperties,
   forwardRef,
   type HTMLAttributes,
   type Key,
@@ -99,6 +96,7 @@ import {
   type AntdTableRef,
   useAntdRowScroll,
 } from "./antdRowScroll";
+import { ANTD_ROW_SELECTION, type ProposedKeys } from "./antdRowSelection";
 import { type GroupRowWindow } from "./antdRowWindowSlot";
 import { useAntdScrollBox } from "./antdScrollBox";
 import {
@@ -114,7 +112,6 @@ import {
   buildGroupedDataSource,
   type GroupedDataRecord,
   groupedRowKey,
-  GroupSelectionCheckbox,
   isAdaptTableExtraRow,
   isAdaptTableGroupRow,
 } from "./components/grouping";
@@ -566,119 +563,6 @@ function resolveAntdDataSource<TRow>(
         }
       : slot.row
   );
-}
-
-/** Uniform shape for antd row-selection checkbox props. */
-interface RowSelectionCheckboxProps {
-  disabled?: boolean;
-  style?: CSSProperties;
-  title?: string;
-  "aria-label"?: string;
-}
-
-/** Selection column cell: group tri-state or antd's leaf checkbox node. */
-function selectionCellNode<TRow>(
-  record: GroupedDataRecord<TRow>,
-  selection: SelectionState,
-  labels: Required<TableLabels>,
-  originNode: ReactNode
-): ReactNode {
-  if (isAdaptTableExtraRow(record)) return null;
-  if (isAdaptTableGroupRow(record)) {
-    // A group's footer closes the group its header opened, so a checkbox here
-    // would be a second control toggling the same rows. The header owns it.
-    if (record.footer === true) return null;
-    return (
-      <GroupSelectionCheckbox
-        group={record}
-        selection={selection}
-        labels={labels}
-      />
-    );
-  }
-  return <>{originNode}</>;
-}
-
-/** The array antd proposed on the last checkbox click. */
-interface ProposedKeys {
-  keys?: readonly Key[];
-}
-
-/**
- * The selected keys for antd: the array it proposed itself, when the table
- * selected exactly those. antd copies the keys into state of its own, so an
- * equal array of another identity draws every row a second time.
- */
-function antdSelectedKeys(
-  selectedIds: ReadonlySet<string>,
-  { keys }: ProposedKeys
-): Key[] {
-  return keys?.length === selectedIds.size &&
-    keys.every((key) => selectedIds.has(String(key)))
-    ? (keys as Key[])
-    : [...selectedIds];
-}
-
-/** Build antd's rowSelection from the headless selection state. */
-function buildRowSelection<TRow>(
-  selection: SelectionState | null | undefined,
-  proposed: ProposedKeys,
-  getRowId: (row: TRow) => string,
-  labels: Required<TableLabels>,
-  fixedLeft: boolean,
-  pinnedSummaryTop: readonly TRow[],
-  pinnedSummaryBottom: readonly TRow[]
-): TableProps<GroupedDataRecord<TRow>>["rowSelection"] {
-  if (!selection) return undefined;
-  return {
-    // Pin the checkbox column alongside any left-fixed data column.
-    fixed: fixedLeft ? "left" : undefined,
-    selectedRowKeys: antdSelectedKeys(selection.selectedIds, proposed),
-    onChange: (keys) => {
-      proposed.keys = keys;
-    },
-    // `getCheckboxProps` disables the box of every record that is not a row of
-    // the host's, so antd reports rows only.
-    onSelect: (record) => {
-      selection.toggle(getRowId(record as TRow));
-    },
-    getCheckboxProps: (record): RowSelectionCheckboxProps => {
-      const skip =
-        isAdaptTableGroupRow(record) ||
-        isAdaptTableExtraRow(record) ||
-        pinnedSummaryTop.includes(record) ||
-        pinnedSummaryBottom.includes(record);
-      return {
-        disabled: skip || undefined,
-        style: skip ? { display: "none" } : undefined,
-        title: skip ? undefined : labels.selectRow,
-        "aria-label": skip ? undefined : labels.selectRow,
-      };
-    },
-    // Group headers render a tri-state over leaf ids; leaf rows keep antd's node.
-    //
-    // The part goes on a wrapper INSIDE the cell, not on the cell: antd owns
-    // the selection column's <td> and `rowSelection` exposes only its content.
-    // Every other adapter tags the cell itself, so this is the one placement
-    // that differs — findable, but one element in.
-    renderCell: (_checked, record, _index, originNode) => (
-      <span data-adapttable-part="selection-cell">
-        {selectionCellNode(record, selection, labels, originNode)}
-      </span>
-    ),
-    // Select-all is driven by the custom `columnTitle` checkbox below; with
-    // `columnTitle` set antd never renders its own header checkbox, so an
-    // `onSelectAll` callback could never fire.
-    columnTitle: (
-      <Checkbox
-        data-adapttable-part="selection-header"
-        aria-label={labels.selectAll}
-        checked={selection.headerState === "all"}
-        indeterminate={selection.headerState === "some"}
-        onChange={() => selection.toggleAll()}
-      />
-    ),
-  };
 }
 
 /**
@@ -1781,10 +1665,11 @@ function AntdViewBody<TRow>({
     Boolean(rowReorder)
   );
   const handleChange = useMemo(() => sortChangeHandler(source), [source]);
+  const buildRowSelection = useFeatureState(ANTD_ROW_SELECTION);
   const [proposed] = useState<ProposedKeys>(() => ({}));
   const rowSelection = useMemo(
     () =>
-      buildRowSelection(
+      buildRowSelection?.(
         selection,
         proposed,
         getRowId,
@@ -1794,6 +1679,7 @@ function AntdViewBody<TRow>({
         pinnedSummaryBottom
       ),
     [
+      buildRowSelection,
       selection,
       proposed,
       getRowId,

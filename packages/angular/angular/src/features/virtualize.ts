@@ -16,6 +16,7 @@ import { type VirtualizeInput } from "@adapttable/core/binding";
 import { observeTablePrint } from "@adapttable/core/window";
 
 import { withFeatureCode } from "../featureCode";
+import { withFeatureNotices } from "./featureNotices";
 import { coreVirtualize } from "./virtualizeFeature";
 
 type VirtualizePrintImplementation = VirtualizeImplementation & {
@@ -96,7 +97,7 @@ export function virtualize(
     );
   }
   return withFeatureCode(
-    feature,
+    withFeatureNotices(feature),
     FEATURE_IMPLEMENTATIONS.virtualize,
     virtualizeImplementation(ENABLED_VIRTUALIZE_RUNTIME)
   );

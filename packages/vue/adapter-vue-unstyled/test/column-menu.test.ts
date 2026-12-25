@@ -383,8 +383,7 @@ describe("native column manager", () => {
     };
     const f = fixture({
       featureHost: host,
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
       onSortColumn: vi.fn(),
     });
     await clickControl(f.root, part("column-menu-button"));

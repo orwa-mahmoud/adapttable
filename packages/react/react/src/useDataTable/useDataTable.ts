@@ -1,8 +1,13 @@
-import type { Props } from "@adapttable/core";
-import { mergeProps, searchInputAttributes } from "@adapttable/core/binding";
+import type { BulkAction, Props } from "@adapttable/core";
+import {
+  mergeProps,
+  searchInputAttributes,
+  selectionResetKey,
+} from "@adapttable/core/binding";
 import { useCallback } from "react";
 
 import { useKept } from "../hooks/useKept";
+import { useSelection } from "../selection/useSelection";
 import { useSearchInput } from "./useSearchInput";
 import {
   type TableCore,
@@ -26,6 +31,14 @@ export { defaultLabels } from "@adapttable/core/binding";
 export interface UseDataTableOptions<TRow> extends TableCoreOptions<TRow> {
   /** Search debounce in ms. Defaults to 300. */
   searchDebounceMs?: number;
+  /** Bulk actions — enabling these turns on selection. */
+  bulkActions?: BulkAction[];
+  /** Controlled selection value (see `BaseDataTableProps.selectedIds`). */
+  selectedIds?: readonly string[];
+  /** The rows that start selected while the table holds the selection. */
+  defaultSelectedIds?: readonly string[];
+  /** Change handler for the controlled selection. */
+  onSelectedIdsChange?: (selectedIds: string[]) => void;
 }
 
 /**
@@ -76,6 +89,10 @@ export interface SearchInputElementProps extends Props {
  */
 export function useDataTable<TRow>({
   searchDebounceMs,
+  bulkActions,
+  selectedIds,
+  defaultSelectedIds,
+  onSelectedIdsChange,
   ...options
 }: UseDataTableOptions<TRow>): UseDataTableResult<TRow> {
   const core = useTableCore(options);
@@ -93,5 +110,43 @@ export function useDataTable<TRow>({
       ),
     [searchValue, setSearchValue, labels]
   );
-  return useKept({ ...core, searchValue, setSearchValue, getSearchInputProps });
+
+  const hasBulk = (bulkActions?.length ?? 0) > 0;
+  const getId = options.selectionGetId ?? options.rowKey;
+  // Selection is keyed by id, so it persists across page / sort / page-size
+  // changes (the rows still exist); it only resets when the result *set*
+  // changes — i.e. a new search term or a filter change. Keyed on the filter
+  // *values* (not just the active count) so swapping one filter value for
+  // another — same count, different rows — still clears the stale selection.
+  const selectionState = useSelection<TRow>({
+    rows: source.rows,
+    getId,
+    resetKey: selectionResetKey(source),
+    enabled: hasBulk,
+    selectedIds,
+    defaultSelectedIds,
+    onSelectionChange: onSelectedIdsChange,
+  });
+  const selection = hasBulk ? selectionState : null;
+  const { getRowProps: getCoreRowProps } = core;
+  const getRowProps = useCallback(
+    (row: TRow, index: number, props?: Props) =>
+      getCoreRowProps(
+        row,
+        index,
+        selection
+          ? { "aria-selected": selection.isSelected(getId(row)), ...props }
+          : props
+      ),
+    [getCoreRowProps, getId, selection]
+  );
+
+  return useKept({
+    ...core,
+    selection,
+    getRowProps,
+    searchValue,
+    setSearchValue,
+    getSearchInputProps,
+  });
 }

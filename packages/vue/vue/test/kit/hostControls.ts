@@ -3,6 +3,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
+import type { createAdapterSearchFeature } from "@adapttable/vue/adapter";
 import type { cards, filters, savedViews } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 import { h } from "vue";
@@ -11,6 +12,8 @@ import { find, mountTable, part, settle, type VueKitTable } from "./harness";
 
 /** A Vue kit as the shared suite for the app's own controls drives it. */
 export interface VueHostControlsKit extends VueKitTable {
+  /** The kit's `search`. */
+  readonly search: ReturnType<typeof createAdapterSearchFeature>;
   /** The kit's `cards`. */
   readonly cards: typeof cards;
   /** The kit's filters factory. */
@@ -98,7 +101,7 @@ export function hostControlTests(
     for (const forceMobile of [false, true])
       it(`puts the app's own controls at both ends of the toolbar on a ${forceMobile ? "phone" : "desktop"}`, async () => {
         const root = await mount(
-          { features: [kit.cards()], forceMobile },
+          { features: [kit.cards(), kit.search()], forceMobile },
           {
             toolbarStart: () => h("app-back", "Back"),
             toolbarEnd: () => h("app-help", "Help"),

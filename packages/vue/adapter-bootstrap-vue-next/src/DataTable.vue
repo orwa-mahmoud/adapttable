@@ -8,6 +8,7 @@ import {
   type DataTableProps,
   type DataTableSlots,
   DataTableSurfaceChrome,
+  featureRowControls,
   keepTableControls,
   keptAttrs,
   renderRequiredSlot,
@@ -31,7 +32,6 @@ import { BVN_GROUP_ROW } from "./bvnHierarchyControlSlots";
 import { bvnSurfaceControls } from "./bvnSurfaceControls";
 import { provideClassNames } from "./classNamesContext";
 import { bvnButton } from "./controls/button";
-import { bvnSelectionCheckbox } from "./controls/checkbox";
 import { useBootstrapVueNextLibrary } from "./libraryEnvironment";
 
 defineOptions({ inheritAttrs: false });
@@ -86,7 +86,7 @@ function controls(): TableChromeSlots<TRow> {
   return {
     SortButton: ({ attrs, content, context }) =>
       bvnButton(attrs, [content, sortGlyph(context.sortDir)]),
-    SelectionCheckbox: bvnSelectionCheckbox,
+    ...featureRowControls(shell),
     ColumnGroupToggle: bvnColumnGroupToggle,
     ResizeHandle: ({ attrs }) => bvnButton(attrs, null),
     RowActions: ({ controls: actions }) =>

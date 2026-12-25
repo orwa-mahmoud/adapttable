@@ -153,7 +153,10 @@ export function surfaceStateTests(
       find(root, part("sort-direction")).click();
       await settle();
       expect(rowIds(root)).toEqual([...NAMES].reverse());
-      expect(urlAdapter.getSearch()).toContain("sortDir=desc");
+      // An address in the older form opens sorted; the change writes the list.
+      const params = new URLSearchParams(urlAdapter.getSearch());
+      expect(params.get("sort")).toBe("name:desc");
+      expect(params.has("sortBy")).toBe(false);
     });
 
     it("says why a bulk action failed and keeps the rows selected for another try", async () => {

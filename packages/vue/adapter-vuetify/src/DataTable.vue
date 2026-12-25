@@ -12,6 +12,7 @@ import {
   DataTableSurfaceChrome,
   type DataTableSurfaceSlots,
   defaultConfirm,
+  featureRowControls,
   FULLSCREEN_MODEL,
   keepTableControls,
   keptAttrs,
@@ -26,11 +27,9 @@ import {
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 import { VDefaultsProvider } from "vuetify/components/VDefaultsProvider";
-import { VIcon } from "vuetify/components/VIcon";
 import { VLocaleProvider } from "vuetify/components/VLocaleProvider";
 
 import { provideClassNames } from "./classNamesContext";
-import VuetifyInput from "./controls/VuetifyInput.vue";
 import { VUETIFY_GROUP_ROW } from "./groupRowSlot";
 import { useVuetifyLibrary } from "./libraryEnvironment";
 import LoadingState from "./LoadingState.vue";
@@ -84,6 +83,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 function controls(): TableChromeSlots<TRow> {
   return {
     ...vuetifyTableControls<TRow>(),
+    ...featureRowControls(shell),
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(
         rowActionsControlKey<TRow>(),
@@ -114,29 +114,6 @@ function controls(): TableChromeSlots<TRow> {
 const tableControls = keepTableControls(controls);
 function surfaceControls(): DataTableSurfaceSlots<TRow> {
   return {
-    Search: ({ attrs, value, onChange, classNames }) =>
-      h(
-        "div",
-        {
-          "data-adapttable-part": "search-field",
-          class: classNames.searchWrapper,
-        },
-        h(
-          VuetifyInput,
-          { attrs, value, type: "search", onChange },
-          {
-            "prepend-inner": () =>
-              h(VIcon, {
-                icon: [
-                  "M9.5 3a6.5 6.5 0 1 0 3.98 11.64L19.84 21 21 19.84l-6.36-6.36A6.5 6.5 0 0 0 9.5 3m0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9",
-                ],
-                "aria-hidden": "true",
-                "data-adapttable-part": "search-icon",
-                class: classNames.searchIcon,
-              }),
-          }
-        )
-      ),
     ...pagerControls,
     Loading: (loading) => h(LoadingState, loading),
     Empty: VuetifyEmpty,

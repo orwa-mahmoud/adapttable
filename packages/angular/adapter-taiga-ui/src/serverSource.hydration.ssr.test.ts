@@ -3,6 +3,9 @@ import "@angular/compiler";
 
 import { AdaptFilterHeaderRow } from "@adapttable/taiga-ui/header-filters";
 import { standardFeatures } from "@adapttable/taiga-ui/preset";
+import { rowActions } from "@adapttable/taiga-ui/row-actions";
+import { rowPinning } from "@adapttable/taiga-ui/row-pinning";
+import { selection } from "@adapttable/taiga-ui/selection";
 import { signal } from "@angular/core";
 import {
   provideServerRendering,
@@ -20,6 +23,7 @@ for (const test of serverSourceHydrationTests({
   Table: AdaptDataTable,
   FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
+  rowControls: { rowActions, rowPinning, selection },
   server: { renderApplication, provideServerRendering },
   providers: () => [
     ...provideAdaptTaiga(),

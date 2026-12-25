@@ -1,4 +1,5 @@
 export {
+  type FiltersControlParts,
   type FiltersMode,
   type FiltersView,
   filtersViewFor,

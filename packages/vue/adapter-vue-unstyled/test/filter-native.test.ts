@@ -17,6 +17,7 @@ import { NativeFilterSurface } from "../src/filters/NativeFilterSurface";
 import { NativeFilterTree } from "../src/filters/NativeFilterTree";
 import { NativeHeaderFilter } from "../src/filters/NativeHeaderFilter";
 import { headerFilters } from "../src/header-filters";
+import { search } from "../src/search";
 import {
   click,
   deferred,
@@ -227,6 +228,7 @@ describe("native filter controls", () => {
         urlSync: false,
         dir: "rtl",
         features: [
+          search(),
           filters<Row>([{ key: "name", type: "text" }], {
             tree: true,
             fields: true,
@@ -406,6 +408,7 @@ describe("native filter surface and extra control branches", () => {
         urlSync: false,
         labels: { filtersDone: "Fertig", clearAll: "Leeren" },
         features: [
+          search(),
           filters<Row>([{ key: "name", type: "text" }], { mode: "drawer" }),
         ],
       })

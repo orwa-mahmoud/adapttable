@@ -9,6 +9,7 @@ import {
   rowEditing,
   undoRedoButtons,
 } from "@adapttable/naive-ui/editing";
+import { search } from "@adapttable/naive-ui/search";
 import { NButton, NConfigProvider } from "naive-ui";
 import { computed, ref } from "vue";
 interface Person {
@@ -47,6 +48,7 @@ function update(row: Person, patch: Partial<Person>) {
   changes.value++;
 }
 const features = computed(() => [
+  search(),
   cards(),
   editing<Person>((row, key, value) => update(row, { [key]: value })),
   dirtyIndicators(),

@@ -31,6 +31,7 @@ import {
 import { computed } from "@angular/core";
 
 import { withFeatureCode } from "../featureCode";
+import { withFeatureNotices } from "./featureNotices";
 
 /**
  * What `editing`, `rowEditing` and `batchEditing` take beside their write
@@ -57,7 +58,7 @@ function withEditingImplementation(
   return withFeatureCode(
     withFeatureCode(
       withFeatureCode(
-        feature,
+        withFeatureNotices(feature),
         FEATURE_IMPLEMENTATIONS.editing,
         editingBundleFor
       ),

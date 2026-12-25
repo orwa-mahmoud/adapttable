@@ -14,6 +14,7 @@ import { renderToString } from "vue/server-renderer";
 import { DataTable } from "../src";
 import { cards } from "../src/cards";
 import { naiveClassNames } from "../src/classNames";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 interface Row {
   id: string;
@@ -31,6 +32,7 @@ const columns: readonly ColumnDef<Row>[] = [
 const base = {
   data: rows,
   columns,
+  features: [search()],
   rowKey: (row: Row) => row.id,
   urlSync: false,
   searchDebounceMs: 0,
@@ -132,7 +134,9 @@ describe("Naive DataTable optional shared outer layout", () => {
       const selected = shallowRef<string[]>([]);
       const host = mount(() =>
         h(DataTable<Row>, {
+          ...base,
           features: [
+            search(),
             cards(),
             selection({
               onSelectionChange: (ids) => {
@@ -141,7 +145,7 @@ describe("Naive DataTable optional shared outer layout", () => {
               selectedIds: selected.value,
             }),
           ],
-          ...base,
+
           forceMobile: mobile,
           dir: "rtl",
         })
@@ -198,7 +202,7 @@ describe("Naive DataTable optional shared outer layout", () => {
         render: () =>
           h(DataTable<Row>, {
             ...base,
-            features: [cards()],
+            features: [search(), cards()],
             forceMobile: mobile,
           }),
       });

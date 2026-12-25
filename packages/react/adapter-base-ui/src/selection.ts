@@ -1,7 +1,11 @@
+import { createAdapterSelectionFeature } from "@adapttable/react/adapter";
+
+import { Checkbox } from "./components/kitPrimitives";
+
 /**
- * Row selection — `@adapttable/base-ui/selection`.
+ * Let rows be selected, with Base UI's checkboxes.
  *
- * Headless: the selection state lives in the binding. This entry carries
- * the feature under the kit's own subpath.
+ * @public
  */
-export { selection } from "@adapttable/react/features";
+export const selection =
+  /* @__PURE__ */ createAdapterSelectionFeature(Checkbox);

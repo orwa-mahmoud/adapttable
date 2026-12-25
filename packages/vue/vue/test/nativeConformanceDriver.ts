@@ -23,6 +23,7 @@ import type {
   selection,
   virtualize,
 } from "../src/features";
+import type { createAdapterSearchFeature } from "../src/features/search";
 import type { ColumnDef } from "../src/index";
 import { useServerData } from "../src/source/useServerData";
 
@@ -35,6 +36,7 @@ interface NativeKit {
   editing: typeof editing;
   grouping: typeof grouping;
   rowReorder: typeof rowReorder;
+  search: ReturnType<typeof createAdapterSearchFeature>;
   selection: typeof selection;
   virtualize: typeof virtualize;
 }
@@ -103,6 +105,7 @@ export function nativeConformanceDriver(kit: NativeKit): NativeDriver {
             : { limit: scenario.pageSize },
         features: [
           kit.cards(),
+          kit.search(),
           ...(scenario.selectable ? [kit.selection()] : []),
           ...(scenario.navigable
             ? [kit.cellNavigation({ onRangeChange: scenario.onRangeChange })]
@@ -511,8 +514,7 @@ export function nativeServerConformanceTests(
           sortAge(view.container);
           await vi.waitFor(() => {
             expect(fetch.mock.lastCall?.[0]).toMatchObject({
-              sortBy: "age",
-              sortDir: "asc",
+              sortLevels: [{ key: "age", dir: "asc" }],
             });
           });
           expect(fetch.mock.lastCall?.[1].signal).toBeInstanceOf(AbortSignal);
@@ -546,8 +548,7 @@ export function nativeServerConformanceTests(
             expect(notice).toHaveBeenCalledTimes(1);
           });
           expect(notice.mock.calls[0]?.[0]).toMatchObject({
-            sortBy: "age",
-            sortDir: "asc",
+            sortLevels: [{ key: "age", dir: "asc" }],
           });
           // The table still sorts its own rows.
           expect(rowIds(view.container)).toEqual(["r2", "r1", "r3"]);

@@ -149,6 +149,11 @@ export {
   type KitToolbarSearchProps,
 } from "./adapterFeatures/search";
 export {
+  type AdapterBulkActionsComponents,
+  createAdapterBulkActionsFeature,
+  createAdapterSelectionFeature,
+} from "./adapterFeatures/selection";
+export {
   type AdapterStandardFeatureFactories,
   createAdapterStandardFeatures,
   type StandardFeatureOptions,
@@ -747,6 +752,7 @@ export {
   type RowActionButtonsProps,
 } from "./kit/rowActions";
 export { ROW_ACTIONS, type RowActionsDraw } from "./kit/rowActionsRegion";
+export { ROW_CHECKBOX } from "./kit/rowCheckboxRegion";
 export {
   createSavedViewsMenu,
   type KitSavedViewsLook,

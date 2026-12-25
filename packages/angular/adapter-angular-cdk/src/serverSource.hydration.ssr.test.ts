@@ -3,6 +3,9 @@ import "@angular/compiler";
 
 import { AdaptFilterHeaderRow } from "@adapttable/angular-cdk/header-filters";
 import { standardFeatures } from "@adapttable/angular-cdk/preset";
+import { rowActions } from "@adapttable/angular-cdk/row-actions";
+import { rowPinning } from "@adapttable/angular-cdk/row-pinning";
+import { selection } from "@adapttable/angular-cdk/selection";
 import {
   provideServerRendering,
   renderApplication,
@@ -17,6 +20,7 @@ for (const test of serverSourceHydrationTests({
   Table: AdaptDataTable,
   FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
+  rowControls: { rowActions, rowPinning, selection },
   server: { renderApplication, provideServerRendering },
 }))
   it(test.name, test.run);

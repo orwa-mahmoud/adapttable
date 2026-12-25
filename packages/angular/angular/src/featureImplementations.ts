@@ -52,11 +52,13 @@ import type {
 } from "./find/findMarks";
 import type { FindWiring } from "./find/findWiring";
 import type { GridFocus, GridFocusInjectOptions } from "./focus/gridFocus";
+import type { statusStrip } from "./focus/statusStrip";
 import type { injectGroupCollapse } from "./grouping/groupCollapse";
 import type { groupHeaders } from "./grouping/groupHeaders";
 import type { groupingModel } from "./grouping/groupingModel";
 import type { groupingPanelModel } from "./grouping/groupingPanelModel";
 import type { injectGroupPaging } from "./grouping/groupPaging";
+import type { FeatureNoticesImplementation } from "./layout/featureNotices";
 import type { rowActionsModel } from "./rows/rowActionsModel";
 import type { injectRowPinning } from "./rows/rowPinning";
 import type { rowPinningModel } from "./rows/rowPinningModel";
@@ -342,6 +344,17 @@ export const FEATURE_IMPLEMENTATIONS = {
   views: featureStateKey<ViewsImplementation>("views"),
   /** Builds what the table draws for filters, from the filter features. */
   filtersView: featureStateKey<(...inputs: never[]) => unknown>("filters-view"),
+  /**
+   * The composed features that cannot run, from every feature that can be
+   * refused and from the status strip.
+   */
+  featureNotices:
+    featureStateKey<FeatureNoticesImplementation>("feature-notices"),
+  /** Builds the live row detail, from `rowDetail()` and `nestedTable()`. */
+  rowDetailModel:
+    featureStateKey<(...inputs: never[]) => unknown>("row-detail-model"),
+  /** The status strip's props, from `statusBar()` and `selectionStats()`. */
+  statusStrip: featureStateKey<typeof statusStrip>("status-strip"),
   /** Keyboard grid focus, from `cellNavigation()`. */
   gridFocus:
     featureStateKey<

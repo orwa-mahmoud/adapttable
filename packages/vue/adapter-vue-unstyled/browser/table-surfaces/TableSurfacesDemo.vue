@@ -9,6 +9,7 @@ import { filters } from "@adapttable/vue-unstyled/filters";
 import { multiSort } from "@adapttable/vue-unstyled/multi-sort";
 import { rowActions } from "@adapttable/vue-unstyled/row-actions";
 import { rowDetail } from "@adapttable/vue-unstyled/row-detail";
+import { search } from "@adapttable/vue-unstyled/search";
 import { selection } from "@adapttable/vue-unstyled/selection";
 import { h, shallowRef } from "vue";
 
@@ -55,6 +56,7 @@ const expansionRequests = shallowRef<readonly string[]>([]);
 const lastAction = shallowRef("");
 const completeExport = shallowRef<(() => void) | null>(null);
 const features = [
+  search(),
   cards(),
   columnLayout(),
   columnGroups(),

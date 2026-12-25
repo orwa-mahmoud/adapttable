@@ -95,7 +95,7 @@ describe("AdaptTableStatusAnnouncer", () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const { source } = fixture.componentInstance;
-    source().setSort("name", "asc");
+    source().setSortLevels([{ key: "name", dir: "asc" }]);
     await fixture.whenStable();
     expect(region()?.textContent).toBe("Sorted by Name, ascending");
     source().toggleSortLevel?.("id");

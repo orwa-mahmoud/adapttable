@@ -246,6 +246,7 @@ export {
   type FilterHeaderSlots,
 } from "./filters/filterHeaderRow";
 export { AdaptFilterOptionsError } from "./filters/filterOptionsError";
+export { AdaptFiltersControlHost } from "./filters/filtersControl";
 export {
   AdaptFilterTreeChrome,
   type AngularFilterTreeDisclosureProps,
@@ -264,6 +265,7 @@ export {
 } from "./filters/headerFilterTrigger";
 export { AdaptUnderTrigger } from "./filters/placeUnderTrigger";
 export {
+  type FiltersControlParts,
   type FiltersMode,
   type FiltersView,
   filtersViewFor,
@@ -588,6 +590,7 @@ export {
   type FilterHeaderSelectProps,
   filteringFamilyList,
   type FilterOverlaySlotProps,
+  FILTERS_CONTROL,
   FILTERS_FORM,
   FILTERS_ICON,
   type FiltersFormSlotProps,

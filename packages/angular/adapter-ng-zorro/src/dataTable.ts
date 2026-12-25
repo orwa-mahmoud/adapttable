@@ -6,7 +6,6 @@ import {
   AdaptAttrs,
   AdaptDataTableShell,
   AdaptGridFocusAnnouncer,
-  AdaptIcon,
   AdaptSlot,
   AdaptTableStatusAnnouncer,
   type KitEnvironment,
@@ -19,7 +18,6 @@ import {
 } from "@angular/cdk/overlay";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
-import { NzBadgeModule } from "ng-zorro-antd/badge";
 import { NzButtonModule } from "ng-zorro-antd/button";
 import { NZ_CONFIG } from "ng-zorro-antd/core/config";
 import { NzEmptyModule } from "ng-zorro-antd/empty";
@@ -45,7 +43,6 @@ export type {
 @Component({
   selector: "adapt-data-table",
   imports: [
-    NzBadgeModule,
     NzButtonModule,
     BidiModule,
     NzEmptyModule,
@@ -55,7 +52,6 @@ export type {
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
-    AdaptIcon,
     AdaptErrorState,
     AdaptGridFocusAnnouncer,
     AdaptPaginationFooter,

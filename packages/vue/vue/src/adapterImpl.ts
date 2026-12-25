@@ -189,6 +189,8 @@ export { exportMessages } from "./export/exportMessages";
 export type { FeatureLifecycle } from "./featureLifecycle";
 export { useFeatureLifecycle } from "./featureLifecycle";
 export { createAdapterCardsFeature } from "./features/cards";
+export { createAdapterSelectionFeature } from "./features/kitSelection";
+export { createAdapterSearchFeature } from "./features/search";
 export {
   assertRequiredSlots,
   eraseTableRuntime,
@@ -331,6 +333,7 @@ export type {
   SurfaceRefreshingProps,
 } from "./layout/dataTableSurfaceChrome";
 export { DataTableSurfaceChrome } from "./layout/dataTableSurfaceChrome";
+export { featureRowControls } from "./layout/featureRowControls";
 export {
   FUNNEL_PATH,
   funnelGlyph,
@@ -389,6 +392,8 @@ export {
   tableRowView,
   type TableRowViewContext,
 } from "./layout/rowView";
+export type { SearchFieldProps } from "./layout/searchSlot";
+export { SEARCH_FIELD } from "./layout/searchSlot";
 export {
   skeletonLoading,
   type SkeletonLoadingProps,
@@ -492,6 +497,10 @@ export {
   selectionCheckboxControl,
   selectionCheckboxInputAttrs,
 } from "./selection/checkboxControl";
+export {
+  selectionCheckboxDraw,
+  type SelectionCheckboxDrawProps,
+} from "./selection/selectionCheckboxSlot";
 export {
   bodyWindowModelKey,
   groupingPanelControlKey,

@@ -44,7 +44,6 @@ afterEach(() => {
 });
 
 const paint: DataTableSurfaceSlots<Row> = {
-  Search: () => h("kit-search"),
   Select: ({ options }) =>
     h("kit-select", options.map((option) => option.label).join(",")),
   Button: ({ attrs, content }) => h("button", attrs, [content]),

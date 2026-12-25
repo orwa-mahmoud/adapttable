@@ -54,7 +54,7 @@ describe("server-rendered native states", () => {
             features: [cards()],
             forceMobile: true,
             paginationMode: "infinite",
-            defaults: { limit: 1, sortBy: "score", sortDir: "desc" },
+            defaults: { limit: 1, sortLevels: [{ key: "score", dir: "desc" }] },
             error: new Error("offline"),
             refetch: () => undefined,
             isFetching: true,

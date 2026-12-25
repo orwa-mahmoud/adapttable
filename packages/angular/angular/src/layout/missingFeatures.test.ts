@@ -1,12 +1,21 @@
 /** What a table says, and draws, without a feature it was given options for. */
-import type { AdaptTableFeature } from "@adapttable/angular";
+import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
+import { slotRender, STATUS_BAR } from "@adapttable/angular/adapter";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
 import { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
 import { cards } from "@adapttable/angular-unstyled/cards";
+import { editing } from "@adapttable/angular-unstyled/editing";
+import { filters } from "@adapttable/angular-unstyled/filters";
+import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 import { rowActions } from "@adapttable/angular-unstyled/row-actions";
 import { rowPinning } from "@adapttable/angular-unstyled/row-pinning";
 import { search } from "@adapttable/angular-unstyled/search";
 import { selection } from "@adapttable/angular-unstyled/selection";
+import { selectionStats } from "@adapttable/angular-unstyled/selection-stats";
+import {
+  AdaptStatusBarLive,
+  statusBar,
+} from "@adapttable/angular-unstyled/status-bar";
 import { resetDevWarnings } from "@adapttable/core/binding";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -98,6 +107,67 @@ describe("a table without cards()", () => {
     expect(parts("card")).toHaveLength(2);
     expect(parts("table")).toHaveLength(0);
     expect(parts("sort-select")).toHaveLength(1);
+  });
+});
+
+describe("a table without editing()", () => {
+  const columns = [{ key: "name", editable: true }];
+
+  it("names the feature an editable column needs", async () => {
+    await mount({ columns });
+    expect(noticesFor("editing")).toHaveLength(1);
+    expect(noticesFor("editing")[0]).toContain("`editable`");
+  });
+
+  it("says nothing with the feature", async () => {
+    await mount({ columns }, [editing(vi.fn())]);
+    expect(noticesFor("editing")).toEqual([]);
+  });
+
+  it("prints that editing is off in a strip", async () => {
+    const { parts } = await mount({ columns }, [selectionStats()]);
+    expect(
+      parts("status-item").map((item) => item.getAttribute("data-status"))
+    ).toEqual(["edit-without-writer"]);
+  });
+});
+
+describe("a status strip filled without statusBar()", () => {
+  const strip = slotRender(STATUS_BAR, () => AdaptStatusBarLive);
+  const aboutStrip = () =>
+    warned.mock.calls.filter(([text]) => String(text).includes("status strip"));
+
+  it("draws nothing and names the features that bring its figures", async () => {
+    const { parts } = await mount({}, [{ id: "own", renders: [strip] }]);
+    expect(parts("status-bar")).toHaveLength(0);
+    expect(aboutStrip()).toHaveLength(1);
+  });
+
+  it.each([
+    ["statusBar()", statusBar()],
+    ["the option", extendFeature(feature("own", { statusBar: true }), [strip])],
+  ])("counts the rows with %s", async (_name, composed) => {
+    const { parts } = await mount({}, [composed]);
+    expect(parts("status-item")[0]?.textContent).toContain("2");
+    expect(aboutStrip()).toEqual([]);
+  });
+});
+
+describe("a row detail set without rowDetail()", () => {
+  it("opens no row and names the feature", async () => {
+    const { parts } = await mount({}, [
+      {
+        id: "row-detail",
+        apply: () => ({
+          renderRowDetail: AdaptStatusBarLive,
+          defaultExpandedRowIds: ["1"],
+        }),
+      },
+    ]);
+    expect(parts("detail-cell")).toHaveLength(0);
+    expect(
+      warned.mock.calls.filter(([text]) => String(text).includes("rowDetail()"))
+    ).toHaveLength(1);
   });
 });
 
@@ -204,5 +274,39 @@ describe("a table without the kit's rowActions()", () => {
     expect(noticesFor("rowActions")).toEqual([]);
     await mount({}, [unboundPinning()]);
     expect(noticesFor("rowPinning")[0]).toContain("`/row-pinning`");
+  });
+});
+
+describe("a table without filters()", () => {
+  const columns = [{ key: "name", filter: "text" }];
+
+  it("names the feature a column's filter needs", async () => {
+    await mount({ columns });
+    expect(noticesFor("filters")).toHaveLength(1);
+    expect(noticesFor("filters")[0]).toContain("`/filters`");
+  });
+
+  it("filters from the header alone, with no button", async () => {
+    const { parts } = await mount({ columns }, [headerFilters()]);
+    expect(noticesFor("filters")).toEqual([]);
+    expect(parts("filters-button")).toHaveLength(0);
+  });
+
+  it("draws the button once the feature arrives", async () => {
+    const { fixture, parts } = await mount({ columns });
+    expect(parts("filters-button")).toHaveLength(0);
+    fixture.componentRef.setInput("features", [filters()]);
+    await fixture.whenStable();
+    expect(parts("filters-button")).toHaveLength(1);
+  });
+
+  it("names the feature for definitions with nothing to draw the button", async () => {
+    await mount({}, [
+      headerFilters(),
+      feature("mine", { filters: [{ key: "name", type: "text" }] }),
+    ]);
+    expect(noticesFor("filters")[0]).toContain(
+      "without the `filters()` feature: `filters`"
+    );
   });
 });

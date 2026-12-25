@@ -3,7 +3,9 @@ import {
   type DensityChooserSlots,
   isDangerColor,
   type SelectionCheckboxControl,
+  type SelectionCheckboxDrawProps,
   selectionCheckboxInputAttrs,
+  touchTarget,
   type ViewControlButtonProps,
 } from "@adapttable/vue/adapter";
 import { Minus } from "@lucide/vue";
@@ -188,4 +190,10 @@ export function shadcnMultiSelect(control: {
         )
       )
   );
+}
+
+/** The checkbox of a row, a card and the header; a card's takes a fingertip. */
+export function shadcnRowCheckbox(props: SelectionCheckboxDrawProps): VNode {
+  const box = shadcnSelectionCheckbox(props);
+  return props.mobile ? touchTarget(box) : box;
 }
