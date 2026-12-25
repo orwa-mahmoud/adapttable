@@ -106,6 +106,10 @@ export {
 } from "./assistant/tableAssistantChrome";
 export { AdaptAttrs } from "./attrs";
 export {
+  AdaptBootstrapCommandInput,
+  AdaptBootstrapCommandItem,
+} from "./bootstrap/commandControls";
+export {
   AdaptBootstrapBatchEditButton,
   AdaptBootstrapRowEditButton,
 } from "./bootstrap/editButtons";

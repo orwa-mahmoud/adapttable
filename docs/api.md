@@ -4140,6 +4140,7 @@ What both Bootstrap kits draw with Bootstrap's own classes comes as components, 
   `AdaptBootstrapSidePanelClose`.
 - Header filters: `AdaptBootstrapHeaderFilterSearch`, `AdaptBootstrapHeaderFilterSelect` and
   `AdaptBootstrapHeaderFilterRange`.
+- Command palette: `AdaptBootstrapCommandInput` and `AdaptBootstrapCommandItem`.
 
 `AdaptAgentApprovalChrome` takes `AgentApprovalChromeProps` and required
 `AgentApprovalSlots`. `AdaptApprovalReviewChrome` shares the review body using
