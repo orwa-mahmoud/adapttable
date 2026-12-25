@@ -5,9 +5,10 @@ import {
   STATUS_BAR,
 } from "@adapttable/core/binding";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { createApp, nextTick } from "vue";
+import { createApp, h, nextTick } from "vue";
 
 import { cards } from "../src/features/cards";
+import { createAdapterSearchFeature } from "../src/features/search";
 import { extendFeature } from "../src/features/tableFeature";
 import { headerFilters } from "../src/header-filters";
 import { statusBar } from "../src/navigation/features";
@@ -64,6 +65,34 @@ it("draws the cards and says nothing with cards()", async () => {
   });
   expect(root.querySelector('[data-adapttable-part="cards"]')).not.toBeNull();
   expect(said).not.toContain("cards()");
+});
+
+it("draws no search field, searches from the first draw and names search()", async () => {
+  const { root, said } = await mount({
+    defaults: { search: "b" },
+    searchDebounceMs: 50,
+  });
+  expect(root.querySelector('[data-adapttable-part="search"]')).toBeNull();
+  const rows = [...root.querySelectorAll<HTMLElement>("[data-row-id]")];
+  expect(rows.map((row) => row.dataset.rowId)).toEqual(["b"]);
+  expect(said).toContain("searchDebounceMs");
+  expect(said).toContain("defaults.search");
+  expect(said).toContain("search()");
+  expect(said).toContain("/search");
+});
+
+it("draws the search field and says nothing with search()", async () => {
+  const search = createAdapterSearchFeature(({ attrs }) => h("input", attrs));
+  const { root, said } = await mount({
+    defaults: { search: "b" },
+    searchDebounceMs: 50,
+    features: [search()],
+  });
+  const field = root.querySelector<HTMLInputElement>(
+    'input[data-adapttable-part="search"]'
+  );
+  expect(field?.value).toBe("b");
+  expect(said).not.toContain("search()");
 });
 
 it("names filters() for a column's filter no feature applies", async () => {

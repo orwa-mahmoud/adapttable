@@ -11,6 +11,7 @@ import {
 } from "@adapttable/core/binding";
 
 import { withFeatureCode } from "../featureCode";
+import { withFeatureNotices } from "./featureNotices";
 
 /** Export options a writer feature takes: everything but the writer. */
 export type WriterExportOptions<TRow> = Omit<ExportCsvOptions<TRow>, "writer">;
@@ -36,7 +37,9 @@ export function exportWith<TRow>(
   if (options === false) return coreExportCsv(false);
   return withFeatureCode(
     withFeatureCode(
-      coreExportCsv(writerOptions(options, writer)),
+      withFeatureNotices<AdaptTableFeature>(
+        coreExportCsv(writerOptions(options, writer))
+      ),
       FEATURE_IMPLEMENTATIONS.exportCsv,
       injectExportCsv
     ),

@@ -75,6 +75,7 @@ import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
 import { missingCards } from "./features/missingCards";
 import { missingCode, missingFigures } from "./features/missingCode";
 import { missingFilters } from "./features/missingFilters";
+import { missingSearch } from "./features/missingSearch";
 import {
   assertRequiredSlots,
   featureOptionsOf,
@@ -402,7 +403,10 @@ export function useDataTableShell<TRow>(
       stickyTop:
         resolved.value.maxHeight != null ? 0 : resolved.value.stickyTop,
     }),
-    { cards: () => cardParts.value }
+    {
+      cards: () => cardParts.value,
+      search: (make) => keptPart(() => resolved.value.searchModel, make),
+    }
   );
   watch(
     () => ({
@@ -594,6 +598,8 @@ export function useDataTableShell<TRow>(
       : [];
   // After the render, when every feature has published what it asks for.
   devEffect(() => {
+    if (resolved.value.searchModel === undefined)
+      devWarn(() => missingSearch(resolved.value));
     if (cardParts.value === undefined)
       devWarn(() =>
         missingCards(

@@ -18,6 +18,7 @@ import { pinnedSummaryRows } from "../src/pinned-summary-rows";
 import { rowActions } from "../src/row-actions";
 import { rowDetail } from "../src/row-detail";
 import { rowReorder } from "../src/row-reorder";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 import { virtualize } from "../src/virtualize";
 import { find, mountNative, part, tick, write } from "./filter-editing-helpers";
@@ -46,6 +47,7 @@ const summaryRow = aggregate<Row>({ amount: "sum" });
 const defaults: DataTableProps<Row> = {
   data,
   columns,
+  features: [search()],
   rowKey: (row) => row.id,
   urlSync: false,
   paginationMode: "paged",
@@ -73,7 +75,7 @@ describe("column and custom footers", () => {
     async (forceMobile) => {
       const visible = shallowRef(false);
       const { host } = mount({
-        features: [cards()],
+        features: [search(), cards()],
         forceMobile,
         summaryRow: () => ({
           name: visible.value && h("b", "Ready"),
@@ -106,6 +108,7 @@ describe("column and custom footers", () => {
       ...props.value,
       summaryRow,
       features: [
+        search(),
         selection(),
         rowActions<Row>([{ key: "open", label: "Open", onClick: vi.fn() }]),
         rowReorder<Row>(vi.fn()),
@@ -207,6 +210,7 @@ describe("column and custom footers", () => {
       summaryRow,
       defaults: { limit: 1 },
       features: [
+        search(),
         grouping<Row>("team"),
         pinnedSummaryRows<Row>({
           top: [{ id: "summary", team: "", name: "Pinned", amount: 1000 }],
@@ -239,6 +243,7 @@ describe("column and custom footers", () => {
           pinned: { amount: "start", name: "end" },
         },
         features: [
+          search(),
           columnLayout(),
           selection(),
           cellSpan<Row>(() => ({ colSpan: 2 })),
@@ -281,7 +286,7 @@ describe("column and custom footers", () => {
       columns: grouped,
       summaryRow,
       collapsibleColumnGroups: true,
-      features: [collapsibleColumnGroups()],
+      features: [search(), collapsibleColumnGroups()],
     });
     expect(values(summary(host))).toEqual(["", "", "60"]);
     find(host, part("column-group-toggle")).click();
@@ -370,6 +375,7 @@ describe("column and custom footers", () => {
       paginationMode: "infinite",
       defaultColumnLayout: { pinned: { amount: "start" } },
       features: [
+        search(),
         columnLayout(),
         virtualize({
           maxHeight: 240,
@@ -481,7 +487,7 @@ describe("column and custom footers", () => {
 
   it("uses labeled mobile fields for populated values and independent column footers, with no row controls", async () => {
     const { host, props } = mount({
-      features: [cards(), selection()],
+      features: [search(), cards(), selection()],
       summaryRow,
       forceMobile: true,
       classNames: {

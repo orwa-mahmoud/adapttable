@@ -15,6 +15,7 @@ import {
 } from "@adapttable/core/binding";
 
 import { withFeatureCode } from "../featureCode";
+import { withFeatureNotices } from "./featureNotices";
 
 /** Pinning's code, filed by {@link rowPinning}. */
 const ROW_PINNING_IMPLEMENTATION: RowPinningImplementation = {
@@ -55,7 +56,7 @@ export function rowPinning(
 ): AdaptTableFeature {
   return withFeatureCode(
     withFeatureCode(
-      coreRowPinning({ ...options }),
+      withFeatureNotices<AdaptTableFeature>(coreRowPinning({ ...options })),
       FEATURE_IMPLEMENTATIONS.rowPinning,
       ROW_PINNING_IMPLEMENTATION
     ),

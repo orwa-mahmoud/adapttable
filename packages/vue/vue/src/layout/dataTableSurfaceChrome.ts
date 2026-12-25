@@ -27,6 +27,7 @@ import type { UseDataTableShellResult } from "../useDataTableShell";
 import { viewsModelKey } from "../views/contracts";
 import { CARDS_BODY, SORT_CHOICE } from "./cardsSlots";
 import { renderPaginationFooter } from "./paginationFooterChrome";
+import { SEARCH_FIELD } from "./searchSlot";
 import { NO_CLASS_NAMES, type TableChromeSlots } from "./tableChrome";
 import { TableFooterChrome } from "./tableSummaryChrome";
 
@@ -51,14 +52,6 @@ function scrollBoxStyle(
 }
 
 export interface DataTableSurfaceSlots<TRow> {
-  readonly Search: (props: {
-    /** Includes native onInput; model-driven controls consume it when wiring onChange. */
-    readonly attrs: Attrs;
-    readonly label: string;
-    readonly value: string;
-    readonly onChange: (value: string) => void;
-    readonly classNames: DataTableClassNames;
-  }) => VNodeChild;
   readonly Select: (props: {
     readonly attrs: Attrs;
     readonly label: string;
@@ -336,7 +329,21 @@ function toolbarContent<TRow>(
           classNames: names,
         })
       : [];
-  return options.searchable !== false ||
+  const [searchField] =
+    options.searchable === false
+      ? []
+      : renderFeatureSlot(SEARCH_FIELD, shell.slotFills.value, {
+          attrs: {
+            ...table.searchInputAttrs(),
+            "data-adapttable-part": "search",
+            class: names.searchInput,
+          },
+          label: labels.search,
+          value: table.searchValue.value,
+          onChange: table.setSearchValue,
+          classNames: names,
+        });
+  return searchField !== undefined ||
     table.isMobile.value ||
     sortChoice !== undefined ||
     content.toolbar ||
@@ -346,19 +353,7 @@ function toolbarContent<TRow>(
     shell.rowActions.value?.canAdd
     ? h("div", { "data-adapttable-part": "toolbar", class: names.toolbar }, [
         content.toolbarStart ? contentSlot(content.toolbarStart, {}) : null,
-        options.searchable !== false
-          ? slots.Search({
-              attrs: {
-                ...table.searchInputAttrs(),
-                "data-adapttable-part": "search",
-                class: names.searchInput,
-              },
-              label: labels.search,
-              value: table.searchValue.value,
-              onChange: table.setSearchValue,
-              classNames: names,
-            })
-          : null,
+        searchField ?? null,
         // One place, filled or not, so what follows it keeps its own.
         sortChoice ?? null,
         contentSlot(content.toolbar, {}),
@@ -443,13 +438,7 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
     context: Pick<SetupContext, "attrs">
   ): VNodeChild {
     const { model: shell, options, slots, content } = props;
-    for (const name of [
-      "Search",
-      "Select",
-      "Button",
-      "Loading",
-      "Desktop",
-    ] as const)
+    for (const name of ["Select", "Button", "Loading", "Desktop"] as const)
       if (typeof slots[name] !== "function")
         throw new Error(
           `AdaptTable: DataTableSurfaceChrome requires the ${name} slot.`

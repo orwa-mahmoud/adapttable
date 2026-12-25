@@ -18,6 +18,7 @@ import { SIDE_PANEL_CONTROL } from "../src/actions/contracts";
 import { SIDE_PANEL_MODEL } from "../src/actions/sidePanelChrome";
 import { cards, createAdapterCardsFeature } from "../src/features/cards";
 import { selection } from "../src/features/headlessFactories";
+import { createAdapterSearchFeature } from "../src/features/search";
 import { extendFeature } from "../src/features/tableFeature";
 import {
   DataTableSurfaceChrome,
@@ -50,9 +51,11 @@ const options: DataTableProps<Row> = {
 };
 const cleanup: (() => void)[] = [];
 afterEach(() => cleanup.splice(0).forEach((run) => run()));
+const search = createAdapterSearchFeature(({ attrs, label }) =>
+  h("kit-search", attrs, label)
+);
 function paint(): DataTableSurfaceSlots<Row> {
   return {
-    Search: ({ attrs, label }) => h("kit-search", attrs, label),
     Select: ({ attrs, value }) => h("kit-select", attrs, value),
     Button: ({ attrs, content }) => h("kit-button", attrs, [content]),
     Loading: () => h("kit-loading"),
@@ -146,7 +149,7 @@ it.each([false, true])(
 );
 
 describe("required table surface paint", () => {
-  it.each(["Search", "Select", "Button", "Loading", "Desktop"] as const)(
+  it.each(["Select", "Button", "Loading", "Desktop"] as const)(
     "fails explicitly when %s is absent",
     (name) => {
       const scope = effectScope();
@@ -174,6 +177,7 @@ describe("required table surface paint", () => {
   it("keeps real refs and stateful content alive across updates and uses only supplied paint", async () => {
     const props = shallowRef<DataTableProps<Row>>({
       ...options,
+      features: [search()],
       maxHeight: 360,
     });
     const rootRef = vi.fn<(element: HTMLElement | null) => void>();
@@ -236,6 +240,7 @@ describe("required table surface paint", () => {
       ...props.value,
       features: [
         cards(),
+        search(),
         createAdapterCardsFeature(() => h("kit-mobile-body"))(),
       ],
       forceMobile: true,
@@ -351,15 +356,8 @@ it.each([
           if (accepted) base.value.setSearch(value);
         });
         const setSearch = request;
-        const shell = useDataTableShell<Row>(() => ({
-          ...options,
-          source: { ...base.value, setSearch },
-          searchDebounceMs: 0,
-        }));
-        model = shell;
-        const controls: DataTableSurfaceSlots<Row> = {
-          ...paint(),
-          Search: ({ attrs, value, onChange }) => {
+        const features = [
+          createAdapterSearchFeature(({ attrs, value, onChange }) => {
             callbacks.push(onChange);
             if (kind === "native") return h("input", attrs);
             const { onInput: nativeInput, ...forwarded } = attrs;
@@ -369,7 +367,17 @@ it.each([
               modelValue: value,
               "onUpdate:modelValue": onChange,
             });
-          },
+          })(),
+        ];
+        const shell = useDataTableShell<Row>(() => ({
+          ...options,
+          features,
+          source: { ...base.value, setSearch },
+          searchDebounceMs: 0,
+        }));
+        model = shell;
+        const controls: DataTableSurfaceSlots<Row> = {
+          ...paint(),
         };
         return () =>
           h(DataTableSurfaceChrome<Row>, {
@@ -656,21 +664,21 @@ describe("the table body's own component", () => {
     step = shallowRef(0)
   ) {
     const searches = vi.fn();
+    const counted = createAdapterSearchFeature(({ attrs, label }) => {
+      searches();
+      return h("kit-search", attrs, label);
+    });
     const created: string[] = [];
     const Table = defineComponent({
       setup() {
         const props: DataTableProps<Row> = {
           ...options,
           forceMobile: false,
-          features,
+          features: [counted(), ...(features ?? [])],
         };
         const model = useDataTableShell(() => props);
         const slots: DataTableSurfaceSlots<Row> = {
           ...paint(),
-          Search: ({ attrs, label }) => {
-            searches();
-            return h("kit-search", attrs, label);
-          },
           Desktop: () => h("kit-desktop-body", `step ${String(step.value)}`),
         };
         return () =>

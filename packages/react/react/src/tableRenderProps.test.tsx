@@ -17,6 +17,7 @@ import { type TableChrome } from "./chrome/tableChromeContract";
 import { useFilterTriggerToggle } from "./chrome/toolbarChrome";
 import type { ColumnDef } from "./columnDef";
 import { ChromeExtrasGate } from "./features/chromeExtrasGate";
+import { bulkActions } from "./features/factories";
 import { FeatureProviders } from "./features/providers";
 import { rowDetail } from "./features/row-detail";
 import { rowPinning } from "./features/row-pinning";
@@ -549,21 +550,23 @@ describe("onSelectionChange", () => {
   it("fires with the selected ids whenever the selection set changes", () => {
     const adapter = createMemoryAdapter("");
     const onSelectionChange = vi.fn();
-    const { result } = renderHook(() => {
-      const source = useFrontendData<Row>({
-        data: ROWS,
-        columns: cols,
-        urlAdapter: adapter,
-        paginationMode: "paged",
-      });
-      return useTableChrome<Row>({
-        source,
-        columns: cols,
-        rowKey: (r: Row) => r.id,
-        bulkActions: [{ key: "x", label: "X", onClick: () => undefined }],
-        onSelectionChange,
-      });
-    });
+    const { result } = renderLiveChrome(
+      [bulkActions([{ key: "x", label: "X", onClick: () => undefined }])],
+      () => {
+        const source = useFrontendData<Row>({
+          data: ROWS,
+          columns: cols,
+          urlAdapter: adapter,
+          paginationMode: "paged",
+        });
+        return {
+          source,
+          columns: cols,
+          rowKey: (r: Row) => r.id,
+          onSelectionChange,
+        };
+      }
+    );
     // Fires on mount with the (empty) initial set, then per change.
     expect(onSelectionChange).toHaveBeenLastCalledWith([]);
     act(() => result.current.table.selection!.toggle("a"));
@@ -677,19 +680,31 @@ describe("emptyVariant / isRefreshing / clearFilters", () => {
 });
 
 describe("controlled selection through the chrome", () => {
-  const BULK = [{ key: "x", label: "X", onClick: () => undefined }];
-
   it("routes change requests through onSelectionChange without echo", () => {
     const onSelectionChange = vi.fn();
-    const { result } = chromeWith({
-      bulkActions: BULK,
-      selectedIds: ["a"],
-      onSelectionChange,
-    });
+    const adapter = createMemoryAdapter("");
+    const { result } = renderLiveChrome(
+      [bulkActions([{ key: "x", label: "X", onClick: () => undefined }])],
+      () => {
+        const source = useFrontendData<Row>({
+          data: ROWS,
+          columns: cols,
+          urlAdapter: adapter,
+          paginationMode: "paged",
+        });
+        return {
+          source,
+          columns: cols,
+          rowKey: (r: Row) => r.id,
+          selectedIds: ["a"],
+          onSelectionChange,
+        };
+      }
+    );
     // No observer echo on mount in controlled mode.
     expect(onSelectionChange).not.toHaveBeenCalled();
-    expect(result.current.chrome.table.selection!.isSelected("a")).toBe(true);
-    act(() => result.current.chrome.table.selection!.toggle("b"));
+    expect(result.current.table.selection!.isSelected("a")).toBe(true);
+    act(() => result.current.table.selection!.toggle("b"));
     expect(onSelectionChange).toHaveBeenCalledTimes(1);
     expect(onSelectionChange).toHaveBeenCalledWith(["a", "b"]);
   });
