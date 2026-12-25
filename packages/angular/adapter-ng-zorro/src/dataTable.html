@@ -45,31 +45,11 @@
       @if (toolbarStart(); as start) {
         <ng-container [ngTemplateOutlet]="start" />
       }
-      @if (searchable()) {
-        <nz-input-wrapper
-          data-adapttable-part="search-field"
-          style="
-            flex: 1 1 280px;
-            min-width: 0;
-            max-width: min(520px, 100%);
-            margin-inline-end: auto;
-          "
-        >
-          <span
-            nzInputPrefix
-            data-adapttable-part="search-icon"
-            style="display: inline-flex"
-          >
-            <svg [adaptIcon]="searchIcon"></svg>
-          </span>
-
-          <input
-            [attr.aria-label]="v.table.labels().search"
-            nz-input
-            data-adapttable-part="search"
-            [adaptAttrs]="v.table.searchInputAttrs()"
-          />
-        </nz-input-wrapper>
+      @if (searchable() && v.search; as field) {
+        <ng-container
+          [ngComponentOutlet]="field.control"
+          [ngComponentOutletInputs]="{ view: v }"
+        />
       }
       @if (v.cards; as cards) {
         <ng-container

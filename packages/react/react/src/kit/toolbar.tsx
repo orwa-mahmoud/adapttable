@@ -2,7 +2,7 @@
  * The toolbar, drawn once for every kit.
  *
  * The binding owns what the toolbar holds and in which order: the host's
- * start slot, search, the sort choice `cards()` fills, the host's toolbar content,
+ * start slot, the search field `search()` fills, the sort choice `cards()` fills, the host's toolbar content,
  * the filters button and its popover, the entries the composed features add
  * (saved views and columns first), add-row, the host's end slot and the
  * rows-per-page choice. A kit hands over each control and a frame that lays
@@ -19,25 +19,13 @@ import {
 } from "react";
 
 import { useFeatureState } from "../features/featureState";
-import { FeatureSlot } from "../features/providers";
+import { FeatureSlot, useFeatureSlotFilled } from "../features/providers";
 import { FILTER_POPOVER, TOOLBAR_EXTRAS } from "../features/slotKeys";
 import { FILTER_CHIPS_STATE } from "../features/stateKeys";
 import { SORT_CHOICE } from "./cardsRegion";
 import type { KitButtonProps } from "./primitives";
+import { SEARCH_FIELD } from "./searchRegion";
 import type { KitToolbarProps } from "./tableComposition";
-
-/**
- * The search field: the binding's input attributes, which the kit spreads on
- * its input.
- *
- * @public
- */
-export interface KitToolbarSearchProps {
-  /** The input's attributes: value, type, role, name and change handler. */
-  readonly input: ReturnType<
-    KitToolbarProps<unknown>["table"]["getSearchInputProps"]
-  >;
-}
 
 /**
  * The button that opens the filters.
@@ -99,8 +87,6 @@ export interface KitToolbarFrameProps {
 export interface KitToolbar {
   /** Lays the search and the controls out. */
   readonly Frame: ComponentType<KitToolbarFrameProps>;
-  /** The search field. */
-  readonly Search: ComponentType<KitToolbarSearchProps>;
   /** The toolbar's add-row button, filled. */
   readonly Button: ComponentType<KitButtonProps>;
   /** The button that opens the filters. */
@@ -125,7 +111,7 @@ export interface KitToolbar {
 export function createToolbar(
   kit: KitToolbar
 ): <TRow>(props: Readonly<KitToolbarProps<TRow>>) => ReactElement {
-  const { Frame, Search, Button, FiltersButton, RowsPerPage } = kit;
+  const { Frame, Button, FiltersButton, RowsPerPage } = kit;
   return function Toolbar<TRow>(
     props: Readonly<KitToolbarProps<TRow>>
   ): ReactElement {
@@ -134,6 +120,8 @@ export function createToolbar(
     const anchorRef = useRef<HTMLButtonElement>(null);
     const activeFilterCount =
       useFeatureState(FILTER_CHIPS_STATE)?.activeFilterCount ?? 0;
+    const searchable =
+      useFeatureSlotFilled(SEARCH_FIELD) && props.searchable !== false;
     const popover = hasFilters && filtersMode === "popover";
     const filtersButton = hasFilters ? (
       <FiltersButton
@@ -178,15 +166,16 @@ export function createToolbar(
       <Frame
         start={props.toolbarSlots?.start}
         search={
-          props.searchable === false ? null : (
-            <Search
-              input={table.getSearchInputProps(
-                props.searchPlaceholder
-                  ? { placeholder: props.searchPlaceholder }
-                  : undefined
-              )}
+          searchable ? (
+            <FeatureSlot
+              slot={SEARCH_FIELD}
+              props={{
+                table,
+                placeholder: props.searchPlaceholder,
+                debounceMs: props.searchDebounceMs,
+              }}
             />
-          )
+          ) : null
         }
         controls={
           <>

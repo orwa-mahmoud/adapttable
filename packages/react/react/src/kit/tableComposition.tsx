@@ -40,7 +40,7 @@ import { fillSlot, type Slot } from "../state/slots";
 import { useDataTableShell } from "../useDataTableShell";
 import { CARDS_BODY } from "./cardsRegion";
 import { KEPT_HEADER, type KeptHeaderProps, skeletonOf } from "./keptHeader";
-import { useCardsWarning } from "./missingCards";
+import { useCardsWarning, useSearchWarning } from "./missingFeatures";
 import { useGroupingWarning } from "./missingGrouping";
 import { useRowActionsWarning } from "./missingRowActions";
 import {
@@ -425,6 +425,7 @@ export function TableComposition<TRow>({
   const simpleFields = panelDrawsFields(props, useDrawsCards(props));
   useCardsWarning(props);
   useRowActionsWarning(props);
+  useSearchWarning(props);
   const shell = useDataTableShell<TRow>(
     props,
     (defs, source, registry, labels) => {

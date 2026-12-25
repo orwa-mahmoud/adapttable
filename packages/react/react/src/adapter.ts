@@ -145,6 +145,10 @@ export {
   createAdapterRowReorderFeature,
 } from "./adapterFeatures/rowReorder";
 export {
+  createAdapterSearchFeature,
+  type KitToolbarSearchProps,
+} from "./adapterFeatures/search";
+export {
   type AdapterStandardFeatureFactories,
   createAdapterStandardFeatures,
   type StandardFeatureOptions,
@@ -744,6 +748,7 @@ export {
   createSavedViewsMenu,
   type KitSavedViewsLook,
 } from "./kit/savedViewsMenu";
+export { SEARCH_FIELD, type SearchFieldProps } from "./kit/searchRegion";
 export {
   createSortChoice,
   type KitSortChoice,
@@ -767,7 +772,6 @@ export {
   type KitRowsPerPageProps,
   type KitToolbar,
   type KitToolbarFrameProps,
-  type KitToolbarSearchProps,
 } from "./kit/toolbar";
 export {
   createCommandPaletteButton,
@@ -1605,4 +1609,5 @@ export {
   PIN_TOP_ACTION_KEY,
   UNPIN_ROW_ACTION_KEY,
 } from "./rows/rowPinning";
+export type { TableCore, TableCoreOptions } from "./useDataTable/useTableCore";
 export { useTableChrome } from "./useTableChrome";

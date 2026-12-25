@@ -7,6 +7,7 @@ import { filters } from "@adapttable/angular-unstyled/filters";
 import { findInTable } from "@adapttable/angular-unstyled/find-in-table";
 import { grouping } from "@adapttable/angular-unstyled/grouping";
 import { rowDetail } from "@adapttable/angular-unstyled/row-detail";
+import { search as searchBox } from "@adapttable/angular-unstyled/search";
 import { selection } from "@adapttable/angular-unstyled/selection";
 import { tree } from "@adapttable/angular-unstyled/tree";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
@@ -51,6 +52,7 @@ it("keeps search and selection scoped to each inherited table shell", async () =
     firstSelection: string[] = [];
     secondSelection: string[] = [];
     readonly firstFeatures = [
+      searchBox(),
       selection({
         onSelectionChange: (ids) => {
           this.firstSelection = ids;
@@ -58,6 +60,7 @@ it("keeps search and selection scoped to each inherited table shell", async () =
       }),
     ];
     readonly secondFeatures = [
+      searchBox(),
       selection({
         onSelectionChange: (ids) => {
           this.secondSelection = ids;

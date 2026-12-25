@@ -12,7 +12,6 @@ import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 
 import { AdaptColumnHeaderRename } from "./columnHeaderRename";
-import { AdaptRowActions } from "./rowActionButtons";
 
 /**
  * The desktop table drawn with native elements. Layout, rows and part names
@@ -28,7 +27,6 @@ import { AdaptRowActions } from "./rowActionButtons";
     AdaptColumnHeaderRename,
     AdaptHeaderTemplate,
     AdaptDesktopStructure,
-    AdaptRowActions,
     NgTemplateOutlet,
   ],
   templateUrl: "./desktopTable.html",

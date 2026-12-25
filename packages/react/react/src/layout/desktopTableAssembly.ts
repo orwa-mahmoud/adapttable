@@ -81,8 +81,8 @@ import {
 import type {
   CellElementProps,
   SortButtonElementProps,
-  UseDataTableResult,
-} from "../useDataTable/useDataTable";
+  TableCore,
+} from "../useDataTable/useTableCore";
 import type { RowPairMeasurer } from "../virtual/measureRowPair";
 import { useHorizontalOverflow } from "./useHorizontalOverflow";
 import { unmeasuredElementRef, useOffsetHeight } from "./useOffsetHeight";
@@ -109,8 +109,8 @@ export type { RowPinSide } from "../rows/rowPinning";
 export type {
   CellElementProps,
   SortButtonElementProps,
-  UseDataTableResult,
-} from "../useDataTable/useDataTable";
+  TableCore,
+} from "../useDataTable/useTableCore";
 export type { GroupedFlatEntry, TreeEntry } from "@adapttable/core";
 
 /**
@@ -186,7 +186,7 @@ export interface DesktopRowWiring<TRow> {
   /** Stable row identity from `getRowId`. */
   id: string;
   /** The table hook's result, for prop-getters and state. */
-  table: UseDataTableResult<TRow>;
+  table: TableCore<TRow>;
   /** Visible columns, in order. */
   columns: readonly ColumnDef<TRow>[];
   /** This row's cells, already resolved and span-aware. */
@@ -476,7 +476,7 @@ export interface DesktopTableAssembly<TRow> {
   /** Style for the `<table>` element, absent when it needs none. */
   tableStyle: CSSProperties | undefined;
   /** Props for the `<table>` element. */
-  tableProps: ReturnType<UseDataTableResult<TRow>["getTableProps"]>;
+  tableProps: ReturnType<TableCore<TRow>["getTableProps"]>;
   /** Grid role and ARIA dimensions, absent when the table is not a grid. */
   gridProps: Record<string, unknown> | undefined;
   /** Row-level handlers an adapter wires to its markup. */
@@ -622,7 +622,7 @@ const NO_HOVER = (): (() => void) => () => undefined;
 
 /** What every desktop row of one table shares, in this binding's types. */
 type DesktopRowWiringContext<TRow> = DesktopRowWiringContextModel<TRow> & {
-  readonly table: UseDataTableResult<TRow>;
+  readonly table: TableCore<TRow>;
   readonly gridFocus: SharedTableRenderProps<TRow>["gridFocus"];
   readonly editing: SharedTableRenderProps<TRow>["editing"];
   readonly columns: readonly ColumnDef<TRow>[];
@@ -640,7 +640,7 @@ type DesktopRowWiringContext<TRow> = DesktopRowWiringContextModel<TRow> & {
 
 /**
  * Shared desktop-table assembly. Calls {@link tableRenderModel} and
- * `UseDataTableResult.getRowProps`; does not replace them.
+ * `TableCore.getRowProps`; does not replace them.
  *
  * @typeParam TRow - The row type.
  * @param props - The shared render contract plus actionsPinned.

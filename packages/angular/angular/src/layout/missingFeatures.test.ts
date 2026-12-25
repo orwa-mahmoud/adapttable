@@ -3,12 +3,16 @@ import type { AdaptTableFeature } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
 import { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
 import { cards } from "@adapttable/angular-unstyled/cards";
+import { rowActions } from "@adapttable/angular-unstyled/row-actions";
+import { rowPinning } from "@adapttable/angular-unstyled/row-pinning";
+import { search } from "@adapttable/angular-unstyled/search";
 import { selection } from "@adapttable/angular-unstyled/selection";
 import { resetDevWarnings } from "@adapttable/core/binding";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { columnSelectionCheckbox, feature } from "../features/factories";
+import { rowPinning as unboundPinning } from "../features/rowPinning";
 
 interface Person {
   id: string;
@@ -97,6 +101,42 @@ describe("a table without cards()", () => {
   });
 });
 
+describe("a table without search()", () => {
+  it("draws no box, still answers a search, and names the feature", async () => {
+    const { parts } = await mount({
+      searchPlaceholder: "Find a person",
+      defaults: { search: "Grace" },
+    });
+    expect(parts("search")).toHaveLength(0);
+    expect(parts("row").map((row) => row.textContent?.trim())).toEqual([
+      "Grace",
+    ]);
+    const [notice, ...others] = noticesFor("search");
+    expect(others).toEqual([]);
+    expect(notice).toContain("`searchPlaceholder`, `defaults.search`");
+    expect(notice).toContain("`/search`");
+  });
+
+  it("clears a search from the empty view", async () => {
+    const { fixture, parts } = await mount({ defaults: { search: "zz" } });
+    expect(parts("row")).toHaveLength(0);
+    (parts("empty-clear")[0] as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(parts("row")).toHaveLength(2);
+  });
+
+  it("draws the box once the feature arrives, and none when it is turned off", async () => {
+    const { fixture, parts } = await mount({});
+    expect(noticesFor("search")).toEqual([]);
+    fixture.componentRef.setInput("features", [search()]);
+    await fixture.whenStable();
+    expect(parts("search")).toHaveLength(1);
+    fixture.componentRef.setInput("searchable", false);
+    await fixture.whenStable();
+    expect(parts("search")).toHaveLength(0);
+  });
+});
+
 describe("a table without the kit's selection()", () => {
   const actions = [{ key: "archive", label: "Archive", onClick: vi.fn() }];
 
@@ -132,5 +172,37 @@ describe("a table without the kit's selection()", () => {
     await mount({}, [columnSelectionCheckbox()]);
     expect(noticesFor("selection")).toEqual([]);
     expect(noticesFor("bulkActions")).toEqual([]);
+  });
+});
+
+describe("a table without the kit's rowActions()", () => {
+  const actions = [{ key: "open", label: "Open", onClick: vi.fn() }];
+  const renderRowActions = vi.fn(() => "Mine");
+
+  it("draws no actions, and names the feature once", async () => {
+    const { fixture, parts } = await mount({ renderRowActions }, [
+      { id: "mine", apply: () => ({ rowActions: actions }) },
+    ]);
+    expect(parts("row")).toHaveLength(2);
+    expect(parts("actions-header")).toHaveLength(0);
+    const notices = noticesFor("rowActions");
+    expect(notices).toHaveLength(1);
+    expect(notices[0]).toContain("`rowActions`, `renderRowActions`");
+    expect(notices[0]).toContain("`/row-actions`");
+    fixture.componentRef.setInput("renderRowActions", undefined);
+    fixture.componentRef.setInput("features", [rowActions(actions)]);
+    await fixture.whenStable();
+    expect(parts("action-button")).toHaveLength(2);
+  });
+
+  it("draws pin actions with the kit's rowPinning(), and names it without", async () => {
+    const { parts } = await mount({ renderRowActions: undefined }, [
+      rowPinning(),
+    ]);
+    expect(parts("action-button").length).toBeGreaterThan(0);
+    expect(noticesFor("rowPinning")).toEqual([]);
+    expect(noticesFor("rowActions")).toEqual([]);
+    await mount({}, [unboundPinning()]);
+    expect(noticesFor("rowPinning")[0]).toContain("`/row-pinning`");
   });
 });
