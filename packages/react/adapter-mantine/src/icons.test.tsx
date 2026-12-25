@@ -11,13 +11,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   AlertIcon,
-  CancelRowIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   CloseIcon,
   DeleteRowIcon,
   DuplicateRowIcon,
-  EditRowIcon,
   FiltersIcon,
   iconForRowAction,
   iconForRowEditPart,
@@ -26,7 +24,6 @@ import {
   PinBottomIcon,
   PinTopIcon,
   RefreshIcon,
-  SaveRowIcon,
   SearchIcon,
   SelectorIcon,
   UnpinRowIcon,
@@ -58,9 +55,6 @@ const GLYPHS: readonly [
   ["PinBottomIcon", PinBottomIcon],
   ["UnpinRowIcon", UnpinRowIcon],
   ["MoreVerticalIcon", MoreVerticalIcon],
-  ["EditRowIcon", EditRowIcon],
-  ["SaveRowIcon", SaveRowIcon],
-  ["CancelRowIcon", CancelRowIcon],
 ];
 
 describe("icons", () => {

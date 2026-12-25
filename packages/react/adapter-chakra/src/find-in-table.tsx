@@ -1,19 +1,7 @@
-import {
-  extendFeature,
-  FIND_BAR,
-  findButtonRender,
-  slotRender,
-  type StaticTableFeature,
-} from "@adapttable/react/adapter";
-import { findInTable as core } from "@adapttable/react/features";
+import { createAdapterFindInTableFeature } from "@adapttable/react/adapter";
 
 import { FindBar } from "./components/kitControls";
 import { FindButton } from "./components/toolbarExtras";
-
-const BAR = /* @__PURE__ */ slotRender(FIND_BAR, (props) => (
-  <FindBar {...props} />
-));
-const BUTTON = /* @__PURE__ */ findButtonRender(FindButton);
 
 /**
  * Find-as-you-type over the rendered rows, with Chakra UI's own input and buttons.
@@ -22,8 +10,7 @@ const BUTTON = /* @__PURE__ */ findButtonRender(FindButton);
  *
  * @public
  */
-export function findInTable(
-  options: { readonly button?: boolean } = {}
-): StaticTableFeature {
-  return extendFeature(core(), options.button === true ? [BAR, BUTTON] : [BAR]);
-}
+export const findInTable = /* @__PURE__ */ createAdapterFindInTableFeature(
+  FindBar,
+  FindButton
+);

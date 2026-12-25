@@ -257,11 +257,6 @@ function AssistantWindow({
 }
 
 /**
- * Ask this table a question, in Base UI.
- *
- * @public
- */
-/**
  * The dictation language chooser, in Base UI.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -270,24 +265,18 @@ function AssistantWindow({
  */
 function AssistantLanguageChip({
   label,
-  value,
-  options,
   part,
-  className,
   onChange,
-  disabled,
+  ...chooser
 }: Readonly<TableAssistantLanguageChipProps>) {
   return (
     <NativeSelect
       size="1"
       width="7.5rem"
-      className={className}
       aria-label={label}
       data-adapttable-part={part}
-      value={value}
-      disabled={disabled}
-      options={options}
       onValueChange={onChange}
+      {...chooser}
     />
   );
 }
@@ -375,6 +364,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in Base UI.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome

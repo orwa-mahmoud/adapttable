@@ -309,7 +309,12 @@ Adapter authors bind those slots without copying feature lifecycle through
 `createAdapterCommandPaletteFeature`,
 `createAdapterExportCsvFeature` (an `AdapterExportCsvFeature`),
 `createAdapterTreeFeature` (`AdapterTreeComponents` in, `AdapterTreeFeature`
-out) and `createAdapterAgentApprovalFeature`. Each accepts kit-owned
+out) and `createAdapterAgentApprovalFeature`.
+`createAdapterFeature(core, ...draws)` binds any other feature that reads no
+row, such as `sidePanel`, to the kit's `slotRender`s.
+`createAdapterFiltersWith(parts, widgets)` and
+`createAdapterFiltersDeclared(parts, widgets, specs)` make a kit's `filtersWith`
+and `filtersDeclared` from its `AdapterFiltersParts`. Each accepts kit-owned
 `AdapterFeatureComponent`s and returns ordinary feature factories, whose
 row-aware ones are `RowTypedFactory`s: `RowTypedEditingFeatures` and
 `RowTypedRowDetailFeatures` name the two that return several. Editing
@@ -2548,7 +2553,8 @@ typed query selects its match and leaves focus in the box. Cells carry `data-cel
 `data-cell-match-current`, which `isMatchedCell` / `isCurrentMatchCell` read and
 `cellHighlightStyle(props, base, selected)` resolves into one background. Compose
 `findInTable()` to arm it. From `@adapttable/react/adapter`,
-`findButtonRender(Button)` draws a kit's toolbar Find control
+`createAdapterFindInTableFeature(FindBar, FindButton)` makes a kit's
+`findInTable`, `findButtonRender(Button)` draws its toolbar Find control
 (`AdapterFindButtonProps`: the toolbar props plus `onOpenFind` and `findOpen`),
 `useFindState()` reads the live find state, `null` outside a table that
 composed find, and `withFindMarks(base, find, firstRowIndex)` lays the match
@@ -3427,7 +3433,8 @@ callback; call neither during render),
 itself when a new question arrives, such as a move that needs confirming),
 `createRowActionIcons(glyphs)` with `RowActionGlyphs` and
 `createRowEditIcons(glyphs)` with `RowEditGlyphs` (the glyph of a row's
-control: the host's own first, then the kit's), `pathGlyph(Frame, ...paths)`,
+control: the host's own first, then the kit's), `rowEditIconsIn(Frame)` (the
+same with the shared pencil, check mark and cross), `pathGlyph(Frame, ...paths)`,
 `dotsGlyph(Frame, ...centers)` and `verticalDotsGlyph(Frame)` (a glyph of
 paths, of dots, or of the three dots of a "more" button, in the kit's own SVG
 frame),

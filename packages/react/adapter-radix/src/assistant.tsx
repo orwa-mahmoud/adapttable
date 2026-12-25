@@ -252,11 +252,6 @@ function AssistantWindow({
 }
 
 /**
- * Ask this table a question, in Radix Themes.
- *
- * @public
- */
-/**
  * The dictation language chooser, in Radix Themes.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -265,24 +260,18 @@ function AssistantWindow({
  */
 function AssistantLanguageChip({
   label,
-  value,
-  options,
   part,
-  className,
   onChange,
-  disabled,
+  ...chooser
 }: Readonly<TableAssistantLanguageChipProps>) {
   return (
     <NativeSelect
       size="1"
       width="7.5rem"
-      className={className}
       aria-label={label}
       data-adapttable-part={part}
-      value={value}
-      disabled={disabled}
-      options={options}
       onValueChange={onChange}
+      {...chooser}
     />
   );
 }
@@ -359,6 +348,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in Radix Themes.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome

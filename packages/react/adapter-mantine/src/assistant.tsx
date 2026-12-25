@@ -263,11 +263,6 @@ function AssistantSheet({
 }
 
 /**
- * Ask this table a question, in Mantine.
- *
- * @public
- */
-/**
  * The dictation language chooser, in Mantine.
  *
  * Drawn only beside a mic that is already there, and only when more than one
@@ -360,6 +355,11 @@ function AssistantMenu({
   );
 }
 
+/**
+ * Ask this table a question, in Mantine.
+ *
+ * @public
+ */
 export function TableAssistant(props: Readonly<TableAssistantProps>) {
   return (
     <TableAssistantChrome

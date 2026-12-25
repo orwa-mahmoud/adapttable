@@ -97,11 +97,15 @@ export {
   ContextMenuLiveGate,
   OptionalSidePanel,
 } from "./adapterFeatures/featureRoot";
+export { createAdapterFeature } from "./adapterFeatures/feature";
 export {
   type AdapterFiltersComponents,
   type AdapterFiltersFeature,
+  type AdapterFiltersParts,
+  createAdapterFiltersDeclared,
   createAdapterFiltersFeature,
   createAdapterFiltersFeatureOn,
+  createAdapterFiltersWith,
 } from "./adapterFeatures/filters";
 export {
   type FilterWidget,
@@ -111,6 +115,7 @@ export {
 } from "./adapterFeatures/filterWidgets";
 export {
   type AdapterFindButtonProps,
+  createAdapterFindInTableFeature,
   findButtonRender,
 } from "./adapterFeatures/findButton";
 export {
@@ -857,6 +862,7 @@ export {
   createRowEditIcons,
   dotsGlyph,
   pathGlyph,
+  rowEditIconsIn,
   verticalDotsGlyph,
 } from "./rows/rowGlyphs";
 export type { RowPinningState, RowPinSide } from "./rows/rowPinning";
