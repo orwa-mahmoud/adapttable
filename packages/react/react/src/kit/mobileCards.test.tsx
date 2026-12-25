@@ -293,6 +293,34 @@ describe("a card's title line", () => {
     expect(screen.getByTestId("body")).toHaveTextContent("own card of Ada");
   });
 
+  it("ends the list with the summary card for a kit that asks for it there", () => {
+    const SummaryCard: KitMobileCards<object>["SummaryCard"] = ({ totals }) => (
+      <section aria-label="Totals">{totals}</section>
+    );
+    const totals = () => screen.getByRole("region", { name: "Totals" });
+    const summaryRow = () => ({ id: "1 row" });
+    const { unmount } = render(
+      <TitledTable
+        cards={cardsOf(undefined, {
+          SummaryCard,
+          summaryPlacement: "last-card",
+        })}
+        summaryRow={summaryRow}
+      />
+    );
+    const card = totals().closest("li")!;
+    expect(card).toHaveAttribute("data-adapttable-part", "card");
+    expect(card.nextElementSibling).toBeNull();
+    unmount();
+    render(
+      <TitledTable
+        cards={cardsOf(undefined, { SummaryCard })}
+        summaryRow={summaryRow}
+      />
+    );
+    expect(totals().closest("li")).toBeNull();
+  });
+
   it("hands the summary card its totals in a field's own parts", () => {
     const cards = cardsOf(undefined, {
       SummaryCard: ({ totals }) => (
