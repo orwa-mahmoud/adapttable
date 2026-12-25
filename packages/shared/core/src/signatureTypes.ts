@@ -41,8 +41,8 @@ export type {
   ExtraFilters,
   FilterValue,
   RowCallback,
-  SortDirection,
   SortableValue,
+  SortDirection,
 } from "./columnModel";
 export type {
   ColumnLayoutState,

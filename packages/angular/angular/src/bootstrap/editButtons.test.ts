@@ -44,7 +44,7 @@ it("keeps Bootstrap's look on a batch button that carries the host's class", asy
     className: "mine",
     onClick,
   });
-  expect(save.dataset["adapttablePart"]).toBe("batch-edit-save");
+  expect(save.dataset.adapttablePart).toBe("batch-edit-save");
   expect([...save.classList]).toEqual(expect.arrayContaining(["btn", "mine"]));
   save.click();
   expect(onClick).toHaveBeenCalledOnce();

@@ -50,7 +50,7 @@ it("draws the conversation in a named region, and beside the table in a dialog",
       `[data-adapttable-part="${name}"]`
     )!;
   expect(part("assistant-status").textContent.trim()).toBe("Ready");
-  expect(part("assistant-status").dataset["tone"]).toBe("busy");
+  expect(part("assistant-status").dataset.tone).toBe("busy");
 
   const panel = part("assistant-panel");
   expect(panel.tagName).toBe("SECTION");

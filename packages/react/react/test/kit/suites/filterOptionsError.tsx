@@ -4,7 +4,7 @@ import {
 } from "@adapttable/core/conformance";
 import { type ColumnDef } from "@adapttable/react";
 import { type FilterDef } from "@adapttable/react/adapter";
-import { act, fireEvent, waitFor } from "@testing-library/react";
+import { act, fireEvent, waitFor, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
@@ -82,7 +82,7 @@ export function filterOptionsErrorTests(
             });
             const line = parts("filter-options-error")[0]!;
             expect(line).toHaveTextContent(WORDS);
-            expect(line).toHaveAttribute("role", "status");
+            expect(screen.getAllByRole("status")).toContain(line);
           }));
 
         it(`says so at a ${type} in the header`, () =>

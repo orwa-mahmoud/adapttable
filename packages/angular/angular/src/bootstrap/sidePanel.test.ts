@@ -33,7 +33,7 @@ it("shows the open panel, switches by its tabs and closes", async () => {
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
   const panel = root.querySelector<HTMLElement>("aside")!;
-  expect(panel.dataset["side"]).toBe("start");
+  expect(panel.dataset.side).toBe("start");
   expect(panel.textContent).toContain("Remember the budget");
 
   const tabs = [...panel.querySelectorAll<HTMLElement>('[role="tab"]')];
