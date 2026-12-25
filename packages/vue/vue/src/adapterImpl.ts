@@ -948,6 +948,7 @@ export type {
   TableBodyProjectionInput,
   TableBodyProjector,
 } from "./layout/modelChannels";
+export { type AnchorRoom, placeBesideAnchor } from "./layout/besideAnchor";
 export { anchoredPanelStyle } from "./layout/overlayFocus";
 export { createPaginationFooter } from "./layout/paginationFooter";
 export {
