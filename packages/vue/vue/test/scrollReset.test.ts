@@ -78,7 +78,7 @@ it("scrolls back to the table's top when the reader changes the view", async () 
   expect(scrollBy).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ top: -550 })
   );
-  shell.source.value.setSort("id", "desc");
+  shell.source.value.setSortLevels([{ key: "id", dir: "desc" }]);
   await nextTick();
   expect(scrollBy).toHaveBeenCalledTimes(2);
   shell.source.value.setExtra("team", "Core");

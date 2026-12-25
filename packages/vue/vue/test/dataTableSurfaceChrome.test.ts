@@ -456,10 +456,7 @@ describe("paged footer", () => {
     });
     app.mount(root);
     cleanup.push(() => app.unmount());
-    const sorted = () => ({
-      by: model?.source.value.sortBy,
-      dir: model?.source.value.sortDir,
-    });
+    const sorted = () => model?.source.value.sortLevels;
     const turn = () =>
       root.querySelector<HTMLButtonElement>(
         '[data-adapttable-part="sort-direction"]'
@@ -468,16 +465,23 @@ describe("paged footer", () => {
     expect(turn()?.disabled).toBe(true);
     choose.at(-1)?.("name");
     await nextTick();
-    expect(sorted()).toEqual({ by: "name", dir: "asc" });
+    expect(sorted()).toEqual([{ key: "name", dir: "asc" }]);
     turn()?.click();
     await nextTick();
-    expect(sorted()).toEqual({ by: "name", dir: "desc" });
+    expect(sorted()).toEqual([{ key: "name", dir: "desc" }]);
     turn()?.click();
     await nextTick();
-    expect(sorted()).toEqual({ by: "name", dir: "asc" });
+    expect(sorted()).toEqual([{ key: "name", dir: "asc" }]);
     choose.at(-1)?.("");
     await nextTick();
-    expect(sorted().by).toBeUndefined();
+    expect(sorted()).toEqual([]);
+    // Sorted by several columns, the list shows no one choice to turn around.
+    model?.source.value.setSortLevels([
+      { key: "name", dir: "asc" },
+      { key: "id", dir: "desc" },
+    ]);
+    await nextTick();
+    expect(turn()?.disabled).toBe(true);
   });
   it("draws what a host's toolbar slot returns: text, a list or nothing", async () => {
     const shown = shallowRef(false);

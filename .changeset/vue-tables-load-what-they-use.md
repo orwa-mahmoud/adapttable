@@ -24,3 +24,7 @@
 - A kit of your own built on `@adapttable/vue/adapter` passes its row controls as `controls` in place of the `Mobile`
   surface slot, and its card as the `card` prop of `MobileCardsChrome`, through `createAdapterCardsFeature()`. Its search field moves from the `Search` surface slot
   to `createAdapterSearchFeature()`.
+- Sorting is a list of levels: `sortLevels` and `setSortLevels([{ key, dir }])` replace `sortBy`, `sortDir` and
+  `setSort(key, dir)` on sources, view states and `useDataTable()`, and `defaults` takes `sortLevels`. A sort by one column
+  is one level, and `setSortLevels([])` clears it. The address holds `sort=name:asc`; links and saved views in the older
+  form still open sorted. `npx @adapttable/cli migrate-v6` rewrites the calls.

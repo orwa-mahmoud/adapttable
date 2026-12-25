@@ -321,9 +321,8 @@ function toolbarContent<TRow>(
     sortOptions.length > 0
       ? renderFeatureSlot(SORT_CHOICE, shell.slotFills.value, {
           options: sortOptions,
-          sortBy: table.sortBy.value,
-          sortDir: table.sortDir.value,
-          setSort: shell.source.value.setSort,
+          sortLevels: table.sortLevels.value,
+          setSortLevels: shell.source.value.setSortLevels,
           labels,
           controls: slots,
           classNames: names,

@@ -158,7 +158,8 @@ describe("specialized ownership regressions", () => {
       const drag = event();
       state.handles.at(-1)!.dragProps.onDragStart(drag);
       expect(state.shell.rowReorder.value!.snapshot.lifted?.rowId).toBe("a");
-      if (change === "sort") state.shell.source.value.setSort("team", "desc");
+      if (change === "sort")
+        state.shell.source.value.setSortLevels([{ key: "team", dir: "desc" }]);
       else state.shell.source.value.setSearch("Core");
       await nextTick();
       expect(state.shell.rowReorder.value!.snapshot.lifted).toBeNull();

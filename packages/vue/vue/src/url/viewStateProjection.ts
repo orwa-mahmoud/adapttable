@@ -27,7 +27,7 @@ import type {
 const ACTIONS: Readonly<Record<keyof TableUrlActions, 1>> = {
   setPage: 1,
   setLimit: 1,
-  setSort: 1,
+  setSortLevels: 1,
   setGroupBy: 1,
   initializeGroupBy: 1,
   setGroupAggregateOverrides: 1,
