@@ -28,7 +28,6 @@ it("takes a new controlled selection and keeps pins when inline features are reo
         [data]="rows"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [features]="features()"
       />
@@ -90,7 +89,6 @@ it("reads a replaced selection declaration without remounting", async () => {
         [data]="rows"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [features]="features()"
       />
@@ -185,7 +183,6 @@ it("tells the assistant which id each row is selected by", async () => {
         [data]="rows"
         [columns]="[{ key: 'name' }]"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [features]="features"
       />

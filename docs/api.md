@@ -4484,8 +4484,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   It returns `TableDataResult`: the `source` and the filter `runtime`, as
   signals.
 - `injectTableDataLean(options)` is the same resolver for a shell that
-  composes features: it builds filters only with the `engine` it is handed,
-  so a table without the filters feature carries no filter engine.
+  composes features (`TableDataLeanOptions`): it builds filters only with the
+  `engine` it is handed, and keeps the view in a query string only with the
+  `viewState` it is handed, so a table that composes neither carries no filter
+  engine and no URL code.
 - `injectDataTableLean(options)` is `injectDataTable` for a shell that
   composes features. `DataTableLeanOptions` adds `liveColumnLayout`, the
   layout a composed feature brings, so a table without a layout feature
@@ -4496,8 +4498,15 @@ groups)` builds that layout; the layout features file it under
   `TableUrlState` with a `state` signal and the store's setters, configured by
   `TableUrlStateOptions`, whose `defaults`, `numberExtraKeys` and
   `arrayExtraKeys` may be signals the state follows. `ADAPTTABLE_URL_ADAPTER`
-  is the injection token that sets the URL adapter every table under an
-  injector uses.
+  is the injection token that sets the URL adapter every table with
+  `urlState()` under an injector uses.
+- `urlState({ key, adapter })` (`UrlStateFeatureOptions`, each option a value or
+  a signal) keeps a kit table's view in the address. It files
+  `injectTableUrlStateFor` under `FEATURE_IMPLEMENTATIONS.viewState`, which
+  `savedViews()` files too, and `urlAdapterFor` under `urlAdapter`. The
+  density a `densityChooser()` changes travels under `density` and what
+  `fullscreen()` runs under `fullscreen`; the adapter entry's
+  `coreDensityChooser` and `coreFullscreen` file them.
 - `injectLocalTableViewState(options)` is the same `TableUrlState` held in
   memory, configured by `LocalTableViewStateOptions` (`defaults`,
   `numberExtraKeys`, `arrayExtraKeys`, `injector`).

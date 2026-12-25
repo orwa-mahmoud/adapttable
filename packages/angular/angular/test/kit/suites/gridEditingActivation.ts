@@ -37,7 +37,6 @@ export function gridEditingActivationTests(
         [rowKey]="rowKey"
         [features]="features()"
         [forceMobile]="false"
-        [urlSync]="false"
       />`,
     })
     class Host {

@@ -1,4 +1,8 @@
-import { ADAPTTABLE_URL_ADAPTER, type ColumnDef } from "@adapttable/angular";
+import {
+  ADAPTTABLE_URL_ADAPTER,
+  type ColumnDef,
+  provideAdaptTableFeatures,
+} from "@adapttable/angular";
 import {
   AdaptViewCell,
   AdaptViewItem,
@@ -39,6 +43,7 @@ export function viewsTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
+  const { urlState } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     interface Row {
       id: string;
@@ -98,6 +103,7 @@ export function viewsTests(
             provide: ADAPTTABLE_URL_ADAPTER,
             useValue: createMemoryAdapter(search),
           },
+          provideAdaptTableFeatures(urlState()),
         ],
       });
       const fixture = TestBed.createComponent(Host);
@@ -330,7 +336,10 @@ export function viewsTests(
     ) {
       const adapter = createMemoryAdapter(search);
       TestBed.configureTestingModule({
-        providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter }],
+        providers: [
+          { provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter },
+          provideAdaptTableFeatures(urlState()),
+        ],
       });
       const fixture = TestBed.createComponent(Layout);
       for (const [name, value] of Object.entries(inputs))

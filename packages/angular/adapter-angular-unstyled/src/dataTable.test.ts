@@ -57,7 +57,6 @@ function queryParts(element: HTMLElement) {
       [data]="data()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 5 }"
       [forceMobile]="mobile()"
       searchPlaceholder="Find a city"
@@ -93,7 +92,6 @@ class Host {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 25 }"
     />
   `,
@@ -124,12 +122,7 @@ async function mount() {
 @Component({
   imports: [AdaptDataTable],
   template: `
-    <adapt-data-table
-      [data]="data"
-      [columns]="columns()"
-      [rowKey]="rowKey"
-      [urlSync]="false"
-    />
+    <adapt-data-table [data]="data" [columns]="columns()" [rowKey]="rowKey" />
   `,
 })
 class SizedColumns {
@@ -148,7 +141,6 @@ class SizedColumns {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
     />
@@ -320,7 +312,6 @@ describe("the unstyled Angular table", () => {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [defaults]="{ limit: 10 }"
       [features]="features()"
       [paginationMode]="paginationMode()"
@@ -386,7 +377,6 @@ afterEach(() => {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features()"
     />

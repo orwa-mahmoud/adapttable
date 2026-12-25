@@ -38,7 +38,7 @@ export function filtersTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { filterTypes, filters, headerFilters } = kit.features;
+  const { filterTypes, filters, headerFilters, urlState } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     interface Person {
       id: string;
@@ -125,7 +125,6 @@ export function filtersTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="cards()"
           [features]="shown()"
           [labels]="labels()"
@@ -575,6 +574,7 @@ export function filtersTests(
         })
         class UrlHost {
           readonly features = [
+            urlState(),
             filters<Person>([
               {
                 key: "city",

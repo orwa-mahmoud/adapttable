@@ -52,7 +52,6 @@ export function panelFocusTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [features]="features()"
         />

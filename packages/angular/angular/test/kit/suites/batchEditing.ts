@@ -93,7 +93,6 @@ export function batchEditingTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile()"
           [features]="features()"
         />

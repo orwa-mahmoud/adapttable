@@ -65,7 +65,6 @@ export function columnLayoutFeatureTests(
         [data]="rows"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="mobile()"
         [features]="features()"
         [columnLayout]="columnLayout()"

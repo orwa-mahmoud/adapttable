@@ -549,8 +549,6 @@ export {
   copyContextMenuSelection,
   coreBulkActions,
   coreColumnMenu,
-  coreDensityChooser,
-  coreFullscreen,
   coreGrouping,
   coreGroupingPanel,
   coreRowActions,
@@ -738,10 +736,12 @@ export { resolveLabels } from "@adapttable/core/locale";
 export type { FilterPanelOptions, HeaderFilterOptions } from "./kitFeatures";
 export {
   cardsFeature,
+  coreDensityChooser,
   coreExportCsv,
   coreFilters,
   coreFiltersOn,
   coreFindInTable,
+  coreFullscreen,
   coreHeaderFilters,
   type RowActionsDrawn,
   rowActionsFeature,

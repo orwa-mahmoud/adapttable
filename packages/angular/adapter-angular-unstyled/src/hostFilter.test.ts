@@ -1,9 +1,11 @@
 import {
   ADAPTTABLE_URL_ADAPTER,
   createMemoryAdapter,
+  provideAdaptTableFeatures,
 } from "@adapttable/angular";
 import { injectFilter, injectTableLink } from "@adapttable/angular/features";
 import { filters } from "@adapttable/angular-unstyled/filters";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -155,7 +157,10 @@ afterEach(() => {
 describe("a host-drawn filter", () => {
   it("narrows the rows, writes the URL and follows a removed chip", async () => {
     TestBed.configureTestingModule({
-      providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter }],
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter },
+        provideAdaptTableFeatures(urlState()),
+      ],
     });
     const fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
@@ -183,6 +188,7 @@ describe("a host-drawn filter", () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ADAPTTABLE_URL_ADAPTER, useValue: createMemoryAdapter() },
+        provideAdaptTableFeatures(urlState()),
       ],
     });
     const fixture = TestBed.createComponent(Host);
@@ -210,7 +216,10 @@ describe("a host-drawn filter", () => {
   it("loads async options once and sets the two ends of a range", async () => {
     const memory = createMemoryAdapter();
     TestBed.configureTestingModule({
-      providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: memory }],
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: memory },
+        provideAdaptTableFeatures(urlState()),
+      ],
     });
     asyncCalls.count = 0;
     const fixture = TestBed.createComponent(AsyncAndRange);

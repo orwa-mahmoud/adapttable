@@ -10,6 +10,7 @@ import { rowDetail } from "@adapttable/angular-unstyled/row-detail";
 import { search as searchBox } from "@adapttable/angular-unstyled/search";
 import { selection } from "@adapttable/angular-unstyled/selection";
 import { tree } from "@adapttable/angular-unstyled/tree";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
 import { Component, computed, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -26,7 +27,6 @@ it("keeps search and selection scoped to each inherited table shell", async () =
         [data]="rows"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [features]="firstFeatures"
       />
@@ -34,7 +34,6 @@ it("keeps search and selection scoped to each inherited table shell", async () =
         [data]="rows"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [features]="secondFeatures"
       />
@@ -107,7 +106,6 @@ it.each([false, true])(
         [data]="rows"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="mobile"
         [summaryRow]="summary()"
       />`,
@@ -170,11 +168,10 @@ class DetailPanel {}
     [columns]="columns"
     [rowKey]="rowKey"
     [dir]="dir()"
-    [urlSync]="urlSync()"
     [forceMobile]="false"
     [paginationMode]="mode()"
     [maxHeight]="mode() === 'infinite' ? 200 : undefined"
-    [features]="features()"
+    [features]="composed()"
   />`,
 })
 class ItemsHost {
@@ -185,6 +182,9 @@ class ItemsHost {
   readonly columns = itemColumns;
   readonly rowKey = (row: Item) => row.id;
   readonly urlSync = input(false);
+  readonly composed = computed(() =>
+    this.urlSync() ? [...this.features(), urlState()] : this.features()
+  );
 }
 
 async function mountItems(inputs: Record<string, unknown>) {
@@ -349,7 +349,6 @@ it("stops calling a save handler that was taken away, and calls only the one giv
         [data]="rows"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [features]="features()"
       />
@@ -411,7 +410,6 @@ it("keeps a running export when the features are declared again", async () => {
         [data]="rows"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [features]="features()"
       />

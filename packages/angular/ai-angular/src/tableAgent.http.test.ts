@@ -69,7 +69,6 @@ function readerQuery(live: LiveTable): Query {
     [data]="rows"
     [columns]="columns"
     [rowKey]="rowKey"
-    [urlSync]="false"
     [defaults]="defaults()"
     [features]="features()"
   />`,
@@ -374,7 +373,6 @@ describe("an HTTP turn over the live Angular binding", () => {
     [data]="rows()"
     [columns]="columns"
     [rowKey]="rowKey"
-    [urlSync]="false"
     [features]="features"
   />`,
 })
