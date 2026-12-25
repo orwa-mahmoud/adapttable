@@ -154,11 +154,12 @@ describe("what a kit's cell editor shares", () => {
       return () =>
         h("div", { ...own.hostAttrs }, [
           h("input", { ref: elementRef<HTMLInputElement>(own.fieldRef()) }),
+          h("button", "Clear"),
         ]);
     });
     const input = host.querySelector("input");
     if (!input || !popup) throw new Error("Missing the editor");
-    return { attrs, input, onBlur, onKeyDown, popup };
+    return { attrs, host, input, onBlur, onKeyDown, popup };
   }
 
   it("carries the edit's validation state on the field", async () => {
@@ -177,6 +178,22 @@ describe("what a kit's cell editor shares", () => {
     expect(onBlur).toHaveBeenCalledTimes(1);
     popup.value = true;
     input.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    await settle();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays open while focus moves to a control of its own", async () => {
+    const { host, input, onBlur } = editor();
+    const clear = host.querySelector("button");
+    if (!clear) throw new Error("Missing the editor's button");
+    const leave = (relatedTarget: Element | null) =>
+      input.dispatchEvent(
+        new FocusEvent("focusout", { bubbles: true, relatedTarget })
+      );
+    leave(clear);
+    await settle();
+    expect(onBlur).not.toHaveBeenCalled();
+    leave(document.body);
     await settle();
     expect(onBlur).toHaveBeenCalledTimes(1);
   });

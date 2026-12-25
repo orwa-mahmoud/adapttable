@@ -2,6 +2,7 @@ import { createMemoryAdapter } from "@adapttable/core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp, effectScope, h, nextTick, shallowRef } from "vue";
 
+import { fillHandleDraw } from "../src/navigation/fillHandle";
 import {
   FillHandleChrome,
   FindBarChrome,
@@ -201,6 +202,105 @@ it("places the fill handle only at the selected logical corner on a later page",
     })
   ).toBeNull();
   expect(fill).not.toHaveBeenCalled();
+});
+it("fills the cells a kit's handle is dragged over, and names the handle", async () => {
+  const people = [...rows, { id: "c", name: "Lin" }];
+  const fill = vi.fn();
+  const handle = fillHandleDraw((attrs) => h("i", attrs), "kit-handle");
+  let focus: ReturnType<typeof useGridFocus<(typeof rows)[number]>> | undefined;
+  const root = document.createElement("div");
+  document.body.append(root);
+  const app = createApp({
+    setup() {
+      focus = useGridFocus({
+        enabled: true,
+        rows: people,
+        columns: [{ key: "name", editable: true }],
+        rowCount: people.length,
+        onFill: fill,
+      });
+      return () =>
+        h("table", required(focus).value.getGridProps(), [
+          h(
+            "tbody",
+            people.map((row, index) =>
+              h("tr", { key: row.id }, [
+                h("td", required(focus).value.getCellPropsAt(index, 0), [
+                  row.name,
+                  FillHandleChrome({
+                    focus: required(focus).value,
+                    windowIndex: index,
+                    col: 0,
+                    slots: {
+                      Handle: ({ label, handleProps }) =>
+                        h("i", { ...handleProps, title: label }),
+                    },
+                  }),
+                ]),
+              ])
+            )
+          ),
+        ]);
+    },
+  });
+  app.mount(root);
+  stops.push(() => {
+    app.unmount();
+    root.remove();
+  });
+  await settle();
+  const cell = (row: number) =>
+    required(root.querySelector<HTMLElement>(`[data-grid-cell="${row}:0"]`));
+  const mouse = (target: Element, type: string) =>
+    target.dispatchEvent(
+      new MouseEvent(type, {
+        bubbles: type !== "mouseenter",
+        cancelable: true,
+        button: 0,
+        buttons: 1,
+      })
+    );
+  mouse(cell(0), "mousedown");
+  mouse(cell(0), "mouseup");
+  await settle();
+  const drawn = required(cell(0).querySelector("i"));
+  expect(drawn.title).toBe(required(focus).value.fillHandleLabel);
+  mouse(drawn, "mousedown");
+  mouse(cell(1), "mouseenter");
+  mouse(cell(2), "mouseenter");
+  await settle();
+  expect(fill).not.toHaveBeenCalled();
+  mouse(cell(2), "mouseup");
+  expect(fill).toHaveBeenCalledOnce();
+  expect(
+    fill.mock.calls[0]?.[0].map(
+      (edit: { row: { id: string }; columnKey: string }) => edit.row.id
+    )
+  ).toEqual(["b", "c"]);
+
+  await settle();
+
+  // The element every kit draws: its own handle, on a line of no height.
+  const kit = document.createElement("div");
+  const kitApp = createApp({
+    render: () =>
+      h("div", [
+        handle.render({
+          focus: required(focus).value,
+          windowIndex: 2,
+          col: 0,
+          className: "host-handle",
+        } as never),
+      ]),
+  });
+  kitApp.mount(kit);
+  stops.push(() => kitApp.unmount());
+  const own = required(
+    kit.querySelector<HTMLElement>('[data-adapttable-part="fill-handle"]')
+  );
+  expect(own.title).toBe(required(focus).value.fillHandleLabel);
+  expect([...own.classList]).toEqual(["kit-handle", "host-handle"]);
+  expect(own.parentElement?.style.height).toBe("0px");
 });
 it("keeps nested controls and consumed keyboard events outside grid navigation", async () => {
   let focus: ReturnType<typeof useGridFocus<(typeof rows)[number]>> | undefined;
