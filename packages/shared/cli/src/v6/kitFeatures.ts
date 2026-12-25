@@ -40,6 +40,8 @@ interface KitOwned {
   readonly frameworks: readonly Framework[];
   /** Whether `feature(id, …)` still brings it, and only an object does not. */
   readonly byFeature?: boolean;
+  /** Whether the option works beside the kit's own feature. */
+  readonly beside?: boolean;
 }
 
 const SELECTION: KitOwned = {
@@ -65,6 +67,13 @@ const HAND_MADE_OPTIONS: Readonly<Record<string, KitOwned>> = {
     ...SELECTION,
     feature: "bulkActions",
     entry: "bulk-actions",
+  },
+  filters: {
+    feature: "filters",
+    entry: "filters",
+    control: "Filters button",
+    frameworks: ["angular"],
+    beside: true,
   },
   renderRowDetail: OPEN_ROW,
   nestedTable: { ...OPEN_ROW, feature: "nestedTable", entry: "nested-table" },
@@ -129,13 +138,16 @@ function handMade(
   { file: { code }, imports }: HostFile,
   { adapter, framework }: KitImport
 ): OpenUsage[] {
-  const takesFeature = imports.some(
-    ({ from, names }) =>
-      from.startsWith(SCOPE) &&
-      names.some(({ imported }) => imported === "feature")
-  );
+  const takes = (name: string): boolean =>
+    imports.some(
+      ({ from, names }) =>
+        from.startsWith(SCOPE) &&
+        names.some(({ imported }) => imported === name)
+    );
+  const takesFeature = takes("feature");
   const options = Object.entries(HAND_MADE_OPTIONS).filter(
-    ([, { frameworks }]) => frameworks.includes(framework)
+    ([, { frameworks, feature, beside }]) =>
+      frameworks.includes(framework) && !(beside && takes(feature))
   );
   return [...code.matchAll(HAND_MADE)].flatMap(({ index, 0: opening }) => {
     const isFeature = opening.startsWith("feature");

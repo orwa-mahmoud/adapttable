@@ -523,6 +523,24 @@ export const strip = ${feature};
     expect(migrate(extended).issues).toEqual([]);
   });
 
+  it("names filters set by a patch in a file without the kit's filters", () => {
+    const file = (imports: string) =>
+      migrate(`import { feature } from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
+${imports}
+@Component({ template: \`<adapt-data-table [data]="rows" [features]="features" />\` })
+export class People {
+  readonly features = [feature("mine", { filters: DEFS })];
+}
+`).issues.map(({ message }) => message);
+    expect(file("")).toEqual([
+      expect.stringContaining("filters() from @adapttable/ng-zorro/filters"),
+    ]);
+    expect(
+      file('import { filters } from "@adapttable/ng-zorro/filters";')
+    ).toEqual([]);
+  });
+
   it("takes the kit's row pins, and names actions written by hand", () => {
     const { code, issues } =
       migrate(`import { rowPinning } from "@adapttable/angular/features";
