@@ -42,6 +42,7 @@ import { flushSync } from "react-dom";
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
 import { keepOnComposingEscape } from "./composingEscape";
+import { keepTakenFocus, pointerWhileOpen } from "./keepTakenFocus";
 import {
   AccentIconButton,
   Button,
@@ -51,7 +52,6 @@ import {
   Select,
   TextInput,
 } from "./kitPrimitives";
-import { keepTakenFocus } from "./keepTakenFocus";
 import { usePortalContainer } from "./portalContainer";
 
 export type {
@@ -266,6 +266,7 @@ function RowMoveMenu({
             <Flex direction="column" gap="1">
               {items.map((item) => (
                 <DropdownMenu.Item
+                  {...pointerWhileOpen(open)}
                   key={item.id}
                   disabled={item.disabled}
                   data-adapttable-part="row-move-menu-item"

@@ -344,7 +344,12 @@ function RowMoveMenu({
                     title={item.disabledReason}
                     data-adapttable-part="row-move-menu-item"
                     className="adapttable-select-item"
-                    onClick={() => leaveWith(item.onSelect)}
+                    onClick={(event) => {
+                      // Base UI would focus the entry again, and take the
+                      // focus from what the move opened.
+                      event.preventBaseUIHandler();
+                      leaveWith(item.onSelect);
+                    }}
                   >
                     <span
                       style={{

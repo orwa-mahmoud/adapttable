@@ -10,7 +10,7 @@ import { flushSync } from "react-dom";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 import { radixColor, useAccentColor } from "./accent";
-import { keepTakenFocus } from "./keepTakenFocus";
+import { keepTakenFocus, pointerWhileOpen } from "./keepTakenFocus";
 import { usePortalContainer } from "./portalContainer";
 import { Tooltip } from "./primitives";
 
@@ -97,6 +97,7 @@ function Menu({
       >
         {items.map((item) => (
           <DropdownMenu.Item
+            {...pointerWhileOpen(open)}
             key={item.key}
             disabled={item.disabled}
             color={radixColor(item.color)}

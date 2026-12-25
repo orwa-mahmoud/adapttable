@@ -50,3 +50,4 @@ React tables use more of their library's own components, and phone cards read at
 - **Ant Design, Base UI, Chakra and Radix**: a bulk action's `icon` can be a character as well as an element.
 - **Ant Design, Chakra and Radix**: the assistant's Undo button shows its icon.
 - The assistant's examples menu marks the entry the arrow keys are on in **Base UI**, and follows the dark part of the page it opens from in **Chakra**.
+- What a row's action or move opens keeps the focus: a dialog or a field of your own holds it while the menu closes, and the menu's button takes it back only when nothing else has it.

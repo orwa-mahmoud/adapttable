@@ -3,6 +3,7 @@ import {
   createRowActionButtons,
   type KitRowActionMenuProps,
   type KitRowActionProps,
+  returnFocus,
 } from "@adapttable/react/adapter";
 import {
   Button,
@@ -12,7 +13,7 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 import { useAccentColor } from "./accent";
@@ -78,6 +79,7 @@ function Menu({
   // row leaves nothing in `document.body`.
   const [opened, setOpened] = useState(false);
   const hostFocus = useHostFocus();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   return (
     <ChakraMenu.Root
       positioning={{ placement: "bottom-end" }}
@@ -87,6 +89,7 @@ function Menu({
     >
       <ChakraMenu.Trigger asChild>
         <IconButton
+          ref={triggerRef}
           size="sm"
           variant="ghost"
           colorPalette={accent}
@@ -115,7 +118,10 @@ function Menu({
                   style={targetOf(item.minTargetSize)}
                   data-adapttable-part="action-button"
                   title={item.reason}
-                  onClick={() => hostFocus.run(item.onSelect)}
+                  onClick={() => {
+                    hostFocus.run(item.onSelect);
+                    returnFocus(triggerRef);
+                  }}
                 >
                   {item.icon}
                   {item.reason ? (

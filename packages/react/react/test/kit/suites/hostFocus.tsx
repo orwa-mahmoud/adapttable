@@ -5,12 +5,15 @@ import {
 import type { ColumnDef } from "@adapttable/react";
 import { act, fireEvent, waitFor, within } from "@testing-library/react";
 import { type ReactNode, useState } from "react";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 
 import type { ReactKitUnderTest } from "../kit";
 
 /** Past the time in which a closing menu settles the focus. */
 const SETTLED_MS = 150;
+
+/** Between a menu's opening and the choice made in it. */
+const READING_MS = 50;
 
 /**
  * The shared host focus suite: a row's menu gives the focus back to its button
@@ -83,6 +86,14 @@ export function hostFocusTests(
       fireEvent.pointerDown(trigger, { button: 0 });
       fireEvent.click(trigger);
     };
+    /** A reader takes longer than a frame to choose; a menu settles in one. */
+    const readTheMenu = () =>
+      act(
+        () =>
+          new Promise((resolve) => {
+            setTimeout(resolve, READING_MS);
+          })
+      );
     /** Whoever should hold the focus holds it, and still does later. */
     const expectFocus = async (answer: Answer, trigger: string) => {
       const holder = {
@@ -103,6 +114,31 @@ export function hostFocusTests(
     const ANSWERS: readonly Answer[] = ["nothing", "a field", "a dialog"];
 
     describe(`the focus after a row's menu (${kit.name})`, () => {
+      it("a move menu closed by Escape, with nothing chosen", async () => {
+        const moved = vi.fn();
+        render(
+          <DataTable<Row>
+            data={ROWS}
+            columns={COLUMNS}
+            rowKey={(row) => row.id}
+            urlSync={false}
+            forceMobile={false}
+            features={[
+              grouping("team"),
+              rowReorder<Row>(() => undefined, { onGroupMove: moved }),
+            ]}
+          />
+        );
+        open(part("row-move-menu-trigger")!);
+        const place = await partSoon("row-move-menu-item");
+        await readTheMenu();
+        place.focus();
+        fireEvent.keyDown(place, { key: "Escape", code: "Escape" });
+        await expectFocus("nothing", "row-move-menu-trigger");
+        await waitFor(() => expect(part("row-move-menu-item")).toBeNull());
+        expect(moved).not.toHaveBeenCalled();
+      });
+
       for (const answer of ANSWERS) {
         for (const movePolicy of ["auto", "confirm"] as const) {
           it(`a move (${movePolicy}) that opens ${answer} in the host`, async () => {
@@ -127,7 +163,9 @@ export function hostFocusTests(
               </Page>
             );
             open(part("row-move-menu-trigger")!);
-            fireEvent.click(await partSoon("row-move-menu-item"));
+            await partSoon("row-move-menu-item");
+            await readTheMenu();
+            fireEvent.click(part("row-move-menu-item")!);
             if (movePolicy === "confirm") {
               const question = await partSoon("row-move-confirmation");
               fireEvent.click(
@@ -167,6 +205,7 @@ export function hostFocusTests(
             expect(found).toBeDefined();
             return found!;
           });
+          await readTheMenu();
           fireEvent.click(entry);
           await expectFocus(answer, "row-actions-trigger");
         });

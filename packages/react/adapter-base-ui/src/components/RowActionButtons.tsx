@@ -6,7 +6,7 @@ import {
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 import { Button, Flex, IconButton, Text } from "../ui";
@@ -71,8 +71,9 @@ function Menu({
   items,
 }: Readonly<KitRowActionMenuProps>) {
   const portalContainer = usePortalContainer();
+  const [open, setOpen] = useState(false);
   return (
-    <BaseMenu.Root>
+    <BaseMenu.Root open={open} onOpenChange={setOpen}>
       <BaseMenu.Trigger
         render={
           <IconButton
@@ -106,7 +107,13 @@ function Menu({
                 disabled={item.disabled}
                 data-adapttable-part="action-button"
                 title={item.reason}
-                onClick={item.onSelect}
+                onClick={(event) => {
+                  // Base UI would focus the entry again, and take the focus
+                  // from what the action opened.
+                  event.preventBaseUIHandler();
+                  setOpen(false);
+                  item.onSelect();
+                }}
                 className="adapttable-select-item"
                 style={{
                   ...targetOf(item.minTargetSize),
