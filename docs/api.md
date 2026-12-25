@@ -3456,7 +3456,9 @@ button, on the browser's top layer; returns what ends it),
 launcher),
 `restoreFocusSoon` (hand focus back to the control an overlay was opened
 from, reclaiming it once if the kit's own focus handling drops it, and
-leaving focus a reader moved elsewhere alone), and the inline icon set
+leaving focus a reader moved elsewhere alone), `returnFocus(triggerRef)` (focus a
+menu's trigger once the menu has gone, unless somebody has taken the focus),
+`focusWasDropped(trigger)` (whether nobody has), and the inline icon set
 (`FiltersIcon`, `SearchIcon`, `EyeIcon`, `GripIcon`, `PinIcon`,
 `ExpandChevron`, `sortArrow`). Row reorder chrome (on each adapter):
 `RowReorderHandle`, `RowReorderHandleProps`, `RowReorderButtons`,

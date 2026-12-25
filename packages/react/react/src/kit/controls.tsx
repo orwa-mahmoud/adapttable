@@ -33,6 +33,7 @@ import {
   type SyntheticEvent,
   useRef,
 } from "react";
+import { flushSync } from "react-dom";
 
 import {
   ColumnGroupToggleChrome,
@@ -66,8 +67,9 @@ import {
   GroupMoreButtonChrome,
   type GroupMoreButtonProps,
 } from "../grouping/GroupMoreButton";
+import { useOpenForQuestion } from "../hooks/useOpenForQuestion";
 import { ExpandChevron } from "../icons";
-import { restoreFocusSoon } from "../overlays/restoreFocus";
+import { returnFocus } from "../overlays/restoreFocus";
 import {
   RowReorderButtonsChrome,
   type RowReorderButtonsProps,
@@ -446,17 +448,19 @@ function rowMoveMenu(kit: RowMoveMenuKit) {
         ⋮
       </IconButton>
     );
-    // The host answers by re-rendering, which can swap the trigger (the
-    // confirmation's for the menu's); read the ref after that render.
-    const finish = (action: () => void) => {
-      action();
-      window.setTimeout(() => restoreFocusSoon(triggerRef.current), 0);
+    const [asking, setAsking] = useOpenForQuestion(confirmation);
+    // The question is closed before its answer runs, as an open panel holds on
+    // to the focus: what the move opens in the host takes it and keeps it.
+    const finish = (answer: () => void) => {
+      flushSync(() => setAsking(false));
+      answer();
+      returnFocus(triggerRef);
     };
     if (confirmation) {
       return (
         <span data-adapttable-part="row-move-menu">
           <Popover
-            open
+            open={asking}
             role="dialog"
             part="row-move-menu-content"
             onOpenChange={(open) => {

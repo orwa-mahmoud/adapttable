@@ -815,7 +815,11 @@ export {
   resolveStickyToolbar,
   useStickyToolbarLayout,
 } from "./layout/useStickyToolbarLayout";
-export { restoreFocusSoon } from "./overlays/restoreFocus";
+export {
+  focusWasDropped,
+  restoreFocusSoon,
+  returnFocus,
+} from "./overlays/restoreFocus";
 export {
   type EscapeCloseOptions,
   useEscapeClose,

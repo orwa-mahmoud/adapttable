@@ -7,6 +7,7 @@
 
 import { defaultLabels } from "@adapttable/core/binding";
 import {
+  act,
   fireEvent,
   render,
   renderHook,
@@ -372,6 +373,26 @@ describe("createRowReorderHandle", () => {
     expect(onRowMove).toHaveBeenCalledExactlyOnceWith(request);
     rerender(draw());
     await waitFor(() => expect(part("row-move-menu-trigger")).toHaveFocus());
+  });
+
+  it("leaves the focus with what an answered move opened in the host", async () => {
+    const reason = () => screen.getByRole("textbox", { name: "Reason" });
+    const { draw } = setup(() => reason().focus());
+    const page = () => (
+      <>
+        <input aria-label="Reason" />
+        {draw()}
+      </>
+    );
+    const { rerender } = render(page());
+    fireEvent.click(part("row-move-menu-trigger")!);
+    fireEvent.click(screen.getByRole("menuitem", { name: "B" }));
+    rerender(page());
+    fireEvent.click(screen.getByRole("button", { name: "Move" }));
+    rerender(page());
+    expect(reason()).toHaveFocus();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
+    expect(reason()).toHaveFocus();
   });
 
   it("drops the pending move on Escape and returns focus to the row", async () => {
