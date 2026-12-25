@@ -15,6 +15,7 @@ import { type App, createApp, nextTick, ref, type VNode } from "vue";
 
 import type { CellRange, DataTableProps } from "../src/adapter";
 import type {
+  cards,
   cellNavigation,
   editing,
   grouping,
@@ -29,6 +30,7 @@ interface NativeKit {
   name: string;
   render: (props: ScenarioProps) => VNode;
   install?: (app: App) => void;
+  cards: typeof cards;
   cellNavigation: typeof cellNavigation;
   editing: typeof editing;
   grouping: typeof grouping;
@@ -100,6 +102,7 @@ export function nativeConformanceDriver(kit: NativeKit): NativeDriver {
             ? undefined
             : { limit: scenario.pageSize },
         features: [
+          kit.cards(),
           ...(scenario.selectable ? [kit.selection()] : []),
           ...(scenario.navigable
             ? [kit.cellNavigation({ onRangeChange: scenario.onRangeChange })]

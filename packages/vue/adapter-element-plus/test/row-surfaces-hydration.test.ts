@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString, type SSRContext } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { extraRows, pinnedSummaryRows, rowPinning } from "../src/rows";
 import { node } from "./mount";
@@ -24,6 +25,7 @@ function app(mobile: boolean) {
       urlSync: false,
       forceMobile: mobile,
       features: [
+        cards(),
         rowPinning({ pinnedRowIds: { top: ["b"], bottom: [] } }),
         pinnedSummaryRows<Row>({ bottom: [{ id: "sum", name: "Total" }] }),
         extraRows([

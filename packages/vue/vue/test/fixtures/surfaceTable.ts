@@ -18,6 +18,7 @@ import {
 } from "../../src/layout/dataTableSurfaceChrome";
 import type { DataTableProps } from "../../src/tableAdapterContracts";
 import { useDataTableShell } from "../../src/useDataTableShell";
+import { noControls } from "./plainControls";
 
 /**
  * A component that mounts one table from `read`.
@@ -58,7 +59,7 @@ export function surfaceTable<TRow>(read: () => DataTableProps<TRow>) {
               })
             )
           ),
-        Mobile: () => h("div", { "data-adapttable-part": "cards" }),
+        controls: noControls(),
       };
       return () =>
         h(DataTableSurfaceChrome<TRow>, {

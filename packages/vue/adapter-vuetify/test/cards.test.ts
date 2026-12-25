@@ -4,6 +4,7 @@ import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { rowActions } from "../src/row-actions";
 import { selection } from "../src/selection";
 import { VuetifyEmpty, VuetifyError } from "../src/table/states";
@@ -68,6 +69,7 @@ it("draws each row as a Vuetify card: title and select in the header, fields bel
       urlSync: false,
       forceMobile: true,
       features: [
+        cards(),
         selection({ defaultSelectedIds: ["a"] }),
         rowActions<Person>([{ key: "open", label: "Open", onClick: vi.fn() }]),
       ],
@@ -104,6 +106,7 @@ it("leaves the header out when no column is unlabelled and nothing is selectable
       columns: labelled,
       rowKey: (row) => row.id,
       urlSync: false,
+      features: [cards()],
       forceMobile: true,
     })
   );

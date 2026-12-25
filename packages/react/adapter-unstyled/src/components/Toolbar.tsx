@@ -5,12 +5,11 @@ import {
   type KitFiltersButtonProps,
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
-  type KitToolbarSearchProps,
 } from "@adapttable/react/adapter";
 import { type CSSProperties, forwardRef } from "react";
 
 import { useClassNames, useClassOfPart } from "./classNamesContext";
-import { FiltersIcon, SearchIcon } from "./icons";
+import { FiltersIcon } from "./icons";
 import { Button as NativeButton } from "./kitPrimitives";
 
 /** The regions in order; the toolbar element itself is the table's. */
@@ -24,40 +23,7 @@ function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
   );
 }
 
-const SEARCH_FIELD: CSSProperties = {
-  flex: "1 1 200px",
-  minWidth: "min(200px, 100%)",
-  display: "inline-flex",
-  alignItems: "center",
-};
 const INLINE_FLEX: CSSProperties = { display: "inline-flex" };
-const SEARCH_INPUT: CSSProperties = { flex: 1, minWidth: 0 };
-
-function Search({ input }: Readonly<KitToolbarSearchProps>) {
-  const classNames = useClassNames();
-  return (
-    <span
-      data-adapttable-part="search-field"
-      className={classNames.searchField}
-      style={SEARCH_FIELD}
-    >
-      <span
-        data-adapttable-part="search-icon"
-        className={classNames.searchIcon}
-        style={INLINE_FLEX}
-      >
-        <SearchIcon size={14} />
-      </span>
-      <input
-        {...input}
-        data-adapttable-part="search"
-        className={classNames.search}
-        style={SEARCH_INPUT}
-      />
-    </span>
-  );
-}
-
 const NO_WRAP: CSSProperties = { flexShrink: 0, whiteSpace: "nowrap" };
 
 /** The toolbar's buttons; add-row keeps its caption on one line. */
@@ -148,7 +114,6 @@ export function RowsPerPage({
 /** The toolbar, with native controls. */
 export const Toolbar = /* @__PURE__ */ createToolbar({
   Frame,
-  Search,
   Button,
   FiltersButton,
   filtersPopover: "wrap",

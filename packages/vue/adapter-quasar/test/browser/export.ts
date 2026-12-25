@@ -4,6 +4,7 @@ import en from "quasar/lang/en-US";
 import { createApp, defineComponent, h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import { exportCsv } from "../../src/export";
 
 const params = new URLSearchParams(location.search);
@@ -39,7 +40,7 @@ const Table = defineComponent(
       ],
       columns: [{ key: "name", header: "Name" }],
       rowKey: (row) => row.id,
-      features,
+      features: [cards(), features],
       forceMobile: params.get("mobile") === "1",
       dir,
       urlSync: false,

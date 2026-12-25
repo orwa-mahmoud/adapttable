@@ -53,6 +53,7 @@ import {
   toValue,
   type VNodeChild,
   watch,
+  watchEffect,
 } from "vue";
 
 import { mountForcedColorsStyles } from "./a11y/forcedColors";
@@ -71,6 +72,7 @@ import { mergeVueAttrs, toVueAttrs } from "./attrs";
 import { COLUMN_HEADER_RENAME } from "./columns/columnMenuContracts";
 import { componentDrawer } from "./drawNow";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
+import { missingCards } from "./features/missingCards";
 import { missingCode } from "./features/missingCode";
 import {
   assertRequiredSlots,
@@ -109,11 +111,11 @@ import {
 } from "./layout/modelChannels";
 import { useScrollReset } from "./layout/scrollReset";
 import {
+  type MobileCardsModel,
   type TableBodySlot,
   type TableHeaderModel,
   type TableRowModel,
   useDesktopTableModel,
-  useMobileCardsModel,
 } from "./layout/tableModels";
 import {
   useSummaryCells,
@@ -151,7 +153,7 @@ import {
 } from "./specialized/contracts";
 import { useOptionFields, useScopeActivity } from "./store";
 import { TABLE_STORE, withTableStore } from "./tableStore";
-import { useDataTable } from "./useDataTable";
+import { useTableModel } from "./useDataTable";
 import { FULLSCREEN_MODEL, SAVED_VIEWS_MODEL } from "./viewControls/contracts";
 import { viewsModelKey } from "./views/contracts";
 export type {
@@ -162,6 +164,8 @@ export type {
 } from "./shell/shellContract";
 /** A column no wider than its content, which leaves the data the spare width. */
 const NARROW_COLUMN = { style: { width: "1%", minWidth: "44px" } };
+/** The card body of a table that draws none. */
+const NO_CARDS = { attrs: {}, rows: [] };
 /** The slots a row draws itself. */
 const ROW_SLOTS: ReadonlySet<string> = new Set([
   editableCellSlotKey().id,
@@ -179,8 +183,13 @@ export function useDataTableShell<TRow>(
   const state = createFeatureState();
   const views = state.get(viewsModelKey());
   const viewportForWindow = useViewportMobile(options);
+  const composes = (...ids: readonly string[]): boolean =>
+    flattenFeatures(toValue(options.value.features) ?? []).some((feature) =>
+      ids.includes(feature.id)
+    );
   const paintedMobileLayout = computed(
-    () => showsCards(views.value) || viewportForWindow.value
+    () =>
+      composes("cards") && (showsCards(views.value) || viewportForWindow.value)
   );
   const hostViewActive = computed(() => {
     const modeKey = views.value?.mode;
@@ -230,9 +239,12 @@ export function useDataTableShell<TRow>(
     for (const flush of viewStateFlushers) flush();
   };
   const viewportMobile = useViewportMobile(resolved);
-  // The `views` feature's `cards` mode is the mobile layout at any width.
+  // The rows are cards only where `cards()` draws them. The `views` feature's
+  // `cards` mode is that layout at any width.
   const isMobile = computed(
-    () => showsCards(views.value) || viewportMobile.value
+    () =>
+      resolved.value.cardParts !== undefined &&
+      (showsCards(views.value) || viewportMobile.value)
   );
   const supplied = computed(() => toValue(resolved.value.source));
   const registered = shallowRef<FeatureHostState<TRow>>(
@@ -262,14 +274,8 @@ export function useDataTableShell<TRow>(
   const grouping = state.get(groupingModelKey<TRow>());
   const tree = state.get(treeModelKey<TRow>());
   const readWindowFacts = (): typeof windowFacts.value => {
-    const flat = flattenFeatures(toValue(options.value.features) ?? []);
-    const composedGrouped =
-      flat?.some(
-        (feature) =>
-          feature.id === "grouping" || feature.id === "grouping-panel"
-      ) ?? false;
-    const composedTree =
-      flat?.some((feature) => feature.id === "tree") ?? false;
+    const composedGrouped = composes("grouping", "grouping-panel");
+    const composedTree = composes("tree");
     if (!windowCountReady.value) {
       return {
         rowCount: 0,
@@ -400,16 +406,21 @@ export function useDataTableShell<TRow>(
   const layoutModel = state.get(columnLayoutModelKey<TRow>());
   const liveColumnLayout = () => layoutModel.value?.value;
   const drawnCount = computed(() => tree.value?.entries.length);
-  const table = useDataTable(() => ({
-    ...resolved.value,
-    liveColumnLayout,
-    store: tableStore,
-    forceMobile: isMobile,
-    source: viewSource,
-    selection: rowSelection.value,
-    drawnCount,
-    stickyTop: resolved.value.maxHeight != null ? 0 : resolved.value.stickyTop,
-  }));
+  const cardParts = computed(() => resolved.value.cardParts);
+  const table = useTableModel(
+    () => ({
+      ...resolved.value,
+      liveColumnLayout,
+      store: tableStore,
+      forceMobile: isMobile,
+      source: viewSource,
+      selection: rowSelection.value,
+      drawnCount,
+      stickyTop:
+        resolved.value.maxHeight != null ? 0 : resolved.value.stickyTop,
+    }),
+    { cards: () => cardParts.value }
+  );
   watch(
     () => ({
       key: selectionResetKey(source.value),
@@ -600,6 +611,20 @@ export function useDataTableShell<TRow>(
           onClearAll: filterPanel.value.clear,
         })
       : [];
+  // After the render, when every feature has published what it asks for.
+  watchEffect(
+    () => {
+      if (cardParts.value === undefined)
+        devWarn(() =>
+          missingCards(
+            resolved.value,
+            table.allColumns.value,
+            showsCards(views.value)
+          )
+        );
+    },
+    { flush: "post" }
+  );
   const mergedActions = computed(() =>
     withRowPinActions({
       rowActions: rowActions.value?.rowActions,
@@ -615,7 +640,12 @@ export function useDataTableShell<TRow>(
     () => toValue(resolved.value.fitColumns) ?? false,
     () => (detail.value ? table.labels.value.expandRow : undefined)
   );
-  const baseMobile = useMobileCardsModel(table, baseDesktop);
+  const cardsModel = keptPart(
+    () => cardParts.value?.model,
+    (useModel) => useModel(table, baseDesktop)
+  );
+  const cardBody = (): MobileCardsModel<TRow> =>
+    cardsModel.value?.value ?? NO_CARDS;
   const rowEditControlsVisible = computed(
     () =>
       editingChrome.value?.row !== undefined &&
@@ -656,7 +686,7 @@ export function useDataTableShell<TRow>(
         options: resolved.value,
         desktop: actionsDesktop.value,
         get mobile() {
-          return baseMobile.value;
+          return cardBody();
         },
         pinning: pinning.value,
         grouping: grouping.value,
@@ -666,7 +696,7 @@ export function useDataTableShell<TRow>(
       }) ?? {
         desktop: actionsDesktop.value,
         get mobile() {
-          return baseMobile.value;
+          return cardBody();
         },
       }
   );
@@ -678,6 +708,7 @@ export function useDataTableShell<TRow>(
     pending: () => windowPending.value,
     body: () => body.value,
     cards: () => table.isMobile.value,
+    cutCards: () => cardParts.value?.window,
     options: () => resolved.value,
     rowCount: () => gridRowCount(source.value),
   });

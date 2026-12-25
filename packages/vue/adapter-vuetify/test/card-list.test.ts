@@ -6,6 +6,7 @@ import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { cardListTests } from "../../vue/test/kit/cardList";
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { rowEditing } from "../src/editing";
 import { grouping } from "../src/grouping";
@@ -17,6 +18,7 @@ const source = createRequire(import.meta.url).resolve("../src/styles.css");
 const css = readFileSync(source, "utf8");
 
 for (const test of cardListTests({
+  cards,
   DataTable,
   css,
   grouping,

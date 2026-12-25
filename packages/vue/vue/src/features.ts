@@ -18,6 +18,7 @@ export {
   undoRedoButtons,
 } from "./editing";
 export { exportCsv } from "./export-csv";
+export { cards } from "./features/cards";
 export { columnMenu } from "./features/columnMenu";
 export { densityChooser } from "./features/density";
 export { fullscreen } from "./features/fullscreen";

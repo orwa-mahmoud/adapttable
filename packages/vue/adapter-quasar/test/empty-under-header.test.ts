@@ -3,10 +3,12 @@ import { it } from "vitest";
 
 import { emptyUnderHeaderTests } from "../../vue/test/kit/emptyUnderHeader";
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { filters } from "../src/filters";
 import { headerFilters } from "../src/header-filters";
 
 for (const test of emptyUnderHeaderTests({
+  cards,
   DataTable,
   filters,
   headerFilters,

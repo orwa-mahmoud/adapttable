@@ -10,6 +10,7 @@ import { runInNewContext } from "node:vm";
 import { afterEach, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 
+import { cards } from "../src/features/cards";
 import { rowAppearance } from "../src/features/headlessFactories";
 import { tree } from "../src/features/tree";
 import type { TableBodySlot, TableRowModel } from "../src/layout/tableModels";
@@ -346,7 +347,10 @@ it("scrolls a phone's list to a card that is not drawn yet", async () => {
         forceMobile: true,
         defaults: { limit: 200 },
         paginationMode: "infinite",
-        features: [virtualize({ maxHeight: 400, estimateCardSize: 100 })],
+        features: [
+          cards(),
+          virtualize({ maxHeight: 400, estimateCardSize: 100 }),
+        ],
       })
     )!;
     shell.setSurface({ rootElement: () => root, scrollElement: () => box });

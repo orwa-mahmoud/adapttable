@@ -23,7 +23,7 @@ import type { FullscreenState } from "../layout/useFullscreen";
 import type { ComposedTableProps, ToolbarSlots } from "../props";
 import type { SharedTableRenderProps } from "../tableRenderProps";
 import { type UrlStateAdapter } from "../url/adapter";
-import type { UseDataTableResult } from "../useDataTable/useDataTable";
+import type { TableCore } from "../useDataTable/useTableCore";
 import type { ColumnWindow } from "../virtual/useColumnWindow";
 
 /**
@@ -108,11 +108,13 @@ export interface DataTableShellTableProps<
  */
 export interface DataTableShellToolbarProps<TRow> {
   /** Headless table state and prop-getters. */
-  table: UseDataTableResult<TRow>;
+  table: TableCore<TRow>;
   /** Whether the search input renders. */
   searchable: boolean;
   /** Placeholder for the search input. */
   searchPlaceholder?: string;
+  /** How long typing rests before the table searches, in milliseconds. */
+  searchDebounceMs?: number;
   /** Options for an explicit sort-by control. */
   sortByOptions?: SortByOption[];
   /** Extra caller-supplied toolbar content. */
@@ -170,7 +172,7 @@ export interface DataTableShellResult<TRow> {
   /** The overflow box both windows attach to. */
   scrollBoxElement: RefObject<HTMLElement | null>;
   /** Headless table state and prop-getters. */
-  table: UseDataTableResult<TRow>;
+  table: TableCore<TRow>;
   /** Resolved labels. */
   labels: Required<TableLabels>;
   /** Density every adapter renders. */

@@ -10,7 +10,6 @@ import { h } from "vue";
 
 import { shadcnInput, shadcnSelect } from "./controls";
 import { ShadcnLoadingState } from "./LoadingState";
-import { ShadcnMobileCards } from "./MobileCards";
 import { ShadcnEmpty, ShadcnError, ShadcnRefreshing } from "./states";
 import { shadcnAction } from "./tableControls";
 
@@ -53,7 +52,7 @@ export function shadcnSurfaceControls<TRow>(
     Refreshing: ShadcnRefreshing,
     Desktop: ({ model, classNames }) =>
       DesktopTableChrome({ model, slots: controls, classNames }),
-    Mobile: (props) => h(ShadcnMobileCards<TRow>, { ...props, controls }),
+    controls,
   };
 }
 

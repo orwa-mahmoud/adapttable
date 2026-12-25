@@ -19,14 +19,15 @@ import { renderToString } from "vue/server-renderer";
 
 import { composeElementRefs, mergeVueAttrs, toVueAttrs } from "../src/attrs";
 import { type ColumnDef, renderCell } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import { selection } from "../src/features/headlessFactories";
 import { rowPinning } from "../src/features/rowPinning";
 import type { ComposedFeature } from "../src/features/tableFeature";
 import { createFeatureState } from "../src/featureState";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import { rowPinningModelKey } from "../src/layout/modelChannels";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import {
@@ -102,7 +103,7 @@ describe("shared Vue shell", () => {
           rowKey: (row) => row.id,
           urlSync: false,
           forceMobile: mobile,
-          features: [selection()],
+          features: [cards(), selection()],
           defaults: { limit: 1 },
           paginationMode: "paged",
           searchDebounceMs: 0,

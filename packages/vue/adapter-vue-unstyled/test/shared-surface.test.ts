@@ -18,6 +18,7 @@ import {
 } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { provideClassNames, useClassNames } from "../src/classNamesContext";
 import { NATIVE_GROUP_ROW } from "../src/nativeHierarchyControlSlots";
 
@@ -79,6 +80,7 @@ it("preserves feature component lifetime, input focus and native parts across pa
   await nextTick();
   props.value = {
     ...props.value,
+    features: [cards(), ...(props.value.features ?? [])],
     forceMobile: true,
     classNames: { searchInput: "updated-search" },
   };

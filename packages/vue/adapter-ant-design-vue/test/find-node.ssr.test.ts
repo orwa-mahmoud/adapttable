@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { findInTable } from "../src/find-in-table";
 interface Row {
@@ -31,7 +32,7 @@ describe("Ant Design Vue find Node SSR", () => {
           forceMobile: mobile,
           searchable: false,
           dir: "rtl",
-          features: [findInTable({ button: true })],
+          features: [cards(), findInTable({ button: true })],
         })
       );
       const html = await renderToString(app);

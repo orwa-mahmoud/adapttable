@@ -13,6 +13,7 @@ import {
   renderFeatureSlot,
 } from "@adapttable/vue/adapter";
 import {
+  type cards,
   rowActions as bindingRowActions,
   rowPinning as bindingRowPinning,
 } from "@adapttable/vue/features";
@@ -29,6 +30,8 @@ interface RowActionsControlProps {
 
 /** A Vue kit as the shared row-action presentation suite drives it. */
 export interface VueRowActionsKit {
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's display name, as its errors name it. */
   readonly name: string;
   /** The kit's npm package. */
@@ -78,7 +81,7 @@ export function lazyRowActionsTests(
             data: [{ id: "one" }],
             columns: [{ key: "id" }],
             rowKey: (row: Row) => row.id,
-            features,
+            features: [kit.cards(), features],
             forceMobile,
             searchable: false,
             urlSync: false,

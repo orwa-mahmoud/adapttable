@@ -11,6 +11,7 @@ import { expect, it, vi } from "vitest";
 
 import { cards } from "./cards";
 import { DataTable } from "./DataTable";
+import { search } from "./search";
 import { selection } from "./selection";
 
 interface Row {
@@ -29,7 +30,7 @@ const COLUMNS: ColumnDef<Row>[] = [
   },
 ];
 const getRowId = (row: Row) => row.id;
-const FEATURES = [cards(), selection()];
+const FEATURES = [cards(), search(), selection()];
 const breakpoint = 720;
 
 it.each([false, true])(
@@ -147,8 +148,8 @@ it("hydrates a restored server table and keeps its view when the layout changes"
 
     const row = table.getByRole("row", { name: /Mia/ });
     fireEvent.click(within(row).getByRole("checkbox"));
-    const search = table.getByRole("searchbox");
-    search.focus();
+    const field = table.getByRole("searchbox");
+    field.focus();
 
     act(() => {
       mobile = true;
@@ -160,7 +161,7 @@ it("hydrates a restored server table and keeps its view when the layout changes"
     )!;
     expect(within(card).getByRole("checkbox")).toBeChecked();
     expect(card.querySelector("strong")).toHaveTextContent("Mia");
-    expect(search).toHaveFocus();
+    expect(field).toHaveFocus();
     expect(queries).toHaveLength(1);
 
     act(() => root?.render(<Table rows={UPDATED} />));
@@ -171,7 +172,7 @@ it("hydrates a restored server table and keeps its view when the layout changes"
       listeners.forEach((listener) => listener());
     });
     expect(table.getByRole("table")).toHaveTextContent("Mia Chen");
-    expect(search).toHaveFocus();
+    expect(field).toHaveFocus();
     expect(queries).toHaveLength(1);
 
     fireEvent.click(table.getByRole("button", { name: "Next page" }));

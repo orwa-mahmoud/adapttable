@@ -4,6 +4,7 @@ import en from "quasar/lang/en-US";
 import { createApp, defineComponent, h, shallowRef } from "vue";
 
 import { DataTable } from "../../src";
+import { cards } from "../../src/cards";
 import { densityChooser } from "../../src/density";
 
 const params = new URLSearchParams(location.search);
@@ -36,7 +37,7 @@ const app = createApp(
           ],
           columns: [{ key: "name", header: "Name" }],
           rowKey: (row) => row.id,
-          features,
+          features: [cards(), features],
           density: density.value,
           onDensityChange: (value) => {
             requests.value = [...requests.value, value];

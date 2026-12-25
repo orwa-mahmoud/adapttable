@@ -51,6 +51,7 @@ import { rowPinning } from "./row-pinning";
 import { rowReorder } from "./row-reorder";
 import { savedViews } from "./saved-views";
 import { SavedViewsPanel } from "./SavedViewsPanel";
+import { search } from "./search";
 import { selection } from "./selection";
 import { sidePanel } from "./side-panel";
 import { selectionStats, statusBar } from "./status-bar";
@@ -102,6 +103,7 @@ export const kit: ReactKitUnderTest = reactKitUnderTest({
     rowPinning,
     rowReorder,
     savedViews,
+    search,
     selection,
     selectionStats,
     sidePanel,

@@ -2,10 +2,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick, type Ref, shallowRef } from "vue";
 
 import type { ColumnDef } from "../src/columnDef";
-import {
-  DesktopTableChrome,
-  MobileCardsChrome,
-} from "../src/layout/tableChrome";
+import { cards } from "../src/features/cards";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
+import { DesktopTableChrome } from "../src/layout/tableChrome";
 import {
   useDataTableShell,
   type UseDataTableShellResult,
@@ -65,6 +64,7 @@ function tableInBox(start: number, declared = columns) {
         data,
         columns: declared,
         rowKey: (row) => row.id,
+        features: [cards()],
         forceMobile,
         urlSync: false,
       });
@@ -96,6 +96,7 @@ function tableInBox(start: number, declared = columns) {
   });
   return {
     element,
+    features: [cards()],
     forceMobile,
     watching,
     table: () => {

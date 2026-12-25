@@ -19,7 +19,6 @@ import { STATUS_BAR_RENDER } from "./areaRegions";
 import { useDrawnSource } from "./drawnRows";
 import type { LiveStageProps } from "./liveStage";
 import { slotRender } from "./providers";
-import { SELECTION_LIVE_RENDER } from "./selection-live";
 import { type SelectionStatsLiveSlotProps } from "./slotKeys";
 import type { StaticTableFeature } from "./tableFeature";
 
@@ -66,7 +65,6 @@ function LiveSelectionStats<TRow>({
 }
 
 const DRAWS = [
-  SELECTION_LIVE_RENDER,
   /* @__PURE__ */ slotRender(SELECTION_STATS_STAGE, (props) => (
     <SelectionStatsStage {...props} />
   )),
@@ -74,7 +72,7 @@ const DRAWS = [
 ];
 
 /**
- * Show aggregates for the selected cells.
+ * Show aggregates for the selected cells, which `cellNavigation()` provides.
  *
  * @public
  */

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import DataTable from "../src/DataTable.vue";
 import { selection } from "../src/selection";
@@ -141,6 +142,7 @@ describe("BootstrapVue Next semantic table presentation", () => {
     const { root } = mount(() =>
       h(DataTable<Row>, {
         features: [
+          cards(),
           selection({
             onSelectionChange: (ids) => {
               selectedIds.value = ids;
@@ -184,7 +186,7 @@ describe("BootstrapVue Next semantic table presentation", () => {
           { key: "name", header: "Name", mobileLabel: "" },
           { key: "score", header: "Score" },
         ],
-        features: [selection()],
+        features: [cards(), selection()],
         forceMobile: true,
       })
     );
