@@ -462,6 +462,8 @@ export function composeTestFeatures<TRow>(
   features: KitFeatureFactories
 ): TableFeature<TRow>[] {
   const next = [...flattenFeatures(props.features ?? [])];
+  // Every kit table under test draws its cards on a phone.
+  if (!hasId(next, "cards")) next.push(features.cards());
   bridgeFilterProps(props, features, next);
   bridgeToolbarProps(props, features, next);
   bridgeBarProps(props, features, next);

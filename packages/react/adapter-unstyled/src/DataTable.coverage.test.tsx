@@ -9,8 +9,10 @@
  */
 import { createMemoryAdapter, useFrontendData } from "@adapttable/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { cardsInWindow } from "../../react/test/kit/cardsInWindow";
+import { cards } from "./cards";
 import { DataTable } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
 
@@ -26,68 +28,7 @@ const columns: ColumnDef<Row>[] = [
   { key: "name", header: "Name", accessor: (r) => r.name },
 ];
 
-import type * as AdapterModule from "@adapttable/react/adapter";
-import { TableComposition } from "@adapttable/react/adapter";
-
-vi.mock("@adapttable/react/adapter", async (importOriginal) => {
-  const actual = await importOriginal<typeof AdapterModule>();
-  return { ...actual, TableComposition: vi.fn(actual.TableComposition) };
-});
-
-const actualAdapter = await vi.importActual<typeof AdapterModule>(
-  "@adapttable/react/adapter"
-);
-
-/**
- * Force a controlled virtual window by overriding the `tableProps` the kit's
- * body receives — the renderers read `rowEntries` exactly as from a real
- * virtualizer.
- */
-function mockVirtualWindow(top: number, bottom: number, indices = [0, 1]) {
-  vi.mocked(TableComposition).mockImplementation(({ props, kit }) =>
-    actualAdapter.TableComposition({
-      props,
-      kit: {
-        ...kit,
-        body: (view, headerOffset, tableProps) => {
-          const { rows, getRowId } = view.tableProps;
-          return kit.body(
-            {
-              ...view,
-              tableProps: {
-                ...view.tableProps,
-                rowEntries: indices
-                  .filter((index) => index < rows.length)
-                  .map((index) => {
-                    const row = rows[index]!;
-                    return { row, index, key: String(getRowId(row)) };
-                  }),
-                paddingTop: top,
-                paddingBottom: bottom,
-                measureElement: () => undefined,
-              },
-            },
-            headerOffset,
-            tableProps
-          );
-        },
-      },
-    })
-  );
-}
-
-function restoreRealComposition() {
-  vi.mocked(TableComposition).mockImplementation(
-    actualAdapter.TableComposition
-  );
-}
-
 let adapter: ReturnType<typeof createMemoryAdapter>;
-
-beforeEach(() => {
-  // Default: the real composition, so non-virtual tests run untouched.
-  restoreRealComposition();
-});
 
 function Harness(props: {
   isMobile?: boolean;
@@ -348,11 +289,19 @@ describe("<DataTable> (unstyled) branch coverage", () => {
   // tables.tsx:400 — mobile `paddingBottom > 0`, truthy side: a virtualized
   // mobile list with a trailing spacer.
   it("renders a trailing virtual spacer in mobile cards", () => {
-    mockVirtualWindow(0, 120, [1]);
+    const windowed = cardsInWindow(cards(), {
+      rows: [{ row: ROWS[1], index: 1, key: "b" }],
+      paddingTop: 0,
+      paddingBottom: 120,
+    });
     const { container } = renderHarness({
       isMobile: true,
       mode: "infinite",
-      override: { virtualize: true, estimateCardSize: 120 },
+      override: {
+        features: [windowed],
+        virtualize: true,
+        estimateCardSize: 120,
+      },
     });
     const spacers = container.querySelectorAll(
       '[data-adapttable-part="virtual-spacer"]'

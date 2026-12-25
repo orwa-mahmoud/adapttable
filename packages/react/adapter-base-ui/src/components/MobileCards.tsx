@@ -19,7 +19,6 @@ import {
 
 import { Box, Card, Flex, Separator, Text } from "../ui";
 import { Checkbox } from "./primitives";
-import { RowActionButtons } from "./RowActionButtons";
 
 /** The card class the host gave, for the summary card the binding draws. */
 const CardClass = createContext<string | undefined>(undefined);
@@ -181,7 +180,6 @@ const Cards = /* @__PURE__ */ createMobileCards<BaseUiCardsProps>({
   FieldLabel,
   FieldValue,
   Select,
-  RowActions: RowActionButtons,
   SummaryCard,
   summaryPlacement: "after-list",
   useLook,

@@ -30,7 +30,6 @@ import {
   resizableColumns,
   selection,
 } from "../features/factories";
-import { rowActions } from "../features/row-actions";
 import { virtualize } from "../features/virtualize";
 import {
   cellNavigation,
@@ -43,6 +42,7 @@ import {
   NativeTable,
   type NativeTableProps,
   type Person,
+  rowActions,
   rowDetail,
   rowEditing,
   rowReorder,

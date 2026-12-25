@@ -55,6 +55,8 @@ export { AdaptPivotPanel } from "./components/pivotPanel";
 export { AdaptPivotRowHeader } from "./components/pivotRowHeader";
 export { AdaptSavedViewsMenu } from "./components/savedViewsMenu";
 export { AdaptSavedViewsPanel } from "./components/savedViewsPanel";
+export { AdaptSelectionCheckbox } from "./components/selectionCheckbox";
+export { AdaptSortChoice } from "./components/sortChoice";
 export { AdaptTableRegion } from "./components/tableRegion";
 export { AdaptTableSkeleton } from "./components/tableSkeleton";
 export {

@@ -13,7 +13,7 @@ import {
   AdaptTableStatusAnnouncer,
   provideAdaptTableState,
 } from "@adapttable/angular/adapter";
-import { NgTemplateOutlet } from "@angular/common";
+import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -24,7 +24,6 @@ import { NgbConfig } from "@ng-bootstrap/ng-bootstrap";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
-import { AdaptMobileCards } from "./components/mobileCards";
 import { AdaptPaginationFooter } from "./components/paginationFooter";
 import { AdaptTableRegion } from "./components/tableRegion";
 import { AdaptTableSkeleton } from "./components/tableSkeleton";
@@ -42,13 +41,13 @@ export type {
   selector: "adapt-data-table, adapt-ng-bootstrap-table",
   host: { class: "adapttable-ng-bootstrap", "[attr.data-bs-theme]": "theme()" },
   imports: [
+    NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
     AdaptIcon,
     AdaptErrorState,
     AdaptGridFocusAnnouncer,
-    AdaptMobileCards,
     AdaptPaginationFooter,
     AdaptSlot,
     AdaptTableRegion,

@@ -48,6 +48,10 @@
       "types": "./dist/types/adapttable-angular-cdk-bulk-actions.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-cdk-bulk-actions.mjs"
     },
+    "./cards": {
+      "types": "./dist/types/adapttable-angular-cdk-cards.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-cdk-cards.mjs"
+    },
     "./cell-navigation": {
       "types": "./dist/types/adapttable-angular-cdk-cell-navigation.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-cdk-cell-navigation.mjs"

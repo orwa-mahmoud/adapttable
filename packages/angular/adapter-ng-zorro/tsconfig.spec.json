@@ -13,6 +13,7 @@
     "src",
     "batch-editing",
     "bulk-actions",
+    "cards",
     "cell-navigation",
     "column-groups",
     "column-menu",

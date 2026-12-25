@@ -375,6 +375,7 @@ export {
   type SidePanelSlots,
   type SidePanelTabSlotProps,
 } from "./layout/sidePanelChrome";
+export { AdaptSortChoiceHost } from "./layout/sortChoice";
 export { AdaptTableRegion } from "./layout/tableRegion";
 export {
   type RuntimeGrouping,
@@ -421,6 +422,7 @@ export {
   injectTableRowPinning,
   type TableRowPinningOptions,
 } from "./rows/tableRowPinning";
+export { AdaptSelectionCheckboxHost } from "./selection/selectionCheckbox";
 export { AdaptSlot } from "./slots";
 export { AdaptRowDetail } from "./tree/nestedTable";
 export {
@@ -730,11 +732,13 @@ export { resolveLabels } from "@adapttable/core/locale";
 // Types this entry's own signatures hand back, named from their owning entry.
 export type { FilterPanelOptions, HeaderFilterOptions } from "./kitFeatures";
 export {
+  cardsFeature,
   coreExportCsv,
   coreFilters,
   coreFiltersOn,
   coreFindInTable,
   coreHeaderFilters,
+  withSelectionCheckbox,
 } from "./kitFeatures";
 export type {
   AdaptCellTemplate,

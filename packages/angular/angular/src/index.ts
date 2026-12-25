@@ -126,6 +126,7 @@ export {
   tableFeaturesOf,
 } from "./featureHost";
 export {
+  type CardsImplementation,
   type EditHistoryImplementation,
   FEATURE_IMPLEMENTATIONS,
   type FindInTableImplementation,
@@ -276,6 +277,7 @@ export {
   type RowSelection,
   type SelectionInjectOptions,
 } from "./selection/selection";
+export { selectionModel } from "./selection/selectionModel";
 export {
   ADAPTTABLE_SLOT_TABLE,
   type SlotFills,

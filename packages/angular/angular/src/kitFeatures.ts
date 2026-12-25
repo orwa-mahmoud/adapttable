@@ -3,13 +3,17 @@
  * the code the table runs for it.
  */
 import {
+  type AdaptTableFeature,
+  type CardsImplementation,
   FEATURE_IMPLEMENTATIONS,
   FIND_IN_TABLE_IMPLEMENTATION,
   injectExportCsv,
+  selectionModel,
   tableExport,
 } from "@adapttable/angular";
 import { type ExportWriter, type FilterDef } from "@adapttable/core";
 import {
+  coreCards,
   coreExportCsv as neutralExportCsv,
   type CoreFeature,
   coreFilters as neutralFilters,
@@ -21,11 +25,50 @@ import {
   type FilterPanelOptions,
   type HeaderFilterOptions,
 } from "@adapttable/core/binding";
+import type { Type } from "@angular/core";
 
 import { withFeatureCode } from "./featureCode";
 import { filtersViewFor } from "./filters/filtersModel";
 
 export type { FilterPanelOptions, HeaderFilterOptions };
+
+/**
+ * Rows as cards on a phone, drawn by a kit. A table draws cards, and the sort
+ * choice beside them, only while a feature brings them.
+ *
+ * @param drawn - The kit's card list and sort choice.
+ * @returns The feature.
+ *
+ * @public
+ */
+export function cardsFeature(drawn: CardsImplementation): AdaptTableFeature {
+  return withFeatureCode<AdaptTableFeature, CardsImplementation>(
+    coreCards(),
+    FEATURE_IMPLEMENTATIONS.cards,
+    drawn
+  );
+}
+
+/**
+ * A feature that makes rows selectable, with the selection it runs on and the
+ * kit's checkbox. A kit's `selection()` and `bulkActions()` are built with it.
+ *
+ * @param feature - The feature to extend.
+ * @param checkbox - The kit's checkbox. It extends `AdaptSelectionCheckboxHost`.
+ * @returns The extended feature.
+ *
+ * @public
+ */
+export function withSelectionCheckbox(
+  feature: AdaptTableFeature,
+  checkbox: Type<unknown>
+): AdaptTableFeature {
+  return withFeatureCode(
+    withFeatureCode(feature, FEATURE_IMPLEMENTATIONS.selection, selectionModel),
+    FEATURE_IMPLEMENTATIONS.selectionCheckbox,
+    checkbox
+  );
+}
 
 /**
  * CSV export; a custom `writer` registers on the host.
