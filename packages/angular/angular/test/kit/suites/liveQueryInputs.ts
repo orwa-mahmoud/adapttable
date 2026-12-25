@@ -157,8 +157,7 @@ export function liveQueryInputsTests(
           page: 3,
           limit: 3,
           search: "City",
-          sortBy: "name",
-          sortDir: "desc",
+          sortLevels: [{ key: "name", dir: "desc" }],
         });
         const current = new URLSearchParams(adapter.getSearch());
         expect(current.get("right.page")).toBe("3");
@@ -225,7 +224,7 @@ export function liveQueryInputsTests(
         expect(host.notified.mock.calls.at(-1)?.[0]).toMatchObject({
           page: 3,
           limit: 2,
-          sortDir: "desc",
+          sortLevels: [{ key: "name", dir: "desc" }],
         });
 
         fixture.destroy();

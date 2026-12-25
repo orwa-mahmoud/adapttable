@@ -164,8 +164,7 @@ describe.each([
       page: 3,
       limit: 2,
       search: "City",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
     });
 
     // Infinite scroll wrote no page: paged resumes from the URL's page.

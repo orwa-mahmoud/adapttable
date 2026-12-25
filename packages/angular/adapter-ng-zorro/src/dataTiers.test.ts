@@ -53,7 +53,7 @@ const names = () =>
 /** The page a fake server answers for a query. */
 const answer = (query: TableQuery): City[] => {
   const sorted = [...CITIES].sort((a, b) =>
-    query.sortDir === "desc" ? b.id.localeCompare(a.id) : 0
+    query.sortLevels[0]?.dir === "desc" ? b.id.localeCompare(a.id) : 0
   );
   return sorted.slice((query.page - 1) * query.limit, query.page * query.limit);
 };
@@ -222,8 +222,7 @@ describe("the NG-ZORRO Angular table's data tiers", () => {
     part("sort-button")!.click();
     await settle();
     expect(host.asked.at(-1)).toMatchObject({
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
     });
     expect(part("loading")).toBeNull();
     expect(names()).toEqual(["City 1", "City 2"]);
