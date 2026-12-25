@@ -12,7 +12,6 @@ import { OptionalGroupHeaderRow } from "./components/featureSlots";
 import {
   type AdaptTableGroupRow,
   buildGroupedDataSource,
-  GroupSelectionCheckbox,
 } from "./components/grouping";
 
 /** Whether a group header should span every data column (no aggregates). */
@@ -108,11 +107,4 @@ export const ANTD_GROUP_ROWS: AntdGroupRows = {
   records: buildGroupedDataSource,
   cell: groupCell,
   content: renderGroupDataCell,
-  select: (group, selection, labels) => (
-    <GroupSelectionCheckbox
-      group={group}
-      selection={selection}
-      labels={labels}
-    />
-  ),
 };

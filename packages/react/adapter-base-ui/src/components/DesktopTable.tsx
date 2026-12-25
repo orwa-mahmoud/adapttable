@@ -15,7 +15,6 @@ import {
 import type { CSSProperties, ReactNode } from "react";
 
 import { Table, Text } from "../ui";
-import { Checkbox } from "./kitPrimitives";
 
 type TableSize = "1" | "2" | "3";
 
@@ -243,7 +242,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
   usePaint,
   useChrome: (

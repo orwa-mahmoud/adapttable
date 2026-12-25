@@ -6,6 +6,7 @@ import { cards } from "../../src/cards";
 import { editing } from "../../src/editing";
 import { filters } from "../../src/filters";
 import { headerFilters } from "../../src/header-filters";
+import { search } from "../../src/search";
 import { selection as selectionFeature } from "../../src/selection";
 import { tree } from "../../src/tree";
 interface Row {
@@ -37,6 +38,7 @@ const Table = defineComponent({
           filtersDrawer: "consumer-flex",
         },
         features: [
+          search(),
           cards(),
           selectionFeature({
             onSelectionChange: (ids: string[]) => {

@@ -21,6 +21,7 @@ import { DataTable, type DataTableProps } from "../src";
 import { cards } from "../src/cards";
 import { provideClassNames, useClassNames } from "../src/classNamesContext";
 import { NATIVE_GROUP_ROW } from "../src/nativeHierarchyControlSlots";
+import { search } from "../src/search";
 
 const cleanup: (() => void)[] = [];
 afterEach(() => cleanup.splice(0).forEach((run) => run()));
@@ -52,7 +53,7 @@ it("preserves feature component lifetime, input focus and native parts across pa
     data: [{ id: "a" }, { id: "b" }],
     columns: [{ key: "id", sortable: true }],
     rowKey: (row) => row.id,
-    features: [feature],
+    features: [search(), feature],
     defaults: { limit: 1 },
     paginationMode: "paged",
     urlSync: false,

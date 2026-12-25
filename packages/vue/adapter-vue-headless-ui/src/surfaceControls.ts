@@ -3,14 +3,12 @@ import {
   type DataTableSurfaceSlots,
   DesktopTableChrome,
   type PaginationFooterControls,
-  searchGlyph,
   skeletonLoading,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
-import { headlessButton, headlessInput } from "./controls/basic";
-import { HeadlessLabel } from "./controls/primitive";
+import { headlessButton } from "./controls/basic";
 import { headlessSelect } from "./controls/select";
 
 /** Headless has no table/card widget: semantic Chrome renders both kit-owned fills. */
@@ -18,30 +16,6 @@ export function headlessSurfaceControls<TRow>(
   table: TableChromeSlots<TRow>
 ): DataTableSurfaceSlots<TRow> {
   return {
-    Search: ({ attrs, label, value, onChange, classNames }) => {
-      // The model callback replaces the Chrome native input listener exactly once.
-      const inputAttrs = { ...attrs };
-      delete inputAttrs.onInput;
-      return h(
-        HeadlessLabel,
-        {
-          "data-adapttable-part": "search-field",
-          class: ["at-headless-search", classNames.searchWrapper],
-        },
-        {
-          default: () => [
-            h("span", { class: "at-headless-visually-hidden" }, label),
-            searchGlyph(classNames.searchIcon),
-            headlessInput({
-              attrs: inputAttrs,
-              type: "search",
-              value,
-              onChange,
-            }),
-          ],
-        }
-      );
-    },
     ...pagerControls,
     Loading: (props) =>
       skeletonLoading(

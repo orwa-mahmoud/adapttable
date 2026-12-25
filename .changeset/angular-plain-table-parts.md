@@ -19,6 +19,15 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   without it scrolls sideways on a phone. Add it where a table uses
   `renderCard`, `mobileBreakpoint`, `forceMobile`, `sortByOptions`, a column's
   `mobileLabel` or `hideOnMobile`, or the `cards` mode of `views()`.
+- The status strip's figures and notices come with `statusBar()` and
+  `selectionStats()`. A feature of your own that fills the `STATUS_BAR` slot
+  extends one of them. The names in `data-adapttable-notices` come with the
+  features that can be refused: `virtualize()`, `grouping()`, `rowPinning()`,
+  the exports and the editing features. An `editable` column in a table with
+  none of them is named in the development console.
+- Open rows come with `rowDetail()` and `nestedTable()`. A feature object of
+  your own that sets `renderRowDetail` or `nestedTable` takes
+  `feature("row-detail", { ... })` instead.
 - The search box comes with `search()` from `@adapttable/<kit>/search`. A table
   without it still answers a search its host sets. Add it to every table that
   shows the box or passes `searchPlaceholder` or `searchDebounceMs`.

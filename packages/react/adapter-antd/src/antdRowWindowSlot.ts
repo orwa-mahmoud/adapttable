@@ -5,7 +5,7 @@
  * headers, so grouped entries are windowed around it. The code that does so
  * arrives with the features it serves: antd's grouping and `virtualize`.
  */
-import type { ColumnDef, SelectionState } from "@adapttable/react";
+import type { ColumnDef } from "@adapttable/react";
 import {
   featureSlotKey,
   type GroupedFlatEntry,
@@ -60,12 +60,6 @@ export interface AntdGroupRows {
     columnIndex: number,
     record: AdaptTableGroupRow,
     grouping: BuildColumnsGrouping,
-    labels: Required<TableLabels>
-  ) => ReactNode;
-  /** The checkbox that selects a whole group. */
-  readonly select: (
-    group: AdaptTableGroupRow,
-    selection: SelectionState,
     labels: Required<TableLabels>
   ) => ReactNode;
 }

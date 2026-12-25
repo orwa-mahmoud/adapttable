@@ -15,8 +15,11 @@ import {
   inject,
   Injector,
   type Signal,
+  type Type,
   untracked,
 } from "@angular/core";
+
+import { AdaptRowDetail } from "./nestedTable";
 
 /**
  * The live row detail while `rowDetail()` or `nestedTable()` is composed.
@@ -30,6 +33,10 @@ export interface TableRowDetail<TRow> {
   readonly render: Renderer<RowDetailContext<TRow>> | undefined;
   /** The nested table for a row. */
   readonly nested: NestedTableFor<TRow> | undefined;
+  /**
+   * Draws one open row. Its inputs are `row`, `render`, `nested` and `parent`.
+   */
+  readonly panel: Type<unknown>;
 }
 
 /**
@@ -105,6 +112,7 @@ export function rowDetailOver<TRow>(
       expansion: expansion(),
       render: renderRowDetail,
       nested: nestedTable,
+      panel: AdaptRowDetail,
     };
   });
 }

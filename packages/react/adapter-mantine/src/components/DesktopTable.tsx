@@ -2,7 +2,6 @@
 import {
   createDesktopTable,
   edgePinStyle,
-  type KitCheckboxProps,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -11,12 +10,7 @@ import {
   PIN_Z,
   pinnedCellStyle,
 } from "@adapttable/react/adapter";
-import {
-  Badge,
-  Checkbox as MantineCheckbox,
-  Group,
-  Table,
-} from "@mantine/core";
+import { Badge, Group, Table } from "@mantine/core";
 import type { CSSProperties, ReactElement, ReactNode, RefObject } from "react";
 
 import { type Density, DENSITY_SPACING } from "../density";
@@ -175,25 +169,6 @@ function Foot(
   return <Table.Tfoot {...props} />;
 }
 
-export function Checkbox({
-  checked,
-  onCheckedChange,
-  indeterminate,
-  "aria-label": label,
-  label: _label,
-  ...rest
-}: Readonly<KitCheckboxProps>) {
-  return (
-    <MantineCheckbox
-      {...rest}
-      aria-label={label}
-      checked={checked}
-      indeterminate={indeterminate}
-      onChange={(event) => onCheckedChange(event.currentTarget.checked)}
-    />
-  );
-}
-
 function SortIcon({
   active,
   dir,
@@ -286,7 +261,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
   usePaint,
   useChrome: (

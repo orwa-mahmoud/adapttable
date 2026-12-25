@@ -32,6 +32,7 @@ export default defineConfig({
     "src/column-layout.ts",
     "src/column-groups.ts",
     "src/cards.ts",
+    "src/search.ts",
     "src/fit-columns.ts",
     "src/multi-sort.ts",
     "src/resizable-columns.ts",
