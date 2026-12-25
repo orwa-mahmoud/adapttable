@@ -309,12 +309,7 @@ Adapter authors bind those slots without copying feature lifecycle through
 `createAdapterCommandPaletteFeature`,
 `createAdapterExportCsvFeature` (an `AdapterExportCsvFeature`),
 `createAdapterTreeFeature` (`AdapterTreeComponents` in, `AdapterTreeFeature`
-out) and `createAdapterAgentApprovalFeature`.
-`createAdapterFeature(core, ...draws)` binds any other feature that reads no
-row, such as `sidePanel`, to the kit's `slotRender`s.
-`createAdapterFiltersWith(parts, widgets)` and
-`createAdapterFiltersDeclared(parts, widgets, specs)` make a kit's `filtersWith`
-and `filtersDeclared` from its `AdapterFiltersParts`. Each accepts kit-owned
+out) and `createAdapterAgentApprovalFeature`. Each accepts kit-owned
 `AdapterFeatureComponent`s and returns ordinary feature factories, whose
 row-aware ones are `RowTypedFactory`s: `RowTypedEditingFeatures` and
 `RowTypedRowDetailFeatures` name the two that return several. Editing

@@ -1,10 +1,14 @@
 import {
-  createAdapterFeature,
+  extendFeature,
   SAVED_VIEWS,
   type SavedViewsSlotProps,
   slotRender,
+  type StaticTableFeature,
 } from "@adapttable/react/adapter";
-import { savedViews as core } from "@adapttable/react/features";
+import {
+  savedViews as core,
+  type UseSavedViewsOptions,
+} from "@adapttable/react/features";
 
 import { useClassNames } from "./components/classNamesContext";
 import { SavedViewsMenu } from "./components/SavedViewsMenu";
@@ -14,6 +18,12 @@ function SavedViewsSlot(props: Readonly<SavedViewsSlotProps>) {
   return <SavedViewsMenu {...props} classNames={classNames} />;
 }
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(SAVED_VIEWS, (props) => (
+    <SavedViewsSlot {...props} />
+  )),
+];
+
 /**
  * Named snapshots of the table's URL state, drawn with native controls menu.
  *
@@ -22,9 +32,6 @@ function SavedViewsSlot(props: Readonly<SavedViewsSlotProps>) {
  *
  * @public
  */
-export const savedViews = /* @__PURE__ */ createAdapterFeature(
-  core,
-  /* @__PURE__ */ slotRender(SAVED_VIEWS, (props) => (
-    <SavedViewsSlot {...props} />
-  ))
-);
+export function savedViews(options: UseSavedViewsOptions): StaticTableFeature {
+  return extendFeature(core(options), DRAWS);
+}

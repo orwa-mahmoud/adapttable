@@ -1,7 +1,10 @@
 import {
   type AdapterFiltersFeature,
-  createAdapterFiltersDeclared,
-  createAdapterFiltersWith,
+  createAdapterFiltersFeature,
+  createAdapterFiltersFeatureOn,
+  filterEngineForDeclared,
+  type FilterOverlaySlotProps,
+  filtersFormOf,
   type FilterTypeSpec,
   type FilterWidget,
   type RowTypedFactory,
@@ -14,23 +17,35 @@ import { FilterDrawer } from "./components/FilterDrawer";
 import { FilterPopover } from "./components/FilterPopover";
 import { FilterTreeBuilder } from "./components/FilterTreeBuilder";
 
-export {
-  booleanFilterWidget,
-  checklistFilterWidget,
-  multiSelectFilterWidget,
-  rangeFilterWidget,
-  selectFilterWidget,
-  textFilterWidget,
-} from "./components/AutoFilterForm";
-export type { FilterWidget } from "@adapttable/react/adapter";
+function DrawerSlot(props: Readonly<FilterOverlaySlotProps>) {
+  return (
+    <FilterDrawer
+      open={props.open}
+      onClose={props.onClose}
+      filters={props.filters}
+      activeFilterCount={props.activeFilterCount}
+      onClearFilters={props.onClearFilters}
+      labels={props.labels}
+      dir={props.dir}
+    />
+  );
+}
 
-const PARTS = {
-  Tree: FilterTreeBuilder,
-  Fields: FilterFields,
-  ActiveFilterChips: Chips,
-  FilterDrawer,
-  FilterPopover,
-};
+function PopoverSlot(props: Readonly<FilterOverlaySlotProps>) {
+  return (
+    <FilterPopover
+      open={props.open}
+      onClose={props.onClose}
+      filters={props.filters}
+      activeFilterCount={props.activeFilterCount}
+      onClearFilters={props.onClearFilters}
+      labels={props.labels}
+      dir={props.dir}
+    >
+      {props.children}
+    </FilterPopover>
+  );
+}
 
 /**
  * Declarative filters whose fields are drawn with only the given widgets, so
@@ -44,7 +59,12 @@ const PARTS = {
 export function filtersWith(
   widgets: readonly FilterWidget[]
 ): RowTypedFactory<AdapterFiltersFeature> {
-  return createAdapterFiltersWith(PARTS, widgets);
+  return createAdapterFiltersFeature({
+    FiltersForm: filtersFormOf(FilterTreeBuilder, FilterFields, widgets),
+    ActiveFilterChips: Chips,
+    FilterDrawer: DrawerSlot,
+    FilterPopover: PopoverSlot,
+  });
 }
 
 /**
@@ -64,8 +84,26 @@ export function filtersDeclared(
   widgets: readonly FilterWidget[],
   specs: readonly FilterTypeSpec[]
 ): RowTypedFactory<AdapterFiltersFeature> {
-  return createAdapterFiltersDeclared(PARTS, widgets, specs);
+  return createAdapterFiltersFeatureOn(
+    {
+      FiltersForm: filtersFormOf(FilterTreeBuilder, FilterFields, widgets),
+      ActiveFilterChips: Chips,
+      FilterDrawer: DrawerSlot,
+      FilterPopover: PopoverSlot,
+    },
+    filterEngineForDeclared(widgets, specs)
+  );
 }
 
 /** Declarative filters with this kit's chip strip, panel and every widget. @public */
 export const filters = /* @__PURE__ */ filtersWith(FILTER_WIDGETS);
+
+export {
+  booleanFilterWidget,
+  checklistFilterWidget,
+  multiSelectFilterWidget,
+  rangeFilterWidget,
+  selectFilterWidget,
+  textFilterWidget,
+} from "./components/AutoFilterForm";
+export type { FilterWidget } from "@adapttable/react/adapter";

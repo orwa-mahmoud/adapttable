@@ -28,7 +28,6 @@ import { createAdapterCommandPaletteFeature } from "./commandPalette";
 import { createAdapterContextMenuFeature } from "./contextMenu";
 import { createAdapterEditingFeatures } from "./editing";
 import { createAdapterExportCsvFeature } from "./exportCsv";
-import { createAdapterFeature } from "./feature";
 import { ContextMenuLiveGate, OptionalSidePanel } from "./featureRoot";
 import {
   createAdapterFiltersFeature,
@@ -199,22 +198,6 @@ describe("adapter feature assembly", () => {
     );
     expect(screen.getByText("own")).toBeInTheDocument();
     expect(screen.getByText("chips")).toBeInTheDocument();
-  });
-
-  it("puts a kit's draws after a feature's own live renders, with its arguments", () => {
-    const actions = [
-      { key: "archive", label: "Archive", onClick: () => undefined },
-    ];
-    const kitActions = createAdapterFeature(
-      bulkActions,
-      slotRender(SIDE_PANEL, KitComponent)
-    );
-    const feature = kitActions(actions);
-    expect(renderSlots(feature)).toEqual([
-      ...renderSlots(bulkActions(actions)),
-      SIDE_PANEL.id,
-    ]);
-    expect(feature.apply?.({})).toMatchObject({ bulkActions: actions });
   });
 
   it("turns the export on when it is composed without options", () => {

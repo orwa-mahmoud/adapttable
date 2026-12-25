@@ -1,11 +1,9 @@
 import type { FilterDef } from "@adapttable/core";
-import {
-  type FilterEngine,
-  filterEngineForDeclared,
-  type FilterPanelOptions,
-  type FilterTypeSpec,
+import type {
+  FilterEngine,
+  FilterPanelOptions,
 } from "@adapttable/core/binding";
-import { type ComponentType, createElement, type ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 
 import { filters as coreFilters, filtersOn } from "../features/filters";
 import { extendFeature, slotRender } from "../features/providers";
@@ -22,14 +20,8 @@ import type {
   TableFeature,
 } from "../features/tableFeature";
 import type { FiltersFormSlotProps } from "../filters/filterForm";
-import {
-  type FiltersFormFieldsProps,
-  filtersFormOf,
-  type FiltersFormTreeProps,
-} from "../filters/filtersForm";
 import type { ActiveFilterChipsSlotProps } from "../filters/useActiveFilterChips";
 import type { AdapterFeatureComponent } from "./component";
-import type { FilterWidget } from "./filterWidgets";
 
 /**
  * Kit renderers for filters and their two overlay forms.
@@ -119,73 +111,4 @@ function withFilterChrome(
     options?: FilterPanelOptions
   ): TableFeature<TRow> => extendFeature(base<TRow>(defs, options), renders);
   return filters as RowTypedFactory<AdapterFiltersFeature>;
-}
-
-/**
- * The parts a kit draws declarative filters with, around the shared form.
- *
- * @public
- */
-export interface AdapterFiltersParts extends Omit<
-  AdapterFiltersComponents,
-  "FiltersForm" | "FilterPopover"
-> {
-  /** The condition builder. */
-  readonly Tree: ComponentType<FiltersFormTreeProps>;
-  /** The simple fields. */
-  readonly Fields: ComponentType<FiltersFormFieldsProps>;
-  /** Popover used beside a toolbar trigger, around that trigger. */
-  readonly FilterPopover: AdapterFeatureComponent<
-    FilterOverlaySlotProps & { children: ReactNode }
-  >;
-}
-
-function componentsOf(
-  { Tree, Fields, FilterPopover, ...overlays }: AdapterFiltersParts,
-  widgets: readonly FilterWidget[]
-): AdapterFiltersComponents {
-  return {
-    ...overlays,
-    FiltersForm: filtersFormOf(Tree, Fields, widgets),
-    FilterPopover: (props) =>
-      createElement(FilterPopover, { ...props, children: props.children }),
-  };
-}
-
-/**
- * A kit's declarative filters, their fields drawn with only `widgets`.
- *
- * @param parts - The kit's form parts, chips, drawer and popover.
- * @param widgets - The widgets the fields are drawn with.
- * @returns The kit's filters feature.
- *
- * @public
- */
-export function createAdapterFiltersWith(
-  parts: AdapterFiltersParts,
-  widgets: readonly FilterWidget[]
-): RowTypedFactory<AdapterFiltersFeature> {
-  return createAdapterFiltersFeature(componentsOf(parts, widgets));
-}
-
-/**
- * {@link createAdapterFiltersWith} on an engine built only from `specs`.
- *
- * @param parts - The kit's form parts, chips, drawer and popover.
- * @param widgets - The widgets the fields are drawn with.
- * @param specs - The types a table declares.
- * @returns The kit's filters feature.
- *
- * @public
- */
-/* @__NO_SIDE_EFFECTS__ */
-export function createAdapterFiltersDeclared(
-  parts: AdapterFiltersParts,
-  widgets: readonly FilterWidget[],
-  specs: readonly FilterTypeSpec[]
-): RowTypedFactory<AdapterFiltersFeature> {
-  return createAdapterFiltersFeatureOn(
-    componentsOf(parts, widgets),
-    filterEngineForDeclared(widgets, specs)
-  );
 }

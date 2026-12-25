@@ -1,18 +1,32 @@
 import {
-  createAdapterFeature,
+  extendFeature,
   SIDE_PANEL,
+  type SidePanelChromeProps,
   slotRender,
+  type StaticTableFeature,
 } from "@adapttable/react/adapter";
-import { sidePanel as core } from "@adapttable/react/features";
+import {
+  sidePanel as core,
+  type SidePanelOptions,
+} from "@adapttable/react/features";
 
 import { SidePanel } from "./components/SidePanel";
+
+function SidePanelSlot(props: Readonly<Omit<SidePanelChromeProps, "slots">>) {
+  return <SidePanel {...props} />;
+}
+
+const DRAWS = [
+  /* @__PURE__ */ slotRender(SIDE_PANEL, (props) => (
+    <SidePanelSlot {...props} />
+  )),
+];
 
 /**
  * A panel docked beside the table, drawn with Radix UI's own surface and tabs.
  *
  * @public
  */
-export const sidePanel = /* @__PURE__ */ createAdapterFeature(
-  core,
-  /* @__PURE__ */ slotRender(SIDE_PANEL, (props) => <SidePanel {...props} />)
-);
+export function sidePanel(options: SidePanelOptions): StaticTableFeature {
+  return extendFeature(core(options), DRAWS);
+}

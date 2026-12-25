@@ -1,20 +1,28 @@
+import type { PrintOptions } from "@adapttable/react";
 import {
-  createAdapterFeature,
+  extendFeature,
   slotRender,
+  type StaticTableFeature,
   TOOLBAR_EXTRAS,
 } from "@adapttable/react/adapter";
 import { print as core } from "@adapttable/react/features";
 
 import { PrintButton } from "./components/toolbarExtras";
 
+const DRAWS = [
+  /* @__PURE__ */ slotRender(TOOLBAR_EXTRAS, (props) => (
+    <PrintButton {...props} />
+  )),
+];
+
 /**
  * A print action, with Base UI's own toolbar button.
  *
  * @public
  */
-export const print = /* @__PURE__ */ createAdapterFeature(
-  core,
-  /* @__PURE__ */ slotRender(TOOLBAR_EXTRAS, (props) => (
-    <PrintButton {...props} />
-  ))
-);
+export function print(
+  onPrint: () => void,
+  options: PrintOptions = {}
+): StaticTableFeature {
+  return extendFeature(core(onPrint, options), DRAWS);
+}
