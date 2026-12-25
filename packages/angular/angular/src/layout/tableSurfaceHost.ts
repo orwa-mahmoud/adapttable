@@ -1024,6 +1024,8 @@ export interface TableSurfaceView<TRow> {
   readonly showActions: Signal<boolean>;
   /** Each window row's actions cell, keyed by row id. */
   readonly actionsCells: Signal<ReadonlyMap<string, RowActionsCell<TRow>>>;
+  /** What draws a row's actions, from the kit's `rowActions()` or `rowPinning()`. */
+  readonly rowActionButtons?: Type<unknown>;
   /** The kit's hint for a blocked action, when its `rowActions()` is composed. */
   readonly rowActionHint?: Type<unknown>;
   /** The grouped model, while grouping is composed. */
@@ -1202,6 +1204,10 @@ function surfaceViewFor<TRow>(
     editableCells: surface.editableCells,
     showActions: surface.showActions,
     actionsCells: surface.actionsCells,
+    rowActionButtons: featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.rowActionButtons
+    ),
     rowActionHint: featureImplementation(
       features,
       FEATURE_IMPLEMENTATIONS.rowActionHint
