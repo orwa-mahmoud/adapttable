@@ -42,4 +42,20 @@ describe("row action colours (radix)", () => {
     const entry = await screen.findByRole("menuitem", { name: "Remove" });
     expect(entry).toHaveAttribute("data-accent-color", "red");
   });
+
+  it("draws an action in any colour Radix has", () => {
+    table("buttons", "teal");
+    expect(screen.getByRole("button", { name: "Remove" })).toHaveAttribute(
+      "data-accent-color",
+      "teal"
+    );
+  });
+
+  it("keeps the table's accent for a colour Radix lacks", () => {
+    table("buttons", "chartreuse");
+    expect(screen.getByRole("button", { name: "Remove" })).not.toHaveAttribute(
+      "data-accent-color",
+      "chartreuse"
+    );
+  });
 });

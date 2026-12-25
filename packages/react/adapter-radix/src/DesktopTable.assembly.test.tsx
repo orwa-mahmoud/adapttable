@@ -94,6 +94,14 @@ const fullChrome = {
 } satisfies Partial<Omit<Parameters<typeof DataTable<Person>>[0], "mode">>;
 
 describe("DesktopTable assembly paint (Radix)", () => {
+  it("holds the selection header in place with the rest of a sticking header", () => {
+    mount({ ...fullChrome, columnLayout: undefined });
+    const selectTh = screen.getByLabelText("Select all").closest("th")!;
+    expect(selectTh.style.position).toBe("sticky");
+    expect(selectTh.style.background).toBe("var(--color-background)");
+    expect(selectTh.style.top).toBe("0px");
+  });
+
   it("shifts reorder and selection past the expand column when a start pin is active", () => {
     const { container } = mount(fullChrome);
 
