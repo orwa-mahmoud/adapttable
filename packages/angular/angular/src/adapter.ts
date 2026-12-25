@@ -367,6 +367,7 @@ export {
   AdaptMobileStructure,
 } from "./layout/mobileStructure";
 export { injectPopoverSpace } from "./layout/popoverSpace";
+export { AdaptSearchHost } from "./layout/searchHost";
 export {
   AdaptSidePanelChrome,
   AdaptSidePanelLayout,
@@ -398,6 +399,7 @@ export {
   rowActionIcon,
   rowActionItems,
 } from "./rows/rowActionIcon";
+export { AdaptRowActionsHost } from "./rows/rowActionsHost";
 export {
   injectRowMoveMenuSession,
   type RowMoveMenuSession,
@@ -738,6 +740,11 @@ export {
   coreFiltersOn,
   coreFindInTable,
   coreHeaderFilters,
+  type RowActionsDrawn,
+  rowActionsFeature,
+  type RowActionsFeatureOptions,
+  searchFeature,
+  withRowActionButtons,
   withSelectionCheckbox,
 } from "./kitFeatures";
 export type {

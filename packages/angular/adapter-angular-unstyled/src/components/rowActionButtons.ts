@@ -1,20 +1,12 @@
 /**
  * One row's actions: a strip of buttons, or a menu behind a "more" button.
  */
-import type {
-  ConfirmHandler,
-  RowAction,
-  RowActionsContext,
-  RowActionsLayout,
-  RowActionsRenderer,
-  TableLabels,
-} from "@adapttable/angular";
+import type { RowAction } from "@adapttable/angular";
 import {
   AdaptActionIcon,
+  AdaptRowActionsHost,
   FLOATING_MENU_STYLE,
   floatMenu,
-  resolveRenderer,
-  rowActionItems,
   runRowAction,
 } from "@adapttable/angular/adapter";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
@@ -22,17 +14,14 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  computed,
   ElementRef,
   inject,
   Injector,
-  input,
   type OnDestroy,
   signal,
   viewChild,
 } from "@angular/core";
 
-import type { DataTableClassNames } from "../types";
 import { placeOverlayBelowTrigger } from "./overlayPlacement";
 
 /**
@@ -47,37 +36,10 @@ import { placeOverlayBelowTrigger } from "./overlayPlacement";
   host: { style: "display: contents" },
   templateUrl: "./rowActionButtons.html",
 })
-export class AdaptRowActions<TRow> implements OnDestroy {
-  /** Minimum native control size for the mobile card surface. */
-  readonly minTargetSize = input<number>();
-  /** The row. */
-  readonly row = input.required<TRow>();
-  /** Its actions. */
-  readonly actions = input.required<readonly RowAction<TRow>[]>();
-  /** Asks before an action that declares a `confirm`. */
-  readonly confirm = input.required<ConfirmHandler>();
-  /** Resolved labels. */
-  readonly labels = input.required<Required<TableLabels>>();
-  /** A strip of buttons, or a menu. */
-  readonly layout = input<RowActionsLayout | undefined>();
-
-  /** Host override, handed the same resolved actions and confirmation gate. */
-  readonly render = input<RowActionsRenderer<TRow>>();
-  /** Class hooks shared by desktop and mobile actions. */
-  readonly classNames = input<DataTableClassNames>({});
-
-  protected readonly context = computed<RowActionsContext<TRow>>(() => ({
-    $implicit: this.row(),
-    row: this.row(),
-    actions: this.actions(),
-    confirm: this.confirm(),
-    labels: this.labels(),
-  }));
-
-  protected readonly renderer = computed(() =>
-    resolveRenderer(this.render(), this.context())
-  );
-
+export class AdaptRowActions<TRow>
+  extends AdaptRowActionsHost<TRow>
+  implements OnDestroy
+{
   private readonly menu = viewChild<ElementRef<HTMLDetailsElement>>("menu");
   /**
    * The items, from the menu's first use on: a row nobody opens builds none.
@@ -90,11 +52,8 @@ export class AdaptRowActions<TRow> implements OnDestroy {
   /** Ends the open menu's float. */
   private settle: (() => void) | undefined;
 
-  protected readonly items = computed(() =>
-    rowActionItems(this.actions(), this.row())
-  );
-
   constructor() {
+    super();
     // A reader may open a server's page before Angular listens to it: the host
     // element then already holds the open menu.
     const drawn = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement

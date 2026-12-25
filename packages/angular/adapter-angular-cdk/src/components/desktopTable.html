@@ -115,26 +115,6 @@
     <ng-container *ngTemplateOutlet="content" />
   </adapt-column-header-rename>
 </ng-template>
-<ng-template
-  #rowActions
-  let-row="row"
-  let-actions="actions"
-  let-confirm="confirm"
-  let-labels="labels"
-  let-layout="layout"
-  let-render="render"
-  let-classNames="classNames"
->
-  <adapt-row-actions
-    [row]="row"
-    [actions]="actions"
-    [confirm]="confirm"
-    [labels]="labels"
-    [layout]="layout"
-    [render]="render"
-    [classNames]="classNames"
-  />
-</ng-template>
 <adapt-desktop-structure
   [view]="view()"
   [rowKey]="rowKey()"
@@ -152,6 +132,5 @@
     resizeHandle: resizeHandle,
     headerCaption: headerCaption,
     headerRename: headerRename,
-    rowActions: rowActions,
   }"
 />

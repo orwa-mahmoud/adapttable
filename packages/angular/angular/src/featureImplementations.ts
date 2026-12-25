@@ -57,9 +57,11 @@ import type { groupHeaders } from "./grouping/groupHeaders";
 import type { groupingModel } from "./grouping/groupingModel";
 import type { groupingPanelModel } from "./grouping/groupingPanelModel";
 import type { injectGroupPaging } from "./grouping/groupPaging";
+import type { rowActionsModel } from "./rows/rowActionsModel";
 import type { injectRowPinning } from "./rows/rowPinning";
 import type { rowPinningModel } from "./rows/rowPinningModel";
 import type { rowReorderModel } from "./rows/rowReorderModel";
+import type { createSearchField } from "./searchInput";
 import type { selectionModel } from "./selection/selectionModel";
 import type { injectLazyChildren } from "./tree/lazyChildren";
 import type { injectTreeExpansion } from "./tree/treeExpansion";
@@ -254,6 +256,18 @@ export interface CardsImplementation {
 }
 
 /**
+ * What a kit draws its search box with, and what runs the box.
+ *
+ * @public
+ */
+export interface SearchImplementation {
+  /** The box over the table's committed term. */
+  readonly field: typeof createSearchField;
+  /** What draws it. Its input is `view`. */
+  readonly control: Type<unknown>;
+}
+
+/**
  * The keys a feature files its code under, and the table reads it from.
  *
  * @public
@@ -261,6 +275,8 @@ export interface CardsImplementation {
 export const FEATURE_IMPLEMENTATIONS = {
   /** The phone cards, from a kit's `cards()`. */
   cards: featureStateKey<CardsImplementation>("cards"),
+  /** The toolbar's search box, from a kit's `search()`. */
+  search: featureStateKey<SearchImplementation>("search"),
   /** The live column layout, from every feature that reads or changes it. */
   columnLayout: featureStateKey<typeof columnLayoutFor>("column-layout"),
   /** The editing controllers, from the editing features. */
@@ -293,6 +309,13 @@ export const FEATURE_IMPLEMENTATIONS = {
   groupingPanelModel: featureStateKey<typeof groupingPanelModel>(
     "grouping-panel-model"
   ),
+  /** Runs the host's row actions over the table, from `rowActions()`. */
+  rowActions: featureStateKey<typeof rowActionsModel>("row-actions"),
+  /**
+   * Draws a row's actions, from a kit's `rowActions()` and `rowPinning()`. It
+   * extends `AdaptRowActionsHost`.
+   */
+  rowActionButtons: featureStateKey<Type<unknown>>("row-action-buttons"),
   /**
    * Draws the reason a row action is blocked beside its button, from a kit's
    * `rowActions()`. Its inputs are `reason`, `button` and `item`.

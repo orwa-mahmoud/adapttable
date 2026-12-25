@@ -1,0 +1,17 @@
+<!-- Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one. -->
+@let v = view();
+<div class="input-group input-group-sm" data-adapttable-part="search-field">
+  <span
+    class="input-group-text"
+    data-adapttable-part="search-icon"
+    aria-hidden="true"
+  >
+    <svg [adaptIcon]="searchIcon"></svg>
+  </span>
+  <input
+    [attr.aria-label]="v.table.labels().search"
+    class="form-control form-control-sm"
+    data-adapttable-part="search"
+    [adaptAttrs]="v.table.searchInputAttrs()"
+  />
+</div>

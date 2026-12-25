@@ -4,6 +4,7 @@ import {
   type ConfirmHandler,
   type RowAction,
 } from "@adapttable/angular";
+import { feature } from "@adapttable/angular/features";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -39,7 +40,7 @@ export function actionsTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable, kitSelector } = kit;
-  const { bulkActions, rowActions, statusBar } = kit.features;
+  const { bulkActions, rowActions, rowPinning, statusBar } = kit.features;
   return collectConformanceTests(({ describe, it, beforeEach, afterEach }) => {
     interface Person {
       id: string;
@@ -312,9 +313,11 @@ export function actionsTests(
         composed.fixture.destroy();
         document.body.innerHTML = "";
 
-        // A feature written by hand says it with the button's own title.
+        // Beside rowPinning(), which brings the buttons alone, a feature
+        // written by hand says it with the button's own title.
         const plain = await mount([
-          { id: "mine", apply: () => ({ rowActions: actions }) },
+          rowPinning(),
+          feature("mine", { rowActions: actions }),
         ]);
         const native = blocked(plain.element);
         expect(native.title).toBe("Locked");
