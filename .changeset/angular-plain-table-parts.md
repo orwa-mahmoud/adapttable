@@ -27,3 +27,7 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   them from the kit, not from `@adapttable/angular/features`.
   `columnSelectionCheckbox()` and `selectionStats()` add no row checkboxes: add
   `selection()` where a table wants both.
+- Row action buttons and menus come with the kit's own `rowActions()` and
+  `rowPinning()`, from `@adapttable/<kit>/row-actions` and
+  `@adapttable/<kit>/row-pinning`. Import `rowPinning()` from the kit, not from
+  `@adapttable/angular/features`. `renderRowActions` needs one of the two.

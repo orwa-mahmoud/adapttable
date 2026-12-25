@@ -9,8 +9,6 @@ import {
   ViewEncapsulation,
 } from "@angular/core";
 
-import { AdaptRowActions } from "./rowActionButtons";
-
 /**
  * The phone card list. Layout comes from `AdaptMobileStructure`; this
  * kit fills the slots and keeps its own card styles.
@@ -19,7 +17,7 @@ import { AdaptRowActions } from "./rowActionButtons";
  */
 @Component({
   selector: "adapt-mobile-cards",
-  imports: [AdaptMobileStructure, AdaptRowActions, NgTemplateOutlet],
+  imports: [AdaptMobileStructure, NgTemplateOutlet],
   templateUrl: "./mobileCards.html",
   styleUrl: "./mobileCards.css",
   encapsulation: ViewEncapsulation.None,

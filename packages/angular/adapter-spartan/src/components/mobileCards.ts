@@ -10,7 +10,6 @@ import {
 } from "@angular/core";
 
 import { HLM_CARD } from "../helm/controls";
-import { AdaptRowActions } from "./rowActionButtons";
 
 /**
  * The phone card list. Layout comes from `AdaptMobileStructure`; this
@@ -20,7 +19,7 @@ import { AdaptRowActions } from "./rowActionButtons";
  */
 @Component({
   selector: "adapt-mobile-cards",
-  imports: [AdaptMobileStructure, AdaptRowActions, HLM_CARD, NgTemplateOutlet],
+  imports: [AdaptMobileStructure, HLM_CARD, NgTemplateOutlet],
   templateUrl: "./mobileCards.html",
   styleUrl: "./mobileCards.css",
   encapsulation: ViewEncapsulation.None,
