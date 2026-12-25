@@ -38,7 +38,6 @@ const base = {
   data: rows,
   columns,
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
   forceMobile: false,
 };

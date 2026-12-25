@@ -69,7 +69,6 @@ describe("Naive filtering in Node SSR", () => {
             data: [{ name: "Ada" }],
             columns: [{ key: "name" }],
             rowKey: (row) => row.name,
-            urlSync: false,
             forceMobile: mobile,
             features: [
               cards(),

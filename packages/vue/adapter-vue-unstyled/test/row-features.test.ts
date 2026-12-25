@@ -39,7 +39,6 @@ it.each([false, true])(
           ],
           forceMobile,
           searchable: false,
-          urlSync: false,
         }),
     });
     app.mount(root);

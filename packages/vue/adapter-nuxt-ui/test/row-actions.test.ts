@@ -35,7 +35,6 @@ function table(options: {
       data,
       columns: [{ key: "name", header: "Name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       searchable: false,
       forceMobile: options.mobile ?? false,
       rowActionsLayout: options.layout,
@@ -176,7 +175,6 @@ describe("Nuxt UI row actions", () => {
         data,
         columns: [{ key: "name", header: "Name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         searchable: false,
         forceMobile: false,
         rowActionsLayout: "menu",
@@ -211,7 +209,6 @@ describe("Nuxt UI row actions", () => {
           data,
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile: false,
           features: [feature()],
         })

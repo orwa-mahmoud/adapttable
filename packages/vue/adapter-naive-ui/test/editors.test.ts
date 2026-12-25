@@ -21,7 +21,6 @@ function fixture(column: ColumnDef<Row>, value: unknown = "a") {
       data: [current],
       columns: [column],
       rowKey: (item) => item.id,
-      urlSync: false,
       forceMobile: false,
       features: [editing<Row>(commit)],
     })
@@ -227,7 +226,6 @@ it("rejects stale custom callbacks through KeepAlive deactivation, row replaceme
         data: rows.value,
         columns,
         rowKey: (item) => item.id,
-        urlSync: false,
         features: [editing<Row>(commit)],
       })
   );
@@ -263,7 +261,6 @@ it("does not commit a pending validation after the table unmounts", async () => 
       data: [row],
       columns,
       rowKey: (item) => item.id,
-      urlSync: false,
       features: [editing<Row>(commit, { validateRow: () => pending.promise })],
     })
   );

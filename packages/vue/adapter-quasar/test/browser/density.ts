@@ -45,7 +45,6 @@ const app = createApp(
           },
           forceMobile: mobile,
           dir,
-          urlSync: false,
           searchable: false,
           paginationMode: "paged",
           defaults: { limit: 1 },

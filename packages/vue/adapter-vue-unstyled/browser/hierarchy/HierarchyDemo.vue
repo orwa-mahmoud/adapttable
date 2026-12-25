@@ -54,7 +54,6 @@ const rowKey = (row: Person) => row.id;
         :columns="columns"
         :row-key="rowKey"
         :features="[search(), ...grouped]"
-        :url-sync="false"
         :dir="rtl ? 'rtl' : 'ltr'"
         table-label="Grouped people"
       />
@@ -65,7 +64,6 @@ const rowKey = (row: Person) => row.id;
         :columns="columns"
         :row-key="rowKey"
         :features="[search(), ...hierarchy]"
-        :url-sync="false"
         :dir="rtl ? 'rtl' : 'ltr'"
         table-label="People hierarchy"
       />

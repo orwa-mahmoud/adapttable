@@ -179,7 +179,6 @@ export const ViewControlsFixture = defineComponent(
       data: [{ id: "a", name: "Ada" }],
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       features: [
         nativeDensity(),
         nativeFullscreen(),

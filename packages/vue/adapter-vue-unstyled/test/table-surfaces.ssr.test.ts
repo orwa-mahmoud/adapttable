@@ -23,7 +23,6 @@ describe("table surfaces without browser globals", () => {
               forceMobile,
               isLoading: true,
               skeletonRows: 2,
-              urlSync: false,
             }),
         })
       );

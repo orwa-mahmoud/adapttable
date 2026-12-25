@@ -43,7 +43,6 @@ function fixture(mobile: boolean, dir: "ltr" | "rtl", accept: boolean) {
         data: [{ id: "ada", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         forceMobile: mobile,
         density: density.value,
         onDensityChange: changed,

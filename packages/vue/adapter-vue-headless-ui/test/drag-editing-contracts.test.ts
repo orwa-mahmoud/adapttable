@@ -34,7 +34,6 @@ const base: DataTableProps<Row> = {
   data: rows,
   columns: [{ key: "team", groupable: true }],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 const stops: (() => void)[] = [];

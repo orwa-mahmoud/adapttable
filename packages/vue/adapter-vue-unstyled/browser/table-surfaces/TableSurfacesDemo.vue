@@ -154,7 +154,6 @@ const summaryRow = aggregate<Row>({ amount: "sum" });
       :is-loading="loading"
       :skeleton-rows="3"
       :row-actions-layout="menu ? 'menu' : 'buttons'"
-      :url-sync="false"
       :search-debounce-ms="0"
       table-label="People"
     >

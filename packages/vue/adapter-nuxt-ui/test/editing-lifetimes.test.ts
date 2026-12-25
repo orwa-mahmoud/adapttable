@@ -131,7 +131,6 @@ describe("Nuxt editor native ownership and retirement", () => {
                   },
                 ],
                 rowKey: (row) => row.id,
-                urlSync: false,
                 forceMobile: false,
                 searchable: false,
                 features: [editing<Row>(save)],

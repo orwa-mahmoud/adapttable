@@ -24,7 +24,6 @@ describe("native view-controls server rendering", () => {
               rowKey: (row) => row.id,
               defaultDensity: density,
               labels: { density: label, savedViews: label },
-              urlSync: false,
               searchable: false,
               dir: "rtl",
               forceMobile: true,

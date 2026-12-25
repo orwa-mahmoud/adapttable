@@ -45,7 +45,6 @@ function fixture(extra: Partial<DataTableProps<Row>> = {}) {
     data,
     columns: [{ key: "name" }],
     rowKey: (row) => row.id,
-    urlSync: false,
     searchable: false,
     forceMobile: false,
     features: [cards(), findInTable({ button: true })],

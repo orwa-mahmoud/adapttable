@@ -56,21 +56,18 @@ const batch = [
     :columns="columns"
     :row-key="(item: Row) => item.id"
     :features="cell"
-    :url-sync="false"
   />
   <DataTable
     :data="rows"
     :columns="columns"
     :row-key="(item: Row) => item.id"
     :features="row"
-    :url-sync="false"
   />
   <DataTable
     :data="rows"
     :columns="columns"
     :row-key="(item: Row) => item.id"
     :features="batch"
-    :url-sync="false"
   />
   <output>{{ last }}</output>
 </template>

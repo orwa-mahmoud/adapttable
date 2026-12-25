@@ -39,7 +39,6 @@ const base: DataTableProps<Row> = {
   data: rows,
   columns,
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 async function settle() {

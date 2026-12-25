@@ -31,7 +31,6 @@ function table(feature: TableFeature<Row>) {
         { key: "price", header: "Price", editable: true },
       ],
       rowKey: (item) => item.id,
-      urlSync: false,
       features: [
         extendFeature(feature, [
           slotRender(editableCellSlotKey<Row>(), (props) => {

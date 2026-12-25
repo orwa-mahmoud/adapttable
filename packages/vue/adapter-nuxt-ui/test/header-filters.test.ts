@@ -125,7 +125,6 @@ it("filters the genuine table through the anchored header surface and restores i
       data: rows,
       columns: [{ key: "name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
       searchable: false,
       dir: "rtl",

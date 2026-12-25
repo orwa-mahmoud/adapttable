@@ -209,7 +209,6 @@ describe("shadcn managed Columns", () => {
             columns,
             rowKey: (row) => row.id,
             searchable: false,
-            urlSync: false,
             features: [columnMenu()],
           }),
       })

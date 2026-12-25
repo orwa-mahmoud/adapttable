@@ -4,12 +4,13 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import type { BulkAction } from "@adapttable/vue";
-import type {
-  bulkActions,
-  cards,
-  filters,
-  rowActions,
-  selection,
+import {
+  type bulkActions,
+  type cards,
+  type filters,
+  type rowActions,
+  type selection,
+  urlState,
 } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 
@@ -112,9 +113,10 @@ export function surfaceStateTests(
     it("offers to clear the filters when nothing matched, and brings the rows back", async () => {
       const urlAdapter = createMemoryAdapter("f_name=zzz");
       const { root, change } = await mount({
-        urlSync: true,
-        urlAdapter,
-        features: [kit.filters([{ key: "name", type: "text", label: "Name" }])],
+        features: [
+          urlState({ adapter: urlAdapter }),
+          kit.filters([{ key: "name", type: "text", label: "Name" }]),
+        ],
       });
       expect(find(root, part("empty")).getAttribute("role") ?? "status").toBe(
         "status"
@@ -144,10 +146,8 @@ export function surfaceStateTests(
     it("turns the phone's sort around", async () => {
       const urlAdapter = createMemoryAdapter("sortBy=name&sortDir=asc");
       const { root } = await mount({
-        features: [kit.cards()],
+        features: [urlState({ adapter: urlAdapter }), kit.cards()],
         forceMobile: true,
-        urlSync: true,
-        urlAdapter,
       });
       expect(rowIds(root)).toEqual(NAMES);
       find(root, part("sort-direction")).click();

@@ -43,7 +43,6 @@ export function summaryCardTests(
             data: [{ id: "a", name: "Ada", score: 3 }],
             columns: [{ key: "name" }, { key: "score" }],
             rowKey: (row: { id: string }) => row.id,
-            urlSync: false,
             features: [kit.cards()],
             forceMobile: true,
             summaryRow: () => ({ score: 3 }),

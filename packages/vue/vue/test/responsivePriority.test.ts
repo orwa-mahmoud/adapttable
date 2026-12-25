@@ -66,7 +66,6 @@ function tableInBox(start: number, declared = columns) {
         rowKey: (row) => row.id,
         features: [cards()],
         forceMobile,
-        urlSync: false,
       });
       shell = table;
       const slots = { SortButton: () => null, SelectionCheckbox: () => null };

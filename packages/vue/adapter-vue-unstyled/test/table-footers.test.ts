@@ -49,7 +49,6 @@ const defaults: DataTableProps<Row> = {
   columns,
   features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   paginationMode: "paged",
   searchDebounceMs: 0,
 };

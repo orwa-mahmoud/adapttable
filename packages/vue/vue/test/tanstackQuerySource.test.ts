@@ -83,7 +83,6 @@ function mountQueryTable(mode: "paged" | "infinite" = "paged") {
           rowKey: (row) => row.id,
           forceMobile: false,
           searchable: false,
-          urlSync: false,
         });
     },
   });

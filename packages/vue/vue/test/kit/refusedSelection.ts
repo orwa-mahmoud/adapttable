@@ -136,7 +136,6 @@ export function refusedSelectionTests(
                 ],
                 rowKey: (row: Row) => row.id,
                 forceMobile: mobile,
-                urlSync: false,
                 features: [kit.cards(), features],
               });
           },

@@ -20,7 +20,6 @@ function app(mobile: boolean) {
       columns: [{ key: "name", header: "Name" }],
       rowKey: (row) => row.id,
       forceMobile: mobile,
-      urlSync: false,
       dir: "rtl",
       tableLabel: "Team records",
     })

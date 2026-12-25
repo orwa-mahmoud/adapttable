@@ -23,7 +23,6 @@ function mount(initial: Partial<DataTableProps<Row>> = {}) {
     columns: [{ key: "name", sortable: true }, { key: "score" }],
     features: [search()],
     rowKey: (row) => row.id,
-    urlSync: false,
     paginationMode: "paged",
     ...initial,
   });

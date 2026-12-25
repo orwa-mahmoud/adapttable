@@ -106,7 +106,6 @@ describe("Quasar binding feature fills", () => {
         density: "compact",
         onDensityChange: callback,
         forceMobile: false,
-        urlSync: false,
         searchable: false,
       },
     });

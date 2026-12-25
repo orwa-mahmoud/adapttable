@@ -93,7 +93,6 @@ function fixture(
   const props = shallowRef<DataTableProps<Row>>({
     columns,
     rowKey: (row) => row.id,
-    urlSync: false,
     searchable: false,
     forceMobile: false,
     features: [

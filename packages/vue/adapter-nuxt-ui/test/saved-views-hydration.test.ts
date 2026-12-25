@@ -30,7 +30,6 @@ it("hydrates native panel and toolbar controls in place and maintains the disclo
             data: [{ id: "a" }],
             columns: [{ key: "id" }],
             rowKey: (row) => row.id,
-            urlSync: false,
             forceMobile: false,
             features: [
               savedViews({ storageKey: "nuxt-hydration", storage: null }),

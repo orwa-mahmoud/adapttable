@@ -11,6 +11,7 @@ import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 import type * as TableStoreModule from "../../../shared/core/src/state/tableStore";
 import { columnLayout, selection } from "../src/features/headlessFactories";
 import { rowPinning } from "../src/features/rowPinning";
+import { urlState } from "../src/features/urlState";
 import {
   DesktopTableChrome,
   type TableChromeSlots,
@@ -86,9 +87,9 @@ describe("a Vue table render", () => {
             data: rows,
             columns,
             rowKey,
-            urlAdapter: adapter,
             defaults: { limit: limit.value },
             features: [
+              urlState({ adapter: adapter }),
               columnLayout(),
               selection({ selectedIds: selectedIds.value }),
               rowPinning(),

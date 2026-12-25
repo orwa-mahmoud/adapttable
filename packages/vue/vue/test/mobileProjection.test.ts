@@ -72,7 +72,6 @@ describe("the card projection", () => {
             data: data.value,
             columns,
             rowKey: (row) => row.id,
-            urlSync: false,
             features: [cards()],
             forceMobile: mobile,
             defaults: { limit: 50 },
@@ -128,7 +127,6 @@ describe("the card projection", () => {
               ],
               columns,
               rowKey: (row) => row.id,
-              urlSync: false,
               forceMobile: mobile,
               features: [cards(), features],
             }));

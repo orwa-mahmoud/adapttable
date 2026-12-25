@@ -6,6 +6,7 @@ import type { createAdapterSearchFeature } from "@adapttable/vue/adapter";
 import {
   type cards,
   type CustomLayoutView,
+  urlState,
   views,
 } from "@adapttable/vue/features";
 import { expect } from "vitest";
@@ -91,9 +92,9 @@ export function viewsTests(kit: VueViewsKit): readonly ConformanceTest[] {
             data: ROWS,
             columns: COLUMNS,
             rowKey: (row: Row) => row.id,
-            urlAdapter: memorySearch(search),
             forceMobile: false,
             features: [
+              urlState({ adapter: memorySearch(search) }),
               kit.cards(),
               kit.search(),
               views<Row>({

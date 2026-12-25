@@ -17,12 +17,14 @@ import { resizableColumns } from "./resizable-columns";
 import { savedViews } from "./saved-views";
 import { search } from "./search";
 import { statusBar } from "./status-bar";
+import { urlState } from "./url-state";
 
 /** This kit's standard features. @public */
 export const standardFeatures = /* @__PURE__ */ createKitStandardFeatures(
   () => ({
     cards,
     search,
+    urlState,
     columnMenu,
     densityChooser,
     exportCsv,

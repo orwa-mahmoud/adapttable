@@ -407,7 +407,6 @@ it("uses one live saved-view model through DataTable and an RTL managed menu", a
       columns: [{ key: "id", header: "ID" }],
       rowKey: (row) => row.id,
       features,
-      urlSync: false,
       forceMobile: false,
       dir: "rtl",
       classNames: {
@@ -549,7 +548,6 @@ it("server-renders genuine empty and populated panels and a closed toolbar witho
           data: [],
           columns: [{ key: "id", header: "ID" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           features: [savedViews({ storageKey: "ssr", storage: null })],
         }),
         slots.Input({

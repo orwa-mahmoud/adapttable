@@ -173,7 +173,6 @@ describe("native filter browser focus contract", () => {
         data: [{ id: "1", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         features: [filters<Row>([{ key: "name", type: "text" }])],
       })
     );
@@ -200,7 +199,6 @@ describe("native filter browser focus contract", () => {
         data: [{ id: "1", name: "Ada" }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         features: [
           filters<Row>([{ key: "name", type: "text" }], { mode: "drawer" }),
         ],

@@ -176,7 +176,6 @@ describe("Element Plus native target ref ownership", () => {
           rowKey: (row) => row.id,
           features: [cards()],
           forceMobile: true,
-          urlSync: false,
         }));
         return () =>
           h(MobileCardsChrome<Row>, {

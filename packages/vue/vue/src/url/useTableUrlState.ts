@@ -1,17 +1,12 @@
 import {
   createMemoryAdapter,
-  getHistoryAdapter,
   type ResolvedPaginationMode,
   type TableViewState,
   type TableViewStateConfig,
   type TableViewStore,
   type UrlStateAdapter,
 } from "@adapttable/core";
-import {
-  createTableViewStore,
-  resolveUrlAdapter,
-  type TableStore,
-} from "@adapttable/core/binding";
+import { resolveUrlAdapter, type TableStore } from "@adapttable/core/binding";
 import {
   computed,
   type MaybeRefOrGetter,
@@ -23,6 +18,7 @@ import {
 
 import { type MaybeRefOrGetterOptional, requireScope } from "../store";
 import { injectTableStore } from "../tableStore";
+import { createUrlViewStores } from "./urlViewStores";
 import { useViewStoreProjection } from "./viewStateProjection";
 
 /** Reactive URL configuration. Callback fields are never getter inputs. @public */
@@ -83,10 +79,9 @@ export function useTableUrlStateFor(
   const options = computed(() => toValue(input));
   const enclosing = injectTableStore();
   const local = createMemoryAdapter();
-  const stores = new Map<
-    UrlStateAdapter,
-    Map<string | undefined, TableViewStore>
-  >();
+  const { storeFor } = createUrlViewStores(
+    () => options.value.store ?? enclosing
+  );
   /** Which URL and namespace the state lives in. */
   const adapter = computed(() =>
     resolveUrlAdapter(
@@ -99,33 +94,6 @@ export function useTableUrlStateFor(
     const requestedKey = toValue(options.value.urlKey);
     return requestedKey === "" ? undefined : requestedKey;
   });
-  /** The store for a URL and namespace, created the first time it is asked for. */
-  const storeFor = (
-    url: UrlStateAdapter,
-    key: string | undefined
-  ): TableViewStore => {
-    let namespaces = stores.get(url);
-    if (!namespaces) {
-      namespaces = new Map();
-      stores.set(url, namespaces);
-    }
-    let store = namespaces.get(key);
-    if (!store) {
-      store = createTableViewStore(
-        {
-          adapter: url,
-          urlKey: key,
-          // The browser's own address is one the server did not know.
-          serverSearch: () =>
-            url === getHistoryAdapter() ? "" : url.getSearch(),
-        },
-        {},
-        { store: options.value.store ?? enclosing }
-      );
-      namespaces.set(key, store);
-    }
-    return store;
-  };
   // A store is created where state may change, never while a computed is
   // evaluated: creating one sets up its state.
   const current = shallowRef(storeFor(adapter.value, namespace.value));

@@ -96,7 +96,6 @@ describe("Vuestic UI canonical public entries", () => {
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
           forceMobile: mobile,
-          urlSync: false,
           searchable: false,
           defaults: { limit: 120 },
           paginationMode: "infinite",

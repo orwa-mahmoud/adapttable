@@ -19,13 +19,11 @@ it.each([false, true])(
       columns: [{ key: "name", header: "Name" }],
       rowKey: (row: { id: string }) => row.id,
       forceMobile: mobile,
-      urlSync: false,
       searchable: false,
       features: [
         cards(),
         cellNavigation(),
         columnSelectionCheckbox(),
-        selection(),
         findInTable({ button: true }),
         selectionStats(),
         statusBar(),

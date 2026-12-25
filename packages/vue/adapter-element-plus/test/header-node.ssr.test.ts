@@ -29,7 +29,6 @@ describe("Element Plus header filter Node SSR", () => {
             data: rows,
             columns: [{ key: "name" }],
             rowKey: (row) => row.name,
-            urlSync: false,
             forceMobile: false,
             features: [
               filters<Row>([{ key: "name", type: "text" }]),

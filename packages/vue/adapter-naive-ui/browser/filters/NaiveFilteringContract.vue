@@ -100,7 +100,6 @@ const features = [
           :labels="rtl ? ar : undefined"
           :dir="rtl ? 'rtl' : 'ltr'"
           :force-mobile="query.has('mobile') ? true : undefined"
-          :url-sync="false"
         />
       </NCard>
       <NCard v-bind="portfolioAttrs" :title="text.revenue">

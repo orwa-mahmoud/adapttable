@@ -62,7 +62,6 @@ it("remeasures the real list margin on window resize and surrounding layout chan
         })),
         columns: [{ key: "id" }],
         rowKey: (row) => row.id,
-        urlSync: false,
         defaults: { limit: 100 },
         paginationMode: "infinite",
         features: [virtualize()],
@@ -140,7 +139,6 @@ it.each(["selection-header", "expand-header"])(
           columnWidths: { start: 100, a: 100, b: 100, end: 100 },
           defaultColumnLayout: { pinned: { start: "start", end: "end" } },
           dir: rtl.value ? "rtl" : "ltr",
-          urlSync: false,
           features: [
             columnLayout(),
             virtualize({ maxHeight: 240, virtualizeColumns: true }),

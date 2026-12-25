@@ -84,7 +84,6 @@ export function lazyRowActionsTests(
             rowKey: (row: Row) => row.id,
             features: [kit.cards(), features],
             forceMobile,
-            urlSync: false,
           }),
       });
       kit.install?.(app);

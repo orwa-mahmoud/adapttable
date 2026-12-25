@@ -36,7 +36,6 @@ export function statusBarRangeTests(
             ],
             columns: [{ key: "name", header: "Name" }],
             rowKey: (row: { id: string }) => row.id,
-            urlSync: false,
             forceMobile: false,
             features,
           }),

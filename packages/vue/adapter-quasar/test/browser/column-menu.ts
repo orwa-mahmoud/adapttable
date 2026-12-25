@@ -52,7 +52,6 @@ const Table = defineComponent(
         { key: "amount", header: "Amount", renameable: true },
       ],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: mobile.value,
       dir: dir.value,
       features: [cards(), columnMenu(), fullscreen(), choice],

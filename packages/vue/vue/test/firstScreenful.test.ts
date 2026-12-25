@@ -98,7 +98,6 @@ function tableComponent(read: () => readonly Row[], extra: Extra = {}) {
       const shell = useDataTableShell<Row>(() => ({
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         paginationMode: "infinite",
         defaults: { limit: PAGE },
         forceMobile: false,

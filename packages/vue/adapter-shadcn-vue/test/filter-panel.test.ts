@@ -107,7 +107,6 @@ function table(
       ],
       rowKey: (row) => row.id,
       features: [cards(), filters(defs, { mode, tree: true })],
-      urlSync: false,
       forceMobile: false,
       ...extra,
     })
@@ -121,7 +120,6 @@ describe("shadcn full filter panel", () => {
         data,
         columns: [{ key: "name" }],
         rowKey: (row) => row.id,
-        urlSync: false,
       })
     );
     expect(absent.root.querySelector(part("filters-button"))).toBeNull();
@@ -375,7 +373,6 @@ describe("shadcn full filter panel", () => {
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
           features: features.value,
-          urlSync: false,
         })
       );
       get<HTMLButtonElement>(root, part("filters-button")).click();
@@ -405,7 +402,6 @@ describe("shadcn full filter panel", () => {
             columns: [{ key: "name" }],
             rowKey: (row) => row.id,
             features: [filters(defs, { mode: "drawer" })],
-            urlSync: false,
           }),
       })
     );

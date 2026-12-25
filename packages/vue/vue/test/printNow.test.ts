@@ -28,7 +28,6 @@ it.each([
           data: ROWS,
           columns: [{ key: "id" }],
           rowKey: (row) => row.id,
-          urlSync: false,
           forceMobile,
           paginationMode: "infinite",
           defaults: { limit: ROWS.length },

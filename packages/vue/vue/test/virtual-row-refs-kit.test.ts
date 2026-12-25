@@ -81,7 +81,6 @@ async function mount(features: readonly TableFeature<Row>[]) {
           forceMobile: false,
           defaults: { limit: 30 },
           paginationMode: "infinite",
-          urlSync: false,
           features,
         });
         const surface = (node: unknown) => {

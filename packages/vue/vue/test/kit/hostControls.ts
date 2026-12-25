@@ -4,7 +4,12 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import type { createAdapterSearchFeature } from "@adapttable/vue/adapter";
-import type { cards, filters, savedViews } from "@adapttable/vue/features";
+import {
+  type cards,
+  type filters,
+  type savedViews,
+  urlState,
+} from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 import { h } from "vue";
 
@@ -119,9 +124,8 @@ export function hostControlTests(
     it("draws the app's chip beside the filters', in the app's words, and takes each away", async () => {
       const onRemove = vi.fn();
       const root = await mount({
-        urlSync: true,
-        urlAdapter: createMemoryAdapter("f_name=Ada"),
         features: [
+          urlState({ adapter: createMemoryAdapter("f_name=Ada") }),
           kit.filters([{ key: "name", type: "text", label: "Name" }], {
             extraChips: [{ key: "mine", label: "Only mine", onRemove }],
             filterLabels: { name: (value) => `Called ${String(value)}` },
@@ -146,9 +150,10 @@ export function hostControlTests(
       const storage = memoryStorage([]);
       const urlAdapter = createMemoryAdapter("q=Ada");
       const root = await mount({
-        urlSync: true,
-        urlAdapter,
-        features: [kit.savedViews({ storageKey: KEY, storage })],
+        features: [
+          urlState({ adapter: urlAdapter }),
+          kit.savedViews({ storageKey: KEY, storage }),
+        ],
       });
       expect(rowIds(root)).toEqual(["Ada"]);
       await press("views-button");

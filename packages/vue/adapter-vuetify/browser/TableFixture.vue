@@ -209,7 +209,6 @@ const features = [
           :features="features"
           :density="density"
           :row-key="(row) => row.id"
-          :url-sync="false"
           :search-debounce-ms="0"
           :dir="rtl ? 'rtl' : 'ltr'"
           :class-names="{ root: decorated ? 'decorated' : undefined }"

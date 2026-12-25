@@ -50,7 +50,6 @@ function table(features: readonly TableFeature<Row>[] = []) {
       data: data.value,
       columns: [{ key: "id" }, { key: "team" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
     }))
   )!;

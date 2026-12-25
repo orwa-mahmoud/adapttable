@@ -70,7 +70,6 @@ const rowKey = (person: Person) => person.id;
     :columns="columns"
     :row-key="rowKey"
     :features="features"
-    :url-sync="false"
     :force-mobile="true"
     dir="rtl"
     :class-names="{

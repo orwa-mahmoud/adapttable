@@ -45,7 +45,6 @@ function fixture(extra: Partial<DataTableProps<Row>>) {
     rowKey: (row) => row.id,
     searchable: false,
     forceMobile: false,
-    urlSync: false,
     ...extra,
   });
   const change = vi.fn<(value: ColumnLayoutState) => void>();

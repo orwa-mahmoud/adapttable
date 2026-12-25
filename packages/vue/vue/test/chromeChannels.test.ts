@@ -233,7 +233,6 @@ it("renders optional editing, filter, resize and row-action channels on semantic
     data,
     columns: columns.map((column) => ({ ...column, editable: true })),
     rowKey: (row) => row.id,
-    urlSync: false,
     features: [cards(), ...features.value],
     forceMobile: mobile,
   }));
@@ -322,7 +321,6 @@ it("renders projected groups, pads, extras and summary rows in desktop/mobile wi
     data,
     columns,
     rowKey: (row) => row.id,
-    urlSync: false,
     forceMobile: mobile,
     features: [
       cards(),
@@ -352,7 +350,6 @@ it("uses required adapter group buttons and keeps custom headers out of nested s
     features: [selection(), collapsibleColumnGroups()],
     data,
     rowKey: (row) => row.id,
-    urlSync: false,
     columns: [
       {
         header: "Person",
@@ -434,7 +431,6 @@ it("rejects missing mandatory controls and hides noncollapsible group buttons", 
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
     })
   );
   if (!shell) throw new Error("missing shell");
@@ -454,7 +450,6 @@ it("provides real density updates and typed toolbar renders while retaining cont
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       density: controlled,
       onDensityChange: changed,
       features: [
@@ -501,7 +496,6 @@ it("provides real density updates and typed toolbar renders while retaining cont
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
     })
   );
   if (!local) throw new Error("missing shell");
@@ -543,7 +537,6 @@ it("routes confirmation through the adapter and keeps toolbar history callbacks 
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       confirm: confirm.value,
       features: [
         {

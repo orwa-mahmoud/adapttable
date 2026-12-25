@@ -21,6 +21,7 @@ export default defineConfig({
     "src/multi-sort.ts",
     "src/cards.ts",
     "src/search.ts",
+    "src/url-state.ts",
     "src/fit-columns.ts",
     "src/row-pinning.ts",
     "src/pinned-summary-rows.ts",

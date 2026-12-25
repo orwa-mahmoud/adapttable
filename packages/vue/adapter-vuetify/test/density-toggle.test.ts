@@ -63,7 +63,6 @@ const base = {
   data: [{ id: "ada", name: "Ada" }],
   columns: [{ key: "name", header: "Name" }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
   features: [densityChooser()],
 };

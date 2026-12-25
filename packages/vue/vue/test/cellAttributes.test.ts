@@ -52,7 +52,6 @@ function mountTable(features: readonly TableFeature<Row>[] = []) {
           columns,
           rowKey: (row) => row.id,
           features: [columnLayout(), ...features],
-          urlSync: false,
           forceMobile: false,
           isCellFlashing: (id: string, key: string) =>
             changed.value === `${id}:${key}`,

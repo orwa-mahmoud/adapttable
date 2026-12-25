@@ -17,7 +17,6 @@ it.each([false, true])(
         { key: "name", header: "Name" },
       ],
       rowKey: (row: { id: string }) => row.id,
-      urlSync: false,
       forceMobile,
       dir: "rtl" as const,
       features: [cards(), groupingPanel(["team"], { onGroupByChange: notify })],

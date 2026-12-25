@@ -39,7 +39,6 @@ const base: DataTableProps<Row> = {
   columns,
   features: [search()],
   rowKey: (row) => row.id,
-  urlSync: false,
   forceMobile: false,
 };
 const cleanup: (() => void)[] = [];

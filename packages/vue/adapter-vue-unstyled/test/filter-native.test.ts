@@ -225,7 +225,6 @@ describe("native filter controls", () => {
         data: rows,
         columns: [{ key: "name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         dir: "rtl",
         features: [
           search(),
@@ -405,7 +404,6 @@ describe("native filter surface and extra control branches", () => {
         data: rows,
         columns: [{ key: "name" }],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         labels: { filtersDone: "Fertig", clearAll: "Leeren" },
         features: [
           search(),

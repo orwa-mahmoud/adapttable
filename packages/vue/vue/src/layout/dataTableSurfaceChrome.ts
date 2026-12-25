@@ -16,6 +16,7 @@ import {
 import { type Attrs, type ElementRef, elementRef } from "../attrs";
 import { missingCardSlot } from "../features/missingCards";
 import { missingRowProps } from "../features/missingRowProps";
+import { missingUrlState } from "../features/missingUrlState";
 import { renderFeatureSlot } from "../features/tableFeature";
 import { drawsSomething } from "../features/toolbarEntries";
 import { plainEmpty, plainError } from "../onDemand/plainStates";
@@ -443,6 +444,7 @@ export const DataTableSurfaceChrome = /* @__PURE__ */ Object.assign(
         throw new Error(
           `AdaptTable: DataTableSurfaceChrome requires the ${name} slot.`
         );
+    devWarn(() => missingUrlState(context.attrs, shell.features.value));
     if (!shell.slotFills.value.has(CARDS_BODY.id))
       devWarn(() => missingCardSlot(content.card));
     devWarn(() => missingRowProps(context.attrs));

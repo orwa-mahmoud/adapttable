@@ -19,7 +19,6 @@ it("builds the headers once for every step of a scroll", () => {
       ],
       columns: [{ key: "name", header: "Name" }],
       rowKey: (row) => row.id,
-      urlSync: false,
       forceMobile: false,
     })
   )!;

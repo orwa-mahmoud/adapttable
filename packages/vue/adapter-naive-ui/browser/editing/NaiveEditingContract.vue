@@ -82,7 +82,6 @@ const features = computed(() => [
       :row-key="(row) => row.id"
       :features="features"
       :force-mobile="mobile"
-      :url-sync="false"
       dir="rtl"
     />
   </NConfigProvider>

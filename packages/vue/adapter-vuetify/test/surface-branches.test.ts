@@ -65,7 +65,6 @@ const base = {
   data,
   columns: [{ key: "name", header: "Name", sortable: true }],
   rowKey: (row: Row) => row.id,
-  urlSync: false,
   searchable: false,
   forceMobile: false,
 };

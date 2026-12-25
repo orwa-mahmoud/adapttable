@@ -29,7 +29,6 @@ describe("BootstrapVue Next row surface Node SSR", () => {
             columns: [{ key: "name" }],
             rowKey: (row) => row.id,
             forceMobile: mobile,
-            urlSync: false,
             features: [
               cards(),
               rowPinning({

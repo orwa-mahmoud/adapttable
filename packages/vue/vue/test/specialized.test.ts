@@ -534,7 +534,6 @@ describe("reorder and final body windows", () => {
           rowKey: (row) => row.id,
           columns: [{ key: "score" }],
           features: [feature],
-          urlSync: false,
         })
       )
     );
@@ -568,7 +567,6 @@ describe("reorder and final body windows", () => {
             ),
           ],
           fitColumns,
-          urlSync: false,
         })
       )
     );
@@ -613,7 +611,6 @@ describe("reorder and final body windows", () => {
               ]
             ),
           ],
-          urlSync: false,
         }))
       )
     );
@@ -634,7 +631,6 @@ describe("reorder and final body windows", () => {
           rowKey: (row) => row.id,
           columns: [{ key: "score" }],
           features: [virtualize(false)],
-          urlSync: false,
         })
       )
     );

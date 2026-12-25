@@ -261,7 +261,6 @@ describe("shared grouping Chrome controls", () => {
               ]
             ),
           ],
-          urlSync: false,
         })
       )
     );
@@ -314,7 +313,6 @@ describe("shared grouping Chrome controls", () => {
           columns,
           rowKey: (row) => row.id,
           features: [feature],
-          urlSync: false,
         })
       )
     );
@@ -388,7 +386,6 @@ describe("shared grouping Chrome controls", () => {
               ),
             ]),
           ],
-          urlSync: false,
         })
       )
     );
@@ -415,7 +412,6 @@ describe("shared grouping Chrome controls", () => {
           columns,
           rowKey: (row) => row.id,
           features: [feature],
-          urlSync: false,
         })
       )
     );
@@ -523,7 +519,6 @@ describe("shared virtualized structure", () => {
           rowKey: (row) => row.id,
           columns: many,
           features: [virtualize(false)],
-          urlSync: false,
         })
       )
     );
@@ -563,7 +558,6 @@ describe("shared virtualized structure", () => {
           rowKey: (row) => row.id,
           columns,
           features: [cellSpan<Row>(() => ({ colSpan: 2 })), virtualize(false)],
-          urlSync: false,
         })
       )
     );
@@ -640,7 +634,6 @@ describe("shared virtualized structure", () => {
               group: [index < 15 ? "First" : "Last"],
             })),
           ],
-          urlSync: false,
           ...options,
         })
       )
@@ -757,7 +750,6 @@ describe("shared virtualized structure", () => {
             forceMobile: mobile,
             defaults: { limit: 100 },
             paginationMode: "infinite",
-            urlSync: false,
             features: [
               cards(),
               enabled.value
@@ -848,7 +840,6 @@ describe("neutral row move menu binding", () => {
               ]
             ),
           ],
-          urlSync: false,
         })
       )
     );
@@ -900,7 +891,6 @@ describe("neutral row move menu binding", () => {
           columns,
           rowKey: (row) => row.id,
           features: [panel, reorder],
-          urlSync: false,
         })
       )
     );

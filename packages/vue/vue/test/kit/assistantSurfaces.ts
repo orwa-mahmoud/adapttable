@@ -99,7 +99,6 @@ export function assistantSurfacesTests(
           columns: [{ key: "name" }],
           rowKey: (row: { id: string }) => row.id,
           forceMobile: false,
-          urlSync: false,
           features: [kit.tableAssistant()],
           assistant: {
             assistant,

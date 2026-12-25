@@ -28,7 +28,6 @@ it.each([false, true])(
           columns: [{ key: "team", groupable: true }],
           rowKey: (row) => row.id,
           forceMobile: mobile,
-          urlSync: false,
           searchable: false,
           features: [
             cards(),

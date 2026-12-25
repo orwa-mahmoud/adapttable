@@ -50,7 +50,7 @@ const columns: readonly ColumnDef<Row>[] = [
       `Total ${typeof value === "number" ? value : ""}`,
   },
 ];
-const base = { data, columns, rowKey: (row: Row) => row.id, urlSync: false };
+const base = { data, columns, rowKey: (row: Row) => row.id };
 function slots(): TableChromeSlots<Row> {
   return {
     SortButton: ({ attrs }) => h("button", attrs),

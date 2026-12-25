@@ -12,7 +12,6 @@ it("hydrates the real action buttons in place and invokes the current host callb
     data: [{ id: "a", name: "Ada" }],
     columns: [{ key: "name" }],
     rowKey: (row: { id: string }) => row.id,
-    urlSync: false,
     searchable: false,
     forceMobile: false,
     features: [

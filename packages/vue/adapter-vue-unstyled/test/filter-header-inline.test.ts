@@ -171,7 +171,6 @@ describe("native compact header filters", () => {
         data: [{ name: "Ada", amount: 2, active: true }],
         columns: [{ key: "name" }],
         rowKey: (row) => row.name,
-        urlSync: false,
         features: [
           filters<Row>([{ key: "name", type: "text" }]),
           headerFilters(),

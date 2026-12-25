@@ -26,7 +26,6 @@ import {
   projectedGroupingSource,
   REORDER_COLUMN_KEY,
   REORDER_COLUMN_WIDTH,
-  resolveUrlAdapter,
   type RuntimeChromeInput,
   scrollResetKeys,
   selectionResetKey,
@@ -232,13 +231,22 @@ export function useDataTableShell<TRow>(
   // Read option by option: a change to one option reaches its readers only.
   const resolved = useOptionFields(() => composed.value);
   const localUrlAdapter = createMemoryAdapter();
-  const urlAdapter = computed(() =>
-    resolveUrlAdapter(
-      toValue(resolved.value.urlAdapter),
-      toValue(resolved.value.urlSync) ?? true,
-      localUrlAdapter
-    )
-  );
+  // Read from the options as a whole: a feature brings the adapter and the
+  // key together, and one without the other is another table's place.
+  const viewPlace = () => {
+    const { tableAddress, urlAdapter: given, urlKey } = composed.value;
+    const key = toValue(urlKey);
+    const adapter =
+      tableAddress?.(toValue(given), localUrlAdapter) ?? localUrlAdapter;
+    return {
+      stores: composed.value.viewStores,
+      adapter,
+      inMemory: adapter === localUrlAdapter,
+      // An empty key is no namespace.
+      key: key === "" ? undefined : key,
+    };
+  };
+  const urlAdapter = computed(() => viewPlace().adapter);
   const root = shallowRef<HTMLElement | null>(null);
   const viewStateFlushers = new Set<() => void>();
   const flushViewState = (): void => {
@@ -267,7 +275,7 @@ export function useDataTableShell<TRow>(
     declarations,
     registered,
     supplied,
-    urlAdapter,
+    viewPlace,
     isMobile,
     tableStore,
     keptPart

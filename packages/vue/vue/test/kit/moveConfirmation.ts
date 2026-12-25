@@ -142,7 +142,6 @@ export function moveConfirmationTests(
               { key: "team", header: "Team" },
             ],
             rowKey: (row: Row) => row.id,
-            urlSync: false,
             forceMobile: false,
             features,
           }),

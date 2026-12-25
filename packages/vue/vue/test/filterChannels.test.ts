@@ -38,7 +38,6 @@ describe("optional source filter channel", () => {
         data,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         features,
         filterFn: (row) => row.score > 0,
       })
@@ -66,7 +65,6 @@ describe("optional source filter channel", () => {
         data,
         columns,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         features: [
           {
             id: "filters",
@@ -117,7 +115,6 @@ it("publishes custom registered predicates into the initial source and retracts 
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       features,
     })
   );
@@ -145,7 +142,6 @@ it("invalidates only changed authored option loaders in table-local caches", asy
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       features: [
         {
           id: "filters",
@@ -186,7 +182,6 @@ it("applies neutral filter trees together with the host tree predicate", async (
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       filterTreeFn: () => allow.value,
       filterKey: allow.value ? "allow" : "deny",
       features: [
@@ -221,7 +216,6 @@ it("counts a checklist's values among the rows the filter tree keeps", async () 
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       features: [
         {
           id: "filters",
@@ -258,7 +252,6 @@ it("keeps a checklist's counts through a page turn and counts a changed filter a
       data,
       columns,
       rowKey: (row: Row) => row.id,
-      urlSync: false,
       features: [
         {
           id: "filters",

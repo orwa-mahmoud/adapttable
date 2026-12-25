@@ -96,7 +96,6 @@ it.each(["first", "second"])(
           rowKey: (row) => row.id,
           features: [cards(), selection()],
           forceMobile: mobile,
-          urlSync: false,
         });
         return () => {
           if (mobile.value)
@@ -220,7 +219,6 @@ it("distinguishes spanning group bands from the leaf header row", () => {
         data,
         columns: grouped,
         rowKey: (row) => row.id,
-        urlSync: false,
       });
       const slots: TableChromeSlots<Row> = {
         SortButton: (props) => h("button", props.attrs, [props.content]),
@@ -256,7 +254,6 @@ it("aligns a single numeric group with its leaf header and values", () => {
           { key: "score", header: "Score", group: "Results", align: "end" },
         ],
         rowKey: (row: Row) => row.id,
-        urlSync: false,
       });
       return () =>
         DesktopTableChrome({
