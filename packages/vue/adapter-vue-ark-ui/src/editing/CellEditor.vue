@@ -1,8 +1,10 @@
 <script setup lang="ts" generic="TRow">
 import {
+  cellEditorControl,
   type EditableCellEditorProps,
-  formatMultiDraft,
   readMultiDraft,
+  useChoiceEditor,
+  useTargetAttrs,
 } from "@adapttable/vue/adapter";
 import {
   createListCollection,
@@ -12,36 +14,21 @@ import {
   ListboxItemText,
   ListboxRoot,
 } from "@ark-ui/vue";
-import { computed, h, shallowRef } from "vue";
+import { computed, h } from "vue";
 
 import { useArkClasses } from "../context";
 import { arkInput } from "../controls/basic";
 import { arkCheckbox } from "../controls/checkbox";
 import { arkSelect } from "../controls/select";
-import { useTargetAttrs } from "../controls/target";
 
 const props = defineProps<{ control: EditableCellEditorProps<TRow> }>();
 const names = useArkClasses();
-// This is the vendor popup's visibility, never a second editing controller.
-const choiceOpen = shallowRef(false);
-const onChoiceBlur = () => {
-  if (!choiceOpen.value) props.control.onBlur();
-};
-const onListBlur = (event: FocusEvent) => {
-  if (
-    !(event.relatedTarget instanceof Node) ||
-    !(event.currentTarget instanceof HTMLElement) ||
-    !event.currentTarget.contains(event.relatedTarget)
-  )
-    props.control.onBlur();
-};
+// The vendor popup's visibility is never a second editing controller.
+const choice = useChoiceEditor(() => props.control);
 interface Choice {
   readonly value: string;
   readonly label: string;
 }
-const onListChange = (details: { readonly value: readonly string[] }) => {
-  props.control.onChange(formatMultiDraft([...details.value]));
-};
 const choices = computed(() =>
   createListCollection<Choice>({
     items: [...props.control.controller.selectOptions],
@@ -80,7 +67,7 @@ const listAttrs = useTargetAttrs(() => ({
   class: ["adapttable-ark-ui-listbox", names.value.editCellEditor],
   onKeydownCapture: onListKeyCapture,
   onKeydown: props.control.onKeyDown,
-  onFocusout: onListBlur,
+  onFocusout: choice.onListBlur,
 }));
 const multi = () =>
   h(
@@ -90,44 +77,18 @@ const multi = () =>
       collection: choices.value,
       selectionMode: "multiple",
       modelValue: readMultiDraft(props.control.controller.draft),
-      onValueChange: onListChange,
+      onValueChange: (details: { readonly value: readonly string[] }) =>
+        choice.onListChange(details.value),
     },
     { default: () => h(ListboxContent, listAttrs(), { default: options }) }
   );
-const Render = () => {
-  const control = props.control;
-  const editor = control.controller.editor;
-  const attrs = {
-    ...control.attrs,
-    ref: control.editorRef,
-    class: names.value.editCellEditor,
-    onKeydown: control.onKeyDown,
-  };
-  if (editor && typeof editor === "object") {
-    if (editor.type === "multi-select") return multi();
-    return arkSelect({
-      attrs: { ...attrs, onBlur: onChoiceBlur },
-      value: control.controller.draft,
-      options: control.controller.selectOptions,
-      onChange: control.onChange,
-      onOpenChange: (open) => {
-        choiceOpen.value = open;
-      },
-    });
-  }
-  if (editor === "boolean")
-    return arkCheckbox({
-      attrs: { ...attrs, onBlur: control.onBlur },
-      checked: control.controller.draft === "true",
-      onChange: (checked) => control.onChange(String(checked)),
-    });
-  return arkInput({
-    attrs: { ...attrs, onBlur: control.onBlur },
-    type: editor === "datetime" ? "datetime-local" : (editor ?? "text"),
-    value: control.controller.draft,
-    onChange: control.onChange,
+const Render = () =>
+  cellEditorControl(props.control, names.value.editCellEditor, choice, {
+    input: arkInput,
+    checkbox: arkCheckbox,
+    select: arkSelect,
+    multiSelect: multi,
   });
-};
 Render.props = [] as string[];
 </script>
 

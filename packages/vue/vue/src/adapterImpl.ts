@@ -836,7 +836,11 @@ export {
   menuHost,
   menuListKey,
 } from "./controls/menuKeys";
+export type { TargetAttrs } from "./controls/targetAttrs";
+export { targetElement, useTargetAttrs } from "./controls/targetAttrs";
 export type { EditingOptions } from "./editing";
+export type { CellEditorKit } from "./editing/cellEditorControl";
+export { cellEditorControl } from "./editing/cellEditorControl";
 export {
   CELL_EDITOR_PROPS,
   cellEditorFields,
