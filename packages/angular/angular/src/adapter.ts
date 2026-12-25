@@ -106,6 +106,11 @@ export {
 } from "./assistant/tableAssistantChrome";
 export { AdaptAttrs } from "./attrs";
 export {
+  AdaptBootstrapAssistantBadge,
+  AdaptBootstrapAssistantPanel,
+  AdaptBootstrapAssistantWindow,
+} from "./bootstrap/assistantSurfaces";
+export {
   AdaptBootstrapCommandInput,
   AdaptBootstrapCommandItem,
 } from "./bootstrap/commandControls";

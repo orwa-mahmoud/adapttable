@@ -3,20 +3,20 @@ import type { TableAssistantProps } from "@adapttable/angular";
 import {
   accentTableAssistantProps,
   AdaptAssistantContent,
+  AdaptBootstrapAssistantBadge as AdaptAssistantBadge,
+  AdaptBootstrapAssistantPanel as AdaptAssistantPanel,
+  AdaptBootstrapAssistantWindow as AdaptAssistantWindow,
   AdaptTableAssistantChrome,
   assistantSelectValue,
   assistantTextareaValue,
   createAdapterTableAssistantFeature,
-  type TableAssistantBadgeProps,
   tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
   type TableAssistantLanguageChipProps,
   type TableAssistantMenuProps,
-  type TableAssistantPanelProps,
   type TableAssistantSheetProps,
   type TableAssistantSlots,
-  type TableAssistantWindowProps,
 } from "@adapttable/angular/adapter";
 import {
   ɵbootstrapModal as bootstrapModal,
@@ -40,6 +40,8 @@ import {
   NgbDropdownMenu,
   NgbDropdownToggle,
 } from "@ng-bootstrap/ng-bootstrap/dropdown";
+
+export { AdaptAssistantBadge, AdaptAssistantPanel, AdaptAssistantWindow };
 
 let nextSheetId = 0;
 
@@ -103,42 +105,6 @@ export class AdaptAssistantInput {
   }
 }
 
-/** Native connection badge. @public */
-@Component({
-  selector: "adapt-assistant-badge",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
-  template: `<span
-    class="badge text-bg-secondary"
-    [attr.data-adapttable-part]="props().part"
-    [attr.data-tone]="props().tone"
-    [class]="props().className"
-    >{{ props().label }}</span
-  >`,
-})
-export class AdaptAssistantBadge {
-  readonly props = input.required<TableAssistantBadgeProps>();
-}
-
-/** The in-flow conversation surface. @public */
-@Component({
-  selector: "adapt-assistant-panel",
-  imports: [NgTemplateOutlet],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
-  template: `<section
-    class="card"
-    [attr.aria-label]="props().label"
-    [attr.data-adapttable-part]="props().part"
-    [class]="props().className"
-  >
-    <ng-container [ngTemplateOutlet]="props().children" />
-  </section>`,
-})
-export class AdaptAssistantPanel {
-  readonly props = input.required<TableAssistantPanelProps>();
-}
-
 /** ng-bootstrap modal owns focus containment and backdrop. @public */
 @Component({
   selector: "adapt-assistant-sheet",
@@ -174,28 +140,6 @@ export class AdaptAssistantSheet {
       onClose: () => this.props().onClose(),
     });
   }
-}
-
-/** A nonmodal native dialog leaves the table behind it operable. @public */
-@Component({
-  selector: "adapt-assistant-window",
-  imports: [NgTemplateOutlet],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
-  template: `<section
-    class="card"
-    role="dialog"
-    [attr.aria-label]="props().label"
-    [attr.data-adapttable-part]="props().part"
-    [class]="props().className"
-    [style]="props().style"
-    style="inset-inline-start:auto;inset-block-start:auto;margin:0;padding:12px"
-  >
-    <ng-container [ngTemplateOutlet]="props().children" />
-  </section>`,
-})
-export class AdaptAssistantWindow {
-  readonly props = input.required<TableAssistantWindowProps>();
 }
 
 /** Native dictation language selection. @public */
