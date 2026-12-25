@@ -130,8 +130,7 @@ describe("applyRowPatchesToView — remaining branches", () => {
       getRowId: byId,
       columns: COLS,
       getSortValue: (row) => row.budget,
-      sortBy: "budget",
-      sortDir: "asc",
+      sortLevels: [{ key: "budget", dir: "asc" }],
     };
     const moved = apply(createIncrementalView(ROWS, byBudget), [
       updateRow("1", { budget: 10 }),
@@ -141,8 +140,7 @@ describe("applyRowPatchesToView — remaining branches", () => {
     const byAccessor: IncrementalViewConfig<Person> = {
       getRowId: byId,
       columns: COLS,
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
     };
     const named = apply(createIncrementalView(ROWS, byAccessor), [
       updateRow("3", { name: "Aardvark" }),

@@ -210,8 +210,6 @@ export function injectQuerySource<
       limit: state.limit,
       defaultLimit: state.defaultLimit,
       search: state.search,
-      sortBy: state.sortBy,
-      sortDir: state.sortDir,
       sortLevels: state.sortLevels,
       groupBy: state.groupBy,
       groupAggregateOverrides: state.groupAggregateOverrides,

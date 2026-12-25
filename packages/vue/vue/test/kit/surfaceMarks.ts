@@ -111,7 +111,7 @@ export function surfaceMarkTests(
       const sorted = await mount({
         features: [kit.cards()],
         forceMobile: true,
-        defaults: { sortBy: "name", sortDir: "asc" },
+        defaults: { sortLevels: [{ key: "name", dir: "asc" }] },
       });
       const names = () =>
         [...sorted.querySelectorAll<HTMLElement>("[data-row-id]")].map(

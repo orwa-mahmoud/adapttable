@@ -29,7 +29,7 @@ describe("useTableUrlState", () => {
     expect(state.state.value.page).toBe(1);
     expect(state.setSearch).toBe(setSearch);
     state.setLimit(10);
-    state.setSort("name", "asc");
+    state.setSortLevels([{ key: "name", dir: "asc" }]);
     state.setExtra("score", 20);
     state.setExtras({ tags: ["c"] });
     state.setGroupBy(["team"]);

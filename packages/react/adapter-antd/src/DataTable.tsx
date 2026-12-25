@@ -88,6 +88,7 @@ import {
 } from "react";
 
 import { AntdBodyWindow } from "./antdBodyWindow";
+import { ANTD_COLUMN_GROUPS } from "./antdColumnGroupsKey";
 import { useAntdTableParts } from "./antdParts";
 import { type AntdPinnedParts, antdPinnedParts } from "./antdPinnedParts";
 import {
@@ -97,7 +98,7 @@ import {
   useAntdRowScroll,
 } from "./antdRowScroll";
 import { ANTD_ROW_SELECTION, type ProposedKeys } from "./antdRowSelection";
-import { type GroupRowWindow } from "./antdRowWindowSlot";
+import type { AntdGroupRows, GroupRowWindow } from "./antdRowWindowSlot";
 import { useAntdScrollBox } from "./antdScrollBox";
 import {
   ANTD_ACTIONS_COLUMN_WIDTH,
@@ -109,7 +110,6 @@ import { ErrorState } from "./components/ErrorState";
 import { OptionalExpandToggle } from "./components/featureSlots";
 import {
   ADAPTTABLE_EXTRA,
-  buildGroupedDataSource,
   type GroupedDataRecord,
   groupedRowKey,
   isAdaptTableExtraRow,
@@ -214,10 +214,12 @@ function sortChangeHandler<TRow>(
     const key =
       typeof next?.columnKey === "string" ? next.columnKey : undefined;
     if (!key || !next?.order) {
-      source.setSort(undefined);
+      source.setSortLevels([]);
       return;
     }
-    source.setSort(key, next.order === "descend" ? "desc" : "asc");
+    source.setSortLevels([
+      { key, dir: next.order === "descend" ? "desc" : "asc" },
+    ]);
   };
 }
 
@@ -1323,12 +1325,13 @@ function AntdBody<TRow>({
 }>) {
   return (
     <AntdBodyWindow<TRow> view={view} props={props}>
-      {({ window, printing }, grouping, rowScroll) => (
+      {({ groupRows, window, printing }, grouping, rowScroll) => (
         <AntdViewBody<TRow>
           view={view}
           headerOffset={headerOffset}
           props={props}
           grouping={grouping}
+          groupRows={groupRows}
           rowWindow={window}
           printing={printing}
           rowScroll={rowScroll}
@@ -1343,6 +1346,7 @@ function AntdViewBody<TRow>({
   headerOffset,
   props,
   grouping,
+  groupRows,
   rowWindow,
   printing,
   rowScroll,
@@ -1352,6 +1356,8 @@ function AntdViewBody<TRow>({
   props: Readonly<ComposedProps<TRow>>;
   /** Every group and row the table holds, when it is grouped. */
   grouping: GroupingState<TRow> | undefined;
+  /** What draws the group rows, when a feature can group. */
+  groupRows: AntdGroupRows | undefined;
   /** Which of them the desktop table draws, when it is windowed. */
   rowWindow: GroupRowWindow | undefined;
   /** The page is being printed, so every row is drawn. */
@@ -1443,7 +1449,8 @@ function AntdViewBody<TRow>({
       getRowId,
       grouping
         ? (rowWindow?.records(grouping.entries) ??
-            buildGroupedDataSource(grouping.entries))
+            groupRows?.records(grouping.entries) ??
+            drawnRows)
         : (treeEntries?.map((entry) => entry.row) ?? source.rows),
       c.pinnedRows
     );
@@ -1458,7 +1465,9 @@ function AntdViewBody<TRow>({
       ),
     };
   }, [
+    drawnRows,
     grouping,
+    groupRows,
     rowWindow,
     treeEntries,
     rowPinning,
@@ -1549,91 +1558,51 @@ function AntdViewBody<TRow>({
     source: filterSource,
     summaryRow,
   } = chromeProps;
-  const columns = useMemo(
-    () =>
-      buildColumns<TRow>({
-        groupedHeaderRows:
-          resolveAssembly<TRow>(featureAssembly).groupedHeaderRows,
-        gridFocus,
-        getHeaderCellProps,
-        columns: tableColumns,
-        rowActions,
-        rowActionsLayout,
-        renderRowActions,
-        sortBy: source.sortBy,
-        sortDir: source.sortDir,
-        confirm,
-        labels,
-        editing,
-        rows: editingRows,
-        groupingPanel,
-        getRowId,
-        pinned,
-        setWidth,
-        announce,
-        onRenameColumn,
-        columnWidths: widths,
-        resizeLabel: labels.resizeColumn,
-        sortLevels: source.sortLevels,
-        // Shift-click multi-sort is opt-in; without it antd keeps full control
-        // of header clicks (single-sort via `onChange`).
-        onToggleSortLevel: chainToggler(multiSort, source),
-        fitColumns,
-        tree: treeColumn,
-        grouping: grouping
-          ? {
-              collapsed: grouping.collapsed,
-              dataColumnCount: tableColumns.length,
-              showMore: grouping.showMore,
-            }
-          : undefined,
-        collapsibleColumnGroups,
-        collapsedColumnGroups,
-        columnGroups,
-        onToggleColumnGroup: toggleColumnGroup,
-        rowReorder,
-        reorderIndices,
-        rowIndices,
-        windowStart,
-        cellsByRow,
-        pinnedSummaryTop,
-        pinnedSummaryBottom,
-        cellSpanAppearance,
-        headerFilters: filtersMode === "header",
-        filterDefs,
-        isCellFlashing,
-        filterSource,
-        filterRegistry,
-        closeHeaderFilterOnSelect,
-      }),
-    [
-      featureAssembly,
+  const nestColumnGroups = useFeatureState(ANTD_COLUMN_GROUPS);
+  const columns = useMemo(() => {
+    const { groupedHeaderRows, columnResizeHandleProps } =
+      resolveAssembly<TRow>(featureAssembly);
+    return buildColumns<TRow>({
+      groupedHeaderRows,
+      columnResizeHandleProps,
+      nestColumnGroups,
       gridFocus,
       getHeaderCellProps,
-      tableColumns,
+      columns: tableColumns,
       rowActions,
       rowActionsLayout,
       renderRowActions,
-      source,
       confirm,
       labels,
       editing,
-      editingRows,
+      rows: editingRows,
       groupingPanel,
       getRowId,
       pinned,
       setWidth,
       announce,
       onRenameColumn,
-      widths,
-      multiSort,
+      columnWidths: widths,
+      resizeLabel: labels.resizeColumn,
+      sortLevels: source.sortLevels,
+      // Shift-click multi-sort is opt-in; without it antd keeps full control
+      // of header clicks (single-sort via `onChange`).
+      onToggleSortLevel: chainToggler(multiSort, source),
       fitColumns,
-      treeColumn,
-      grouping,
+      tree: treeColumn,
+      grouping:
+        grouping && groupRows
+          ? {
+              rows: groupRows,
+              collapsed: grouping.collapsed,
+              dataColumnCount: tableColumns.length,
+              showMore: grouping.showMore,
+            }
+          : undefined,
       collapsibleColumnGroups,
       collapsedColumnGroups,
       columnGroups,
-      toggleColumnGroup,
+      onToggleColumnGroup: toggleColumnGroup,
       rowReorder,
       reorderIndices,
       rowIndices,
@@ -1642,14 +1611,58 @@ function AntdViewBody<TRow>({
       pinnedSummaryTop,
       pinnedSummaryBottom,
       cellSpanAppearance,
-      filtersMode,
+      headerFilters: filtersMode === "header",
       filterDefs,
       isCellFlashing,
       filterSource,
       filterRegistry,
       closeHeaderFilterOnSelect,
-    ]
-  );
+    });
+  }, [
+    featureAssembly,
+    nestColumnGroups,
+    gridFocus,
+    getHeaderCellProps,
+    tableColumns,
+    rowActions,
+    rowActionsLayout,
+    renderRowActions,
+    source,
+    confirm,
+    labels,
+    editing,
+    editingRows,
+    groupingPanel,
+    getRowId,
+    pinned,
+    setWidth,
+    announce,
+    onRenameColumn,
+    widths,
+    multiSort,
+    fitColumns,
+    treeColumn,
+    grouping,
+    groupRows,
+    collapsibleColumnGroups,
+    collapsedColumnGroups,
+    columnGroups,
+    toggleColumnGroup,
+    rowReorder,
+    reorderIndices,
+    rowIndices,
+    windowStart,
+    cellsByRow,
+    pinnedSummaryTop,
+    pinnedSummaryBottom,
+    cellSpanAppearance,
+    filtersMode,
+    filterDefs,
+    isCellFlashing,
+    filterSource,
+    filterRegistry,
+    closeHeaderFilterOnSelect,
+  ]);
   // A tree is already flat by the time antd sees it: core walks the hierarchy
   // and hands back the visible rows in reading order, so antd's own
   // `childrenColumnName` recursion stays out of it and one expansion state

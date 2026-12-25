@@ -38,8 +38,6 @@ const VIEW: FrontendSourceViewState = {
   page: 1,
   limit: 25,
   search: "",
-  sortBy: undefined,
-  sortDir: undefined,
   sortLevels: [],
   groupBy: [],
   extra: {},
@@ -118,8 +116,7 @@ describe("createFrontendSource", () => {
 
     const sorted = source.update(config(), {
       ...VIEW,
-      sortBy: "count",
-      sortDir: "asc",
+      sortLevels: [{ key: "count", dir: "asc" }],
     });
     expect(ids(sorted.rows)).toEqual(["c", "a", "b"]);
     expect(ids(sorted.allFilteredRows)).toEqual(["c", "a", "b"]);
@@ -134,7 +131,10 @@ describe("createFrontendSource", () => {
     const source = createFrontendSource<Row>();
     source.update(config(), VIEW);
     source.commit();
-    source.update(config(), { ...VIEW, sortBy: "count", sortDir: "asc" });
+    source.update(config(), {
+      ...VIEW,
+      sortLevels: [{ key: "count", dir: "asc" }],
+    });
     const paged = source.update(config(), { ...VIEW, page: 2, limit: 2 });
     expect(ids(paged.rows)).toEqual(["c"]);
     const patched = source.update(config({ data: ROWS.slice(0, 1) }), {
@@ -219,8 +219,7 @@ describe("createFrontendSource", () => {
       config({ data: next, filterFn, filterKey: "a" }),
       {
         ...VIEW,
-        sortBy: "count",
-        sortDir: "asc",
+        sortLevels: [{ key: "count", dir: "asc" }],
       }
     );
     expect(ids(frame.rows)).toEqual(["c", "a", "b"]);
@@ -230,8 +229,7 @@ describe("createFrontendSource", () => {
     // New filter semantics read the same rows again, once.
     source.update(config({ data: next, filterFn, filterKey: "b" }), {
       ...VIEW,
-      sortBy: "count",
-      sortDir: "desc",
+      sortLevels: [{ key: "count", dir: "desc" }],
     });
     expect(filterFn).toHaveBeenCalledTimes(next.length);
   });
@@ -265,8 +263,7 @@ describe("createFrontendSource", () => {
         ...VIEW,
         page,
         limit: 1,
-        sortBy: "count",
-        sortDir: "asc",
+        sortLevels: [{ key: "count", dir: "asc" }],
       });
       source.commit();
       return ids(frame.rows);
@@ -308,16 +305,14 @@ describe("createFrontendSource", () => {
     const frame = createFrontendSource<Row>().update(config(), {
       ...VIEW,
       search: "li",
-      sortBy: "count",
-      sortDir: "asc",
+      sortLevels: [{ key: "count", dir: "asc" }],
     });
     expect(ids(frame.rows)).toEqual(["c", "a"]);
     // Search alone filtered, so these are the searched rows, in source order.
     expect(ids(frame.allSearchedRows)).toEqual(["a", "c"]);
     const sortedOnly = createFrontendSource<Row>().update(config(), {
       ...VIEW,
-      sortBy: "count",
-      sortDir: "asc",
+      sortLevels: [{ key: "count", dir: "asc" }],
     });
     expect(ids(sortedOnly.allSearchedRows)).toEqual(ids(ROWS));
   });
@@ -355,7 +350,10 @@ describe("createFrontendSource", () => {
 
   it("re-sorts when a column's value input changes under the same key", () => {
     const source = createFrontendSource<Row>();
-    const byCount = { ...VIEW, sortBy: "count", sortDir: "asc" as const };
+    const byCount = {
+      ...VIEW,
+      sortLevels: [{ key: "count", dir: "asc" as const }],
+    };
     const first = source.update(
       config({ columns: [{ key: "count", sortValue: (row) => row.count }] }),
       byCount
@@ -381,7 +379,10 @@ describe("createFrontendSource", () => {
       { id: "2", label: "b", labelAr: "a", labelAlt: "z" },
     ];
     const source = createFrontendSource<Localized>();
-    const view = { ...VIEW, sortBy: "label", sortDir: "asc" as const };
+    const view = {
+      ...VIEW,
+      sortLevels: [{ key: "label", dir: "asc" as const }],
+    };
     const first = source.update(
       {
         data,
@@ -630,11 +631,10 @@ describe("createFrontendSource", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     createFrontendSource<Row>().update(config({ columns: [] }), {
       ...VIEW,
-      sortBy: "missing",
-      sortDir: "asc",
+      sortLevels: [{ key: "missing", dir: "asc" }],
     });
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('sortBy "missing" matches no column')
+      expect.stringContaining('sort key "missing" matches no column')
     );
   });
 
@@ -642,7 +642,7 @@ describe("createFrontendSource", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     createFrontendSource<Row>().update(
       config({ columns: [{ key: "name", accessor: () => ({}) }] }),
-      { ...VIEW, sortBy: "name", sortDir: "asc" }
+      { ...VIEW, sortLevels: [{ key: "name", dir: "asc" }] }
     );
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('column "name" has no sortable value')
@@ -656,7 +656,7 @@ describe("createFrontendSource", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     createFrontendSource<Row>().update(
       config({ data: data as Row[], columns: [{ key: "name" }] }),
-      { ...VIEW, sortBy: "name", sortDir: "desc" }
+      { ...VIEW, sortLevels: [{ key: "name", dir: "desc" }] }
     );
     expect(warn).not.toHaveBeenCalled();
   });
@@ -668,7 +668,7 @@ describe("createFrontendSource", () => {
         data: [{ ...ROWS[0]!, name: { first: "Ada" } }] as unknown as Row[],
         columns: [{ key: "name" }],
       }),
-      { ...VIEW, sortBy: "name", sortDir: "desc" }
+      { ...VIEW, sortLevels: [{ key: "name", dir: "desc" }] }
     );
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('column "name" has no sortable value')
@@ -679,7 +679,7 @@ describe("createFrontendSource", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     createFrontendSource<Row>().update(
       config({ columns: [], getSortValue: (row) => row.name }),
-      { ...VIEW, sortBy: "missing", sortDir: "asc" }
+      { ...VIEW, sortLevels: [{ key: "missing", dir: "asc" }] }
     );
     expect(warn).not.toHaveBeenCalled();
   });
@@ -688,8 +688,7 @@ describe("createFrontendSource", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     createFrontendSource<Row>().update(config(), {
       ...VIEW,
-      sortBy: "name",
-      sortDir: "asc",
+      sortLevels: [{ key: "name", dir: "asc" }],
     });
     expect(warn).not.toHaveBeenCalled();
   });
@@ -960,8 +959,7 @@ describe("column reads per update", () => {
     const source = createFrontendSource<Row>();
     const sorted: FrontendSourceViewState = {
       ...VIEW,
-      sortBy: "value",
-      sortDir: "asc",
+      sortLevels: [{ key: "value", dir: "asc" }],
     };
     const byName: ColumnMetadata<Row>[] = [
       { key: "value", sortValue: (row) => row.name },

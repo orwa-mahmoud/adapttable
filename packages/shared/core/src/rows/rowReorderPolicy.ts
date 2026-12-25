@@ -5,6 +5,7 @@
  * no session, and no attribute projection. The controller and the attribute
  * helper consume these results; they do not reimplement them.
  */
+import type { SortLevel } from "../contracts/query";
 import type { GroupedFlatEntry, RowGroupRef } from "../grouping/groupRows";
 import { ROW_LABELS } from "../labelGroups/rowLabels";
 import type { TreeContribution } from "../tree/treeBindingState";
@@ -252,8 +253,8 @@ export interface RowMoveView<TRow> {
   readonly getRowId: (row: TRow) => string;
   /** A row's human-readable name, for announcements and the move menu. */
   readonly rowLabel: (row: TRow) => string;
-  /** The sorted column, when a sort owns the visual order. */
-  readonly sortBy?: string;
+  /** The sort that owns the visual order; absent or empty when none does. */
+  readonly sortLevels?: readonly SortLevel[];
   /** The grouped rows, when the table is grouped. */
   readonly grouping?: { readonly entries: readonly GroupedFlatEntry<TRow>[] };
   /** The tree rows, when the table is a tree. */
@@ -295,10 +296,10 @@ function reorderDecision<TRow>(
   row: TRow,
   from: number,
   to: number,
-  sortBy: string | undefined,
+  view: Pick<RowMoveView<TRow>, "sortLevels">,
   labels: RowReorderAnnouncements
 ): RowReorderDecision<TRow> {
-  return sortBy
+  return view.sortLevels?.length
     ? { kind: "reject", message: labels.moveRejectedSorted }
     : { kind: "reorder", from, to, row };
 }
@@ -342,7 +343,7 @@ function resolveGroupedMove<TRow>(
       row,
       from,
       sameScopeDestination(from, to, position),
-      view.sortBy,
+      view,
       labels
     );
   }
@@ -408,7 +409,7 @@ function resolveTreeMove<TRow>(
       row,
       from,
       sameScopeDestination(from, targetSibling, position),
-      view.sortBy,
+      view,
       labels
     );
   }
@@ -476,7 +477,7 @@ export function resolveRowMove<TRow>(
     return resolveGroupedMove(view, view.grouping, drop, options, labels);
   }
   if (view.tree) return resolveTreeMove(view, view.tree, drop, options, labels);
-  return view.sortBy
+  return view.sortLevels?.length
     ? { kind: "reject", message: labels.moveRejectedSorted }
     : undefined;
 }

@@ -883,7 +883,7 @@ describe("suggestions", () => {
       id: "s3",
       title: "Sort",
       prompt: "sort by name",
-      requires: ["view.setSort"],
+      requires: ["view.setSortLevels"],
     },
     {
       id: "s4",

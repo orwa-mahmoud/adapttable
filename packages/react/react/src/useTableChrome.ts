@@ -22,6 +22,7 @@ import {
   declaredReactColumnLayout,
 } from "./columns/reactColumns";
 import { resolveColumns } from "./columns/resolveColumns";
+import { useLayoutNames } from "./columns/useLayoutNames";
 import { useDrawsCards } from "./layout/useDrawsCards";
 import { useElementWidth } from "./layout/useElementWidth";
 import type { ComposedTableProps } from "./props";
@@ -72,10 +73,7 @@ export function useTableChrome<TRow>(
     () => resolveColumns(flattened.leaves, props.locale),
     [flattened.leaves, props.locale]
   );
-  const persistedColumnNames =
-    props.columnLayout === undefined
-      ? props.defaultColumnLayout?.names
-      : props.columnLayout.names;
+  const persistedColumnNames = useLayoutNames(props);
   const resolvedColumns = useMemo(
     () => applyReactColumnNames(declaredColumns, persistedColumnNames),
     [declaredColumns, persistedColumnNames]

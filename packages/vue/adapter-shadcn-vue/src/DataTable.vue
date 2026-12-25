@@ -9,6 +9,7 @@ import {
   type DataTableSlots,
   DataTableSurfaceChrome,
   defaultConfirm,
+  featureRowControls,
   FULLSCREEN_MODEL,
   GROUP_ROW,
   keepTableControls,
@@ -18,7 +19,6 @@ import {
   rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
   type TableChromeSlots,
-  touchTarget,
   useDataTableShell,
   useHostSlots,
   useTableSurface,
@@ -27,7 +27,6 @@ import {
 import { ConfigProvider } from "reka-ui";
 
 import { resolveShadcnClassNames } from "./classNames";
-import { shadcnSelectionCheckbox } from "./controls";
 import { provideShadcnPortalContainer } from "./lib/portal";
 import { useShadcnLibrary } from "./libraryEnvironment";
 import { shadcnSurfaceControls } from "./surfaceControls";
@@ -68,10 +67,7 @@ provideShadcnPortalContainer(() => fullscreen.value?.container);
 function controls(): TableChromeSlots<TRow> {
   return {
     ...shadcnTableControls<TRow>(),
-    SelectionCheckbox: (control) =>
-      shell.table.isMobile.value
-        ? touchTarget(shadcnSelectionCheckbox(control))
-        : shadcnSelectionCheckbox(control),
+    ...featureRowControls(shell),
     RowActions: ({ controls }) =>
       renderRequiredSlot(
         rowActionsControlKey<TRow>(),

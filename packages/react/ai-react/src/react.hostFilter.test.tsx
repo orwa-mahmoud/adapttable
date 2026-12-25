@@ -137,7 +137,7 @@ describe("a host-drawn filter and the assistant", () => {
 
     await act(async () => {
       const sorted = await live.execute(
-        "view.setSort",
+        "view.setSortLevels",
         { key: "status", dir: "desc" },
         live.manifest().viewRevision,
         "sort-1"

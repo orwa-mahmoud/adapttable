@@ -1,3 +1,4 @@
+import type { SortLevel } from "@adapttable/core";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -27,9 +28,13 @@ const PAGE_ONLY = {
 
 function liveTable(): {
   session: AgentSession;
-  state: { page: number; sortBy?: string; revision: number };
+  state: { page: number; sortLevels?: readonly SortLevel[]; revision: number };
 } {
-  const state: { page: number; sortBy?: string; revision: number } = {
+  const state: {
+    page: number;
+    sortLevels?: readonly SortLevel[];
+    revision: number;
+  } = {
     page: 1,
     revision: 1,
   };
@@ -69,8 +74,8 @@ function liveTable(): {
         state.page = page;
         state.revision += 1;
       },
-      setSort: (key) => {
-        state.sortBy = key;
+      setSortLevels: (levels) => {
+        state.sortLevels = levels;
         state.revision += 1;
       },
     },
@@ -136,7 +141,7 @@ describe("what a route declares", () => {
     expect(Object.keys(tools)).toEqual(
       session.catalog().map((entry) => aiSdkToolName(TABLE_ID, entry.key))
     );
-    const sort = tools[aiSdkToolName(TABLE_ID, "view.setSort")];
+    const sort = tools[aiSdkToolName(TABLE_ID, "view.setSortLevels")];
     expect(sort?.description).toBe("Change or clear the sort.");
     expect(sort?.inputSchema).toMatchObject({ type: "object" });
   });
@@ -1008,9 +1013,13 @@ describe("what a call is bound to", () => {
               // The reader acts while the next tool call is still streaming.
               table.state.page = 3;
               table.state.revision += 1;
-              yield* callsTool("second", "view.setSort", {
-                key: "total",
-                dir: "asc",
+              yield* callsTool("second", "view.setSortLevels", {
+                levels: [
+                  {
+                    key: "total",
+                    dir: "asc",
+                  },
+                ],
               });
               yield FINISH;
             })();
@@ -1024,7 +1033,7 @@ describe("what a call is bound to", () => {
       });
       expect(reply.results?.[0]?.ok).toBe(true);
       expect(reply.results?.[1]?.error?.code).toBe("revision-mismatch");
-      expect(table.state.sortBy).toBeUndefined();
+      expect(table.state.sortLevels).toBeUndefined();
       expect(table.state.page).toBe(3);
     }
   );
@@ -1144,7 +1153,9 @@ describe("what a call is bound to", () => {
       () => [
         START,
         ...callsTool("c1", "view.setPage", { page: 2 }),
-        ...callsTool("c2", "view.setSort", { key: "total", dir: "asc" }),
+        ...callsTool("c2", "view.setSortLevels", {
+          levels: [{ key: "total", dir: "asc" }],
+        }),
         FINISH,
       ],
       () => [START, ...says("Paged and sorted."), FINISH],
@@ -1161,7 +1172,7 @@ describe("what a call is bound to", () => {
     // request was planned against.
     expect(reply.results?.map((result) => result.ok)).toEqual([true, true]);
     expect(table.state.page).toBe(2);
-    expect(table.state.sortBy).toBe("total");
+    expect(table.state.sortLevels).toEqual([{ key: "total", dir: "asc" }]);
   });
 
   it("gives a reused tool-call id an identity of its own on a later request", async () => {

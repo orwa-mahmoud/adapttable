@@ -2,8 +2,6 @@
 import {
   createDesktopTable,
   edgePinStyle,
-  groupedHeaderAlign,
-  groupedHeaderCellStyle,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -110,10 +108,9 @@ function paintFor(stickyHeader: boolean): KitDesktopPaint {
     // A group cell keeps its child rule (a background image), so it takes
     // only the colour. A collapsed group spans to the bottom of the header,
     // where the header's own hairline belongs.
-    group: (cell) => ({
-      textAlign: groupedHeaderAlign(cell.cell.align),
+    group: (cell, shared) => ({
       fontWeight: 600,
-      ...groupedHeaderCellStyle(cell, HAIRLINE),
+      ...shared(cell, HAIRLINE),
       backgroundColor: SURFACE,
       ...(cell.rowSpan > 1 ? headerHairline : undefined),
     }),

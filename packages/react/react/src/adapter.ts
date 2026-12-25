@@ -652,6 +652,7 @@ export {
   createDesktopTable,
   type KitDesktopCellKind,
   type KitDesktopCellProps,
+  type KitDesktopGroupCell,
   type KitDesktopHeaderCellKind,
   type KitDesktopHeaderCellProps,
   type KitDesktopLeafState,
@@ -660,6 +661,7 @@ export {
   type KitDesktopRowState,
   type KitDesktopTable,
   type KitDesktopTableProps,
+  type KitGroupHeaderStyle,
   type KitSortLabelProps,
 } from "./kit/desktopTable";
 export { CellContent, cellDisplay } from "./kit/featureSlots";
@@ -1403,6 +1405,7 @@ export {
   COLUMN_GROUP_RENDER_PREFIX,
   COLUMN_GROUP_STUB_PREFIX,
   COLUMN_GROUP_STUB_WIDTH,
+  columnAriaSort,
   columnFlexShares,
   columnGroupHeaderCaption,
   columnGroupId,
@@ -1484,6 +1487,8 @@ export {
   rowStyleSignature,
   showAllColumns,
   showSimpleFilterFields,
+  sortIndexOf,
+  sortLevelOf,
   tableErrorState,
   tableMinWidth,
   toggleCollapsedColumnGroup,

@@ -210,7 +210,7 @@ describe("semantic selection control projection", () => {
     expect(view.updates).toEqual([]);
     view.shell.selection.value!.toggle("a");
     view.shell.selection.value!.selectAllMatching();
-    view.shell.source.value.setSort("name", "desc");
+    view.shell.source.value.setSortLevels([{ key: "name", dir: "desc" }]);
     view.shell.source.value.setPage(2);
     await nextTick();
     expect(view.updates).toEqual([["a"]]);

@@ -409,7 +409,7 @@ describe("host callbacks in place of the live table's", () => {
           setPage: hostPage,
           setLimit: hostLimit,
           setSearch: hostSearch,
-          setSort: hostSort,
+          setSortLevels: hostSort,
         },
       },
       {
@@ -421,7 +421,7 @@ describe("host callbacks in place of the live table's", () => {
           setPage: livePage,
           setLimit: liveLimit,
           setSearch: liveSearch,
-          setSort: liveSort,
+          setSortLevels: liveSort,
         },
       }
     );
@@ -443,8 +443,8 @@ describe("host callbacks in place of the live table's", () => {
       "o-q"
     );
     await session().execute(
-      "view.setSort",
-      { key: "name", dir: "asc" },
+      "view.setSortLevels",
+      { levels: [{ key: "name", dir: "asc" }] },
       revision,
       "o-sort"
     );
@@ -452,7 +452,9 @@ describe("host callbacks in place of the live table's", () => {
     expect(hostPage).toHaveBeenCalledExactlyOnceWith(1);
     expect(hostLimit).toHaveBeenCalledExactlyOnceWith(25);
     expect(hostSearch).toHaveBeenCalledExactlyOnceWith("ada");
-    expect(hostSort).toHaveBeenCalledExactlyOnceWith("name", "asc");
+    expect(hostSort).toHaveBeenCalledExactlyOnceWith([
+      { key: "name", dir: "asc" },
+    ]);
     // The host is the single authority: the live table's own callbacks are
     // not reached as well.
     expect(livePage).not.toHaveBeenCalled();
@@ -481,7 +483,7 @@ describe("host callbacks in place of the live table's", () => {
           setPage: livePage,
           setLimit: liveLimit,
           setSearch: liveSearch,
-          setSort: liveSort,
+          setSortLevels: liveSort,
         },
       }
     );
@@ -503,8 +505,8 @@ describe("host callbacks in place of the live table's", () => {
       "d-q"
     );
     await session().execute(
-      "view.setSort",
-      { key: "name", dir: "desc" },
+      "view.setSortLevels",
+      { levels: [{ key: "name", dir: "desc" }] },
       revision,
       "d-sort"
     );
@@ -512,7 +514,9 @@ describe("host callbacks in place of the live table's", () => {
     expect(livePage).toHaveBeenCalledExactlyOnceWith(1);
     expect(liveLimit).toHaveBeenCalledExactlyOnceWith(25);
     expect(liveSearch).toHaveBeenCalledExactlyOnceWith("ada");
-    expect(liveSort).toHaveBeenCalledExactlyOnceWith("name", "desc");
+    expect(liveSort).toHaveBeenCalledExactlyOnceWith([
+      { key: "name", dir: "desc" },
+    ]);
   });
 
   it("hands a saved view and an export straight to the host", async () => {

@@ -1,6 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import type { RowPinState } from "@adapttable/core/binding";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
-import { buildAgentContext, rowProvenance } from "./context";
+import {
+  type AgentContextInputs,
+  buildAgentContext,
+  rowProvenance,
+} from "./context";
 import { agentPagination } from "./pagination";
 import { createAgentSession } from "./session";
 import type { AgentColumn, AgentObservation, AgentSession } from "./types";
@@ -56,7 +61,7 @@ function tableSession(patch: Partial<AgentObservation> = {}): AgentSession {
     apply: {
       setPage: vi.fn(),
       setSearch: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
       setFilters: vi.fn(),
       editCells: vi.fn(),
       resolveRow: () => ({ rowKey: "r1", scope: "visible" as const }),
@@ -130,34 +135,34 @@ describe("the permitted contract", () => {
   it("leaves out a capability the host excluded", () => {
     const session = createAgentSession({
       observe: () => observation(),
-      apply: { setPage: vi.fn(), setSort: vi.fn() },
-      excludeCapabilities: ["view.setSort"],
+      apply: { setPage: vi.fn(), setSortLevels: vi.fn() },
+      excludeCapabilities: ["view.setSortLevels"],
     });
     const context = buildAgentContext(session);
     const keys = context.contract.capabilities.map((entry) => entry.key);
 
     expect(keys).toContain("view.setPage");
-    expect(keys).not.toContain("view.setSort");
+    expect(keys).not.toContain("view.setSortLevels");
   });
 
   it("refuses to describe or run an excluded capability", async () => {
-    const setSort = vi.fn();
+    const setSortLevels = vi.fn();
     const session = createAgentSession({
       observe: () => observation(),
-      apply: { setPage: vi.fn(), setSort },
-      excludeCapabilities: ["view.setSort"],
+      apply: { setPage: vi.fn(), setSortLevels },
+      excludeCapabilities: ["view.setSortLevels"],
     });
 
     // A hidden chip is not enforcement. The executor refuses it too.
-    expect(() => session.describe("view.setSort")).toThrow(/not wired/);
+    expect(() => session.describe("view.setSortLevels")).toThrow(/not wired/);
     const result = await session.execute(
-      "view.setSort",
-      { key: "name", dir: "asc" },
+      "view.setSortLevels",
+      { levels: [{ key: "name", dir: "asc" }] },
       4,
       "k"
     );
     expect(result.ok).toBe(false);
-    expect(setSort).not.toHaveBeenCalled();
+    expect(setSortLevels).not.toHaveBeenCalled();
   });
 
   it("tells visibility, readability and writability apart", () => {
@@ -277,13 +282,18 @@ describe("the view state", () => {
       tableSession(),
       {},
       {
-        view: { page: 2, limit: 25, search: "ada", sortBy: "name" },
+        view: {
+          page: 2,
+          limit: 25,
+          search: "ada",
+          sortLevels: [{ key: "name", dir: "asc" }],
+        },
       }
     );
 
     expect(context.view.revision).toBe(4);
     expect(context.view.page).toBe(2);
-    expect(context.view.sortBy).toBe("name");
+    expect(context.view.sortLevels).toEqual([{ key: "name", dir: "asc" }]);
     expect(context.contract).not.toHaveProperty("page");
   });
 
@@ -302,14 +312,14 @@ describe("the view state", () => {
       limit: 25,
       search: "",
       pinnedColumns: { name: "start" as const },
-      pinnedRows: { top: ["r1"] },
+      pinnedRows: { top: ["r1"], bottom: [] },
       hiddenColumns: ["salary"],
       columnOrder: ["salary", "name"],
     };
 
     expect(buildAgentContext(tableSession(), {}, { view }).view).toMatchObject({
       pinnedColumns: { name: "start" },
-      pinnedRows: { top: ["r1"] },
+      pinnedRows: { top: ["r1"], bottom: [] },
       hiddenColumns: ["salary"],
       columnOrder: ["salary", "name"],
     });
@@ -348,6 +358,21 @@ describe("the view state", () => {
     );
 
     expect(context.view.filters).toEqual({ status: "Active" });
+  });
+
+  it("carries the pinned rows as the two lists the table holds", () => {
+    const pinnedRows: RowPinState = { top: ["r1"], bottom: ["r9"] };
+    const context = buildAgentContext(
+      tableSession(),
+      {},
+      { view: { pinnedRows } }
+    );
+    expect(context.view.pinnedRows).toEqual({ top: ["r1"], bottom: ["r9"] });
+    // A host that hands over another shape is told at compile time, so the
+    // model never reads pins it cannot name an edge for.
+    expectTypeOf<
+      NonNullable<AgentContextInputs["view"]>["pinnedRows"]
+    >().toEqualTypeOf<RowPinState | undefined>();
   });
 });
 

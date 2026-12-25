@@ -12,13 +12,13 @@ exports `DataTable<TRow>`. The props below are the shared core surface
 
 ### Data
 
-| Prop             | Type                                                   | Default  | Description                                                                                                                                                                 |
-| ---------------- | ------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`         | `TableSource<TRow>`                                    | —        | Data + state contract from `useFrontendData` / `useQuerySource`; adapters make it optional when you pass `data` instead.                                                    |
-| `rowKey`         | `(row: TRow) => string`                                | —        | Stable React key extractor for a row (required).                                                                                                                            |
-| `features`       | `readonly TableFeature<TRow>[]`                        | —        | Compose opt-in features from `@adapttable/<kit>/<feature>` subpaths. The import is the switch, and the only way to arm a feature. See [feature composition](./features.md). |
-| `defaults`       | `Partial<TableQueryParams> & { extra?: ExtraFilters }` | —        | Initial state applied while the URL is silent about a key (e.g. `{ limit: 10, sortBy: "name" }`); the user's changes and explicit URL params win.                           |
-| `paginationMode` | `PaginationMode`                                       | `"auto"` | `"paged"`, `"infinite"`, or `"auto"` (mobile resolves to infinite, desktop to paged). `virtualize()` applies in infinite mode.                                              |
+| Prop             | Type                                                   | Default  | Description                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`         | `TableSource<TRow>`                                    | —        | Data + state contract from `useFrontendData` / `useQuerySource`; adapters make it optional when you pass `data` instead.                                                     |
+| `rowKey`         | `(row: TRow) => string`                                | —        | Stable React key extractor for a row (required).                                                                                                                             |
+| `features`       | `readonly TableFeature<TRow>[]`                        | —        | Compose opt-in features from `@adapttable/<kit>/<feature>` subpaths. The import is the switch, and the only way to arm a feature. See [feature composition](./features.md).  |
+| `defaults`       | `Partial<TableQueryParams> & { extra?: ExtraFilters }` | —        | Initial state applied while the URL is silent about a key (e.g. `{ limit: 10, sortLevels: [{ key: "name", dir: "asc" }] }`); the user's changes and explicit URL params win. |
+| `paginationMode` | `PaginationMode`                                       | `"auto"` | `"paged"`, `"infinite"`, or `"auto"` (mobile resolves to infinite, desktop to paged). `virtualize()` applies in infinite mode.                                               |
 
 Feature factory options are not `DataTable` props. For example, compose
 `columnMenu()`, `filters(defs)`, `editing(save)` or `virtualize()` in
@@ -58,7 +58,7 @@ A passed layout is applied by a layout feature. `columnLayout()` from
 `@adapttable/<kit>/column-layout` applies its hidden columns, order, pins and
 widths and draws no control; `columnMenu()`, `resizableColumns()`,
 `fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()`
-apply it too. A table with none of them reads only the layout's `names`, and
+apply it too. A table with none of them applies none of the layout, and
 says so in development.
 
 Rename persistence is the Columns menu's option: `columnMenu({ onRename })` from
@@ -431,7 +431,7 @@ panel's `classNames`.
 
 | Prop                 | Type                                                                                 | Default       | Description                                                                                                                                                                                                                                                              |
 | -------------------- | ------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `key`                | `string`                                                                             | —             | Unique id (required); also the backend `sortBy` value and — absent `accessor`/`Cell` — the row's dot-path for the cell value.                                                                                                                                            |
+| `key`                | `string`                                                                             | —             | Unique id (required); also the backend sort key and — absent `accessor`/`Cell` — the row's dot-path for the cell value.                                                                                                                                                  |
 | `header`             | `ReactNode`                                                                          | humanized key | Header content; omit it and the header derives from `key` (`"hiredAt"` → "Hired At").                                                                                                                                                                                    |
 | `renderHeader`       | `(ctx: ColumnHeaderContext<TRow>) => ReactNode`                                      | —             | Replace the header caption. The cell still owns sort, resize and the menu; `ctx.controller` exposes them.                                                                                                                                                                |
 | `renderFooter`       | `(ctx: ColumnFooterContext<TRow>) => ReactNode`                                      | —             | Replace one summary-row cell. `value` is the `summaryRow` result for this key.                                                                                                                                                                                           |
@@ -722,9 +722,9 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
   `updateTableUrlState(search, namespace, mutate)` returns the next one;
   `applyTableUrlState` / `captureTableUrlState` move that state on and off a
   live table. Per param: `PARAM_PAGE`, `PARAM_LIMIT`, `PARAM_SEARCH`,
-  `PARAM_FIND`, `PARAM_SORT`, `PARAM_SORT_BY`, `PARAM_SORT_DIR`, `PARAM_GROUP_BY`,
+  `PARAM_FIND`, `PARAM_SORT`, `PARAM_GROUP_BY`,
   `PARAM_GROUP_AGGREGATES`, `PARAM_COL_HIDDEN`, `PARAM_DENSITY`,
-  `PARAM_FORMULA`, `PARAM_PIVOT`, with `readPage`, `readLimit`, `readSortDir`,
+  `PARAM_FORMULA`, `PARAM_PIVOT`, with `readPage`, `readLimit`,
   `readSortLevels` / `writeSortLevels`, `readColumnLayout` /
   `writeColumnLayout`, `readExtra` / `writeExtra`, `readFilterTreeParam` /
   `writeFilterTreeParam`, and `readRowPins` / `writeRowPins`. A
@@ -734,7 +734,7 @@ All from `@adapttable/react` unless marked `@adapttable/react/adapter`.
 - `useTableUrlState(options?): UseTableUrlStateResult` — page / limit /
   search / sort / grouping / group-aggregation overrides / extra-filter bag in
   the query string, with setters
-  (`setPage`, `setLimit`, `setSearch`, `setSort`, `toggleSortLevel`, `setExtra`,
+  (`setPage`, `setLimit`, `setSearch`, `setSortLevels`, `toggleSortLevel`, `setExtra`,
   `setExtras`, `setFilterTree`, `setGroupBy`,
   `setGroupAggregateOverrides`, `initializeGroupBy`, `clearExtras`, `clearAll`). Group keys use
   `groupBy`; overrides use `groupAgg`.
@@ -842,7 +842,7 @@ Framework-free — see [concepts](./concepts.md#the-framework-neutral-engine).
   this through `useTableEngine` and `useFrontendData` and never call it.
 - `TableSnapshot` — query state plus `page` (the page actually shown),
   `requestedPage`, `lastPage`, `total` and `revisions`.
-- `TableOperation` — a person's action: `setSort`, `setSearch`, `setPage`,
+- `TableOperation` — a person's action: `setSortLevels`, `setSearch`, `setPage`,
   `setLimit`, `setFilters`, `setGroupBy`, `setSelection`.
 - `TableRowScope` — `"page"`, `"visible"` or `"full"`.
 - `TableRevisions` / `TableRevisionAxis` — the four counters (`data`, `view`,
@@ -1587,7 +1587,8 @@ table's own props; every binding re-exports them.
   `sortButtonAttributes`, `rowAttributes`, `cellAttributes`,
   `searchInputAttributes` — the prop getters, with `data-adapttable-part` names.
   `ChromeSortState`, `ChromeCellSizing`, `columnAriaSort`, `columnTextAlign`,
-  `sortLevelOf`, `sortIndexOf`.
+  `sortLevelOf`, `sortIndexOf`, `singleSort` (the sort when it is by one
+  column) and `nextSortLevels` (the sort after a header click).
 - `commitSearchOnBlur` — commits a debounced search box's pending term once
   the box loses focus, so the next control acts on the typed term; returns a
   function that disarms it.
@@ -1741,7 +1742,7 @@ shares, so a new binding calls them rather than re-deriving them.
   `desktopEdgeBodyStyle` and `desktopTableStyle` are the sticky, pin and
   min-width rules. `desktopHeaderLeaf` (`DesktopHeaderLeafContext`,
   `LeafColumn`, `LeafSortProps`), `columnHeaderControllerFor`,
-  `headerSortDir` and `absoluteColumnIndex` assemble a header cell.
+  `sortLevelOf` and `absoluteColumnIndex` assemble a header cell.
 - **Body windows.** `chromeRenderModel` (`ChromeRenderModel`,
   `ChromeRenderModelInput`) and `SummaryCellsCache` build what the body
   renders. `isBodyEligible`, `virtualizeIgnoredOnPage`,
@@ -3058,7 +3059,7 @@ Adapter-machinery names (`headerGroupRows`, `insertExtraRows`, `useFullscreen`,
 
 Notable non-hook helpers: `rowsToCsv` / `downloadCsv` / `downloadTableCsv`
 (CSV export — or compose `exportCsv()` for a built-in button),
-`compareValues` / `nextSort`,
+`compareValues`,
 `computePagination`, `headerGroupRow` / `headerGroupRows` /
 `htmlGroupedHeaderPlan` / `groupedHeaderChildRule` /
 `groupedHeaderCellStyle` / `groupedHeaderLabelStyle` / `groupedHeaderAlign` / `columnGroupStubStyle` / `COLUMN_GROUP_STUB_WIDTH`,
@@ -3184,7 +3185,7 @@ the source's shape. See [data tiers](./data-tiers.md#what-a-source-can-do--capab
 | Type                                                                                                                                                                                                                                                                                                                     | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `TableSource<TRow>`                                                                                                                                                                                                                                                                                                      | The uniform data + state contract a table consumes (rows, total, `pageCount` for a source that pages without a count, `requestPaginationMode` for one that pages as the table asks, `defaultLimit`, `allFilteredRows`, `allSearchedRows`, `facets`, loading flags, state read/write). Server grouping that cannot honour `query.aggregates` sets `honorsAggregates: false`.                                                                                                                          |
-| `TableQuery`                                                                                                                                                                                                                                                                                                             | The consolidated server-tier query: `page`, `limit`, `search`, `sortBy`, `sortDir`, `sortLevels`, `filters`.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `TableQuery`                                                                                                                                                                                                                                                                                                             | The consolidated server-tier query: `page`, `limit`, `search`, `sortLevels`, `filters`.                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `TableQueryParams`                                                                                                                                                                                                                                                                                                       | Baseline query params a backend list endpoint receives.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `QuerySupport`                                                                                                                                                                                                                                                                                                           | What a server endpoint can answer: `grouping`, `aggregates`, `filterTree`, `facets`, `cursor`.                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `QueryExtensions`                                                                                                                                                                                                                                                                                                        | The optional query fields those capabilities unlock, carried on `TableQuery`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -3605,7 +3606,7 @@ optional `HeaderCaption` that draws an unsortable column's caption and tooltip
 with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
 `KitDesktopRowState` and `KitDesktopLeafState`), and a `useChrome` hook for the
-table elements around the rows; the component takes `KitDesktopTableProps`. A paint may set `summaryCell`, the type of a pinned total row's cells (semibold when absent), `captionRow`, the row that holds a heading's caption, and `classHighlight`, when the kit marks selected and matched cells by class alone. `pinnedSurfacePaint(surface)` returns the `rail` and `cell` of a paint for a kit whose pinned surfaces are one colour. `selectedRowStyle(tint)` is the style of a selected row, and `tintedSurface(surface)` the background of a pinned cell that shows its row's tint. An optional `usePartClass` hook (`KitUsePartClass`, which `createMobileCards` also takes for each field's row, the actions and detail boxes, and the tree and reorder controls) gives the host's class for the parts the binding draws itself (caption control, header actions, resize handle, tree, reorder, column-select and column-group controls). Rails and headers carry `data-pinned` while they stick, header cells `data-sticky` while the header sticks, leaf headers `data-sorted`, and virtual spacer rows `virtual-spacer`.
+table elements around the rows; the component takes `KitDesktopTableProps`. A paint's `group` styles the header over a group of columns (`KitDesktopGroupCell`), starting from the style every kit shares (`KitGroupHeaderStyle`, given the kit's hairline colour); `columnGroups()` and `collapsibleColumnGroups()` draw it. A paint may set `summaryCell`, the type of a pinned total row's cells (semibold when absent), `captionRow`, the row that holds a heading's caption, and `classHighlight`, when the kit marks selected and matched cells by class alone. `pinnedSurfacePaint(surface)` returns the `rail` and `cell` of a paint for a kit whose pinned surfaces are one colour. `selectedRowStyle(tint)` is the style of a selected row, and `tintedSurface(surface)` the background of a pinned cell that shows its row's tint. An optional `usePartClass` hook (`KitUsePartClass`, which `createMobileCards` also takes for each field's row, the actions and detail boxes, and the tree and reorder controls) gives the host's class for the parts the binding draws itself (caption control, header actions, resize handle, tree, reorder, column-select and column-group controls). Rails and headers carry `data-pinned` while they stick, header cells `data-sticky` while the header sticks, leaf headers `data-sorted`, and virtual spacer rows `virtual-spacer`.
 
 `createMobileCards(kit)` builds the card list the same way: each card's
 regions (`KitCardRegions`: tree, select, expand, the fields or the host's
@@ -4400,6 +4401,11 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
   for a kit to extend.
+- A kit's `filters()` fills `FILTERS_CONTROL` with the toolbar's Filters button
+  and the popover it opens. The component extends `AdaptFiltersControlHost`: a
+  `#filtersTrigger` template draws the button, a `#filtersForm` one the form's
+  slot, and `FiltersView.drawnWith` hands both (`FiltersControlParts`) to the
+  overlay.
 - `cardsFeature({ list, sortChoice })` is what a kit's `cards()` returns. The
   list extends `AdaptMobileCardsHost`; the sort choice extends
   `AdaptSortChoiceHost`, which holds its options and what a choice does.
@@ -5743,6 +5749,8 @@ behaviour and structure; a kit draws every control. See
 | `useContextMenuSession`, `ContextMenuSession`, `ContextMenuTicket`                                    | A context menu's open session; a late close from an earlier position does nothing.                                 |
 | `useContextMenuFrame`, `ContextMenuParts`                                                             | Draws the context menu of a library that opens it around a trigger.                                                |
 | `rowReorderControls`, `RowReorderKit`                                                                 | The grip, the up and down buttons and the move menu, from a kit's button and menu.                                 |
+| `createAdapterSelectionFeature`, `selectionCheckboxDraw`                                              | A kit's `selection()`, and the fill its `bulkActions()` adds, that draw row checkboxes.                            |
+| `SelectionCheckboxDrawProps`, `featureRowControls`                                                    | What that checkbox is drawn from, and the row controls a table takes from its features.                            |
 | `rowActionsControlKey`, `rowActionsDraw`, `RowActionsControlProps`                                    | The slot of a row's actions, the feature fill that draws it with a kit's component, and what that component takes. |
 | `rowActionAttrs`, `rowActionMenuContent`                                                              | The attributes of a row action's button or menu entry, and what the entry shows.                                   |
 | `useRowMoveSession`, `RowMoveTicket`                                                                  | One draw of a row's move menu and its confirmation.                                                                |

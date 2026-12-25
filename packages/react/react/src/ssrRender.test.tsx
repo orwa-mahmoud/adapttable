@@ -121,7 +121,7 @@ describe("server rendering", () => {
         locale,
         getRowId: (row) => row.id,
         urlAdapter: createMemoryAdapter(""),
-        defaults: { sortBy: "nameEn", sortDir: "asc" },
+        defaults: { sortLevels: [{ key: "nameEn", dir: "asc" }] },
         forceMobile: false,
       });
       return <output>{source.rows.map((row) => row.id).join(",")}</output>;

@@ -356,12 +356,13 @@ describe("paging, search, sort and grouping read back as the table wrote them", 
       expected: { search: "Ada & co, 100%" },
     },
     {
-      name: "a single sort",
-      act: (store) => store.setSort("team:lead, ops", "desc"),
+      name: "a sort by one column",
+      act: (store) =>
+        store.setSortLevels([{ key: "team:lead, ops", dir: "desc" }]),
       expected: { sort: [{ key: "team:lead, ops", dir: "desc" }] },
     },
     {
-      name: "a sort chain",
+      name: "a sort by several columns",
       act: (store) => {
         store.toggleSortLevel("name");
         store.toggleSortLevel("team:lead, ops");
@@ -516,8 +517,6 @@ describe("a request written from the query the table hands its host", () => {
     page: 3,
     limit: 50,
     search: "ada & co",
-    sortBy: undefined,
-    sortDir: undefined,
     sortLevels: [
       { key: "team:lead, ops", dir: "asc" },
       { key: "100% done", dir: "desc" },
@@ -559,17 +558,15 @@ describe("a request written from the query the table hands its host", () => {
     });
   }
 
-  it("writes a single sort, and nothing for what is empty", () => {
+  it("writes a sort by one column, and nothing for what is empty", () => {
     const search = serializeTableQuery({
       page: 1,
       limit: 25,
       search: "",
-      sortBy: "name",
-      sortDir: "desc",
-      sortLevels: [],
+      sortLevels: [{ key: "name", dir: "desc" }],
       filters: { status: "" },
     });
-    expect(search).toBe("page=1&limit=25&sortBy=name&sortDir=desc");
+    expect(search).toBe("page=1&limit=25&sort=name%3Adesc");
     expect(parseTableQuery(search, { columns: ["name"] }).sort).toEqual([
       { key: "name", dir: "desc" },
     ]);

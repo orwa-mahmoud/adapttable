@@ -67,7 +67,7 @@ export interface UseTableUrlStateOptions {
  * `defaults` apply only while the URL is silent about a key. When the user
  * explicitly clears a defaulted value (clearing the search, removing a
  * filter chip, clear-all), the hook records the clearing as an EMPTY-valued
- * param (`q=`, `sortBy=`, `f_status=`) so the default does not instantly
+ * param (`q=`, `sort=`, `f_status=`) so the default does not instantly
  * resurrect. Without a default for the key the param is simply deleted, so
  * URLs stay clean in the common case.
  *

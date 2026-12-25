@@ -1,8 +1,6 @@
 /** The desktop `<table>`, drawn by the binding with Chakra's table elements. */
 import {
   createDesktopTable,
-  groupedHeaderAlign,
-  groupedHeaderCellStyle,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -52,11 +50,10 @@ function paintFor(stickyHeader: boolean): KitDesktopPaint {
       ...leaf.style,
       ...leaf.size,
     }),
-    group: (cell) => ({
-      textAlign: groupedHeaderAlign(cell.cell.align),
+    group: (cell, shared) => ({
       fontWeight: 600,
       textTransform: "none",
-      ...groupedHeaderCellStyle(
+      ...shared(
         cell,
         "var(--chakra-colors-border, color-mix(in srgb, currentColor 22%, transparent))"
       ),

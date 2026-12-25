@@ -56,7 +56,7 @@ describe("a saved view of a state the URL has no room for", () => {
     const { query } = mount(adapter);
     const views = viewsOn(adapter);
     query.setExtra("person", PEOPLE);
-    query.setSort("name", "desc");
+    query.setSortLevels([{ key: "name", dir: "desc" }]);
     views.save("Everyone");
 
     query.clearExtras();
@@ -65,14 +65,13 @@ describe("a saved view of a state the URL has no room for", () => {
     views.apply("Everyone");
     expect(query.getSnapshot()).toMatchObject({
       search: "",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       extra: { person: PEOPLE },
     });
     // The URL has what fits of the view, and nothing of the state before it.
     const params = new URLSearchParams(adapter.getSearch());
     expect(adapter.getSearch().length).toBeLessThan(MAX_TABLE_URL_STATE_LENGTH);
-    expect(params.get("sortBy")).toBe("name");
+    expect(params.get("sort")).toBe("name:desc");
     expect(params.has("q")).toBe(false);
     expect(params.has("f_person")).toBe(false);
   });
@@ -167,5 +166,45 @@ describe("a saved view and a change still waiting to be written", () => {
     vi.runAllTimers();
     expect(density.getSnapshot()).toBe("comfortable");
     expect(adapter.getSearch()).toBe("atv=1");
+  });
+});
+
+describe("a saved view that holds one sorted column as a pair", () => {
+  it("opens sorted, and saves the sort as levels from then on", () => {
+    const stored = new Map([
+      [
+        "views",
+        JSON.stringify([
+          { name: "Oldest", search: "q=ada&sortBy=age&sortDir=desc&atv=1" },
+        ]),
+      ],
+    ]);
+    const adapter = createMemoryAdapter();
+    const { query } = mount(adapter);
+    const views = createSavedViewsController({
+      storageKey: "views",
+      storage: {
+        getItem: (key) => stored.get(key) ?? null,
+        setItem: (key, value) => stored.set(key, value),
+        removeItem: (key) => stored.delete(key),
+      },
+      urlAdapter: adapter,
+    });
+    releases.push(views.connect());
+    views.apply("Oldest");
+    expect(query.getSnapshot()).toMatchObject({
+      search: "ada",
+      sortLevels: [{ key: "age", dir: "desc" }],
+    });
+
+    query.toggleSortLevel("name");
+    views.save("Oldest, by name");
+    query.clearAll();
+    views.apply("Oldest, by name");
+    expect(query.getSnapshot().sortLevels).toEqual([
+      { key: "age", dir: "desc" },
+      { key: "name", dir: "asc" },
+    ]);
+    expect(adapter.getSearch()).not.toContain("sortBy");
   });
 });

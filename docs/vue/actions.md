@@ -210,20 +210,26 @@ This factory lets an adapter supply its own button component while reusing the
 complete bulk-action behavior:
 
 ```ts
-import { extendFeature, slotRender } from "@adapttable/vue/adapter";
 import {
   BULK_ACTIONS_CONTROL,
   BulkActionsChrome,
+  type BulkActionsSlots,
+  extendFeature,
+  type SelectionCheckboxDrawProps,
+  selectionCheckboxDraw,
+  slotRender,
 } from "@adapttable/vue/adapter";
 import { bulkActions } from "@adapttable/vue/features";
 import type { BulkAction } from "@adapttable/vue";
-import type { BulkActionsSlots } from "@adapttable/vue/adapter";
+import type { VNodeChild } from "vue";
 
 export function kitBulkActions(
   actions: readonly BulkAction[],
-  slots: BulkActionsSlots
+  slots: BulkActionsSlots,
+  checkbox: (props: SelectionCheckboxDrawProps) => VNodeChild
 ) {
   return extendFeature(bulkActions(actions), [
+    selectionCheckboxDraw(checkbox),
     slotRender(BULK_ACTIONS_CONTROL, (props) =>
       BulkActionsChrome({ ...props, slots })
     ),
@@ -231,7 +237,8 @@ export function kitBulkActions(
 }
 ```
 
-`BulkActionsSlots` is the action-button slot contract. `BulkActionsChrome` takes
+`selectionCheckboxDraw` brings the row checkboxes; without it the rows are
+selectable and no checkbox is drawn. `BulkActionsSlots` is the action-button slot contract. `BulkActionsChrome` takes
 `BulkActionsChromeProps`: `ActionPresentation`, `model: BulkActionsModel` and
 those slots. It renders the selected count, available actions, all-matching
 banner, pending status and error; it returns nothing when the count is zero.

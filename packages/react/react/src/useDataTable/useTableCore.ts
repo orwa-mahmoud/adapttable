@@ -3,7 +3,7 @@ import {
   type PaginationInfo,
   type Props,
   type SortByOption,
-  type SortDirection,
+  type SortLevel,
   type TableLabels,
   type TableSource,
 } from "@adapttable/core";
@@ -15,7 +15,7 @@ import {
   headerCellAttributes,
   headerRowAttributes,
   mergeProps,
-  nextSort,
+  nextSortLevels,
   resolveTableLabels,
   rowAttributes,
   sortButtonAttributes,
@@ -109,10 +109,8 @@ export interface TableCore<TRow> {
   dir: Direction;
   /** Derived pagination figures. */
   pagination: PaginationInfo;
-  /** Active sort column key. */
-  sortBy: string | undefined;
-  /** Active sort direction. */
-  sortDir: SortDirection | undefined;
+  /** What the rows are sorted by, the first level first; empty while unsorted. */
+  sortLevels: readonly SortLevel[];
   /** Advance the sort cycle for a column. */
   toggleSort: (key: string) => void;
   /** Selection state, or `null` while rows cannot be selected. */
@@ -301,8 +299,7 @@ export function useTableCore<TRow>(
 
   const toggleSort = useCallback(
     (key: string) => {
-      const next = nextSort({ key: source.sortBy, dir: source.sortDir }, key);
-      source.setSort(next.key, next.dir);
+      source.setSortLevels(nextSortLevels(source.sortLevels, key));
     },
     [source]
   );
@@ -323,16 +320,12 @@ export function useTableCore<TRow>(
       mergeProps(
         headerCellAttributes(
           column,
-          {
-            sortBy: source.sortBy,
-            sortDir: source.sortDir,
-            sortLevels: source.sortLevels,
-          },
+          { sortLevels: source.sortLevels },
           { flexShares, columnWidths }
         ),
         props
       ),
-    [source.sortBy, source.sortDir, source.sortLevels, flexShares, columnWidths]
+    [source.sortLevels, flexShares, columnWidths]
   );
 
   const getSortButtonProps = useCallback(
@@ -388,8 +381,7 @@ export function useTableCore<TRow>(
     labels,
     dir,
     pagination,
-    sortBy: source.sortBy,
-    sortDir: source.sortDir,
+    sortLevels: source.sortLevels,
     toggleSort,
     selection: null,
     source,

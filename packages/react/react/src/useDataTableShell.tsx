@@ -31,6 +31,10 @@ import { useChromeScrollReset } from "./chrome/scrollReset";
 import { useFilterTriggerToggle } from "./chrome/toolbarChrome";
 import { flattenColumns } from "./columns/flattenColumnTree";
 import { applyReactColumnNames } from "./columns/reactColumns";
+import {
+  useLayoutNames,
+  useLayoutNamesWarning,
+} from "./columns/useLayoutNames";
 import { useResolvedDensity } from "./features/densityStateKey";
 import {
   featureHostOf,
@@ -141,10 +145,8 @@ export function useDataTableShell<TRow>(
     props.urlSync === false ? undefined : props.urlAdapter,
     props.urlSync !== false
   );
-  const persistedColumnNames =
-    props.columnLayout === undefined
-      ? props.defaultColumnLayout?.names
-      : props.columnLayout.names;
+  const persistedColumnNames = useLayoutNames(props);
+  useLayoutNamesWarning(props);
   const dataColumns = useMemo(
     () =>
       applyReactColumnNames(
@@ -276,8 +278,6 @@ export function useDataTableShell<TRow>(
     page: chrome.source.page,
     limit: chrome.source.limit,
     paged: chrome.source.paginationMode === "paged",
-    sortBy: chrome.source.sortBy,
-    sortDir: chrome.source.sortDir,
     sortLevels: chrome.source.sortLevels,
     columnName: (key) => sortedColumnName(chrome.allColumns, key),
   });

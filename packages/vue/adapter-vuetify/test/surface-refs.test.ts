@@ -10,6 +10,7 @@ import { VSheet } from "vuetify/components/VSheet";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { cards } from "../src/cards";
+import { vuetifySelectionCheckbox } from "../src/controls";
 import RowActions from "../src/RowActions.vue";
 import { VuetifyMobile } from "../src/table/Mobile";
 import { VuetifySurface } from "../src/table/VuetifySurface";
@@ -56,7 +57,10 @@ it("retains native card ownership when the prepared mobile model changes its cal
               attrs: { ...row.attrs, ref: owner.value },
             })),
           },
-          controls: vuetifyTableControls<Person>(),
+          controls: {
+            ...vuetifyTableControls<Person>(),
+            SelectionCheckbox: vuetifySelectionCheckbox,
+          },
           classNames: {},
         });
     },

@@ -14,6 +14,7 @@ import {
 import {
   computePagination,
   coreGrouping,
+  desktopBodySlots,
   devWarn,
   groupingIgnoredWarning,
   groupingProjectionBundle,
@@ -49,7 +50,11 @@ import {
   type ChromeExtraSlotProps,
   GROUPING_LIVE,
 } from "./slotKeys";
-import { GROUPING_STATE, type GroupingState } from "./stateKeys";
+import {
+  GROUPED_BODY_STATE,
+  GROUPING_STATE,
+  type GroupingState,
+} from "./stateKeys";
 import type {
   NoCall,
   RowTypedFeature,
@@ -254,23 +259,25 @@ export function LiveGrouping<TRow>({
     },
   };
   return (
-    <FeatureStateScope
-      stateKey={GROUPING_STATE}
-      value={grouping as GroupingState | undefined}
-    >
-      {Panel ? (
-        <Panel
-          groupBy={groupByKeys}
-          columns={chrome.allColumns}
-          source={source}
-          groupingSource={groupingSource}
-          entries={grouping?.entries}
-        >
-          {children(next)}
-        </Panel>
-      ) : (
-        children(next)
-      )}
+    <FeatureStateScope stateKey={GROUPED_BODY_STATE} value={desktopBodySlots}>
+      <FeatureStateScope
+        stateKey={GROUPING_STATE}
+        value={grouping as GroupingState | undefined}
+      >
+        {Panel ? (
+          <Panel
+            groupBy={groupByKeys}
+            columns={chrome.allColumns}
+            source={source}
+            groupingSource={groupingSource}
+            entries={grouping?.entries}
+          >
+            {children(next)}
+          </Panel>
+        ) : (
+          children(next)
+        )}
+      </FeatureStateScope>
     </FeatureStateScope>
   );
 }

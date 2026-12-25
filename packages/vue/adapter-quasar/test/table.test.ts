@@ -26,6 +26,7 @@ import { DataTable } from "../src";
 import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import QuasarButton from "../src/controls/QuasarButton.vue";
+import { quasarRowCheckbox } from "../src/controls/rowCheckbox";
 import { grouping } from "../src/grouping";
 import { rowActions } from "../src/row-actions";
 import { search } from "../src/search";
@@ -68,7 +69,10 @@ const settle = async () => {
   await nextTick();
   await nextTick();
 };
-const controls = quasarTableControls<Row>();
+const controls = {
+  ...quasarTableControls<Row>(),
+  SelectionCheckbox: quasarRowCheckbox,
+};
 function preparedModel(
   refs: Record<string, (node: Element | null) => void> = {}
 ): DesktopTableModel<Row> {
@@ -895,7 +899,6 @@ describe("Quasar prepared table renderer", () => {
         rowKey: (row: Row) => row.id,
         urlSync: false,
         forceMobile: false,
-        collapsibleColumnGroups: true,
         features: [search(), collapsibleColumnGroups()],
       },
     });
