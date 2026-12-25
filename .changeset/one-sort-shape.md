@@ -15,3 +15,4 @@ A table's sort is one list, `sortLevels`, and `setSortLevels` sets it. `setSort`
 - `@adapttable/ai`: the context's `pinnedRows` takes only `{ top, bottom }`, two lists of row ids.
 - A sort by several columns blocks dragging rows, as a sort by one does.
 - A `FilterEngine` you write by hand adds the member `createTableFilters`, exported from `@adapttable/core/binding`. An engine made by `createFilterEngine` has it.
+- `coreColumnSelectionCheckbox()` and `coreSelectionStats()` work on the selected cells and add no row checkboxes. Compose `coreSelection()` or `coreBulkActions()` for them.
