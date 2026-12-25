@@ -466,17 +466,18 @@ import { selection } from "@adapttable/ng-zorro/selection";
     );
   });
 
-  it("takes row actions and pins from the React kit the file draws with", () => {
+  it("takes row actions, pins and selection from the React kit the file draws with", () => {
     const { code, issues } =
-      migrate(`import { rowActions, rowPinning, virtualize } from "@adapttable/react/features";
+      migrate(`import { rowActions, rowPinning, selection, virtualize } from "@adapttable/react/features";
 import { DataTable } from "@adapttable/mui";
-const table = <DataTable data={PEOPLE} features={[rowActions(ACTIONS), rowPinning(), virtualize()]} />;
+const table = <DataTable data={PEOPLE} features={[rowActions(ACTIONS), rowPinning(), selection(), virtualize()]} />;
 `);
     expect(issues).toEqual([]);
     expect(code)
       .toContain(`import { virtualize } from "@adapttable/react/features";
 import { rowActions } from "@adapttable/mui/row-actions";
 import { rowPinning } from "@adapttable/mui/row-pinning";
+import { selection } from "@adapttable/mui/selection";
 `);
   });
 

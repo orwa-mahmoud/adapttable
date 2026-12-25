@@ -12,7 +12,12 @@ import { type HostFile, type KitImport, kitsOf, SCOPE } from "../tables";
 const KIT_FEATURES: Readonly<
   Record<Framework, Readonly<Record<string, string>>>
 > = {
-  react: { rowActions: "row-actions", rowPinning: "row-pinning" },
+  react: {
+    bulkActions: "bulk-actions",
+    rowActions: "row-actions",
+    rowPinning: "row-pinning",
+    selection: "selection",
+  },
   angular: {
     bulkActions: "bulk-actions",
     rowPinning: "row-pinning",
@@ -35,7 +40,7 @@ const SELECTION: KitOwned = {
   feature: "selection",
   entry: "selection",
   control: "row checkbox",
-  frameworks: ["angular", "vue"],
+  frameworks: ["react", "angular", "vue"],
 };
 
 const HAND_MADE_OPTIONS: Readonly<Record<string, KitOwned>> = {
