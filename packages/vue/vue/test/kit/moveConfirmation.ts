@@ -2,6 +2,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
+import { resolveLabels } from "@adapttable/vue/adapter";
 import type { groupingPanel, rowReorder } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 import { type App, type Component, createApp, h, nextTick } from "vue";
@@ -113,8 +114,15 @@ const textOf = (ids: string | null) =>
 export function moveConfirmationTests(
   kit: VueMoveConfirmationKit
 ): readonly ConformanceTest[] {
-  return collectConformanceTests(({ it }) => {
-    it("names and describes the dialog that asks before a row changes group", async () => {
+  return collectConformanceTests(({ it, afterEach }) => {
+    const cleanup: (() => void)[] = [];
+    afterEach(() => {
+      for (const stop of cleanup.splice(0)) stop();
+      document.body.replaceChildren();
+    });
+
+    /** Asks to move the first row to the other group. */
+    async function ask() {
       const root = document.createElement("div");
       document.body.append(root);
       const moved = vi.fn();
@@ -141,24 +149,51 @@ export function moveConfirmationTests(
       });
       kit.install?.(app);
       app.mount(root);
-      try {
-        await settle();
-        await chooseDestination(kit);
-        const dialog = dialogOf(required(part("row-move-confirmation")));
-        const name =
-          textOf(dialog.getAttribute("aria-labelledby")) ||
-          dialog.getAttribute("aria-label");
-        expect(name).toBeTruthy();
-        const description = textOf(dialog.getAttribute("aria-describedby"));
-        expect(description).not.toBe("");
-        expect(dialog.textContent).toContain(description);
-        expect(description).not.toBe(name);
-        expect(moved).not.toHaveBeenCalled();
-      } finally {
+      cleanup.push(() => {
         app.unmount();
         root.remove();
-        document.body.replaceChildren();
-      }
+      });
+      await settle();
+      await chooseDestination(kit);
+      const dialog = dialogOf(required(part("row-move-confirmation")));
+      const answer = async (label: string) => {
+        const button = [...dialog.querySelectorAll("button")].find(
+          (item) => item.textContent?.trim() === label
+        );
+        if (!button) throw new Error(`The dialog has no ${label} button`);
+        button.click();
+        await settle();
+      };
+      return { dialog, moved, answer };
+    }
+
+    it("names and describes the dialog that asks before a row changes group", async () => {
+      const { dialog, moved } = await ask();
+      const name =
+        textOf(dialog.getAttribute("aria-labelledby")) ||
+        dialog.getAttribute("aria-label");
+      expect(name).toBeTruthy();
+      const description = textOf(dialog.getAttribute("aria-describedby"));
+      expect(description).not.toBe("");
+      expect(dialog.textContent).toContain(description);
+      expect(description).not.toBe(name);
+      expect(moved).not.toHaveBeenCalled();
+    });
+
+    const labels = resolveLabels(undefined);
+    it("moves the row once the move is confirmed", async () => {
+      const { moved, answer } = await ask();
+      await answer(labels.confirmRowMove);
+      expect(moved).toHaveBeenCalledOnce();
+      const [row, from, to] = moved.mock.calls[0] ?? [];
+      expect(row).toBe(rows[0]);
+      expect([from.label, to.label]).toEqual(["Core", "Design"]);
+    });
+
+    it("leaves the row where it is when the move is cancelled", async () => {
+      const { moved, answer } = await ask();
+      await answer(labels.cancel);
+      expect(moved).not.toHaveBeenCalled();
     });
   });
 }
