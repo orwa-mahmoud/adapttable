@@ -1104,6 +1104,7 @@ export function useDataTableShell<TRow>(
             allMatching: selection.value.state.value.allMatching,
             acrossPages: selection.value.state.value.acrossPages,
             replace: selection.value.replace,
+            getId: resolved.value.selectionGetId,
           }
         : undefined,
     },

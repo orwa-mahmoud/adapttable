@@ -80,6 +80,18 @@ describe("rows selected by an id of their own", () => {
     expect(marks()).toEqual([true, true, true]);
   });
 
+  it("tells the assistant which id each row is selected by", () => {
+    const { shell } = table();
+
+    const published = shell.runtime.view()?.selection;
+
+    expect(rows.map((row) => published?.getId?.(row))).toEqual([
+      "sku-1",
+      "sku-2",
+      "sku-3",
+    ]);
+  });
+
   it("a group's checkbox selects the group's rows", () => {
     const { shell, changed } = table([grouping("team")]);
     const group = () => {

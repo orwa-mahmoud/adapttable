@@ -362,18 +362,16 @@ describe("complete composed editing factories", () => {
     view.rows.value = [original, { id: "2", name: "Grace", amount: 2 }];
     await tick();
     const grid = view.shell.gridFocus.value!;
-    const keys = document.createElement("div");
-    const { onKeydown } = grid.getGridProps() as {
-      onKeydown: (event: KeyboardEvent) => void;
-    };
-    keys.addEventListener("keydown", onKeydown);
     const press = async (key: string) => {
       const event = new KeyboardEvent("keydown", {
         key,
         ctrlKey: true,
+        bubbles: true,
         cancelable: true,
       });
-      keys.dispatchEvent(event);
+      view.element
+        .querySelector('[data-adapttable-part="cell"]')!
+        .dispatchEvent(event);
       await tick();
       return event.defaultPrevented;
     };
