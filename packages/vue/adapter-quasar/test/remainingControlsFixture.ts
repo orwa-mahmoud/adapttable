@@ -51,7 +51,6 @@ export function remainingControlsFixture(mobile: boolean) {
         cellNavigation(),
         selection(),
         columnSelectionCheckbox(),
-        selection(),
         commandPalette({ button: true }),
         contextMenu<Row>(),
         sidePanel({

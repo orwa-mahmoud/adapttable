@@ -26,7 +26,6 @@ it.each([false, true])(
         cellNavigation(),
         selection(),
         columnSelectionCheckbox(),
-        selection(),
         findInTable({ button: true }),
         selectionStats(),
         statusBar(),
