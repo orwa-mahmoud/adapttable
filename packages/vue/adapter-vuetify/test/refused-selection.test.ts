@@ -3,10 +3,12 @@ import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { refusedSelectionTests } from "../../vue/test/kit/refusedSelection";
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { grouping } from "../src/grouping";
 
 for (const test of refusedSelectionTests({
+  cards,
   DataTable,
   grouping,
   install: (app) =>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { aggregate, type ColumnInput } from "@adapttable/vue";
 import { DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
 import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
 import { exportCsv } from "@adapttable/vue-unstyled/export";
@@ -54,6 +55,7 @@ const expansionRequests = shallowRef<readonly string[]>([]);
 const lastAction = shallowRef("");
 const completeExport = shallowRef<(() => void) | null>(null);
 const features = [
+  cards(),
   columnLayout(),
   columnGroups(),
   multiSort(),

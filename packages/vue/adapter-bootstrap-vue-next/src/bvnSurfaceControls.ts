@@ -2,7 +2,6 @@ import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
   mergeVueAttrs,
-  MobileCardsChrome,
   type PaginationFooterControls,
   statesOnDemand,
   type TableChromeSlots,
@@ -89,8 +88,7 @@ export function bvnSurfaceControls<TRow>(
     ...pagerControls,
     Loading: (props) => h(BvnLoadingState, props),
     Desktop: (props) => h(BvnDesktopTable<TRow>, { ...props, controls }),
-    Mobile: (props) =>
-      h(MobileCardsChrome<TRow>, { ...props, slots: controls }),
+    controls,
     Error: states.Error,
     Refreshing: ({ attrs, label }) =>
       h(

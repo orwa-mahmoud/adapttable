@@ -27,6 +27,7 @@ import {
 } from "./features/stateKeys";
 import { applyTableFeatures, type TableFeature } from "./features/tableFeature";
 import { tree } from "./features/tree";
+import { testCards, WithCards } from "./internal/testCards";
 import type { RowPinningState } from "./rows/rowPinning";
 import { useFrontendData } from "./source/useFrontendData";
 import { createMemoryAdapter } from "./url/adapter";
@@ -471,24 +472,27 @@ describe("useVirtualChromeBodyData mobile card measurement", () => {
       ACTIVE_WINDOW as unknown as ReturnType<typeof useWindowVirtualizer>
     );
     const adapter = createMemoryAdapter("");
-    const { result } = renderHook(() => {
-      const source = useFrontendData<Row>({
-        data: ROWS,
-        columns: cols,
-        urlAdapter: adapter,
-        paginationMode: "infinite",
-      });
-      const props = {
-        source,
-        columns: cols,
-        rowKey: (r: Row) => r.id,
-        virtualize: true as const,
-        forceMobile: true,
-        renderRowDetail: () => "detail",
-      };
-      const chrome = useTableChrome<Row>(props);
-      return useVirtualChromeBodyData(chrome, props);
-    });
+    const { result } = renderHook(
+      () => {
+        const source = useFrontendData<Row>({
+          data: ROWS,
+          columns: cols,
+          urlAdapter: adapter,
+          paginationMode: "infinite",
+        });
+        const props = {
+          source,
+          columns: cols,
+          rowKey: (r: Row) => r.id,
+          virtualize: true as const,
+          forceMobile: true,
+          renderRowDetail: () => "detail",
+        };
+        const chrome = useTableChrome<Row>(props);
+        return useVirtualChromeBodyData(chrome, props);
+      },
+      { wrapper: WithCards }
+    );
     // Cards nest the detail inside the card, so the card is the item: one
     // element handed to the virtualizer, never a pair.
     const measure = result.current.virtualization.measureElement;
@@ -553,25 +557,28 @@ describe("useVirtualChromeBodyData with a grid of cards", () => {
 
   function renderCards() {
     const adapter = createMemoryAdapter("");
-    return renderHook(() => {
-      const source = useFrontendData<Row>({
-        data: ROWS,
-        columns: cols,
-        urlAdapter: adapter,
-        // Every row in the first load, so the list has its twenty lines.
-        defaults: { limit: ROWS.length },
-        paginationMode: "infinite",
-      });
-      const props = {
-        source,
-        columns: cols,
-        rowKey: (r: Row) => r.id,
-        virtualize: true as const,
-        forceMobile: true,
-      };
-      const chrome = useTableChrome<Row>(props);
-      return { chrome, body: useVirtualChromeBodyData(chrome, props) };
-    });
+    return renderHook(
+      () => {
+        const source = useFrontendData<Row>({
+          data: ROWS,
+          columns: cols,
+          urlAdapter: adapter,
+          // Every row in the first load, so the list has its twenty lines.
+          defaults: { limit: ROWS.length },
+          paginationMode: "infinite",
+        });
+        const props = {
+          source,
+          columns: cols,
+          rowKey: (r: Row) => r.id,
+          virtualize: true as const,
+          forceMobile: true,
+        };
+        const chrome = useTableChrome<Row>(props);
+        return { chrome, body: useVirtualChromeBodyData(chrome, props) };
+      },
+      { wrapper: WithCards }
+    );
   }
 
   /** Put a card list the browser drew three columns for inside the table. */
@@ -685,7 +692,7 @@ describe("useVirtualChromeBodyData with a grid of cards", () => {
       options: { scrollMargin: 0 },
     } as unknown as ReturnType<typeof useWindowVirtualizer>);
     const adapter = createMemoryAdapter("");
-    const { result } = renderLiveBody([grouping("team")], () => {
+    const { result } = renderLiveBody([testCards(), grouping("team")], () => {
       const source = useFrontendData<Row>({
         data: ROWS.slice(0, 3),
         columns: groupCols,

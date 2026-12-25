@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { rowActions } from "../src/row-actions";
 
@@ -31,6 +32,7 @@ describe("Element Plus actions Node SSR", () => {
           urlSync: false,
           forceMobile: mobile,
           features: [
+            cards(),
             rowActions<Row>([
               {
                 key: "remove",

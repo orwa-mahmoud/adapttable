@@ -2,7 +2,6 @@ import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
   DesktopTableChrome,
-  MobileCardsChrome,
   type PaginationFooterControls,
   searchGlyph,
   skeletonLoading,
@@ -42,7 +41,7 @@ export function rekaSurfaceControls<TRow>(
     Loading: (props) =>
       skeletonLoading(props, "at-reka-skeleton", "at-reka-loading-line"),
     Desktop: (props) => h(DesktopTableChrome<TRow>, { ...props, slots: table }),
-    Mobile: (props) => h(MobileCardsChrome<TRow>, { ...props, slots: table }),
+    controls: table,
   };
 }
 

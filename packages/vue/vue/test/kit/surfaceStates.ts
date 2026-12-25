@@ -6,6 +6,7 @@ import {
 import type { BulkAction } from "@adapttable/vue";
 import type {
   bulkActions,
+  cards,
   filters,
   rowActions,
   selection,
@@ -25,6 +26,8 @@ import {
 
 /** A Vue kit as the shared surface-state suite drives it. */
 export interface VueSurfaceStatesKit extends VueKitTable {
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's filters factory. */
   readonly filters: typeof filters;
   /** The kit's selection factory. */
@@ -141,6 +144,7 @@ export function surfaceStateTests(
     it("turns the phone's sort around", async () => {
       const urlAdapter = createMemoryAdapter("sortBy=name&sortDir=asc");
       const { root } = await mount({
+        features: [kit.cards()],
         forceMobile: true,
         urlSync: true,
         urlAdapter,
@@ -229,6 +233,7 @@ export function surfaceStateTests(
         const { root } = await mount({
           forceMobile: mobile,
           features: [
+            kit.cards(),
             kit.rowActions<Row>([
               {
                 key: "archive",

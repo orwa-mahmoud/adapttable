@@ -62,6 +62,7 @@ import type { FeatureNoticesImplementation } from "./layout/featureNotices";
 import type { injectRowPinning } from "./rows/rowPinning";
 import type { rowPinningModel } from "./rows/rowPinningModel";
 import type { rowReorderModel } from "./rows/rowReorderModel";
+import type { selectionModel } from "./selection/selectionModel";
 import type { injectLazyChildren } from "./tree/lazyChildren";
 import type { injectTreeExpansion } from "./tree/treeExpansion";
 import type { treeModel } from "./tree/treeModel";
@@ -303,6 +304,13 @@ export const FEATURE_IMPLEMENTATIONS = {
   rowPinning: featureStateKey<RowPinningImplementation>("row-pinning"),
   /** Builds the live pins over that code, from `rowPinning()`. */
   rowPinningModel: featureStateKey<typeof rowPinningModel>("row-pinning-model"),
+  /** Builds the live selection, from `selection()` and `bulkActions()`. */
+  selection: featureStateKey<typeof selectionModel>("selection"),
+  /**
+   * Draws a selection checkbox, from a kit's `selection()` and
+   * `bulkActions()`. It extends `AdaptSelectionCheckboxHost`.
+   */
+  selectionCheckbox: featureStateKey<Type<unknown>>("selection-checkbox"),
   /** The expandable tree, from `tree()`. */
   tree: featureStateKey<TreeImplementation>("tree"),
   /** Builds the live tree over that code, from `tree()`. */

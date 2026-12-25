@@ -12,6 +12,7 @@ import {
   nativeTableConformanceTests,
 } from "../../vue/test/nativeConformanceDriver";
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { editing } from "../src/editing";
 import { grouping } from "../src/grouping";
@@ -22,6 +23,7 @@ import { virtualize } from "../src/virtualize";
 const driver = nativeConformanceDriver({
   name: "nuxt-ui",
   render: (props) => h(DataTable<ConformanceRow>, props),
+  cards,
   cellNavigation,
   editing,
   grouping,

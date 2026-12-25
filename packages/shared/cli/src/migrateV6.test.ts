@@ -69,6 +69,29 @@ export const People = ({ id }) => (
     );
   });
 
+  it("keeps a comment on the line it ends", () => {
+    expect(
+      expectSettled(`import { DataTable } from "@adapttable/mui"; // or antd
+export const People = () => (
+  <DataTable
+    data={PEOPLE}
+    searchable={false} // the page has its own
+  />
+);
+`)
+    ).toBe(`import { DataTable } from "@adapttable/mui"; // or antd
+import { urlState } from "@adapttable/mui/url-state";
+import { cards } from "@adapttable/mui/cards";
+export const People = () => (
+  <DataTable
+    data={PEOPLE}
+    searchable={false} // the page has its own
+    features={[urlState(), cards()]}
+  />
+);
+`);
+  });
+
   it("keeps a table in memory, without a field and without cards", () => {
     const code = expectSettled(`import { DataTable } from "@adapttable/mui";
 const table = <DataTable data={PEOPLE} urlSync={false} searchable={false} forceMobile={false} />;
@@ -272,7 +295,7 @@ export class People {${body}}
     );
     expect(code).toContain(
       `export class People {
-  protected readonly features = [urlState({ key: "left" }), search(), cards()];
+  readonly features = [urlState({ key: "left" }), search(), cards()];
   readonly rows = [];`
     );
   });
@@ -297,6 +320,18 @@ export class People {${body}}
     });
   });
 
+  it("reads a nested table's defaults, bound one by one", () => {
+    const code = expectSettled(
+      component(
+        'template: `<adapt-data-table [data]="rows" [urlSync]="defaults().urlSync" [searchable]="defaults().searchable" />`'
+      )
+    );
+    expect(code).toContain(
+      '<adapt-data-table [data]="rows" [searchable]="defaults().searchable" [features]="features" />'
+    );
+    expect(code).toContain("features = [cards()];");
+  });
+
   it("reads a member the options name after it is declared", () => {
     const code = expectSettled(
       component(
@@ -306,7 +341,7 @@ export class People {${body}}
     );
     expect(code).toContain(
       `  readonly side = "left";
-  protected readonly features = [urlState({ key: this.side }), search(), cards()];
+  readonly features = [urlState({ key: this.side }), search(), cards()];
 }`
     );
   });

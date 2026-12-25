@@ -2,7 +2,6 @@ import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
   DesktopTableChrome,
-  MobileCardsChrome,
   type PaginationFooterControls,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
@@ -67,7 +66,7 @@ export function nativeSurfaceControls<TRow>(
     ...pagerControls,
     Loading: (props) => h(NativeLoadingState, props),
     Desktop: (props) => h(DesktopTableChrome<TRow>, { ...props, slots: table }),
-    Mobile: (props) => h(MobileCardsChrome<TRow>, { ...props, slots: table }),
+    controls: table,
   };
 }
 

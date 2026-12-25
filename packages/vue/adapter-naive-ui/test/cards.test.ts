@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, type VNode } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { NaiveEmpty, NaiveError } from "../src/renderers/states";
 import { rowActions } from "../src/row-actions";
 import { selection } from "../src/selection";
@@ -53,6 +54,7 @@ it("draws each row as a Naive card: title and select in the header, the toggle b
       urlSync: false,
       forceMobile: true,
       features: [
+        cards(),
         selection({ defaultSelectedIds: ["a"] }),
         rowActions<Person>([{ key: "open", label: "Open", onClick: vi.fn() }]),
       ],

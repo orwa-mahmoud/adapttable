@@ -4,6 +4,7 @@ import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { columnSelectionCheckbox } from "../src/column-selection";
 import { findInTable } from "../src/find-in-table";
@@ -20,6 +21,7 @@ it.each([false, true])(
       urlSync: false,
       searchable: false,
       features: [
+        cards(),
         cellNavigation(),
         columnSelectionCheckbox(),
         findInTable({ button: true }),

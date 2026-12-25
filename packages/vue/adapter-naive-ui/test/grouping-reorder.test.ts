@@ -2,6 +2,7 @@ import { aggregate, type ColumnDef } from "@adapttable/vue";
 import { h, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { naiveSelect } from "../src/controls/select";
 import { groupingPanel } from "../src/grouping-panel";
 import { rowReorder } from "../src/row-reorder";
@@ -88,6 +89,7 @@ it.each([false, true])(
         ...base,
         forceMobile,
         features: [
+          cards(),
           groupingPanel<Row>("team", {
             groupAggregates: aggregate<Row>({ amount: "sum" }),
           }),
@@ -175,7 +177,7 @@ it("keeps mobile bounds disabled, uses keyboard row identity, and forwards genui
     h(DataTable<Row>, {
       ...base,
       forceMobile: mobile.value,
-      features: [rowReorder<Row>(moved)],
+      features: [cards(), rowReorder<Row>(moved)],
     })
   );
   await tick();

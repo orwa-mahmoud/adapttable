@@ -28,3 +28,8 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
 - Open rows come with `rowDetail()` and `nestedTable()`. A feature object of
   your own that sets `renderRowDetail` or `nestedTable` takes
   `feature("row-detail", { ... })` instead.
+- Row selection comes with the kit's own `selection()` and `bulkActions()`, from
+  `@adapttable/<kit>/selection` and `@adapttable/<kit>/bulk-actions`. Import
+  them from the kit, not from `@adapttable/angular/features`.
+  `columnSelectionCheckbox()` and `selectionStats()` add no row checkboxes: add
+  `selection()` where a table wants both.

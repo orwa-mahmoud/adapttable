@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { groupingPanel } from "../src/grouping-panel";
 import { rowReorder } from "../src/row-reorder";
 
@@ -129,6 +130,7 @@ it("keeps mobile grouping and app-computed aggregate values readable without edi
       forceMobile: true,
       columns: [{ key: "team", groupable: true }, { key: "when" }],
       features: [
+        cards(),
         groupingPanel<Row>("team", {
           groupAggregates: () => ({ when: "Computed by app" }),
         }),

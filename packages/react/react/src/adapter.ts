@@ -56,6 +56,10 @@ export {
 export { createAdapterAgentApprovalFeature } from "./adapterFeatures/agentApproval";
 export { withAssistantLocaleLabels } from "./adapterFeatures/assistantLocaleLabels";
 export {
+  type AdapterCardsComponents,
+  createAdapterCardsFeature,
+} from "./adapterFeatures/cards";
+export {
   type AdapterCommandPaletteFeature,
   type AdapterCommandPaletteProps,
   type AdapterCommandPaletteTriggerProps,
@@ -124,6 +128,11 @@ export {
   type AdapterGroupingPanelFeature,
   createAdapterGroupingPanelFeature,
 } from "./adapterFeatures/groupingPanel";
+export {
+  type AdapterRowActionsFeature,
+  createAdapterRowActionsFeature,
+  createAdapterRowPinningFeature,
+} from "./adapterFeatures/rowActions";
 export {
   type AdapterRowDetailComponents,
   type AdapterRowDetailFeatures,
@@ -585,6 +594,13 @@ export {
   type KitBulkTextProps,
 } from "./kit/bulkBar";
 export {
+  CARDS_BODY,
+  type CardsBodyDraw,
+  type CardsBodyProps,
+  SORT_CHOICE,
+  type SortChoiceProps,
+} from "./kit/cardsRegion";
+export {
   type CellEditorProps,
   createCellEditor,
   createEditableCell,
@@ -634,7 +650,6 @@ export {
   type KitDesktopRowState,
   type KitDesktopTable,
   type KitDesktopTableProps,
-  type KitRowActionsProps,
   type KitSortLabelProps,
 } from "./kit/desktopTable";
 export { CellContent, cellDisplay } from "./kit/featureSlots";
@@ -722,10 +737,16 @@ export {
   type KitRowActions,
   type RowActionButtonsProps,
 } from "./kit/rowActions";
+export { ROW_ACTIONS, type RowActionsDraw } from "./kit/rowActionsRegion";
 export {
   createSavedViewsMenu,
   type KitSavedViewsLook,
 } from "./kit/savedViewsMenu";
+export {
+  createSortChoice,
+  type KitSortChoice,
+  type KitToolbarSortProps,
+} from "./kit/sortChoice";
 export {
   type KitErrorProps,
   type KitLoadingProps,
@@ -745,7 +766,6 @@ export {
   type KitToolbar,
   type KitToolbarFrameProps,
   type KitToolbarSearchProps,
-  type KitToolbarSortProps,
 } from "./kit/toolbar";
 export {
   createCommandPaletteButton,

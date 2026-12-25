@@ -68,6 +68,7 @@ export const NuxtMobileCards = /* @__PURE__ */ withProps(
       },
       slots,
       classNames,
+      card: nuxtRowCard,
     });
   },
   ["model", "slots", "classNames"]

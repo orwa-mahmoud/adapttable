@@ -8,26 +8,6 @@
   ></li>
 </ng-template>
 <ng-template
-  #checkbox
-  let-attrs="attrs"
-  let-label="label"
-  let-className="className"
-  let-rowId="rowId"
->
-  <label class="adapt-fingertip">
-    <input
-      [attr.aria-label]="label"
-      tuiCheckbox
-      type="checkbox"
-      data-taiga-part="checkbox"
-      [class]="className"
-      [adaptAttrs]="attrs"
-      [ngModel]="view().selection!.isSelected(rowId)"
-      [ngModelOptions]="{ standalone: true }"
-    />
-  </label>
-</ng-template>
-<ng-template
   #rowActions
   let-row="row"
   let-actions="actions"
@@ -98,7 +78,6 @@
   [maxHeight]="maxHeight()"
   [slots]="{
     spacer: spacer,
-    checkbox: checkbox,
     rowActions: rowActions,
     card: card,
   }"

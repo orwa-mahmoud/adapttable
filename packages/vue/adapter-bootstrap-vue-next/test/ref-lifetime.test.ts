@@ -16,6 +16,7 @@ import {
   type VNodeChild,
 } from "vue";
 
+import { cards } from "../src/cards";
 import { bvnButton } from "../src/controls/button";
 import BvnCheckbox from "../src/controls/BvnCheckbox.vue";
 import { bvnSelectionCheckbox } from "../src/controls/checkbox";
@@ -168,12 +169,14 @@ describe("BootstrapVue Next native target ref ownership", () => {
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
+          features: [cards()],
           forceMobile: true,
           urlSync: false,
         }));
         return () =>
           h(MobileCardsChrome<Row>, {
-            slots: { ...controls, Card: bvnCard },
+            slots: controls,
+            card: bvnCard,
             model: {
               ...shell.mobile.value,
               rows: shell.mobile.value.rows.map((row) => ({

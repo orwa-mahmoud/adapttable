@@ -11,6 +11,7 @@ import {
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import DataTable from "../src/DataTable.vue";
 import { selection } from "../src/selection";
@@ -154,6 +155,7 @@ describe("Ark UI semantic table presentation", () => {
     const { root } = mount(() =>
       h(DataTable<Row>, {
         features: [
+          cards(),
           selection({
             onSelectionChange: (ids) => {
               selectedIds.value = ids;

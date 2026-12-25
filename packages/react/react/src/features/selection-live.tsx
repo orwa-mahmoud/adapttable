@@ -39,7 +39,7 @@ function LiveSelection<TRow>({
   });
 }
 
-/** Shared live render so bulk actions and column-select share one hook. */
+/** Shared live render so `selection()` and `bulkActions()` share one hook. */
 export const SELECTION_LIVE_RENDER = slotRender<ChromeExtraDraw>(
   SELECTION_LIVE,
   (props) => <LiveSelection {...props} />

@@ -1,6 +1,7 @@
 import { defineComponent, h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
 import { click, find, mount, part, tick, write } from "./editing-helpers";
@@ -130,6 +131,7 @@ it.each([false, true])(
         ...base,
         forceMobile,
         features: [
+          cards(),
           contextMenu<Row>({
             items: () => [
               { key: "inspect", label: "Inspect row", onSelect: selected },

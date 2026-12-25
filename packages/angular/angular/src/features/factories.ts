@@ -10,6 +10,7 @@ import {
   columnLayoutFor,
   FEATURE_IMPLEMENTATIONS,
   type MaybeSignalOptional,
+  selectionModel,
 } from "@adapttable/angular";
 import {
   type BulkAction,
@@ -160,6 +161,15 @@ function filtersFeature(base: AdaptTableFeature): AdaptTableFeature {
   );
 }
 
+/** A feature that makes rows selectable brings the selection it runs on. */
+function selectionFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.selection,
+    selectionModel
+  );
+}
+
 /**
  * The code an option runs on, for a patch that sets the option without its
  * factory. A filter patch brings no engine: its filters run on the one a
@@ -186,6 +196,8 @@ const OPTION_CODE: Readonly<
   nestedTable: withRowDetailCode,
   statusBar: withStatusStrip,
   selectionStats: withStatusStrip,
+  selectable: selectionFeature,
+  bulkActions: selectionFeature,
 };
 
 /**
@@ -399,7 +411,7 @@ export function sidePanel(options: SidePanelOptions): AdaptTableFeature {
  * @public
  */
 export function bulkActions(actions: readonly BulkAction[]): AdaptTableFeature {
-  return coreBulkActions(actions);
+  return selectionFeature(coreBulkActions(actions));
 }
 
 /**
@@ -433,12 +445,14 @@ export function selection<TRow = unknown>(
   options: SelectionFeatureOptions<TRow> = {}
 ): AdaptTableFeature {
   const { getId, selectedIds, defaultSelectedIds, onSelectionChange } = options;
-  return coreSelection<TRow, MaybeSignalOptional<readonly string[]>>({
-    ...(getId ? { getId } : {}),
-    ...(selectedIds === undefined ? {} : { selectedIds }),
-    ...(defaultSelectedIds ? { defaultSelectedIds } : {}),
-    ...(onSelectionChange ? { onSelectionChange } : {}),
-  });
+  return selectionFeature(
+    coreSelection<TRow, MaybeSignalOptional<readonly string[]>>({
+      ...(getId ? { getId } : {}),
+      ...(selectedIds === undefined ? {} : { selectedIds }),
+      ...(defaultSelectedIds ? { defaultSelectedIds } : {}),
+      ...(onSelectionChange ? { onSelectionChange } : {}),
+    })
+  );
 }
 
 /**

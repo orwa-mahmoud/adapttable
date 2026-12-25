@@ -18,6 +18,7 @@ import { VTextField } from "vuetify/components/VTextField";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import VuetifyInput from "../src/controls/VuetifyInput.vue";
 import VuetifySelect from "../src/controls/VuetifySelect.vue";
 import { vuetifyEditingButton } from "../src/editing/actionButton";
@@ -142,6 +143,7 @@ it.each([false, true])(
         ],
         summaryRow: () => ({ amount: 5 }),
         features: [
+          cards(),
           selection(),
           rowDetail<Row>(() => h("p", "Details")),
           rowReorder<Row>(vi.fn()),
@@ -186,6 +188,7 @@ it.each([false, true])(
         forceMobile: mobile,
         columns: [{ key: "name" }, { key: "amount" }],
         features: [
+          cards(),
           groupingPanel<Row>("name", {
             groupAggregates: () => ({ amount: "App total" }),
           }),
@@ -350,6 +353,7 @@ it.each([false, true])(
         rowActionsLayout: "menu",
         onRowClick: clicked,
         features: [
+          cards(),
           rowActions<Row>([
             { key: "open", label: "Open record", onClick: action },
           ]),

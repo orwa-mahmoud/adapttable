@@ -1,10 +1,11 @@
 /** What a table says, and draws, without a feature it was given options for. */
 import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
 import { slotRender, STATUS_BAR } from "@adapttable/angular/adapter";
-import { feature } from "@adapttable/angular/features";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
 import { cards } from "@adapttable/angular-unstyled/cards";
 import { editing } from "@adapttable/angular-unstyled/editing";
+import { selection } from "@adapttable/angular-unstyled/selection";
 import { selectionStats } from "@adapttable/angular-unstyled/selection-stats";
 import {
   AdaptStatusBarLive,
@@ -13,6 +14,8 @@ import {
 import { resetDevWarnings } from "@adapttable/core/binding";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { columnSelectionCheckbox, feature } from "../features/factories";
 
 interface Person {
   id: string;
@@ -159,5 +162,43 @@ describe("a row detail set without rowDetail()", () => {
     expect(
       warned.mock.calls.filter(([text]) => String(text).includes("rowDetail()"))
     ).toHaveLength(1);
+  });
+});
+
+describe("a table without the kit's selection()", () => {
+  const actions = [{ key: "archive", label: "Archive", onClick: vi.fn() }];
+
+  it("draws no checkbox for selected ids, and names the feature", async () => {
+    const { fixture, parts } = await mount({}, [
+      feature("mine", { selectable: true, selectedIds: ["1"] }),
+    ]);
+    expect(parts("row")).toHaveLength(2);
+    expect(parts("checkbox")).toHaveLength(0);
+    const [notice] = noticesFor("selection");
+    expect(notice).toContain("`selectable`, `selectedIds`");
+    expect(notice).toContain("`/selection`");
+    fixture.componentRef.setInput("features", [
+      selection({ selectedIds: ["1"] }),
+    ]);
+    await fixture.whenStable();
+    expect(parts("checkbox")).toHaveLength(3);
+    expect(
+      parts("checkbox").map((box) => (box as HTMLInputElement).checked)
+    ).toEqual([false, true, false]);
+  });
+
+  it("names bulkActions() for bulk actions of a patch", async () => {
+    await mount({}, [feature("mine", { bulkActions: actions })]);
+    const [notice] = noticesFor("bulkActions");
+    expect(notice).toContain("`/bulk-actions`");
+    expect(noticesFor("selection")).toEqual([]);
+  });
+
+  it("says nothing for bulkActions(), or for column checkboxes", async () => {
+    const { parts } = await mount({}, [bulkActions(actions)]);
+    expect(parts("checkbox")).toHaveLength(3);
+    await mount({}, [columnSelectionCheckbox()]);
+    expect(noticesFor("selection")).toEqual([]);
+    expect(noticesFor("bulkActions")).toEqual([]);
   });
 });

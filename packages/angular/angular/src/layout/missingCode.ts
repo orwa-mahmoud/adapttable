@@ -7,7 +7,7 @@ import {
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
 } from "@adapttable/angular";
-import { devWarn, STATUS_BAR } from "@adapttable/core/binding";
+import { devWarn, missingFeature, STATUS_BAR } from "@adapttable/core/binding";
 
 type CodeName = keyof typeof FEATURE_IMPLEMENTATIONS;
 
@@ -67,6 +67,7 @@ export function warnMissingCode(
       );
     }
   }
+  if (!brought("selectionCheckbox")) warnUndrawnSelection(options);
   for (const [code, model] of MODELS) {
     if (brought(code) && !brought(model)) warnFiledByHand(code);
   }
@@ -80,6 +81,31 @@ export function warnMissingCode(
       "a feature fills the status strip and brings no figures or notices to draw in it. Extend statusBar() or selectionStats() from the kit's `/status-bar` or `/selection-stats` entry."
     );
   warnWithoutWiring(features);
+}
+
+/** Name the selection options that no kit feature draws a checkbox for. */
+function warnUndrawnSelection(
+  options: Readonly<Record<string, unknown>>
+): void {
+  const { bulkActions, selectedIds, defaultSelectedIds } = options;
+  // These two select columns and count cells; neither asks for row checkboxes.
+  const selectable =
+    options.selectable === true &&
+    options.columnSelectionCheckbox !== true &&
+    options.selectionStats !== true;
+  devWarn(() =>
+    Array.isArray(bulkActions)
+      ? missingFeature({
+          feature: "bulkActions",
+          entry: "/bulk-actions",
+          uses: { bulkActions, selectedIds },
+        })
+      : missingFeature({
+          feature: "selection",
+          entry: "/selection",
+          uses: { selectable, selectedIds, defaultSelectedIds },
+        })
+  );
 }
 
 /** Name the code filed without what joins it to the table. */

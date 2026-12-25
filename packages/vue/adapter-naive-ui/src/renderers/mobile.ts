@@ -77,7 +77,8 @@ export const NaiveMobileCards = /* @__PURE__ */ withProps(
         ...model,
         attrs: mergeVueAttrs(model.attrs, { class: "adapttable-naive-cards" }),
       },
-      slots: controls.Card ? controls : { ...controls, Card: naiveCard<TRow> },
+      slots: controls,
+      card: naiveCard,
       classNames,
     });
   },

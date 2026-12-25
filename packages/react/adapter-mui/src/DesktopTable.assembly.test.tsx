@@ -23,7 +23,7 @@ import { bulkActions as bulkActionsFeature } from "./bulk-actions";
 import { cellNavigation } from "./cell-navigation";
 import { columnSelectionCheckbox } from "./column-selection";
 import { ColumnHeaderRename } from "./components/ColumnHeaderRename";
-import { muiColor } from "./components/DesktopTable";
+import { muiColor } from "./components/muiColor";
 import { DataTable } from "./data-table.test-utils";
 import { rowEditing } from "./editing";
 import { grouping } from "./grouping";

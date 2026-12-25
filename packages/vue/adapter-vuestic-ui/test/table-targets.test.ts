@@ -7,6 +7,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 
+import { cards } from "../src/cards";
 import { vuesticButton } from "../src/controls/button";
 import { vuesticSelectionCheckbox } from "../src/controls/checkbox";
 import { vuesticCard } from "../src/presentation/VuesticMobileCards";
@@ -63,7 +64,8 @@ describe("Vuestic UI mobile semantic targets", () => {
             summary: undefined,
             bodySlots: undefined,
           },
-          slots: { ...paint, Card: vuesticCard },
+          slots: paint,
+          card: vuesticCard,
         })
       );
       await nextTick();
@@ -80,12 +82,14 @@ describe("Vuestic UI mobile semantic targets", () => {
           data: rows,
           columns,
           rowKey: (row) => row.id,
+          features: [cards()],
           forceMobile: true,
           urlSync: false,
         }));
         return () =>
           h(MobileCardsChrome<Row>, {
-            slots: { ...controls, Card: vuesticCard },
+            slots: controls,
+            card: vuesticCard,
             model: {
               ...shell.mobile.value,
               rows: shell.mobile.value.rows.map((row) => ({

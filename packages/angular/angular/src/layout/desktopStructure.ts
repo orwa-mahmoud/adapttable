@@ -172,8 +172,6 @@ export interface AdaptDesktopSlots {
   readonly headerCell: TemplateRef<unknown>;
   /** One body cell. */
   readonly cell: TemplateRef<unknown>;
-  /** The selection checkbox, in the header and on a row. */
-  readonly checkbox: TemplateRef<unknown>;
   /** The sort control. Outlets the caption the structure built. */
   readonly sortButton: TemplateRef<unknown>;
   /** The column resize control. */
@@ -204,6 +202,7 @@ export interface AdaptDesktopSlots {
     AdaptRailProbe,
     NgComponentOutlet,
     AdaptSlot,
+    NgComponentOutlet,
     NgTemplateOutlet,
   ],
   templateUrl: "./desktopStructure.html",

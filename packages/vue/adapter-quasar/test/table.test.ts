@@ -23,6 +23,7 @@ import {
 } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import QuasarButton from "../src/controls/QuasarButton.vue";
 import { grouping } from "../src/grouping";
@@ -792,7 +793,7 @@ describe("Quasar prepared table renderer", () => {
         rowKey: (row: Row) => row.id,
         urlSync: false,
         forceMobile: true,
-        features: [selectionFeature(), grouping("score")],
+        features: [cards(), selectionFeature(), grouping("score")],
       },
     });
     await settle();
@@ -1021,7 +1022,7 @@ describe("Quasar prepared table renderer", () => {
         .get('[data-adapttable-part="loading-table"]')
         .attributes("aria-hidden")
     ).toBe("true");
-    await wrapper.setProps({ forceMobile: true });
+    await wrapper.setProps({ features: [cards()], forceMobile: true });
     await settle();
     expect(
       wrapper.findAll('[data-adapttable-part="loading-card"]')

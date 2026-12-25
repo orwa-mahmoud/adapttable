@@ -6,7 +6,6 @@ import {
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
   type KitToolbarSearchProps,
-  type KitToolbarSortProps,
   mergeRefs,
   SearchIcon,
 } from "@adapttable/react/adapter";
@@ -70,56 +69,35 @@ function Search({ input }: Readonly<KitToolbarSearchProps>) {
   );
 }
 
-function SortSelect({
-  label,
-  value,
-  options,
-  onValueChange,
-}: Readonly<KitToolbarSortProps>) {
+/** The toolbar's buttons: outlined; add-row (filled) in the table's accent. */
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  {
+    elementRef,
+    variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy,
+    ...rest
+  },
+  ref
+) {
+  const accent = useAccentColor();
   return (
-    <NativeSelect
+    <UiButton
+      ref={mergeRefs(ref, elementRef)}
+      type="button"
       size="2"
-      width="128px"
-      aria-label={label}
-      data-adapttable-part="sort-select"
-      placeholder={label}
-      value={value}
-      // The kit's select has no empty option of its own; this one clears
-      // the sort.
-      options={[{ value: "", label }, ...options]}
-      onValueChange={(next) => onValueChange(next || undefined)}
+      variant="outline"
+      color={variant === "filled" ? accent : undefined}
+      loading={busy}
+      {...rest}
     />
   );
-}
-
-/** The toolbar's buttons: outlined; add-row (filled) in the table's accent. */
-const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    {
-      elementRef,
-      variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy,
-      ...rest
-    },
-    ref
-  ) {
-    const accent = useAccentColor();
-    return (
-      <UiButton
-        ref={mergeRefs(ref, elementRef)}
-        type="button"
-        size="2"
-        variant="outline"
-        color={variant === "filled" ? accent : undefined}
-        loading={busy}
-        {...rest}
-      />
-    );
-  }
-);
+});
 
 const INLINE_FLEX = { display: "inline-flex" } as const;
 
@@ -196,7 +174,6 @@ function RowsPerPage({
 export const Toolbar = /* @__PURE__ */ createToolbar({
   Frame,
   Search,
-  SortSelect,
   Button,
   FiltersButton,
   filtersPopover: "wrap",

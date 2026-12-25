@@ -3,7 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import type { DataTableSlots } from "@adapttable/vue/adapter";
-import type { rowDetail } from "@adapttable/vue/features";
+import type { cards, rowDetail } from "@adapttable/vue/features";
 import { expect } from "vitest";
 import {
   type App,
@@ -19,6 +19,8 @@ import { selection } from "../../src/features/headlessFactories";
 export interface VueCardSlotKit {
   /** The kit's `DataTable`. */
   readonly DataTable: Component;
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's row-detail factory. */
   readonly rowDetail: typeof rowDetail;
   /** Installs what the kit's components need on an app (a plugin). */
@@ -69,6 +71,7 @@ export function mobileCardSlotTests(
                 urlSync: false,
                 maxHeight: 240,
                 features: [
+                  kit.cards(),
                   selection(),
                   kit.rowDetail<Row>(
                     (row) => h("p", `Details for ${row.name}`),
@@ -161,6 +164,7 @@ export function mobileCardSlotTests(
                   { key: "team", header: "Team" },
                 ],
                 rowKey: (row: Row) => row.id,
+                features: [kit.cards()],
                 forceMobile: true,
                 urlSync: false,
               },

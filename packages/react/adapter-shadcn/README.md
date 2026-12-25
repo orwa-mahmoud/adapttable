@@ -93,11 +93,15 @@ import { shadcnClassNames } from "@adapttable/shadcn";
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/shadcn/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: react/shadcn filtering columns editing grouping pivot -->
+<!-- clips: react/shadcn filtering mobile-cards columns editing grouping pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![shadcn data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/shadcn/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/shadcn/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![shadcn data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/react/shadcn/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/react/demo/shadcn/mobile-cards/)
 
 **Columns**: hide a column, show it again, drag another one wider
 

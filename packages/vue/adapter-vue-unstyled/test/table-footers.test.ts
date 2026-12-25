@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps, type DataTableSlots } from "../src";
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import { columnLayout } from "../src/column-layout";
@@ -72,6 +73,7 @@ describe("column and custom footers", () => {
     async (forceMobile) => {
       const visible = shallowRef(false);
       const { host } = mount({
+        features: [cards()],
         forceMobile,
         summaryRow: () => ({
           name: visible.value && h("b", "Ready"),
@@ -479,7 +481,7 @@ describe("column and custom footers", () => {
 
   it("uses labeled mobile fields for populated values and independent column footers, with no row controls", async () => {
     const { host, props } = mount({
-      features: [selection()],
+      features: [cards(), selection()],
       summaryRow,
       forceMobile: true,
       classNames: {
@@ -523,7 +525,12 @@ describe("column and custom footers", () => {
     props.value = { ...props.value, forceMobile: false };
     await tick();
     expect(values(summary(host))).toEqual(["", "Desktop only", "", ""]);
-    props.value = { ...props.value, forceMobile: true, columns };
+    props.value = {
+      ...props.value,
+      features: [cards(), ...(props.value.features ?? [])],
+      forceMobile: true,
+      columns,
+    };
     await tick();
     expect(host.querySelector(part("summary-card"))).toBeNull();
   });

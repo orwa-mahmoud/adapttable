@@ -11,6 +11,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { type ColumnInput, DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { collapsibleColumnGroups, columnGroups } from "../src/column-groups";
 import { columnLayout } from "../src/column-layout";
 
@@ -39,7 +40,7 @@ function mount(
     rowKey: (row) => row.id,
     urlSync: false,
     collapsibleColumnGroups: true,
-    features: [collapsibleColumnGroups()],
+    features: [cards(), collapsibleColumnGroups()],
     ...initial,
   });
   const root = document.createElement("div");

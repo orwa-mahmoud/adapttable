@@ -34,7 +34,6 @@ import { provideClassNames } from "./classNamesContext";
 import { antdButton } from "./controls/button";
 import { antdSelectionCheckbox } from "./controls/checkbox";
 import { useAntDesignVueLibrary } from "./libraryEnvironment";
-import { antdCard } from "./presentation/AntdMobileCards";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(
@@ -86,7 +85,6 @@ function controls(): TableChromeSlots<TRow> {
     SortButton: ({ attrs, content, context }) =>
       antdButton(attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: antdSelectionCheckbox,
-    Card: antdCard,
     ColumnGroupToggle: antdColumnGroupToggle,
     ResizeHandle: ({ attrs }) => antdButton(attrs, null),
     RowActions: ({ controls: actions }) =>

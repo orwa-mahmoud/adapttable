@@ -79,11 +79,15 @@ stay yours: edits, reorders and row actions call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/bootstrap-vue-next/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/bootstrap-vue-next filtering grouping columns editing pivot -->
+<!-- clips: vue/bootstrap-vue-next filtering mobile-cards grouping columns editing pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![BootstrapVue Next data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![BootstrapVue Next data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/bootstrap-vue-next/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/bootstrap-vue-next/mobile-cards/)
 
 **Grouping**: fold the groups and change their order
 

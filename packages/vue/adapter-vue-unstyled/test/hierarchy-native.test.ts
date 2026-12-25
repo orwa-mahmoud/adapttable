@@ -11,6 +11,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { grouping } from "../src/grouping";
 import { nestedTable, rowDetail } from "../src/row-detail";
 import { selection } from "../src/selection";
@@ -81,6 +82,7 @@ describe("native hierarchy contributions", () => {
       const view = mount({
         forceMobile: mobile,
         features: [
+          cards(),
           selection(),
           grouping<Row>("team", {
             groupFooters: true,
@@ -134,6 +136,7 @@ describe("native hierarchy contributions", () => {
       const view = mount({
         forceMobile: mobile,
         features: [
+          cards(),
           selection({
             selectedIds,
             onSelectionChange: update,
@@ -166,6 +169,7 @@ describe("native hierarchy contributions", () => {
         {
           forceMobile: mobile,
           features: [
+            cards(),
             tree<Row>({ getParentId: (row) => row.parent }),
             rowDetail<Row>((row) => h("aside", `Details for ${row.name}`)),
           ],
@@ -328,6 +332,7 @@ describe("native hierarchy contributions", () => {
         ...base(),
         forceMobile: mobile,
         features: [
+          cards(),
           grouping("team"),
           rowDetail<Row>((row) => h("p", `Details for ${row.name}`)),
         ],

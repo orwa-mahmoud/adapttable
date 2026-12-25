@@ -26,6 +26,7 @@ import {
   useEditableCellModel,
   useTableEditing,
 } from "../src/editing";
+import { cards } from "../src/features/cards";
 import { grouping } from "../src/features/grouping";
 import {
   pinnedSummaryRows,
@@ -192,7 +193,7 @@ describe("integrated optional feature seams", () => {
     expect(withHeaders.tree).toHaveBeenCalledOnce();
     expect(panel({ fields: true }, {}, inHeaders).field).toHaveBeenCalledOnce();
     // Phone cards have no header to filter from.
-    const onPhone = panel({}, { forceMobile: true }, inHeaders);
+    const onPhone = panel({}, { forceMobile: true }, [cards(), ...inHeaders]);
     expect(onPhone.field).toHaveBeenCalledOnce();
   });
   it("shares grouped row editing, summary selection geometry and open details", async () => {

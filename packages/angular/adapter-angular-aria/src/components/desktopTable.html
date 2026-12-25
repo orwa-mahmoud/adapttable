@@ -80,13 +80,6 @@
     <ng-container *ngTemplateOutlet="content" />
   </td>
 </ng-template>
-<ng-template #checkbox let-attrs="attrs" let-label="label">
-  <input
-    [attr.aria-label]="label"
-    data-adapttable-part="checkbox"
-    [adaptAttrs]="attrs"
-  />
-</ng-template>
 <ng-template #sortButton let-attrs="attrs" let-content="content">
   <button data-adapttable-part="sort-button" [adaptAttrs]="attrs">
     <ng-container *ngTemplateOutlet="content" />
@@ -150,7 +143,6 @@
     row: row,
     headerCell: headerCell,
     cell: cell,
-    checkbox: checkbox,
     sortButton: sortButton,
     resizeHandle: resizeHandle,
     headerCaption: headerCaption,

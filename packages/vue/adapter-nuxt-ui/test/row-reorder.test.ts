@@ -14,6 +14,7 @@ import {
 } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import NuxtButton from "../src/controls/NuxtButton.vue";
 import NuxtManagedPopover from "../src/controls/NuxtManagedPopover";
 import { groupingPanel } from "../src/grouping-panel";
@@ -85,7 +86,7 @@ it("uses native buttons for mobile bounds and preserves host-owned data", async 
         rowReorderUp: "move-up",
         rowReorderDown: "move-down",
       },
-      features: [rowReorder<Row>(moved)],
+      features: [cards(), rowReorder<Row>(moved)],
     })
   );
   await settle();
