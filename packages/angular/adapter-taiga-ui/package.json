@@ -113,6 +113,10 @@
       "types": "./dist/types/adapttable-taiga-ui-fit-columns.d.ts",
       "default": "./dist/fesm2022/adapttable-taiga-ui-fit-columns.mjs"
     },
+    "./search": {
+      "types": "./dist/types/adapttable-taiga-ui-search.d.ts",
+      "default": "./dist/fesm2022/adapttable-taiga-ui-search.mjs"
+    },
     "./selection": {
       "types": "./dist/types/adapttable-taiga-ui-selection.d.ts",
       "default": "./dist/fesm2022/adapttable-taiga-ui-selection.mjs"

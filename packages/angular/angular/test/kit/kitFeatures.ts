@@ -38,6 +38,7 @@ import * as rowDetailEntry from "kit-under-test/row-detail";
 import * as rowPinningEntry from "kit-under-test/row-pinning";
 import * as rowReorderEntry from "kit-under-test/row-reorder";
 import * as savedViewsEntry from "kit-under-test/saved-views";
+import * as searchEntry from "kit-under-test/search";
 import * as selectionEntry from "kit-under-test/selection";
 import * as selectionStatsEntry from "kit-under-test/selection-stats";
 import * as sidePanelEntry from "kit-under-test/side-panel";
@@ -82,6 +83,7 @@ export const kitFeatures: AngularKitFeatures = {
   ...rowPinningEntry,
   ...rowReorderEntry,
   ...savedViewsEntry,
+  ...searchEntry,
   ...selectionEntry,
   ...selectionStatsEntry,
   ...sidePanelEntry,

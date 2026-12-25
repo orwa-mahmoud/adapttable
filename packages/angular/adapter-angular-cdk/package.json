@@ -116,6 +116,10 @@
       "types": "./dist/types/adapttable-angular-cdk-fit-columns.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-cdk-fit-columns.mjs"
     },
+    "./search": {
+      "types": "./dist/types/adapttable-angular-cdk-search.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-cdk-search.mjs"
+    },
     "./selection": {
       "types": "./dist/types/adapttable-angular-cdk-selection.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-cdk-selection.mjs"
