@@ -40,6 +40,10 @@ import {
 import { createAdapterRowDetailFeatures } from "../adapterFeatures/rowDetail";
 import { createAdapterRowReorderFeature } from "../adapterFeatures/rowReorder";
 import { createAdapterSearchFeature } from "../adapterFeatures/search";
+import {
+  createAdapterBulkActionsFeature,
+  createAdapterSelectionFeature,
+} from "../adapterFeatures/selection";
 import { createAdapterTreeFeature } from "../adapterFeatures/tree";
 import type { ColumnDef, ColumnInput } from "../columnDef";
 import {
@@ -52,7 +56,6 @@ import {
 } from "../features/cell-navigation";
 import { densityChooser as coreDensity } from "../features/density";
 import {
-  bulkActions as coreBulkActions,
   collapsibleColumnGroups as coreCollapsibleColumnGroups,
   columnMenu as coreColumnMenu,
   columnSelectionCheckbox as coreColumnSelection,
@@ -71,7 +74,6 @@ import {
 } from "../features/providers";
 import {
   ACTIVE_FILTER_CHIPS,
-  BULK_BAR,
   COLUMN_GROUP_TOGGLE,
   COLUMN_HEADER_RENAME,
   COLUMN_MENU,
@@ -200,7 +202,6 @@ const DesktopTable = createDesktopTable<object>({
     <th {...rest} />
   ),
   Foot: (props) => <tfoot {...props} />,
-  Checkbox,
   SortLabel: ({ buttonProps, children }) => (
     <button {...buttonProps} type="button">
       {children}
@@ -443,12 +444,12 @@ export const exportCsv = createAdapterExportCsvFeature(
 );
 
 /** Run actions over the selected rows. */
-export const bulkActions = (
-  actions: Parameters<typeof coreBulkActions>[0]
-): StaticTableFeature =>
-  extendFeature(coreBulkActions(actions), [
-    slotRender(BULK_BAR, (props) => <BulkBar {...props} />),
-  ]);
+export const bulkActions = createAdapterBulkActionsFeature({
+  Checkbox,
+  BulkBar,
+});
+/** Select the rows. */
+export const selection = createAdapterSelectionFeature(Checkbox);
 
 /** A hand-built filter form, opened from the toolbar in a native dialog. */
 export const filters = (form: ReactNode): StaticTableFeature =>

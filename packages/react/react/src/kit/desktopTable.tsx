@@ -5,7 +5,7 @@
  * reorder, select), the column-window spacers, the data cells with their tree,
  * editing and fill-handle chrome, the trailing actions rail, the detail row,
  * the header leaves and groups, the virtual spacers and the column summary.
- * A kit hands over its table elements, a checkbox, its sort control, and the
+ * A kit hands over its table elements, its sort control, and the
  * paint that keeps rails and pinned cells opaque in its own colours.
  */
 
@@ -87,8 +87,9 @@ import { ColumnSpacer } from "../virtual/ColumnSpacer";
 import { CellContent, CellValue } from "./featureSlots";
 import { measuredAt } from "./measuredRow";
 import { type KitUsePartClass, noPartClass } from "./partClass";
-import type { KitCheckboxProps, KitDataAttributes } from "./primitives";
+import type { KitDataAttributes } from "./primitives";
 import { ROW_ACTIONS } from "./rowActionsRegion";
+import { ROW_CHECKBOX } from "./rowCheckboxRegion";
 
 /**
  * Which body or summary cell a kit is drawing: a leading rail cell, a data
@@ -311,8 +312,6 @@ export interface KitDesktopTable<TExtra> {
     readonly "data-adapttable-part": string;
     readonly children: ReactNode;
   }>;
-  /** The selection checkboxes. */
-  readonly Checkbox: ComponentType<KitCheckboxProps>;
   /** A sortable column's caption. */
   readonly SortLabel: ComponentType<KitSortLabelProps>;
   /**
@@ -393,7 +392,7 @@ const CAPTION_ROW: CSSProperties = {
 export function createDesktopTable<TExtra>(
   kit: KitDesktopTable<TExtra>
 ): <TRow>(props: Readonly<KitDesktopTableProps<TRow, TExtra>>) => ReactElement {
-  const { Cell, HeaderCell, Checkbox, SortLabel, HeaderCaption } = kit;
+  const { Cell, HeaderCell, SortLabel, HeaderCaption } = kit;
   const Caption = HeaderCaption ?? "span";
   const KitRow = kit.Row;
   const usePartClass = kit.usePartClass ?? noPartClass;
@@ -547,10 +546,13 @@ export function createDesktopTable<TExtra>(
               data-pinned={pinnedSide("start", hasStartPin)}
               style={rail("start", hasStartPin, railInsets.selection)}
             >
-              <Checkbox
-                aria-label={labels.selectRow}
-                checked={selected}
-                onCheckedChange={() => onToggleSelect(id)}
+              <FeatureSlot
+                slot={ROW_CHECKBOX}
+                props={{
+                  "aria-label": labels.selectRow,
+                  checked: selected,
+                  onCheckedChange: () => onToggleSelect(id),
+                }}
               />
             </Cell>
           )}
@@ -915,11 +917,14 @@ export function createDesktopTable<TExtra>(
               pin
             )}
           >
-            <Checkbox
-              aria-label={labels.selectAll}
-              checked={selection.headerState === "all"}
-              indeterminate={selection.headerState === "some"}
-              onCheckedChange={() => selection.toggleAll()}
+            <FeatureSlot
+              slot={ROW_CHECKBOX}
+              props={{
+                "aria-label": labels.selectAll,
+                checked: selection.headerState === "all",
+                indeterminate: selection.headerState === "some",
+                onCheckedChange: () => selection.toggleAll(),
+              }}
             />
           </HeaderCell>
         )}
