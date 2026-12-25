@@ -422,6 +422,7 @@ export {
   injectTableRowPinning,
   type TableRowPinningOptions,
 } from "./rows/tableRowPinning";
+export { AdaptSelectionCheckboxHost } from "./selection/selectionCheckbox";
 export { AdaptSlot } from "./slots";
 export { AdaptRowDetail } from "./tree/nestedTable";
 export {
@@ -737,6 +738,7 @@ export {
   coreFiltersOn,
   coreFindInTable,
   coreHeaderFilters,
+  withSelectionCheckbox,
 } from "./kitFeatures";
 export type {
   AdaptCellTemplate,

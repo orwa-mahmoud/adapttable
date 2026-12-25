@@ -978,6 +978,8 @@ export interface TableSurfaceView<TRow> {
   readonly renderCard: Signal<MobileCardRenderer<TRow> | undefined>;
   /** Row selection, when the table is selectable. */
   readonly selection: RowSelection | undefined;
+  /** What draws a selection checkbox, from the kit's selection features. */
+  readonly selectionCheckbox?: Type<unknown>;
   /** Cell navigation, when it is on. */
   readonly grid: GridFocus<TRow> | undefined;
   /** The row density the root states. */

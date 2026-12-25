@@ -35,13 +35,9 @@
           [attr.rowspan]="band > 1 ? band : null"
         >
           <ng-container
-            [ngTemplateOutletInjector]="slotInjector()"
-            [ngTemplateOutlet]="kit.checkbox"
-            [ngTemplateOutletContext]="{
+            [ngComponentOutlet]="v.selectionCheckbox ?? null"
+            [ngComponentOutletInputs]="{
               attrs: selection.headerCheckboxAttrs(),
-              label: v.table.labels().selectAll,
-              header: true,
-              rowId: null,
             }"
           />
         </th>
@@ -367,15 +363,11 @@
               >
                 @if (!summary) {
                   <ng-container
-                    [ngTemplateOutletInjector]="slotInjector()"
-                    [ngTemplateOutlet]="kit.checkbox"
-                    [ngTemplateOutletContext]="{
+                    [ngComponentOutlet]="v.selectionCheckbox ?? null"
+                    [ngComponentOutletInputs]="{
                       attrs: selection.rowCheckboxAttrs(
                         selectionRowId(entry.row)
                       ),
-                      label: v.table.labels().selectRow,
-                      header: false,
-                      rowId: rowId(entry.row),
                     }"
                   />
                 }
