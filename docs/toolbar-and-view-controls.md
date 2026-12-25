@@ -420,13 +420,16 @@ Notices reach the page in two ways:
   composed. They render first, as `status-item` parts with
   `data-status="<kind>"` and `data-appearance="<appearance>"`. They show
   without `statusBar()`; the row and selected counts need it.
-- **On the root element** always, as `data-adapttable-notices` — the active
-  kinds separated by spaces, e.g.
+- **On the root element**, as `data-adapttable-notices`, in a table that composes
+  the strip or a feature a notice is about: `virtualize()`, `rowPinning()`,
+  `grouping()`, `exportCsv()`, `editing()`, `rowEditing()` or `batchEditing()`. It
+  holds the active kinds separated by spaces, e.g.
   `data-adapttable-notices="virtualize-paged export-all-page"`. The attribute
   is absent when there are none, so CSS and tests can select on it.
 
-Adapter authors receive the list as `TableChrome.featureNotices` and pass it
-to `StatusBarChromeProps.notices`.
+Adapter authors receive the list as `TableChrome.featureNotices`, which those
+features fill, and pass it to `StatusBarChromeProps.notices`. The strip's own
+features bring the notices to it and leave `featureNotices` empty.
 
 ## Side panel
 

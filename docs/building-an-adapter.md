@@ -310,6 +310,10 @@ export function DataTable<TRow>(incoming: Readonly<DataTableProps<TRow>>) {
 }
 ```
 
+`chrome.featureNotices` is filled by the features a notice is about, such as
+`virtualize()` or `editing()`. With `statusBar()` alone it is empty, and the strip
+reads its notices through its own feature.
+
 The skeleton leaves out the filters, saved views, column menu, bulk bar and
 the other root slots; [where the table places slots](#where-the-table-places-slots)
 lists each one and where the unstyled adapter puts it.

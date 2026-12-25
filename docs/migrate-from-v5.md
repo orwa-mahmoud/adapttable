@@ -155,6 +155,26 @@ draw none:
 
 The codemod moves the imports in a file that names one kit, and names the others.
 
+## The Filters button comes with `filters()`
+
+A column's `filter` draws the Filters button when the table composes `filters()` or
+`headerFilters()`. The codemod adds `filters([])` to a table whose columns declare a
+filter in the same file:
+
+```diff
++ import { filters } from "@adapttable/mantine/filters";
+
+- features={[selection()]}
++ features={[filters([]), selection()]}
+```
+
+## Notices of features that cannot run
+
+The root carries `data-adapttable-notices` in a table that composes `virtualize()`,
+`rowPinning()`, `grouping()`, `exportCsv()`, `editing()`, `rowEditing()`,
+`batchEditing()`, `statusBar()` or `selectionStats()`. An `editable` column with no
+editing feature is named in the development console instead.
+
 ## Agent context and capabilities
 
 | v5                                                          | v6                                                       |
@@ -178,6 +198,8 @@ A kit built on `@adapttable/react/adapter` hands its cards to a feature:
 | `createToolbar({ SortSelect, … })`                           | `createSortChoice({ SortSelect, Button })`, passed as `SortChoice`                                                                      |
 | `RowActions` of `createDesktopTable` and `createMobileCards` | `createAdapterRowActionsFeature(RowActions)` and `createAdapterRowPinningFeature(RowActions)`                                           |
 | `KitRowActionsProps`                                         | `RowActionButtonsProps`                                                                                                                 |
+| `createToolbar({ FiltersButton, filtersPopover, … })`        | `createFiltersControl({ FiltersButton, filtersPopover })`, passed to `createAdapterFiltersFeature` as `FiltersControl`                  |
+| `TableChrome.featureNotices` in every table                  | filled by the features a notice is about; empty with `statusBar()` or `selectionStats()` alone                                          |
 
 A `FilterEngine` written by hand also provides `createTableFilters`, from
 `@adapttable/core/binding`.

@@ -401,8 +401,9 @@ grouping/tree rows, grouping the source cannot perform, `exportCsv()` with
 `FeatureNotice` items (`FeatureNoticeKind` is the union). They live on
 `StatusBarChromeProps.notices` and `TableChrome.featureNotices`, and they
 render in the status strip whenever `statusBar()` or `selectionStats()` is
-composed — row and selected counts need `statusBar()`. The table's root
-element always carries the active kinds in `data-adapttable-notices`.
+composed — row and selected counts need `statusBar()`. The root element of a
+table that composes one of those features carries the active kinds in
+`data-adapttable-notices`.
 
 `print(onPrint, { button: true })` adds a Print button beside the view controls. It needs two
 things, not one: the handler, and `{ button: true }` as the second argument to draw the
