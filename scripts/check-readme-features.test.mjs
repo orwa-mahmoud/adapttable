@@ -66,7 +66,9 @@ function fixture(replacements = {}) {
       `packages/${group}/${name}/README.md`,
       replacements[name] ??
         readme(
-          name === "adapter-vue" ? "SSR and hydration" : "Server components"
+          group === "vue" || group === "angular"
+            ? "SSR and hydration"
+            : "Server components"
         )
     );
   }
@@ -157,7 +159,7 @@ describe("framework-specific README SSR terminology", () => {
 });
 
 describe("README command uses package framework and existing feature scope", () => {
-  it("accepts truthful Vue SSR alongside unchanged React/core/Angular text", () => {
+  it("accepts Vue and Angular server rendering alongside React and core text", () => {
     const result = audit(fixture());
     assert.equal(result.status, 0, result.output);
     assert.match(result.output, /README feature parity: 5 READMEs/);
