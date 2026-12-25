@@ -4132,6 +4132,11 @@ component. Shared kit wiring exports `accentTableAssistantProps`, `assistantSele
 and `AdaptBootstrapApprovalList`. The native table accepts optional `assistant` props for that slot,
 or a host can render the component beside the table.
 
+What both Bootstrap kits draw with Bootstrap's own classes comes as components, each with one
+`props` input:
+
+- Editing: `AdaptBootstrapRowEditButton` and `AdaptBootstrapBatchEditButton`.
+
 `AdaptAgentApprovalChrome` takes `AgentApprovalChromeProps` and required
 `AgentApprovalSlots`. `AdaptApprovalReviewChrome` shares the review body using
 `ApprovalReviewChromeProps`, `ApprovalReviewSlots` and Angular
