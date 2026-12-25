@@ -16,6 +16,7 @@ import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
 import { REPO_ROOT } from "./packages.mjs";
+import { shimCommand } from "./shim-command.mjs";
 
 function filesIn(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
@@ -63,14 +64,13 @@ try {
       dependencies: { "@angular/compiler": floor },
     })
   );
-  const npm = join(
-    dirname(process.execPath),
-    process.platform === "win32" ? "npm.cmd" : "npm"
+  const npm = join(dirname(process.execPath), "npm");
+  execFileSync(
+    ...shimCommand(npm, ["install", "--no-audit", "--no-fund"], {
+      cwd: scratch,
+      stdio: "pipe",
+    })
   );
-  execFileSync(npm, ["install", "--no-audit", "--no-fund"], {
-    cwd: scratch,
-    stdio: "pipe",
-  });
   const fromFloor = createRequire(join(scratch, "package.json"));
   const installed = JSON.parse(
     readFileSync(fromFloor.resolve("@angular/compiler/package.json"), "utf8")

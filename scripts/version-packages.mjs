@@ -5,11 +5,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { shimCommand } from "./shim-command.mjs";
 import { versionLockfile } from "./version-lockfile.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
-const run = (args) => execFileSync(pnpm, args, { cwd: root, stdio: "inherit" });
+const run = (args) =>
+  execFileSync(...shimCommand("pnpm", args, { cwd: root, stdio: "inherit" }));
 const lockPath = join(root, "pnpm-lock.yaml");
 const lockedGraph = readFileSync(lockPath, "utf8");
 run(["exec", "changeset", "version"]);

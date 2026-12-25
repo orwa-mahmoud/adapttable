@@ -18,6 +18,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { packageDir, REPO_ROOT as ROOT } from "./packages.mjs";
+import { shimCommand } from "./shim-command.mjs";
 
 const FIXTURES = join(ROOT, "scripts", "boundary-consumer-fixtures");
 
@@ -87,23 +88,19 @@ writeFileSync(
   )
 );
 
-const npm = join(
-  dirname(process.execPath),
-  process.platform === "win32" ? "npm.cmd" : "npm"
-);
-const tsc = join(
-  dir,
-  "node_modules",
-  ".bin",
-  process.platform === "win32" ? "tsc.cmd" : "tsc"
-);
+const npm = join(dirname(process.execPath), "npm");
+const tsc = join(dir, "node_modules", ".bin", "tsc");
 
 try {
-  execFileSync(npm, ["install", "--no-audit", "--no-fund"], {
-    cwd: dir,
-    stdio: "pipe",
-  });
-  execFileSync(tsc, ["-p", "tsconfig.json"], { cwd: dir, stdio: "pipe" });
+  execFileSync(
+    ...shimCommand(npm, ["install", "--no-audit", "--no-fund"], {
+      cwd: dir,
+      stdio: "pipe",
+    })
+  );
+  execFileSync(
+    ...shimCommand(tsc, ["-p", "tsconfig.json"], { cwd: dir, stdio: "pipe" })
+  );
 } catch (error) {
   const out = [error.stdout, error.stderr, error.message]
     .map((part) => part?.toString().trim() ?? "")

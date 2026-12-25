@@ -18,6 +18,7 @@
 import { spawn } from "node:child_process";
 
 import { checkConcurrency } from "./check-concurrency.mjs";
+import { shimCommand } from "./shim-command.mjs";
 
 const tasks = process.argv.slice(2);
 if (tasks.length === 0) {
@@ -42,10 +43,12 @@ const PM = process.env.npm_execpath?.includes("pnpm") ? "pnpm" : "npm";
 function run(task) {
   const started = Date.now();
   return new Promise((resolve) => {
-    const child = spawn(PM, ["run", task], {
-      stdio: ["ignore", "pipe", "pipe"],
-      env: process.env,
-    });
+    const child = spawn(
+      ...shimCommand(PM, ["run", task], {
+        stdio: ["ignore", "pipe", "pipe"],
+        env: process.env,
+      })
+    );
     let output = "";
     child.stdout.on("data", (chunk) => (output += String(chunk)));
     child.stderr.on("data", (chunk) => (output += String(chunk)));
