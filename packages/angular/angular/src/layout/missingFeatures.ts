@@ -34,3 +34,39 @@ export function warnMissingCards<TRow>(use: CardsUse<TRow>): void {
     })
   );
 }
+
+/** What a table was given for its actions column, and the code it has. */
+export interface RowActionsUse {
+  /** The composed features' merged options. */
+  readonly options: Readonly<Record<string, unknown>>;
+  readonly renderRowActions: unknown;
+  /** What runs the host's actions, from `rowActions()`. */
+  readonly run: unknown;
+  /** The kit's buttons, from `rowActions()` and `rowPinning()`. */
+  readonly drawn: unknown;
+}
+
+/** Name what only the actions column reads. */
+export function warnMissingRowActions(use: RowActionsUse): void {
+  const { options, renderRowActions, run, drawn } = use;
+  if (run && drawn) return;
+  const { rowActions, onAddRow, onDuplicateRow, onDeleteRow } = options;
+  devWarn(() => [
+    ...missingFeature({
+      feature: "rowActions",
+      entry: "/row-actions",
+      uses: {
+        rowActions,
+        onAddRow,
+        onDuplicateRow,
+        onDeleteRow,
+        renderRowActions: drawn ? undefined : renderRowActions,
+      },
+    }),
+    ...missingFeature({
+      feature: "rowPinning",
+      entry: "/row-pinning",
+      uses: { "pin actions": !drawn && options.rowPinningArmed },
+    }),
+  ]);
+}

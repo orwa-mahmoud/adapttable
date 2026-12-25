@@ -11,7 +11,6 @@ import {
 } from "@angular/core";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
-import { AdaptRowActions } from "./rowActionButtons";
 
 /**
  * The phone card list. Layout comes from `AdaptMobileStructure`; this
@@ -24,7 +23,6 @@ import { AdaptRowActions } from "./rowActionButtons";
   imports: [
     AdaptAttrs,
     AdaptMobileStructure,
-    AdaptRowActions,
     NgTemplateOutlet,
     ...TAIGA_CONTROLS,
   ],

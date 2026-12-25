@@ -57,6 +57,7 @@ export {
 export { AdaptPaginationFooter } from "./components/paginationFooter";
 export { AdaptPivotPanel } from "./components/pivotPanel";
 export { AdaptPivotRowHeader } from "./components/pivotRowHeader";
+export { AdaptRowActions } from "./components/rowActionButtons";
 export { AdaptSavedViewsMenu } from "./components/savedViewsMenu";
 export { AdaptSavedViewsPanel } from "./components/savedViewsPanel";
 export { AdaptSelectionCheckbox } from "./components/selectionCheckbox";

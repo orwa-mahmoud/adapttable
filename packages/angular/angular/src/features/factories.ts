@@ -10,6 +10,7 @@ import {
   columnLayoutFor,
   FEATURE_IMPLEMENTATIONS,
   type MaybeSignalOptional,
+  rowActionsModel,
   selectionModel,
 } from "@adapttable/angular";
 import {
@@ -158,6 +159,15 @@ function filtersFeature(base: AdaptTableFeature): AdaptTableFeature {
   );
 }
 
+/** A patch that lists row actions brings what runs them. */
+function rowActionsRun(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.rowActions,
+    rowActionsModel
+  );
+}
+
 /** A feature that makes rows selectable brings the selection it runs on. */
 function selectionFeature(base: AdaptTableFeature): AdaptTableFeature {
   return withFeatureCode(
@@ -182,6 +192,7 @@ const OPTION_CODE: Readonly<
   fitColumns: layoutFeature,
   collapsibleColumnGroups: layoutFeature,
   savedViews: layoutFeature,
+  rowActions: rowActionsRun,
   selectable: selectionFeature,
   bulkActions: selectionFeature,
 };
