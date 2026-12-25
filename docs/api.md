@@ -2534,7 +2534,7 @@ bundle carries `loadingIds` / `failedIds`. A server-side tree is
 
 **A real table under a row.** `nestedTable` takes a `NestedTableFor<TRow>` and
 returns a `NestedTable` — a `label` and a `table(defaults)` that mounts the kit's
-own component. `NestedTableDefaults` is what it receives: `urlSync: false`,
+own component. `NestedTableDefaults` is what it receives:
 `searchable: false`, the parent's `density`, `labels` and the `tableLabel`.
 `nestedTableDefaults(label, parent)` builds them and `nestedTableDetail(options)`
 turns the declaration into the `renderRowDetail` the table places under a row
@@ -4921,7 +4921,7 @@ groups)` builds that layout; the layout features file it under
   `ng-template` or component handed a `RowDetailContext`; `nestedTable`
   renders a `NestedTable` per row (`NestedTableFor`) — the kit's own table,
   mounted from a template handed a `NestedTableContext` of core's
-  `NestedTableDefaults` (no URL writes, no search box, the parent's density
+  `NestedTableDefaults` (no search box, the parent's density
   and labels, an accessible name). Both take core's `RowDetailOptions` (`defaultExpandedRowIds`). `injectRowDetail` (`RowDetailInjectOptions`) is
   their live model, a `TableRowDetail`, and `injectRowExpansion`
   (`RowExpansionOptions`) the open rows, several at once, keyed by id.

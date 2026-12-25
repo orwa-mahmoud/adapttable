@@ -10,12 +10,11 @@ import {
 } from "./nestedTableDefaults";
 
 describe("nestedTableDefaults", () => {
-  it("never syncs the URL, hides search and inherits the parent", () => {
+  it("hides search and inherits the parent", () => {
     const labels = { search: "Chercher" };
     expect(
       nestedTableDefaults("Orders", { density: "compact", labels })
     ).toEqual({
-      urlSync: false,
       searchable: false,
       density: "compact",
       labels,
