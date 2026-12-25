@@ -15,7 +15,7 @@ import {
   type KitTextInputProps,
   type KitTextProps,
   type KitTone,
-  restoreFocusSoon,
+  returnFocus,
 } from "@adapttable/react/adapter";
 import {
   Button as MuiButton,
@@ -32,6 +32,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { paperWith } from "./paperWith";
 
@@ -326,7 +327,7 @@ export function Menu({
     suppressOpenRef.current = true;
     setAnchor(null);
     window.setTimeout(() => {
-      restoreFocusSoon(triggerRef.current);
+      returnFocus(triggerRef);
       window.setTimeout(() => {
         suppressOpenRef.current = false;
       }, 500);
@@ -359,8 +360,10 @@ export function Menu({
             disabled={item.disabled}
             data-adapttable-part={itemPart}
             onClick={() => {
+              // An open menu holds on to the focus. Closed first, it leaves it
+              // to whatever the choice opens.
+              flushSync(close);
               item.onSelect();
-              close();
             }}
           >
             {item.disabledReason ? (

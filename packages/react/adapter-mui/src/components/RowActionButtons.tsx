@@ -16,6 +16,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import { type ReactNode, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 import { muiColor } from "./DesktopTable";
@@ -130,7 +131,9 @@ function Menu({
             data-adapttable-part="action-button"
             sx={muiColor(item.color) === "error" ? ERROR_MENU_ITEM : MENU_ITEM}
             onClick={() => {
-              setAnchor(null);
+              // An open menu holds on to the focus. Closed first, it leaves it
+              // to whatever the action opens.
+              flushSync(() => setAnchor(null));
               item.onSelect();
             }}
           >

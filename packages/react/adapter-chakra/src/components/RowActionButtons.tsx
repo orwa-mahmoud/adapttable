@@ -18,6 +18,7 @@ import { iconForRowAction, MoreVerticalIcon } from "../icons";
 import { useAccentColor } from "./accent";
 import { KitPortal } from "./kitPortal";
 import { Tooltip } from "./primitives";
+import { useHostFocus } from "./useHostFocus";
 
 const targetOf = (size: number | undefined) => ({
   minWidth: size,
@@ -76,6 +77,7 @@ function Menu({
   // The menu's portal arrives with its first opening; a closed menu on every
   // row leaves nothing in `document.body`.
   const [opened, setOpened] = useState(false);
+  const hostFocus = useHostFocus();
   return (
     <ChakraMenu.Root
       positioning={{ placement: "bottom-end" }}
@@ -91,6 +93,7 @@ function Menu({
           aria-label={label}
           style={targetOf(minTargetSize)}
           data-adapttable-part="row-actions-trigger"
+          onFocus={hostFocus.onFocus}
           onClick={(event) => event.stopPropagation()}
         >
           <MoreVerticalIcon />
@@ -112,7 +115,7 @@ function Menu({
                   style={targetOf(item.minTargetSize)}
                   data-adapttable-part="action-button"
                   title={item.reason}
-                  onClick={item.onSelect}
+                  onClick={() => hostFocus.run(item.onSelect)}
                 >
                   {item.icon}
                   {item.reason ? (

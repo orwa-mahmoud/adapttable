@@ -22,10 +22,10 @@ import {
   type FilterHeaderControlProps,
   hasActiveHeaderFilter,
   headerFilterLabel,
-  restoreFocusSoon,
+  returnFocus,
   type RowMoveMenuSlotProps,
-  useLatest,
   useMobileTarget,
+  useOpenForQuestion,
 } from "@adapttable/react/adapter";
 import {
   Button as ChakraButton,
@@ -35,7 +35,7 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -48,6 +48,7 @@ import {
   Select,
   TextInput,
 } from "./kitPrimitives";
+import { useHostFocus } from "./useHostFocus";
 
 export type {
   AgentApprovalProps,
@@ -160,38 +161,22 @@ function RowMoveMenu({
   confirmation,
 }: Readonly<RowMoveMenuSlotProps>) {
   const targetStyle = useMobileTarget();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOpenForQuestion(confirmation);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const hadConfirmationRef = useRef(false);
-  const confirmationRef = useLatest(confirmation);
+  const hostFocus = useHostFocus();
   // A question is answered once: the menu that closes on an answer is not
   // another one.
-  const answeredRef = useRef(false);
-  useEffect(() => {
-    const shouldOpen = Boolean(confirmation) && !hadConfirmationRef.current;
-    hadConfirmationRef.current = Boolean(confirmation);
-    if (!shouldOpen) return;
-    answeredRef.current = false;
-    setOpen(true);
-  }, [confirmation]);
-  const setMenuOpen = (next: boolean) => {
-    setOpen(next);
-    if (next) answeredRef.current = false;
-    else queueMicrotask(() => restoreFocusSoon(triggerRef.current));
+  const answeredRef = useRef<object | undefined>(undefined);
+  // A question that comes of the choice keeps the menu open.
+  const leaveWith = (action: () => void) => {
+    setOpen(false);
+    hostFocus.run(action);
+    returnFocus(triggerRef);
   };
   const finish = (answer: () => void) => {
-    if (answeredRef.current) return;
-    answeredRef.current = true;
-    answer();
-    setMenuOpen(false);
-  };
-  const choose = (select: () => void) => {
-    select();
-    // A move that asks nothing is done; a question comes with the next render
-    // and is asked in this menu.
-    setTimeout(() => {
-      if (!confirmationRef.current) setMenuOpen(false);
-    }, 0);
+    if (answeredRef.current === confirmation) return;
+    answeredRef.current = confirmation;
+    leaveWith(answer);
   };
   return (
     <span data-adapttable-part="row-move-menu">
@@ -199,8 +184,13 @@ function RowMoveMenu({
         open={open}
         onOpenChange={(event) => {
           // Closed without an answer, by a press outside: the row stays.
-          if (!event.open && confirmation) finish(confirmation.onCancel);
-          else setMenuOpen(event.open);
+          if (!event.open && confirmation) {
+            finish(confirmation.onCancel);
+            return;
+          }
+          answeredRef.current = undefined;
+          setOpen(event.open);
+          if (!event.open) returnFocus(triggerRef);
         }}
         closeOnSelect={false}
         positioning={{ placement: "bottom-start" }}
@@ -216,6 +206,7 @@ function RowMoveMenu({
             aria-haspopup="menu"
             aria-expanded={open}
             data-adapttable-part="row-move-menu-trigger"
+            onFocus={hostFocus.onFocus}
           >
             ⋮
           </ChakraIconButton>
@@ -271,11 +262,11 @@ function RowMoveMenu({
                     value={item.id}
                     disabled={item.disabled}
                     data-adapttable-part="row-move-menu-item"
-                    onClick={() => choose(item.onSelect)}
+                    onClick={() => leaveWith(item.onSelect)}
                     onKeyDown={(event) => {
                       if (event.key !== "Enter" && event.key !== " ") return;
                       event.preventDefault();
-                      choose(item.onSelect);
+                      leaveWith(item.onSelect);
                     }}
                   >
                     {item.disabledReason ? (

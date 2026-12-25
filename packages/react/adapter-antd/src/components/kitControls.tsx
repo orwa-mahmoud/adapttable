@@ -22,7 +22,7 @@ import {
   type FilterHeaderControlProps,
   hasActiveHeaderFilter,
   headerFilterLabel,
-  restoreFocusSoon,
+  returnFocus,
   type RowMoveMenuSlotProps,
   useLatest,
   useMenuKeyboard,
@@ -222,12 +222,12 @@ const MOVE_PANEL: CSSProperties = {
 function MoveEntries({
   label,
   items,
-  onChosen,
+  onChoose,
   onClose,
 }: Readonly<
   Pick<RowMoveMenuSlotProps, "label" | "items"> & {
-    /** Runs once a place is chosen. */
-    onChosen: () => void;
+    /** Moves the row to the place chosen. */
+    onChoose: (select: () => void) => void;
     onClose: () => void;
   }
 >) {
@@ -253,10 +253,7 @@ function MoveEntries({
           disabled={item.disabled}
           data-adapttable-part="row-move-menu-item"
           style={{ height: "auto", textAlign: "start", whiteSpace: "normal" }}
-          onClick={() => {
-            item.onSelect();
-            onChosen();
-          }}
+          onClick={() => onChoose(item.onSelect)}
         >
           <span
             style={{
@@ -281,9 +278,12 @@ function MoveEntries({
 /** The question before a move; the focus starts on the answer that keeps. */
 function MoveConfirmation({
   confirmation,
+  onFinish,
   onClose,
 }: Readonly<{
   confirmation: NonNullable<RowMoveMenuSlotProps["confirmation"]>;
+  /** Closes the question and gives its answer. */
+  onFinish: (answer: () => void) => void;
   onClose: () => void;
 }>) {
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -316,20 +316,14 @@ function MoveConfirmation({
           <AntButton
             ref={cancelRef}
             size="small"
-            onClick={() => {
-              confirmation.onCancel();
-              onClose();
-            }}
+            onClick={() => onFinish(confirmation.onCancel)}
           >
             {confirmation.cancelLabel}
           </AntButton>
           <AntButton
             type="primary"
             size="small"
-            onClick={() => {
-              confirmation.onConfirm();
-              onClose();
-            }}
+            onClick={() => onFinish(confirmation.onConfirm)}
           >
             {confirmation.confirmLabel}
           </AntButton>
@@ -349,12 +343,16 @@ function RowMoveMenu({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const confirmationRef = useLatest(confirmation);
 
-  const restoreTriggerFocus = () => {
-    queueMicrotask(() => restoreFocusSoon(triggerRef.current));
-  };
-  const close = () => {
+  // The button takes the focus before the row moves: what the move opens, the
+  // question or a dialog of the host's, keeps it.
+  const leave = () => {
+    triggerRef.current?.focus();
     setOpen(false);
-    restoreTriggerFocus();
+    returnFocus(triggerRef);
+  };
+  const leaveWith = (action: () => void) => {
+    leave();
+    action();
   };
 
   return (
@@ -365,27 +363,28 @@ function RowMoveMenu({
         placement="bottomLeft"
         content={
           confirmation ? (
-            <MoveConfirmation confirmation={confirmation} onClose={close} />
+            <MoveConfirmation
+              confirmation={confirmation}
+              onFinish={leaveWith}
+              onClose={leave}
+            />
           ) : (
             <MoveEntries
               label={label}
               items={items}
-              onClose={close}
-              onChosen={() => {
-                setTimeout(() => {
-                  if (!confirmationRef.current) close();
-                }, 0);
-              }}
+              onClose={leave}
+              onChoose={leaveWith}
             />
           )
         }
         destroyOnHidden
         onOpenChange={(next) => {
-          if (!next) {
-            confirmationRef.current?.onCancel();
-            restoreTriggerFocus();
+          if (next) {
+            setOpen(true);
+            return;
           }
-          setOpen(next);
+          leave();
+          confirmationRef.current?.onCancel();
         }}
       >
         <AntButton

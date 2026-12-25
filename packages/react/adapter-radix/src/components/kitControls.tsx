@@ -22,7 +22,7 @@ import {
   type FilterHeaderControlProps,
   hasActiveHeaderFilter,
   headerFilterLabel,
-  restoreFocusSoon,
+  returnFocus,
   type RowMoveMenuSlotProps,
   useLatest,
   useMobileTarget,
@@ -37,6 +37,7 @@ import {
   Text,
 } from "@radix-ui/themes";
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { FiltersIcon, iconForRowEditPart } from "../icons";
 import { AutoFilterForm } from "./AutoFilterForm";
@@ -50,6 +51,7 @@ import {
   Select,
   TextInput,
 } from "./kitPrimitives";
+import { keepTakenFocus } from "./keepTakenFocus";
 import { usePortalContainer } from "./portalContainer";
 
 export type {
@@ -168,12 +170,12 @@ function RowMoveMenu({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const confirmationRef = useLatest(confirmation);
 
-  const restoreTriggerFocus = () => {
-    queueMicrotask(() => restoreFocusSoon(triggerRef.current));
-  };
-  const close = () => {
-    setOpen(false);
-    restoreTriggerFocus();
+  // An open Radix menu holds on to the focus. Closed before the row moves, it
+  // leaves it to the question or to a dialog of the host's.
+  const leaveWith = (action: () => void) => {
+    flushSync(() => setOpen(false));
+    action();
+    returnFocus(triggerRef);
   };
 
   return (
@@ -188,7 +190,7 @@ function RowMoveMenu({
             );
           } else {
             setTimeout(() => confirmationRef.current?.onCancel(), 0);
-            restoreTriggerFocus();
+            returnFocus(triggerRef);
           }
           setOpen(next);
         }}
@@ -209,6 +211,11 @@ function RowMoveMenu({
           </UiIconButton>
         </DropdownMenu.Trigger>
         <DropdownMenu.Content
+          // Drawn anew for a question, which then takes the focus.
+          key={confirmation ? "question" : "places"}
+          onCloseAutoFocus={(event) =>
+            keepTakenFocus(event, triggerRef.current)
+          }
           container={portalContainer}
           aria-label={label}
           align="start"
@@ -236,8 +243,7 @@ function RowMoveMenu({
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={(event) => {
                     event.stopPropagation();
-                    confirmation.onCancel();
-                    close();
+                    leaveWith(confirmation.onCancel);
                   }}
                 >
                   {confirmation.cancelLabel}
@@ -249,8 +255,7 @@ function RowMoveMenu({
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={(event) => {
                     event.stopPropagation();
-                    confirmation.onConfirm();
-                    close();
+                    leaveWith(confirmation.onConfirm);
                   }}
                 >
                   {confirmation.confirmLabel}
@@ -272,10 +277,7 @@ function RowMoveMenu({
                   }}
                   onSelect={(event) => {
                     event.preventDefault();
-                    item.onSelect();
-                    setTimeout(() => {
-                      if (!confirmationRef.current) close();
-                    }, 0);
+                    leaveWith(item.onSelect);
                   }}
                 >
                   <Flex direction="column" align="start">

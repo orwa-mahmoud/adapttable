@@ -5,10 +5,12 @@ import {
   type KitRowActionProps,
 } from "@adapttable/react/adapter";
 import { Button, DropdownMenu, Flex, IconButton, Text } from "@radix-ui/themes";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 import { radixColor, useAccentColor } from "./accent";
+import { keepTakenFocus } from "./keepTakenFocus";
 import { usePortalContainer } from "./portalContainer";
 import { Tooltip } from "./primitives";
 
@@ -69,10 +71,13 @@ function Menu({
 }: Readonly<KitRowActionMenuProps>) {
   const portalContainer = usePortalContainer();
   const accent = useAccentColor();
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
       <DropdownMenu.Trigger>
         <IconButton
+          ref={triggerRef}
           size="1"
           variant="ghost"
           color={accent ?? "gray"}
@@ -86,6 +91,7 @@ function Menu({
       </DropdownMenu.Trigger>
       <DropdownMenu.Content
         container={portalContainer}
+        onCloseAutoFocus={(event) => keepTakenFocus(event, triggerRef.current)}
         data-adapttable-part="row-actions-menu"
         onClick={(event) => event.stopPropagation()}
       >
@@ -102,7 +108,13 @@ function Menu({
             }
             data-adapttable-part="action-button"
             title={item.reason}
-            onSelect={item.onSelect}
+            onSelect={(event) => {
+              // An open Radix menu holds on to the focus. Closed first, it
+              // leaves it to whatever the action opens.
+              event.preventDefault();
+              flushSync(() => setOpen(false));
+              item.onSelect();
+            }}
           >
             {item.icon}
             {item.reason ? (

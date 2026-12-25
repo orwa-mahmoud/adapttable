@@ -23,10 +23,9 @@ import {
   headerFilterLabel,
   type KitButtonProps,
   type KitIconButtonProps,
-  restoreFocusSoon,
+  returnFocus,
   type RowMoveMenuSlotProps,
   type TableSource,
-  useLatest,
 } from "@adapttable/react/adapter";
 import {
   ActionIcon,
@@ -266,15 +265,16 @@ function RowMoveMenu({
 }: Readonly<RowMoveMenuSlotProps>) {
   const [opened, setOpened] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const confirmationRef = useLatest(confirmation);
-  const setMenuOpen = (next: boolean) => {
-    setOpened(next);
-    if (!next) queueMicrotask(() => restoreFocusSoon(triggerRef.current));
-  };
-  const finish = (callback: () => void) => {
-    callback();
+  // The button takes the focus before the row moves: what the move opens, the
+  // question or a dialog of the host's, keeps it.
+  const leave = () => {
+    triggerRef.current?.focus();
     setOpened(false);
-    queueMicrotask(() => restoreFocusSoon(triggerRef.current));
+    returnFocus(triggerRef);
+  };
+  const finish = (action: () => void) => {
+    leave();
+    action();
   };
   if (confirmation) {
     return (
@@ -354,7 +354,12 @@ function RowMoveMenu({
         position="bottom-start"
         shadow="sm"
         opened={opened}
-        onChange={setMenuOpen}
+        // Mantine would take the focus back from what the move opened.
+        returnFocus={false}
+        onChange={(next) => {
+          if (next) setOpened(true);
+          else leave();
+        }}
         closeOnItemClick={false}
       >
         <Menu.Target>
@@ -383,14 +388,7 @@ function RowMoveMenu({
               key={item.id}
               disabled={item.disabled}
               data-adapttable-part="row-move-menu-item"
-              onClick={() => {
-                item.onSelect();
-                // A move that asks nothing is done; a question comes with the
-                // next render and takes the menu's place.
-                setTimeout(() => {
-                  if (!confirmationRef.current) setMenuOpen(false);
-                }, 0);
-              }}
+              onClick={() => finish(item.onSelect)}
             >
               {item.label}
               {item.disabledReason ? (

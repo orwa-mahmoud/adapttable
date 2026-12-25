@@ -22,7 +22,7 @@ import {
   type FilterHeaderControlProps,
   hasActiveHeaderFilter,
   headerFilterLabel,
-  restoreFocusSoon,
+  returnFocus,
   type RowMoveMenuSlotProps,
   useLatest,
   useMobileTarget,
@@ -236,11 +236,12 @@ function RowMoveMenu({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const confirmationRef = useLatest(confirmation);
 
-  const restoreTriggerFocus = () => {
-    queueMicrotask(() => restoreFocusSoon(triggerRef.current));
-  };
-  const close = () => {
+  const restoreTriggerFocus = () => returnFocus(triggerRef);
+  // Base UI gives the focus back as the menu goes, unless it has moved on. A
+  // question that comes of the choice keeps the menu open.
+  const leaveWith = (action: () => void) => {
     setOpen(false);
+    action();
     restoreTriggerFocus();
   };
 
@@ -282,7 +283,6 @@ function RowMoveMenu({
             <Menu.Popup
               className="adapttable-popup"
               aria-label={label}
-              finalFocus={triggerRef}
               data-adapttable-part="row-move-menu-content"
               style={{
                 display: "flex",
@@ -316,8 +316,7 @@ function RowMoveMenu({
                       onPointerDown={(event) => event.stopPropagation()}
                       onClick={(event) => {
                         event.stopPropagation();
-                        confirmation.onCancel();
-                        close();
+                        leaveWith(confirmation.onCancel);
                       }}
                     >
                       {confirmation.cancelLabel}
@@ -329,8 +328,7 @@ function RowMoveMenu({
                       onPointerDown={(event) => event.stopPropagation()}
                       onClick={(event) => {
                         event.stopPropagation();
-                        confirmation.onConfirm();
-                        close();
+                        leaveWith(confirmation.onConfirm);
                       }}
                     >
                       {confirmation.confirmLabel}
@@ -346,12 +344,7 @@ function RowMoveMenu({
                     title={item.disabledReason}
                     data-adapttable-part="row-move-menu-item"
                     className="adapttable-select-item"
-                    onClick={() => {
-                      item.onSelect();
-                      setTimeout(() => {
-                        if (!confirmationRef.current) close();
-                      }, 0);
-                    }}
+                    onClick={() => leaveWith(item.onSelect)}
                   >
                     <span
                       style={{

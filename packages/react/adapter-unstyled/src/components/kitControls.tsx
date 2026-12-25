@@ -25,7 +25,7 @@ import {
   headerFilterLabel,
   isComposingKey,
   mergeRefs,
-  restoreFocusSoon,
+  returnFocus,
   type RowMoveMenuSlotProps,
   useLatest,
   useMenuKeyboard,
@@ -449,21 +449,21 @@ function RowMoveMenu({
     setOpen(false);
     if (menuRef.current) menuRef.current.open = false;
   };
+  // The closed list cannot hold the focus, so the button takes it first. What a
+  // move opens after that, the question or a dialog of the host's, keeps it.
   const leave = () => {
+    triggerRef.current?.focus();
     shut();
-    queueMicrotask(() => restoreFocusSoon(triggerRef.current));
+    returnFocus(triggerRef);
   };
   const finish = (answer: () => void) => {
     if (answered.current) return;
     answered.current = true;
-    answer();
     leave();
+    answer();
   };
   const choose = (select: () => void) => {
-    // The closed list cannot hold the focus. The move comes after, so what it
-    // opens, the question or a dialog of the host's, still takes it.
-    triggerRef.current?.focus();
-    shut();
+    leave();
     select();
   };
   const finishRef = useLatest(finish);
