@@ -161,12 +161,8 @@ describe("injectColumnWindow", () => {
   });
 
   it("keeps a table's pinned column, and windows one the reader let go", () => {
-    const layout = signal({
-      state: {
-        widths: WIDTHS,
-        pinned: { c19: "end" },
-      },
-    });
+    const pinned: Record<string, string | undefined> = { c19: "end" };
+    const layout = signal({ state: { widths: WIDTHS, pinned } });
     const box = wideBox();
     const window = tableColumnWindow(
       { columns: signal(COLUMNS), layout },

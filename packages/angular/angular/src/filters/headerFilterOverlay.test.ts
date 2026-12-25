@@ -176,6 +176,7 @@ describe("injectHeaderFilterOverlay", () => {
     host.overlay.setOpen(true);
     field.focus();
     host.overlay.source().setExtra("city", "Amman");
+    await arm();
     expect(document.activeElement).toBe(funnel);
 
     host.overlay.setOpen(true);
