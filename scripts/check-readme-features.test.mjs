@@ -103,8 +103,16 @@ describe("framework-specific README SSR terminology", () => {
     it(`does not infer Vue SSR from: ${text}`, () =>
       assert.equal(mentions(text), false));
 
-  it("preserves React, root and Angular server-component requirements", () => {
-    for (const framework of ["react", undefined, "shared", "angular"]) {
+  it("asks Angular for server rendering, as it asks Vue", () => {
+    assert.equal(mentions("Angular SSR and hydration.", "angular"), true);
+    assert.equal(
+      mentions("React Server Components are React-only.", "angular"),
+      false
+    );
+  });
+
+  it("preserves React, root and shared server-component requirements", () => {
+    for (const framework of ["react", undefined, "shared"]) {
       assert.equal(
         readmeFeatureMentioned(
           "ssr-rsc",

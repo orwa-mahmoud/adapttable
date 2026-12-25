@@ -134,8 +134,6 @@ Each feature is an import from its own entry and one item in the table's
   binding, SSR and hydration
 - Feature composition through individual subpaths and `standardFeatures()`
 
-React Server Components are a React-only integration, not an Angular feature.
-
 ## Compatibility
 
 The kit targets Angular **22**, Angular Material `^22.2.1` and CDK `^22.2.1`.

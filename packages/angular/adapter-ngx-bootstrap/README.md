@@ -139,8 +139,7 @@ Each feature is an import from its own entry and one item in the table's
 - **Responsive mobile cards**, shared localized labels and RTL support;
   custom card renderers retain the selection, editing and action shell
 - **Angular SSR and hydration** with deterministic initial data, subject to the
-  [pagination replay limitation](#known-hydration-replay-limitation).
-  React Server Components are a React-only integration, not an Angular feature
+  [pagination replay limitation](#known-hydration-replay-limitation)
 - **Optional assistant and approval controls** on `/assistant`, backed by the
   separately imported AI bindings
 
