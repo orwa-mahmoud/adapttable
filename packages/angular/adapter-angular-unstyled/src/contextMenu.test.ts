@@ -212,6 +212,57 @@ describe("context menu (unstyled Angular)", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(writeText).toHaveBeenCalled();
     expect(host.cut).toHaveBeenCalledOnce();
+
+    writeText.mockClear();
+    openOn(part("cell")!);
+    await fixture.whenStable();
+    item("Copy")!.click();
+    await vi.waitFor(() => {
+      expect(writeText).toHaveBeenCalledExactlyOnceWith("Ada");
+    });
+    expect(host.cut).toHaveBeenCalledOnce();
+    fixture.destroy();
+  });
+
+  it("hides the column the menu was opened on", async () => {
+    const fixture = await mount();
+    openOn(part("header-cell")!);
+    await fixture.whenStable();
+    item("Hide column")!.click();
+    await fixture.whenStable();
+    expect(part("header-cell")).toBeNull();
+    fixture.destroy();
+  });
+
+  it("opens under a held finger, not one that scrolls or lifts", async () => {
+    const fixture = await mount();
+    const touch = (type: string, clientY: number) =>
+      part("cell")!.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerType: "touch",
+          clientX: 20,
+          clientY,
+        })
+      );
+    const held = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 520));
+      await fixture.whenStable();
+      return part("context-menu");
+    };
+    touch("pointerdown", 30);
+    touch("pointermove", 80);
+    expect(await held()).toBeNull();
+    touch("pointerdown", 30);
+    touch("pointerup", 30);
+    expect(await held()).toBeNull();
+    // The browser took the finger to scroll the page.
+    touch("pointerdown", 30);
+    touch("pointercancel", 30);
+    expect(await held()).toBeNull();
+
+    touch("pointerdown", 30);
+    expect((await held())?.style.top).toBe("30px");
     fixture.destroy();
   });
 

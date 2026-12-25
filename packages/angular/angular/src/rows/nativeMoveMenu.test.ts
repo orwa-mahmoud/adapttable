@@ -84,6 +84,22 @@ describe("a row's move menu", () => {
     });
   });
 
+  it("closes on Escape before a choice, and leaves the key once shut", async () => {
+    const { details, destination, host, summary } = await mount();
+    const heard = vi.fn();
+    document.body.addEventListener("keydown", heard);
+    expect(escape(destination).defaultPrevented).toBe(true);
+    expect(details.open).toBe(false);
+    expect(host.move).not.toHaveBeenCalled();
+    expect(heard).not.toHaveBeenCalled();
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(summary);
+    });
+    expect(escape(summary).defaultPrevented).toBe(false);
+    expect(heard).toHaveBeenCalledTimes(1);
+    document.body.removeEventListener("keydown", heard);
+  });
+
   it("stays open to ask, and takes Escape anywhere on the page as no", async () => {
     const { fixture, details, destination, summary } = await mount();
     destination.click();
