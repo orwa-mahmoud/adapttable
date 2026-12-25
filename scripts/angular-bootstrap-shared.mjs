@@ -81,7 +81,6 @@ export const OWN_FILES = new Set([
   "src/index.ts",
   "src/library-environment.test.ts",
   "src/libraryEnvironment.ts",
-  "src/styles.css",
   "src/toolbar.test.ts",
   "styles.css",
   "testUtils.ts",

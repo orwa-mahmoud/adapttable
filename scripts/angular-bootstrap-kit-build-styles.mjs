@@ -28,20 +28,47 @@ const parts = [
   "helpers",
 ];
 
+/** The rules both kits add to Bootstrap, and the few one of them has alone. */
+const KIT_RULES = new URL("./angular-bootstrap-kit.css", import.meta.url);
+
+/**
+ * One kit's rules from the shared sheet: its name written in, and the `@kit`
+ * blocks of the other kit left out.
+ *
+ * @param {typeof import("postcss")} postcss
+ * @param {string} kit - `ng-bootstrap` or `ngx-bootstrap`.
+ * @returns {Promise<import("postcss").Root>}
+ */
+export async function kitRules(postcss, kit) {
+  const sheet = await readFile(KIT_RULES, "utf8");
+  const rules = postcss.parse(
+    sheet
+      .replaceAll("adapttable-kit", `adapttable-${kit}`)
+      .replaceAll("data-kit-part", `data-${kit}-part`)
+  );
+  // The sheet opens with a note to whoever edits it.
+  rules.first?.remove();
+  rules.walkAtRules("kit", (block) => {
+    if (block.params === kit) block.replaceWith(block.nodes ?? []);
+    else block.remove();
+  });
+  return rules;
+}
+
 /**
  * @param {{
- *   scope: string;
- *   animationPrefix: string;
+ *   kit: string;
  *   packageRoot: string;
  *   sass: { compileString: (source: string, options: object) => { css: string } };
  * }} options
  */
 export async function buildAngularBootstrapKitStyles({
-  scope,
-  animationPrefix,
+  kit,
   packageRoot,
   sass,
 }) {
+  const scope = `.adapttable-${kit}`;
+  const animationPrefix = `adapttable-${kit}`;
   const require = createRequire(path.join(packageRoot, "package.json"));
   const postcss = require("postcss");
   const { format } = require("prettier");
@@ -114,11 +141,7 @@ export async function buildAngularBootstrapKitStyles({
       `${animationPrefix}-$1`
     );
   });
-  const additions = await readFile(
-    path.join(packageRoot, "src/styles.css"),
-    "utf8"
-  );
-  css.append(postcss.parse(additions));
+  css.append(await kitRules(postcss, kit));
   consolidateBootstrapRules(css);
   await writeFile(
     path.join(packageRoot, "styles.css"),
