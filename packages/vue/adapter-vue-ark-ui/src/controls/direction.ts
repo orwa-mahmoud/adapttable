@@ -42,10 +42,13 @@ export function arkLocale(
   }).toString();
 }
 
+/** The locale no provider gives: it marks the stand-in for a missing one. */
+const NO_LOCALE = "";
+
 /** Stands in for a missing Ark locale provider; it is never read as a locale. */
 const NO_PROVIDER: ComputedRef<LocaleContext> = computed(() => ({
   dir: "ltr",
-  locale: "",
+  locale: NO_LOCALE,
 }));
 
 /**
@@ -54,7 +57,7 @@ const NO_PROVIDER: ComputedRef<LocaleContext> = computed(() => ({
  */
 export function useArkLocaleContext(): ComputedRef<LocaleContext> | undefined {
   const context = useLocaleContext(NO_PROVIDER);
-  return context === NO_PROVIDER ? undefined : context;
+  return context.value.locale === NO_LOCALE ? undefined : context;
 }
 
 /** Gives every Ark part below it the requested direction and language. */
