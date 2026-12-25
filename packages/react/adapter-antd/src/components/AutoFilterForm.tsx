@@ -237,7 +237,7 @@ function BooleanFilterField<TRow>({
       value={choice}
       getPopupContainer={filterSelectPopupContainer}
       onChange={(next) => {
-        if (next === "" || next === "true" || next === "false") write(next);
+        write(next === "true" || next === "false" ? next : "");
       }}
       options={[...headerFilterBooleanOptions(labels)]}
     />

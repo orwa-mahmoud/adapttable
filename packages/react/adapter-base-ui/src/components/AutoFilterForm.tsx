@@ -264,7 +264,7 @@ function BooleanFilterField<TRow>({
         value={choice}
         options={headerFilterBooleanOptions(labels)}
         onValueChange={(next) => {
-          if (next === "" || next === "true" || next === "false") write(next);
+          write(next === "true" || next === "false" ? next : "");
         }}
       />
     </FormField>

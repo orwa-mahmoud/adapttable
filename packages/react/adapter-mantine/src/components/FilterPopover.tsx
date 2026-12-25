@@ -58,9 +58,6 @@ export function FilterPopover({
     <span ref={anchorRef} style={{ display: "contents" }}>
       <Popover
         opened={open}
-        onChange={(nextOpen) => {
-          if (!nextOpen) onClose();
-        }}
         closeOnClickOutside={false}
         trapFocus
         // The dismissal above owns Escape: it leaves the key to an input

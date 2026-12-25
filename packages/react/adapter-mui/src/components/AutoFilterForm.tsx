@@ -161,7 +161,7 @@ function BooleanFilter<TRow>({
       value={choice}
       onChange={(e) => {
         const next = e.target.value;
-        if (next === "" || next === "true" || next === "false") write(next);
+        write(next === "true" || next === "false" ? next : "");
       }}
       data-adapttable-part="filter-field"
       slotProps={{

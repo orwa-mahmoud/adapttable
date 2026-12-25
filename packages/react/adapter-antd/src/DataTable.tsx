@@ -837,7 +837,7 @@ function resolveSize(
   density: "comfortable" | "compact" | undefined
 ): AntdTableSize {
   if (size) return size;
-  return (density ?? "comfortable") === "compact" ? "small" : "middle";
+  return density === "compact" ? "small" : "middle";
 }
 
 /** What the mobile card list needs to draw itself, windowed or whole. */
@@ -1689,7 +1689,7 @@ function DataTableBodyRegion<TRow>(
         rowStyle={rowStyle}
         rowHeight={rowHeight}
         tableLabel={tableLabel}
-        compact={(density ?? "comfortable") === "compact"}
+        compact={density === "compact"}
         expansion={detailExpansion}
         editing={editing}
         assembly={assembly}
@@ -1821,8 +1821,8 @@ function AntdFrame({
   mobile,
   animate,
 }: Readonly<KitTableFrameProps>) {
-  const popupContainer = useCallback(
-    () => fullscreenContainer ?? document.body,
+  const popupContainer = useMemo(
+    () => (fullscreenContainer ? () => fullscreenContainer : undefined),
     [fullscreenContainer]
   );
   useMountStagger(rootRef, [rowCount, mobile], { enabled: animate });
@@ -1832,9 +1832,7 @@ function AntdFrame({
       <style>{PINNED_ROW_CSS + DROP_LINE_CSS}</style>
       {/* Every antd popup under the table opens in the fullscreen element
           while it is up; the rest of the page is hidden. */}
-      <ConfigProvider
-        getPopupContainer={fullscreenContainer ? popupContainer : undefined}
-      >
+      <ConfigProvider getPopupContainer={popupContainer}>
         {announcers}
         <Space orientation="vertical" size="small" style={{ width: "100%" }}>
           <div

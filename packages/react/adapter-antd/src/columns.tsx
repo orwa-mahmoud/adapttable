@@ -372,7 +372,7 @@ function groupColumns<TRow>(
   columns: readonly ColumnDef<TRow>[],
   leaves: TableColumnsType<TRow>,
   labels: Required<TableLabels>,
-  grouping: GroupColumnsOptions = {}
+  grouping: GroupColumnsOptions
 ): TableColumnsType<TRow> {
   const { collapsedIds = [], collapsible = false, onToggle, groups } = grouping;
   const rows = headerRows(columns, collapsedIds, collapsible, groups);
