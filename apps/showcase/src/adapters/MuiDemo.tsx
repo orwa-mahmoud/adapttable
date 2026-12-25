@@ -30,6 +30,7 @@ import { nestedTable as nestedTable_ } from "@adapttable/mui/nested-table";
 import { print as print_ } from "@adapttable/mui/print";
 import { resizableColumns as resizableColumns_ } from "@adapttable/mui/resizable-columns";
 import { rowActions as rowActions_ } from "@adapttable/mui/row-actions";
+import { rowPinning } from "@adapttable/mui/row-pinning";
 import { rowReorder as rowReorder_ } from "@adapttable/mui/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/mui/saved-views";
 import { search } from "@adapttable/mui/search";
@@ -68,6 +69,7 @@ const KIT_CHROME = {
   print: print_,
   resizableColumns: resizableColumns_,
   rowActions: rowActions_,
+  rowPinning,
   savedViews: savedViews_,
   undoRedoButtons: undoRedoButtons_,
   bulkActions: bulkActions_,

@@ -29,9 +29,7 @@ import {
   extraRows,
   type GroupingExtras,
   pinnedSummaryRows,
-  rowActions,
   rowAppearance,
-  rowPinning,
   type TableFeature,
   virtualize,
 } from "@adapttable/react/features";
@@ -288,6 +286,14 @@ export interface KitFeatureRequests {
   rowReorder?: {
     onRowReorder: (from: number, to: number, row: Person) => void;
     options: RowReorderOptions<Person>;
+  };
+  /** Pin rows from the row menu. */
+  rowPinning?: boolean;
+  /** Add, duplicate and delete rows from the kit's own buttons. */
+  rowMutations?: {
+    onAddRow: () => void;
+    onDuplicateRow: (row: Person) => void;
+    onDeleteRow: (row: Person) => void;
   };
 }
 
@@ -623,18 +629,8 @@ function composeDemoFeatures(
     ...(flags.large || (flags.grouping && flags.urlKey === "live")
       ? [virtualize({ estimateRowSize: LARGE_ROW_ESTIMATE })]
       : []),
-    ...(flags.rowPinning ? [rowPinning()] : []),
     ...(flags.pinnedSummaryRows
       ? [pinnedSummaryRows<Person>(pinnedTotals(flags.budgetTotal))]
-      : []),
-    ...(flags.rowMutations
-      ? [
-          rowActions<Person>(undefined, {
-            onAddRow: flags.onAddRow,
-            onDuplicateRow: flags.onDuplicateRow,
-            onDeleteRow: flags.onDeleteRow,
-          }),
-        ]
       : []),
     ...(flags.cellSpan && teamSpan ? [cellSpan<Person>(teamSpan)] : []),
     ...(demoExtraRows ? [extraRows(demoExtraRows)] : []),
@@ -735,6 +731,16 @@ function kitRequests(
           grouping: {
             groupBy: [...PEOPLE_GROUP_BY],
             extras: DEMO_GROUPING_EXTRAS,
+          },
+        }
+      : {}),
+    rowPinning: flags.rowPinning,
+    ...(flags.rowMutations
+      ? {
+          rowMutations: {
+            onAddRow: flags.onAddRow,
+            onDuplicateRow: flags.onDuplicateRow,
+            onDeleteRow: flags.onDeleteRow,
           },
         }
       : {}),

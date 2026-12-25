@@ -28,6 +28,7 @@ import { nestedTable as nestedTable_ } from "@adapttable/antd/nested-table";
 import { print as print_ } from "@adapttable/antd/print";
 import { resizableColumns as resizableColumns_ } from "@adapttable/antd/resizable-columns";
 import { rowActions as rowActions_ } from "@adapttable/antd/row-actions";
+import { rowPinning } from "@adapttable/antd/row-pinning";
 import { rowReorder as rowReorder_ } from "@adapttable/antd/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/antd/saved-views";
 import { search } from "@adapttable/antd/search";
@@ -72,6 +73,7 @@ const KIT_CHROME = {
   print: print_,
   resizableColumns: resizableColumns_,
   rowActions: rowActions_,
+  rowPinning,
   savedViews: savedViews_,
   undoRedoButtons: undoRedoButtons_,
   bulkActions: bulkActions_,

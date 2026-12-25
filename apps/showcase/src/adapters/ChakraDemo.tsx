@@ -28,6 +28,7 @@ import { nestedTable as nestedTable_ } from "@adapttable/chakra/nested-table";
 import { print as print_ } from "@adapttable/chakra/print";
 import { resizableColumns as resizableColumns_ } from "@adapttable/chakra/resizable-columns";
 import { rowActions as rowActions_ } from "@adapttable/chakra/row-actions";
+import { rowPinning } from "@adapttable/chakra/row-pinning";
 import { rowReorder as rowReorder_ } from "@adapttable/chakra/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/chakra/saved-views";
 import { search } from "@adapttable/chakra/search";
@@ -71,6 +72,7 @@ const KIT_CHROME = {
   print: print_,
   resizableColumns: resizableColumns_,
   rowActions: rowActions_,
+  rowPinning,
   savedViews: savedViews_,
   undoRedoButtons: undoRedoButtons_,
   bulkActions: bulkActions_,

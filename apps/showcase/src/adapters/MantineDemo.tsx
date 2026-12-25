@@ -30,6 +30,7 @@ import { nestedTable as nestedTable_ } from "@adapttable/mantine/nested-table";
 import { print as print_ } from "@adapttable/mantine/print";
 import { resizableColumns as resizableColumns_ } from "@adapttable/mantine/resizable-columns";
 import { rowActions as rowActions_ } from "@adapttable/mantine/row-actions";
+import { rowPinning } from "@adapttable/mantine/row-pinning";
 import { rowReorder as rowReorder_ } from "@adapttable/mantine/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/mantine/saved-views";
 import { search } from "@adapttable/mantine/search";
@@ -72,6 +73,7 @@ const KIT_CHROME = {
   print: print_,
   resizableColumns: resizableColumns_,
   rowActions: rowActions_,
+  rowPinning,
   savedViews: savedViews_,
   undoRedoButtons: undoRedoButtons_,
   bulkActions: bulkActions_,

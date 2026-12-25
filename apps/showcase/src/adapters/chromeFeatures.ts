@@ -51,8 +51,14 @@ export interface KitChromeFactories {
   ) => StaticTableFeature;
   resizableColumns: () => StaticTableFeature;
   rowActions: <TRow>(
-    actions?: readonly RowAction<TRow>[]
+    actions?: readonly RowAction<TRow>[],
+    handlers?: {
+      readonly onAddRow?: () => unknown;
+      readonly onDuplicateRow?: (row: TRow) => unknown;
+      readonly onDeleteRow?: (row: TRow) => unknown;
+    }
   ) => TableFeature<TRow>;
+  rowPinning: () => TableFeature<Person>;
   savedViews: (
     options: ReturnType<typeof demoSavedViews>
   ) => StaticTableFeature;
@@ -292,6 +298,10 @@ function kitDrawn(
     ...(asked.batchEditing ? [kit.batchEditing(asked.batchEditing)] : []),
     ...(asked.grouping
       ? [kit.groupingPanel(asked.grouping.groupBy, asked.grouping.extras)]
+      : []),
+    ...(asked.rowPinning ? [kit.rowPinning()] : []),
+    ...(asked.rowMutations
+      ? [kit.rowActions<Person>(undefined, asked.rowMutations)]
       : []),
     ...(asked.tree ? [kit.tree(asked.tree)] : []),
     ...(asked.rowReorder

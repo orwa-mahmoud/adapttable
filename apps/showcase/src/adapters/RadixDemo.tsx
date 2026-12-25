@@ -31,6 +31,7 @@ import { nestedTable as nestedTable_ } from "@adapttable/radix/nested-table";
 import { print as print_ } from "@adapttable/radix/print";
 import { resizableColumns as resizableColumns_ } from "@adapttable/radix/resizable-columns";
 import { rowActions as rowActions_ } from "@adapttable/radix/row-actions";
+import { rowPinning } from "@adapttable/radix/row-pinning";
 import { rowReorder as rowReorder_ } from "@adapttable/radix/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/radix/saved-views";
 import { search } from "@adapttable/radix/search";
@@ -74,6 +75,7 @@ const KIT_CHROME = {
   print: print_,
   resizableColumns: resizableColumns_,
   rowActions: rowActions_,
+  rowPinning,
   savedViews: savedViews_,
   undoRedoButtons: undoRedoButtons_,
   bulkActions: bulkActions_,
