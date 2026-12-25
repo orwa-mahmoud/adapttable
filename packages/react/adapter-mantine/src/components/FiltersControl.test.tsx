@@ -2,7 +2,7 @@ import { MantineProvider, Popover } from "@mantine/core";
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { FiltersButton } from "./Toolbar";
+import { FiltersButton } from "./FiltersControl";
 
 const noop = (): void => undefined;
 

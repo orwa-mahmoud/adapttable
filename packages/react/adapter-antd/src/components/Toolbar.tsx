@@ -2,16 +2,13 @@
 import {
   createToolbar,
   type KitButtonProps,
-  type KitFiltersButtonProps,
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
   type KitToolbarProps,
   mergeRefs,
 } from "@adapttable/react/adapter";
-import { Badge, Button as AntButton, Flex, Select, Spin } from "antd";
+import { Button as AntButton, Flex, Select, Spin } from "antd";
 import { createContext, forwardRef, useContext, useMemo } from "react";
-
-import { FiltersIcon } from "../icons";
 
 /** Whether rows already shown are being refreshed, for the frame's spinner. */
 const Refreshing = /* @__PURE__ */ createContext<{
@@ -69,46 +66,6 @@ export const Button = /* @__PURE__ */ forwardRef<
   );
 });
 
-const INLINE_FLEX = { display: "inline-flex" } as const;
-
-const FiltersButton = /* @__PURE__ */ forwardRef<
-  HTMLButtonElement,
-  KitFiltersButtonProps
->(function FiltersButton(
-  {
-    elementRef,
-    label,
-    count,
-    expanded,
-    open,
-    onPointerDown,
-    onClick,
-    ...target
-  },
-  ref
-) {
-  return (
-    <Badge count={count} size="small">
-      <AntButton
-        ref={mergeRefs(ref, elementRef)}
-        icon={
-          <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
-            <FiltersIcon size={16} />
-          </span>
-        }
-        aria-expanded={expanded}
-        data-adapttable-part="filters-button"
-        data-active={open || undefined}
-        onPointerDown={onPointerDown}
-        onClick={onClick}
-        {...target}
-      >
-        {label}
-      </AntButton>
-    </Badge>
-  );
-});
-
 const ROWS_PER_PAGE = { minWidth: 110 } as const;
 
 function RowsPerPage({
@@ -132,8 +89,6 @@ function RowsPerPage({
 const KitToolbar = /* @__PURE__ */ createToolbar({
   Frame,
   Button,
-  FiltersButton,
-  filtersPopover: "wrap",
   RowsPerPage,
 });
 

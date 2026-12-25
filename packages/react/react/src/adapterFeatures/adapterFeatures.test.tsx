@@ -149,8 +149,9 @@ describe("adapter feature assembly", () => {
     expect(renderSlots(features.undoRedoButtons())).toEqual([]);
   });
 
-  it("keeps filter state providers while adding all four kit surfaces", () => {
+  it("keeps filter state providers while adding all five kit surfaces", () => {
     const filters = createAdapterFiltersFeature({
+      FiltersControl: KitComponent,
       FiltersForm: KitComponent,
       ActiveFilterChips: KitComponent,
       FilterDrawer: KitComponent,
@@ -165,12 +166,14 @@ describe("adapter feature assembly", () => {
       "filter-chips-live",
       "table-bars",
       "table-overlays",
+      "filters-control",
       "filters-form",
       "active-filter-chips",
       "filter-drawer",
       "filter-popover",
     ]);
     expectKitRenders(feature, [
+      "filters-control",
       "filters-form",
       "active-filter-chips",
       "filter-drawer",
@@ -183,6 +186,7 @@ describe("adapter feature assembly", () => {
     const engine = filterEngineForWidgets([]);
     const filters = createAdapterFiltersFeatureOn(
       {
+        FiltersControl: KitComponent,
         FiltersForm: KitComponent,
         ActiveFilterChips: () => <i>chips</i>,
         FilterDrawer: KitComponent,

@@ -3618,12 +3618,17 @@ hook returning `KitCardsLook`, the card element's props and the list
 elements; the component takes `KitMobileCardsProps`.
 
 `createToolbar(kit)` builds the toolbar in its fixed order: the host's start
-slot, the field `search()` fills, the sort choice `cards()` fills, the host's toolbar content, the
-filters button and its popover, the saved-views and columns menus, the
-features' extras, add-row, the host's end slot and rows-per-page. A
-`KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`), `Button`, `FiltersButton` (`KitFiltersButtonProps`), `RowsPerPage`
-(`KitRowsPerPageProps`), and whether its filters popover anchors to the
-button or wraps it.
+slot, the field `search()` fills, the sort choice `cards()` fills, the host's
+toolbar content, the button and popover `filters()` fills, the saved-views and
+columns menus, the features' extras, add-row, the host's end slot and
+rows-per-page. A `KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`),
+`Button` and `RowsPerPage` (`KitRowsPerPageProps`).
+
+`createFiltersControl(kit)` builds the toolbar's filters button and the wiring
+of its popover. A `KitFiltersControl` gives the kit's `FiltersButton`
+(`KitFiltersButtonProps`) and whether its popover anchors to the button or wraps
+it. Pass the result to `createAdapterFiltersFeature` as `FiltersControl`; it
+fills `FILTERS_CONTROL` (`FiltersControlProps`).
 
 `createAdapterSearchFeature(SearchField)` turns the kit's search field
 (`KitToolbarSearchProps`) into `search()`, which fills `SEARCH_FIELD`

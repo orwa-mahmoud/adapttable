@@ -446,17 +446,19 @@
         "core/src/filters/filterDefs.ts",
         "core/src/filters/filterTree.ts",
         "core/src/filters/filterChrome.ts",
-        "react/src/features/filters.tsx"
+        "react/src/features/filters.tsx",
+        "react/src/kit/filtersControl.tsx"
       ],
       "adapterComponents": [
         "AutoFilterForm",
+        "FiltersControl",
         "FilterPopover",
         "FilterDrawer",
         "ActiveFilterChips",
         "ChecklistFilter"
       ],
       "standardPreset": true,
-      "note": "The filter engine plus five kit surfaces — the largest single optional contribution.",
+      "note": "The filter engine plus six kit surfaces — the largest single optional contribution.",
       "requiresConfig": true
     },
     "filterTypes": {

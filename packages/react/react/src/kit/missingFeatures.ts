@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { flattenColumns } from "../columns/flattenColumnTree";
 import { useFeatureSlotFilled, useFeatureState } from "../features/providers";
 import { CARDS_BODY } from "./cardsRegion";
+import { FILTERS_CONTROL } from "./filtersRegion";
 import { SEARCH_FIELD } from "./searchRegion";
 import type { KitTableProps } from "./tableComposition";
 
@@ -62,6 +63,31 @@ export function useSearchWarning<TRow>(props: KitTableProps<TRow>): void {
           searchPlaceholder: props.searchPlaceholder,
           searchDebounceMs: props.searchDebounceMs,
           "defaults.search": props.defaults?.search,
+        },
+      })
+    );
+  }, [composed, props]);
+}
+
+/**
+ * Say in development that a table without the kit's `filters()` was given
+ * filters, and name the feature.
+ *
+ * @param props - The table's props.
+ */
+export function useFiltersWarning<TRow>(props: KitTableProps<TRow>): void {
+  const composed = useFeatureSlotFilled(FILTERS_CONTROL);
+  useEffect(() => {
+    if (composed) return;
+    devWarn(() =>
+      missingFeature({
+        feature: "filters",
+        entry: "/filters",
+        uses: {
+          filters: props.filters,
+          "column.filter": flattenColumns(props.columns).leaves.some(
+            (leaf) => leaf.filter
+          ),
         },
       })
     );

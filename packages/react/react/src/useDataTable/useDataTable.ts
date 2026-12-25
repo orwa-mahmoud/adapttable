@@ -2,6 +2,11 @@ import type { Props } from "@adapttable/core";
 import { mergeProps, searchInputAttributes } from "@adapttable/core/binding";
 import { useCallback } from "react";
 
+import type {
+  ActiveFilterChip,
+  ChipLabelResolver,
+} from "../filters/useActiveFilterChips";
+import { useExtraChips } from "../filters/useExtraChips";
 import { useKept } from "../hooks/useKept";
 import { useSearchInput } from "./useSearchInput";
 import {
@@ -18,6 +23,8 @@ export type {
 } from "./useTableCore";
 export { defaultLabels } from "@adapttable/core/binding";
 
+const NO_LABELS: Readonly<Record<string, ChipLabelResolver>> = {};
+
 /**
  * Options for {@link useDataTable}.
  *
@@ -26,6 +33,8 @@ export { defaultLabels } from "@adapttable/core/binding";
 export interface UseDataTableOptions<TRow> extends TableCoreOptions<TRow> {
   /** Search debounce in ms. Defaults to 300. */
   searchDebounceMs?: number;
+  /** Per-filter-key chip label resolvers (drives the chip strip). */
+  filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
 }
 
 /**
@@ -34,6 +43,10 @@ export interface UseDataTableOptions<TRow> extends TableCoreOptions<TRow> {
  * @public
  */
 export interface UseDataTableResult<TRow> extends TableCore<TRow> {
+  /** Removable filter chips derived from `filterLabels` + the source. */
+  filterChips: ActiveFilterChip[];
+  /** Number of active filter chips (drives the Filters badge). */
+  activeFilterCount: number;
   /** The controlled search input value. */
   searchValue: string;
   /** Update the search input value. */
@@ -76,6 +89,7 @@ export interface SearchInputElementProps extends Props {
  */
 export function useDataTable<TRow>({
   searchDebounceMs,
+  filterLabels = NO_LABELS,
   ...options
 }: UseDataTableOptions<TRow>): UseDataTableResult<TRow> {
   const core = useTableCore(options);
@@ -85,6 +99,11 @@ export function useDataTable<TRow>({
     source.setSearch,
     searchDebounceMs
   );
+  const filterChips = useExtraChips({
+    extra: source.extra,
+    setExtra: source.setExtra,
+    labels: filterLabels,
+  });
   const getSearchInputProps = useCallback(
     (props?: Props) =>
       mergeProps(
@@ -93,5 +112,12 @@ export function useDataTable<TRow>({
       ),
     [searchValue, setSearchValue, labels]
   );
-  return useKept({ ...core, searchValue, setSearchValue, getSearchInputProps });
+  return useKept({
+    ...core,
+    filterChips,
+    activeFilterCount: filterChips.length,
+    searchValue,
+    setSearchValue,
+    getSearchInputProps,
+  });
 }
