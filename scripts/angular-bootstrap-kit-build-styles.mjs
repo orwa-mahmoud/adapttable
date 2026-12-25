@@ -35,7 +35,7 @@ const KIT_RULES = new URL("./angular-bootstrap-kit.css", import.meta.url);
  * One kit's rules from the shared sheet: its name written in, and the `@kit`
  * blocks of the other kit left out.
  *
- * @param {typeof import("postcss")} postcss
+ * @param {import("postcss").Postcss} postcss
  * @param {string} kit - `ng-bootstrap` or `ngx-bootstrap`.
  * @returns {Promise<import("postcss").Root>}
  */
