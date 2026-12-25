@@ -101,6 +101,57 @@ interface WindowedRow<TRow> {
   readonly wiring: TableRowModel<TRow>;
 }
 
+const lineAttrs = (line: number | undefined): Record<string, number> =>
+  line === undefined ? {} : { [CARD_LINE_ATTRIBUTE]: line };
+
+/**
+ * A row at its place in a window. A function of its own, because a drawn row
+ * keeps what the function that made its getters can see: made beside the
+ * list, twenty rows on screen would hold every row of the body.
+ */
+function placedRow<TRow>(
+  base: TableRowModel<TRow>,
+  at: Omit<WindowedRow<TRow>, "stamp" | "wiring">,
+  rowAria:
+    | ((
+        row: TableRowModel<TRow>,
+        place?: number
+      ) => TableRowModel<TRow>["attrs"])
+    | undefined
+): TableRowModel<TRow> {
+  const { index, row, detail, line, place } = at;
+  // The row's own getters stay getters, so what it reads lazily is still
+  // read when it is drawn. Written out where it is used: the window is a
+  // file of its own, and a helper shared with the table's first file would
+  // have to be kept apart in that file for it.
+  const lazy = (get: () => unknown): PropertyDescriptor => ({
+    get,
+    enumerable: true,
+    configurable: true,
+  });
+  return Object.defineProperties(
+    {},
+    {
+      ...Object.getOwnPropertyDescriptors(base),
+      attrs: lazy(() => ({
+        ...base.attrs,
+        ...rowAria?.(base, place),
+        // A card inside a line of cards keeps its index and is not measured.
+        ...(index >= 0 ? { "data-index": index } : {}),
+        ...(row ? { ref: row } : {}),
+        ...lineAttrs(line),
+      })),
+      ...(detail
+        ? {
+            detail: lazy(
+              () => base.detail && { ...base.detail, measure: detail }
+            ),
+          }
+        : {}),
+    }
+  ) as TableRowModel<TRow>;
+}
+
 /**
  * The rows one surface's window made, by the row each came from. A row a
  * scroll step leaves where it was is handed back as the same object, so it
@@ -146,8 +197,6 @@ export function windowBodySlots<TRow>(
 ): readonly TableBodySlot<TRow>[] {
   if (!window.enabled) return slots;
   const { before, scroll, after } = sections;
-  const lineAttrs = (line: number | undefined): Record<string, number> =>
-    line === undefined ? {} : { [CARD_LINE_ATTRIBUTE]: line };
   const windowed = (
     base: TableRowModel<TRow>,
     index: number,
@@ -168,36 +217,11 @@ export function windowBodySlots<TRow>(
       known.place === place
     )
       return known.wiring;
-    // The row's own getters stay getters, so what it reads lazily is still
-    // read when it is drawn. Written out where it is used: the window is a
-    // file of its own, and a helper shared with the table's first file would
-    // have to be kept apart in that file for it.
-    const lazy = (get: () => unknown): PropertyDescriptor => ({
-      get,
-      enumerable: true,
-      configurable: true,
-    });
-    const wiring = Object.defineProperties(
-      {},
-      {
-        ...Object.getOwnPropertyDescriptors(base),
-        attrs: lazy(() => ({
-          ...base.attrs,
-          ...rowAria?.(base, place),
-          // A card inside a line of cards keeps its index and is not measured.
-          ...(index >= 0 ? { "data-index": index } : {}),
-          ...(row ? { ref: row } : {}),
-          ...lineAttrs(line),
-        })),
-        ...(detail
-          ? {
-              detail: lazy(
-                () => base.detail && { ...base.detail, measure: detail }
-              ),
-            }
-          : {}),
-      }
-    ) as TableRowModel<TRow>;
+    const wiring = placedRow(
+      base,
+      { index, row, detail, line, place },
+      rowAria
+    );
     kept.set(base, { index, stamp, row, detail, line, place, wiring });
     return wiring;
   };

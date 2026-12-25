@@ -99,15 +99,10 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
     () =>
       (mobile.value ? body.value.mobile : body.value.desktop).bodySlots ?? []
   );
-  const desktopSections = computed(() =>
-    bodySections(body.value.desktop.bodySlots ?? [])
-  );
-  const mobileSections = computed(() =>
-    bodySections(body.value.mobile.bodySlots ?? [])
-  );
-  const scrollSlots = computed(
-    () => (mobile.value ? mobileSections.value : desktopSections.value).scroll
-  );
+  // One value for the surface on screen. A value of its own for the other
+  // surface would keep the rows it was last read for, however old.
+  const sections = computed(() => bodySections(allSlots.value));
+  const scrollSlots = computed(() => sections.value.scroll);
   const logicalRows = computed(() =>
     slotRows(allSlots.value).filter((row) => !row.summary)
   );
@@ -481,7 +476,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
           placeOf,
           measure: (index, detail, key) =>
             refs.ref("desktop", key, index, detail ? "detail" : "row"),
-          sections: desktopSections.value,
+          sections: sections.value,
           kept: keptRows,
         });
     const cardRows = cards
@@ -495,7 +490,7 @@ function useVirtualizedBody<TRow>(context: FeatureMountContext<TRow>): void {
               ? undefined
               : refs.ref("mobile", key, line, "row");
           },
-          sections: mobileSections.value,
+          sections: sections.value,
           kept: keptCards,
           lineOf: lineStart,
         })
