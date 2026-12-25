@@ -385,6 +385,10 @@ export {
   type TableRowViewContext,
 } from "./layout/rowView";
 export {
+  type LoadingPlaceholderKit,
+  loadingPlaceholders,
+} from "./layout/loadingPlaceholders";
+export {
   skeletonLoading,
   type SkeletonLoadingProps,
 } from "./layout/skeletonLoading";
