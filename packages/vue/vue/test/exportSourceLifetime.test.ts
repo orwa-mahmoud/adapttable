@@ -1,8 +1,13 @@
 import type { ExportRequest, TableSource } from "@adapttable/core";
+import type { ExportHandlerState } from "@adapttable/core/binding";
+import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
 import {
   computed,
+  createApp,
   effectScope,
+  h,
+  nextTick,
   type ShallowRef,
   shallowRef,
   toValue,
@@ -10,6 +15,7 @@ import {
 
 import { EXPORT_CONTROL, EXPORT_MODEL } from "../src/actions/contracts";
 import { extendFeature, slotRender } from "../src/adapter";
+import { ExportChrome } from "../src/export/exportChrome";
 import {
   type ExportAllControls,
   exportCsv,
@@ -581,3 +587,70 @@ it.each(["nested", "parent-id"] as const)(
     }
   }
 );
+
+it("shows a long export's progress in the corner and leaves the toolbar as it is", async () => {
+  const cancel = vi.fn();
+  const idle: ExportHandlerState = {
+    onExportCsv: vi.fn(),
+    exportBusy: false,
+    exportStatus: "idle",
+    exportAnnouncement: "",
+    exportProgressState: null,
+    exportLabel: "Export CSV",
+    exportDisabled: false,
+    exportDisabledReason: "",
+  };
+  const model = shallowRef(idle);
+  const toolbar = document.createElement("div");
+  document.body.append(toolbar);
+  const labels = resolveLabels(undefined);
+  const app = createApp({
+    render: () =>
+      ExportChrome({
+        model: model.value,
+        labels,
+        dir: "ltr",
+        slots: {
+          Button: ({ attrs, label }) => h("button", attrs, label),
+          Surface: ({ message, cancel: stop }) =>
+            h("section", [
+              message,
+              h("button", { onClick: stop?.onAction }, stop?.label),
+            ]),
+        },
+      }),
+  });
+  app.mount(toolbar);
+  const inFlow = () =>
+    [...toolbar.children].filter(
+      (child) => (child as HTMLElement).style.position !== "fixed"
+    );
+  const before = inFlow();
+  model.value = {
+    ...idle,
+    exportBusy: true,
+    exportStatus: "busy",
+    exportProgressState: {
+      status: "busy",
+      value: 40,
+      message: "4,000 of 10,000 rows",
+      error: "",
+      downloadUrl: undefined,
+      onCancel: cancel,
+      onRetry: undefined,
+      onDismiss: undefined,
+    },
+  };
+  await nextTick();
+  const progress = required(toolbar.querySelector("section") ?? undefined);
+  const corner = required(progress.parentElement ?? undefined);
+  expect(progress.textContent).toContain("4,000 of 10,000 rows");
+  expect(corner.style.position).toBe("fixed");
+  expect(corner.style.bottom).toBe("16px");
+  // The button and the line a screen reader hears are the same elements.
+  expect(inFlow()).toEqual(before);
+  progress.querySelector("button")?.click();
+  expect(cancel).toHaveBeenCalledOnce();
+  app.unmount();
+  toolbar.remove();
+});
