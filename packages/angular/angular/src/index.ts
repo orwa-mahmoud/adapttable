@@ -180,6 +180,11 @@ export {
   injectGridFocus,
 } from "./focus/gridFocus";
 export {
+  statusStrip,
+  type StatusStripInput,
+  type StatusStripProps,
+} from "./focus/statusStrip";
+export {
   type GroupCollapseOptions,
   type GroupCollapseState,
   injectGroupCollapse,
@@ -204,6 +209,10 @@ export {
 } from "./hooks/prefersReducedMotion";
 export type { InjectorOptions } from "./injectorOptions";
 export { type DataTableClassNames } from "./layout/dataTableClassNames";
+export {
+  FEATURE_NOTICES,
+  type FeatureNoticesImplementation,
+} from "./layout/featureNotices";
 export {
   SURFACE_EDITING,
   SURFACE_GRID,

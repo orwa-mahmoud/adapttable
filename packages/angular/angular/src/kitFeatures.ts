@@ -26,6 +26,7 @@ import {
 } from "@adapttable/core/binding";
 
 import { withFeatureCode } from "./featureCode";
+import { withFeatureNotices } from "./features/featureNotices";
 import { filtersViewFor } from "./filters/filtersModel";
 
 export type { FilterPanelOptions, HeaderFilterOptions };
@@ -60,7 +61,7 @@ export function coreExportCsv<TRow>(
 ): CoreFeature<TRow> {
   return withFeatureCode(
     withFeatureCode(
-      neutralExportCsv<TRow>(options),
+      withFeatureNotices(neutralExportCsv<TRow>(options)),
       FEATURE_IMPLEMENTATIONS.exportCsv,
       injectExportCsv
     ),

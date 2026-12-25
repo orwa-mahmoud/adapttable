@@ -7,7 +7,7 @@ import {
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
 } from "@adapttable/angular";
-import { devWarn } from "@adapttable/core/binding";
+import { devWarn, STATUS_BAR } from "@adapttable/core/binding";
 
 type CodeName = keyof typeof FEATURE_IMPLEMENTATIONS;
 
@@ -64,6 +64,15 @@ export function warnMissingCode(
   for (const [code, model] of MODELS) {
     if (brought(code) && !brought(model)) warnFiledByHand(code);
   }
+  if (
+    features.some((feature) =>
+      feature.renders?.some((render) => render.slot.id === STATUS_BAR.id)
+    ) &&
+    !brought("statusStrip")
+  )
+    devWarn(
+      "a feature fills the status strip and brings no figures or notices to draw in it. Extend statusBar() or selectionStats() from the kit's `/status-bar` or `/selection-stats` entry."
+    );
   warnWithoutWiring(features);
 }
 

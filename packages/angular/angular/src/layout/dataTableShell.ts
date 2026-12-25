@@ -19,6 +19,7 @@ import {
   type ExportToolbar,
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
+  type FeatureNoticesImplementation,
   featureOptionsOf,
   type FeatureResources,
   flattenColumns,
@@ -67,7 +68,6 @@ import {
   type ColumnLayoutState,
   type ConfirmHandler,
   type Direction,
-  type ExportCsvOptions,
   type ExtraFilters,
   type ExtraRow,
   type FilterDef,
@@ -93,12 +93,10 @@ import {
   AGENT_APPROVAL,
   AGENT_APPROVAL_STATE,
   type AgentApprovalProps,
-  applyFeatureNoticesAttribute,
   type AssemblyFns,
   BATCH_EDIT_BAR,
   BULK_BAR,
   type BulkBarSlotProps,
-  chromeFeatureNotices,
   COLUMN_MENU,
   type ColumnMenuSlotProps,
   COMMAND_PALETTE_LIVE,
@@ -195,7 +193,6 @@ import type {
   FiltersView,
   filtersViewFor,
 } from "../filters/tableFilters";
-import { selectionStatsOf } from "../focus/selectionStats";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
 import { boxLoadMore } from "./boxLoadMore";
@@ -209,7 +206,7 @@ import {
 import type { KitEnvironment } from "./kitEnvironment";
 import { lastingOptions } from "./lastingOptions";
 import { warnMissingCode } from "./missingCode";
-import { warnMissingCards } from "./missingFeatures";
+import { warnMissingCards, warnMissingEditing } from "./missingFeatures";
 import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
@@ -676,20 +673,25 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   });
   /** The composed features that cannot run, each with what to tell the reader. */
   private readonly featureNotices = computed(() => {
-    const view = this.view();
-    return view
-      ? featureNoticesOf(view, featureOptionsOf(this.hostFeatures()))
-      : [];
+    const table = this.view()?.table;
+    const features = this.hostFeatures();
+    return (
+      (table &&
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.featureNotices
+        )?.collect(table, featureOptionsOf(features))) ??
+      []
+    );
   });
   /** Props for the status strip, while a feature fills it. */
   protected readonly statusBarProps = computed(() => {
     const view = this.view();
     if (!view?.table.hasSlot(STATUS_BAR)) return undefined;
-    return statusBarSlotProps(
-      view,
-      this.composedOptions(),
-      this.featureNotices()
-    );
+    return featureImplementation(
+      this.composedFeatures(),
+      FEATURE_IMPLEMENTATIONS.statusStrip
+    )?.(view, this.composedOptions(), this.featureNotices());
   });
   /**
    * Whether the empty table is empty because nothing matched.
@@ -1058,11 +1060,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       });
     });
     // The root names the features that cannot run, with or without a strip.
+    // What wrote the names stays at hand to remove them with their feature.
+    let notices: FeatureNoticesImplementation | undefined;
     afterRenderEffect(() => {
-      applyFeatureNoticesAttribute(
-        this.root()?.nativeElement ?? null,
-        this.featureNotices()
-      );
+      notices =
+        featureImplementation(
+          this.hostFeatures(),
+          FEATURE_IMPLEMENTATIONS.featureNotices
+        ) ?? notices;
+      notices?.mark(this.root()?.nativeElement ?? null, this.featureNotices());
     });
     afterRenderEffect(() => {
       const current = this.view();
@@ -1339,6 +1345,23 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
               sortByOptions: this.sortByOptions(),
               cardsView: showsCards(views?.state()),
             });
+          },
+          { injector }
+        )
+      );
+    }
+    if (ngDevMode) {
+      resources.use("missing-editing", [], (injector) =>
+        effect(
+          () => {
+            if (
+              featureImplementation(
+                liveFeatures(),
+                FEATURE_IMPLEMENTATIONS.editing
+              )
+            )
+              return;
+            warnMissingEditing(flattenColumns(this.columns()).leaves);
           },
           { injector }
         )
@@ -2554,7 +2577,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   }
 }
 
-/** Grouping keys from a feature patch, which may be one key or a list. */
 /** The `views` feature's mode and active row, when composed. */
 function viewsStateFor(
   features: readonly AdaptTableFeature[],
@@ -2584,12 +2606,6 @@ function viewsLayoutFor<TRow>(
   );
 }
 
-function groupByKeys(value: unknown): readonly string[] {
-  if (typeof value === "string") return [value];
-  if (!Array.isArray(value)) return [];
-  return value as readonly string[];
-}
-
 /** The host's commands, when the palette is armed. The array is the host's. */
 function paletteContribution<TCommand extends { readonly key: string }>(
   commandPalette: unknown,
@@ -2609,67 +2625,4 @@ function printContribution(
     return undefined;
   }
   return { onPrint: onPrint as () => void };
-}
-
-/** The composed features that cannot run on one table. */
-function featureNoticesOf<TRow>(
-  view: TableView<TRow>,
-  options: Readonly<Record<string, unknown>>
-) {
-  const keys = groupByKeys(options.groupBy);
-  return chromeFeatureNotices({
-    options: {
-      virtualize: options.virtualize === true,
-      onCellEdit: options.onCellEdit,
-      rowEditing: options.rowEditing === true,
-      onRowEdit: options.onRowEdit,
-      batchEditing: options.batchEditing === true,
-      onBatchEdit: options.onBatchEdit,
-      exportCsv: options.exportCsv as
-        boolean | ExportCsvOptions<TRow> | undefined,
-      pinnedRowIds: options.pinnedRowIds,
-      onPinnedRowIdsChange: options.onPinnedRowIdsChange,
-    },
-    source: view.table.source(),
-    groupByKeys: keys,
-    rowReorderRequested:
-      options.rowReorder != null && options.rowReorder !== false,
-    nestedArmed:
-      keys.length > 0 || options.tree != null || options.nestedTable != null,
-    hasEditableColumn: view.table
-      .columns()
-      .some((column) => column.editable != null),
-    labels: view.table.labels(),
-  });
-}
-
-/** What the status strip shows for one table. */
-function statusBarSlotProps<TRow>(
-  view: TableView<TRow>,
-  options: Readonly<Record<string, unknown>>,
-  notices: ReturnType<typeof chromeFeatureNotices>
-) {
-  const source = view.table.source();
-  return {
-    enabled: options.statusBar === true,
-    shown: source.rows.length,
-    page: source.page,
-    limit: source.limit,
-    total: source.total,
-    selected: view.selection?.state().allMatching
-      ? source.total
-      : (view.selection?.selectedCount() ?? 0),
-    stats:
-      options.selectionStats === true
-        ? selectionStatsOf({
-            enabled: true,
-            range: view.grid?.range() ?? null,
-            rows: view.drawnRows(),
-            columns: view.table.columns(),
-            firstRowIndex: view.table.windowStart(),
-          })
-        : null,
-    labels: view.table.labels(),
-    notices,
-  };
 }

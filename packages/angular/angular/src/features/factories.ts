@@ -60,6 +60,8 @@ import { type Signal, type TemplateRef } from "@angular/core";
 
 import { withFeatureCode } from "../featureCode";
 import { filtersViewFor } from "../filters/filtersModel";
+import { withFeatureNotices } from "./featureNotices";
+import { withStatusStrip } from "./statusStrip";
 
 /**
  * Options for `commandPalette`.
@@ -172,6 +174,15 @@ const OPTION_CODE: Readonly<
   fitColumns: layoutFeature,
   collapsibleColumnGroups: layoutFeature,
   savedViews: layoutFeature,
+  virtualize: withFeatureNotices,
+  groupBy: withFeatureNotices,
+  pinnedRowIds: withFeatureNotices,
+  onPinnedRowIdsChange: withFeatureNotices,
+  exportCsv: withFeatureNotices,
+  rowEditing: withFeatureNotices,
+  batchEditing: withFeatureNotices,
+  statusBar: withStatusStrip,
+  selectionStats: withStatusStrip,
 };
 
 /**
@@ -484,7 +495,7 @@ export function print(
  * @public
  */
 export function statusBar(): AdaptTableFeature {
-  return coreStatusBar();
+  return withStatusStrip<AdaptTableFeature>(coreStatusBar());
 }
 
 /**

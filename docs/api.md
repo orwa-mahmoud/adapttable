@@ -4337,12 +4337,19 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   table draws for groups and editing and what runs its export travel the same
   way, under `groupHeaders` (`groupHeaders`, from `GroupHeadersInput` to
   `GroupHeaderSlots`), `editingView` (`EDITING_VIEW_CODE`, an `EditingView`)
-  and `tableExport` (`tableExport`, from `TableExportInput`).
+  and `tableExport` (`tableExport`, from `TableExportInput`). The status
+  strip's props travel under `statusStrip` (`statusStrip`, from
+  `StatusStripInput` to `StatusStripProps`), filed by `statusBar()` and
+  `selectionStats()`: a feature of your own that fills `STATUS_BAR` extends one
+  of them. The features that can be refused, and the strip, file
+  `featureNotices` (`FEATURE_NOTICES`, a `FeatureNoticesImplementation`), which
+  says which composed features cannot run and names them on the table's root.
   `reusesServerRender` says whether a component hydrates markup a server drew. `feature(id, patch)` files the
   code of the options its patch sets: the filters' view for `filters` and
   `headerFilters`, and the column layout for `resizableColumns`,
-  `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`.
-  The filter engine travels under core's `FILTER_ENGINE` key. The adapter
+  `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`,
+  the strip for `statusBar` and `selectionStats`, and the notices for each
+  option that can be refused. The filter engine travels under core's `FILTER_ENGINE` key. The adapter
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
   for a kit to extend.
