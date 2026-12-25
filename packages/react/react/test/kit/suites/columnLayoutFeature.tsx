@@ -43,7 +43,7 @@ export function columnLayoutFeatureTests(
   kit: ReactKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: DataTable, render } = kit;
-  const { columnLayout } = kit.features;
+  const { cards, columnLayout } = kit.features;
 
   function draw(
     layout: {
@@ -59,7 +59,7 @@ export function columnLayoutFeatureTests(
         rowKey={(row) => row.id}
         urlSync={false}
         forceMobile={mobile}
-        features={[columnLayout()]}
+        features={[cards(), columnLayout()]}
         {...layout}
       />
     );

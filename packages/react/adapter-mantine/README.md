@@ -1,136 +1,97 @@
 # @adapttable/mantine
 
+A data table for Mantine, drawn with Mantine's own `Table`, `Card`, `Popover`,
+`Drawer`, `Checkbox`, `Select` and `Pagination`. It follows your Mantine theme and
+color scheme, and adds no styling system of its own.
+
+**[Live demo](https://adapttable.orwamahmoud.com/react/demo/mantine/)** · **[Guide](https://adapttable.orwamahmoud.com/react/mantine/)** · **[Try in StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)** · **[Moving from mantine-datatable](https://adapttable.orwamahmoud.com/react/migrate-from-mantine-datatable/)**
+
 <!-- clips: react/mantine tour -->
 
 [![Mantine data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/react/mantine/tour-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/)
 
 <!-- /clips -->
 
-**[📖 Documentation](https://adapttable.orwamahmoud.com/)** · **[🚀 Live demo](https://adapttable.orwamahmoud.com/react/demo/)** · **[Get started](https://adapttable.orwamahmoud.com/react/getting-started/)** · **[⚡ Try in StackBlitz](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine)**
-
-_Migrating from mantine-datatable? See the [migration guide](https://adapttable.orwamahmoud.com/react/migrate-from-mantine-datatable/)._
-
-The **Mantine adapter** for [AdaptTable](https://github.com/orwa-mahmoud/adapttable) —
-a batteries-included React data table with sorting, filtering, URL-synced
-state, selection + bulk actions, RTL, dark mode, and optional entrance
-animation. Built on the headless `@adapttable/core` engine.
-
 ```bash
-pnpm add @adapttable/mantine @adapttable/core @mantine/core @mantine/hooks react react-dom
+pnpm add @adapttable/mantine @adapttable/core @mantine/core @mantine/hooks
 ```
 
-With npm, write `npm install` in place of `pnpm add`.
-
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+With npm, write `npm install` in place of `pnpm add`. Works with Mantine 7.2, 8 or 9, and React 18 or 19. Mantine 9 needs React 19.2 or newer.
 
 ## Quickstart
 
 ```tsx
 import "@mantine/core/styles.css";
 import { MantineProvider } from "@mantine/core";
-import {
-  DataTable,
-  useFrontendData,
-  type ColumnDef,
-} from "@adapttable/mantine";
+import { DataTable, type ColumnDef } from "@adapttable/mantine";
+import { standardFeatures } from "@adapttable/mantine/preset";
 
 interface Person {
   id: string;
   name: string;
-  city: string;
+  team: string;
+  budget: number;
 }
 
 const columns: ColumnDef<Person>[] = [
   { key: "name", sortable: true },
-  { key: "city" },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
 ];
 
-export function People({ data }: { data: Person[] }) {
-  const source = useFrontendData({ data, columns });
+const features = standardFeatures<Person>({ filters: [] });
+
+export function PeopleTable({ people }: { people: Person[] }) {
   return (
     <MantineProvider>
-      <DataTable source={source} columns={columns} rowKey={(r) => r.id} />
+      <DataTable
+        data={people}
+        columns={columns}
+        rowKey={(person) => person.id}
+        features={features}
+      />
     </MantineProvider>
   );
 }
 ```
 
-Swap `useFrontendData` for `useQuerySource` to drive the same table from a
-server-paginated `useInfiniteQuery` — nothing else changes.
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV export, links that reopen the same view, and cards on a phone. `standardFeatures()` is that whole set in one import. To ship only what a table uses, [import its features one by one](https://adapttable.orwamahmoud.com/react/features/), such as `filters` from `@adapttable/mantine/filters`.
 
-## Features
+Rows can also come [from a server](https://adapttable.orwamahmoud.com/data-tiers/): the columns and the features stay the same.
 
-- **Automatic mobile cards** — below the mobile breakpoint every row renders as a Mantine `Card` (same filters, search, selection and URL state) and infinite scroll replaces the pager; tune per column with `mobileLabel` / `hideOnMobile`, pin either layout with `forceMobile`. [See it flip live](https://adapttable.orwamahmoud.com/react/demo/mantine/mobile-cards/).
-- **Client or server data** through one `TableSource` contract — same props either way.
-- **Global search box** — debounced; matches each row's searchable text on client data and hands the term to the backend on a server tier. Turn it off with `searchable={false}`.
-- **URL-synced** search / sort / filters / page — shareable, deep-linkable links.
-- **Sorting** via accessible header controls.
-- **Filtering** — compose `filters(...)` for a `Drawer` or anchored `Popover`
-  plus removable chips and a trigger count. A nested AND/OR filter tree uses
-  the same panel.
-- **Header filters** (`headerFilters()`) — a funnel in each filtered column's header opens the same field as the Filters panel, bound to the same state, URL params and chips.
-- **Host-drawn controls** — `useFilter`, `useSort` and `useSearch` from `@adapttable/react/features` bind your page's own filter, sort and search controls to the table; a filter marked `external` leaves the built-in filter UI.
-- **Custom layouts** (`views()`) — your own list or grid in place of the body, with keyboard navigation, an active row in the URL and windowing; the `cards` mode shows this kit's cards at every width.
-- **Custom filter types** (`filterTypes([...])`) — register a `FilterTypeSpec` with its own widget, operators and predicate; it gets the form field, header funnel, URL params and chips.
-- **Selection + bulk actions** using Mantine `Checkbox`es, composed with `bulkActions(...)`.
-- **Row actions** with optional confirm, `isHidden` / `isDisabled` per row.
-- **Row expansion** — inline detail panels via `rowDetail(...)`.
-- **Nested tables** (`nestedTable(...)`) — a full `DataTable` with its own columns, sorting and paging inside an expanded row.
-- **Inline cell editing** (`editing(handler)` + `editable` columns) — text, number and select
-  editors; Enter commits, Escape cancels, Tab moves on. Omit the handler and no cell opens.
-- **Row reordering** (`rowReorder(handler)`) — drag handle, Space-lift keyboard, dataset-relative indices.
-- **Row pinning** (`rowPinning(...)`) — sticky top and bottom rows outside the virtual window.
-- **Pinned summary rows** (`pinnedSummaryRows(...)`) — host-owned totals stuck outside sort, filter, grouping, pagination and selection, including on grouped and tree tables.
-- **Row and column spanning** (`cellSpan(...)`) — one cell list per row; covered cells are omitted.
-- **Full-width and separator rows** (`extraRows(...)`) — host-injected slots spliced in by `beforeRowId`.
-- **Row styling and heights** (`rowAppearance(...)`) — conditional inline style and per-row height.
-- **Keyboard cell navigation** (`cellNavigation()`) — one tab stop, arrow keys,
-  ARIA grid semantics and screen-reader announcements. It is also the gate for
-  cell-range selection, clipboard copy/paste of a range, and the fill handle.
-- **Row grouping** (`grouping(...)` or `groupingPanel(...)`) — one column key or an ordered list to nest, with per-group aggregates.
-- **Aggregation** — a footer `summaryRow`, group subtotals from `aggregatable` columns, and built-in or custom `aggregate()` operations; totals recompute from the filtered rows.
-- **Pivot tables** — rows, columns and measures with subtotals, from the optional
-  `@adapttable/core/pivot` entry.
-- **Tree data** (`tree(...)`) — hierarchical rows with expand/collapse, on desktop and on cards.
-- **Column management** — show/hide, reorder, pin (sticky) and resize, plus collapsible column groups.
-- **Sparkline columns** (`@adapttable/react/sparkline`) — bar, line and area as inline SVG. The base bundle never pays for it.
-- **PDF export and print layout** (`@adapttable/core/pdf`) — optional entry; `pdfWriter()` on `exportCsv`, `printTable` for the browser dialog.
-- **Formula engine** (`@adapttable/core/formula`) — spreadsheet formulas over rows and aggregates; circular refs report `#CYCLE!`.
-- **Feature composition** (`features={[rowReorder(fn)]}`) from `@adapttable/mantine/row-reorder`-style subpaths — the import is the switch, and `standardFeatures()` on the `/preset` entry is the one-import path. Host plugins share the same `setup(host)` surface.
-- **Saved views** — name a filter/sort/column arrangement and switch between them.
-- **CSV export** (`exportCsv(...)`) — current page, the full filtered set, or the
-  selected rows; choose the columns, or hand the whole thing to your backend.
-- **XLSX export** (`@adapttable/core/xlsx`) — optional entry; `xlsxWriter()` on `exportCsv` writes a real `.xlsx` workbook with no extra dependency.
-- **Command palette and context menus** (`commandPalette()`, `contextMenu()`) — Cmd/Ctrl+K opens a searchable list of table actions; right-click opens a menu for the header, row or cell.
-- **View controls** — `densityChooser()`, `fullscreen()`, `print(...)`, `statusBar()`, `selectionStats()`, `sidePanel(...)` and `undoRedoButtons()`, each an opt-in toolbar control from its own subpath.
-- **Virtualization** — a long plain list draws only the rows or cards on screen by itself; `virtualize(...)` does it for grouped, tree and server tables, windows wide columns too and sets the sizes.
-- **Pagination** — numbered `Pagination`, or infinite scroll (auto by device).
-- **SSR & server components** — renders with no DOM; the client boundary is already in the build, so it drops straight into the Next.js App Router. [Docs](https://adapttable.orwamahmoud.com/react/ssr-rsc/).
-- **States** — `Skeleton` loading, error with retry, and an empty state.
-- **RTL** via `dir`; **dark mode** via Mantine's color scheme.
-- **Customisation** — `slots`, `classNames`, custom `toolbar`, injectable `confirm`, optional entrance animation (`animate`, honours `prefers-reduced-motion`), and the full headless escape hatch via `@adapttable/react`.
+## Mantine components throughout
+
+- Filters open in a `Popover` or a `Drawer`, with removable chips and a count on the button.
+- Selection uses `Checkbox`, the footer is Mantine's `Pagination`, and loading uses `Skeleton`.
+- Below the mobile breakpoint each row is a `Card`.
+- Dark mode follows Mantine's color scheme.
+- `slots`, `classNames` and `toolbar` change single parts, and `animate` adds an entrance animation that honours `prefers-reduced-motion`.
 
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/mantine/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: react/mantine filtering grouping editing columns pivot -->
+<!-- clips: react/mantine columns mobile-cards grouping filtering editing pivot -->
 
-**Filtering**: filter the rows, then remove the filter by its chip
+**Columns**: hide a column, show it again, drag another one wider
 
-[![Mantine data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/mantine/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/filtering/)
+[![Mantine data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/react/mantine/columns-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/columns/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Mantine data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/react/mantine/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/mobile-cards/)
 
 **Grouping**: fold the groups and change their order
 
 [![Mantine data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/react/mantine/grouping-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/grouping/)
 
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Mantine data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/react/mantine/filtering-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/filtering/)
+
 **Editing**: double-click a cell, change it, undo it
 
 [![Mantine data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/react/mantine/editing-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/editing/)
-
-**Columns**: hide a column, show it again, drag another one wider
-
-[![Mantine data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/react/mantine/columns-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/columns/)
 
 **Pivot**: add a field to the rows, fold a group, remove the field
 
@@ -138,14 +99,35 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 
 <!-- /clips -->
 
+## Features
+
+Everything below is optional except the table itself: each feature is an import and one entry in `features`.
+
+- **Search, sorting and filtering.** A global search box, multi-column sorting, and a filter panel or drawer with removable chips. [Header filters](https://adapttable.orwamahmoud.com/react/header-filters/), a nested [AND/OR filter tree](https://adapttable.orwamahmoud.com/react/filter-tree/) and [custom filter types](https://adapttable.orwamahmoud.com/react/custom-filter-types/) use the same state.
+- **Selection and row actions.** [Bulk actions](https://adapttable.orwamahmoud.com/react/selection/) over the selected rows, and [row actions](https://adapttable.orwamahmoud.com/react/row-actions/) with a confirmation, hidden or disabled per row.
+- **Editing.** [Inline cell editing](https://adapttable.orwamahmoud.com/react/cell-editing/) with text, number, select and date editors, whole-row and batch editing, validation, undo and redo. Your handler saves the change.
+- **Keyboard navigation.** [Arrow keys, ranges, copy, paste and fill](https://adapttable.orwamahmoud.com/react/cell-navigation/), with ARIA grid semantics and screen-reader announcements.
+- **Grouping and totals.** [Row grouping](https://adapttable.orwamahmoud.com/react/row-grouping/) by one column or several, with [aggregation](https://adapttable.orwamahmoud.com/react/aggregation/) for each group and for the footer.
+- **Pivot tables and formulas.** [Pivot tables](https://adapttable.orwamahmoud.com/react/pivot/) with subtotals, a [spreadsheet formula engine](https://adapttable.orwamahmoud.com/react/formulas/) and [sparkline columns](https://adapttable.orwamahmoud.com/react/sparkline/).
+- **Column management.** [Show, hide, reorder, pin and resize](https://adapttable.orwamahmoud.com/react/column-management/), plus collapsible [column groups](https://adapttable.orwamahmoud.com/react/column-groups/).
+- **Rows your way.** [Row expansion](https://adapttable.orwamahmoud.com/react/row-expansion/), [nested tables](https://adapttable.orwamahmoud.com/react/nested-tables/), [tree data](https://adapttable.orwamahmoud.com/react/tree-data/), [row reordering](https://adapttable.orwamahmoud.com/react/row-reordering/), [row pinning](https://adapttable.orwamahmoud.com/react/row-pinning/), [pinned summary rows](https://adapttable.orwamahmoud.com/react/pinned-summary-rows/), [row and column spanning](https://adapttable.orwamahmoud.com/react/row-spanning/), [full-width rows](https://adapttable.orwamahmoud.com/react/full-width-rows/) and [row styling](https://adapttable.orwamahmoud.com/react/row-styling/).
+- **Saved links and saved views.** The [address](https://adapttable.orwamahmoud.com/react/url-state/) holds the search, filters, sort and page, so a link reopens the same view. [Saved views](https://adapttable.orwamahmoud.com/react/saved-views/) keep the ones you name.
+- **Automatic mobile cards.** Rows become [cards on a phone](https://adapttable.orwamahmoud.com/react/mobile/), with the same filters, selection and editing.
+- **Client or server data.** Rows in memory or from [your backend](https://adapttable.orwamahmoud.com/react/pagination/), with pagination or infinite scroll. The columns stay the same.
+- **Virtualization.** A long plain list draws only the rows on screen by itself; [`virtualize()`](https://adapttable.orwamahmoud.com/react/virtualization/) does the same for grouped, tree and wide tables.
+- **Export and print.** [CSV](https://adapttable.orwamahmoud.com/react/exporting/) and [XLSX](https://adapttable.orwamahmoud.com/react/export-xlsx/) files, [PDF export](https://adapttable.orwamahmoud.com/react/export-pdf/) and a print layout.
+- **Command palette and context menus.** [Cmd/Ctrl+K](https://adapttable.orwamahmoud.com/react/command-palette/) lists the table's actions; right-click opens a menu for a header, a row or a cell.
+- **View controls.** [Density, fullscreen, print, a status bar, selection statistics and side panels](https://adapttable.orwamahmoud.com/react/toolbar-and-view-controls/).
+- **Your own layout.** [Host-drawn controls](https://adapttable.orwamahmoud.com/react/host-controls/) bind your page's inputs to the table, and [custom layouts](https://adapttable.orwamahmoud.com/react/custom-layouts/) replace the body with your own list or grid.
+- **Languages, RTL and access.** [20 locales and full RTL](https://adapttable.orwamahmoud.com/react/i18n-rtl/), and [accessible markup](https://adapttable.orwamahmoud.com/react/accessibility/) audited with axe.
+- **Server rendering.** It renders with no DOM and works with [server components](https://adapttable.orwamahmoud.com/react/ssr-rsc/) in the Next.js App Router.
+- **Feature composition.** [Your own plugin](https://adapttable.orwamahmoud.com/react/features/) is the same kind of object as a built-in feature.
+
 ## Documentation
 
-[Getting started](https://adapttable.orwamahmoud.com/react/getting-started/) · [Live demo](https://adapttable.orwamahmoud.com/react/demo/) · [Comparison vs ag-Grid · MUI X · TanStack](https://adapttable.orwamahmoud.com/react/comparison/)
+[Getting started](https://adapttable.orwamahmoud.com/react/getting-started/) · [Customization](https://adapttable.orwamahmoud.com/react/customization/) · [API](https://adapttable.orwamahmoud.com/react/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/) · [Comparison with AG Grid, MUI X and TanStack Table](https://adapttable.orwamahmoud.com/react/comparison/)
 
-- **Data** — [client vs server tiers](https://adapttable.orwamahmoud.com/data-tiers/) · [pagination & infinite scroll](https://adapttable.orwamahmoud.com/react/pagination/) · [URL-synced state](https://adapttable.orwamahmoud.com/react/url-state/)
-- **Interaction** — [filtering](https://adapttable.orwamahmoud.com/react/filtering/) · [sorting](https://adapttable.orwamahmoud.com/react/sorting/) · [selection & bulk actions](https://adapttable.orwamahmoud.com/react/selection/) · [row expansion](https://adapttable.orwamahmoud.com/react/row-expansion/) · [inline cell editing](https://adapttable.orwamahmoud.com/react/cell-editing/)
-- **Columns** — [show/hide · reorder · pin · resize](https://adapttable.orwamahmoud.com/react/column-management/) · [row grouping & aggregates](https://adapttable.orwamahmoud.com/react/row-grouping/) · [CSV export](https://adapttable.orwamahmoud.com/react/customization/#export)
-- **More** — [i18n & RTL](https://adapttable.orwamahmoud.com/react/i18n-rtl/) · [virtualization](https://adapttable.orwamahmoud.com/react/virtualization/) · [customization](https://adapttable.orwamahmoud.com/react/customization/) · [API](https://adapttable.orwamahmoud.com/react/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
 
 ## License
 

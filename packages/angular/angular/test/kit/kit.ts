@@ -12,6 +12,7 @@ import type { ComponentFixture } from "@angular/core/testing";
 
 import type * as batchEditing from "../../../adapter-angular-unstyled/batch-editing/index";
 import type * as bulkActionsModule from "../../../adapter-angular-unstyled/bulk-actions/index";
+import type * as cardsModule from "../../../adapter-angular-unstyled/cards/index";
 import type * as cellNavigation from "../../../adapter-angular-unstyled/cell-navigation/index";
 import type * as cellSpanModule from "../../../adapter-angular-unstyled/cell-span/index";
 import type * as columnGroupsModule from "../../../adapter-angular-unstyled/column-groups/index";
@@ -65,6 +66,7 @@ export interface AngularKitFeatures {
   readonly sidePanel: typeof sidePanelModule.sidePanel;
   readonly statusBar: typeof statusBarModule.statusBar;
   readonly bulkActions: typeof bulkActionsModule.bulkActions;
+  readonly cards: typeof cardsModule.cards;
   readonly cellSpan: typeof cellSpanModule.cellSpan;
   readonly collapsibleColumnGroups: typeof columnGroupsModule.collapsibleColumnGroups;
   readonly columnGroups: typeof columnGroupsModule.columnGroups;

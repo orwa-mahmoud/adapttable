@@ -1,60 +1,96 @@
 # @adapttable/vuetify
 
+A data table for Vuetify 4, drawn with `VTable`, `VCard`, `VTextField`, `VSelect`,
+`VBtn` and `VChip`. It follows your Vuetify theme, icons and locale, and adds grouping,
+pivot tables, cell editing and saved links.
+
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/vuetify/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/vuetify/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: vue/vuetify tour -->
 
 [![Vuetify data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/vuetify/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuetify/)
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-
 ```bash
 pnpm add @adapttable/vuetify vuetify@^4.2.4 vue@^3.5.0
 ```
 
 With npm, write `npm install` in place of `pnpm add`.
-Vuetify imports CSS: Node SSR uses Vite host compilation with `vuetify` and
-`@adapttable/vuetify` in `ssr.noExternal`, for both ESM and CommonJS entries.
 
-Vuetify controls for the headless AdaptTable Vue binding. AdaptTable owns query
-state and requests changes from the host; Vuetify supplies Material Design
-presentation. The adapter does not introduce a second table data engine.
+Register Vuetify once, as in [Vuetify setup](#vuetify-setup), and draw the table inside its
+`<VApp>`.
 
-## Feature imports
+## Quickstart
 
-Import each factory from its own entry. The base `DataTable` import does not
-load a feature.
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnDef } from "@adapttable/vuetify";
+import { standardFeatures } from "@adapttable/vuetify/preset";
 
-```ts
-import { editing } from "@adapttable/vuetify/editing";
-import { filters } from "@adapttable/vuetify/filters";
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+];
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
+];
+const features = standardFeatures<Person>({ filters: [] });
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(person) => person.id"
+    :features="features"
+  />
+</template>
 ```
 
-The factories retain their individual signatures, native controls and
-host-owned callbacks. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/)
-for composition and provider requirements.
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/vuetify/filters`.
+
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
 
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/vuetify/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/vuetify filtering grouping editing columns pivot -->
+<!-- clips: vue/vuetify filtering mobile-cards columns editing grouping pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Vuetify data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/vuetify/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuetify/filtering/)
 
-**Grouping**: fold the groups and change their order
+**Mobile cards**: rows become cards on a phone
 
-[![Vuetify data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/vuetify/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuetify/grouping/)
+[![Vuetify data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/vuetify/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuetify/mobile-cards/)
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![Vuetify data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/vuetify/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuetify/columns/)
 
 **Editing**: double-click a cell, change it, undo it
 
 [![Vuetify data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/vuetify/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuetify/editing/)
 
-**Columns**: hide a column, show it again, drag another one wider
+**Grouping**: fold the groups and change their order
 
-[![Vuetify data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/vuetify/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuetify/columns/)
+[![Vuetify data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/vuetify/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuetify/grouping/)
 
 **Pivot**: add a field to the rows, fold a group, remove the field
 
@@ -127,33 +163,10 @@ For server rendering, create a fresh Vue app and Vuetify plugin for each request
 set `ssr: true` on `createVuetify`, and hydrate with the same configuration. Do
 not share a Vuetify plugin instance between server requests.
 
-## DataTable
+Vuetify imports CSS from its modules. For server rendering under Node, let Vite compile
+`vuetify` and `@adapttable/vuetify` by naming both in `ssr.noExternal`.
 
-```vue
-<script setup lang="ts">
-import { DataTable, type ColumnDef } from "@adapttable/vuetify";
-
-interface Person {
-  id: string;
-  name: string;
-  team: string;
-}
-
-const people: readonly Person[] = [
-  { id: "ada", name: "Ada", team: "Platform" },
-  { id: "bea", name: "Bea", team: "Design" },
-];
-const columns: readonly ColumnDef<Person>[] = [
-  { key: "name", sortable: true },
-  { key: "team", sortable: true },
-];
-const rowKey = (person: Person) => person.id;
-</script>
-
-<template>
-  <DataTable :data="people" :columns="columns" :row-key="rowKey" />
-</template>
-```
+## Rendering
 
 The desktop renderer uses Vuetify's documented `VTable` wrapper slot so the
 native table retains its accessibility attributes, refs and class hooks.
@@ -373,3 +386,13 @@ hydrated application.
 - [VCheckboxBtn API and slots](https://vuetifyjs.com/en/api/v-checkbox-btn/)
 
 Vuetify and AdaptTable are MIT licensed.
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

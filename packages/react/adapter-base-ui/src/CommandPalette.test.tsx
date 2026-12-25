@@ -1,6 +1,7 @@
-import { fireEvent, render, waitFor } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { escapeUntil } from "../../react/test/kit/escape";
 import { commandPaletteTests } from "../../react/test/kit/suites/commandPalette";
 import { DataTable, kit } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
@@ -65,9 +66,7 @@ describe("command palette (base-ui)", () => {
     expect(palette()).not.toBeNull();
     // On the page and not in the search field, so the kit's dialog answers.
     // Its listener may start a frame after it opens.
-    await waitFor(() => {
-      fireEvent.keyDown(document.body, { key: "Escape" });
-      expect(palette()).toBeNull();
-    });
+    await escapeUntil(() => palette() === null);
+    expect(palette()).toBeNull();
   });
 });

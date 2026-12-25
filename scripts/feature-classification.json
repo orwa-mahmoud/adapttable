@@ -261,6 +261,20 @@
       "note": "Pointer-driven widths applied to header cells the kit already renders.",
       "requiresConfig": false
     },
+    "cards": {
+      "id": "cards",
+      "replacesProps": [],
+      "classification": "adapter",
+      "subpath": "cards",
+      "implementation": [
+        "react/src/kit/mobileCards.tsx",
+        "react/src/kit/sortChoice.tsx"
+      ],
+      "adapterComponents": ["MobileCards", "SortChoice"],
+      "standardPreset": true,
+      "note": "Rows as cards on a phone, and the sort choice beside them.",
+      "requiresConfig": false
+    },
     "columnLayout": {
       "id": "column-layout",
       "replacesProps": [],
@@ -1296,6 +1310,7 @@
   "standardFeatures": {
     "note": "`standardFeatures()` with no arguments returns only factories that are callable with no required configuration. A factory that needs options is inert without them, so naming it in a preset would bundle an implementation the table cannot use. Those join through `standardFeatures({ ... })` when the caller supplies what they need. A factory that is callable bare but does nothing without a host prop or a sibling feature is not a member either: the preset composes what WORKS with no further input.",
     "zeroArgument": [
+      "cards",
       "columnMenu",
       "densityChooser",
       "exportCsv",

@@ -1,40 +1,112 @@
 # @adapttable/vuestic-ui
 
+A data table for Vuestic UI. It is drawn with Vuestic components on Vuestic's own colour
+preset, so your colours and your dark preset carry through.
+
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/vuestic-ui/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: vue/vuestic-ui tour -->
 
 [![Vuestic UI data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/)
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-
-A Vue data table drawn with Vuestic UI components on Vuestic's own colour
-preset, so a host's colours and dark preset carry through. AdaptTable owns the
-data models and interactions; the host owns the data.
-
-```sh
+```bash
 pnpm add @adapttable/vuestic-ui vuestic-ui@^1.10.3 vue@^3.5.0
 ```
 
-With npm, write `npm install` in place of `pnpm add`.
+With npm, write `npm install` in place of `pnpm add`. Current pnpm ends the install with
+`ERR_PNPM_IGNORED_BUILDS` until the application decides on the install script of `vue-demi`,
+which Vuestic UI brings: add `--allow-build=vue-demi` to the command.
+
+## Quickstart
+
+Install Vuestic UI and load the styles once, in `main.ts`:
+
+```ts
+import "vuestic-ui/dist/vuestic-ui.css";
+import "@adapttable/vuestic-ui/styles.css";
+import { createVuestic } from "vuestic-ui";
+import { createApp } from "vue";
+import App from "./App.vue";
+
+createApp(App).use(createVuestic()).mount("#app");
+```
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnDef } from "@adapttable/vuestic-ui";
+import { standardFeatures } from "@adapttable/vuestic-ui/preset";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+];
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
+];
+const features = standardFeatures<Person>({ filters: [] });
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(person) => person.id"
+    :features="features"
+  />
+</template>
+```
+
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/vuestic-ui/filters`.
+
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
+
+Vuestic UI draws its own icons, such as a select's arrow, from the Material
+Icons font. Load the font in the `<head>` of `index.html`:
+
+```html
+<link
+  href="https://fonts.googleapis.com/icon?family=Material+Icons"
+  rel="stylesheet"
+/>
+```
 
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/vuestic-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/vuestic-ui filtering grouping editing columns pivot -->
-
-**Filtering**: filter the rows, then remove the filter by its chip
-
-[![Vuestic UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/filtering/)
+<!-- clips: vue/vuestic-ui grouping mobile-cards editing filtering columns pivot -->
 
 **Grouping**: fold the groups and change their order
 
 [![Vuestic UI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/grouping/)
 
+**Mobile cards**: rows become cards on a phone
+
+[![Vuestic UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/mobile-cards/)
+
 **Editing**: double-click a cell, change it, undo it
 
 [![Vuestic UI data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/editing/)
+
+**Filtering**: filter the rows, then remove the filter by its chip
+
+[![Vuestic UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/filtering/)
 
 **Columns**: hide a column, show it again, drag another one wider
 
@@ -75,63 +147,7 @@ Optional writers, assistant surfaces and feature entries stay outside the
 base entry. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/#styled-adapter-feature-entries)
 for imports and preset composition.
 
-## Usage
-
-Requires Vue 3.5 and Vuestic UI 1.10 within their current majors. Install
-Vuestic UI with `createVuestic()` as your application already does, and load
-the adapter's stylesheet once.
-
-```ts
-import "vuestic-ui/dist/vuestic-ui.css";
-import "@adapttable/vuestic-ui/styles.css";
-import { createVuestic } from "vuestic-ui";
-import { createApp } from "vue";
-import App from "./App.vue";
-
-createApp(App).use(createVuestic()).mount("#app");
-```
-
-Vuestic UI draws its own icons, such as a select's arrow, from the Material
-Icons font. Load the font in the `<head>` of `index.html`:
-
-```html
-<link
-  href="https://fonts.googleapis.com/icon?family=Material+Icons"
-  rel="stylesheet"
-/>
-```
-
-Current pnpm ends the install with `ERR_PNPM_IGNORED_BUILDS` until the
-application decides on the install script of `vue-demi`, which Vuestic UI
-brings: add `--allow-build=vue-demi` to the install command.
-
-```vue
-<script setup lang="ts">
-import { DataTable, type ColumnInput } from "@adapttable/vuestic-ui";
-import { filters } from "@adapttable/vuestic-ui/filters";
-
-interface Person {
-  id: string;
-  name: string;
-  team: string;
-}
-const rows: Person[] = [{ id: "ada", name: "Ada", team: "Engineering" }];
-const columns: readonly ColumnInput<Person>[] = [
-  { key: "name", sortable: true },
-  { key: "team" },
-];
-const features = [filters<Person>([{ key: "name", type: "text" }])];
-</script>
-
-<template>
-  <DataTable
-    :data="rows"
-    :columns="columns"
-    :features="features"
-    :row-key="(row) => row.id"
-  />
-</template>
-```
+## Row types and controlled state
 
 Generic row types flow into column renderers, slots, row keys and update events.
 Compose `selection({ selectedIds, onSelectionChange })`. A controlled host
@@ -240,3 +256,13 @@ controls.
 
 - [Vuestic UI documentation](https://ui.vuestic.dev/)
 - [Vuestic UI source and MIT license](https://github.com/epicmaxco/vuestic-ui)
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

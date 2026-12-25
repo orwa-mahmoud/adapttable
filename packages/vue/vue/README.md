@@ -1,15 +1,18 @@
 # @adapttable/vue
 
-<!-- clips: vue/unstyled tour -->
+A data table in your own Vue template. `useDataTable` gives you the rows, the state and the
+attributes for each element as refs, and you write the markup. Search, sorting, filters,
+pages, selection and shareable links are done.
 
-[![Vue Unstyled data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/unstyled/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/)
+**[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/)** · **[Live demo](https://adapttable.orwamahmoud.com/vue/demo/unstyled/)** · **[API](https://adapttable.orwamahmoud.com/vue/api/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
+<!-- clips: vue/unstyled grouping -->
+
+**Grouping**: fold the groups and change their order
+
+[![Vue Unstyled data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/unstyled/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/grouping/)
 
 <!-- /clips -->
-
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-
-Headless Vue 3.5 composables over the framework-neutral AdaptTable engine.
-Vue owns reactivity and lifecycle; adapters supply every visible control.
 
 ```sh
 pnpm add @adapttable/vue vue@^3.5.0
@@ -17,22 +20,118 @@ pnpm add @adapttable/vue vue@^3.5.0
 
 With npm, write `npm install` in place of `pnpm add`.
 
-For a ready table with native controls, install `@adapttable/vue-unstyled` and
-follow the [Vue getting-started guide](https://adapttable.orwamahmoud.com/vue/getting-started/).
+For a finished table, install the package of your UI kit: [`@adapttable/element-plus`](https://www.npmjs.com/package/@adapttable/element-plus),
+[`@adapttable/vuetify`](https://www.npmjs.com/package/@adapttable/vuetify), [`@adapttable/quasar`](https://www.npmjs.com/package/@adapttable/quasar), [`@adapttable/nuxt-ui`](https://www.npmjs.com/package/@adapttable/nuxt-ui), [`@adapttable/naive-ui`](https://www.npmjs.com/package/@adapttable/naive-ui),
+[`@adapttable/ant-design-vue`](https://www.npmjs.com/package/@adapttable/ant-design-vue), [`@adapttable/shadcn-vue`](https://www.npmjs.com/package/@adapttable/shadcn-vue), [`@adapttable/reka-ui`](https://www.npmjs.com/package/@adapttable/reka-ui),
+[`@adapttable/vue-ark-ui`](https://www.npmjs.com/package/@adapttable/vue-ark-ui), [`@adapttable/vue-headless-ui`](https://www.npmjs.com/package/@adapttable/vue-headless-ui), [`@adapttable/bootstrap-vue-next`](https://www.npmjs.com/package/@adapttable/bootstrap-vue-next),
+[`@adapttable/vuestic-ui`](https://www.npmjs.com/package/@adapttable/vuestic-ui), or [`@adapttable/vue-unstyled`](https://www.npmjs.com/package/@adapttable/vue-unstyled) for your own CSS.
+
+## Usage
+
+```vue
+<script setup lang="ts">
+import { type ColumnDef, useDataTable, useFrontendData } from "@adapttable/vue";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const props = defineProps<{ people: Person[] }>();
+const columnDefs: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", sortable: true },
+];
+const source = useFrontendData({
+  data: () => props.people,
+  columns: columnDefs,
+});
+const {
+  rows,
+  columns,
+  rowKey,
+  cellValue,
+  tableAttrs,
+  headerRowAttrs,
+  headerCellAttrs,
+  sortButtonAttrs,
+  rowAttrs,
+  cellAttrs,
+  searchInputAttrs,
+} = useDataTable({
+  source,
+  columns: columnDefs,
+  rowKey: (person: Person) => person.id,
+});
+</script>
+
+<template>
+  <input v-bind="searchInputAttrs()" />
+  <table v-bind="tableAttrs()">
+    <thead>
+      <tr v-bind="headerRowAttrs()">
+        <th
+          v-for="column in columns"
+          :key="column.key"
+          v-bind="headerCellAttrs(column)"
+        >
+          <button v-bind="sortButtonAttrs(column)">{{ column.header }}</button>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        v-for="(row, index) in rows"
+        :key="rowKey(row)"
+        v-bind="rowAttrs(row, index)"
+      >
+        <td
+          v-for="column in columns"
+          :key="column.key"
+          v-bind="cellAttrs(column)"
+        >
+          {{ cellValue(column, row) }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</template>
+```
+
+Run composables in setup or an owned effect scope. Source results are readonly
+shallow refs; read the latest `source.value` in script. Returned table refs stay
+reactive when destructured. Callback values remain callbacks; pass a getter for
+the whole options object when replacing callback identities.
+
+`useServerData` sends the host a query and request-local AbortSignal. Check
+`info.signal.aborted` before publishing rows, totals, errors or loading state.
+`responseKey` attributes data to a query; it is not a request-generation token.
+`useQuerySource` adapts an existing query composable, which owns its requests,
+cancellation and SSR policy.
+
+`ColumnDef<TRow, TValue>`, `CellContext`, `HeaderContext`, `FooterContext` and
+`componentRenderer` preserve row/value types. The table never mutates host data.
+Controlled layout, selection, density and hierarchy state request host changes;
+ignoring a request preserves the supplied state.
 
 ## See it work
 
 This package draws no controls. The clips show it under the native HTML kit, [`@adapttable/vue-unstyled`](https://www.npmjs.com/package/@adapttable/vue-unstyled).
 
-<!-- clips: vue/unstyled filtering grouping -->
+<!-- clips: vue/unstyled filtering editing pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Vue Unstyled data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/unstyled/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/filtering/)
 
-**Grouping**: fold the groups and change their order
+**Editing**: double-click a cell, change it, undo it
 
-[![Vue Unstyled data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/unstyled/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/grouping/)
+[![Vue Unstyled data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/unstyled/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/editing/)
+
+**Pivot**: add a field to the rows, fold a group, remove the field
+
+[![Vue Unstyled data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/unstyled/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/unstyled/pivot/)
 
 <!-- /clips -->
 
@@ -57,45 +156,6 @@ The binding provides models and structural Chrome. A feature that needs UI
 requires adapter controls; use the native factories from
 `@adapttable/vue-unstyled` with its `DataTable`. The native `standardFeatures()`
 preset is available from `@adapttable/vue-unstyled/preset`.
-
-## Sources and rendering
-
-```ts
-import { useFrontendData, useDataTable } from "@adapttable/vue";
-import type { ColumnDef } from "@adapttable/vue";
-
-interface Person {
-  id: string;
-  name: string;
-}
-const columns: ColumnDef<Person>[] = [{ key: "name", sortable: true }];
-const source = useFrontendData({
-  data: [{ id: "ada", name: "Ada" }],
-  columns,
-  urlSync: false,
-});
-const table = useDataTable({
-  source,
-  columns,
-  rowKey: (row: Person) => row.id,
-});
-```
-
-Run composables in setup or an owned effect scope. Source results are readonly
-shallow refs; read the latest `source.value` in script. Returned table refs stay
-reactive when destructured. Callback values remain callbacks; pass a getter for
-the whole options object when replacing callback identities.
-
-`useServerData` sends the host a query and request-local AbortSignal. Check
-`info.signal.aborted` before publishing rows, totals, errors or loading state.
-`responseKey` attributes data to a query; it is not a request-generation token.
-`useQuerySource` adapts an existing query composable, which owns its requests,
-cancellation and SSR policy.
-
-`ColumnDef<TRow, TValue>`, `CellContext`, `HeaderContext`, `FooterContext` and
-`componentRenderer` preserve row/value types. The table never mutates host data.
-Controlled layout, selection, density and hierarchy state request host changes;
-ignoring a request preserves the supplied state.
 
 ## Feature and adapter entries
 
@@ -153,7 +213,7 @@ examples, required slots and state-persistence boundaries.
 AI runtime. The separately opt-in `@adapttable/ai-vue` package connects agents,
 conversations and speech to Vue scopes. See the
 [assistant guide](https://adapttable.orwamahmoud.com/vue/assistant/) for approvals,
-controlled updates and lifecycle behavior. These public packages are published on npm.
+controlled updates and lifecycle behavior.
 
 ## Popup control slot ownership
 
@@ -178,3 +238,13 @@ when the closed projection clears its items or recreates its Surface wrapper.
 Controls become active after their mounted render has flushed. In mounted
 interaction tests, await Vue's next tick before invoking a control for the
 first time; a callback captured from an inactive render remains retired.
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [Features](https://adapttable.orwamahmoud.com/vue/features/) · [Client and server data](https://adapttable.orwamahmoud.com/vue/data-tiers/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

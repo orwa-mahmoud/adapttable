@@ -19,6 +19,7 @@ import type {
 } from "@adapttable/angular";
 import { standardFeatureList } from "@adapttable/angular/adapter";
 import { bulkActions } from "@adapttable/ng-zorro/bulk-actions";
+import { cards } from "@adapttable/ng-zorro/cards";
 import { columnMenu } from "@adapttable/ng-zorro/column-menu";
 import { densityChooser } from "@adapttable/ng-zorro/density";
 import { exportCsv } from "@adapttable/ng-zorro/export";
@@ -69,6 +70,7 @@ export function standardFeatures<TRow>(
     SavedViewsControllerOptions
   >(
     {
+      cards,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),

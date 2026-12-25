@@ -8,7 +8,6 @@ import {
   inject,
   type InjectionKey,
   type Ref,
-  shallowRef,
 } from "vue";
 
 /** The table's `features`, read when the language loads. */
@@ -28,15 +27,13 @@ const NUXT_LOCALE = Symbol.for("nuxt-ui.locale-context") as InjectionKey<
   Ref<NuxtLocale | undefined>
 >;
 
-/** Keeps a missing `UApp` from warning. An empty app also leaves this unset. */
-const ABSENT = shallowRef<NuxtLocale | undefined>(undefined);
-
 /**
  * Whether the drawing component stands under a `UApp`, which holds the
  * provider Nuxt UI's tooltip needs. Read it while rendering.
  */
 export function underNuxtApp(): boolean {
-  return inject(NUXT_LOCALE, ABSENT) !== ABSENT;
+  // A default, even an absent one, keeps a missing `UApp` from warning.
+  return inject(NUXT_LOCALE, undefined) !== undefined;
 }
 
 /**
@@ -50,10 +47,10 @@ export function underNuxtApp(): boolean {
 export function useNuxtLibrary(
   features: KitFeatures
 ): ComputedRef<KitEnvironment> {
-  const provided = inject(NUXT_LOCALE, ABSENT);
+  const provided = inject(NUXT_LOCALE, undefined);
   return useKitLocaleLabels(
     computed(() => {
-      const locale = provided.value;
+      const locale = provided?.value;
       if (!locale) return {};
       const tag =
         typeof locale.code === "string" && locale.code !== ""

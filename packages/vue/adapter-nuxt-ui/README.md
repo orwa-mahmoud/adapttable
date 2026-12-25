@@ -1,48 +1,83 @@
 # @adapttable/nuxt-ui
 
+A data table for Nuxt UI 4, in a Nuxt app or in plain Vue. Its buttons, inputs, selects,
+popovers, slideovers and cards are Nuxt UI components in your Tailwind theme, and it
+needs no Pro licence.
+
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/nuxt-ui/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: vue/nuxt-ui tour -->
 
 [![Nuxt UI data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/nuxt-ui/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/)
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-Nuxt UI ships Vue SFCs: Node SSR uses the official `@nuxt/ui/vite` and
-`@vitejs/plugin-vue` host compilation pipeline for both ESM and CommonJS entries.
-Nuxt UI 4.13 and newer need Node 22.19 or newer; Node 22.12–22.18 uses the
-older Nuxt UI release named below.
-
-Nuxt UI controls for AdaptTable's headless Vue binding. The binding owns table
-state, callbacks and structural Chrome; this adapter supplies Nuxt UI components.
-It does not use Nuxt UI's separate `UTable` engine.
-
-## Feature imports
-
-Import each factory from its own entry. The base `DataTable` import does not
-load a feature.
-
-```ts
-import { editing } from "@adapttable/nuxt-ui/editing";
-import { filters } from "@adapttable/nuxt-ui/filters";
+```bash
+pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 tailwindcss@^4 @iconify-json/lucide vue@^3.5.18
 ```
 
-The factories retain their individual signatures, native controls and
-host-owned callbacks. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/)
-for composition and provider requirements.
+With npm, write `npm install` in place of `pnpm add`.
+
+Then set up [Nuxt](#nuxt-ssr-setup) or [plain Vue](#nuxt-ui-setup).
+
+## Quickstart
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnDef } from "@adapttable/nuxt-ui";
+import { standardFeatures } from "@adapttable/nuxt-ui/preset";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+];
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
+];
+const features = standardFeatures<Person>({ filters: [] });
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(person) => person.id"
+    :features="features"
+  />
+</template>
+```
+
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/nuxt-ui/filters`.
+
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
 
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/nuxt-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/nuxt-ui filtering grouping editing columns pivot -->
+<!-- clips: vue/nuxt-ui filtering mobile-cards editing columns grouping pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Nuxt UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/nuxt-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/filtering/)
 
-**Grouping**: fold the groups and change their order
+**Mobile cards**: rows become cards on a phone
 
-[![Nuxt UI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/nuxt-ui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/grouping/)
+[![Nuxt UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/nuxt-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/mobile-cards/)
 
 **Editing**: double-click a cell, change it, undo it
 
@@ -52,6 +87,10 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 
 [![Nuxt UI data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/nuxt-ui/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/columns/)
 
+**Grouping**: fold the groups and change their order
+
+[![Nuxt UI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/nuxt-ui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/grouping/)
+
 **Pivot**: add a field to the rows, fold a group, remove the field
 
 [![Nuxt UI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/nuxt-ui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/nuxt-ui/pivot/)
@@ -60,10 +99,8 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 
 ## Features
 
-The Nuxt UI adapter exports the same feature factories as every Vue kit. Its base
-DataTable provides sorting, pagination, global search, row selection, desktop
-tables and mobile cards through the shared Vue model and genuine Nuxt controls.
-Feature composition is opt-in through the following factories:
+Sorting and pagination are part of the table. Global search, row selection, mobile cards and
+saved links are features too, and feature composition adds the ones you import:
 
 - View controls: `densityChooser` and `fullscreen`. Comfortable and Compact stay
   visible in a native RadioGroup; fullscreen uses Nuxt Button.
@@ -114,12 +151,9 @@ Binding-hosted helpers and writers are available through separate Vue imports:
 - XLSX writers come from `@adapttable/vue/xlsx`.
 
 Supply the PDF or XLSX writer to the adapter's `exportCsv` flow to reuse its
-Nuxt progress, cancellation and download controls. These binding-hosted helpers
-and writers are separate from the 41 kit feature factories listed above.
+Nuxt progress, cancellation and download controls.
 
-The implemented controls retain localized labels, RTL direction and the shared
-SSR and hydration contracts. This inventory describes the available source
-surface; it does not imply completed browser validation.
+Every control keeps localized labels, RTL direction, and SSR with hydration.
 
 ## Nuxt UI setup
 
@@ -127,11 +161,7 @@ Nuxt UI 4 is MIT-licensed, including the components previously offered as Pro.
 This adapter uses the public `@nuxt/ui` package and requires no Pro license or
 Nuxt server runtime. The supported minimums are Nuxt UI 4.11.3 and Vue 3.5.18.
 
-```sh
-pnpm add @adapttable/nuxt-ui @nuxt/ui@^4.11.3 tailwindcss@^4 @iconify-json/lucide vue@^3.5.18
-```
-
-With npm, write `npm install` in place of `pnpm add`. Current pnpm ends the
+Current pnpm ends the
 install with `ERR_PNPM_IGNORED_BUILDS` until the application decides on the
 install script of `vue-demi`, which Nuxt UI brings: add
 `--allow-build=vue-demi` to the command.
@@ -243,25 +273,6 @@ otherwise a successful production build can still serve HTTP 500 with
 server and browser hydration. Nuxt does not need the plain-Vue plugin.
 
 ## Table rendering
-
-```vue
-<script setup lang="ts">
-import { DataTable } from "@adapttable/nuxt-ui";
-import { densityChooser } from "@adapttable/nuxt-ui/density";
-
-const people = [{ id: "ada", name: "Ada", team: "Core" }];
-</script>
-
-<template>
-  <DataTable
-    :data="people"
-    :columns="[{ key: 'name', sortable: true }, { key: 'team' }]"
-    :row-key="(person) => person.id"
-    :features="[densityChooser()]"
-    table-label="People"
-  />
-</template>
-```
 
 The optional outer surface is AdaptTable's shared layout. Nuxt UI owns the
 desktop and mobile body renderers: public `ProseThead`, `ProseTbody`, `ProseTr`,
@@ -511,3 +522,17 @@ approval contracts. Its sheet is a `USlideover`, examples open in a `UPopover`
 menu, the composer is a `UTextarea`, and speech language choices use `USelect`.
 It does not import an AI transport or own approval decisions. The `pivot` entry
 provides a controlled `PivotPanel` with `USelect` and `UButton` controls.
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+Nuxt UI 4.13 and newer need Node 22.19 or newer.
+
+Nuxt UI ships Vue SFCs: Node SSR uses the official `@nuxt/ui/vite` and
+`@vitejs/plugin-vue` host compilation pipeline for both ESM and CommonJS entries.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

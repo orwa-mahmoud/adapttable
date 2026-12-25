@@ -7,7 +7,6 @@ import {
   type KitToolbarFrameProps,
   type KitToolbarProps,
   type KitToolbarSearchProps,
-  type KitToolbarSortProps,
   mergeRefs,
 } from "@adapttable/react/adapter";
 import {
@@ -79,59 +78,35 @@ function Search({ input }: Readonly<KitToolbarSearchProps>) {
   );
 }
 
-const SORT_SELECT = { minWidth: 128 } as const;
-
-function SortSelect({
-  label,
-  value,
-  options,
-  onValueChange,
-}: Readonly<KitToolbarSortProps>) {
+/** The toolbar's buttons: add-row primary at antd's size, the rest small. */
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  KitButtonProps
+>(function Button(
+  {
+    elementRef,
+    variant,
+    tone: _tone,
+    fullWidth: _fullWidth,
+    justify: _justify,
+    busy,
+    type: htmlType = "button",
+    ...rest
+  },
+  ref
+) {
+  const primary = variant === "filled";
   return (
-    <Select
-      style={SORT_SELECT}
-      aria-label={label}
-      data-adapttable-part="sort-select"
-      placeholder={label}
-      allowClear
-      value={value || undefined}
-      options={options.map((option) => ({
-        value: option.value,
-        label: option.label,
-      }))}
-      onChange={(next?: string) => onValueChange(next)}
+    <AntButton
+      ref={mergeRefs(ref, elementRef)}
+      htmlType={htmlType}
+      size={primary ? undefined : "small"}
+      type={primary ? "primary" : "default"}
+      loading={busy}
+      {...rest}
     />
   );
-}
-
-/** The toolbar's buttons: add-row primary at antd's size, the rest small. */
-const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, KitButtonProps>(
-  function Button(
-    {
-      elementRef,
-      variant,
-      tone: _tone,
-      fullWidth: _fullWidth,
-      justify: _justify,
-      busy,
-      type: htmlType = "button",
-      ...rest
-    },
-    ref
-  ) {
-    const primary = variant === "filled";
-    return (
-      <AntButton
-        ref={mergeRefs(ref, elementRef)}
-        htmlType={htmlType}
-        size={primary ? undefined : "small"}
-        type={primary ? "primary" : "default"}
-        loading={busy}
-        {...rest}
-      />
-    );
-  }
-);
+});
 
 const INLINE_FLEX = { display: "inline-flex" } as const;
 
@@ -196,7 +171,6 @@ function RowsPerPage({
 const KitToolbar = /* @__PURE__ */ createToolbar({
   Frame,
   Search,
-  SortSelect,
   Button,
   FiltersButton,
   filtersPopover: "wrap",

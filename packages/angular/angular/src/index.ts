@@ -126,6 +126,7 @@ export {
   tableFeaturesOf,
 } from "./featureHost";
 export {
+  type CardsImplementation,
   type EditHistoryImplementation,
   FEATURE_IMPLEMENTATIONS,
   type FindInTableImplementation,

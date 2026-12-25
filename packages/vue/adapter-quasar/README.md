@@ -1,51 +1,96 @@
 # @adapttable/quasar
 
+A data table for Quasar. Its cards, cells, inputs, selects, checkboxes, buttons and
+dialogs are Quasar components in your Quasar theme, with grouping, pivot tables, cell
+editing and saved links.
+
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/quasar/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/quasar/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: vue/quasar tour -->
 
 [![Quasar data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/quasar/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/quasar/)
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-
-Quasar controls for AdaptTable's headless Vue binding. The Vue binding owns
-state and feature behavior; Quasar supplies the interactive components.
-
-## Feature imports
-
-Import each factory from its own entry. The base `DataTable` import does not
-load a feature.
-
-```ts
-import { editing } from "@adapttable/quasar/editing";
-import { filters } from "@adapttable/quasar/filters";
+```bash
+pnpm add @adapttable/quasar quasar@^2.34.0 vue@^3.5.0
+pnpm add -D @quasar/vite-plugin@^2.0.2
 ```
 
-The factories retain their individual signatures, native controls and
-host-owned callbacks. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/)
-for composition and provider requirements.
+With npm, write `npm install` in place of `pnpm add`.
+
+Register Quasar and its Vite plugin once, as in [Application setup](#application-setup).
+
+## Quickstart
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnDef } from "@adapttable/quasar";
+import { standardFeatures } from "@adapttable/quasar/preset";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+];
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
+];
+const features = standardFeatures<Person>({ filters: [] });
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(person) => person.id"
+    :features="features"
+  />
+</template>
+```
+
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/quasar/filters`.
+
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
 
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/quasar/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/quasar filtering grouping editing columns pivot -->
+<!-- clips: vue/quasar columns mobile-cards filtering editing grouping pivot -->
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![Quasar data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/quasar/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/quasar/columns/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Quasar data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/quasar/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/quasar/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Quasar data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/quasar/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/quasar/filtering/)
 
-**Grouping**: fold the groups and change their order
-
-[![Quasar data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/quasar/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/quasar/grouping/)
-
 **Editing**: double-click a cell, change it, undo it
 
 [![Quasar data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/quasar/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/quasar/editing/)
 
-**Columns**: hide a column, show it again, drag another one wider
+**Grouping**: fold the groups and change their order
 
-[![Quasar data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/quasar/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/quasar/columns/)
+[![Quasar data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/quasar/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/quasar/grouping/)
 
 **Pivot**: add a field to the rows, fold a group, remove the field
 
@@ -84,29 +129,10 @@ The optional PDF/XLSX writers stay out of the base table entry. Compose the
 feature imports you need, as shown below, or start from `standardFeatures()` in
 the `preset` entry.
 
-## Shared data integrations
-
-Import `pivot` and `pivotTableModel` from `@adapttable/vue/pivot` to prepare
-pivot rows and columns for the Quasar table; the `pivot` entry's `PivotPanel`
-edits the axes and measures with Quasar controls.
-
-Use `buildFormulaColumns` from `@adapttable/vue/formula` for spreadsheet formula
-columns, and `sparklineColumn` from `@adapttable/vue/sparkline` for accessible
-SVG charts in cells. These opt-in data integrations reuse the Vue binding and
-remain separate from the base adapter import.
-
 ## Application setup
 
 The supported Vue range starts at 3.5.0 and the supported Quasar range at
-2.34.0 (`^2.34.0`). Install the kit, Quasar and Quasar's Vite plugin:
-
-```sh
-pnpm add @adapttable/quasar quasar@^2.34.0 vue@^3.5.0
-pnpm add -D @quasar/vite-plugin@^2.0.2
-```
-
-With npm, write `npm install` in place of `pnpm add`.
-
+2.34.0 (`^2.34.0`).
 Register the Quasar plugin once and load both stylesheets in your application
 entry:
 
@@ -144,23 +170,22 @@ SSR and hydration tests do not establish support for that unsupported build
 mode. In a Quasar CLI application, let the CLI install Quasar and manage its
 server context; do not install a second application instance.
 
-## Optional assembled table
+## Shared data integrations
+
+Import `pivot` and `pivotTableModel` from `@adapttable/vue/pivot` to prepare
+pivot rows and columns for the Quasar table; the `pivot` entry's `PivotPanel`
+edits the axes and measures with Quasar controls.
+
+Use `buildFormulaColumns` from `@adapttable/vue/formula` for spreadsheet formula
+columns, and `sparklineColumn` from `@adapttable/vue/sparkline` for accessible
+SVG charts in cells. These opt-in data integrations reuse the Vue binding and
+remain separate from the base adapter import.
+
+## Table rendering
 
 `DataTable` composes the binding's optional layout with Quasar-owned desktop
 and mobile renderers. It keeps a single scroll container and consumes the
 binding's prepared row order, column spans, selection state and callbacks.
-
-```vue
-<script setup lang="ts">
-import { DataTable } from "@adapttable/quasar";
-const rows = [{ id: "ada", name: "Ada" }];
-const columns = [{ key: "name", sortable: true }];
-</script>
-
-<template>
-  <DataTable :data="rows" :columns="columns" :row-key="(row) => row.id" />
-</template>
-```
 
 The desktop renderer uses genuine `QCard`, `QTr`, `QTh` and `QTd` primitives
 around an adapter-owned native table. Model attributes and refs reach that
@@ -222,27 +247,7 @@ Quasar is MIT licensed. The controls are tested against Quasar 2.34.0.
 The root entry and every feature entry documented below provide ESM and
 CommonJS, each with matching TypeScript declarations.
 The `styles.css` export is a separate stylesheet and is marked as a side effect
-so bundlers retain its import. Package consumers are checked with Vue 3.5.0
-and Vue 3.5.43 using the real Quasar 2.34.0 SDK.
-
-## Control verification
-
-From this workspace package, use `pnpm build`, `pnpm test`, `pnpm test:ssr`,
-`pnpm test:coverage`, `pnpm typecheck`, and `pnpm lint`. The coverage script
-keeps the package's existing coverage thresholds; the separate SSR command
-runs against Quasar's server entry.
-
-Run the client suite with `vitest run --config vitest.config.ts`. Run the
-server suite separately with `ADAPTTABLE_QUASAR_SSR=1 vitest run --config
-vitest.config.ts`; this deliberately resolves Quasar's server build and
-supplies the actual SSR request context without browser globals.
-
-The server suite checks `test/server-controls.html` against a fresh server
-render. The client suite hydrates that same output, checks native-element
-identity and warnings, and exercises a rejected controlled edit afterward.
-After an intentional vendor markup update, regenerate the fixture with
-`ADAPTTABLE_UPDATE_SSR_FIXTURE=1` on the server command and rerun both suites.
-These low-level tests do not replace Quasar CLI SSR application verification.
+so bundlers retain its import.
 
 ## Density
 
@@ -453,3 +458,13 @@ approval contracts. Its sheet is a `QDialog`, examples open in a `QMenu` list,
 the composer is a `QInput` textarea, and speech language choices use `QSelect`.
 It does not import an AI transport or own approval decisions. The `pivot` entry
 provides a controlled `PivotPanel` with `QSelect` and `QBtn` controls.
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)

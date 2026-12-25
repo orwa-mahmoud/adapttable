@@ -1,28 +1,82 @@
 # @adapttable/vue-ark-ui
 
+An accessible data table built on Ark UI. Its checkboxes, selects, popovers, dialogs,
+menus and tabs are Ark UI parts, in a compact neutral theme you change with CSS custom
+properties.
+
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/ark-ui/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: vue/ark-ui tour -->
 
 [![Ark UI data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/ark-ui/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/)
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
-
-A Vue data table with accessible Ark UI controls and a compact, neutral theme.
-AdaptTable owns the data models and interactions; the host owns the data. Ark UI
-provides real selection, choices, popovers, dialogs, menus and tabs.
-
-```sh
+```bash
 pnpm add @adapttable/vue-ark-ui @ark-ui/vue@^5.40.3 vue@^3.5.0
 ```
 
 With npm, write `npm install` in place of `pnpm add`.
 
+## Quickstart
+
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnDef } from "@adapttable/vue-ark-ui";
+import { standardFeatures } from "@adapttable/vue-ark-ui/preset";
+import "@adapttable/vue-ark-ui/styles.css";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+];
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
+];
+const features = standardFeatures<Person>({ filters: [] });
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(person) => person.id"
+    :features="features"
+  />
+</template>
+```
+
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/vue-ark-ui/filters`.
+
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
+
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/ark-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/ark-ui filtering grouping editing columns pivot -->
+<!-- clips: vue/ark-ui columns mobile-cards filtering grouping editing pivot accessibility -->
+
+**Columns**: hide a column, show it again, drag another one wider
+
+[![Ark UI data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/ark-ui/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/columns/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Ark UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/ark-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
@@ -36,13 +90,13 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 
 [![Ark UI data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/ark-ui/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/editing/)
 
-**Columns**: hide a column, show it again, drag another one wider
-
-[![Ark UI data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/vue/ark-ui/columns-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/columns/)
-
 **Pivot**: add a field to the rows, fold a group, remove the field
 
 [![Ark UI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/vue/ark-ui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/pivot/)
+
+**Accessibility**: move through the cells with the arrow keys
+
+[![Ark UI data table: the focus walks the cells while the page lists each screen reader announcement](https://adapttable-media.orwamahmoud.com/vue/ark-ui/accessibility-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/ark-ui/accessibility/)
 
 <!-- /clips -->
 
@@ -75,38 +129,7 @@ writers, assistant surfaces and feature entries stay outside the base entry.
 See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/#styled-adapter-feature-entries)
 for imports and preset composition.
 
-## Usage
-
-Requires Vue 3.5 or later and Ark UI 5.40 or later within their current majors.
-
-```vue
-<script setup lang="ts">
-import { DataTable, type ColumnInput } from "@adapttable/vue-ark-ui";
-import { filters } from "@adapttable/vue-ark-ui/filters";
-import "@adapttable/vue-ark-ui/styles.css";
-
-interface Person {
-  id: string;
-  name: string;
-  team: string;
-}
-const rows: Person[] = [{ id: "ada", name: "Ada", team: "Engineering" }];
-const columns: readonly ColumnInput<Person>[] = [
-  { key: "name", sortable: true },
-  { key: "team" },
-];
-const features = [filters<Person>([{ key: "name", type: "text" }])];
-</script>
-
-<template>
-  <DataTable
-    :data="rows"
-    :columns="columns"
-    :features="features"
-    :row-key="(row) => row.id"
-  />
-</template>
-```
+## Row types and controlled state
 
 Generic row types flow into column renderers, slots, row keys and update events.
 Compose `selection({ selectedIds, onSelectionChange })`. A controlled host
@@ -232,3 +255,13 @@ with Ark `Select` and Ark buttons.
 - [Ark UI documentation](https://ark-ui.com/docs/overview/introduction)
 - [Composition](https://ark-ui.com/docs/guides/composition)
 - [Ark UI source and MIT license](https://github.com/chakra-ui/ark)
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)
