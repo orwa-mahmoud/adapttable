@@ -64,7 +64,7 @@ export default defineConfig({
       reporter: ["text", "lcov", "html"],
       include: ["src/**/*.ts", "src/**/*.vue"],
       exclude: ["src/**/index.ts", "src/**/*.d.ts", "src/**/types.ts"],
-      thresholds: { statements: 96, branches: 90, functions: 95, lines: 97 },
+      thresholds: { statements: 97, branches: 91, functions: 98, lines: 98 },
     },
   },
 });

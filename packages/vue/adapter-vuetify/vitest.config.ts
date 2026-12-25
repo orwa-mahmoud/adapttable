@@ -35,7 +35,7 @@ export default defineConfig({
         "src/**/*.d.ts",
         "src/**/types.ts",
       ],
-      thresholds: { statements: 96, branches: 90, functions: 95, lines: 97 },
+      thresholds: { statements: 98, branches: 91, functions: 98, lines: 99 },
     },
   },
 });

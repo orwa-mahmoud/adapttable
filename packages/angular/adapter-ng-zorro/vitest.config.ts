@@ -111,10 +111,10 @@ export default defineConfig({
         "row-reorder/**/*.test.ts",
       ],
       thresholds: {
-        statements: 95,
+        statements: 98,
         branches: 90,
-        functions: 95,
-        lines: 95,
+        functions: 98,
+        lines: 99,
       },
     },
   },

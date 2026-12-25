@@ -21,9 +21,9 @@ export default mergeConfig(sharedConfig, {
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.test.{ts,tsx}"],
       thresholds: {
-        statements: 98,
+        statements: 100,
         branches: 100,
-        functions: 96,
+        functions: 100,
         lines: 100,
       },
     },

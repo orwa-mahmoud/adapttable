@@ -20,7 +20,7 @@ export default mergeConfig(sharedConfig, {
       thresholds: {
         statements: 98,
         branches: 95,
-        functions: 98,
+        functions: 99,
         lines: 99,
       },
     },

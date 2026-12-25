@@ -34,10 +34,10 @@ export default mergeConfig(sharedConfig, {
         "src/tableStateMutators.ts",
       ],
       thresholds: {
-        statements: 97,
+        statements: 98,
         lines: 99,
         functions: 99,
-        branches: 91,
+        branches: 95,
       },
     },
   },
