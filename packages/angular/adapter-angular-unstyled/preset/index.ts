@@ -32,6 +32,7 @@ import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 import { multiSort } from "@adapttable/angular-unstyled/multi-sort";
 import { resizableColumns } from "@adapttable/angular-unstyled/resizable-columns";
 import { savedViews } from "@adapttable/angular-unstyled/saved-views";
+import { search } from "@adapttable/angular-unstyled/search";
 import { statusBar } from "@adapttable/angular-unstyled/status-bar";
 
 /**
@@ -71,6 +72,7 @@ export function standardFeatures<TRow>(
   >(
     {
       cards,
+      search,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),

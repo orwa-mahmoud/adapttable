@@ -134,6 +134,7 @@ export {
   type GroupingPanelImplementation,
   type RowPinningImplementation,
   type RowReorderImplementation,
+  type SearchImplementation,
   type TreeImplementation,
   type VirtualizeImplementation,
 } from "./featureImplementations";
@@ -272,6 +273,7 @@ export {
 } from "./rows/rowPinning";
 export { rowPinningModel } from "./rows/rowPinningModel";
 export { rowReorderModel } from "./rows/rowReorderModel";
+export { type SearchField, type SearchInput } from "./searchInput";
 export {
   injectSelection,
   type RowSelection,

@@ -33,6 +33,7 @@ import { headerFilters } from "@adapttable/ngx-bootstrap/header-filters";
 import { multiSort } from "@adapttable/ngx-bootstrap/multi-sort";
 import { resizableColumns } from "@adapttable/ngx-bootstrap/resizable-columns";
 import { savedViews } from "@adapttable/ngx-bootstrap/saved-views";
+import { search } from "@adapttable/ngx-bootstrap/search";
 import { statusBar } from "@adapttable/ngx-bootstrap/status-bar";
 
 /**
@@ -72,6 +73,7 @@ export function standardFeatures<TRow>(
   >(
     {
       cards,
+      search,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),

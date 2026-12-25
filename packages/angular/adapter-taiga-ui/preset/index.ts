@@ -32,6 +32,7 @@ import { headerFilters } from "@adapttable/taiga-ui/header-filters";
 import { multiSort } from "@adapttable/taiga-ui/multi-sort";
 import { resizableColumns } from "@adapttable/taiga-ui/resizable-columns";
 import { savedViews } from "@adapttable/taiga-ui/saved-views";
+import { search } from "@adapttable/taiga-ui/search";
 import { statusBar } from "@adapttable/taiga-ui/status-bar";
 
 /**
@@ -71,6 +72,7 @@ export function standardFeatures<TRow>(
   >(
     {
       cards,
+      search,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),

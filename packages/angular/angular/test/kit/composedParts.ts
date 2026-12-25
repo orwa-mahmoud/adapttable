@@ -9,9 +9,10 @@ import {
 } from "@adapttable/angular";
 import type { EnvironmentProviders } from "@angular/core";
 import { cards } from "kit-under-test/cards";
+import { search } from "kit-under-test/search";
 
 /** The features, drawn by the kit under test. */
-export const COMPOSED_PARTS: readonly AdaptTableFeature[] = [cards()];
+export const COMPOSED_PARTS: readonly AdaptTableFeature[] = [cards(), search()];
 
 /** The providers that compose them in every table of an injector. */
 export function provideComposedParts(): EnvironmentProviders {

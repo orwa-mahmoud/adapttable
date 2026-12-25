@@ -1,6 +1,5 @@
 // Generated from the ng-bootstrap kit's file by scripts/angular-bootstrap-shared.mjs. Edit that one.
 import {
-  AdaptAttrs,
   AdaptMobileCardsHost,
   AdaptMobileStructure,
 } from "@adapttable/angular/adapter";
@@ -21,12 +20,7 @@ import { AdaptRowActions } from "./rowActionButtons";
  */
 @Component({
   selector: "adapt-mobile-cards",
-  imports: [
-    AdaptAttrs,
-    AdaptMobileStructure,
-    AdaptRowActions,
-    NgTemplateOutlet,
-  ],
+  imports: [AdaptMobileStructure, AdaptRowActions, NgTemplateOutlet],
   templateUrl: "./mobileCards.html",
   styleUrl: "./mobileCards.css",
   encapsulation: ViewEncapsulation.None,
