@@ -263,7 +263,10 @@ export type {
   FilterHeaderRowProps,
   FilterHeaderRowSlots,
 } from "./filters/filterHeaderRow";
-export { FilterHeaderRowChrome as FilterHeaderChrome } from "./filters/filterHeaderRow";
+export {
+  FilterHeaderRowChrome as FilterHeaderChrome,
+  HEADER_ROW_PROP_DEFAULTS,
+} from "./filters/filterHeaderRow";
 export type { FilterOptionsState } from "./filters/filterModels";
 export type {
   FilterPanelButtonProps,
