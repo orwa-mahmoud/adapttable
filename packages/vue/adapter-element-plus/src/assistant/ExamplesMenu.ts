@@ -1,4 +1,5 @@
 import {
+  ASSISTANT_MENU_PROPS,
   isComposingKey,
   type TableAssistantMenuProps,
   useFullscreenContainer,
@@ -117,15 +118,6 @@ export const ElementExamplesMenu = defineComponent(
   },
   {
     name: "ElementExamplesMenu",
-    props: [
-      "label",
-      "part",
-      "className",
-      "icon",
-      "disabled",
-      "items",
-      "onSelect",
-      "maxHeight",
-    ],
+    props: ASSISTANT_MENU_PROPS,
   }
 );

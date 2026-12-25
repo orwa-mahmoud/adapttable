@@ -1,4 +1,5 @@
 import {
+  ASSISTANT_MENU_PROPS,
   assistantExampleIds,
   type TableAssistantMenuProps,
   useScopeActivity,
@@ -74,15 +75,6 @@ export const HeadlessExamplesMenu = defineComponent(
   },
   {
     name: "HeadlessExamplesMenu",
-    props: [
-      "label",
-      "part",
-      "className",
-      "icon",
-      "disabled",
-      "items",
-      "onSelect",
-      "maxHeight",
-    ],
+    props: ASSISTANT_MENU_PROPS,
   }
 );

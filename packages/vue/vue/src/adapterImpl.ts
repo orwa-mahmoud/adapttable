@@ -786,9 +786,15 @@ export {
   assistantKitControls,
   composerInput,
 } from "./assistant/assistantKitControls";
-export type { AssistantSheet, ShortcutsMenu } from "./assistant/assistantMenus";
+export type {
+  AssistantSheet,
+  ShortcutsList,
+  ShortcutsMenu,
+} from "./assistant/assistantMenus";
 export {
+  ASSISTANT_MENU_PROPS,
   useAssistantSheet,
+  useShortcutsList,
   useShortcutsMenu,
 } from "./assistant/assistantMenus";
 export type { Attrs, ElementRef } from "./attrs";

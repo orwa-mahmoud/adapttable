@@ -1,12 +1,11 @@
 import {
+  ASSISTANT_MENU_PROPS,
   assistantExampleIds,
-  createMenuNavigation,
   scheduleTick,
-  shortcutsKeydown,
   type TableAssistantMenuProps,
-  useScopeActivity,
+  useShortcutsList,
 } from "@adapttable/vue/adapter";
-import { defineComponent, h, shallowRef, watch } from "vue";
+import { defineComponent, h, shallowRef } from "vue";
 import {
   VList,
   VListItem,
@@ -52,59 +51,20 @@ function shortcut(
  */
 export const VuetifyExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
-    const active = useScopeActivity();
-    const open = shallowRef(false);
-    const trigger = shallowRef<HTMLElement | null>(null);
     const list = shallowRef<InstanceType<typeof VList> | null>(null);
-    const navigation = createMenuNavigation();
-    let generation = 0;
-    watch(
-      [
-        active,
-        () => props.disabled,
-        () => assistantExampleIds(props.items),
-        () => props.onSelect,
-      ],
-      () => {
-        generation++;
-        open.value = false;
-      },
-      { flush: "sync" }
-    );
-    watch(open, (expanded) => {
-      navigation.reset();
-      if (!expanded) return;
-      scheduleTick(() => {
-        const root: unknown = list.value?.$el;
-        if (active.value && open.value && root instanceof HTMLElement)
-          root
-            .querySelector<HTMLElement>('[role="menuitem"]')
-            ?.focus({ preventScroll: true });
+    const { open, trigger, setTrigger, toggle, close, keydown, draw } =
+      useShortcutsList(props, () => {
+        scheduleTick(() => {
+          const root: unknown = list.value?.$el;
+          if (open.value && root instanceof HTMLElement)
+            root
+              .querySelector<HTMLElement>('[role="menuitem"]')
+              ?.focus({ preventScroll: true });
+        });
       });
-    });
-    const setTrigger = (element: HTMLElement | null) => {
-      trigger.value = element;
-    };
-    const close = (restore: boolean) => {
-      open.value = false;
-      if (restore) trigger.value?.focus({ preventScroll: true });
-    };
-    const keydown = (event: KeyboardEvent) =>
-      shortcutsKeydown(event, navigation, close);
     return () => {
-      if (!active.value) return null;
-      const ticket = generation;
-      const choose = (id: string) => {
-        if (
-          !active.value ||
-          props.disabled ||
-          ticket !== generation ||
-          !props.items.some((item) => item.id === id)
-        )
-          return;
-        close(false);
-        props.onSelect(id);
-      };
+      const choose = draw();
+      if (!choose) return null;
       const items = props.items.map((item) => shortcut(item, choose));
       return [
         vuetifyButton(
@@ -117,9 +77,7 @@ export const VuetifyExamplesMenu = defineComponent(
             title: props.label,
             class: props.className,
             "data-adapttable-part": props.part,
-            onClick: () => {
-              if (active.value && !props.disabled) open.value = !open.value;
-            },
+            onClick: toggle,
           },
           [props.icon ?? props.label]
         ),
@@ -155,15 +113,6 @@ export const VuetifyExamplesMenu = defineComponent(
   },
   {
     name: "VuetifyExamplesMenu",
-    props: [
-      "label",
-      "part",
-      "className",
-      "icon",
-      "disabled",
-      "items",
-      "onSelect",
-      "maxHeight",
-    ],
+    props: ASSISTANT_MENU_PROPS,
   }
 );

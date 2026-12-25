@@ -1,4 +1,5 @@
 import {
+  ASSISTANT_MENU_PROPS,
   isComposingKey,
   scheduleTick,
   type TableAssistantMenuProps,
@@ -175,15 +176,6 @@ export const BvnExamplesMenu = defineComponent(
   },
   {
     name: "BvnExamplesMenu",
-    props: [
-      "label",
-      "part",
-      "className",
-      "icon",
-      "disabled",
-      "items",
-      "onSelect",
-      "maxHeight",
-    ],
+    props: ASSISTANT_MENU_PROPS,
   }
 );

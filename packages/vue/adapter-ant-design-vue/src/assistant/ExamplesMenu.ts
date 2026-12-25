@@ -1,4 +1,5 @@
 import {
+  ASSISTANT_MENU_PROPS,
   scheduleTick,
   type TableAssistantMenuProps,
   useFullscreenContainer,
@@ -97,15 +98,6 @@ export const AntdExamplesMenu = defineComponent(
   },
   {
     name: "AntdExamplesMenu",
-    props: [
-      "label",
-      "part",
-      "className",
-      "icon",
-      "disabled",
-      "items",
-      "onSelect",
-      "maxHeight",
-    ],
+    props: ASSISTANT_MENU_PROPS,
   }
 );
