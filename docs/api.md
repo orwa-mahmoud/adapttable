@@ -1527,6 +1527,8 @@ ChangedCellFlashStore` (`changedRowFields`, `patchTouchedKeys`,
   `pivotRowIndentStyle` and `PIVOT_ROW_INDENT` lay out a pivot table;
   `pivotPanelZones` (`PivotZoneModel`, `PivotZoneEntry`), `pivotZoneLabel`,
   `pivotMeasureAggName` and `PIVOT_AGGREGATIONS` model its panel.
+  `followPivotField(step, usable)`, on `@adapttable/core/binding`, keeps the
+  focus on a field the panel moves.
 
 ### `@adapttable/core/binding` — the Chrome model
 

@@ -2013,6 +2013,7 @@ export {
   paginationItems,
 } from "./pagination/paginationMath";
 export { PIVOT_ZONES } from "./pivot/pivotConfigModel";
+export { followPivotField } from "./pivot/pivotFieldFocus";
 export { PIVOT_GRAND_TOTAL_KEY } from "./pivot/pivotKeys";
 export type { PivotZoneEntry, PivotZoneModel } from "./pivot/pivotPanelModel";
 export {

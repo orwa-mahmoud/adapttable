@@ -9,6 +9,7 @@ import {
 } from "@adapttable/core";
 import {
   aggregationNames,
+  followPivotField,
   PIVOT_AGGREGATIONS,
   PIVOT_LABELS,
   PIVOT_ROW_INDENT,
@@ -44,8 +45,9 @@ import type { MaybeRefOrGetterOptional } from "../store";
 import { type UrlSliceOptions, useUrlSlice } from "../url/useUrlSlice";
 
 const PIVOT_GROUPS = [PIVOT_LABELS] as const;
-const FIELD = '[data-adapttable-part="pivot-field"]';
-const ZONE = '[data-adapttable-part="pivot-zone"]';
+/** What in a zone may take the focus when no button of a field can. */
+const USABLE =
+  "button:not(:disabled),select:not(:disabled),input:not(:disabled),[tabindex]";
 export type { ColumnDef } from "../columnDef";
 export type {
   PivotAddProps,
@@ -173,32 +175,8 @@ export const PivotPanelChrome = /* @__PURE__ */ withProps(
  * @param step - How far the field moves in its zone; 0 when it is removed.
  */
 function followField(step: -1 | 0 | 1): void {
-  const pressed = document.activeElement;
-  const field = pressed?.closest(FIELD);
-  const zone = field?.closest(ZONE);
-  if (!pressed || !field || !zone) return;
-  const index = [...zone.querySelectorAll(FIELD)].indexOf(field) + step;
-  const button = [...field.querySelectorAll("button")].findIndex(
-    (candidate) => candidate === pressed
-  );
-  requestAnimationFrame(() => {
-    const held = document.activeElement;
-    if (held !== null && held !== document.body && held !== pressed) return;
-    const fields = zone.querySelectorAll(FIELD);
-    const next = fields[index] ?? fields[index - 1];
-    const buttons = [...(next?.querySelectorAll("button") ?? [])];
-    // At the end of its zone the field moves the other way only: that button
-    // takes over, never the one that removes the field.
-    const usable = [buttons[button], buttons[button - step], ...buttons].find(
-      (candidate) => candidate?.disabled === false
-    );
-    (
-      usable ??
-      zone.querySelector<HTMLElement>(
-        "button:not(:disabled),select:not(:disabled),input:not(:disabled),[tabindex]"
-      )
-    )?.focus();
-  });
+  const focus = followPivotField(step, USABLE);
+  if (focus) requestAnimationFrame(focus);
 }
 export interface PivotTableModelOptions {
   readonly fields?: readonly PivotField[];
