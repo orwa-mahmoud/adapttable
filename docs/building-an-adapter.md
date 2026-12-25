@@ -520,7 +520,7 @@ returns the finished factory.
 | `createAdapterSearchFeature`         | `search`                                                                                     | one search field, given the input's attributes                                                                                                                                                                                     |
 | `createAdapterRowActionsFeature`     | `rowActions`                                                                                 | the buttons `createRowActionButtons` returns                                                                                                                                                                                       |
 | `createAdapterRowPinningFeature`     | `rowPinning`                                                                                 | the same buttons                                                                                                                                                                                                                   |
-| `createAdapterFiltersFeature`        | `filters`                                                                                    | `FiltersForm`, `ActiveFilterChips`, `FilterDrawer`, `FilterPopover`                                                                                                                                                                |
+| `createAdapterFiltersFeature`        | `filters`                                                                                    | `FiltersForm`, `FiltersControl`, `ActiveFilterChips`, `FilterDrawer`, `FilterPopover`                                                                                                                                              |
 | `createAdapterGroupingFeature`       | `grouping`                                                                                   | `GroupHeaderRow`, `GroupHeaderCard`                                                                                                                                                                                                |
 | `createAdapterGroupingPanelFeature`  | `groupingPanel`                                                                              | `GroupHeaderRow`, `GroupHeaderCard`, `GroupingPanel`                                                                                                                                                                               |
 | `createAdapterEditingFeatures`       | `editing`, `rowEditing`, `batchEditing`, `dirtyIndicators`, `editHistory`, `undoRedoButtons` | `EditableCell`, `RowEditActions`, `BatchEditBar`, `UndoRedoButtons`; optional `historyIncludesControls`                                                                                                                            |
@@ -537,18 +537,29 @@ returns the finished factory.
 
 ```tsx
 // src/filters.tsx
-import { createAdapterFiltersFeature } from "@adapttable/react/adapter";
+import {
+  createAdapterFiltersFeature,
+  createFiltersControl,
+} from "@adapttable/react/adapter";
 
 import {
   FilterChips,
   FilterDrawer,
   FilterPopover,
+  FiltersButton,
   FiltersForm,
 } from "./components/filterParts";
+
+/** The Filters button, and the popover anchored to it. */
+const FiltersControl = createFiltersControl({
+  FiltersButton,
+  filtersPopover: "anchor",
+});
 
 /** Declarative filters, drawn with this kit's form, chips and overlays. */
 export const filters = createAdapterFiltersFeature({
   FiltersForm,
+  FiltersControl,
   ActiveFilterChips: FilterChips,
   FilterDrawer,
   FilterPopover,
@@ -627,13 +638,13 @@ places these in
 [`kit/tableComposition.tsx`](../packages/react/react/src/kit/tableComposition.tsx),
 and a root built by hand places them itself:
 
-| Region          | Slots                                                                                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Announcers      | `GRID_FOCUS_ANNOUNCER`, `ROW_REORDER_ANNOUNCER`                                                                                                           |
-| Toolbar         | `SEARCH_FIELD`, `SORT_CHOICE`, `FIND_BAR`, `FILTER_POPOVER` (wrapping the Filters button in popover mode), `SAVED_VIEWS`, `COLUMN_MENU`, `TOOLBAR_EXTRAS` |
-| Above the body  | `FILTER_DRAWER` (drawer mode), `ACTIVE_FILTER_CHIPS`, `BATCH_EDIT_BAR`, `AGENT_APPROVAL`, `BULK_BAR`, `COMMAND_PALETTE_LIVE`, `GROUPING_PANEL`            |
-| Around the body | `CARDS_BODY` in place of the table while the body is cards; `SIDE_PANEL` through `OptionalSidePanel`, then `STATUS_BAR` below the footer                  |
-| Filter form     | `FILTERS_FORM`, returned from the `renderAutoForm` callback                                                                                               |
+| Region          | Slots                                                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Announcers      | `GRID_FOCUS_ANNOUNCER`, `ROW_REORDER_ANNOUNCER`                                                                                                                                                   |
+| Toolbar         | `SEARCH_FIELD`, `SORT_CHOICE`, `FIND_BAR`, `FILTERS_CONTROL` (the Filters button), `FILTER_POPOVER` (wrapping the Filters button in popover mode), `SAVED_VIEWS`, `COLUMN_MENU`, `TOOLBAR_EXTRAS` |
+| Above the body  | `FILTER_DRAWER` (drawer mode), `ACTIVE_FILTER_CHIPS`, `BATCH_EDIT_BAR`, `AGENT_APPROVAL`, `BULK_BAR`, `COMMAND_PALETTE_LIVE`, `GROUPING_PANEL`                                                    |
+| Around the body | `CARDS_BODY` in place of the table while the body is cards; `SIDE_PANEL` through `OptionalSidePanel`, then `STATUS_BAR` below the footer                                                          |
+| Filter form     | `FILTERS_FORM`, returned from the `renderAutoForm` callback                                                                                                                                       |
 
 The root is wrapped in `ContextMenuLiveGate`, which spreads the context-menu
 region props onto it. Inside the desktop table and mobile cards, the binding's

@@ -29,7 +29,6 @@ import {
   injectFullscreen,
   injectIsMobile,
   injectPrefersReducedMotion,
-  injectRowMutations,
   injectTableDataLean,
   type LiveEditConflictInput,
   type MaybeSignalOptional,
@@ -41,6 +40,8 @@ import {
   type RowActionsRenderer,
   type RowSelection,
   SAVED_VIEWS_TOOLBAR_STATE,
+  type SearchField,
+  type SearchImplementation,
   type selectionModel,
   type SummaryRowFn,
   SURFACE_GRID,
@@ -135,7 +136,7 @@ import {
   SAVED_VIEWS,
   type SavedViewsSlotProps,
   scrollResetKeys,
-  SEARCH_ICON,
+  SEARCH_DEBOUNCE_MS,
   type SelectionContribution,
   selectionResetKey,
   type SelectionState,
@@ -151,7 +152,6 @@ import {
   TREE_CELL,
   VIEWS_FEATURE,
   warnUnappliedColumnLayout,
-  withRowMutationActions,
   withRowPinActions,
 } from "@adapttable/core/binding";
 import { DOCUMENT, type NgComponentOutlet } from "@angular/common";
@@ -209,7 +209,11 @@ import {
 import type { KitEnvironment } from "./kitEnvironment";
 import { lastingOptions } from "./lastingOptions";
 import { warnMissingCode } from "./missingCode";
-import { warnMissingCards } from "./missingFeatures";
+import {
+  warnMissingCards,
+  warnMissingRowActions,
+  warnMissingSearch,
+} from "./missingFeatures";
 import { wireScrollReset } from "./scrollReset";
 import {
   bodyWindowFor,
@@ -252,41 +256,6 @@ export interface TableEmptyContext {
 /** A required kit-rendered surface exposes its native scroll element. @public */
 export interface DataTableSurface {
   readonly scrollElement: () => HTMLElement | null | undefined;
-}
-
-/**
- * Host-owned row mutations, while row actions wire an add, duplicate or
- * delete handler.
- */
-function rowMutationsFor<TRow>(
-  resources: FeatureResources,
-  options: Readonly<Record<string, unknown>>,
-  labels: Signal<Required<TableLabels>>
-): Signal<RowMutationsState<TRow>> | undefined {
-  const { onAddRow, onDuplicateRow, onDeleteRow, confirmDeleteRow } = options;
-  if (
-    onAddRow === undefined &&
-    onDuplicateRow === undefined &&
-    onDeleteRow === undefined
-  ) {
-    return undefined;
-  }
-  return resources.use(
-    "mutations",
-    [onAddRow, onDuplicateRow, onDeleteRow, confirmDeleteRow],
-    (injector) =>
-      injectRowMutations<TRow>(
-        computed(() => ({
-          onAddRow: onAddRow as (() => unknown) | undefined,
-          onDuplicateRow: onDuplicateRow as
-            ((row: TRow) => unknown) | undefined,
-          onDeleteRow: onDeleteRow as ((row: TRow) => unknown) | undefined,
-          confirmDeleteRow: confirmDeleteRow as boolean | undefined,
-          labels: labels(),
-        })),
-        { injector: injector }
-      )
-  );
 }
 
 /**
@@ -345,6 +314,8 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
   readonly rowActionsLayout: RowActionsLayout | undefined;
   /** The host's own sort choices, which show the choice at every width. */
   readonly sortByOptions: Signal<readonly SortByOption[] | undefined>;
+  /** What draws the search box, while `search()` is composed. */
+  readonly search: SearchImplementation | undefined;
   /** What draws the rows as cards, while `cards()` is composed. */
   readonly cards: CardsImplementation | undefined;
   /**
@@ -474,7 +445,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   readonly classNames = input<DataTableClassNames>({});
   /** Replace a card's fields while preserving its interactive shell. */
   readonly renderCard = input<MobileCardRenderer<TRow>>();
-  /** Replace row actions on desktop and cards with a template or component. */
+  /**
+   * Replace the row actions of `rowActions()` and `rowPinning()`, on desktop
+   * and cards, with a template or component.
+   */
   readonly renderRowActions = input<RowActionsRenderer<TRow>>();
   /** Activate a row by clicking its body, Enter or Space. */
   readonly onRowClick = input<(row: TRow) => void>();
@@ -497,10 +471,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * choices, search and sort all read that locale's field.
    */
   readonly locale = input<string>();
-  /** The search box's placeholder. Defaults to the `searchPlaceholder` label. */
+  /** The placeholder of the box `search()` brings. Defaults to the `searchPlaceholder` label. */
   readonly searchPlaceholder = input<string>();
   /**
-   * Draw the search box. On by default; a nested table turns it off, since a
+   * Draw the box `search()` brings. On by default; a nested table turns it off, since a
    * second search box inside a row reads as chrome rather than as a feature.
    */
   readonly searchable = input(true);
@@ -745,8 +719,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   protected readonly reorderAnnouncerSlot = ROW_REORDER_ANNOUNCER;
   /** The Filters button's glyph. @internal */
   protected readonly filtersIcon = FILTERS_ICON;
-  /** The search box's glyph. @internal */
-  protected readonly searchIcon = SEARCH_ICON;
   /**
    * The desktop body, when rendered — owns the scroll box virtualization
    * tracks.
@@ -1328,6 +1300,26 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           { injector }
         )
       );
+      resources.use("missing-row-actions", [], (injector) =>
+        effect(
+          () => {
+            const composed = liveFeatures();
+            warnMissingRowActions({
+              options: liveOptions(),
+              renderRowActions: this.renderRowActions(),
+              run: featureImplementation(
+                composed,
+                FEATURE_IMPLEMENTATIONS.rowActions
+              ),
+              drawn: featureImplementation(
+                composed,
+                FEATURE_IMPLEMENTATIONS.rowActionButtons
+              ),
+            });
+          },
+          { injector }
+        )
+      );
     }
     const data = resources.use("data", [], (injector) =>
       injectTableDataLean<TRow>({
@@ -1402,6 +1394,9 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const treeRef = resources.use("tree-ref", [], () =>
       signal<Signal<TableTree<TRow> | undefined> | undefined>(undefined)
     );
+    const searchRef = resources.use("search-ref", [], () =>
+      signal<SearchField | undefined>(undefined)
+    );
     const columnRename = () => {
       const rename = liveOptions().onColumnRename;
       return typeof rename === "function"
@@ -1421,7 +1416,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         pager: this.pager,
         dir: computed(() => this.dir() ?? this.kitEnvironment().dir ?? "ltr"),
         locale,
-        searchDebounceMs: this.searchDebounceMs(),
+        searchField: searchRef,
         forceMobile: isMobile,
         cellTemplates: this.cellTemplates,
         get selection() {
@@ -1440,6 +1435,31 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
           return columnRename();
         },
         injector,
+      })
+    );
+    const search = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.search
+    );
+    searchRef.set(
+      resources.use("search", [search], (injector) => {
+        const placeholder = this.searchPlaceholder;
+        if (ngDevMode && !search) {
+          warnMissingSearch({
+            searchPlaceholder: untracked(placeholder),
+            searchDebounceMs: untracked(this.searchDebounceMs),
+            "defaults.search": untracked(this.defaults)?.search,
+          });
+        }
+        return search?.field(
+          table.search,
+          (term) => {
+            table.source().setSearch(term);
+          },
+          this.searchDebounceMs() ?? SEARCH_DEBOUNCE_MS,
+          table.labels,
+          injector
+        );
       })
     );
     const layoutFor = featureImplementation(
@@ -1534,17 +1554,21 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const confirm: ConfirmHandler = (request) => {
       (this.confirm() ?? defaultConfirm)(request);
     };
-    const rowMutations = rowMutationsFor<TRow>(
-      resources,
-      featureOptions,
-      table.labels
+    const rowActionsCode = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.rowActions
     );
-    const rowActions = computed(() =>
-      withRowMutationActions({
-        host: featureOptions.rowActions as RowAction<TRow>[] | undefined,
-        mutations: rowMutations?.().actions ?? [],
-        actionsHidden: table.layout().isHidden(ACTIONS_COLUMN_KEY),
-      })
+    const rowActions = resources.use(
+      "row-actions",
+      [
+        rowActionsCode,
+        featureOptions.rowActions,
+        featureOptions.onAddRow,
+        featureOptions.onDuplicateRow,
+        featureOptions.onDeleteRow,
+        featureOptions.confirmDeleteRow,
+      ],
+      (injector) => rowActionsCode?.<TRow>(table, featureOptions, injector)
     );
     const history = resources.use(
       "history",
@@ -2023,8 +2047,8 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     // The pin entries ride the actions column beside the host's actions.
     const mergedActions = computed(() =>
       withRowPinActions({
-        rowActions: rowActions().rowActions,
-        hasRowActions: rowActions().hasRowActions,
+        rowActions: rowActions?.merged().rowActions,
+        hasRowActions: rowActions?.merged().hasRowActions ?? false,
         pinning: pinning?.() !== undefined,
         pins: pinning?.()?.actions ?? [],
         actionsHidden: table.layout().isHidden(ACTIONS_COLUMN_KEY),
@@ -2437,7 +2461,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       stickyHead,
       reportHeaderHeight,
       toolbarEntry: computed(() => ({ labels: table.labels() })),
-      rowMutations,
+      rowMutations: rowActions?.mutations,
       groupingPanel,
       get reorder() {
         return reorderHidden() ? undefined : reorder;
@@ -2458,6 +2482,10 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       editableCells,
       showActions,
       actionsCells,
+      rowActionButtons: featureImplementation(
+        features,
+        FEATURE_IMPLEMENTATIONS.rowActionButtons
+      ),
       rowActionHint: featureImplementation(
         features,
         FEATURE_IMPLEMENTATIONS.rowActionHint
@@ -2476,6 +2504,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       toolbarAttrs: stickyToolbar.attrs,
       sortByOptions: this.sortByOptions,
       cards: featureImplementation(features, FEATURE_IMPLEMENTATIONS.cards),
+      search,
       confirm,
     });
     table.featureState.set(DENSITY_TOOLBAR_STATE, densityToolbar);

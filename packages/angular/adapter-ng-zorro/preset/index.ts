@@ -32,6 +32,7 @@ import { headerFilters } from "@adapttable/ng-zorro/header-filters";
 import { multiSort } from "@adapttable/ng-zorro/multi-sort";
 import { resizableColumns } from "@adapttable/ng-zorro/resizable-columns";
 import { savedViews } from "@adapttable/ng-zorro/saved-views";
+import { search } from "@adapttable/ng-zorro/search";
 import { statusBar } from "@adapttable/ng-zorro/status-bar";
 
 /**
@@ -71,6 +72,7 @@ export function standardFeatures<TRow>(
   >(
     {
       cards,
+      search,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),

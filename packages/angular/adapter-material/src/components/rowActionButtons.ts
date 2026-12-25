@@ -1,33 +1,16 @@
 /**
  * One row's actions: a strip of buttons, or a menu behind a "more" button.
  */
-import type {
-  ConfirmHandler,
-  RowAction,
-  RowActionsContext,
-  RowActionsLayout,
-  RowActionsRenderer,
-  TableLabels,
-} from "@adapttable/angular";
+import type { RowAction } from "@adapttable/angular";
 import {
   AdaptActionIcon,
-  resolveRenderer,
-  rowActionItems,
+  AdaptRowActionsHost,
   runRowAction,
 } from "@adapttable/angular/adapter";
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  type Type,
-  viewChild,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, viewChild } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatMenuModule, MatMenuTrigger } from "@angular/material/menu";
-
-import type { DataTableClassNames } from "../types";
 
 /**
  * One row's actions: a strip of buttons, or a menu behind a "more" button.
@@ -47,48 +30,8 @@ import type { DataTableClassNames } from "../types";
   host: { style: "display: contents" },
   templateUrl: "./rowActionButtons.html",
 })
-export class AdaptRowActions<TRow> {
-  /** Minimum native control size for the mobile card surface. */
-  readonly minTargetSize = input<number>();
-  /** The row. */
-  readonly row = input.required<TRow>();
-  /** Its actions. */
-  readonly actions = input.required<readonly RowAction<TRow>[]>();
-  /** Asks before an action that declares a `confirm`. */
-  readonly confirm = input.required<ConfirmHandler>();
-  /** Resolved labels. */
-  readonly labels = input.required<Required<TableLabels>>();
-  /** A strip of buttons, or a menu. */
-  readonly layout = input<RowActionsLayout | undefined>();
-
-  /**
-   * Draws why an action is blocked. Without one the button's title says so, and
-   * the button takes the pointer its library's style keeps from it.
-   */
-  readonly hint = input<Type<unknown>>();
-
-  /** Host override, handed the same resolved actions and confirmation gate. */
-  readonly render = input<RowActionsRenderer<TRow>>();
-  /** Class hooks shared by desktop and mobile actions. */
-  readonly classNames = input<DataTableClassNames>({});
-
-  protected readonly context = computed<RowActionsContext<TRow>>(() => ({
-    $implicit: this.row(),
-    row: this.row(),
-    actions: this.actions(),
-    confirm: this.confirm(),
-    labels: this.labels(),
-  }));
-
-  protected readonly renderer = computed(() =>
-    resolveRenderer(this.render(), this.context())
-  );
-
+export class AdaptRowActions<TRow> extends AdaptRowActionsHost<TRow> {
   private readonly menu = viewChild(MatMenuTrigger);
-
-  protected readonly items = computed(() =>
-    rowActionItems(this.actions(), this.row())
-  );
 
   protected run(event: Event, action: RowAction<TRow>): void {
     event.stopPropagation();

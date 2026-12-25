@@ -26,8 +26,6 @@ import {
   type Type,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatInputModule } from "@angular/material/input";
 
 import { AdaptDesktopTable } from "./components/desktopTable";
 import { AdaptErrorState } from "./components/errorState";
@@ -48,8 +46,6 @@ export type {
   host: { class: "adapt-material" },
   imports: [
     MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
     NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,

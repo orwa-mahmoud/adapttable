@@ -36,6 +36,20 @@ export function isSourceModuleOf(sourceDir) {
 }
 
 /**
+ * The functions that exist only to warn, by name: the warning itself, a
+ * watcher made for one (`devEffect`), and a hook that raises one
+ * (`use…Warning`). A production build drops every call statement of them.
+ */
+const DEVELOPMENT_ONLY = /^(?:devWarn|devEffect|use[A-Z]\w*Warning)$/;
+
+/**
+ * Whether a function exists only to warn.
+ *
+ * @param {string} name
+ */
+export const isDevelopmentOnly = (name) => DEVELOPMENT_ONLY.test(name);
+
+/**
  * The plugins one flavor adds: the warning strip, for production only.
  *
  * @param {Flavor} flavor
@@ -45,7 +59,7 @@ export function devWarningPlugins(flavor, sourceDir) {
   return flavor.production
     ? [
         stripDevWarnings({
-          callee: "devWarn",
+          callee: isDevelopmentOnly,
           include: isSourceModuleOf(sourceDir),
         }),
       ]

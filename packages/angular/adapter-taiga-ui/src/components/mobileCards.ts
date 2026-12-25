@@ -1,5 +1,4 @@
 import {
-  AdaptAttrs,
   AdaptMobileCardsHost,
   AdaptMobileStructure,
 } from "@adapttable/angular/adapter";
@@ -11,7 +10,6 @@ import {
 } from "@angular/core";
 
 import { TAIGA_CONTROLS } from "../taigaControls";
-import { AdaptRowActions } from "./rowActionButtons";
 
 /**
  * The phone card list. Layout comes from `AdaptMobileStructure`; this
@@ -21,13 +19,7 @@ import { AdaptRowActions } from "./rowActionButtons";
  */
 @Component({
   selector: "adapt-mobile-cards",
-  imports: [
-    AdaptAttrs,
-    AdaptMobileStructure,
-    AdaptRowActions,
-    NgTemplateOutlet,
-    ...TAIGA_CONTROLS,
-  ],
+  imports: [AdaptMobileStructure, NgTemplateOutlet, ...TAIGA_CONTROLS],
   templateUrl: "./mobileCards.html",
   styleUrl: "./mobileCards.css",
   encapsulation: ViewEncapsulation.None,

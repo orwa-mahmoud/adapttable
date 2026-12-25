@@ -3,32 +3,17 @@
  *
  * @packageDocumentation
  */
+import type { AdaptTableFeature, RowAction } from "@adapttable/angular";
 import {
-  type AdaptTableFeature,
-  FEATURE_IMPLEMENTATIONS,
-  type RowAction,
-  type RowActionsLayout,
-} from "@adapttable/angular";
-import { coreRowActions } from "@adapttable/angular/adapter";
-import { ɵAdaptRowActionHint as AdaptRowActionHint } from "@adapttable/ng-bootstrap";
+  rowActionsFeature,
+  type RowActionsFeatureOptions,
+} from "@adapttable/angular/adapter";
+import {
+  AdaptRowActions,
+  ɵAdaptRowActionHint as AdaptRowActionHint,
+} from "@adapttable/ng-bootstrap";
 
-/**
- * Options for {@link rowActions}.
- *
- * @public
- */
-export interface RowActionsFeatureOptions<TRow> {
-  /** A strip of buttons (the default), or a menu behind one button. */
-  readonly layout?: RowActionsLayout;
-  /** Ask the host to create a row from the toolbar. */
-  readonly onAddRow?: () => unknown;
-  /** Duplicate a row: adds a Duplicate action. */
-  readonly onDuplicateRow?: (row: TRow) => void;
-  /** Delete a row: adds a Delete action, confirmed unless told not to. */
-  readonly onDeleteRow?: (row: TRow) => void;
-  /** Ask before Delete. Defaults to `true`. */
-  readonly confirmDeleteRow?: boolean;
-}
+export type { RowActionsFeatureOptions };
 
 /**
  * A trailing actions column, and the same actions on each phone card. The
@@ -43,20 +28,9 @@ export function rowActions<TRow>(
   actions: readonly RowAction<TRow>[] = [],
   options: RowActionsFeatureOptions<TRow> = {}
 ): AdaptTableFeature {
-  const base = coreRowActions(actions, {
-    onAddRow: options.onAddRow,
-    onDuplicateRow: options.onDuplicateRow,
-    onDeleteRow: options.onDeleteRow,
-    confirmDeleteRow: options.confirmDeleteRow,
-  });
-  return {
-    ...base,
-    implementations: {
-      [FEATURE_IMPLEMENTATIONS.rowActionHint.id]: AdaptRowActionHint,
-    },
-    apply: (input) => ({
-      ...base.apply?.(input),
-      rowActionsLayout: options.layout,
-    }),
-  };
+  return rowActionsFeature(
+    { buttons: AdaptRowActions, hint: AdaptRowActionHint },
+    actions,
+    options
+  );
 }

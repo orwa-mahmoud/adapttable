@@ -19,8 +19,15 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   without it scrolls sideways on a phone. Add it where a table uses
   `renderCard`, `mobileBreakpoint`, `forceMobile`, `sortByOptions`, a column's
   `mobileLabel` or `hideOnMobile`, or the `cards` mode of `views()`.
+- The search box comes with `search()` from `@adapttable/<kit>/search`. A table
+  without it still answers a search its host sets. Add it to every table that
+  shows the box or passes `searchPlaceholder` or `searchDebounceMs`.
 - Row selection comes with the kit's own `selection()` and `bulkActions()`, from
   `@adapttable/<kit>/selection` and `@adapttable/<kit>/bulk-actions`. Import
   them from the kit, not from `@adapttable/angular/features`.
   `columnSelectionCheckbox()` and `selectionStats()` add no row checkboxes: add
   `selection()` where a table wants both.
+- Row action buttons and menus come with the kit's own `rowActions()` and
+  `rowPinning()`, from `@adapttable/<kit>/row-actions` and
+  `@adapttable/<kit>/row-pinning`. Import `rowPinning()` from the kit, not from
+  `@adapttable/angular/features`. `renderRowActions` needs one of the two.

@@ -114,6 +114,10 @@
       "types": "./dist/types/adapttable-ng-zorro-fit-columns.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-zorro-fit-columns.mjs"
     },
+    "./search": {
+      "types": "./dist/types/adapttable-ng-zorro-search.d.ts",
+      "default": "./dist/fesm2022/adapttable-ng-zorro-search.mjs"
+    },
     "./selection": {
       "types": "./dist/types/adapttable-ng-zorro-selection.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-zorro-selection.mjs"
