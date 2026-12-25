@@ -25,6 +25,7 @@ import {
   declaredReactColumnLayout,
 } from "./columns/reactColumns";
 import { resolveColumns } from "./columns/resolveColumns";
+import { useLayoutNames } from "./columns/useLayoutNames";
 import { useFeatureState } from "./features/providers";
 import { ROW_REORDER } from "./features/rowReorderKey";
 import { useDrawsCards } from "./layout/useDrawsCards";
@@ -75,10 +76,7 @@ export function useTableChrome<TRow>(
     () => resolveColumns(flattened.leaves, props.locale),
     [flattened.leaves, props.locale]
   );
-  const persistedColumnNames =
-    props.columnLayout === undefined
-      ? props.defaultColumnLayout?.names
-      : props.columnLayout.names;
+  const persistedColumnNames = useLayoutNames(props);
   const resolvedColumns = useMemo(
     () => applyReactColumnNames(declaredColumns, persistedColumnNames),
     [declaredColumns, persistedColumnNames]

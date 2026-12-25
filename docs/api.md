@@ -58,7 +58,7 @@ A passed layout is applied by a layout feature. `columnLayout()` from
 `@adapttable/<kit>/column-layout` applies its hidden columns, order, pins and
 widths and draws no control; `columnMenu()`, `resizableColumns()`,
 `fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` and `savedViews()`
-apply it too. A table with none of them reads only the layout's `names`, and
+apply it too. A table with none of them applies none of the layout, and
 says so in development.
 
 Rename persistence is the Columns menu's option: `columnMenu({ onRename })` from

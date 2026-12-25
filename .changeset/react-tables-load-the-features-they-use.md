@@ -13,6 +13,7 @@
 A plain table is smaller: these parts come with a feature, and `standardFeatures()` includes them. `npx @adapttable/cli migrate-v6` adds the features a table uses.
 
 - **Phone cards:** add `cards()` from `@adapttable/<kit>/cards`. It draws the rows as cards on a phone, with the sort choice beside them. Without it the table scrolls sideways there. `renderCard`, `mobileBreakpoint`, `forceMobile`, `sortByOptions` and the `cards` view need it.
+- **Column names:** the `names` of a passed `columnLayout` or `defaultColumnLayout` apply with a feature that owns the layout, as its hidden columns, order, pins and widths do. Add `columnLayout()` from `@adapttable/<kit>/column-layout` to a table that passes names and composes none.
 - **Pinned columns and column groups:** nothing to change. The code that places pinned columns, draws group headers and, in antd, resizes columns now loads with the feature that uses it.
 - **Grouping:** nothing to change for a table that composes `grouping()` or `groupingPanel()`. A table that is given a `groupBy`, or a source that groups, without either says so in development. In antd both come from `@adapttable/antd`; the `grouping()` of `@adapttable/react/features` draws the rows ungrouped there.
 - **Search field:** add `search()` from `@adapttable/<kit>/search`. Without it the toolbar has no search field. `searchPlaceholder`, `searchDebounceMs` and a search in `defaults` need it. Typing draws the field alone until the search runs.
