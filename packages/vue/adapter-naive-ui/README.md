@@ -1,55 +1,85 @@
 # @adapttable/naive-ui
 
+A data table for Naive UI. The table is `NTable`, the phone cards are `NCard`, and the
+fields, buttons, checkboxes and drawers are Naive UI's too, all in your Naive UI theme.
+
+**[Live demo](https://adapttable.orwamahmoud.com/vue/demo/naive-ui/)** · **[Guide](https://adapttable.orwamahmoud.com/vue/naive-ui/)** · **[All features](https://adapttable.orwamahmoud.com/vue/features/)** · **[GitHub](https://github.com/orwa-mahmoud/adapttable)**
+
 <!-- clips: vue/naive-ui tour -->
 
 [![Naive UI data table: a filter narrows the rows, a column is hidden, a group folds, a cell is edited and rows are selected](https://adapttable-media.orwamahmoud.com/vue/naive-ui/tour-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/naive-ui/)
 
 <!-- /clips -->
 
-Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+```bash
+pnpm add @adapttable/naive-ui naive-ui@^2.45.3 vue@^3.5.0
+```
 
-Naive UI controls for the AdaptTable Vue binding. AdaptTable owns table state,
-feature composition and semantic table structure. Naive UI supplies the visible
-controls and their styling.
+With npm, write `npm install` in place of `pnpm add`.
 
-Import the adapter stylesheet alongside the component:
+## Quickstart
 
-```ts
-import { DataTable } from "@adapttable/naive-ui";
+```vue
+<script setup lang="ts">
+import { DataTable, type ColumnDef } from "@adapttable/naive-ui";
+import { standardFeatures } from "@adapttable/naive-ui/preset";
 import "@adapttable/naive-ui/styles.css";
+
+interface Person {
+  id: string;
+  name: string;
+  team: string;
+  budget: number;
+}
+
+const people: Person[] = [
+  { id: "1", name: "Ada Lovelace", team: "Core", budget: 72600 },
+  { id: "2", name: "Grace Hopper", team: "Data", budget: 65300 },
+];
+const columns: ColumnDef<Person>[] = [
+  { key: "name", sortable: true },
+  { key: "team", filter: { type: "select", options: "auto" } },
+  { key: "budget", sortable: true, filter: "numberRange" },
+];
+const features = standardFeatures<Person>({ filters: [] });
+</script>
+
+<template>
+  <DataTable
+    :data="people"
+    :columns="columns"
+    :row-key="(person) => person.id"
+    :features="features"
+  />
+</template>
 ```
 
-## Feature imports
+That is search, sorting, filters with removable chips, a column menu, resizing, CSV
+export, links that reopen the same view, and cards on a phone. `standardFeatures()` is
+that whole set in one import. To ship only what a table uses,
+[import its features one by one](https://adapttable.orwamahmoud.com/vue/features/), such as `filters` from
+`@adapttable/naive-ui/filters`.
 
-Import each factory from its own entry. The base `DataTable` import does not
-load a feature.
-
-```ts
-import { editing } from "@adapttable/naive-ui/editing";
-import { filters } from "@adapttable/naive-ui/filters";
-```
-
-The factories retain their individual signatures, native controls and
-host-owned callbacks. See the [Vue feature guide](https://adapttable.orwamahmoud.com/vue/features/)
-for composition and provider requirements.
+`data` holds rows in memory; `source` takes rows [from a server](https://adapttable.orwamahmoud.com/vue/data-tiers/). The rows
+stay yours: edits, reorders and row actions call your code.
 
 ## See it work
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/naive-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/naive-ui filtering grouping editing columns pivot -->
+<!-- clips: vue/naive-ui filtering editing grouping columns pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![Naive UI data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/vue/naive-ui/filtering-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/naive-ui/filtering/)
 
-**Grouping**: fold the groups and change their order
-
-[![Naive UI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/naive-ui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/naive-ui/grouping/)
-
 **Editing**: double-click a cell, change it, undo it
 
 [![Naive UI data table: a budget and a name are edited in place, and both edits are undone](https://adapttable-media.orwamahmoud.com/vue/naive-ui/editing-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/naive-ui/editing/)
+
+**Grouping**: fold the groups and change their order
+
+[![Naive UI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/naive-ui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/naive-ui/grouping/)
 
 **Columns**: hide a column, show it again, drag another one wider
 
@@ -168,7 +198,7 @@ The drawer mask boundary below also applies to filtering.
 
 ## Editing and grouping
 
-The proposed `editing`, `batch-editing` and `grouping` subpaths add opt-in
+The `editing`, `batch-editing` and `grouping` subpaths add their
 controls. Cell, row and batch editing use `NInput`, `NInputNumber`, `NCheckbox`
 and `NSelect`; Save, Cancel, conflict resolution, rollback, Undo and Redo use
 `NButton`. Group collapse, paging and selection fill the shared group chrome
@@ -206,16 +236,6 @@ validation ARIA attributes and class hooks land on these native inputs. This
 editing select differs from the general compound-select host contract above.
 An open select owns its navigation, selection and first Escape; a second Escape
 cancels the edit and restores the activation button's focus.
-
-## Compatibility
-
-This package requires Vue `^3.5.0` and Naive UI `^2.45.3`.
-
-```sh
-pnpm add @adapttable/naive-ui naive-ui@^2.45.3 vue@^3.5.0
-```
-
-With npm, write `npm install` in place of `pnpm add`.
 
 ## Native control refs
 
@@ -279,10 +299,6 @@ customizable.
 - [Naive UI select](https://www.naiveui.com/en-US/os-theme/components/select)
 - [Naive UI license](https://github.com/tusen-ai/naive-ui/blob/main/LICENSE)
 
-## License
-
-MIT.
-
 ## Navigation and utility controls
 
 Opt in through `bulk-actions`, `cell-navigation`, `export`, `find-in-table`,
@@ -343,3 +359,13 @@ the composer is an `NInput` textarea, and speech language choices use
 `NSelect`. It does not import an AI transport or own approval decisions. The
 `pivot` entry provides a controlled `PivotPanel` with `NSelect` and `NButton`
 controls.
+
+## Documentation
+
+[Getting started](https://adapttable.orwamahmoud.com/vue/getting-started/) · [API](https://adapttable.orwamahmoud.com/vue/api/) · [FAQ](https://adapttable.orwamahmoud.com/faq/)
+
+Requires Node.js **22.12.0 or newer**; packed releases are tested on Node 22.12 and Node 24.
+
+## License
+
+[MIT](https://github.com/orwa-mahmoud/adapttable/blob/main/LICENSE) © [Orwa Mahmoud](https://orwamahmoud.com)
