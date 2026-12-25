@@ -1,6 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
 import {
-  attrsKey,
   eventHandlers,
   isDangerColor,
   useControlRoot,
@@ -110,8 +109,14 @@ const VuesticButton = defineComponent(
  * Vuestic UI's button renders a native `button`; one setup scope owns its DOM ref.
  */
 export function vuesticButton(attrs: Attrs, content: VNodeChild): VNode {
+  const key = attrs.key;
   return h(VuesticButton, {
-    key: attrsKey(attrs),
+    key:
+      typeof key === "string" ||
+      typeof key === "number" ||
+      typeof key === "symbol"
+        ? key
+        : undefined,
     attrs,
     content,
   });

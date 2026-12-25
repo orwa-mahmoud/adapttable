@@ -8,6 +8,12 @@ import {
   type SavedViewsPanelSlots,
 } from "./SavedViewsPanelChrome";
 
+/** The class names a kit's panel slots read. @public */
+export type SavedViewsPanelClassNames = Pick<
+  DataTableClassNames,
+  "viewsRow" | "viewsItem" | "viewsDelete" | "viewsInput"
+>;
+
 /** What a kit's saved views panel takes: the panel's props and class names. @public */
 export interface KitSavedViewsPanelProps extends Omit<
   SavedViewsPanelChromeProps,
@@ -30,7 +36,7 @@ export interface KitSavedViewsPanelProps extends Omit<
 export function createKitSavedViewsPanel<
   TProps extends KitSavedViewsPanelProps,
 >(
-  slotsOf: (names: () => DataTableClassNames) => SavedViewsPanelSlots,
+  slotsOf: (names: () => SavedViewsPanelClassNames) => SavedViewsPanelSlots,
   name = "SavedViewsPanel"
 ) {
   return defineComponent(

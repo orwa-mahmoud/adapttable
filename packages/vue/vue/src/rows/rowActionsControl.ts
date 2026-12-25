@@ -2,8 +2,8 @@
 import type { Direction, RowActionsLayout } from "@adapttable/core";
 import {
   type FeatureRender,
-  featureSlotKey,
   type FeatureSlotKey,
+  featureSlotKey,
   slotRender,
 } from "@adapttable/core/binding";
 import { type Component, h, type VNodeChild } from "vue";

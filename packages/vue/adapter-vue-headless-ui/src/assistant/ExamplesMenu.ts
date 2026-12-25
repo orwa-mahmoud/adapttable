@@ -36,7 +36,7 @@ export const HeadlessExamplesMenu = defineComponent(
     const generation = shallowRef(0);
     watch(
       [
-        active,
+        () => active.value,
         () => props.disabled,
         () => assistantExampleIds(props.items),
         () => props.onSelect,

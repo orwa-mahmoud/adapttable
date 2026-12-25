@@ -1,9 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import {
-  attrsKey,
-  isDangerColor,
-  useControlRoot,
-} from "@adapttable/vue/adapter";
+import { isDangerColor, useControlRoot } from "@adapttable/vue/adapter";
 import { ElButton } from "element-plus";
 import {
   defineComponent,
@@ -75,8 +71,14 @@ export function elementButton(
   content: VNodeChild,
   loading?: () => VNodeChild
 ): VNode {
+  const key = attrs.key;
   return h(ElementButton, {
-    key: attrsKey(attrs),
+    key:
+      typeof key === "string" ||
+      typeof key === "number" ||
+      typeof key === "symbol"
+        ? key
+        : undefined,
     attrs,
     content,
     loading,

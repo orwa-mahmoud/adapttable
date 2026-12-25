@@ -36,9 +36,9 @@ function menuTrigger(props: TableAssistantMenuProps) {
 
 export const ShadcnExamplesMenu = defineComponent(
   (props: TableAssistantMenuProps) => {
-    const { open, draw } = useShortcutsMenu(props);
+    const { open, draw, ticket } = useShortcutsMenu(props);
     return () => {
-      const current = draw() ?? (() => false);
+      const current = ticket();
       const items = props.items.map((item) =>
         h(
           DropdownMenuItem,

@@ -3,12 +3,12 @@ import { Fragment, h, type VNodeChild } from "vue";
 
 import type { Attrs } from "../attrs";
 import type { DataTableClassNames } from "../tableAdapterContracts";
-import type {
-  EditableCellChromeSlots,
-  EditableCellEditorProps,
-  EditableCellModel,
+import {
+  type EditableCellChromeSlots,
+  type EditableCellEditorProps,
+  type EditableCellModel,
+  editableCustomControl,
 } from "./editableCellChrome";
-import { editableCustomControl } from "./editableCellChrome";
 
 /** What a kit draws an editable cell with. @public */
 export interface EditableCellKit<TRow> {

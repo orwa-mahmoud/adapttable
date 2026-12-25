@@ -1,5 +1,6 @@
 import {
   ASSISTANT_MENU_PROPS,
+  assistantExampleIds,
   isComposingKey,
   scheduleTick,
   type TableAssistantMenuProps,
@@ -68,7 +69,12 @@ export const BvnExamplesMenu = defineComponent(
     onScopeDispose(keys.release);
     const release = useKitRelease();
     watch(
-      [active, () => props.disabled, () => props.items, () => props.onSelect],
+      [
+        () => active.value,
+        () => props.disabled,
+        () => assistantExampleIds(props.items),
+        () => props.onSelect,
+      ],
       () => {
         generation++;
         open.value = false;

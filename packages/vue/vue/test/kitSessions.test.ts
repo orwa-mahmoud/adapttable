@@ -1,4 +1,3 @@
-import type { ConfirmHandler, ConfirmRequest } from "@adapttable/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createApp,
@@ -10,25 +9,17 @@ import {
   type VNodeChild,
 } from "vue";
 
-import {
-  type ConfirmContext,
-  mountConfirmHost,
-  useOwnedConfirm,
-} from "../src/actions/ownedConfirm";
 import type { TableAssistantMenuProps } from "../src/adapter";
 import {
   type ShortcutsList,
   useShortcutsList,
 } from "../src/assistant/assistantMenus";
-import { hintsIn } from "../src/controls/controlHint";
-import { createKitButton } from "../src/controls/kitButton";
 import { useMenuTrigger } from "../src/controls/menuTrigger";
 import {
   type SelectTicket,
   useSelectSession,
 } from "../src/controls/selectSession";
 import { type TargetAttrs, useTargetAttrs } from "../src/controls/targetAttrs";
-import { placeBesideAnchor } from "../src/layout/besideAnchor";
 
 const cleanup: (() => void)[] = [];
 afterEach(() => {
@@ -59,68 +50,6 @@ const settle = async () => {
   await nextTick();
   await nextTick();
 };
-
-describe("the confirmations a table owns", () => {
-  const REQUEST: ConfirmRequest = {
-    title: "Delete Ada?",
-    message: "This cannot be undone.",
-    confirmLabel: "Delete",
-    cancelLabel: "Keep",
-    onConfirm: vi.fn(),
-  };
-  function table(context: Partial<ConfirmContext> = {}) {
-    let confirm: ConfirmHandler | undefined;
-    const view = mount(() => {
-      confirm = useOwnedConfirm(
-        () => ({ active: true, ...context }),
-        (request, owner, dialog) => {
-          const host = mountConfirmHost(owner, dialog);
-          dialog.close = host.dispose;
-          host.draw(
-            h("dialog", { open: true }, [
-              request.title,
-              h("button", { onClick: host.dispose }, request.cancelLabel),
-            ])
-          );
-        }
-      );
-      return () => null;
-    });
-    return { ...view, ask: () => confirm?.(REQUEST) };
-  }
-  const dialogs = () => [...document.querySelectorAll("dialog")];
-
-  it("open in the table that asked, and go once they are answered", () => {
-    const container = document.createElement("section");
-    document.body.append(container);
-    const { ask } = table({ container });
-    ask();
-    expect(dialogs()).toHaveLength(1);
-    expect(container.contains(dialogs()[0] ?? null)).toBe(true);
-    expect(dialogs()[0]?.textContent).toContain("Delete Ada?");
-    dialogs()[0]?.querySelector("button")?.click();
-    expect(dialogs()).toHaveLength(0);
-    expect(container.childElementCount).toBe(0);
-  });
-
-  it("close with their table, and leave another table's alone", async () => {
-    const first = table();
-    const second = table();
-    first.ask();
-    second.ask();
-    expect(dialogs()).toHaveLength(2);
-    first.shown.value = false;
-    await settle();
-    expect(dialogs()).toHaveLength(1);
-    second.unmount();
-    expect(dialogs()).toHaveLength(0);
-  });
-
-  it("do not open for a table that is put away", () => {
-    table({ active: false }).ask();
-    expect(dialogs()).toHaveLength(0);
-  });
-});
 
 describe("a library's select", () => {
   function select() {
@@ -315,38 +244,6 @@ describe("a control drawn with a library's component", () => {
     expect(own).toHaveBeenLastCalledWith(null);
   });
 
-  it("keeps a kit's own marks off the library's button", async () => {
-    const Library = defineComponent({
-      setup:
-        (_props, { slots }) =>
-        () =>
-          h("button", slots.default?.()),
-    });
-    const button = createKitButton(
-      "PlainButton",
-      ({ attrs, nativeAttrs, type, control, content }) =>
-        h(
-          Library,
-          { ...nativeAttrs, type, class: attrs.tone, ref: control },
-          { default: content }
-        )
-    );
-    const own = vi.fn();
-    const { host } = mount(() => () => [
-      button({ ref: own, tone: "primary", text: true, title: "Save" }, "Save"),
-      button({ type: "submit", key: "send" }, "Send"),
-    ]);
-    await settle();
-    const [save, send] = host.querySelectorAll("button");
-    expect(save?.type).toBe("button");
-    expect(save?.className).toBe("primary");
-    expect(save?.title).toBe("Save");
-    expect(save?.hasAttribute("tone")).toBe(false);
-    expect(save?.hasAttribute("text")).toBe(false);
-    expect(own).toHaveBeenCalledExactlyOnceWith(save);
-    expect(send?.type).toBe("submit");
-  });
-
   it("gives a menu's button the focus back while it is on the page", () => {
     const { setTrigger, returnToTrigger } = useMenuTrigger();
     const button = document.createElement("button");
@@ -358,65 +255,5 @@ describe("a control drawn with a library's component", () => {
     button.remove();
     returnToTrigger();
     expect(document.activeElement).toBe(document.body);
-  });
-});
-
-describe("a control's hint in a kit's tooltip", () => {
-  const withHint = hintsIn(({ text }, control) =>
-    h("span", { "data-hint": text }, [control()])
-  );
-  const drawn = (hint: Parameters<typeof withHint>[0]) => {
-    const { host } = mount(
-      () => () => withHint(hint, (attrs) => h("button", attrs))
-    );
-    return {
-      hint: host.querySelector("[data-hint]"),
-      button: host.querySelector("button")!,
-    };
-  };
-
-  it("describes the control only where it says more than its name", () => {
-    const same = drawn({ text: "Save", name: "Save" });
-    expect(same.hint).not.toBeNull();
-    expect(same.button.hasAttribute("aria-description")).toBe(false);
-    const more = drawn({ text: "Save every row", name: "Save" });
-    expect(more.button.getAttribute("aria-description")).toBe("Save every row");
-  });
-
-  it("is the browser's own on a disabled control, and none without a text", () => {
-    const disabled = drawn({ text: "Save", name: "Save", disabled: true });
-    expect(disabled.hint).toBeNull();
-    expect(disabled.button.title).toBe("Save");
-    const none = drawn({ text: undefined, name: "Save" });
-    expect(none.hint).toBeNull();
-    expect(none.button.title).toBe("");
-  });
-});
-
-describe("a surface beside its anchor", () => {
-  function place(top: number, dir: "ltr" | "rtl", height = 100) {
-    const panel = document.createElement("div");
-    const anchor = document.createElement("button");
-    document.body.append(anchor, panel);
-    anchor.getBoundingClientRect = () => new DOMRect(200, top, 40, 20);
-    panel.getBoundingClientRect = () => new DOMRect(0, 0, 100, height);
-    const room = vi.fn();
-    placeBesideAnchor(panel, anchor, dir, "start", room);
-    return { panel, room };
-  }
-
-  it("opens under it, or above where there is no room below", () => {
-    expect(place(100, "ltr").panel.style.top).toBe("124px");
-    // The window is 768 px tall.
-    const above = place(700, "ltr", 300);
-    expect(above.panel.style.top).toBe("396px");
-    expect(above.room).toHaveBeenCalledWith(
-      expect.objectContaining({ maxHeight: 560, anchorWidth: 40 })
-    );
-  });
-
-  it("is held to the edge its direction starts at", () => {
-    expect(place(100, "ltr").panel.style.left).toBe("200px");
-    expect(place(100, "rtl").panel.style.left).toBe("140px");
   });
 });

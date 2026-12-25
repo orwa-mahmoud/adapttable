@@ -15,7 +15,6 @@ import {
   FULLSCREEN_MODEL,
   keepTableControls,
   keptAttrs,
-  kitTableOptions,
   renderRequiredSlot,
   rowActionsControlKey,
   TABLE_PROP_DEFAULTS,
@@ -23,6 +22,7 @@ import {
   useDataTableShell,
   useHostSlots,
   useTableSurface,
+  withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 import { VDefaultsProvider } from "vuetify/components/VDefaultsProvider";
@@ -54,12 +54,20 @@ const slots = defineSlots<DataTableSlots<TRow>>();
 const { card, footer } = useHostSlots(slots);
 const kit = useVuetifyLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
-  kitTableOptions(props, {
-    footer: footer.value,
-    confirm: defaultConfirm,
-    environment: kit.value,
-    emit,
-  })
+  withKitEnvironment(
+    {
+      ...props,
+      footer: footer.value,
+      confirm: props.confirm ?? defaultConfirm,
+      onDensityChange: (density: TableDensity) => {
+        props.onDensityChange?.(density);
+        emit("update:density", density);
+      },
+      onColumnLayoutChange: (layout: ColumnLayoutState) =>
+        emit("update:columnLayout", layout),
+    },
+    kit.value
+  )
 );
 const { table } = shell;
 const names = keptAttrs(() => props.classNames ?? {});

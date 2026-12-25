@@ -1,13 +1,27 @@
-import type { ConfirmHandler, ConfirmRequest } from "@adapttable/vue";
+import type { ConfirmHandler } from "@adapttable/vue";
 import {
-  type ConfirmContext,
-  mountConfirmHost,
-  useOwnedConfirm,
-} from "@adapttable/vue/adapter";
-import { defineComponent, h, shallowRef } from "vue";
+  type AppContext,
+  defineComponent,
+  h,
+  onDeactivated,
+  onScopeDispose,
+  render,
+  shallowRef,
+} from "vue";
 
 import { vuesticButton } from "./controls/button";
 import { VuesticDialog } from "./overlays/VuesticDialog";
+
+interface ConfirmContext {
+  readonly active: boolean;
+  readonly appContext?: AppContext | null;
+  readonly container?: HTMLElement;
+  readonly dir?: "ltr" | "rtl";
+}
+type ConfirmRequest = Parameters<ConfirmHandler>[0];
+interface OwnedDialog {
+  close?: () => void;
+}
 
 /** One confirmation in a Vuestic UI modal, removed once its closing motion ends. */
 const VuesticConfirmDialog = defineComponent(
@@ -76,25 +90,46 @@ const VuesticConfirmDialog = defineComponent(
  * host app's context so its Vuestic UI configuration applies. Each table
  * closes only the dialogs it opened when it is deactivated or unmounted.
  */
-export const useVuesticConfirm = (
+export function useVuesticConfirm(
   context: () => ConfirmContext
-): ConfirmHandler =>
-  useOwnedConfirm(context, (request, owner, dialog) => {
-    const { element, draw, dispose } = mountConfirmHost(owner, dialog);
-    draw(
-      h(VuesticConfirmDialog, {
-        request,
-        dir: owner.dir,
-        container: element,
-        register: (close: () => void) => {
-          dialog.close = () => {
-            close();
-            // A dialog inside the table leaves the document with it, where a
-            // closing motion never ends.
-            if (!element.isConnected || owner.container) dispose();
-          };
-        },
-        onClosed: dispose,
-      })
-    );
-  });
+): ConfirmHandler {
+  let dialogs: Set<OwnedDialog> | undefined;
+  const closeOwned = () => {
+    for (const dialog of dialogs ?? []) dialog.close?.();
+  };
+  onDeactivated(closeOwned);
+  onScopeDispose(closeOwned);
+  return (request) => {
+    const owner = context();
+    if (!owner.active || typeof window === "undefined") return;
+    const dialog: OwnedDialog = {};
+    dialogs ??= new Set();
+    dialogs.add(dialog);
+    const host = document.createElement("div");
+    (owner.container ?? document.body).append(host);
+    let removed = false;
+    const remove = () => {
+      if (removed) return;
+      removed = true;
+      dialogs?.delete(dialog);
+      render(null, host);
+      host.remove();
+    };
+    const vnode = h(VuesticConfirmDialog, {
+      request,
+      dir: owner.dir,
+      container: host,
+      register: (close: () => void) => {
+        dialog.close = () => {
+          close();
+          // A dialog inside the table leaves the document with it, where a
+          // closing motion never ends.
+          if (!host.isConnected || owner.container) remove();
+        };
+      },
+      onClosed: remove,
+    });
+    vnode.appContext = owner.appContext ?? null;
+    render(vnode, host);
+  };
+}

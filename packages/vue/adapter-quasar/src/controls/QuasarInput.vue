@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { QInput } from "quasar";
-import { shallowRef } from "vue";
+import { QInput, type QInputProps } from "quasar";
+import { computed, shallowRef, useId } from "vue";
 
-import { useQuasarField } from "./fieldAttrs";
+import { quasarFieldAttrs, useQuasarControlRef } from "./controlAttrs";
 import { useQuasarPresentation } from "./presentation";
 import type { QuasarInputControl } from "./types";
 
@@ -17,7 +17,26 @@ defineSlots<{
   prepend?: () => unknown;
 }>();
 const input = shallowRef<InstanceType<typeof QInput> | null>(null);
-const attrs = useQuasarField(input, props);
+const id = `adapttable-quasar-${useId()}`;
+const attrs = computed(() => {
+  const {
+    class: className,
+    style,
+    ...rest
+  } = quasarFieldAttrs(props.control.attrs);
+  return {
+    for: id,
+    ...rest,
+    "aria-label": props.control.label,
+    inputClass: [className, props.className],
+    inputStyle: style as QInputProps["inputStyle"],
+  };
+});
+useQuasarControlRef(
+  () => input.value?.nativeEl ?? null,
+  () => props.control.attrs,
+  () => props.control.focusRef
+);
 const { presentation, update } = useQuasarPresentation(
   () => props.control.value,
   (value) => props.control.onChange(value)

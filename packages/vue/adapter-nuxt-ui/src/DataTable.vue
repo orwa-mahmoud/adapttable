@@ -14,7 +14,6 @@ import {
   GROUP_ROW,
   keepTableControls,
   keptAttrs,
-  kitTableOptions,
   mergeVueAttrs,
   provideDataTableClassNames,
   renderRequiredSlot,
@@ -26,6 +25,7 @@ import {
   useDataTableShell,
   useHostSlots,
   useTableSurface,
+  withKitEnvironment,
 } from "@adapttable/vue/adapter";
 import UApp from "@nuxt/ui/components/App.vue";
 import { h } from "vue";
@@ -77,12 +77,20 @@ const slots = defineSlots<DataTableSlots<TRow>>();
 const { card, footer } = useHostSlots(slots);
 const kit = useNuxtLibrary(() => props.features);
 const shell = useDataTableShell<TRow>(() =>
-  kitTableOptions(props, {
-    footer: footer.value,
-    confirm: defaultConfirm,
-    environment: kit.value,
-    emit,
-  })
+  withKitEnvironment(
+    {
+      ...props,
+      footer: footer.value,
+      confirm: props.confirm ?? defaultConfirm,
+      onDensityChange: (density: TableDensity) => {
+        props.onDensityChange?.(density);
+        emit("update:density", density);
+      },
+      onColumnLayoutChange: (layout: ColumnLayoutState) =>
+        emit("update:columnLayout", layout),
+    },
+    kit.value
+  )
 );
 const names = keptAttrs(() => props.classNames ?? {});
 const fullscreen = shell.state.get(FULLSCREEN_MODEL);

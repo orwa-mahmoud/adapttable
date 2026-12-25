@@ -1,19 +1,35 @@
-import type { ConfirmHandler, ConfirmRequest } from "@adapttable/vue";
-import {
-  type ConfirmContext,
-  mountConfirmHost,
-  useOwnedConfirm,
-} from "@adapttable/vue/adapter";
+import type { ConfirmHandler } from "@adapttable/vue";
 import {
   DialogCloseTrigger,
   DialogDescription,
   DialogRoot,
   DialogTitle,
 } from "@ark-ui/vue";
-import { defineComponent, h, type PropType, shallowRef } from "vue";
+import {
+  type AppContext,
+  defineComponent,
+  h,
+  onDeactivated,
+  onScopeDispose,
+  type PropType,
+  render,
+  shallowRef,
+} from "vue";
 
 import { arkButton } from "./controls/basic";
 import { arkDialogLayer, OVERLAY_PRESENCE } from "./controls/dialog";
+
+type ConfirmRequest = Parameters<ConfirmHandler>[0];
+
+interface ConfirmContext {
+  readonly active: boolean;
+  readonly appContext?: AppContext | null;
+  readonly container?: HTMLElement;
+  readonly dir?: "ltr" | "rtl";
+}
+interface OwnedDialog {
+  close?: () => void;
+}
 
 /** One confirmation in an Ark UI alert dialog, removed once its closing motion ends. */
 const ArkConfirmDialog = defineComponent(
@@ -127,26 +143,46 @@ const ArkConfirmDialog = defineComponent(
  * its own, in the app context of the table that asked, so it needs nothing
  * from the page. Each table closes only the dialogs it opened.
  */
-export const useArkConfirm = (context: () => ConfirmContext): ConfirmHandler =>
-  useOwnedConfirm(context, (request, owner, dialog) => {
-    const opener = document.activeElement;
-    const { element, draw, dispose } = mountConfirmHost(owner, dialog);
-    element.className = "adapttable-ark-ui-confirm-host";
-    draw(
-      h(ArkConfirmDialog, {
-        request,
-        dir: owner.dir,
-        host: element,
-        opener,
-        register: (close: () => void) => {
-          // A table that leaves the page takes its dialog with it at once,
-          // where a closing motion would never end.
-          dialog.close = () => {
-            close();
-            dispose();
-          };
-        },
-        onClosed: dispose,
-      })
-    );
-  });
+export function useArkConfirm(context: () => ConfirmContext): ConfirmHandler {
+  let dialogs: Set<OwnedDialog> | undefined;
+  const closeOwned = () => {
+    for (const dialog of dialogs ?? []) dialog.close?.();
+  };
+  onDeactivated(closeOwned);
+  onScopeDispose(closeOwned);
+  return (request) => {
+    const owner = context();
+    if (!owner.active || typeof window === "undefined") return;
+    const dialog: OwnedDialog = {};
+    const host = document.createElement("div");
+    host.className = "adapttable-ark-ui-confirm-host";
+    (owner.container ?? document.body).append(host);
+    dialogs ??= new Set();
+    dialogs.add(dialog);
+    let disposed = false;
+    const dispose = () => {
+      if (disposed) return;
+      disposed = true;
+      dialogs?.delete(dialog);
+      render(null, host);
+      host.remove();
+    };
+    const vnode = h(ArkConfirmDialog, {
+      request,
+      dir: owner.dir,
+      host,
+      opener: document.activeElement,
+      register: (close: () => void) => {
+        // A table that leaves the page takes its dialog with it at once,
+        // where a closing motion would never end.
+        dialog.close = () => {
+          close();
+          dispose();
+        };
+      },
+      onClosed: dispose,
+    });
+    vnode.appContext = owner.appContext ?? null;
+    render(vnode, host);
+  };
+}

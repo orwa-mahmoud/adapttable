@@ -1,4 +1,5 @@
 import {
+  assistantExampleIds,
   scheduleTick,
   type TableAssistantMenuProps,
   useScopeActivity,
@@ -20,7 +21,12 @@ export const NativeExamplesMenu = defineComponent(
       if (restore && active.value && !props.disabled) trigger.value?.focus();
     };
     watch(
-      [active, () => props.disabled, () => props.onSelect, () => props.items],
+      [
+        () => active.value,
+        () => props.disabled,
+        () => assistantExampleIds(props.items),
+        () => props.onSelect,
+      ],
       () => {
         generation.value += 1;
         close();

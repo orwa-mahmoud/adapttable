@@ -1,5 +1,6 @@
 import {
   ASSISTANT_MENU_PROPS,
+  assistantExampleIds,
   isComposingKey,
   type TableAssistantMenuProps,
   useFullscreenContainer,
@@ -42,7 +43,12 @@ export const ElementExamplesMenu = defineComponent(
     const open = shallowRef(false);
     let generation = 0;
     watch(
-      [active, () => props.disabled, () => props.items, () => props.onSelect],
+      [
+        () => active.value,
+        () => props.disabled,
+        () => assistantExampleIds(props.items),
+        () => props.onSelect,
+      ],
       () => {
         generation++;
         dropdown.value?.handleClose();
