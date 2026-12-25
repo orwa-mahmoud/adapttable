@@ -1,8 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { useRef } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { KEYED_WINDOW_RENDER } from "../virtual/windowForwards";
 import {
+  extendFeature,
   FeatureProviders,
   FeatureSlot,
   useFeatureSlotFilled,
@@ -72,6 +74,11 @@ describe("virtualize fills the keyed window", () => {
     expect(screen.getByTestId("window")).toHaveTextContent("empty:0,1,2:0/0");
   });
 
+  it("fills it from a feature of the kit's own that takes the window alone", () => {
+    mount([extendFeature({ id: "kit-window" }, [KEYED_WINDOW_RENDER])]);
+    expect(screen.getByTestId("window")).toHaveTextContent("filled:0,1,2:0/0");
+  });
+
   it("carries the windowing knobs the factory was given", () => {
     const feature = virtualize({
       estimateRowSize: 72,
@@ -124,6 +131,99 @@ describe("a keyed window over a card list", () => {
       "data-scroll",
       "function"
     );
+  });
+});
+
+describe("a windowed card list, two cards to a line", () => {
+  const LINE = 100;
+  const BOX = 400;
+  const CARDS = Array.from({ length: 21 }, (_, index) => ({
+    key: `card ${String(index)}`,
+  }));
+  const LINES = Math.ceil(CARDS.length / 2);
+
+  // What a browser would have laid out, which jsdom does not.
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(BOX);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(400);
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(BOX);
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(
+      LINES * LINE
+    );
+    const real = globalThis.getComputedStyle;
+    vi.spyOn(globalThis, "getComputedStyle").mockImplementation((target) =>
+      target.matches('[data-adapttable-part="cards"]')
+        ? ({
+            display: "grid",
+            gridTemplateColumns: "200px 200px",
+            rowGap: "0px",
+          } as CSSStyleDeclaration)
+        : real(target)
+    );
+    Element.prototype.scrollTo = function (this: Element, options) {
+      if (typeof options === "object") this.scrollTop = options.top ?? 0;
+    };
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(Element.prototype, "scrollTo");
+  });
+
+  function Box({ onEndReached }: { readonly onEndReached: () => void }) {
+    const box = useRef<HTMLDivElement | null>(null);
+    return (
+      <div ref={box} data-testid="box">
+        <FeatureSlot
+          slot={KEYED_WINDOW}
+          props={{
+            keys: [],
+            cards: CARDS,
+            enabled: true,
+            estimateSize: LINE,
+            overscan: 0,
+            listRoot: box,
+            getScrollElement: () => box.current,
+            onEndReached,
+            children: (window) => (
+              <div data-adapttable-part="cards">
+                {window.indices.map((index) => (
+                  <p key={index}>{CARDS[index]!.key}</p>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => window.scrollToIndex?.(CARDS.length - 1)}
+                >
+                  Last
+                </button>
+              </div>
+            ),
+          }}
+        />
+      </div>
+    );
+  }
+
+  it("scrolls to a card by its own place, and asks for more at the last one", () => {
+    const onEndReached = vi.fn();
+    render(
+      <FeatureProviders
+        props={applyTableFeatures({ features: [virtualize()] })}
+      >
+        <Box onEndReached={onEndReached} />
+      </FeatureProviders>
+    );
+    expect(screen.getByText("card 0")).toBeInTheDocument();
+    expect(screen.queryByText("card 20")).toBeNull();
+    expect(onEndReached).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Last" }));
+    const box = screen.getByTestId("box");
+    expect(box.scrollTop).toBe(LINES * LINE - BOX);
+    fireEvent.scroll(box);
+    expect(screen.getByText("card 20")).toBeInTheDocument();
+    expect(screen.queryByText("card 0")).toBeNull();
+    // The last line holds one card: the end is counted in cards, not lines.
+    expect(onEndReached).toHaveBeenCalled();
   });
 });
 

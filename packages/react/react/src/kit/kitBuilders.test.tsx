@@ -19,6 +19,7 @@ import type { ColumnDef } from "../columnDef";
 import { extraRows, pinnedSummaryRows } from "../features/factories";
 import type { GroupingExtras } from "../features/grouping";
 import { rowActions } from "../features/row-actions";
+import { virtualize } from "../features/virtualize";
 import { aggregate } from "../index";
 import {
   bulkActions,
@@ -532,6 +533,64 @@ describe("a phone's cards", () => {
     expect(onRowEdit).toHaveBeenCalledExactlyOnceWith(ROWS[0], {
       name: "Augusta",
     });
+  });
+
+  it("bring a match far down a windowed list into view, notes and all", () => {
+    const CARD = 40;
+    // What a browser would have laid out, which jsdom does not.
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(
+      function (this: HTMLElement) {
+        return this.matches("li") ? CARD : 400;
+      }
+    );
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(320);
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(400);
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(1e6);
+    Element.prototype.scrollTo = function (this: Element, options) {
+      if (typeof options === "object") this.scrollTop = options.top ?? 0;
+    };
+    try {
+      const many = Array.from({ length: 200 }, (_, index) => ({
+        ...ROWS[0]!,
+        id: String(index),
+        name: `Person ${String(index)}`,
+      }));
+      phone({
+        rows: many,
+        endless: many.length,
+        maxHeight: 400,
+        estimateCardSize: CARD,
+        features: [
+          virtualize(),
+          findInTable(),
+          extraRows([
+            {
+              key: "note",
+              kind: "fullWidth",
+              beforeRowId: "1",
+              render: () => "On leave",
+            },
+          ]),
+        ],
+      });
+      const cards = part("cards")!;
+      const at = (text: string) => cards.textContent!.indexOf(text);
+      expect(at("Person 0")).toBeGreaterThan(-1);
+      expect(at("On leave")).toBeGreaterThan(at("Person 0"));
+      expect(at("Person 1")).toBeGreaterThan(at("On leave"));
+      expect(screen.queryByText("Person 150")).toBeNull();
+
+      fireEvent.click(button(labels.findInTable));
+      fireEvent.change(part("find-input")!, {
+        target: { value: "Person 150" },
+      });
+      fireEvent.scroll(cards.parentElement!);
+      expect(screen.getByText("Person 150")).toBeInTheDocument();
+      expect(screen.queryByText("Person 0")).toBeNull();
+    } finally {
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(Element.prototype, "scrollTo");
+    }
   });
 
   it("end with the totals the columns have, each under its name", () => {

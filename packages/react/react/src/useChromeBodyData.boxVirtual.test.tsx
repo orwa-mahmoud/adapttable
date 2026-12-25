@@ -32,7 +32,7 @@ import { useFrontendData } from "./source/useFrontendData";
 import { createMemoryAdapter } from "./url/adapter";
 import { useTableChrome } from "./useTableChrome";
 import type { ChromeBodyData } from "./virtual/chromeBodyShared";
-import { useVirtualChromeBodyData } from "./virtual/useVirtualChromeBodyData";
+import { useVirtualChromeBodyData } from "./virtual/windowForwards";
 
 function renderLiveBody<TRow>(
   features: readonly TableFeature<TRow>[],
