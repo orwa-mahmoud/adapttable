@@ -34,7 +34,6 @@ export function refreshBarTests(
           [source]="source"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
         />
       `,
     })

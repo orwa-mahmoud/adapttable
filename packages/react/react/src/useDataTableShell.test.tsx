@@ -25,6 +25,7 @@ import { rowActions } from "./features/row-actions";
 import { rowPinning } from "./features/row-pinning";
 import { rowReorder } from "./features/row-reorder";
 import { applyTableFeatures, type TableFeature } from "./features/tableFeature";
+import { urlState } from "./features/url-state";
 import { virtualize } from "./features/virtualize";
 import { useFrontendData } from "./source/useFrontendData";
 import { useServerData } from "./source/useServerData";
@@ -70,7 +71,6 @@ function renderLiveShell(
     data: ROWS,
     columns,
     rowKey,
-    urlSync: false,
     ...extra,
   });
   return renderShellWith(props, renderForm);
@@ -216,7 +216,6 @@ function renderDensityShell(initial: DensityHarnessProps = {}) {
       data: ROWS,
       columns,
       rowKey,
-      urlSync: false,
       ...control,
     });
     return (
@@ -258,10 +257,7 @@ describe("useDataTableShell", () => {
     const props = applyTableFeatures({ features: [rowReorder(vi.fn())] });
     const { result } = renderHook(
       () =>
-        useDataTableShell(
-          { data: ROWS, columns, rowKey, urlSync: false, ...props },
-          noForm
-        ),
+        useDataTableShell({ data: ROWS, columns, rowKey, ...props }, noForm),
       {
         wrapper: ({ children }: { children: ReactNode }) => (
           <FeatureProviders props={props}>{children}</FeatureProviders>
@@ -273,7 +269,7 @@ describe("useDataTableShell", () => {
 
   it("does not arm row reorder without the feature", () => {
     const { result } = renderHook(() =>
-      useDataTableShell({ data: ROWS, columns, rowKey, urlSync: false }, noForm)
+      useDataTableShell({ data: ROWS, columns, rowKey }, noForm)
     );
     expect(result.current.hasRowReorder).toBe(false);
   });
@@ -367,10 +363,7 @@ describe("useDataTableShell", () => {
   it("passes hand-drawn JSX filters through untouched", () => {
     const jsx = <div>custom</div>;
     const { result } = renderHook(() =>
-      useDataTableShell(
-        { data: ROWS, columns, rowKey, urlSync: false, filters: jsx },
-        noForm
-      )
+      useDataTableShell({ data: ROWS, columns, rowKey, filters: jsx }, noForm)
     );
     expect(result.current.filtersNode).toBe(jsx);
   });
@@ -399,7 +392,6 @@ describe("useDataTableShell", () => {
           data: ROWS,
           columns,
           rowKey,
-          urlSync: false,
           rowActions: [{ key: "x", label: "X", onClick: vi.fn() }],
           rowActionsLayout: "menu",
           renderRowActions,
@@ -417,11 +409,10 @@ describe("useDataTableShell", () => {
     const adapter = createMemoryAdapter("");
     const onPinnedRowIdsChange = vi.fn();
     const props = applyTableFeatures({
-      features: [rowPinning({ onPinnedRowIdsChange })],
+      features: [urlState({ adapter }), rowPinning({ onPinnedRowIdsChange })],
       data: ROWS,
       columns,
       rowKey,
-      urlAdapter: adapter,
       onPinnedRowIdsChange,
     });
     const view = renderShellWith(props);
@@ -440,6 +431,7 @@ describe("useDataTableShell", () => {
     const onPinnedRowIdsChange = vi.fn();
     const props = applyTableFeatures({
       features: [
+        urlState({ adapter }),
         rowPinning({
           pinnedRowIds: { top: ["b"], bottom: [] },
           onPinnedRowIdsChange,
@@ -448,7 +440,6 @@ describe("useDataTableShell", () => {
       data: ROWS,
       columns,
       rowKey,
-      urlAdapter: adapter,
       pinnedRowIds: { top: ["b"], bottom: [] },
       onPinnedRowIdsChange,
     });
@@ -481,7 +472,7 @@ describe("useDataTableShell", () => {
       pinnedSummaryBottom: [],
     };
     const { result } = renderHook(() =>
-      useDataTableShell({ data: ROWS, columns, rowKey, urlSync: false }, noForm)
+      useDataTableShell({ data: ROWS, columns, rowKey }, noForm)
     );
     const view = finishDataTableShell(result.current, body);
     expect(view.tableProps.rowEntries).toHaveLength(1);
@@ -502,10 +493,8 @@ describe("useDataTableShell", () => {
           }),
           columns,
           rowKey,
-          urlSync: false,
           loading: false,
           locale: "en",
-          urlKey: "t",
           stickyHeader: true,
           stickyTop: 12,
           maxHeight: 400,
@@ -528,7 +517,6 @@ describe("useDataTableShell", () => {
   it("forwards onViewChange and prefetch", () => {
     const onViewChange = vi.fn();
     const prefetch = vi.fn();
-    const adapter = createMemoryAdapter("");
     const { result } = renderHook(() =>
       useDataTableShell(
         {
@@ -537,7 +525,6 @@ describe("useDataTableShell", () => {
           prefetch,
           columns,
           rowKey,
-          urlAdapter: adapter,
         },
         noForm
       )
@@ -572,7 +559,6 @@ describe("useDataTableShell", () => {
               data: ROWS,
               columns,
               rowKey,
-              urlAdapter: createMemoryAdapter(""),
               paginationMode: "auto",
               ...extra,
             },
@@ -591,14 +577,12 @@ describe("useDataTableShell", () => {
   });
 
   it("forwards defaults and paginationMode into the resolved source", () => {
-    const adapter = createMemoryAdapter("");
     const { result } = renderHook(() =>
       useDataTableShell(
         {
           data: ROWS,
           columns,
           rowKey,
-          urlAdapter: adapter,
           defaults: { limit: 1, sortLevels: [{ key: "name", dir: "asc" }] },
           paginationMode: "infinite",
         },
@@ -616,13 +600,11 @@ describe("useDataTableShell", () => {
     resetDevWarnings();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
-      const adapter = createMemoryAdapter("");
       const props = applyTableFeatures({
         features: [virtualize()],
         data: ROWS,
         columns,
         rowKey,
-        urlAdapter: adapter,
         paginationMode: "paged" as const,
       });
       function Probe() {
@@ -648,29 +630,22 @@ describe("useDataTableShell", () => {
   it("forwards error into the resolved source", () => {
     const boom = new Error("boom");
     const { result } = renderHook(() =>
-      useDataTableShell(
-        { data: ROWS, columns, rowKey, urlSync: false, error: boom },
-        noForm
-      )
+      useDataTableShell({ data: ROWS, columns, rowKey, error: boom }, noForm)
     );
     expect(result.current.source.error).toBe(boom);
   });
 
-  it("covers a prebuilt source and a live URL adapter", () => {
-    const adapter = createMemoryAdapter("");
+  it("takes a prebuilt source as it is", () => {
     const { result } = renderHook(() => {
       const source = useFrontendData({ data: ROWS, columns });
-      return useDataTableShell(
-        { source, columns, rowKey, urlAdapter: adapter, urlKey: "p" },
-        noForm
-      );
+      return useDataTableShell({ source, columns, rowKey }, noForm);
     });
     expect(result.current.source.rows).toHaveLength(2);
   });
 
   it("suppresses the virtual window and load-more when off", () => {
     const { result } = renderHook(() =>
-      useDataTableShell({ data: ROWS, columns, rowKey, urlSync: false }, noForm)
+      useDataTableShell({ data: ROWS, columns, rowKey }, noForm)
     );
     expect(result.current.canLoadMore).toBe(false);
     expect(result.current.tableProps.rowEntries).toBeUndefined();
@@ -813,7 +788,6 @@ describe("the editing row universe survives the gates", () => {
       data: many,
       columns,
       rowKey,
-      urlSync: false,
       paginationMode: "paged" as const,
       defaults: { limit: 5 },
     });
@@ -831,7 +805,6 @@ describe("the editing row universe survives the gates", () => {
       data: ROWS,
       columns,
       rowKey,
-      urlSync: false,
     });
     const view = renderShellWith(props);
 
@@ -856,7 +829,6 @@ describe("savedViews owns the column layout it restores", () => {
         { key: "note", accessor: () => "" },
       ],
       rowKey,
-      urlSync: false,
       defaultColumnLayout: { hidden: ["note"] },
     });
     const view = renderShellWith(props);
@@ -1020,7 +992,6 @@ describe("a render that changes nothing about the columns", () => {
       data: ROWS,
       columns,
       rowKey,
-      urlSync: false,
     });
     const seen: unknown[] = [];
     function Probe() {

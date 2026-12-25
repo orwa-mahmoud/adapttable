@@ -182,7 +182,6 @@ const EXPORT_COLUMNS: ColumnDef<ExportCity>[] = [
     [defaults]="{ limit: 2, page: page() }"
     [defaultColumnLayout]="{ hidden: hidden() }"
     [summaryRow]="summary()"
-    [urlSync]="false"
     [forceMobile]="false"
   />`,
 })
@@ -329,7 +328,6 @@ it.each(["nested", "parent-id"] as const)(
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [defaults]="defaults"
           [features]="features()"

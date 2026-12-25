@@ -45,7 +45,7 @@ export function expandToggleSingleTests(
             data={ROWS}
             columns={columns}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             forceMobile={false}
             features={[
               rowDetail<Row>((row) => <div>Detail for {row.name}</div>),
@@ -67,7 +67,7 @@ export function expandToggleSingleTests(
             data={ROWS}
             columns={columns}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             forceMobile={false}
             features={[
               rowDetail<Row>((row) => <div>Detail for {row.name}</div>),

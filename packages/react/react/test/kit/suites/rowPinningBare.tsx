@@ -3,6 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import { type ColumnDef, createMemoryAdapter } from "@adapttable/react";
+import { urlState } from "@adapttable/react/features";
 import { fireEvent, screen } from "@testing-library/react";
 import { expect } from "vitest";
 
@@ -54,9 +55,9 @@ export function rowPinningBareTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlAdapter={adapter}
+
             forceMobile={false}
-            features={[rowPinning()]}
+            features={[urlState({ adapter }), rowPinning()]}
           />
         );
 
@@ -79,9 +80,12 @@ export function rowPinningBareTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlAdapter={createMemoryAdapter("rowPin=2:top")}
+
             forceMobile={false}
-            features={[rowPinning()]}
+            features={[
+              urlState({ adapter: createMemoryAdapter("rowPin=2:top") }),
+              rowPinning(),
+            ]}
           />
         );
 
@@ -94,7 +98,7 @@ export function rowPinningBareTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             forceMobile={false}
             features={[rowPinning(), grouping("team")]}
           />
@@ -112,7 +116,7 @@ export function rowPinningBareTests(
             ]}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             forceMobile={false}
             features={[
               rowPinning({ pinnedRowIds: { top: ["2"], bottom: [] } }),
@@ -135,7 +139,7 @@ export function rowPinningBareTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             forceMobile={false}
             features={[rowPinning()]}
           />

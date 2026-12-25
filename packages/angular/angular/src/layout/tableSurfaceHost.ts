@@ -20,6 +20,7 @@ import {
   featureOptionsOf,
   flattenColumns,
   type GridFocus,
+  type groupedHeader,
   type GroupHeaderSlots,
   injectDataTable,
   injectTableDataLean,
@@ -64,8 +65,8 @@ import {
   cellSpanMark,
   type ChromeBodySlot,
   chromeRenderModel,
-  desktopBodySlots,
   desktopDetailMeasureRef,
+  desktopFlatBodySlots,
   desktopRowMeasureRef,
   type DesktopRowWiringArgs,
   desktopStickyPlan,
@@ -90,7 +91,6 @@ import {
   resolveDensity,
   resolveRowStyle,
   rowClickProps,
-  treeRowAria,
   VIRTUAL_OVERSCAN,
   withSourceIndices,
 } from "@adapttable/core/binding";
@@ -450,6 +450,7 @@ interface SurfaceBodyInput<TRow> {
   readonly editing: Signal<EditableCellEditing<TRow>> | undefined;
   readonly reorder: Signal<RowReorderState<TRow>> | undefined;
   readonly grouping: Signal<TableGrouping<TRow> | undefined> | undefined;
+  readonly tree?: Signal<TableTree<TRow> | undefined>;
   readonly rowDetail: Signal<TableRowDetail<TRow>> | undefined;
   readonly pinnedRows: Signal<
     | {
@@ -713,6 +714,9 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       },
     };
   };
+  const layOut: typeof desktopFlatBodySlots =
+    featureImplementation(input.features, FEATURE_IMPLEMENTATIONS.groupedLayout)
+      ?.slots ?? desktopFlatBodySlots;
   const headerOnly = (): boolean => input.emptyUnderHeader?.() === true;
   const body = computed((): readonly BodySlot<TRow>[] => {
     if (headerOnly()) return [];
@@ -730,7 +734,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
         : undefined;
     const rowEntries = indexed ?? window.virtualization.rows;
     let focusIndex = 0;
-    return desktopBodySlots<TRow, BodyRow<TRow>>({
+    return layOut<TRow, BodyRow<TRow>>({
       pinnedTopRows: pins?.top ?? [],
       pinnedBottomRows: pins?.bottom ?? [],
       pinnedSummaryTop: summaryRows?.top ?? [],
@@ -796,9 +800,9 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
                       ...(args.summary === true
                         ? { "aria-rowindex": undefined }
                         : {}),
-                      ...treeRowAria(
-                        args.summary === true ? undefined : args.treeEntry
-                      ),
+                      ...(args.summary === true
+                        ? undefined
+                        : input.tree?.()?.drawing.rowAria(args.treeEntry)),
                     },
                     args
                   ),
@@ -1047,6 +1051,8 @@ export interface TableSurfaceView<TRow> {
   readonly columnSpacers: Signal<{ start: number; end: number } | undefined>;
   /** Each column's position among all visible columns, by key. */
   readonly columnIndex: Signal<ReadonlyMap<string, number>>;
+  /** The header rows over grouped columns, from a column-group feature. */
+  readonly groupedHeader?: typeof groupedHeader;
 }
 
 /**
@@ -1219,6 +1225,10 @@ function surfaceViewFor<TRow>(
     columns: surface.renderedColumns,
     columnSpacers: surface.columnSpacers,
     columnIndex: surface.columnIndex,
+    groupedHeader: featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.groupedHeader
+    ),
   };
 }
 
@@ -1282,7 +1292,6 @@ export function injectTableSurfaceHost<TRow>(
           frontendRowModelOf(featureList()) as
             FrontendEngineFactory<TRow> | undefined
       ),
-      urlSync: false,
       injector: child,
     });
     const groupingRef = signal<

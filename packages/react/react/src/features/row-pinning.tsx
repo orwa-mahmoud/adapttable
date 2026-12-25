@@ -42,6 +42,7 @@ import {
   TREE_STATE,
 } from "./stateKeys";
 import type { StaticTableFeature } from "./tableFeature";
+import { useViewSliceOptions } from "./urlStateKey";
 
 function useLiveRowPinning<TRow>(options: {
   requested: boolean;
@@ -73,14 +74,14 @@ function LivePinning<TRow>({
   children,
 }: Readonly<ChromeExtraSlotProps<TRow>>): ReactNode {
   const requested = rowPinningRequested(props);
+  const slice = useViewSliceOptions();
   const pinUrl = useRowPinningUrlState({
-    urlAdapter: props.urlAdapter,
+    ...slice,
     urlSync: rowPinningUrlSync({
-      urlSync: props.urlSync,
+      urlSync: slice.urlSync,
       requested,
       pinnedRowIds: props.pinnedRowIds,
     }),
-    urlKey: props.urlKey,
   });
   const { pinnedRowIds, onPinnedRowIdsChange } = rowPinningControl({
     requested,
@@ -144,8 +145,8 @@ const DRAWS = [
 /**
  * Let rows be pinned to the top or bottom.
  *
- * A bare `rowPinning()` runs uncontrolled: the table holds the lists, writes
- * them to the URL as `rowPin` (unless `urlSync={false}`) and Saved Views keep
+ * A bare `rowPinning()` runs uncontrolled: the table holds the lists,
+ * `urlState()` writes them to the address as `rowPin`, and Saved Views keep
  * them. Pass `pinnedRowIds` to control the lists, or `onPinnedRowIdsChange`
  * to observe them.
  *

@@ -294,6 +294,21 @@
       "note": "The toolbar's search field, its delay and its flush when focus leaves it.",
       "requiresConfig": false
     },
+    "urlState": {
+      "id": "url-state",
+      "replacesProps": ["urlKey", "urlAdapter", "urlSync"],
+      "classification": "headless",
+      "subpath": "url-state",
+      "implementation": [
+        "react/src/features/url-state.tsx",
+        "react/src/features/queryStringView.tsx",
+        "core/src/url/viewStateStore.ts"
+      ],
+      "adapterComponents": [],
+      "standardPreset": true,
+      "note": "The view read from the address and written there. No chrome.",
+      "requiresConfig": false
+    },
     "columnLayout": {
       "id": "column-layout",
       "replacesProps": [],
@@ -1338,6 +1353,7 @@
     "zeroArgument": [
       "cards",
       "search",
+      "urlState",
       "columnMenu",
       "densityChooser",
       "exportCsv",

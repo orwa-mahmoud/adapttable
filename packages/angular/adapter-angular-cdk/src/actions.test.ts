@@ -40,7 +40,6 @@ const COLUMNS: ColumnDef<Person>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [defaults]="{ limit: 5 }"
       [features]="features()"

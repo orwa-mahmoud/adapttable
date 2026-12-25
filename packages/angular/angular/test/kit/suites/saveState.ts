@@ -54,7 +54,6 @@ export function saveStateTests(
           [rowKey]="rowKey"
           [features]="features()"
           [forceMobile]="mobile()"
-          [urlSync]="false"
         />
       `,
     })

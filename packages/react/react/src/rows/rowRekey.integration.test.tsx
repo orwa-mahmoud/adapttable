@@ -70,7 +70,6 @@ function mount(
       data: rows,
       columns,
       rowKey,
-      urlSync: false,
     });
     return (
       <FeatureProviders props={props}>

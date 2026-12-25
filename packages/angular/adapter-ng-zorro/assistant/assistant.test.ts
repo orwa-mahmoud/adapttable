@@ -54,7 +54,6 @@ class Host {
     [data]="[]"
     [columns]="[]"
     [rowKey]="rowKey"
-    [urlSync]="false"
     [forceMobile]="false"
     [features]="features"
     [assistant]="assistant()"

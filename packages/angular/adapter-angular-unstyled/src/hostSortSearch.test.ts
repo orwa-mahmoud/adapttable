@@ -1,12 +1,14 @@
 import {
   ADAPTTABLE_URL_ADAPTER,
   createMemoryAdapter,
+  provideAdaptTableFeatures,
 } from "@adapttable/angular";
 import {
   injectSearch,
   injectSort,
   injectTableLink,
 } from "@adapttable/angular/features";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it } from "vitest";
@@ -73,7 +75,10 @@ describe("host-drawn sort and search controls", () => {
   it("sort newest first and follow a header click", async () => {
     const adapter = createMemoryAdapter();
     TestBed.configureTestingModule({
-      providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter }],
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter },
+        provideAdaptTableFeatures(urlState()),
+      ],
     });
     const fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
@@ -119,7 +124,10 @@ describe("host-drawn sort and search controls", () => {
   it("search after the debounce, follow an outside change and clear at once", async () => {
     const adapter = createMemoryAdapter();
     TestBed.configureTestingModule({
-      providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter }],
+      providers: [
+        { provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter },
+        provideAdaptTableFeatures(urlState()),
+      ],
     });
     const fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();

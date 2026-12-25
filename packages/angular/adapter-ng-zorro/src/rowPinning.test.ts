@@ -58,7 +58,6 @@ let selectable = false;
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile"
       [maxHeight]="maxHeight"
       [summaryRow]="summaryRow"

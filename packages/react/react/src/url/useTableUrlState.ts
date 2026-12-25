@@ -2,7 +2,6 @@ import {
   type ExtraFilters,
   type ResolvedPaginationMode,
   type TableQueryParams,
-  type TableViewState,
   type TableViewStateConfig,
 } from "@adapttable/core";
 import {
@@ -11,11 +10,10 @@ import {
   type TableStore,
   type UseTableUrlStateResult,
 } from "@adapttable/core/binding";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect } from "react";
 
-import { useKept } from "../hooks/useKept";
 import { type UrlStateAdapter, useResolvedAdapter } from "./adapter";
-import { viewStateResult } from "./viewStateResult";
+import { useViewStore } from "./useViewStore";
 export type { UseTableUrlStateResult } from "@adapttable/core/binding";
 
 /**
@@ -105,17 +103,11 @@ export function useTableUrlStateFor(
   } = options;
   const resolved = useResolvedAdapter(urlAdapter, urlSync ?? true);
   const explicit = urlAdapter !== undefined;
-  const config: TableViewStateConfig = {
-    defaults,
-    numberExtraKeys,
-    arrayExtraKeys,
-    paginationMode,
-  };
-  // The store is created once per backend; later configuration reaches it
-  // through `configure`, which keeps every unchanged value's identity.
-  const [initialConfig] = useState(config);
-  const store = useMemo(
-    () =>
+  const create = useCallback(
+    (
+      config: TableViewStateConfig,
+      storeOptions: { readonly store?: TableStore }
+    ) =>
       createTableViewStore(
         {
           adapter: resolved,
@@ -127,21 +119,17 @@ export function useTableUrlStateFor(
           // that knows the request URL).
           serverSearch: () => (explicit ? resolved.getSearch() : ""),
         },
-        initialConfig,
-        { store: tableStore }
+        config,
+        storeOptions
       ),
-    [resolved, urlKey, explicit, initialConfig, tableStore]
+    [resolved, urlKey, explicit]
   );
-  store.configure(config);
-  const state: TableViewState = useSyncExternalStore(
-    store.subscribe,
-    store.getSnapshot,
-    store.getServerSnapshot
+  const result = useViewStore(
+    create,
+    { defaults, numberExtraKeys, arrayExtraKeys, paginationMode },
+    tableStore
   );
 
-  // Two tables on one adapter without distinct urlKeys silently clobber each
-  // other's params — the store warns in development.
-  useEffect(() => store.claimNamespace(), [store]);
   // Tables are compared by the app's own adapter, which each of them wraps.
   const given = givenUrlAdapter(resolved);
   useEffect(() => {
@@ -152,5 +140,5 @@ export function useTableUrlStateFor(
     ).claimNamespace();
   }, [given, resolved, urlKey]);
 
-  return useKept(viewStateResult(state, store));
+  return result;
 }

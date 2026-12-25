@@ -47,7 +47,6 @@ const COLUMNS: ColumnDef<Task>[] = [
       [data]="data()"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features()"
     />

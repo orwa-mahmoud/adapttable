@@ -39,7 +39,6 @@ it("draws no row again when the page around a table with its own classes does", 
       data={rows}
       columns={columns}
       rowKey={rowKey}
-      urlSync={false}
       forceMobile={false}
       features={features}
       classNames={classNames}

@@ -53,7 +53,6 @@ const answer = (query: TableQuery): City[] => {
       [source]="source"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [defaults]="{ limit: 2 }"
     />
@@ -93,7 +92,6 @@ class ServerHost {
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [defaults]="{ limit: 2 }"
       [onViewChange]="notified"

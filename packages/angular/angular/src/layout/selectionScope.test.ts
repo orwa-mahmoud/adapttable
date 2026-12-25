@@ -37,7 +37,6 @@ async function mount(controlled?: readonly string[]) {
   fixture.componentRef.setInput("source", source);
   fixture.componentRef.setInput("columns", [{ key: "name" }]);
   fixture.componentRef.setInput("rowKey", (row: Row) => row.id);
-  fixture.componentRef.setInput("urlSync", false);
   const changed = vi.fn();
   fixture.componentRef.setInput("features", [
     selectionFeature({

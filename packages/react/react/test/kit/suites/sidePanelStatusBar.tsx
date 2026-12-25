@@ -164,7 +164,7 @@ export function sidePanelStatusBarTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             statusBar
           />
         );

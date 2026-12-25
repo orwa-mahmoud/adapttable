@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import { filters } from "../features/filters";
+import { urlState } from "../features/url-state";
 import { TestTable } from "../internal/testTable";
 import { createMemoryAdapter } from "../url/adapter";
 import { views } from "../views/views";
@@ -122,9 +123,13 @@ function Page({
           data={ROWS}
           columns={COLUMNS}
           rowKey={(row) => row.id}
-          urlAdapter={adapter}
+
           forceMobile={false}
-          features={[filters<Invoice>(DEFS), link.feature]}
+          features={[
+            urlState({ adapter }),
+            filters<Invoice>(DEFS),
+            link.feature,
+          ]}
         />
       )}
     </>
@@ -259,7 +264,7 @@ function PagedPage() {
         data={ROWS}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlSync={false}
+
         forceMobile={false}
         paginationMode="paged"
         pager={false}
@@ -324,9 +329,9 @@ function ViewsPage() {
         data={ROWS}
         columns={COLUMNS}
         rowKey={(row) => row.id}
-        urlAdapter={adapter}
+
         forceMobile={false}
-        features={[MODES, link.feature]}
+        features={[urlState({ adapter }), MODES, link.feature]}
       />
     </>
   );

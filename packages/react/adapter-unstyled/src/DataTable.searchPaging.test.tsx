@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "./DataTable";
 import { search as searchFeature } from "./search";
+import { urlState } from "./url-state";
 
 const FEATURES = [searchFeature()];
 
@@ -93,11 +94,11 @@ describe("search across pages", () => {
     it(`finds a word on page 5 from page 3, then clears to page 1 (urlSync ${String(urlSync)})`, () => {
       render(
         <DataTable
-          features={FEATURES}
+          features={[...(urlSync ? [urlState()] : []), ...FEATURES]}
           data={ROWS}
           columns={COLS}
           rowKey={rowKey}
-          urlSync={urlSync}
+
           defaults={{ limit: 10 }}
         />
       );
