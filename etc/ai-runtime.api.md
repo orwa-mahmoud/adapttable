@@ -995,6 +995,7 @@ export interface TableActionSource<TRow = unknown> {
     readonly actions: () => DeclaredTableActions<TRow> | undefined;
     readonly rowFor: (rowKey: string) => TRow | undefined;
     readonly selectedIds: () => readonly string[] | undefined;
+    readonly selectionIds?: (rowKeys: readonly string[]) => readonly string[];
 }
 
 // @public

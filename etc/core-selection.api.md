@@ -22,6 +22,7 @@ export type HeaderSelectionState = "all" | "some" | "none";
 export interface SelectionContribution {
     readonly acrossPages?: boolean;
     readonly allMatching?: boolean;
+    getId?(row: unknown): string;
     readonly replace: (ids: readonly string[] | undefined) => void;
     readonly selectedIds: ReadonlySet<string>;
 }
