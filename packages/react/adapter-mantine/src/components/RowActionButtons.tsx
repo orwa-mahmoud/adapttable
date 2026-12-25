@@ -3,6 +3,7 @@ import {
   createRowActionButtons,
   type KitRowActionMenuProps,
   type KitRowActionProps,
+  returnFocus,
 } from "@adapttable/react/adapter";
 import {
   ActionIcon,
@@ -12,7 +13,7 @@ import {
   Text,
   Tooltip,
 } from "@mantine/core";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { iconForRowAction, MoreVerticalIcon } from "../icons";
 
@@ -76,15 +77,32 @@ function Strip({ children }: Readonly<{ children: ReactNode }>) {
   );
 }
 
+const MENU_SELECTOR = '[data-adapttable-part="row-actions-menu"]';
+
 function Menu({
   label,
   minTargetSize,
   items,
 }: Readonly<KitRowActionMenuProps>) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
   return (
-    <MantineMenu withinPortal position="bottom-end" shadow="sm">
+    <MantineMenu
+      withinPortal
+      position="bottom-end"
+      shadow="sm"
+      // Mantine would take the focus back from what an action opened.
+      returnFocus={false}
+      onClose={() => {
+        // The menu goes with the focus in it: the button takes it back.
+        if (document.activeElement?.closest(MENU_SELECTOR)) {
+          triggerRef.current?.focus();
+        }
+        returnFocus(triggerRef);
+      }}
+    >
       <MantineMenu.Target>
         <ActionIcon
+          ref={triggerRef}
           variant="subtle"
           size="sm"
           aria-label={label}
