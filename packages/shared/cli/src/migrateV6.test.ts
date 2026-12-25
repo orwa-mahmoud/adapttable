@@ -384,16 +384,28 @@ const features = [columnSelectionCheckbox()];
     expect(code).toContain("cards(), selection(), columnSelectionCheckbox()]");
   });
 
-  it("names a list in the script that cannot read a ref of the template", () => {
+  it("hands urlState() a ref the template binds", () => {
+    const code = expectSettled(`<script setup>
+import { DataTable } from "@adapttable/quasar";
+const side = ref("left");
+const { adapter } = useRouterAddress();
+const features = [selection()];
+</script>
+<template><DataTable :data="rows" :url-key="side" :url-adapter="adapter" :features="features" /></template>
+`);
+    expect(code).toContain("urlState({ key: side, adapter })");
+  });
+
+  it("names a preset in the script, whose options read no ref", () => {
     const { issues, changed } = migrate(`<script setup>
 import { DataTable } from "@adapttable/quasar";
 const side = ref("left");
-const features = [selection()];
+const features = standardFeatures();
 </script>
 <template><DataTable :data="rows" :url-key="side" :features="features" /></template>
 `);
     expect(changed).toBe(false);
-    expect(issues[0]?.message).toContain("the value of urlKey cannot be read");
+    expect(issues[0]?.message).toContain("cannot write it there");
   });
 
   it("writes the features of a render call among its props", () => {

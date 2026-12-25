@@ -501,11 +501,17 @@ class Composer {
     isInTemplate: boolean
   ): Destination {
     if (place.kind === "declared")
-      return { at: place.range.end, sameScope: false, quote: '"' };
+      return {
+        at: place.range.end,
+        sameScope: false,
+        quote: '"',
+        takesRefs: true,
+      };
     const isInline = place.kind !== "array" || place.inline;
     return {
       at: place.kind === "array" ? place.at : table.start,
       sameScope: isInline,
+      takesRefs: true,
       quote: isInline && isInTemplate ? "'" : '"',
     };
   }
