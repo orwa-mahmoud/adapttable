@@ -2550,7 +2550,8 @@ typed query selects its match and leaves focus in the box. Cells carry `data-cel
 `data-cell-match-current`, which `isMatchedCell` / `isCurrentMatchCell` read and
 `cellHighlightStyle(props, base, selected)` resolves into one background. Compose
 `findInTable()` to arm it. From `@adapttable/react/adapter`,
-`findButtonRender(Button)` draws a kit's toolbar Find control
+`createAdapterFindInTableFeature(FindBar, FindButton)` makes a kit's
+`findInTable`, `findButtonRender(Button)` draws its toolbar Find control
 (`AdapterFindButtonProps`: the toolbar props plus `onOpenFind` and `findOpen`),
 `useFindState()` reads the live find state, `null` outside a table that
 composed find, and `withFindMarks(base, find, firstRowIndex)` lays the match

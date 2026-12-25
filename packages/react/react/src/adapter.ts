@@ -112,6 +112,7 @@ export {
 } from "./adapterFeatures/filterWidgets";
 export {
   type AdapterFindButtonProps,
+  createAdapterFindInTableFeature,
   findButtonRender,
 } from "./adapterFeatures/findButton";
 export {
