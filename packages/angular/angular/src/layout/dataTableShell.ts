@@ -19,6 +19,7 @@ import {
   type ExportToolbar,
   FEATURE_IMPLEMENTATIONS,
   featureImplementation,
+  type FeatureNoticesImplementation,
   featureOptionsOf,
   type FeatureResources,
   flattenColumns,
@@ -68,7 +69,6 @@ import {
   type ColumnLayoutState,
   type ConfirmHandler,
   type Direction,
-  type ExportCsvOptions,
   type ExtraFilters,
   type ExtraRow,
   type FilterDef,
@@ -94,12 +94,10 @@ import {
   AGENT_APPROVAL,
   AGENT_APPROVAL_STATE,
   type AgentApprovalProps,
-  applyFeatureNoticesAttribute,
   type AssemblyFns,
   BATCH_EDIT_BAR,
   BULK_BAR,
   type BulkBarSlotProps,
-  chromeFeatureNotices,
   COLUMN_MENU,
   type ColumnMenuSlotProps,
   COMMAND_PALETTE_LIVE,
@@ -111,9 +109,7 @@ import {
   FILTER_DRAWER,
   FILTER_ENGINE,
   FILTER_HEADER,
-  FILTER_POPOVER,
-  FILTERS_FORM,
-  FILTERS_ICON,
+  FILTERS_CONTROL,
   FIND_BAR,
   type FindBarProps,
   flattenFeatures,
@@ -195,7 +191,6 @@ import type {
   FiltersView,
   filtersViewFor,
 } from "../filters/tableFilters";
-import { selectionStatsOf } from "../focus/selectionStats";
 import { onBrowser } from "../hooks/platform";
 import { staggerMounted } from "../motion/mountStagger";
 import { boxLoadMore } from "./boxLoadMore";
@@ -211,6 +206,8 @@ import { lastingOptions } from "./lastingOptions";
 import { warnMissingCode } from "./missingCode";
 import {
   warnMissingCards,
+  warnMissingEditing,
+  warnMissingFilters,
   warnMissingRowActions,
   warnMissingSearch,
 } from "./missingFeatures";
@@ -230,7 +227,7 @@ export type {
 } from "./tableSurfaceHost";
 import type { TableGrouping } from "../grouping/tableGrouping";
 import { frontendRowModelOf } from "../source/rowModel";
-import { rowDetailOver } from "../tree/tableRowDetail";
+import type { rowDetailOver } from "../tree/tableRowDetail";
 import type { TableTree } from "../tree/tableTree";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";
@@ -650,20 +647,25 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   });
   /** The composed features that cannot run, each with what to tell the reader. */
   private readonly featureNotices = computed(() => {
-    const view = this.view();
-    return view
-      ? featureNoticesOf(view, featureOptionsOf(this.hostFeatures()))
-      : [];
+    const table = this.view()?.table;
+    const features = this.hostFeatures();
+    return (
+      (table &&
+        featureImplementation(
+          features,
+          FEATURE_IMPLEMENTATIONS.featureNotices
+        )?.collect(table, featureOptionsOf(features))) ??
+      []
+    );
   });
   /** Props for the status strip, while a feature fills it. */
   protected readonly statusBarProps = computed(() => {
     const view = this.view();
     if (!view?.table.hasSlot(STATUS_BAR)) return undefined;
-    return statusBarSlotProps(
-      view,
-      this.composedOptions(),
-      this.featureNotices()
-    );
+    return featureImplementation(
+      this.composedFeatures(),
+      FEATURE_IMPLEMENTATIONS.statusStrip
+    )?.(view, this.composedOptions(), this.featureNotices());
   });
   /**
    * Whether the empty table is empty because nothing matched.
@@ -688,8 +690,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   protected readonly columnMenuSlot = COLUMN_MENU;
   /** The filter slots. @internal */
   protected readonly filterSlots = {
-    form: FILTERS_FORM,
-    popover: FILTER_POPOVER,
+    control: FILTERS_CONTROL,
     drawer: FILTER_DRAWER,
     chips: ACTIVE_FILTER_CHIPS,
     header: FILTER_HEADER,
@@ -717,8 +718,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   });
   /** The row-reorder announcer slot. @internal */
   protected readonly reorderAnnouncerSlot = ROW_REORDER_ANNOUNCER;
-  /** The Filters button's glyph. @internal */
-  protected readonly filtersIcon = FILTERS_ICON;
   /**
    * The desktop body, when rendered — owns the scroll box virtualization
    * tracks.
@@ -730,9 +729,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   /** The phone card list's outlet, when rendered. @internal */
   protected readonly mobileCards =
     viewChild<NgComponentOutlet<DataTableSurface>>("mobileSurface");
-  private readonly filtersForm = viewChild<TemplateRef<unknown>>("filtersForm");
-  private readonly filtersTrigger =
-    viewChild<TemplateRef<unknown>>("filtersTrigger");
   private scrollToGridRow: ((rowIndex: number) => void) | undefined;
   /** The box a host's own layout scrolls in, while one is drawn. */
   private layoutScrollBox: () => HTMLElement | null = () => null;
@@ -1030,11 +1026,15 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       });
     });
     // The root names the features that cannot run, with or without a strip.
+    // What wrote the names stays at hand to remove them with their feature.
+    let notices: FeatureNoticesImplementation | undefined;
     afterRenderEffect(() => {
-      applyFeatureNoticesAttribute(
-        this.root()?.nativeElement ?? null,
-        this.featureNotices()
-      );
+      notices =
+        featureImplementation(
+          this.hostFeatures(),
+          FEATURE_IMPLEMENTATIONS.featureNotices
+        ) ?? notices;
+      notices?.mark(this.root()?.nativeElement ?? null, this.featureNotices());
     });
     afterRenderEffect(() => {
       const current = this.view();
@@ -1193,6 +1193,28 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     );
   }
 
+  /** Say in development that a column asks for a feature nothing brings. */
+  private noticeUnreadColumns(
+    resources: FeatureResources,
+    features: Signal<readonly AdaptTableFeature[]>
+  ): void {
+    if (!ngDevMode) return;
+    resources.use("unread-columns", [], (injector) =>
+      effect(
+        () => {
+          const composed = features();
+          const { editing, filtersView } = FEATURE_IMPLEMENTATIONS;
+          const columns = flattenColumns(this.columns()).leaves;
+          if (!featureImplementation(composed, editing))
+            warnMissingEditing(columns);
+          if (!featureImplementation(composed, filtersView))
+            warnMissingFilters(columns);
+        },
+        { injector }
+      )
+    );
+  }
+
   /** The host's labels over the kit library's, with the search box's hint. */
   private ownLabels(): TableLabels | undefined {
     const placeholder = this.searchPlaceholder();
@@ -1321,6 +1343,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         )
       );
     }
+    this.noticeUnreadColumns(resources, liveFeatures);
     const data = resources.use("data", [], (injector) =>
       injectTableDataLean<TRow>({
         source: computed(() => readMaybe(this.source())),
@@ -1545,8 +1568,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
                     (chips as readonly ActiveFilterChip[] | undefined) ?? []
                   );
                 }),
-                form: this.filtersForm,
-                trigger: this.filtersTrigger,
               })
           )
         : undefined;
@@ -1869,16 +1890,21 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         paged: current.paginationMode === "paged",
       };
     });
+    const rowDetailModel = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.rowDetailModel
+    ) as typeof rowDetailOver | undefined;
     const rowDetail = resources.use(
       "detail",
       [
+        rowDetailModel,
         features.some(
           (feature) =>
             feature.id === "row-detail" || feature.id === "nested-table"
         ),
       ],
       (injector) =>
-        rowDetailOver<TRow>({ features, injector }, () => liveOptions())
+        rowDetailModel?.<TRow>({ features, injector }, () => liveOptions())
     );
     // Pinning refuses a grouped table or a tree: a nested list is not a flat
     // pin stack.
@@ -2574,7 +2600,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   }
 }
 
-/** Grouping keys from a feature patch, which may be one key or a list. */
 /** The `views` feature's mode and active row, when composed. */
 function viewsStateFor(
   features: readonly AdaptTableFeature[],
@@ -2604,12 +2629,6 @@ function viewsLayoutFor<TRow>(
   );
 }
 
-function groupByKeys(value: unknown): readonly string[] {
-  if (typeof value === "string") return [value];
-  if (!Array.isArray(value)) return [];
-  return value as readonly string[];
-}
-
 /** The host's commands, when the palette is armed. The array is the host's. */
 function paletteContribution<TCommand extends { readonly key: string }>(
   commandPalette: unknown,
@@ -2629,67 +2648,4 @@ function printContribution(
     return undefined;
   }
   return { onPrint: onPrint as () => void };
-}
-
-/** The composed features that cannot run on one table. */
-function featureNoticesOf<TRow>(
-  view: TableView<TRow>,
-  options: Readonly<Record<string, unknown>>
-) {
-  const keys = groupByKeys(options.groupBy);
-  return chromeFeatureNotices({
-    options: {
-      virtualize: options.virtualize === true,
-      onCellEdit: options.onCellEdit,
-      rowEditing: options.rowEditing === true,
-      onRowEdit: options.onRowEdit,
-      batchEditing: options.batchEditing === true,
-      onBatchEdit: options.onBatchEdit,
-      exportCsv: options.exportCsv as
-        boolean | ExportCsvOptions<TRow> | undefined,
-      pinnedRowIds: options.pinnedRowIds,
-      onPinnedRowIdsChange: options.onPinnedRowIdsChange,
-    },
-    source: view.table.source(),
-    groupByKeys: keys,
-    rowReorderRequested:
-      options.rowReorder != null && options.rowReorder !== false,
-    nestedArmed:
-      keys.length > 0 || options.tree != null || options.nestedTable != null,
-    hasEditableColumn: view.table
-      .columns()
-      .some((column) => column.editable != null),
-    labels: view.table.labels(),
-  });
-}
-
-/** What the status strip shows for one table. */
-function statusBarSlotProps<TRow>(
-  view: TableView<TRow>,
-  options: Readonly<Record<string, unknown>>,
-  notices: ReturnType<typeof chromeFeatureNotices>
-) {
-  const source = view.table.source();
-  return {
-    enabled: options.statusBar === true,
-    shown: source.rows.length,
-    page: source.page,
-    limit: source.limit,
-    total: source.total,
-    selected: view.selection?.state().allMatching
-      ? source.total
-      : (view.selection?.selectedCount() ?? 0),
-    stats:
-      options.selectionStats === true
-        ? selectionStatsOf({
-            enabled: true,
-            range: view.grid?.range() ?? null,
-            rows: view.drawnRows(),
-            columns: view.table.columns(),
-            firstRowIndex: view.table.windowStart(),
-          })
-        : null,
-    labels: view.table.labels(),
-    notices,
-  };
 }

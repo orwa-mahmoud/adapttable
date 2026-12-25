@@ -7,8 +7,8 @@ import { type CSSProperties, useState } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { createAdapterSearchFeature } from "../adapterFeatures/search";
+import { createAdapterSelectionFeature } from "../adapterFeatures/selection";
 import type { ColumnDef } from "../columnDef";
-import { selection } from "../features/factories";
 import { useTableFeatures } from "../features/featureHost";
 import {
   extendFeature,
@@ -62,6 +62,17 @@ const drawn: (CSSProperties | undefined)[] = [];
 /** The id of every body row drawn since the last reset. */
 const drawnRows: unknown[] = [];
 
+const selection = createAdapterSelectionFeature(
+  ({ checked, onCheckedChange, "aria-label": label }) => (
+    <input
+      type="checkbox"
+      aria-label={label}
+      checked={checked}
+      onChange={(event) => onCheckedChange(event.currentTarget.checked)}
+    />
+  )
+);
+
 const DesktopTable = createDesktopTable<object>({
   widths: { expansion: 40, selection: 40, actions: 80 },
   Row: ({ kind, elementRef, selected: _selected, ...rest }) => {
@@ -76,14 +87,6 @@ const DesktopTable = createDesktopTable<object>({
     <th {...rest} />
   ),
   Foot: (props) => <tfoot {...props} />,
-  Checkbox: ({ checked, onCheckedChange, "aria-label": label }) => (
-    <input
-      type="checkbox"
-      aria-label={label}
-      checked={checked}
-      onChange={(event) => onCheckedChange(event.currentTarget.checked)}
-    />
-  ),
   SortLabel: ({ buttonProps, children }) => (
     <button {...buttonProps} type="button">
       {children}

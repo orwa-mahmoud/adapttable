@@ -3598,7 +3598,7 @@ detail row, the header leaves and groups, the virtual spacers and the column
 summary. A `KitDesktopTable` gives the kit's `Row` (`KitDesktopRowProps`),
 `Cell` (`KitDesktopCellProps`, by `KitDesktopCellKind`), `HeaderCell`
 (`KitDesktopHeaderCellProps`, by `KitDesktopHeaderCellKind`), summary `Foot`,
-selection `Checkbox`, `SortLabel` (`KitSortLabelProps`) and an
+`SortLabel` (`KitSortLabelProps`) and an
 optional `HeaderCaption` that draws an unsortable column's caption and tooltip
 with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
@@ -3680,6 +3680,10 @@ selected, the count, the offer to extend a full page to every matching row
 the error after a failed run. A `KitBulkBar` gives `Frame`
 (`KitBulkBarFrameProps`), `Text` (`KitBulkTextProps`, `KitBulkTextKind`) and
 `Button` (`KitBulkButtonProps`, `KitBulkButtonKind`). `mergeRefs(...refs)` hands one element to several refs, for a kit control that takes a ref from its overlay and the binding's `elementRef`.
+`createAdapterSelectionFeature(Checkbox)` returns the kit's `selection()` and
+`createAdapterBulkActionsFeature` (`AdapterBulkActionsComponents` in) its
+`bulkActions()`. Both fill `ROW_CHECKBOX`, once for each row and the header, and
+take a `provider` for a library that draws the selection column itself.
 
 **Bulk actions.** `useBulkBarState` / `BulkBarState` /
 `BulkBarChromeProps` derive everything a bulk-action toolbar renders
@@ -4367,17 +4371,33 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   table draws for groups and editing and what runs its export travel the same
   way, under `groupHeaders` (`groupHeaders`, from `GroupHeadersInput` to
   `GroupHeaderSlots`), `editingView` (`EDITING_VIEW_CODE`, an `EditingView`)
-  and `tableExport` (`tableExport`, from `TableExportInput`).
+  and `tableExport` (`tableExport`, from `TableExportInput`). The status
+  strip's props travel under `statusStrip` (`statusStrip`, from
+  `StatusStripInput` to `StatusStripProps`), filed by `statusBar()` and
+  `selectionStats()`: a feature of your own that fills `STATUS_BAR` extends one
+  of them. The features that can be refused, and the strip, file
+  `featureNotices` (`FEATURE_NOTICES`, a `FeatureNoticesImplementation`), which
+  says which composed features cannot run and names them on the table's root.
+  `rowDetail()` and `nestedTable()` file what opens a row under
+  `rowDetailModel`; its `TableRowDetail` carries the `panel` component that
+  draws one.
   `reusesServerRender` says whether a component hydrates markup a server drew. `feature(id, patch)` files the
   code of the options its patch sets: the filters' view for `filters` and
   `headerFilters`, and the column layout for `resizableColumns`,
   `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`,
-  the row selection for `selectable` and `bulkActions`, and what runs row
-  actions for `rowActions`.
-  The filter engine travels under core's `FILTER_ENGINE` key. The adapter
+  the row selection for `selectable` and `bulkActions`, what runs row actions
+  for `rowActions`, the strip for `statusBar` and `selectionStats`, the open
+  rows for `renderRowDetail` and `nestedTable`, and the notices for each option
+  that can be refused. The filter engine travels under core's `FILTER_ENGINE`
+  key. The adapter
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
   for a kit to extend.
+- A kit's `filters()` fills `FILTERS_CONTROL` with the toolbar's Filters button
+  and the popover it opens. The component extends `AdaptFiltersControlHost`: a
+  `#filtersTrigger` template draws the button, a `#filtersForm` one the form's
+  slot, and `FiltersView.drawnWith` hands both (`FiltersControlParts`) to the
+  overlay.
 - `cardsFeature({ list, sortChoice })` is what a kit's `cards()` returns. The
   list extends `AdaptMobileCardsHost`; the sort choice extends
   `AdaptSortChoiceHost`, which holds its options and what a choice does.
