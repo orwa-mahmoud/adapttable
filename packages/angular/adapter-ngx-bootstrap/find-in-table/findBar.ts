@@ -65,8 +65,6 @@ export class AdaptFindStep {
   readonly props = input.required<FindButtonSlotProps>();
 }
 
-const SLOTS: FindBarSlots = { Search: AdaptFindSearch, Button: AdaptFindStep };
-
 /**
  * The find bar, drawn with this kit's input and buttons.
  *
@@ -90,7 +88,10 @@ export class AdaptFindBar {
   /** The slot's props. */
   readonly props = input.required<FindBarProps>();
   /** This kit's search field and buttons. */
-  protected readonly slots = SLOTS;
+  protected readonly slots: FindBarSlots = {
+    Search: AdaptFindSearch,
+    Button: AdaptFindStep,
+  };
 }
 
 /**
