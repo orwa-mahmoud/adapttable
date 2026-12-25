@@ -33,7 +33,7 @@ export function rowMoveView<TRow>(
   return {
     getRowId: view.getRowId,
     rowLabel: view.rowLabel,
-    sortBy: view.sortBy,
+    sortLevels: view.sortLevels,
     grouping: view.grouping,
     tree: view.tree,
   };

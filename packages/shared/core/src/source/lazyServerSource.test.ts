@@ -28,8 +28,6 @@ function viewOf(
     page: 1,
     limit: 2,
     search: "",
-    sortBy: undefined,
-    sortDir: undefined,
     sortLevels: [],
     groupBy: [],
     groupAggregateOverrides: {},
@@ -182,7 +180,10 @@ describe("createLazyServerSourceWith", () => {
       supports: { facets: true },
       facetKeys: ["status"],
     });
-    const view = viewOf({ search: "ada", sortBy: "id", sortDir: "asc" });
+    const view = viewOf({
+      search: "ada",
+      sortLevels: [{ key: "id", dir: "asc" }],
+    });
 
     source.load();
     const pending = render(source, config, view);

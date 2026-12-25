@@ -16,7 +16,6 @@ export {
   absoluteColumnIndex,
   columnHeaderControllerFor,
   desktopHeaderLeaf,
-  headerSortDir,
 } from "./desktopHeader";
 export type {
   DesktopRowPinPart,

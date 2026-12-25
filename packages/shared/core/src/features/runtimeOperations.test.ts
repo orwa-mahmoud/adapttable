@@ -25,7 +25,7 @@ const query = (
   setPage: noop,
   setLimit: noop,
   setSearch: noop,
-  setSort: noop,
+  setSortLevels: noop,
   ...patch,
 });
 
@@ -87,7 +87,7 @@ describe("deriveRuntimeOperations", () => {
     expect(ops.setPage).toBe(true);
     expect(ops.setLimit).toBe(true);
     expect(ops.setSearch).toBe(true);
-    expect(ops.setSort).toBe(true);
+    expect(ops.setSortLevels).toBe(true);
     expect(ops.setFilters).toBe(false);
   });
 

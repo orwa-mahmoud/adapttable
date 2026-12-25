@@ -32,22 +32,19 @@ const VIEWS: Record<string, IncrementalViewConfig<Row>> = {
   sorted: {
     getRowId,
     columns: [{ key: "amount" }],
-    sortBy: "amount",
-    sortDir: "asc",
+    sortLevels: [{ key: "amount", dir: "asc" }],
   },
   filtered: {
     getRowId,
     columns: [{ key: "amount" }],
-    sortBy: "amount",
-    sortDir: "desc",
+    sortLevels: [{ key: "amount", dir: "desc" }],
     filterFn: (row) => row.amount % 3 !== 0,
   },
   grouped: {
     getRowId,
     columns: [{ key: "team" }, { key: "amount" }],
     groupBy: "team",
-    sortBy: "amount",
-    sortDir: "asc",
+    sortLevels: [{ key: "amount", dir: "asc" }],
     groupAggregates: (rows) => ({
       amount: String(rows.reduce((sum, row) => sum + row.amount, 0)),
     }),

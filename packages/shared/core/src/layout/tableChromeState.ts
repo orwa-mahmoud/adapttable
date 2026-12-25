@@ -16,6 +16,7 @@ import {
   type FeatureNotice,
   type FeatureNoticeLabels,
 } from "../state/featureNotices";
+import { stableKey } from "../utils/stableKey";
 
 /**
  * Which body region a table renders.
@@ -356,14 +357,13 @@ export class FilterTriggerToggleState {
 export function scrollResetKeys(
   source: Pick<
     TableSource<unknown>,
-    "search" | "sortBy" | "sortDir" | "paginationMode" | "page"
+    "search" | "sortLevels" | "paginationMode" | "page"
   >,
   activeFilterCount: number
 ): readonly (string | number)[] {
   return [
     source.search,
-    source.sortBy ?? "",
-    source.sortDir ?? "",
+    stableKey(source.sortLevels),
     source.paginationMode === "paged" ? source.page : 1,
     activeFilterCount,
   ];
@@ -424,8 +424,8 @@ export function cardPositionAttributes(
  */
 export function sortedColumnName(
   columns: readonly { readonly key: string; readonly header?: unknown }[],
-  sortBy: string | undefined
+  key: string | undefined
 ): string | undefined {
-  const column = columns.find((candidate) => candidate.key === sortBy);
+  const column = columns.find((candidate) => candidate.key === key);
   return typeof column?.header === "string" ? column.header : column?.key;
 }

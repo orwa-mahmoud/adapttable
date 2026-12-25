@@ -1,4 +1,4 @@
-import type { ExtraFilters, SortDirection } from "../contracts/columns";
+import type { ExtraFilters } from "../contracts/columns";
 import type {
   FacetMap,
   QueryAggregate,
@@ -112,10 +112,6 @@ export interface TableSource<TRow> extends TableStateMutators {
   readonly defaultLimit: number;
   /** Current committed search term. */
   readonly search: string;
-  /** Active sort column key, if any. */
-  readonly sortBy: string | undefined;
-  /** Active sort direction, if any. */
-  readonly sortDir: SortDirection | undefined;
   /** The extra-filter bag. */
   readonly extra: ExtraFilters;
   /** Nested AND/OR filter tree, when one is active. */

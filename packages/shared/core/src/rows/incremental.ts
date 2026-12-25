@@ -18,7 +18,6 @@ import type {
   ColumnMetadata,
   ExtraFilters,
   SortableValue,
-  SortDirection,
 } from "../contracts/columns";
 import type { QueryFilterGroup, SortLevel } from "../contracts/query";
 import type { RowPatch, RowPatchLog, RowPatchOptions } from "../contracts/rows";
@@ -83,11 +82,7 @@ export interface IncrementalViewConfig<TRow> {
   locale?: string;
   /** Override a column's sort value. */
   getSortValue?: (row: TRow, columnKey: string) => SortableValue;
-  /** Single-column sort. Ignored when `sortLevels` is non-empty. */
-  sortBy?: string;
-  /** Single-column sort direction. */
-  sortDir?: SortDirection;
-  /** Multi-column sort chain. Supersedes `sortBy` / `sortDir`. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   sortLevels?: readonly SortLevel[];
   /** Group by one key, or several for a nested grouping. */
   groupBy?: string | readonly string[];
