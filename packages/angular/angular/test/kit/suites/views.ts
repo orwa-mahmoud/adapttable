@@ -445,6 +445,41 @@ export function viewsTests(
         expect(item(0).getAttribute("aria-current")).toBeNull();
       });
 
+      it("leaves keys pressed in a control inside an item to that control", async () => {
+        const { fixture, root, item } = await layout("view=list");
+        const inner = root.querySelector<HTMLButtonElement>("article button")!;
+        for (const name of ["Enter", " ", "ArrowDown"]) {
+          const event = new KeyboardEvent("keydown", {
+            key: name,
+            bubbles: true,
+            cancelable: true,
+          });
+          inner.focus();
+          inner.dispatchEvent(event);
+          expect(event.defaultPrevented).toBe(false);
+        }
+        await settle(fixture);
+        expect(document.activeElement).toBe(inner);
+        expect(item(0).getAttribute("aria-current")).toBeNull();
+        expect(item(0).getAttribute("data-selected")).toBeNull();
+      });
+
+      it("moves by the reading direction, and leaves other keys to the page", async () => {
+        const { root, item } = await layout("view=list");
+        const typed = new KeyboardEvent("keydown", {
+          key: "a",
+          bubbles: true,
+          cancelable: true,
+        });
+        item(0).focus();
+        item(0).dispatchEvent(typed);
+        expect(typed.defaultPrevented).toBe(false);
+        expect(document.activeElement).toBe(item(0));
+        root.querySelector(kitSelector("root"))!.setAttribute("dir", "rtl");
+        key(item(0), "ArrowLeft");
+        expect(document.activeElement).toBe(item(1));
+      });
+
       it("renders a cell exactly as the table cell does", async () => {
         const { fixture, root } = await layout("view=list");
         const amount = () =>
