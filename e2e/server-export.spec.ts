@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { builtAdapters, pathOf } from "../apps/showcase/matrix.mjs";
 
@@ -9,10 +9,7 @@ const ADAPTERS = (["react", "vue", "angular"] as const).flatMap((framework) =>
   )
 );
 
-async function openServerExport(
-  page: import("@playwright/test").Page,
-  adapter: string
-) {
+async function openServerExport(page: Page, adapter: string) {
   await page.goto(`/${adapter}/export/`);
   const serverJob = page.getByRole("button", { name: "Server job" });
   await expect(serverJob).toBeVisible();
