@@ -1728,7 +1728,8 @@ shares, so a new binding calls them rather than re-deriving them.
   `desktopRowWiringEqual` over `DESKTOP_ROW_WIRING_KEYS` is its memo policy.
   `desktopBodySlots` (`DesktopBodySlotsInput`) orders the body: summaries top,
   pinned top, the top spacer, the rows with their extras, the bottom spacer,
-  pinned bottom, summaries bottom. `desktopStickyPlan` (`DesktopStickyPlan`),
+  pinned bottom, summaries bottom. `desktopFlatBodySlots` is the
+  same for a table without grouping, and loads no grouped rows' code. `desktopStickyPlan` (`DesktopStickyPlan`),
   `desktopPinEdges`, `desktopHeadCellStyle`, `desktopEdgeHeadStyle`,
   `desktopEdgeBodyStyle` and `desktopTableStyle` are the sticky, pin and
   min-width rules. `desktopHeaderLeaf` (`DesktopHeaderLeafContext`,
