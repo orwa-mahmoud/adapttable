@@ -13,6 +13,7 @@ import {
 import type { ReadBeside } from "./tables";
 import { CARDS } from "./v6/cards";
 import { COLUMN_LAYOUT } from "./v6/columnLayout";
+import { FILTERS } from "./v6/filters";
 import { kitFeatures } from "./v6/kitFeatures";
 import { ROW_SELECTION } from "./v6/rowSelection";
 import { SEARCH } from "./v6/search";
@@ -32,6 +33,7 @@ const V6_STEPS: readonly MigrationStep[] = [
     URL_STATE,
     SEARCH,
     CARDS,
+    FILTERS,
     COLUMN_LAYOUT,
     ROW_SELECTION,
     ...VUE_TABLE_PROPS,
