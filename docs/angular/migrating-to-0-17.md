@@ -210,6 +210,20 @@ The command moves the import. It names a feature written by hand that sets
 `[renderRowActions]` replaces the actions that `rowActions()` or `rowPinning()`
 supplies, so a table that passes it composes one of the two.
 
+## Compose `filters()` for the Filters button
+
+The Filters button and its popover come with the kit's `filters()`. A patch such as
+`feature("mine", { filters })` draws none by itself:
+
+```diff
+- readonly features = [feature("mine", { filters: definitions })];
++ readonly features = [filters(definitions)];
+```
+
+The command names such a patch in a file without the kit's `filters()`. A column's
+`filter` in a table with neither `filters()` nor `headerFilters()` draws no filter, as
+before, and the development console says so.
+
 ## Extend the kit's status strip
 
 The strip below the table comes with `statusBar()` or `selectionStats()`. A
@@ -259,6 +273,10 @@ Its header rename control comes with the kit's `columnMenu()`, which fills
 `AdaptColumnHeaderRename` takes one `props` input, with `columnKey`, `name`, `labels`,
 `onRenameColumn` and a `children` template, in place of its separate inputs, its
 `onRename` and its projected content.
+
+Its filters feature fills `FILTERS_CONTROL` with a component that extends
+`AdaptFiltersControlHost` and has the `#filtersTrigger` and `#filtersForm` templates.
+`FiltersViewInput` takes no `form` or `trigger`.
 
 `TableRowDetail` has a `panel`, the component that draws one open row.
 
