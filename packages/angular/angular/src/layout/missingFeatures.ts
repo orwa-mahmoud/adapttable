@@ -92,3 +92,20 @@ export function warnUnappliedColumnNames(
     })
   );
 }
+
+/** Name the groups a source asks for. */
+export function warnMissingGrouping(source: {
+  readonly groupBy: readonly string[];
+  readonly groups?: readonly unknown[];
+}): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "grouping",
+      entry: "/grouping",
+      uses: {
+        "source.groupBy": source.groupBy,
+        "source.groups": source.groups,
+      },
+    })
+  );
+}

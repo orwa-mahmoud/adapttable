@@ -6,6 +6,7 @@ import { tableExport } from "./export/tableExport";
 import { withFeatureCode } from "./featureCode";
 import { FEATURE_IMPLEMENTATIONS } from "./featureImplementations";
 import { FIND_WIRING } from "./find/findWiring";
+import { GROUPED_LAYOUT } from "./grouping/groupedLayout";
 import { groupHeaders } from "./grouping/groupHeaders";
 import { groupingModel } from "./grouping/groupingModel";
 import { groupingPanelModel } from "./grouping/groupingPanelModel";
@@ -27,6 +28,7 @@ function modelsFor(
     case keys.grouping.id:
       return [
         [keys.groupingModel, groupingModel],
+        [keys.groupedLayout, GROUPED_LAYOUT],
         [keys.groupHeaders, groupHeaders],
       ];
     case keys.groupingPanel.id:

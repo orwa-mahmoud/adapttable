@@ -54,6 +54,7 @@ import type {
 import type { FindWiring } from "./find/findWiring";
 import type { GridFocus, GridFocusInjectOptions } from "./focus/gridFocus";
 import type { injectGroupCollapse } from "./grouping/groupCollapse";
+import type { GroupedLayout } from "./grouping/groupedLayout";
 import type { groupHeaders } from "./grouping/groupHeaders";
 import type { groupingModel } from "./grouping/groupingModel";
 import type { groupingPanelModel } from "./grouping/groupingPanelModel";
@@ -304,6 +305,8 @@ export const FEATURE_IMPLEMENTATIONS = {
   grouping: featureStateKey<GroupingImplementation>("grouping"),
   /** Builds the live grouped rows over that code, from the same features. */
   groupingModel: featureStateKey<typeof groupingModel>("grouping-model"),
+  /** Lays grouped rows out in the body, from the same features. */
+  groupedLayout: featureStateKey<GroupedLayout>("grouped-layout"),
   /** The group headers' props, from the same features. */
   groupHeaders: featureStateKey<typeof groupHeaders>("group-headers"),
   /** The grouping strip, from `groupingPanel()`. */

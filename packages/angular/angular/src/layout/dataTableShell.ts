@@ -122,7 +122,6 @@ import {
   MOUNT_STAGGER,
   type observeTablePrint,
   printToolbarProps,
-  projectedGroupingSource,
   renderedRowsOf,
   REORDER_COLUMN_KEY,
   reportFailure,
@@ -211,6 +210,7 @@ import { lastingOptions } from "./lastingOptions";
 import { warnMissingCode } from "./missingCode";
 import {
   warnMissingCards,
+  warnMissingGrouping,
   warnMissingRowActions,
   warnMissingSearch,
   warnUnappliedColumnNames,
@@ -1177,6 +1177,38 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     return code && selection;
   }
 
+  /** The source a grouped table reads, as the grouping features lay it out. */
+  private groupedSource(
+    source: TableSource<TRow>,
+    model: TableGrouping<TRow>
+  ): TableSource<TRow> {
+    const layout = featureImplementation(
+      this.composedFeatures(),
+      FEATURE_IMPLEMENTATIONS.groupedLayout
+    );
+    return layout?.source(source, { model }) ?? source;
+  }
+
+  /** Say in development that a source asks for groups and nothing draws them. */
+  private noticeMissingGrouping(
+    resources: FeatureResources,
+    source: Signal<TableSource<TRow>>
+  ): void {
+    if (!ngDevMode) return;
+    resources.use("missing-grouping", [], (injector) =>
+      effect(
+        () => {
+          const model = featureImplementation(
+            this.composedFeatures(),
+            FEATURE_IMPLEMENTATIONS.groupingModel
+          );
+          if (!model) warnMissingGrouping(source());
+        },
+        { injector }
+      )
+    );
+  }
+
   /** Say in development that a column layout was passed and nothing applies it. */
   private noticeUnappliedLayout(
     resources: FeatureResources,
@@ -1382,10 +1414,13 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
       signal<Signal<TableGrouping<TRow> | undefined> | undefined>(undefined)
     );
     const viewSource = resources.use("view-source", [], () =>
-      computed(() =>
-        projectedGroupingSource(source(), { model: groupingRef()?.() })
-      )
+      computed(() => {
+        const read = source();
+        const model = groupingRef()?.();
+        return model ? this.groupedSource(read, model) : read;
+      })
     );
+    this.noticeMissingGrouping(resources, source);
     // The live layout arrives with a layout feature. Without one the columns
     // stay as declared.
     const layoutRef = resources.use("layout-ref", [], () =>
@@ -2293,6 +2328,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         return reorderHidden() ? undefined : reorder;
       },
       grouping,
+      tree,
       rowDetail,
       pinnedRows,
       summaryRows,

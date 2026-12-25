@@ -3,6 +3,7 @@ import type { AdaptTableFeature } from "@adapttable/angular";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
 import { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
 import { cards } from "@adapttable/angular-unstyled/cards";
+import { grouping } from "@adapttable/angular-unstyled/grouping";
 import { rowActions } from "@adapttable/angular-unstyled/row-actions";
 import { rowPinning } from "@adapttable/angular-unstyled/row-pinning";
 import { search } from "@adapttable/angular-unstyled/search";
@@ -204,5 +205,25 @@ describe("a table without the kit's rowActions()", () => {
     expect(noticesFor("rowActions")).toEqual([]);
     await mount({}, [unboundPinning()]);
     expect(noticesFor("rowPinning")[0]).toContain("`/row-pinning`");
+  });
+});
+
+describe("a table without grouping()", () => {
+  const defaults = { groupBy: ["name"] };
+
+  it("draws flat rows for a source that asks for groups, and names the feature once", async () => {
+    const { parts } = await mount({ defaults });
+    expect(parts("row")).toHaveLength(2);
+    expect(parts("group-toggle")).toHaveLength(0);
+    const notices = noticesFor("grouping");
+    expect(notices).toHaveLength(1);
+    expect(notices[0]).toContain("`source.groupBy`");
+    expect(notices[0]).toContain("`/grouping`");
+  });
+
+  it("says nothing for a source without groups, or with the feature", async () => {
+    await mount({});
+    await mount({ defaults }, [grouping("name")]);
+    expect(noticesFor("grouping")).toEqual([]);
   });
 });

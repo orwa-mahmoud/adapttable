@@ -192,6 +192,7 @@ export {
   type GroupCollapseState,
   injectGroupCollapse,
 } from "./grouping/groupCollapse";
+export { GROUPED_LAYOUT, type GroupedLayout } from "./grouping/groupedLayout";
 export {
   groupHeaders,
   type GroupHeadersInput,
@@ -340,6 +341,7 @@ export {
   type NestedTableFor,
   type RowDetailContext,
 } from "./tree/nestedTableContracts";
+export type { TreeCellRequest, TreeDrawing } from "./tree/treeDrawing";
 export {
   injectTreeExpansion,
   type TreeExpansionOptions,

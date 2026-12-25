@@ -1,5 +1,4 @@
 import { type Attrs } from "@adapttable/angular";
-import { type TableLabels } from "@adapttable/core";
 import {
   COLUMN_GROUP_TOGGLE,
   COLUMN_HEADER_RENAME,
@@ -37,7 +36,6 @@ import type { HeaderEntry } from "../columns/groupedHeader";
 import { columnSelectLabel } from "../focus/columnSelectCheckbox";
 import { type RowReorderState } from "../rows/rowReorder";
 import { type RowReorderHandleProps } from "../rows/rowReorderHandle";
-import { type TableTree } from "../tree/tableTree";
 import { recentProps } from "./recentCache";
 import { AdaptTableSurface, scrollBoxStyle } from "./tableSurface";
 import { type BodyCellView, type BodyRow } from "./tableSurfaceHost";
@@ -196,9 +194,6 @@ export abstract class AdaptDesktopTableModel<
   protected readonly expandToggleSlot = EXPAND_TOGGLE;
   protected readonly treeCellSlot = TREE_CELL;
   private readonly handleProps = new Map<string, RowReorderHandleProps<TRow>>();
-  private treeCellCache = new Map<string, TreeCellProps<unknown>>();
-  private treeCellModel: TableTree<TRow> | undefined;
-  private treeCellLabels: TableLabels | undefined;
   protected readonly headerCells = computed(() => {
     const view = this.view();
     const panel = view.groupingPanel?.().state;
@@ -275,27 +270,14 @@ export abstract class AdaptDesktopTableModel<
   ): TreeCellProps<unknown> | undefined {
     const view = this.view();
     const tree = view.tree?.();
-    if (!tree || !view.treeCellFilled || !entry.treeEntry) return undefined;
-    if (columnKey !== tree.columnKey) return undefined;
-    const labels = view.table.labels();
-    if (tree !== this.treeCellModel || labels !== this.treeCellLabels) {
-      this.treeCellCache = new Map();
-      this.treeCellModel = tree;
-      this.treeCellLabels = labels;
-    }
-    const cached = this.treeCellCache.get(entry.treeEntry.key);
-    if (cached?.children === children) return cached;
-    // Slot props erase the row type: core types every slot's row as `never`.
-    const props = {
+    if (!tree || !view.treeCellFilled) return undefined;
+    return tree.drawing.cellProps({
+      tree,
       entry: entry.treeEntry,
       columnKey,
-      treeColumnKey: tree.columnKey,
-      labels,
-      onToggle: tree.expansion.toggle,
+      labels: view.table.labels(),
       children,
-    };
-    this.treeCellCache.set(entry.treeEntry.key, props);
-    return props;
+    });
   }
   protected boxStyle(): Record<string, string> | null {
     return scrollBoxStyle(

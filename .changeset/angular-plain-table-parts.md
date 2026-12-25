@@ -39,3 +39,6 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   your own, `AdaptDesktopSlots.headerRename` is gone: fill
   `COLUMN_HEADER_RENAME` from the kit's `columnMenu()`, and
   `AdaptColumnHeaderRename` takes one `props` input.
+- Grouped rows come with `grouping()` or `groupingPanel()`, and tree rows with
+  `tree()`. A source whose `groupBy` asks for groups draws flat rows without
+  them, and says so in development.

@@ -4365,7 +4365,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `editHistory` to the table (`FindWiring` and `EditHistoryWiring`). What a
   table draws for groups and editing and what runs its export travel the same
   way, under `groupHeaders` (`groupHeaders`, from `GroupHeadersInput` to
-  `GroupHeaderSlots`), `editingView` (`EDITING_VIEW_CODE`, an `EditingView`)
+  `GroupHeaderSlots`) and `groupedLayout` (`GROUPED_LAYOUT`, a `GroupedLayout`), and
+  under `editingView` (`EDITING_VIEW_CODE`, an `EditingView`)
   and `tableExport` (`tableExport`, from `TableExportInput`).
   `reusesServerRender` says whether a component hydrates markup a server drew. `feature(id, patch)` files the
   code of the options its patch sets: the filters' view for `filters` and
@@ -4871,7 +4872,10 @@ groups)` builds that layout; the layout features file it under
   nodes. Omit `expandedIds` for internal state. Tree expansion is separate
   from row detail and is not automatically persisted to URL or saved views.
   See [Angular tree data](./angular/tree-data.md). `injectTree`
-  (`TreeOptions`) is its live model, a `TableTree`: the walked entries, every
+  (`TreeOptions`) is its live model, a `TableTree`: its `drawing`
+  (`TreeDrawing`) gives the rows' semantics and the chevron cell's props (from
+  a `TreeCellRequest`), and
+  it holds the walked entries, every
   loaded node for export, the open set, which nodes are loading or failed,
   and the chevron's column. Opening a node fetches its children while it
   shows loading; a failed fetch closes the node, so the next click retries.

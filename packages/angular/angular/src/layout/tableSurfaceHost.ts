@@ -65,8 +65,8 @@ import {
   cellSpanMark,
   type ChromeBodySlot,
   chromeRenderModel,
-  desktopBodySlots,
   desktopDetailMeasureRef,
+  desktopFlatBodySlots,
   desktopRowMeasureRef,
   type DesktopRowWiringArgs,
   desktopStickyPlan,
@@ -91,7 +91,6 @@ import {
   resolveDensity,
   resolveRowStyle,
   rowClickProps,
-  treeRowAria,
   VIRTUAL_OVERSCAN,
   withSourceIndices,
 } from "@adapttable/core/binding";
@@ -451,6 +450,7 @@ interface SurfaceBodyInput<TRow> {
   readonly editing: Signal<EditableCellEditing<TRow>> | undefined;
   readonly reorder: Signal<RowReorderState<TRow>> | undefined;
   readonly grouping: Signal<TableGrouping<TRow> | undefined> | undefined;
+  readonly tree?: Signal<TableTree<TRow> | undefined>;
   readonly rowDetail: Signal<TableRowDetail<TRow>> | undefined;
   readonly pinnedRows: Signal<
     | {
@@ -714,6 +714,9 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
       },
     };
   };
+  const layOut: typeof desktopFlatBodySlots =
+    featureImplementation(input.features, FEATURE_IMPLEMENTATIONS.groupedLayout)
+      ?.slots ?? desktopFlatBodySlots;
   const headerOnly = (): boolean => input.emptyUnderHeader?.() === true;
   const body = computed((): readonly BodySlot<TRow>[] => {
     if (headerOnly()) return [];
@@ -731,7 +734,7 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
         : undefined;
     const rowEntries = indexed ?? window.virtualization.rows;
     let focusIndex = 0;
-    return desktopBodySlots<TRow, BodyRow<TRow>>({
+    return layOut<TRow, BodyRow<TRow>>({
       pinnedTopRows: pins?.top ?? [],
       pinnedBottomRows: pins?.bottom ?? [],
       pinnedSummaryTop: summaryRows?.top ?? [],
@@ -797,9 +800,9 @@ export function buildSurfaceBody<TRow>(input: SurfaceBodyInput<TRow>) {
                       ...(args.summary === true
                         ? { "aria-rowindex": undefined }
                         : {}),
-                      ...treeRowAria(
-                        args.summary === true ? undefined : args.treeEntry
-                      ),
+                      ...(args.summary === true
+                        ? undefined
+                        : input.tree?.()?.drawing.rowAria(args.treeEntry)),
                     },
                     args
                   ),
