@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { createTableStore } from "../state/tableStore";
 import { stateCell } from "./storePlumbing";
 
+type StateStore = Parameters<typeof stateCell>[2];
+
 describe("stateCell", () => {
   it("holds a value and tells its readers when it changes", () => {
     const cell = stateCell("drafts", 0, undefined);
@@ -32,8 +34,8 @@ describe("stateCell", () => {
   });
 
   it.each([
-    ["in a table", () => createTableStore()],
-    ["on its own", () => undefined],
+    ["in a table", (): StateStore => createTableStore()],
+    ["on its own", (): StateStore => undefined],
   ] as const)("tells its readers once about a batch, %s", (_name, within) => {
     const cell = stateCell("drafts", 0, within());
     const heard: number[] = [];

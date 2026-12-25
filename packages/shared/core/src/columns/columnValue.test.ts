@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ColumnMetadata } from "../contracts/columns";
 import { columnValue, storedValue } from "./columnValue";
-import { resolveColumnDefaults } from "./resolveColumns";
+import { type ResolvableColumn, resolveColumnDefaults } from "./resolveColumns";
 
 interface Row {
   id: string;
@@ -18,8 +18,10 @@ const ROW: Row = {
   team: { name: "Core" },
 };
 
-const resolved = (column: ColumnMetadata<Row>) =>
-  resolveColumnDefaults<Row, ColumnMetadata<Row>>([column])[0]!;
+type Column = ColumnMetadata<Row> & ResolvableColumn<Row>;
+
+const resolved = (column: Column) =>
+  resolveColumnDefaults<Row, Column>([column])[0]!;
 
 describe("the value a custom cell receives", () => {
   it("keeps its type when the column names only its key", () => {
