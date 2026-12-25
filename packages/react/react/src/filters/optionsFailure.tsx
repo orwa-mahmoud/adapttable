@@ -25,13 +25,9 @@ export function OptionsFailureLine({
   labels: Pick<Required<TableLabels>, "errorMessage">;
 }>): ReactElement {
   return (
-    <span
-      role="status"
-      data-adapttable-part="filter-options-error"
-      style={LINE}
-    >
+    <output data-adapttable-part="filter-options-error" style={LINE}>
       {labels.errorMessage}
-    </span>
+    </output>
   );
 }
 
