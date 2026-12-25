@@ -22,10 +22,15 @@
   it the table can still be searched through its source. `standardFeatures()` includes it. A plain table loads about 0.4
   to 0.9 KB less (gzip). `npx @adapttable/cli migrate-v6` adds it.
 - A kit of your own built on `@adapttable/vue/adapter` passes its row controls as `controls` in place of the `Mobile`
-  surface slot, and its card as the `card` prop of `MobileCardsChrome`, through `createAdapterCardsFeature()`. Its search field moves from the `Search` surface slot
-  to `createAdapterSearchFeature()`.
+  surface slot, and its card as the `card` prop of `MobileCardsChrome`, through `createAdapterCardsFeature()`. Its search
+  field moves from the `Search` surface slot to `createAdapterSearchFeature()`.
 - Row checkboxes come with the kit's `selection()` and `bulkActions()`, from its `/selection` and `/bulk-actions`
   entries. `columnSelectionCheckbox()` and `selectionStats()` add no row checkboxes: add `selection()` where a table
   wants both. `npx @adapttable/cli migrate-v6` adds it.
 - A kit of your own gives its checkbox to `createAdapterSelectionFeature()` for `selection()` and to
   `selectionCheckboxDraw()` for `bulkActions()`, and its table spreads `featureRowControls(shell)` into its controls.
+- The code that filters rows and counts a checklist's values comes with `filters()` and `headerFilters()`, and the status
+  strip's figures and notices with `statusBar()` and `selectionStats()`. A plain table loads about 0.6 KB less (gzip). A
+  `filterTreeFn` works without a feature. A column's `filter` with no filters feature is named in the development console.
+- A feature of your own that fills the status strip extends `statusBar()` or `selectionStats()`, and one that sets
+  `filterEngine` extends `filters()` or `headerFilters()`.
