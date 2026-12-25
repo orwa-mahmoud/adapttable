@@ -12,6 +12,7 @@ import {
   formShowsHeaderFunnels,
   formShowsTree,
 } from "../../../shared/filterForm";
+import { KitTable } from "../KitTable";
 import {
   FILTER_DEFS,
   peopleColumns,
@@ -110,8 +111,7 @@ function changeForm(event: Event): void {
     </div>
     <div v-if="ready" class="mx-demo__body">
       <!-- A new layout or form remounts the table, as React's `key` does. -->
-      <component
-        :is="kit.DataTable"
+      <KitTable
         :key="`${layout}-${form}`"
         v-bind="TABLE_PRESENTATION"
         table-label="People"

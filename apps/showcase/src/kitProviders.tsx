@@ -4,13 +4,22 @@ import {
   PivotPanel,
   SavedViewsPanel,
 } from "@adapttable/mantine";
+import { cards } from "@adapttable/mantine/cards";
+import { search } from "@adapttable/mantine/search";
 import type {
   PivotPanelChromeProps,
   SavedViewsPanelChromeProps,
 } from "@adapttable/react/adapter";
+import type { StaticTableFeature } from "@adapttable/react/features";
 import type { DataTableClassNames } from "@adapttable/unstyled";
 import { DirectionProvider, MantineProvider } from "@mantine/core";
-import { type ComponentType, lazy, type ReactNode, Suspense } from "react";
+import {
+  type ComponentType,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useMemo,
+} from "react";
 
 import { tailwindClassNames } from "./adapters/tailwindClassNames";
 import { isPreloadable, preloadable } from "./preloadable";
@@ -152,32 +161,86 @@ export function KitProvider({
   );
 }
 
+/** What a kit gives every table a page mounts directly. */
+interface TableKit {
+  readonly DataTable: <TRow>(props: DataTableProps<TRow>) => ReactNode;
+  readonly cards: () => StaticTableFeature;
+  readonly search: () => StaticTableFeature;
+}
+
+const NO_FEATURES: readonly never[] = [];
+
+/** A kit's `DataTable` with its search box and phone cards composed. */
+function kitTableOf({
+  DataTable: Table,
+  cards: kitCards,
+  search: kitSearch,
+}: TableKit): ComponentType<never> {
+  const own = [kitSearch(), kitCards()];
+  function KitTable<TRow>({
+    features = NO_FEATURES,
+    ...props
+  }: DataTableProps<TRow>) {
+    const composed = useMemo(() => [...own, ...features], [features]);
+    return <Table<TRow> {...props} features={composed} />;
+  }
+  return KitTable;
+}
+
 /**
  * Each kit's `DataTable`. Every prop AdaptTable's tables take is a core prop,
  * so one call site can drive any of them — only the provider ever differed.
  */
 const TABLES: Record<string, ComponentType<never>> = {
-  mantine: DataTable as ComponentType<never>,
+  mantine: kitTableOf({ DataTable, cards, search }),
   mui: preloadable(async () => ({
-    default: (await import("@adapttable/mui")).DataTable,
+    default: kitTableOf({
+      ...(await import("@adapttable/mui")),
+      ...(await import("@adapttable/mui/cards")),
+      ...(await import("@adapttable/mui/search")),
+    }),
   })),
   chakra: preloadable(async () => ({
-    default: (await import("@adapttable/chakra")).DataTable,
+    default: kitTableOf({
+      ...(await import("@adapttable/chakra")),
+      ...(await import("@adapttable/chakra/cards")),
+      ...(await import("@adapttable/chakra/search")),
+    }),
   })),
   antd: preloadable(async () => ({
-    default: (await import("@adapttable/antd")).DataTable,
+    default: kitTableOf({
+      ...(await import("@adapttable/antd")),
+      ...(await import("@adapttable/antd/cards")),
+      ...(await import("@adapttable/antd/search")),
+    }),
   })),
   radix: preloadable(async () => ({
-    default: (await import("@adapttable/radix")).DataTable,
+    default: kitTableOf({
+      ...(await import("@adapttable/radix")),
+      ...(await import("@adapttable/radix/cards")),
+      ...(await import("@adapttable/radix/search")),
+    }),
   })),
   "base-ui": preloadable(async () => ({
-    default: (await import("@adapttable/base-ui")).DataTable,
+    default: kitTableOf({
+      ...(await import("@adapttable/base-ui")),
+      ...(await import("@adapttable/base-ui/cards")),
+      ...(await import("@adapttable/base-ui/search")),
+    }),
   })),
   shadcn: preloadable(async () => ({
-    default: (await import("@adapttable/shadcn")).DataTable,
+    default: kitTableOf({
+      ...(await import("@adapttable/shadcn")),
+      ...(await import("@adapttable/shadcn/cards")),
+      ...(await import("@adapttable/shadcn/search")),
+    }),
   })),
   tailwind: preloadable(async () => ({
-    default: (await import("@adapttable/unstyled")).DataTable,
+    default: kitTableOf({
+      ...(await import("@adapttable/unstyled")),
+      ...(await import("@adapttable/unstyled/cards")),
+      ...(await import("@adapttable/unstyled/search")),
+    }),
   })),
 };
 

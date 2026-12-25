@@ -11,6 +11,9 @@ import {
 } from "@adapttable/vue/pivot";
 import { sparklineColumn } from "@adapttable/vue/sparkline";
 import { type ColumnInput, DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { search } from "@adapttable/vue-unstyled/search";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import { cellNavigation } from "@adapttable/vue-unstyled/cell-navigation";
 import { columnGroups } from "@adapttable/vue-unstyled/column-groups";
 import { columnLayout } from "@adapttable/vue-unstyled/column-layout";
@@ -111,6 +114,9 @@ const columns = computed<readonly ColumnInput<Order>[]>(() => [
   }),
 ]);
 const features = [
+  urlState({ key: "workspace-revenue" }),
+  search(),
+  cards(),
   columnLayout(),
   columnGroups(),
   selection(),
@@ -233,8 +239,6 @@ const model = computed(() => {
       :force-mobile="mobile"
       :defaults="{ limit: 12 }"
       :default-column-layout="{ pinned: { customer: 'start' } }"
-      url-key="workspace-revenue"
-      :url-sync="true"
       :table-label="text.revenueTable"
     >
       <template #tableFooter
@@ -257,13 +261,16 @@ const model = computed(() => {
         :data="model.rows"
         :columns="model.columns"
         :row-key="model.rowKey"
-        :features="[columnGroups(), pinnedSummaryRows(model.pinnedRows ?? {})]"
+        :features="[
+          urlState({ key: 'workspace-pivot-table' }),
+          cards(),
+          columnGroups(),
+          pinnedSummaryRows(model.pinnedRows ?? {}),
+        ]"
         :labels="labels"
         :locale="locale"
         :dir="locale === 'ar' ? 'rtl' : 'ltr'"
         :force-mobile="mobile"
-        url-key="workspace-pivot-table"
-        :url-sync="true"
         :searchable="false"
         :table-label="text.pivot"
       />

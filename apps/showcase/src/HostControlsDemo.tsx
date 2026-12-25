@@ -17,6 +17,8 @@ import {
   views,
 } from "@adapttable/react/features";
 import { DataTable } from "@adapttable/unstyled";
+import { cards } from "@adapttable/unstyled/cards";
+import { urlState } from "@adapttable/unstyled/url-state";
 import { filters } from "@adapttable/unstyled/filters";
 import { virtualize } from "@adapttable/unstyled/virtualize";
 import { useMemo } from "react";
@@ -238,6 +240,8 @@ export function HostControlsDemo() {
           searchable={false}
           defaults={{ limit: INVOICE_COUNT }}
           features={[
+            urlState(),
+            cards(),
             INVOICE_FILTERS,
             VIRTUALIZE,
             LIST_VIEWS,

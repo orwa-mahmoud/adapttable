@@ -1,14 +1,24 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/vue-headless-ui";
+import { cards } from "@adapttable/vue-headless-ui/cards";
 import { columnMenu } from "@adapttable/vue-headless-ui/column-menu";
 import { densityChooser } from "@adapttable/vue-headless-ui/density";
 import { fullscreen } from "@adapttable/vue-headless-ui/fullscreen";
+import { search } from "@adapttable/vue-headless-ui/search";
 import { selection } from "@adapttable/vue-headless-ui/selection";
+import { urlState } from "@adapttable/vue-headless-ui/url-state";
 import { h } from "vue";
 
 import type { Order } from "../workspace/data";
 import KitShowcase from "./KitShowcase.vue";
-const features = [columnMenu(), densityChooser(), fullscreen()];
+const features = [
+  urlState({ key: "kit-headless-ui-orders" }),
+  search(),
+  cards(),
+  columnMenu(),
+  densityChooser(),
+  fullscreen(),
+];
 function renderStatus(row: Order, label: string) {
   return h(
     "span",

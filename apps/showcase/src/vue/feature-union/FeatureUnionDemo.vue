@@ -320,7 +320,6 @@ function replaceRows(): void {
         pagination-mode="infinite"
         :force-mobile="false"
         :searchable="false"
-        :url-sync="false"
         :dir="rtl ? 'rtl' : 'ltr'"
         table-label="Combined feature records"
       />

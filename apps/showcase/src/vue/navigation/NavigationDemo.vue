@@ -5,6 +5,8 @@ import {
   type ColumnDef,
   DataTable,
 } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { urlState } from "@adapttable/vue-unstyled/url-state";
 import {
   cellNavigation,
   type CellRange,
@@ -102,11 +104,10 @@ function replaceRows(): void {
       :data="rows"
       :columns="columns"
       :row-key="rowKey"
-      :features="features"
+      :features="[urlState({ key: 'navigation' }), cards(), ...features]"
       :searchable="false"
       :labels="labels"
       :dir="rtl ? 'rtl' : 'ltr'"
-      url-key="navigation"
     />
   </main>
 </template>

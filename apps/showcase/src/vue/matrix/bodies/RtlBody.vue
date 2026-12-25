@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Arabic controls and cell data, through the same filters kit as FilteringBody. */
 import { pageDefaultsFor, pageLayoutFor, rosterFor } from "../../../casts";
+import { KitTable } from "../KitTable";
 import {
   FILTER_DEFS,
   peopleColumns,
@@ -24,8 +25,7 @@ const features = [...pageFeatures, ...chrome];
 <template>
   <div class="mx-demo">
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         :table-label="
           SHOWCASE_PRESENTATION.locale === 'ar' ? 'الأشخاص' : 'People'

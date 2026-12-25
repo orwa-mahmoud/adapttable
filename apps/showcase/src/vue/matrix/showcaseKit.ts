@@ -2,6 +2,7 @@
 import type { agentApproval } from "@adapttable/vue-unstyled/assistant";
 import type { batchEditing } from "@adapttable/vue-unstyled/batch-editing";
 import type { bulkActions } from "@adapttable/vue-unstyled/bulk-actions";
+import type { cards } from "@adapttable/vue-unstyled/cards";
 import type { cellNavigation } from "@adapttable/vue-unstyled/cell-navigation";
 import type { cellSpan } from "@adapttable/vue-unstyled/cell-span";
 import type { collapsibleColumnGroups } from "@adapttable/vue-unstyled/column-groups";
@@ -32,10 +33,12 @@ import type { rowAppearance } from "@adapttable/vue-unstyled/row-appearance";
 import type { rowPinning } from "@adapttable/vue-unstyled/row-pinning";
 import type { rowReorder } from "@adapttable/vue-unstyled/row-reorder";
 import type { savedViews } from "@adapttable/vue-unstyled/saved-views";
+import type { search } from "@adapttable/vue-unstyled/search";
 import type { selection } from "@adapttable/vue-unstyled/selection";
 import type { selectionStats } from "@adapttable/vue-unstyled/selection-stats";
 import type { statusBar } from "@adapttable/vue-unstyled/status-bar";
 import type { tree } from "@adapttable/vue-unstyled/tree";
+import type { urlState } from "@adapttable/vue-unstyled/url-state";
 import type { virtualize } from "@adapttable/vue-unstyled/virtualize";
 import {
   type App,
@@ -106,6 +109,9 @@ export interface ShowcaseKit {
   readonly select: (props: ShowcaseSelectProps) => VNodeChild;
   readonly input: (props: ShowcaseInputProps) => VNodeChild;
   readonly agentApproval: typeof agentApproval;
+  readonly cards: typeof cards;
+  readonly search: typeof search;
+  readonly urlState: typeof urlState;
   readonly bulkActions: typeof bulkActions;
   readonly cellNavigation: typeof cellNavigation;
   readonly cellSpan: typeof cellSpan;

@@ -11,6 +11,7 @@ import {
   GROUPED_XLSX_EXPORT,
   PEOPLE_GROUP_BY,
 } from "../../../shared/groupingScenario";
+import { KitTable } from "../KitTable";
 import {
   PEOPLE_GROUPING,
   peopleColumns,
@@ -65,8 +66,7 @@ const features = [...pageFeatures, ...chrome];
     </div>
     <div class="mx-demo__body">
       <div :class="{ 'phone-frame': mobile }">
-        <component
-          :is="kit.DataTable"
+        <KitTable
           v-bind="TABLE_PRESENTATION"
           table-label="People"
           url-key="grp"

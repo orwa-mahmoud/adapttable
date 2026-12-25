@@ -77,7 +77,7 @@ export function useOrderAssistant(
       const review = /review|pending|مراجعة/u.test(prompt.toLowerCase());
       const sort = /highest|sort|أعلى|الأعلى/u.test(prompt.toLowerCase());
       if (!review && !sort) return { text: text.value.assistantUnknown };
-      const key = review ? "orders.prepareReview" : "view.setSort";
+      const key = review ? "orders.prepareReview" : "view.setSortLevels";
       const result = await current.execute(
         key,
         review ? {} : { key: "amount", dir: "desc" },

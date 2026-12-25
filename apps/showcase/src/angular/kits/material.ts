@@ -13,6 +13,7 @@ import {
 /** Material components and feature factories for each Angular showcase body. */
 import { batchEditing } from "@adapttable/angular-material/batch-editing";
 import { bulkActions } from "@adapttable/angular-material/bulk-actions";
+import { cards } from "@adapttable/angular-material/cards";
 import { cellNavigation } from "@adapttable/angular-material/cell-navigation";
 import { cellSpan } from "@adapttable/angular-material/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/angular-material/column-groups";
@@ -51,11 +52,13 @@ import {
   AdaptSavedViewsPanel,
   savedViews,
 } from "@adapttable/angular-material/saved-views";
+import { search } from "@adapttable/angular-material/search";
 import { selection } from "@adapttable/angular-material/selection";
 import { selectionStats } from "@adapttable/angular-material/selection-stats";
 import { sidePanel } from "@adapttable/angular-material/side-panel";
 import { statusBar } from "@adapttable/angular-material/status-bar";
 import { tree } from "@adapttable/angular-material/tree";
+import { urlState } from "@adapttable/angular-material/url-state";
 import { virtualize } from "@adapttable/angular-material/virtualize";
 
 import type { ShowcaseKit } from "../showcaseKit";
@@ -77,6 +80,9 @@ export const kit = {
   connectionField: ShowcaseConnectionField,
   assistantSelect: AdaptAssistantLanguageChip,
   savedViewsPanel: AdaptSavedViewsPanel,
+  cards,
+  search,
+  urlState,
   bulkActions,
   cellNavigation,
   cellSpan,

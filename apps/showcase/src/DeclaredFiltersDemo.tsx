@@ -4,6 +4,8 @@
 import type { ColumnDef } from "@adapttable/react";
 import { textFilterSpecs } from "@adapttable/react/adapter";
 import { DataTable } from "@adapttable/unstyled";
+import { cards } from "@adapttable/unstyled/cards";
+import { search } from "@adapttable/unstyled/search";
 import {
   filtersDeclared,
   textFilterWidget,
@@ -30,9 +32,10 @@ export function DeclaredFiltersDemo() {
       data={ROWS}
       columns={COLUMNS}
       rowKey={(row) => row.id}
-      urlSync={false}
       tableLabel="People"
       features={[
+        search(),
+        cards(),
         filters<Person>([{ key: "name", label: "Name", type: "text" }]),
       ]}
     />

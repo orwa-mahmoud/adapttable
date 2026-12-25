@@ -120,7 +120,7 @@ async function cellHeight(page: Page): Promise<number> {
   });
 }
 
-/** URL state shares a suffix (`q`, `sortBy`, `page`); the namespace differs by page. */
+/** URL state shares a suffix (`q`, `sort`, `page`); the namespace differs by page. */
 async function expectUrlSuffix(
   page: Page,
   suffix: string,
@@ -250,7 +250,7 @@ export async function assertLiveDemo(
   await expect(
     root(page).locator('[data-adapttable-part="header-cell"]').first()
   ).toHaveAttribute("aria-sort", /asc|desc/);
-  await expectUrlSuffix(page, "sortBy", /person/);
+  await expectUrlSuffix(page, "sort", /person/);
   await expect(
     root(page).locator('[data-adapttable-part="grid-announcer"]')
   ).toHaveCount(1);

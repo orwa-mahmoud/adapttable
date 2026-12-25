@@ -7,6 +7,7 @@ import { COLUMN_GROUP_HINTS } from "../../../shared/pageHints";
 import { peopleRowActions } from "../../../shared/peopleActions";
 import { withoutPerson } from "../../../shared/rowsScenario";
 import { withRowActionIcons } from "../../shared/rowActionIcons";
+import { KitTable } from "../KitTable";
 import {
   currentDataLocale,
   groupedPeopleColumns,
@@ -46,8 +47,7 @@ const features = [...pageFeatures, ...chrome];
       }}</span>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="People"
         :url-sync="false"

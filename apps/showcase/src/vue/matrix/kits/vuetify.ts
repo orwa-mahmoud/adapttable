@@ -4,6 +4,7 @@ import "vuetify/styles";
 import { agentApproval, TableAssistant } from "@adapttable/vuetify/assistant";
 import { batchEditing } from "@adapttable/vuetify/batch-editing";
 import { bulkActions } from "@adapttable/vuetify/bulk-actions";
+import { cards } from "@adapttable/vuetify/cards";
 import { cellNavigation } from "@adapttable/vuetify/cell-navigation";
 import { cellSpan } from "@adapttable/vuetify/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/vuetify/column-groups";
@@ -35,10 +36,12 @@ import { rowAppearance } from "@adapttable/vuetify/row-appearance";
 import { rowPinning } from "@adapttable/vuetify/row-pinning";
 import { rowReorder } from "@adapttable/vuetify/row-reorder";
 import { savedViews, SavedViewsPanel } from "@adapttable/vuetify/saved-views";
+import { search } from "@adapttable/vuetify/search";
 import { selection } from "@adapttable/vuetify/selection";
 import { selectionStats } from "@adapttable/vuetify/selection-stats";
 import { statusBar } from "@adapttable/vuetify/status-bar";
 import { tree } from "@adapttable/vuetify/tree";
+import { urlState } from "@adapttable/vuetify/url-state";
 import { virtualize } from "@adapttable/vuetify/virtualize";
 import { defineComponent, h } from "vue";
 import { VApp } from "vuetify/components/VApp";
@@ -154,6 +157,9 @@ export const kit: ShowcaseKit = {
       },
     }),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

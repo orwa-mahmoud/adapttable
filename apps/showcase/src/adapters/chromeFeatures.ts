@@ -29,6 +29,9 @@ import { pageChrome } from "../shared/pageChrome";
  * not import, and a kit that renamed a factory fails to compile.
  */
 export interface KitChromeFactories {
+  cards: () => StaticTableFeature;
+  search: () => StaticTableFeature;
+  urlState: () => StaticTableFeature;
   cellNavigation: () => StaticTableFeature;
   columnSelectionCheckbox: () => StaticTableFeature;
   densityChooser: () => StaticTableFeature;
@@ -169,6 +172,11 @@ export function kitChromeFeatures(
 ): readonly TableFeature<Person>[] {
   const rich = !flags.focused;
   return [
+    kit.search(),
+    kit.cards(),
+    // The source holds the page and its filters; density, find and views are
+    // the table's own.
+    kit.urlState(),
     ...(flags.cellNavigation || flags.editing || flags.urlKey === "live"
       ? [kit.cellNavigation()]
       : []),
@@ -206,9 +214,7 @@ export function kitChromeFeatures(
  *
  * Only the two menus are unconditional: they answer a keystroke rather than
  * occupying the table, so a page that never opens one pays a factory call.
- * The rest follow their own switch — `selectionStats` in particular arms row
- * selection, and an always-on selection column would move every column after
- * it on pages that asked for none.
+ * The rest follow their own switch.
  */
 function alwaysOn(
   kit: KitChromeFactories,
@@ -223,6 +229,14 @@ function alwaysOn(
     kit.commandPalette(chrome.commandPalette),
     kit.contextMenu<Person>(chrome.contextMenu),
   ];
+}
+
+/** Whether the page shows row checkboxes with no bulk bar. */
+function selectsRows(flags: KitChromeFlags): boolean {
+  return Boolean(
+    flags.rowSelection ??
+    (flags.columnSelectionCheckbox || pageChrome(flags).selectionStats)
+  );
 }
 
 /** The menus and panels a page shows unless it is a focused one. */
@@ -243,7 +257,7 @@ function panelChrome(
         ]
       : []),
     ...(flags.sidePanel ? [kit.sidePanel(flags.sidePanel)] : []),
-    ...(flags.rowSelection ? [kit.selection()] : []),
+    ...(selectsRows(flags) ? [kit.selection()] : []),
     ...((flags.bulkActions ?? rich)
       ? [kit.bulkActions(flags.bulkActionList)]
       : []),

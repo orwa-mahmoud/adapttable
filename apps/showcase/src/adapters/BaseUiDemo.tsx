@@ -1,5 +1,6 @@
 import { DataTable } from "@adapttable/base-ui";
 import { bulkActions as bulkActions_ } from "@adapttable/base-ui/bulk-actions";
+import { cards } from "@adapttable/base-ui/cards";
 import { cellNavigation as cellNavigation_ } from "@adapttable/base-ui/cell-navigation";
 import { collapsibleColumnGroups as columnGroups_ } from "@adapttable/base-ui/column-groups";
 import { columnMenu as columnMenu_ } from "@adapttable/base-ui/column-menu";
@@ -29,6 +30,7 @@ import { resizableColumns as resizableColumns_ } from "@adapttable/base-ui/resiz
 import { rowActions as rowActions_ } from "@adapttable/base-ui/row-actions";
 import { rowReorder as rowReorder_ } from "@adapttable/base-ui/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/base-ui/saved-views";
+import { search } from "@adapttable/base-ui/search";
 import { selection as selection_ } from "@adapttable/base-ui/selection";
 import { sidePanel as sidePanel_ } from "@adapttable/base-ui/side-panel";
 import {
@@ -36,6 +38,7 @@ import {
   statusBar as statusBar_,
 } from "@adapttable/base-ui/status-bar";
 import { tree as tree_ } from "@adapttable/base-ui/tree";
+import { urlState } from "@adapttable/base-ui/url-state";
 import type { ColumnLayoutState } from "@adapttable/core";
 import { getDirection } from "@adapttable/i18n";
 import type {
@@ -51,6 +54,9 @@ import { kitChromeFeatures } from "./chromeFeatures";
 
 /** This kit's factories, handed to the shared builder. */
 const KIT_CHROME = {
+  cards,
+  search,
+  urlState,
   cellNavigation: cellNavigation_,
   columnSelectionCheckbox: columnSelection_,
   densityChooser: densityChooser_,
@@ -199,7 +205,7 @@ const nestedOrders = (row: Person) => ({
       data={demoOrders(row)}
       columns={DEMO_ORDER_COLUMNS}
       rowKey={(order) => order.id}
-      features={nestedInnerFeatures<DemoOrder>()}
+      features={[cards(), ...nestedInnerFeatures<DemoOrder>()]}
     />
   ),
 });

@@ -185,7 +185,6 @@ function ServerScaleTable({
         columns={columns}
         rowKey={scaleRowKey}
         labels={getLabels(initialDemoLocale())}
-        urlSync={false}
         searchPlaceholder={scalePlaceholder(total)}
         features={scaleWindowFeatures(windowOptions)}
         maxHeight={windowOptions.maxHeight}
@@ -393,7 +392,6 @@ function FrontendScaleTable({
           columns={columns}
           rowKey={scaleRowKey}
           labels={getLabels(initialDemoLocale())}
-          urlSync={false}
           searchPlaceholder={scalePlaceholder(total)}
           toolbar={
             benchControls && first ? (

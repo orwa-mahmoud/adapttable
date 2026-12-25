@@ -7,6 +7,7 @@ import {
   removeRow,
   type RowPatch,
   type RowReorderOptions,
+  type SortLevel,
   type TableErrorState,
   type TableSource,
   updateRow,
@@ -453,7 +454,7 @@ function pageDefaults(
   large: boolean,
   realtime: boolean,
   scenario: DemoScenario
-): { limit: number; sortBy?: string; sortDir?: "asc" | "desc" } {
+): { limit: number; sortLevels?: readonly SortLevel[] } {
   if (tree) return TREE_DEFAULTS;
   if (large) return LARGE_DEFAULTS;
   if (realtime) return REALTIME_PAGE;
@@ -1257,7 +1258,7 @@ function Frontend({
         <RealtimeSlot
           data={data}
           setData={setData}
-          sortDir={source.sortDir === "asc" ? "asc" : "desc"}
+          sortDir={source.sortLevels[0]?.dir === "asc" ? "asc" : "desc"}
           onPatched={flash.flashRow}
           isFlashingRef={isFlashingRef}
         />

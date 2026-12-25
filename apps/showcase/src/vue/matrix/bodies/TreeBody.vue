@@ -5,6 +5,7 @@
  */
 import { pageDefaultsFor, pageLayoutFor, rosterFor } from "../../../casts";
 import { TREE_HINTS, TREE_URL_KEY } from "../../../shared/treeScenario";
+import { KitTable } from "../KitTable";
 import {
   peopleColumns,
   type Person,
@@ -35,8 +36,7 @@ const features = [...pageFeatures, ...chrome];
       }}</span>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="People"
         :url-key="TREE_URL_KEY"

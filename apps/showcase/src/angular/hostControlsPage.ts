@@ -19,7 +19,9 @@ import {
   views,
 } from "@adapttable/angular/features";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
+import { cards } from "@adapttable/angular-unstyled/cards";
 import { filters } from "@adapttable/angular-unstyled/filters";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { virtualize } from "@adapttable/angular-unstyled/virtualize";
 import {
   ChangeDetectionStrategy,
@@ -242,8 +244,10 @@ export class AdaptHostControlsPage {
   /** The list mode needs its template, so the features wait for it. */
   protected readonly features = computed(() => {
     const list = this.list();
-    if (!list) return [];
+    const base = [urlState(), cards()];
+    if (!list) return base;
     return [
+      ...base,
       this.invoiceFilters,
       this.window,
       views<HostInvoice>({

@@ -7,6 +7,8 @@ import {
 } from "@adapttable/vue";
 import { columnMenu as bindingColumnMenu } from "@adapttable/vue/features";
 import { DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
+import { search } from "@adapttable/vue-unstyled/search";
 import { columnMenu } from "@adapttable/vue-unstyled/column-menu";
 import { computed, defineComponent, h, onErrorCaptured, shallowRef } from "vue";
 
@@ -104,8 +106,7 @@ const BrokenKit = defineComponent({
       data: firstRows,
       columns: columns.value,
       rowKey,
-      features: [bindingColumnMenu()],
-      urlSync: false,
+      features: [search(), cards(), bindingColumnMenu()],
     }),
 });
 onErrorCaptured((error) => {
@@ -145,12 +146,11 @@ function switchKit(): void {
         :source="source"
         :columns="columns"
         :row-key="rowKey"
-        :features="features"
+        :features="[cards(), ...features]"
         :column-layout="layout"
         :dir="rtl ? 'rtl' : 'ltr'"
         :labels="labels"
         :force-mobile="mobile"
-        :url-sync="false"
         :searchable="false"
         table-label="People"
         @update:column-layout="requestLayout"
@@ -163,8 +163,11 @@ function switchKit(): void {
     }}</output>
     <output aria-label="Source sort states">{{
       JSON.stringify({
-        first: { by: first.sortBy, dir: first.sortDir },
-        second: { by: second.sortBy, dir: second.sortDir },
+        first: { by: first.sortLevels[0]?.key, dir: first.sortLevels[0]?.dir },
+        second: {
+          by: second.sortLevels[0]?.key,
+          dir: second.sortLevels[0]?.dir,
+        },
       })
     }}</output>
     <p v-if="contractError" role="alert">{{ contractError }}</p>

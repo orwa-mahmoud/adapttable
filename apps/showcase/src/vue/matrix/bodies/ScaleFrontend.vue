@@ -16,6 +16,7 @@ import {
   scaleShowsControls,
   withScaleBudget,
 } from "../../../shared/scaleScenario";
+import { KitTable } from "../KitTable";
 import { TABLE_PRESENTATION } from "../data";
 import { scaleColumns } from "../scaleColumns";
 import { scaleWindowFeatures } from "../scaleWindow";
@@ -64,8 +65,7 @@ const features = computed(() => [
       {{ SCALE_EDITING_LABEL }}
     </button>
   </div>
-  <component
-    :is="kit.DataTable"
+  <KitTable
     v-bind="TABLE_PRESENTATION"
     table-label="People"
     :url-sync="false"

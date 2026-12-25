@@ -10,6 +10,7 @@ import {
 } from "@adapttable/vue";
 import { computed, type ShallowRef, shallowRef, watch } from "vue";
 
+import { KitTable } from "../KitTable";
 import {
   fetchPeople,
   peopleColumns,
@@ -107,8 +108,7 @@ const source = computed(() =>
   >
     Use alternate data
   </button>
-  <component
-    :is="kit.DataTable"
+  <KitTable
     v-bind="TABLE_PRESENTATION"
     table-label="People"
     :url-sync="false"

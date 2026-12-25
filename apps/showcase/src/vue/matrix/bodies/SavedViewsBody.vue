@@ -16,6 +16,7 @@ import {
   SAVED_VIEWS_URL_KEY,
   upgradedFooter,
 } from "../../../shared/savedViewsScenario";
+import { KitTable } from "../KitTable";
 import {
   peopleColumns,
   rowKey,
@@ -72,8 +73,7 @@ const footer = computed(() => {
         />
       </div>
       <div>
-        <component
-          :is="kit.DataTable"
+        <KitTable
           v-bind="TABLE_PRESENTATION"
           table-label="People"
           :url-key="SAVED_VIEWS_URL_KEY"

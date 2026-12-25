@@ -11,6 +11,9 @@ import {
   useTableLink,
 } from "@adapttable/react/features";
 import { DataTable, PaginationFooter } from "@adapttable/unstyled";
+import { cards } from "@adapttable/unstyled/cards";
+import { search } from "@adapttable/unstyled/search";
+import { urlState } from "@adapttable/unstyled/url-state";
 
 import type { HostInvoice } from "./hostControls";
 import {
@@ -56,9 +59,14 @@ export function HostPagerDemo() {
           defaultColumnLayout={LAYOUT}
           paginationMode="paged"
           pager={false}
-          urlKey={PAGER_URL_KEY}
           defaults={{ limit: PAGER_PAGE_SIZE }}
-          features={[link.feature, ...LAYOUT_FEATURES]}
+          features={[
+            urlState({ key: PAGER_URL_KEY }),
+            search(),
+            cards(),
+            link.feature,
+            ...LAYOUT_FEATURES,
+          ]}
         />
         <footer data-testid="host-pager">
           <PaginationFooter {...pagination} />

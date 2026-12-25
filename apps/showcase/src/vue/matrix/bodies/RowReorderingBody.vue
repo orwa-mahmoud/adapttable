@@ -16,6 +16,7 @@ import {
   withPersonMovedToGroup,
   withPersonMovedUnder,
 } from "../../../shared/rowsScenario";
+import { KitTable } from "../KitTable";
 import {
   PEOPLE_GROUPING,
   peopleColumns,
@@ -111,8 +112,7 @@ function toggleDirection(): void {
     </div>
     <div class="mx-demo__body">
       <!-- A new shape remounts the table, as React's `key` does. -->
-      <component
-        :is="kit.DataTable"
+      <KitTable
         :key="shape"
         v-bind="TABLE_PRESENTATION"
         table-label="People"

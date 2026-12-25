@@ -7,6 +7,7 @@ import {
 } from "@adapttable/vue-ark-ui/assistant";
 import { batchEditing } from "@adapttable/vue-ark-ui/batch-editing";
 import { bulkActions } from "@adapttable/vue-ark-ui/bulk-actions";
+import { cards } from "@adapttable/vue-ark-ui/cards";
 import { cellNavigation } from "@adapttable/vue-ark-ui/cell-navigation";
 import { cellSpan } from "@adapttable/vue-ark-ui/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/vue-ark-ui/column-groups";
@@ -41,10 +42,12 @@ import {
   savedViews,
   SavedViewsPanel,
 } from "@adapttable/vue-ark-ui/saved-views";
+import { search } from "@adapttable/vue-ark-ui/search";
 import { selection } from "@adapttable/vue-ark-ui/selection";
 import { selectionStats } from "@adapttable/vue-ark-ui/selection-stats";
 import { statusBar } from "@adapttable/vue-ark-ui/status-bar";
 import { tree } from "@adapttable/vue-ark-ui/tree";
+import { urlState } from "@adapttable/vue-ark-ui/url-state";
 import { virtualize } from "@adapttable/vue-ark-ui/virtualize";
 import {
   AvatarFallback,
@@ -147,6 +150,9 @@ export const kit: ShowcaseKit = {
         )
     ),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

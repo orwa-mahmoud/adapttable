@@ -6,6 +6,7 @@ import type {
 } from "@adapttable/react";
 import { DataTable, type DataTableClassNames } from "@adapttable/unstyled";
 import { bulkActions as bulkActions_ } from "@adapttable/unstyled/bulk-actions";
+import { cards } from "@adapttable/unstyled/cards";
 import { cellNavigation as cellNavigation_ } from "@adapttable/unstyled/cell-navigation";
 import { collapsibleColumnGroups as columnGroups_ } from "@adapttable/unstyled/column-groups";
 import { columnMenu as columnMenu_ } from "@adapttable/unstyled/column-menu";
@@ -34,6 +35,7 @@ import { resizableColumns as resizableColumns_ } from "@adapttable/unstyled/resi
 import { rowActions as rowActions_ } from "@adapttable/unstyled/row-actions";
 import { rowReorder as rowReorder_ } from "@adapttable/unstyled/row-reorder";
 import { savedViews as savedViews_ } from "@adapttable/unstyled/saved-views";
+import { search } from "@adapttable/unstyled/search";
 import { selection as selection_ } from "@adapttable/unstyled/selection";
 import { sidePanel as sidePanel_ } from "@adapttable/unstyled/side-panel";
 import {
@@ -41,6 +43,7 @@ import {
   statusBar as statusBar_,
 } from "@adapttable/unstyled/status-bar";
 import { tree as tree_ } from "@adapttable/unstyled/tree";
+import { urlState } from "@adapttable/unstyled/url-state";
 
 import { pageTablePresentation } from "../demoPresentation";
 import type { MobileDataState } from "../shared/mobileScenario";
@@ -48,6 +51,9 @@ import { type KitChromeFactories, kitChromeFeatures } from "./chromeFeatures";
 
 /** This kit's factories, handed to the shared builder. */
 const KIT_CHROME = {
+  cards,
+  search,
+  urlState,
   cellNavigation: cellNavigation_,
   columnSelectionCheckbox: columnSelection_,
   densityChooser: densityChooser_,
@@ -213,7 +219,7 @@ const nestedOrdersStyled =
         data={demoOrders(row)}
         columns={DEMO_ORDER_COLUMNS}
         rowKey={(order) => order.id}
-        features={nestedInnerFeatures<DemoOrder>()}
+        features={[cards(), ...nestedInnerFeatures<DemoOrder>()]}
       />
     ),
   });

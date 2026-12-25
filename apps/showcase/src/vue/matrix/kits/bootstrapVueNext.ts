@@ -12,6 +12,7 @@ import {
 } from "@adapttable/bootstrap-vue-next/assistant";
 import { batchEditing } from "@adapttable/bootstrap-vue-next/batch-editing";
 import { bulkActions } from "@adapttable/bootstrap-vue-next/bulk-actions";
+import { cards } from "@adapttable/bootstrap-vue-next/cards";
 import { cellNavigation } from "@adapttable/bootstrap-vue-next/cell-navigation";
 import { cellSpan } from "@adapttable/bootstrap-vue-next/cell-span";
 import { collapsibleColumnGroups } from "@adapttable/bootstrap-vue-next/column-groups";
@@ -46,10 +47,12 @@ import {
   savedViews,
   SavedViewsPanel,
 } from "@adapttable/bootstrap-vue-next/saved-views";
+import { search } from "@adapttable/bootstrap-vue-next/search";
 import { selection } from "@adapttable/bootstrap-vue-next/selection";
 import { selectionStats } from "@adapttable/bootstrap-vue-next/selection-stats";
 import { statusBar } from "@adapttable/bootstrap-vue-next/status-bar";
 import { tree } from "@adapttable/bootstrap-vue-next/tree";
+import { urlState } from "@adapttable/bootstrap-vue-next/url-state";
 import { virtualize } from "@adapttable/bootstrap-vue-next/virtualize";
 import {
   BApp,
@@ -146,6 +149,9 @@ export const kit: ShowcaseKit = {
       },
     }),
   DataTable,
+  cards,
+  search,
+  urlState,
   PivotPanel,
   SavedViewsPanel,
   TableAssistant,

@@ -20,6 +20,7 @@ import {
   printGroupedPeople,
   requestedExportScope,
 } from "../../../shared/exportScenario";
+import { KitTable } from "../KitTable";
 import {
   currentDataLocale,
   PEOPLE_GROUPING,
@@ -89,8 +90,7 @@ const features = computed(() => [
       </button>
     </div>
     <div class="mx-demo__body">
-      <component
-        :is="kit.DataTable"
+      <KitTable
         v-bind="TABLE_PRESENTATION"
         table-label="People"
         :url-sync="false"
