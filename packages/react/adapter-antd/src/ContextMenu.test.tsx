@@ -66,4 +66,13 @@ describe("context menu (antd)", () => {
       expect(menu()).toBeNull();
     });
   });
+
+  it("closes on a press outside it", async () => {
+    table();
+    fireEvent.contextMenu(screen.getByText("Ada"));
+    expect(menu()).not.toBeNull();
+    fireEvent.pointerDown(document.body);
+    fireEvent.mouseDown(document.body);
+    await waitFor(() => expect(menu()).toBeNull());
+  });
 });

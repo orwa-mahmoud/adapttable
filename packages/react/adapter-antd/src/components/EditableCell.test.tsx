@@ -169,3 +169,18 @@ describe("AntdCellEditor — multi-select", () => {
     expect(ctrl.onEditorKeyDown).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("AntdCellEditor — select", () => {
+  it("shows the draft's label and writes the choice picked", () => {
+    const ctrl = ctrlFor({
+      editor: { type: "select", options: OPTIONS },
+      selectOptions: OPTIONS,
+      draft: "urgent",
+    });
+    renderAntd(<AntdCellEditor ctrl={ctrl} label="Tag" />);
+    expect(multiControl()).toHaveTextContent("Urgent");
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "Tag" }));
+    fireEvent.click(screen.getByTitle("Billable"));
+    expect(ctrl.setDraft).toHaveBeenCalledExactlyOnceWith("billable");
+  });
+});
