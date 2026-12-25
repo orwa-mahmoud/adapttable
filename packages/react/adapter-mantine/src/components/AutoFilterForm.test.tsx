@@ -645,4 +645,31 @@ describe("<AutoFilterForm> field parts (Mantine)", () => {
       );
     });
   });
+
+  it("text: choosing the shown operator again writes nothing and keeps it", () => {
+    const { source, setExtra, setExtras } = makeSource({
+      name: "al",
+      nameOp: "startsWith",
+    });
+    renderForm([{ key: "name", type: "text" }], source);
+    pickOperator("Name Operator", "Starts with");
+    expect(setExtra).not.toHaveBeenCalled();
+    expect(setExtras).not.toHaveBeenCalled();
+    expect(screen.getByRole("combobox", { name: "Name Operator" })).toHaveValue(
+      "Starts with"
+    );
+  });
+
+  it("dateRange: choosing the shown window again keeps the filter", () => {
+    const { source, setExtras } = makeSource({
+      hiredOp: "relative",
+      hiredFrom: "today",
+    });
+    renderForm([HIRED_DEF], source);
+    pickSelect("Relative", "Today");
+    expect(setExtras).not.toHaveBeenCalled();
+    expect(screen.getByRole("combobox", { name: "Relative" })).toHaveValue(
+      "Today"
+    );
+  });
 });

@@ -370,6 +370,24 @@ describe("mantine ColumnMenu", () => {
     expect(screen.queryByText("Alpha")).toBeNull();
   });
 
+  it("closes on a press outside it", async () => {
+    const user = userEvent.setup();
+    render(
+      <MantineProvider>
+        <ColumnMenu
+          allColumns={cols}
+          layout={fakeLayout()}
+          labels={labels}
+          onAutoSize={() => undefined}
+        />
+      </MantineProvider>
+    );
+    await user.click(screen.getByRole("button", { name: "Columns" }));
+    await screen.findByText("Reset columns");
+    fireEvent.mouseDown(document.body);
+    await waitFor(() => expect(screen.queryByText("Reset columns")).toBeNull());
+  });
+
   it("forwards dir to the portalled menu", async () => {
     const user = userEvent.setup();
     render(

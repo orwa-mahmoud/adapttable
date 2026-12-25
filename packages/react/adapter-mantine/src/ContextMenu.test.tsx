@@ -1,7 +1,8 @@
 import { MantineProvider } from "@mantine/core";
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { grantFullscreen } from "../../react/test/kit/fullscreen";
 import { contextMenuTests } from "../../react/test/kit/suites/contextMenu";
 import { DataTable, kit } from "./data-table.test-utils";
 import type { ColumnDef } from "./index";
@@ -50,5 +51,28 @@ describe("context menu (mantine)", () => {
     );
 
     expect(menu()).toBeNull();
+  });
+
+  it("opens inside the table while it is fullscreen", async () => {
+    Object.defineProperty(document, "fullscreenEnabled", {
+      value: true,
+      configurable: true,
+    });
+    const takeBack = grantFullscreen();
+    try {
+      table({ fullscreen: true });
+      fireEvent.click(
+        document.querySelector('[data-adapttable-part="fullscreen-toggle"]')!
+      );
+      fireEvent.contextMenu(
+        document.querySelector('[data-adapttable-part="header-cell"]')!,
+        { clientX: 5, clientY: 5 }
+      );
+      await waitFor(() => expect(menu()).not.toBeNull());
+      // The browser hides the rest of the page, a menu on it included.
+      expect(document.fullscreenElement!.contains(menu())).toBe(true);
+    } finally {
+      takeBack();
+    }
   });
 });
