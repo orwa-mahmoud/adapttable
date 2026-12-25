@@ -32,7 +32,7 @@ import { useDrawsCards } from "./layout/useDrawsCards";
 import { useElementWidth } from "./layout/useElementWidth";
 import type { ComposedTableProps } from "./props";
 import { useStartingSelection } from "./selection/useStartingSelection";
-import { useDataTable } from "./useDataTable/useDataTable";
+import { useTableCore } from "./useDataTable/useTableCore";
 
 export type { EditHistoryState } from "./editing/editHistory";
 export type { ToolbarSlots } from "./props";
@@ -128,7 +128,7 @@ export function useTableChrome<TRow>(
     ]
   );
 
-  const table = useDataTable<TRow>({
+  const table = useTableCore<TRow>({
     source: viewSource,
     columns: responsive.columns,
     rowKey,
@@ -144,7 +144,6 @@ export function useTableChrome<TRow>(
     onSelectedIdsChange: onSelectionChange,
     filterLabels,
     multiSort: props.multiSort,
-    searchDebounceMs: props.searchDebounceMs,
     locale: props.locale,
     fitColumns: props.fitColumns,
     // The user's dragged widths win over any share: they said what they wanted.

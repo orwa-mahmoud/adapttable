@@ -4,27 +4,14 @@ import {
   type KitFiltersButtonProps,
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
-  type KitToolbarSearchProps,
-  SearchIcon,
 } from "@adapttable/react/adapter";
-import {
-  Badge,
-  Button as ChakraButton,
-  HStack,
-  Input,
-  InputGroup,
-} from "@chakra-ui/react";
+import { Badge, Button as ChakraButton, HStack } from "@chakra-ui/react";
 import { createContext, forwardRef, useContext } from "react";
 
 import { FiltersIcon } from "../icons";
 import { useAccentColor } from "./accent";
 import { buttonOfSize } from "./kitPrimitives";
 import { NativeSelect } from "./primitives";
-
-const SEARCH_ICON_PROPS = {
-  "data-adapttable-part": "search-icon",
-  "aria-hidden": true,
-} as const;
 
 /** The host's class for the toolbar, handed to its frame. */
 export const ToolbarClassName = /* @__PURE__ */ createContext<
@@ -49,29 +36,6 @@ function Frame({ start, search, controls }: Readonly<KitToolbarFrameProps>) {
         {controls}
       </HStack>
     </HStack>
-  );
-}
-
-function Search({ input }: Readonly<KitToolbarSearchProps>) {
-  return (
-    <InputGroup
-      data-adapttable-part="search-field"
-      maxW="360px"
-      flex="1"
-      minW="160px"
-      startElement={<SearchIcon />}
-      startElementProps={SEARCH_ICON_PROPS}
-    >
-      <Input
-        data-adapttable-part="search"
-        size="sm"
-        aria-label={input["aria-label"]}
-        type="search"
-        value={input.value}
-        placeholder={input.placeholder}
-        onChange={input.onChange}
-      />
-    </InputGroup>
   );
 }
 
@@ -155,7 +119,6 @@ function RowsPerPage({
 /** The toolbar; its frame takes the host's class from `ToolbarClassName`. */
 export const Toolbar = /* @__PURE__ */ createToolbar({
   Frame,
-  Search,
   Button,
   FiltersButton,
   filtersPopover: "wrap",
