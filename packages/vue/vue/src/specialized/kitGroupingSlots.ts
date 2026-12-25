@@ -6,8 +6,6 @@ import type { DataTableClassNames } from "../tableAdapterContracts";
 import type { GroupingPanelSlots } from "./groupingPanel";
 import { groupingAggregationItem, groupingRemoveZone } from "./groupingSlots";
 
-type SelectProps = Parameters<GroupingPanelSlots["Select"]>[0];
-
 /** What a kit draws the grouping panel with. @public */
 export interface GroupingPanelKit {
   /** The kit's class for the panel; its caption takes the same with `-label`. */
@@ -23,7 +21,10 @@ export interface GroupingPanelKit {
   ) => VNodeChild;
   readonly select: (
     attrs: Attrs,
-    control: Pick<SelectProps, "label" | "value" | "options" | "onChange">
+    control: Pick<
+      Parameters<GroupingPanelSlots["Select"]>[0],
+      "label" | "value" | "options" | "onChange"
+    >
   ) => VNodeChild;
   /** A checkbox with its label beside it. */
   readonly checkbox: (
