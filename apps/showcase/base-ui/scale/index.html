@@ -170,6 +170,7 @@
         <p>Nothing about the markup changes: it is the same Base UI table, with the rows outside the window absent rather than hidden.</p>
         <h2>The code</h2>
         <pre><code>import { DataTable } from &quot;@adapttable/base-ui&quot;;
+import { columnLayout } from &quot;@adapttable/base-ui/column-layout&quot;;
 import { virtualize } from &quot;@adapttable/base-ui/virtualize&quot;;
 
 export function Ledger({ rows, columns }) {
@@ -178,7 +179,7 @@ export function Ledger({ rows, columns }) {
       data={rows}
       columns={columns}
       rowKey={(row) =&gt; row.id}
-      features={[virtualize({ virtualizeColumns: true })]}
+      features={[columnLayout(), virtualize({ virtualizeColumns: true })]}
       maxHeight={600}
       defaultColumnLayout={{ pinned: { name: &quot;start&quot; } }}
     /&gt;
@@ -212,7 +213,7 @@ export function Ledger({ rows, columns }) {
           <li><a href="/react/demo/base-ui/nested-tables/">Nested tables in Base UI</a> — A real table under a row — same engine, own columns, own keys.</li>
           <li><a href="/react/demo/base-ui/export/">Export and print in Base UI</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/base-ui/tree/">Tree data in Base UI</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/base-ui/mobile-cards/">Mobile cards in Base UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/base-ui/mobile-cards/">Mobile cards in Base UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/base-ui/pivot/">Pivot tables in Base UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/base-ui/saved-views/">Saved views in Base UI</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/base-ui/formulas/">Spreadsheet formulas in Base UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

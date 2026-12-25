@@ -185,6 +185,7 @@ import type { ColumnDef } from &quot;@adapttable/vue&quot;;
 import { DataTable } from &quot;@adapttable/vue-ark-ui&quot;;
 import { filters } from &quot;@adapttable/vue-ark-ui/filters&quot;;
 import { headerFilters } from &quot;@adapttable/vue-ark-ui/header-filters&quot;;
+import { urlState } from &quot;@adapttable/vue-ark-ui/url-state&quot;;
 
 defineProps&lt;{ rows: readonly Person[] }&gt;();
 
@@ -195,7 +196,11 @@ const columns: ColumnDef&lt;Person&gt;[] = [
   { key: &quot;hiredAt&quot;, filter: &quot;dateRange&quot; },
 ];
 const rowKey = (row: Person) =&gt; row.id;
-const features = [filters&lt;Person&gt;([], { mode: &quot;popover&quot; }), headerFilters()];
+const features = [
+  filters&lt;Person&gt;([], { mode: &quot;popover&quot; }),
+  headerFilters(),
+  urlState({ key: &quot;f&quot; }),
+];
 &lt;/script&gt;
 
 &lt;template&gt;
@@ -203,7 +208,6 @@ const features = [filters&lt;Person&gt;([], { mode: &quot;popover&quot; }), head
     :data=&quot;rows&quot;
     :columns=&quot;columns&quot;
     :row-key=&quot;rowKey&quot;
-    url-key=&quot;f&quot;
     :features=&quot;features&quot;
   /&gt;
 &lt;/template&gt;</code></pre>
@@ -239,7 +243,7 @@ const features = [filters&lt;Person&gt;([], { mode: &quot;popover&quot; }), head
           <li><a href="/vue/demo/ark-ui/export/">CSV export in Ark UI</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/ark-ui/scale/">Row and column virtualization in Ark UI</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/vue/demo/ark-ui/tree/">Tree data in Ark UI</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/vue/demo/ark-ui/mobile-cards/">Mobile cards in Ark UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/ark-ui/mobile-cards/">Mobile cards in Ark UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/ark-ui/pivot/">Pivot tables in Ark UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/ark-ui/saved-views/">Saved views in Ark UI</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/vue/demo/ark-ui/formulas/">Spreadsheet formulas in Ark UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>
@@ -249,7 +253,7 @@ const features = [filters&lt;Person&gt;([], { mode: &quot;popover&quot; }), head
           <li><a href="/vue/demo/ark-ui/ai/">AI table assistant in Ark UI Vue</a> — Local sort, questions and approved edits with real table outcomes.</li>
         </ul>
         <p>
-          Reference: <a href="https://adapttable.orwamahmoud.com/vue/filtering/">filtering</a>, <a href="https://adapttable.orwamahmoud.com/vue/getting-started/?unavailable=filter-tree">filter-tree</a>, <a href="https://adapttable.orwamahmoud.com/vue/getting-started/?unavailable=url-state">url-state</a>. More of this kit:
+          Reference: <a href="https://adapttable.orwamahmoud.com/vue/filtering/">filtering</a>, <a href="https://adapttable.orwamahmoud.com/vue/getting-started/?unavailable=filter-tree">filter-tree</a>, <a href="https://adapttable.orwamahmoud.com/vue/url-state/">url-state</a>. More of this kit:
           <a href="/vue/demo/ark-ui/">AdaptTable for Ark UI</a>, or
           <a href="/vue/demo/?kit=ark-ui">the live demo</a>.
         </p>

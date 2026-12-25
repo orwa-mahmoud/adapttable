@@ -196,10 +196,10 @@ const transport: AssistantTransport = {
     if (!text.toLowerCase().includes(&quot;sort&quot;)) {
       return { text: &quot;Try: sort salaries highest first.&quot; };
     }
-    const key = &quot;view.setSort&quot;;
+    const key = &quot;view.setSortLevels&quot;;
     const result = await session.execute(
       key,
-      { key: &quot;salary&quot;, dir: &quot;desc&quot; },
+      { levels: [{ key: &quot;salary&quot;, dir: &quot;desc&quot; }] },
       session.manifest().viewRevision,
       crypto.randomUUID(),
       signal
@@ -241,7 +241,7 @@ const features = [tableAgent({
 &lt;template&gt;
   &lt;DataTable
     :data=&quot;rows&quot; :columns=&quot;columns&quot; :row-key=&quot;rowKey&quot;
-    :features=&quot;features&quot; :url-sync=&quot;false&quot;
+    :features=&quot;features&quot;
   /&gt;
   &lt;TableAssistant
     :assistant=&quot;assistant.view.value&quot;
@@ -283,7 +283,7 @@ const features = [tableAgent({
           <li><a href="/vue/demo/unstyled/export/">CSV export in Vue Unstyled</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/unstyled/scale/">Row and column virtualization in Vue Unstyled</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/vue/demo/unstyled/tree/">Tree data in Vue Unstyled</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/vue/demo/unstyled/mobile-cards/">Mobile cards in Vue Unstyled</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/unstyled/mobile-cards/">Mobile cards in Vue Unstyled</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/unstyled/pivot/">Pivot tables in Vue Unstyled</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/unstyled/saved-views/">Saved views in Vue Unstyled</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/vue/demo/unstyled/formulas/">Spreadsheet formulas in Vue Unstyled</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

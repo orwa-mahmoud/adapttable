@@ -184,6 +184,7 @@ import type { ColumnDef } from &quot;@adapttable/vue&quot;;
 import { DataTable } from &quot;@adapttable/ant-design-vue&quot;;
 import { filters } from &quot;@adapttable/ant-design-vue/filters&quot;;
 import { savedViews } from &quot;@adapttable/ant-design-vue/saved-views&quot;;
+import { urlState } from &quot;@adapttable/ant-design-vue/url-state&quot;;
 
 defineProps&lt;{ rows: readonly Person[] }&gt;();
 
@@ -195,6 +196,7 @@ const columns: ColumnDef&lt;Person&gt;[] = [
 const rowKey = (row: Person) =&gt; row.id;
 const features = [
   filters&lt;Person&gt;([]),
+  urlState({ key: &quot;people&quot; }),
   savedViews({ storageKey: &quot;people-views&quot;, urlKey: &quot;people&quot; }),
 ];
 &lt;/script&gt;
@@ -204,7 +206,6 @@ const features = [
     :data=&quot;rows&quot;
     :columns=&quot;columns&quot;
     :row-key=&quot;rowKey&quot;
-    url-key=&quot;people&quot;
     :features=&quot;features&quot;
   /&gt;
 &lt;/template&gt;</code></pre>
@@ -241,7 +242,7 @@ const features = [
           <li><a href="/vue/demo/ant-design-vue/export/">CSV export in Ant Design Vue</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/ant-design-vue/scale/">Row and column virtualization in Ant Design Vue</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/vue/demo/ant-design-vue/tree/">Tree data in Ant Design Vue</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/vue/demo/ant-design-vue/mobile-cards/">Mobile cards in Ant Design Vue</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/ant-design-vue/mobile-cards/">Mobile cards in Ant Design Vue</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/ant-design-vue/pivot/">Pivot tables in Ant Design Vue</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/ant-design-vue/formulas/">Spreadsheet formulas in Ant Design Vue</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>
           <li><a href="/vue/demo/ant-design-vue/rtl/">Right-to-left Ant Design Vue data table</a> — Arabic strings, a flipped axis, and a popover that opens from the right edge.</li>
@@ -250,7 +251,7 @@ const features = [
           <li><a href="/vue/demo/ant-design-vue/ai/">AI table assistant in Ant Design Vue</a> — Local sort, questions and approved edits with real table outcomes.</li>
         </ul>
         <p>
-          Reference: <a href="https://adapttable.orwamahmoud.com/vue/saved-views/">saved-views</a>, <a href="https://adapttable.orwamahmoud.com/vue/getting-started/?unavailable=url-state">url-state</a>. More of this kit:
+          Reference: <a href="https://adapttable.orwamahmoud.com/vue/saved-views/">saved-views</a>, <a href="https://adapttable.orwamahmoud.com/vue/url-state/">url-state</a>. More of this kit:
           <a href="/vue/demo/ant-design-vue/">AdaptTable for Ant Design Vue</a>, or
           <a href="/vue/demo/?kit=ant-design-vue">the live demo</a>.
         </p>

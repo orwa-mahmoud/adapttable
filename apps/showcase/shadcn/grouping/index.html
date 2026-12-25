@@ -172,6 +172,7 @@
         <h2>The code</h2>
         <pre><code>import { DataTable } from &quot;@adapttable/shadcn&quot;;
 import { groupingPanel } from &quot;@adapttable/shadcn/grouping-panel&quot;;
+import { urlState } from &quot;@adapttable/shadcn/url-state&quot;;
 
 export function People({ rows, columns }) {
   return (
@@ -183,6 +184,7 @@ export function People({ rows, columns }) {
         groupingPanel([&quot;team&quot;, &quot;status&quot;], {
           groupFooters: true,
         }),
+        urlState({ key: &quot;g&quot; }),
       ]}
     /&gt;
   );
@@ -215,7 +217,7 @@ export function People({ rows, columns }) {
           <li><a href="/react/demo/shadcn/export/">Export and print in shadcn</a> — Browser files or cancellable server jobs — CSV, XLSX and PDF.</li>
           <li><a href="/react/demo/shadcn/scale/">Row and column virtualization in shadcn</a> — 100k rows, 40 columns, virtualized rows and columns, sticky chrome.</li>
           <li><a href="/react/demo/shadcn/tree/">Tree data in shadcn</a> — Nesting, chevrons, URL expansion, and host-owned tree moves.</li>
-          <li><a href="/react/demo/shadcn/mobile-cards/">Mobile cards in shadcn</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/react/demo/shadcn/mobile-cards/">Mobile cards in shadcn</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/react/demo/shadcn/pivot/">Pivot tables in shadcn</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/react/demo/shadcn/saved-views/">Saved views in shadcn</a> — Name an arrangement, share it as a link, manage the list in place.</li>
           <li><a href="/react/demo/shadcn/formulas/">Spreadsheet formulas in shadcn</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

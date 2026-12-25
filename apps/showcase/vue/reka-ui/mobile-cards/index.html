@@ -176,12 +176,13 @@
       <main class="at-fallback">
         <p class="at-fallback__kicker">AdaptTable for Reka UI</p>
         <h1>Mobile cards in Reka UI</h1>
-        <p>Below the mobile breakpoint every row becomes a card — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.</p>
+        <p>Compose <code>cards()</code> and every row becomes a card below the mobile breakpoint — same columns, same row content, same query state. Use Automatic, Phone cards or Scrollable table to compare the same data without remounting.</p>
         <p>Per column, <code>mobileLabel</code> and <code>hideOnMobile</code> tune what a card shows, and on a phone the pager gives way to infinite scroll: the next rows load as the list reaches its end. There is no second layout to build.</p>
         <h2>The code</h2>
         <pre><code>&lt;script setup lang=&quot;ts&quot;&gt;
 import type { ColumnDef } from &quot;@adapttable/vue&quot;;
 import { DataTable } from &quot;@adapttable/reka-ui&quot;;
+import { cards } from &quot;@adapttable/reka-ui/cards&quot;;
 
 defineProps&lt;{ rows: readonly Person[] }&gt;();
 
@@ -191,10 +192,16 @@ const columns: ColumnDef&lt;Person&gt;[] = [
   { key: &quot;email&quot;, hideOnMobile: true },
 ];
 const rowKey = (row: Person) =&gt; row.id;
+const features = [cards()];
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;DataTable :data=&quot;rows&quot; :columns=&quot;columns&quot; :row-key=&quot;rowKey&quot; /&gt;
+  &lt;DataTable
+    :data=&quot;rows&quot;
+    :columns=&quot;columns&quot;
+    :row-key=&quot;rowKey&quot;
+    :features=&quot;features&quot;
+  /&gt;
 &lt;/template&gt;</code></pre>
         <h2>Install</h2>
         <pre><code>pnpm add @adapttable/reka-ui @adapttable/vue @adapttable/core reka-ui@^2.11.0</code></pre>

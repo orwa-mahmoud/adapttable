@@ -183,6 +183,7 @@
 import type { ColumnDef } from &quot;@adapttable/angular&quot;;
 import { AdaptDataTable } from &quot;@adapttable/ngx-bootstrap&quot;;
 import { groupingPanel } from &quot;@adapttable/ngx-bootstrap/grouping-panel&quot;;
+import { urlState } from &quot;@adapttable/ngx-bootstrap/url-state&quot;;
 
 const columns: ColumnDef&lt;Person&gt;[] = [
   { key: &quot;name&quot; },
@@ -199,7 +200,6 @@ const columns: ColumnDef&lt;Person&gt;[] = [
       [data]=&quot;rows()&quot;
       [columns]=&quot;columns&quot;
       [rowKey]=&quot;rowKey&quot;
-      urlKey=&quot;g&quot;
       [features]=&quot;features&quot;
     /&gt;
   `,
@@ -208,7 +208,10 @@ export class People {
   readonly rows = input.required&lt;readonly Person[]&gt;();
   readonly columns = columns;
   readonly rowKey = (row: Person) =&gt; row.id;
-  readonly features = [groupingPanel([&quot;team&quot;, &quot;status&quot;])];
+  readonly features = [
+    groupingPanel([&quot;team&quot;, &quot;status&quot;]),
+    urlState({ key: &quot;g&quot; }),
+  ];
 }</code></pre>
         <h2>Install</h2>
         <pre><code>pnpm add @adapttable/ngx-bootstrap @adapttable/angular ngx-bootstrap@^22.0.0</code></pre>
@@ -238,7 +241,7 @@ export class People {
           <li><a href="/angular/demo/ngx-bootstrap/export/">CSV export in ngx-bootstrap</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/angular/demo/ngx-bootstrap/scale/">Row and column virtualization in ngx-bootstrap</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/ngx-bootstrap/tree/">Tree data in ngx-bootstrap</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/ngx-bootstrap/mobile-cards/">Mobile cards in ngx-bootstrap</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/ngx-bootstrap/mobile-cards/">Mobile cards in ngx-bootstrap</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/ngx-bootstrap/pivot/">Pivot tables in ngx-bootstrap</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/angular/demo/ngx-bootstrap/saved-views/">Saved views in ngx-bootstrap</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/ngx-bootstrap/formulas/">Spreadsheet formulas in ngx-bootstrap</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

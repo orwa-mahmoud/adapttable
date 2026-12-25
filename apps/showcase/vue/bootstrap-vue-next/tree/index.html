@@ -184,6 +184,7 @@
 import type { ColumnDef } from &quot;@adapttable/vue&quot;;
 import { DataTable } from &quot;@adapttable/bootstrap-vue-next&quot;;
 import { tree } from &quot;@adapttable/bootstrap-vue-next/tree&quot;;
+import { urlState } from &quot;@adapttable/bootstrap-vue-next/url-state&quot;;
 
 interface Employee {
   id: string;
@@ -198,6 +199,7 @@ const columns: ColumnDef&lt;Employee&gt;[] = [{ key: &quot;name&quot; }, { key: 
 const rowKey = (row: Employee) =&gt; row.id;
 const features = [
   tree&lt;Employee&gt;({ getParentId: (row) =&gt; row.managerId, treeColumn: &quot;name&quot; }),
+  urlState({ key: &quot;org&quot; }),
 ];
 &lt;/script&gt;
 
@@ -241,7 +243,7 @@ const features = [
           <li><a href="/vue/demo/bootstrap-vue-next/nested-tables/">Nested tables in BootstrapVue Next</a> — A real table under a row — same engine, own columns, own keys.</li>
           <li><a href="/vue/demo/bootstrap-vue-next/export/">CSV export in BootstrapVue Next</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/vue/demo/bootstrap-vue-next/scale/">Row and column virtualization in BootstrapVue Next</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
-          <li><a href="/vue/demo/bootstrap-vue-next/mobile-cards/">Mobile cards in BootstrapVue Next</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/vue/demo/bootstrap-vue-next/mobile-cards/">Mobile cards in BootstrapVue Next</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/vue/demo/bootstrap-vue-next/pivot/">Pivot tables in BootstrapVue Next</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/vue/demo/bootstrap-vue-next/saved-views/">Saved views in BootstrapVue Next</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/vue/demo/bootstrap-vue-next/formulas/">Spreadsheet formulas in BootstrapVue Next</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>

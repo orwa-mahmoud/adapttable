@@ -185,6 +185,7 @@ import type { ColumnDef } from &quot;@adapttable/angular&quot;;
 import { AdaptDataTable } from &quot;@adapttable/taiga-ui&quot;;
 import { filters } from &quot;@adapttable/taiga-ui/filters&quot;;
 import { headerFilters } from &quot;@adapttable/taiga-ui/header-filters&quot;;
+import { urlState } from &quot;@adapttable/taiga-ui/url-state&quot;;
 
 const columns: ColumnDef&lt;Person&gt;[] = [
   { key: &quot;name&quot;, filter: &quot;text&quot; },
@@ -201,7 +202,6 @@ const columns: ColumnDef&lt;Person&gt;[] = [
       [data]=&quot;rows()&quot;
       [columns]=&quot;columns&quot;
       [rowKey]=&quot;rowKey&quot;
-      urlKey=&quot;f&quot;
       filtersMode=&quot;popover&quot;
       [features]=&quot;features&quot;
     /&gt;
@@ -211,7 +211,11 @@ export class People {
   readonly rows = input.required&lt;readonly Person[]&gt;();
   readonly columns = columns;
   readonly rowKey = (row: Person) =&gt; row.id;
-  readonly features = [filters([]), headerFilters()];
+  readonly features = [
+    filters([]),
+    headerFilters(),
+    urlState({ key: &quot;f&quot; }),
+  ];
 }</code></pre>
         <h2>Install</h2>
         <pre><code>pnpm add @adapttable/taiga-ui @adapttable/angular @taiga-ui/core@^5.26.0 @taiga-ui/kit@^5.26.0 @taiga-ui/cdk@^5.26.0 @taiga-ui/i18n@^5.26.0 @taiga-ui/styles@^5.26.0 @taiga-ui/icons@^5.26.0 @taiga-ui/event-plugins@^5 @angular/cdk@^22</code></pre>
@@ -241,7 +245,7 @@ export class People {
           <li><a href="/angular/demo/taiga-ui/export/">CSV export in Taiga UI</a> — One toolbar button, a CSV of the table as it stands.</li>
           <li><a href="/angular/demo/taiga-ui/scale/">Row and column virtualization in Taiga UI</a> — 40,000 rows in a scroll box, only the visible ones rendered.</li>
           <li><a href="/angular/demo/taiga-ui/tree/">Tree data in Taiga UI</a> — Nesting, chevrons, lazy children, and a tree on phones.</li>
-          <li><a href="/angular/demo/taiga-ui/mobile-cards/">Mobile cards in Taiga UI</a> — Every row becomes a card on phones. Automatically, with the same state.</li>
+          <li><a href="/angular/demo/taiga-ui/mobile-cards/">Mobile cards in Taiga UI</a> — Every row becomes a card on phones, with the same state.</li>
           <li><a href="/angular/demo/taiga-ui/pivot/">Pivot tables in Taiga UI</a> — Rows down the side, dimensions across the top, subtotals at every level.</li>
           <li><a href="/angular/demo/taiga-ui/saved-views/">Saved views in Taiga UI</a> — Name an arrangement and restore it from the menu.</li>
           <li><a href="/angular/demo/taiga-ui/formulas/">Spreadsheet formulas in Taiga UI</a> — ROUND, POWER, SQRT, IF — computed columns, errors in the cell.</li>
