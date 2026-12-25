@@ -2,18 +2,18 @@
 import type { TableAssistantProps } from "@adapttable/angular";
 import {
   accentTableAssistantProps,
+  AdaptAssistantBadge,
   AdaptAssistantContent,
+  AdaptAssistantPanel,
   AdaptTableAssistantChrome,
   assistantSelectValue,
   assistantTextareaValue,
   createAdapterTableAssistantFeature,
-  type TableAssistantBadgeProps,
   tableAssistantButtonInlineStyle,
   type TableAssistantButtonProps,
   type TableAssistantComposerProps,
   type TableAssistantLanguageChipProps,
   type TableAssistantMenuProps,
-  type TableAssistantPanelProps,
   type TableAssistantSheetProps,
   type TableAssistantSlots,
   type TableAssistantWindowProps,
@@ -43,6 +43,11 @@ import {
   BrnPopoverContent,
   BrnPopoverTrigger,
 } from "@spartan-ng/brain/popover";
+
+export {
+  AdaptAssistantBadge,
+  AdaptAssistantPanel,
+} from "@adapttable/angular/adapter";
 
 /** Every assistant action is a native button with an accessible name. @public */
 @Component({
@@ -103,40 +108,6 @@ export class AdaptAssistantInput {
   protected changed(event: Event): void {
     this.props().onChange(assistantTextareaValue(event));
   }
-}
-
-/** Native connection badge. @public */
-@Component({
-  selector: "adapt-assistant-badge",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
-  template: `<span
-    [attr.data-adapttable-part]="props().part"
-    [attr.data-tone]="props().tone"
-    [class]="props().className"
-    >{{ props().label }}</span
-  >`,
-})
-export class AdaptAssistantBadge {
-  readonly props = input.required<TableAssistantBadgeProps>();
-}
-
-/** The in-flow conversation surface. @public */
-@Component({
-  selector: "adapt-assistant-panel",
-  imports: [NgTemplateOutlet],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: "display: contents" },
-  template: `<section
-    [attr.aria-label]="props().label"
-    [attr.data-adapttable-part]="props().part"
-    [class]="props().className"
-  >
-    <ng-container [ngTemplateOutlet]="props().children" />
-  </section>`,
-})
-export class AdaptAssistantPanel {
-  readonly props = input.required<TableAssistantPanelProps>();
 }
 
 /** Modal assistant with Spartan focus containment and backdrop. @public */

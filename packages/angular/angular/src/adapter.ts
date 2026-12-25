@@ -23,6 +23,7 @@ export {
   type ContextMenuSlots,
   type ContextMenuSurfaceSlotProps,
   injectMenuAtPoint,
+  injectMenuOutsidePress,
 } from "./actions/contextMenuChrome";
 export {
   AdaptCommandEmpty,
@@ -100,6 +101,10 @@ export {
   AdaptNativeExamples,
   AdaptNativeSheet,
 } from "./assistant/nativeAssistant";
+export {
+  AdaptAssistantBadge,
+  AdaptAssistantPanel,
+} from "./assistant/plainSurfaces";
 export {
   AdaptTableAssistantChrome,
   type TableAssistantChromeProps,

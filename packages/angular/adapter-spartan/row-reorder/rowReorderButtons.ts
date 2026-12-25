@@ -13,20 +13,6 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 import { AdaptRowMoveMenu } from "./rowMoveMenu";
 
-const REORDER_BUTTON = {
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  minWidth: "2.75rem",
-  minHeight: "2.75rem",
-  flexShrink: "0",
-  padding: "0",
-  border: "none",
-  background: "transparent",
-  color: "inherit",
-  cursor: "pointer",
-} as const;
-
 @Component({
   imports: [HlmButton],
   selector: "adapt-row-reorder-move-button",
@@ -41,7 +27,7 @@ const REORDER_BUTTON = {
       [attr.aria-label]="p.label"
       [disabled]="p.disabled"
       [class]="p.className"
-      [style]="buttonStyle"
+      style="display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; flex-shrink: 0; padding: 0; border: none; background: transparent; color: inherit; cursor: pointer"
       (click)="p.onClick()"
     >
       {{ p.part === "row-reorder-up" ? "↑" : "↓" }}
@@ -50,13 +36,7 @@ const REORDER_BUTTON = {
 })
 class AdaptRowReorderMoveButton {
   readonly props = input.required<RowReorderMoveButtonProps>();
-  protected readonly buttonStyle = REORDER_BUTTON;
 }
-
-const SLOTS: RowReorderButtonsSlots = {
-  Button: AdaptRowReorderMoveButton,
-  Menu: AdaptRowMoveMenu,
-};
 
 /**
  * Keyboard-reachable move-up and move-down for a row — fills
@@ -89,5 +69,8 @@ export class AdaptRowReorderButtons<TRow> {
   /** Buttons props from the table's reorder slot. */
   readonly props = input.required<RowReorderButtonsProps<TRow>>();
 
-  protected readonly slots = SLOTS;
+  protected readonly slots: RowReorderButtonsSlots = {
+    Button: AdaptRowReorderMoveButton,
+    Menu: AdaptRowMoveMenu,
+  };
 }

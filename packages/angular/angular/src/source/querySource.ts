@@ -187,9 +187,10 @@ export function injectQuerySource<
   // settle the aggregate operations and clamp a page past the end.
   commitFrames(frame, url, source.commit);
 
+  const { state: viewState, ...changes } = url;
   return computed(() => {
     const current = frame();
-    const state = url.state();
+    const state = viewState();
     const support = supports();
     const reply = answer();
     return {
@@ -222,19 +223,7 @@ export function injectQuerySource<
       extra: state.extra,
       facets: current.facets,
       filterTree: state.filterTree,
-      setPage: url.setPage,
-      setLimit: url.setLimit,
-      setSort: url.setSort,
-      setGroupBy: url.setGroupBy,
-      initializeGroupBy: url.initializeGroupBy,
-      setGroupAggregateOverrides: url.setGroupAggregateOverrides,
-      toggleSortLevel: url.toggleSortLevel,
-      setSearch: url.setSearch,
-      setExtra: url.setExtra,
-      setExtras: url.setExtras,
-      setFilterTree: url.setFilterTree,
-      clearExtras: url.clearExtras,
-      clearAll: url.clearAll,
+      ...changes,
     };
   });
 }

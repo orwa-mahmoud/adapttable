@@ -107,7 +107,7 @@ export class AdaptContextMenuSeparator {
         *dropdownMenu
         adaptMenuKeys
         adaptPanelFocus
-        (keydown.escape)="escape($event)"
+        (keydown.escape)="escape($event, props().onClose)"
         role="menu"
         tabindex="-1"
         data-adapttable-part="context-menu"
@@ -143,16 +143,8 @@ export class AdaptContextMenuSurface {
   }
 
   /** Escape closes the menu and goes no further. */
-  protected escape(event: Event): void {
-    closeOnEscape(event, this.props().onClose);
-  }
+  protected readonly escape = closeOnEscape;
 }
-
-const SLOTS: ContextMenuSlots = {
-  Surface: AdaptContextMenuSurface,
-  Item: AdaptContextMenuItem,
-  Separator: AdaptContextMenuSeparator,
-};
 
 /**
  * The live menu: `injectLiveContextMenu` hands the table its region
@@ -178,5 +170,9 @@ export class AdaptContextMenuLive<TRow = unknown> {
   /** The open state, the entries and the region handlers. */
   readonly menu = injectLiveContextMenu(this.props);
   /** The kit's surface, entries and divider. */
-  readonly slots = SLOTS;
+  readonly slots: ContextMenuSlots = {
+    Surface: AdaptContextMenuSurface,
+    Item: AdaptContextMenuItem,
+    Separator: AdaptContextMenuSeparator,
+  };
 }

@@ -13,17 +13,6 @@ import { NzButtonModule } from "ng-zorro-antd/button";
 
 import { AdaptRowMoveMenu } from "./rowMoveMenu";
 
-const REORDER_BUTTON = {
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  minWidth: "2.75rem",
-  minHeight: "2.75rem",
-  flexShrink: "0",
-  padding: "0",
-  cursor: "pointer",
-} as const;
-
 @Component({
   selector: "adapt-row-reorder-move-button",
   imports: [NzButtonModule],
@@ -40,7 +29,7 @@ const REORDER_BUTTON = {
       [attr.aria-label]="p.label"
       [disabled]="p.disabled"
       [class]="p.className"
-      [style]="buttonStyle"
+      style="display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; flex-shrink: 0; padding: 0; cursor: pointer"
       (click)="p.onClick()"
     >
       <span>{{ p.part === "row-reorder-up" ? "↑" : "↓" }} </span>
@@ -49,13 +38,7 @@ const REORDER_BUTTON = {
 })
 class AdaptRowReorderMoveButton {
   readonly props = input.required<RowReorderMoveButtonProps>();
-  protected readonly buttonStyle = REORDER_BUTTON;
 }
-
-const SLOTS: RowReorderButtonsSlots = {
-  Button: AdaptRowReorderMoveButton,
-  Menu: AdaptRowMoveMenu,
-};
 
 /**
  * Keyboard-reachable move-up and move-down for a row — fills
@@ -88,5 +71,8 @@ export class AdaptRowReorderButtons<TRow> {
   /** Buttons props from the table's reorder slot. */
   readonly props = input.required<RowReorderButtonsProps<TRow>>();
 
-  protected readonly slots = SLOTS;
+  protected readonly slots: RowReorderButtonsSlots = {
+    Button: AdaptRowReorderMoveButton,
+    Menu: AdaptRowMoveMenu,
+  };
 }
