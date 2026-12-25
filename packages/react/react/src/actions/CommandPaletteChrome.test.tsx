@@ -336,6 +336,15 @@ describe("the palette among other layers", () => {
     expect(under).not.toHaveBeenCalled();
   });
 
+  it("closes on a press outside its dialog, and not on one inside", () => {
+    const { onClose } = setup();
+    fireEvent.pointerDown(options()[1]!);
+    fireEvent.pointerDown(input());
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.pointerDown(screen.getByTestId("opener"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("leaves the focus where the command put it", () => {
     function Host() {
       const [open, setOpen] = useState(false);

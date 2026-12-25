@@ -1,5 +1,11 @@
 import { defaultLabels } from "@adapttable/core/binding";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { testPrimitives } from "../internal/testPrimitives";
@@ -148,6 +154,53 @@ describe("createSavedViewsMenu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mine" }));
     expect(urlAdapter.getSearch()).toContain("t.q=ada");
     expect(part("views-panel")).toBeNull();
+  });
+
+  it("clears a typed name on Escape first, then closes", () => {
+    mount();
+    const field = screen.getByLabelText(defaultLabels.viewName);
+    act(() => field.focus());
+    fireEvent.change(field, { target: { value: "Min" } });
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(field).toHaveValue("");
+    expect(part("views-panel")).not.toBeNull();
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(part("views-panel")).toBeNull();
+  });
+
+  it("says that a view was not kept, in a kit without a text of its own", () => {
+    const { Text: _text, ...rest } = testPrimitives;
+    const Plain = createSavedViewsMenu(
+      { ...rest, deleteIcon: "×" },
+      () => look
+    );
+    const views = storage();
+    render(
+      <Plain
+        options={{
+          storageKey: "views",
+          storage: {
+            ...views,
+            setItem: () => {
+              throw new Error("quota");
+            },
+          },
+          urlAdapter: createMemoryAdapter("q=ada"),
+        }}
+        labels={defaultLabels}
+      />
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: defaultLabels.savedViews })
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.change(screen.getByLabelText(defaultLabels.viewName), {
+      target: { value: "Mine" },
+    });
+    fireEvent.click(part("views-save")!);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      defaultLabels.savedViewsError
+    );
   });
 
   it("closes on Escape and hands focus back to its button", () => {

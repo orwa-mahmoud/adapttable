@@ -11,6 +11,7 @@ import {
   createRowEditIcons,
   dotsGlyph,
   pathGlyph,
+  verticalDotsGlyph,
 } from "./rowGlyphs";
 
 const Frame = ({
@@ -24,6 +25,22 @@ const named = (name: string) =>
     return <i>{name}</i>;
   };
 const textOf = (node: ReactNode) => render(<>{node}</>).container.textContent;
+
+describe("verticalDotsGlyph", () => {
+  it("draws three dots one above the other, at the size asked for", () => {
+    const Glyph = verticalDotsGlyph<{ size?: number }>(Frame);
+    const { container } = render(<Glyph size={20} />);
+    expect(container.querySelector("svg")).toHaveAttribute("width", "20");
+    const dots = [...container.querySelectorAll("circle")];
+    expect(dots.map((dot) => dot.getAttribute("cx"))).toEqual([
+      "12",
+      "12",
+      "12",
+    ]);
+    const heights = dots.map((dot) => Number(dot.getAttribute("cy")));
+    expect(heights).toEqual([5, 12, 19]);
+  });
+});
 
 describe("pathGlyph", () => {
   it("draws its paths in the kit's frame, at the size asked for", () => {

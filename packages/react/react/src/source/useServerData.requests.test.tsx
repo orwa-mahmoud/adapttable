@@ -288,6 +288,33 @@ describe("server-tier request guarantees", () => {
     expect(t.queries[1]?.search).toBe("");
   });
 
+  it("starts the list again when a later page turns into load-more", async () => {
+    const queries: TableQuery[] = [];
+    const adapter = createMemoryAdapter("page=3");
+    const rows: Row[] = [];
+    const onQueryChange = (query: TableQuery) => {
+      queries.push(query);
+    };
+    function Harness({ phone }: { readonly phone: boolean }) {
+      useServerData<Row>({
+        rows,
+        total: 90,
+        urlAdapter: adapter,
+        forceMobile: phone,
+        onQueryChange,
+      });
+      return null;
+    }
+    const { rerender } = render(<Harness phone={false} />);
+    await waitFor(() => expect(queries).toHaveLength(1));
+    expect(queries[0]?.page).toBe(3);
+
+    // A list that loads more has no way back to the pages before this one.
+    rerender(<Harness phone />);
+    await waitFor(() => expect(queries.at(-1)?.page).toBe(1));
+    expect(queries).toHaveLength(2);
+  });
+
   it("asks again for what was in flight when a hidden table is shown", async () => {
     const signals: AbortSignal[] = [];
     const adapter = createMemoryAdapter("");
