@@ -335,13 +335,11 @@ export function aguiTransport(options: AgUiOptions): AssistantTransport {
           : undefined);
       const opening = session.manifest().viewRevision;
       const turn: TurnState = {
-        messages: [
-          ...conversation.map((entry, index) => ({
-            id: `history-${index}`,
-            role: entry.role,
-            content: entry.text,
-          })),
-        ],
+        messages: conversation.map((entry, index) => ({
+          id: `history-${index}`,
+          role: entry.role,
+          content: entry.text,
+        })),
         results: [],
         keys: [],
         subjects: [],
