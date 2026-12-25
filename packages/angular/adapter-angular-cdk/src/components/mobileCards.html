@@ -59,21 +59,27 @@
     <ng-container *ngTemplateOutlet="content" />
   } @else {
     <div class="adapt-cdk-card">
-      <div class="adapt-cdk-card-header">
-        <ng-container *ngTemplateOutlet="controls" />
-        @if (title) {
-          <div class="adapt-cdk-card-title">
-            <ng-container *ngTemplateOutlet="title" />
-          </div>
-        }
-      </div>
+      @if (controls || title) {
+        <div class="adapt-cdk-card-header">
+          <ng-container *ngTemplateOutlet="controls" />
+          @if (title) {
+            <div class="adapt-cdk-card-title">
+              <ng-container *ngTemplateOutlet="title" />
+            </div>
+          }
+        </div>
+      }
       <div class="adapt-cdk-card-body">
         <ng-container *ngTemplateOutlet="body" />
       </div>
-      <div class="adapt-cdk-card-footer">
-        <ng-container *ngTemplateOutlet="footer" />
-      </div>
-      <ng-container *ngTemplateOutlet="detail" />
+      @if (footer) {
+        <div class="adapt-cdk-card-footer">
+          <ng-container *ngTemplateOutlet="footer" />
+        </div>
+      }
+      @if (detail) {
+        <ng-container *ngTemplateOutlet="detail" />
+      }
     </div>
   }
 </ng-template>

@@ -68,21 +68,27 @@
     </div>
   } @else {
     <div class="adapt-taiga-card" [class.adapt-taiga-card-selected]="selected">
-      <div class="adapt-taiga-card-header">
-        <ng-container *ngTemplateOutlet="controls" />
-        @if (title) {
-          <div class="adapt-taiga-card-title">
-            <ng-container *ngTemplateOutlet="title" />
-          </div>
-        }
-      </div>
+      @if (controls || title) {
+        <div class="adapt-taiga-card-header">
+          <ng-container *ngTemplateOutlet="controls" />
+          @if (title) {
+            <div class="adapt-taiga-card-title">
+              <ng-container *ngTemplateOutlet="title" />
+            </div>
+          }
+        </div>
+      }
       <div class="adapt-taiga-card-body">
         <ng-container *ngTemplateOutlet="body" />
       </div>
-      <div class="adapt-taiga-card-footer">
-        <ng-container *ngTemplateOutlet="footer" />
-      </div>
-      <ng-container *ngTemplateOutlet="detail" />
+      @if (footer) {
+        <div class="adapt-taiga-card-footer">
+          <ng-container *ngTemplateOutlet="footer" />
+        </div>
+      }
+      @if (detail) {
+        <ng-container *ngTemplateOutlet="detail" />
+      }
     </div>
   }
 </ng-template>

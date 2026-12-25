@@ -57,21 +57,27 @@
     </div>
   } @else {
     <div adaptHlmCard [attr.data-state]="selected ? 'selected' : null">
-      <div adaptHlmCardHeader>
-        <ng-container *ngTemplateOutlet="controls" />
-        @if (title) {
-          <div adaptHlmCardTitle>
-            <ng-container *ngTemplateOutlet="title" />
-          </div>
-        }
-      </div>
+      @if (controls || title) {
+        <div adaptHlmCardHeader>
+          <ng-container *ngTemplateOutlet="controls" />
+          @if (title) {
+            <div adaptHlmCardTitle>
+              <ng-container *ngTemplateOutlet="title" />
+            </div>
+          }
+        </div>
+      }
       <div adaptHlmCardContent>
         <ng-container *ngTemplateOutlet="body" />
       </div>
-      <div adaptHlmCardFooter>
-        <ng-container *ngTemplateOutlet="footer" />
-      </div>
-      <ng-container *ngTemplateOutlet="detail" />
+      @if (footer) {
+        <div adaptHlmCardFooter>
+          <ng-container *ngTemplateOutlet="footer" />
+        </div>
+      }
+      @if (detail) {
+        <ng-container *ngTemplateOutlet="detail" />
+      }
     </div>
   }
 </ng-template>
