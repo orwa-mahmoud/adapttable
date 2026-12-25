@@ -393,7 +393,8 @@ it("lets go of the rows that are not drawn", async () => {
   // does not leave the rows it replaced behind.
   await vi.waitFor(() => {
     collect();
-    expect(last.deref()).toBeUndefined();
+    // Compared outside `expect`, whose failure would itself hold the row.
+    if (last.deref()) throw new Error("A row that is not drawn is still held");
   });
   expect(drawn.map((row) => row.attrs["aria-rowindex"])).toEqual([0, 1]);
 });

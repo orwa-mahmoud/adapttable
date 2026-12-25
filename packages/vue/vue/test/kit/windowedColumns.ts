@@ -87,7 +87,6 @@ export function windowedColumnsTests(
     const cleanup: (() => void)[] = [];
     afterEach(() => {
       for (const stop of cleanup.splice(0)) stop();
-      vi.restoreAllMocks();
     });
     for (const [name, { features, parts }] of Object.entries(cases))
       it(`fills every row while its columns are windowed: ${name}`, async () => {
@@ -96,8 +95,15 @@ export function windowedColumnsTests(
           "clientWidth",
           "offsetWidth",
           "offsetHeight",
-        ] as const)
-          vi.spyOn(HTMLElement.prototype, size, "get").mockReturnValue(400);
+        ] as const) {
+          const box = vi
+            .spyOn(HTMLElement.prototype, size, "get")
+            .mockReturnValue(400);
+          // Restored one by one: a kit's own setup still reads its spies.
+          cleanup.push(() => {
+            box.mockRestore();
+          });
+        }
         const { root, unmount } = await mountTable(kit, {
           data: ROWS,
           columns: COLUMNS,

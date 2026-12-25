@@ -339,7 +339,7 @@ describe("who a hint opens for", () => {
       props.open ? h("span", { role: "tooltip" }, props.text) : null,
   });
   const turn = () => new Promise((resolve) => setTimeout(resolve, 5));
-  async function hinted() {
+  function hinted() {
     const part = module<Component>();
     const withHint = hintsOnDemand(part.load);
     const root = mount(() =>
@@ -355,7 +355,7 @@ describe("who a hint opens for", () => {
   }
 
   it("the keyboard's focus, and not the focus a press leaves", async () => {
-    const { part, root, focusBy } = await hinted();
+    const { part, root, focusBy } = hinted();
     focusBy(false);
     expect(part.load).toHaveBeenCalledOnce();
     await part.arrive(tip);
@@ -367,7 +367,7 @@ describe("who a hint opens for", () => {
   });
 
   it("a pointer that hovers, and not a finger", async () => {
-    const { part, root, button } = await hinted();
+    const { part, root, button } = hinted();
     const touch = new MouseEvent("pointerenter");
     Object.defineProperty(touch, "pointerType", { value: "touch" });
     button.dispatchEvent(touch);

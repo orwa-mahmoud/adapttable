@@ -266,8 +266,8 @@ describe("Nuxt editing feature", () => {
       return found;
     };
     // The cell's own value is chosen to begin with.
-    expect(option("a").getAttribute("aria-selected")).toBe("true");
-    expect(option("b").getAttribute("aria-selected")).toBe("false");
+    expect(option("a").dataset.state).toBe("checked");
+    expect(option("b").dataset.state).toBe("unchecked");
     for (const text of ["b", "c"]) {
       option(text).focus();
       key(option(text), "Enter");

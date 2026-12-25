@@ -619,7 +619,7 @@ describe("reorder and final body windows", () => {
     );
     const model = () => shell.desktop.value;
     expect(model().reorderLabel).toBeTruthy();
-    expect(model().rows[0]?.reorder?.(false)).toBe("grip");
+    expect(model().rows[0]?.reorder?.(false)).toEqual(["grip"]);
     hidden.value = [REORDER_COLUMN_KEY];
     expect(model().reorderLabel).toBeUndefined();
     expect(model().rows[0]?.reorder).toBeUndefined();

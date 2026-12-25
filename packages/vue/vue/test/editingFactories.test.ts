@@ -39,6 +39,7 @@ import {
   DesktopTableChrome,
   MobileCardsChrome,
 } from "../src/layout/tableChrome";
+import { FILL_HANDLE_CONTROL } from "../src/navigation/contracts";
 import { cellNavigation } from "../src/navigation/features";
 import {
   useDataTableShell,
@@ -354,7 +355,9 @@ describe("complete composed editing factories", () => {
     const view = mount([
       native(editing<Row>(save)),
       editHistory({ depth: 5 }),
-      cellNavigation(),
+      extendFeature(cellNavigation(), [
+        slotRender(FILL_HANDLE_CONTROL, () => null),
+      ]),
     ]);
     view.rows.value = [original, { id: "2", name: "Grace", amount: 2 }];
     await tick();

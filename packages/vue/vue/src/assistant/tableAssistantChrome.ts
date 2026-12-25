@@ -863,8 +863,9 @@ export const TableAssistantChrome = /*#__PURE__*/ defineComponent(
           element.value &&
           (previous?.[0] !== true || previous?.[2] !== element.value)
         ) {
+          // A conversation that is open from the start has an opener too.
           if (
-            previous?.[0] !== true &&
+            (previous?.[0] !== true || !previousFocus) &&
             document.activeElement instanceof HTMLElement
           )
             previousFocus = document.activeElement;

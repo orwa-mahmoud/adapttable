@@ -10,7 +10,10 @@ import { extendFeature, slotRender } from "../src/adapter";
 import { exportCsv } from "../src/export-csv";
 import { grouping } from "../src/features/grouping";
 import { selection } from "../src/features/headlessFactories";
-import type { TableFeature } from "../src/features/tableFeature";
+import type {
+  FeatureMountContext,
+  TableFeature,
+} from "../src/features/tableFeature";
 import { useDataTableShell } from "../src/useDataTableShell";
 
 interface Row {
@@ -94,9 +97,21 @@ describe("rows selected by an id of their own", () => {
     expect([...(group().selection?.selectedIds ?? [])]).toEqual(["a", "c"]);
   });
 
-  it("a selection asked for by row key tells the host its ids", () => {
-    const { shell, changed, marks } = table();
-    const selected = () => shell.selection.value!;
+  it("a selection a feature asks for by row key tells the host its ids", () => {
+    let byKey: FeatureMountContext<Row>["rowSelection"];
+    const { changed, marks } = table([
+      {
+        id: "selects-by-key",
+        mount: (context) => {
+          byKey = context.rowSelection;
+        },
+      },
+    ]);
+    const selected = () => {
+      const current = byKey?.value;
+      if (!current) throw new Error("The feature was handed no selection");
+      return current;
+    };
 
     selected().replace(["a", "c"]);
     expect(changed).toHaveBeenLastCalledWith(["sku-1", "sku-3"]);

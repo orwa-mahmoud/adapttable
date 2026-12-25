@@ -7,7 +7,8 @@ import {
   CONTEXT_MENU_MODEL,
 } from "../src/actions/contracts";
 import { contextMenu } from "../src/context-menu";
-import type { TableFeature } from "../src/features/tableFeature";
+import { extendFeature, type TableFeature } from "../src/features/tableFeature";
+import { FILL_HANDLE_CONTROL } from "../src/navigation/contracts";
 import { cellNavigation } from "../src/navigation/features";
 import {
   useDataTableShell,
@@ -254,18 +255,23 @@ it("copies the cell under the pointer, and cuts it only for a host that takes cu
   await plain.pick("copy");
   await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith("Ada"));
 
-  const onCellCut = vi.fn();
+  const onCut = vi.fn();
   const cutting = await menuTable({
-    onCellCut,
-    features: [cellNavigation(), contextMenu<Row>(), menuSlot()],
+    features: [
+      extendFeature(cellNavigation({ onCut }), [
+        slotRender(FILL_HANDLE_CONTROL, () => null),
+      ]),
+      contextMenu<Row>(),
+      menuSlot(),
+    ],
   });
   await cutting.open("cell");
   await cutting.pick("copy");
-  expect(onCellCut).not.toHaveBeenCalled();
+  expect(onCut).not.toHaveBeenCalled();
   await cutting.pick("cut");
   const cell = { row: 0, col: 0 };
   await vi.waitFor(() =>
-    expect(onCellCut).toHaveBeenCalledExactlyOnceWith({
+    expect(onCut).toHaveBeenCalledExactlyOnceWith({
       anchor: cell,
       head: cell,
     })

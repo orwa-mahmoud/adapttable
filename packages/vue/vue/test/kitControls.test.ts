@@ -412,7 +412,7 @@ describe("the filter panel every kit draws", () => {
     expect(document.activeElement).not.toBe(anchor);
   });
 
-  it("mounts where the table says", async () => {
+  it("mounts where the table says", () => {
     const container = document.createElement("div");
     expect(panel(undefined, undefined, { container }).surface.container()).toBe(
       container
