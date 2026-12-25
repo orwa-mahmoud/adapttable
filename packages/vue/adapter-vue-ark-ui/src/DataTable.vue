@@ -34,11 +34,7 @@ import { ArkLocale } from "./controls/direction";
 import { provideArkPortalContainer } from "./controls/portal";
 import { useArkLibrary } from "./libraryEnvironment";
 import { arkSurfaceControls } from "./surfaceControls";
-import {
-  arkColumnGroupToggle,
-  arkHierarchyControls,
-  arkResizeHandle,
-} from "./tableControls";
+import { arkHierarchyControls, arkResizeHandle } from "./tableControls";
 
 // The binding owns the table state. This component only chooses Ark paint.
 defineOptions({ inheritAttrs: false });
@@ -100,7 +96,6 @@ function controls(): TableChromeSlots<TRow> {
           ? { class: "adapttable-ark-ui-checkbox-touch" }
           : undefined
       ),
-    ColumnGroupToggle: arkColumnGroupToggle,
     ResizeHandle: arkResizeHandle,
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(

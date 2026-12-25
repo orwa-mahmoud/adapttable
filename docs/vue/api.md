@@ -749,7 +749,7 @@ and `onChange(): void`. The model remains the state owner, so a controlled
 host can accept or reject the requested selection without a kit maintaining
 a second selection store.
 
-Slots `RowActions`, `ColumnGroupToggle`, `ResizeHandle`, `GroupRow`,
+Slots `RowActions`, `ResizeHandle`, `GroupRow`,
 `TreeToggle` and `RowDetailToggle` are
 optional in the type because their features are optional. When a model needs
 one, it becomes required at render time: missing controls throw rather than
@@ -775,6 +775,17 @@ an adapter supplies every visible control and its appearance.
 `ColumnGroupToggleProps` with `ColumnGroupToggleSlots`. Its `Button` slot
 receives `ColumnGroupToggleButtonProps`: the localized label, expanded state,
 class name and click action. No button fallback is provided.
+
+`createAdapterCollapsibleColumnGroupsFeature(toggle)` makes a kit's
+`collapsibleColumnGroups()` with the kit's toggle, a `ColumnGroupToggleDraw`.
+Without one the toggle is a plain button.
+
+A kit that draws a table of its own hands its header to
+`tableHeaderRows(parts)`. `HeaderRowParts` holds the model, the class names, the
+cells before and after the columns (`leading`, `trailing`), one column's header
+(`column`) and the kit's row and header cell (`draw`). The rows over column groups
+come with the column-group features: they set the model's `headerGroups`, a
+`HeaderGroupsDraw`, to `columnGroupHeaders`.
 
 ### Compound side panels and command surfaces
 

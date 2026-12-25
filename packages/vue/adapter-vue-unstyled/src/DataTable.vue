@@ -24,7 +24,6 @@ import { h } from "vue";
 
 import { provideClassNames } from "./classNamesContext";
 import { nativeCheckbox } from "./nativeCheckbox";
-import { nativeColumnGroupToggle } from "./nativeColumnGroupToggle";
 import { nativeHierarchyControls } from "./nativeHierarchyControls";
 import { NATIVE_GROUP_ROW } from "./nativeHierarchyControlSlots";
 import { NativeRowActions } from "./NativeRowActions";
@@ -62,7 +61,6 @@ function controls(): TableChromeSlots<TRow> {
       shell.table.isMobile.value
         ? touchTarget(nativeCheckbox(control.attrs))
         : nativeCheckbox(control.attrs),
-    ColumnGroupToggle: nativeColumnGroupToggle,
     ResizeHandle: ({ attrs }) => h("span", attrs),
     RowActions: ({ controls: actions }) =>
       h(NativeRowActions<TRow>, {

@@ -23,10 +23,7 @@ import {
 import { getCurrentInstance } from "vue";
 
 import { useAntdConfirm } from "./antdConfirm";
-import {
-  antdColumnGroupToggle,
-  antdHierarchyControls,
-} from "./antdHierarchyControls";
+import { antdHierarchyControls } from "./antdHierarchyControls";
 import { ANTD_GROUP_ROW } from "./antdHierarchyControlSlots";
 import { antdSurfaceControls } from "./antdSurfaceControls";
 import { useAntdTokenStyle } from "./antdTheme";
@@ -85,7 +82,6 @@ function controls(): TableChromeSlots<TRow> {
     SortButton: ({ attrs, content, context }) =>
       antdButton(attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: antdSelectionCheckbox,
-    ColumnGroupToggle: antdColumnGroupToggle,
     ResizeHandle: ({ attrs }) => antdButton(attrs, null),
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(

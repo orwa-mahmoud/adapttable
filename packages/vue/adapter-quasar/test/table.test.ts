@@ -5,6 +5,7 @@ import type {
   TableRowModel,
 } from "@adapttable/vue";
 import {
+  columnGroupHeaders,
   type TableChromeSlots,
   useDataTableShell,
 } from "@adapttable/vue/adapter";
@@ -316,6 +317,7 @@ describe("Quasar prepared table renderer", () => {
       ...model,
       columnCount: 5,
       columnSpacers: { start: 25, end: 40 },
+      headerGroups: columnGroupHeaders,
       headerPlan: [
         [
           { kind: "leaf", key: name.key, columnIndex: 0, rowSpan: 2 },

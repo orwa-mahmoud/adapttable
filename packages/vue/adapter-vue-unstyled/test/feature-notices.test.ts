@@ -40,7 +40,7 @@ function mount(features: () => readonly unknown[]): HTMLElement {
         urlSync: false,
         forceMobile: false,
         labels: { noticePinNested: "Pinning is off while rows are grouped" },
-        features: features() as never,
+        features: features(),
       }),
   });
   app.mount(host);

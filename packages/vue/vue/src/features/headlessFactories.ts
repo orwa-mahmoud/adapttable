@@ -22,8 +22,13 @@ import {
   type SelectionFeatureOptions as CoreSelectionFeatureOptions,
 } from "@adapttable/core/binding";
 
+import {
+  columnGroupHeaders,
+  plainColumnGroupToggle,
+} from "../columns/columnGroupHeaders";
 import { layoutFeature } from "../columns/columnLayoutModel";
 import { mountColumnResize } from "../columns/columnResize";
+import type { ColumnGroupToggleDraw } from "../layout/headerRows";
 import type { ExtraRow } from "../rows/extraRows";
 import { projectHeadlessRows } from "../rows/headlessRowsModel";
 import { selectionByRowKey } from "../selection/selectionByRowKey";
@@ -168,12 +173,43 @@ export function resizableColumns(): StaticTableFeature {
 }
 /** Draw spanning headers over grouped columns; without it the leaves share one flat header row. @public */
 export function columnGroups(): StaticTableFeature {
-  return coreColumnGroups();
+  const base = coreColumnGroups();
+  return {
+    ...base,
+    apply: (input) => ({
+      ...base.apply?.(input),
+      headerGroups: columnGroupHeaders,
+    }),
+  };
+}
+/**
+ * Column groups that open and close, with a kit's own toggle.
+ *
+ * @param toggle - Draws the toggle of one group. Without it the toggle is a
+ *   plain button.
+ * @returns The kit's `collapsibleColumnGroups`.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function createAdapterCollapsibleColumnGroupsFeature(
+  toggle: ColumnGroupToggleDraw = plainColumnGroupToggle
+): () => StaticTableFeature {
+  return () => {
+    const base = layoutFeature(coreCollapsibleColumnGroups());
+    return {
+      ...base,
+      apply: (input) => ({
+        ...base.apply?.(input),
+        headerGroups: columnGroupHeaders,
+        columnGroupToggle: toggle,
+      }),
+    };
+  };
 }
 /** Enable collapsible grouped headers; draws the spanning headers too. @public */
-export function collapsibleColumnGroups(): StaticTableFeature {
-  return layoutFeature(coreCollapsibleColumnGroups());
-}
+export const collapsibleColumnGroups: () => StaticTableFeature =
+  /* @__PURE__ */ createAdapterCollapsibleColumnGroupsFeature();
 /** The row is the table's own when the feature is written inside it. @public */
 export function cellSpan<TRow>(...form: NoCall): RowTypedFeature<TRow>;
 /** Merge the cells selected by the host's span callback. @public */

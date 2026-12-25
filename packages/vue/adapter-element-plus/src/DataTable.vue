@@ -26,10 +26,7 @@ import { provideClassNames } from "./classNamesContext";
 import { elementButton } from "./controls/button";
 import { elementSelectionCheckbox } from "./controls/checkbox";
 import { useElementConfirm } from "./elementConfirm";
-import {
-  elementColumnGroupToggle,
-  elementHierarchyControls,
-} from "./elementHierarchyControls";
+import { elementHierarchyControls } from "./elementHierarchyControls";
 import { ELEMENT_GROUP_ROW } from "./elementHierarchyControlSlots";
 import { elementSurfaceControls } from "./elementSurfaceControls";
 import { useElementPlusLibrary } from "./libraryEnvironment";
@@ -83,7 +80,6 @@ function controls(): TableChromeSlots<TRow> {
     SortButton: ({ attrs, content, context }) =>
       elementButton(attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: elementSelectionCheckbox,
-    ColumnGroupToggle: elementColumnGroupToggle,
     ResizeHandle: ({ attrs }) => elementButton(attrs, null),
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(

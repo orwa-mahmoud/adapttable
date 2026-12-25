@@ -27,10 +27,7 @@ import { vuesticButton } from "./controls/button";
 import { vuesticSelectionCheckbox } from "./controls/checkbox";
 import { useVuesticUiLibrary } from "./libraryEnvironment";
 import { useVuesticConfirm } from "./vuesticConfirm";
-import {
-  vuesticColumnGroupToggle,
-  vuesticHierarchyControls,
-} from "./vuesticHierarchyControls";
+import { vuesticHierarchyControls } from "./vuesticHierarchyControls";
 import { VUESTIC_GROUP_ROW } from "./vuesticHierarchyControlSlots";
 import { vuesticSurfaceControls } from "./vuesticSurfaceControls";
 
@@ -84,7 +81,6 @@ function controls(): TableChromeSlots<TRow> {
       // One flat list: Vuestic's button cannot read an empty nested one.
       vuesticButton(attrs, [content, sortGlyph(context.sortDir)].flat()),
     SelectionCheckbox: vuesticSelectionCheckbox,
-    ColumnGroupToggle: vuesticColumnGroupToggle,
     ResizeHandle: ({ attrs }) => vuesticButton(attrs, null),
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(

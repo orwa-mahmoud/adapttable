@@ -119,6 +119,7 @@ export {
   renderHeader,
 } from "./columnDef";
 export { columnGroupCaption } from "./columnDef";
+export { columnGroupHeaders } from "./columns/columnGroupHeaders";
 export type {
   ColumnGroupToggleChromeProps,
   ColumnGroupToggleSlots,
@@ -189,6 +190,7 @@ export { exportMessages } from "./export/exportMessages";
 export type { FeatureLifecycle } from "./featureLifecycle";
 export { useFeatureLifecycle } from "./featureLifecycle";
 export { createAdapterCardsFeature } from "./features/cards";
+export { createAdapterCollapsibleColumnGroupsFeature } from "./features/headlessFactories";
 export {
   assertRequiredSlots,
   eraseTableRuntime,
@@ -341,6 +343,12 @@ export {
 } from "./layout/glyphs";
 export type { GroupRowDraw, GroupRowSlotProps } from "./layout/groupRowSlot";
 export { GROUP_ROW } from "./layout/groupRowSlot";
+export type {
+  ColumnGroupToggleDraw,
+  HeaderGroupsDraw,
+  HeaderRowParts,
+} from "./layout/headerRows";
+export { tableHeaderRows } from "./layout/headerRows";
 export type {
   ColumnResizeModel,
   EditingChromeModel,

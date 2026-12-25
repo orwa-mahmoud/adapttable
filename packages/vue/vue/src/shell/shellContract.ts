@@ -35,6 +35,10 @@ import {
   type ComposedFeature,
   type FeatureMountContext,
 } from "../features/tableFeature";
+import type {
+  ColumnGroupToggleDraw,
+  HeaderGroupsDraw,
+} from "../layout/headerRows";
 import {
   type RowActionControlsProjector,
   type TableBodyProjector,
@@ -124,6 +128,10 @@ export interface ResolvedTableOptions<TRow>
     context: FeatureMountContext<TRow>
   ) => void | (() => void);
   readonly bodyModel?: TableBodyProjector<TRow>;
+  /** Set by a column-groups feature: what draws the headers over groups. */
+  readonly headerGroups?: HeaderGroupsDraw;
+  /** Set by `collapsibleColumnGroups()`: the kit's group toggle. */
+  readonly columnGroupToggle?: ColumnGroupToggleDraw;
   /** Set by `cards()`: what draws the rows as cards. */
   readonly cardParts?: CardParts;
   /** Set by a feature that selects rows: what keeps the selection. */

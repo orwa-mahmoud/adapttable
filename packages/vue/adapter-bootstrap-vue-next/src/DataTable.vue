@@ -23,10 +23,7 @@ import {
 import { getCurrentInstance } from "vue";
 
 import { useBvnConfirm } from "./bvnConfirm";
-import {
-  bvnColumnGroupToggle,
-  bvnHierarchyControls,
-} from "./bvnHierarchyControls";
+import { bvnHierarchyControls } from "./bvnHierarchyControls";
 import { BVN_GROUP_ROW } from "./bvnHierarchyControlSlots";
 import { bvnSurfaceControls } from "./bvnSurfaceControls";
 import { provideClassNames } from "./classNamesContext";
@@ -87,7 +84,6 @@ function controls(): TableChromeSlots<TRow> {
     SortButton: ({ attrs, content, context }) =>
       bvnButton(attrs, [content, sortGlyph(context.sortDir)]),
     SelectionCheckbox: bvnSelectionCheckbox,
-    ColumnGroupToggle: bvnColumnGroupToggle,
     ResizeHandle: ({ attrs }) => bvnButton(attrs, null),
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(

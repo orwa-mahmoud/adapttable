@@ -70,10 +70,12 @@ import {
 } from "./actions/contracts";
 import { mergeVueAttrs, toVueAttrs } from "./attrs";
 import { COLUMN_HEADER_RENAME } from "./columns/columnMenuContracts";
+import { devEffect } from "./devEffect";
 import { componentDrawer } from "./drawNow";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
 import { missingCards } from "./features/missingCards";
 import { missingCode } from "./features/missingCode";
+import { missingColumnLayout } from "./features/missingColumnLayout";
 import {
   assertRequiredSlots,
   featureOptionsOf,
@@ -92,6 +94,7 @@ import {
   treeModelKey,
 } from "./hierarchy/models";
 import { tableRowInventory } from "./hierarchy/rowInventory";
+import { partKeeper } from "./keptPart";
 import {
   batchEditBarSlotKey,
   COLUMN_RESIZE_MODEL,
@@ -337,26 +340,7 @@ export function useDataTableShell<TRow>(
       resolved.value.onSelectionChange !== undefined
   );
   const setupScope = getCurrentScope();
-  /**
-   * A part a feature brings: made in the table's own scope the first time one
-   * is composed, then kept, so a feature taken out and put back finds its
-   * part as it left it.
-   */
-  const keptPart = <TMake extends (...input: never[]) => unknown, TPart>(
-    brought: () => TMake | undefined,
-    make: (maker: TMake) => TPart
-  ): Readonly<ShallowRef<TPart | undefined>> => {
-    const part = shallowRef<TPart>();
-    watch(
-      brought,
-      (maker) => {
-        if (maker && part.value === undefined)
-          part.value = setupScope?.run(() => make(maker));
-      },
-      { immediate: true, flush: "sync" }
-    );
-    return part;
-  };
+  const keptPart = partKeeper();
   const tableActive = shallowRef<Readonly<ShallowRef<boolean>>>();
   const selectionOptions = () => ({
     enabled: selectionEnabled,
@@ -625,6 +609,10 @@ export function useDataTableShell<TRow>(
     },
     { flush: "post" }
   );
+  devEffect(() => {
+    if (layoutModel.value === undefined)
+      devWarn(() => missingColumnLayout(resolved.value));
+  });
   const mergedActions = computed(() =>
     withRowPinActions({
       rowActions: rowActions.value?.rowActions,
@@ -1073,6 +1061,8 @@ export function useDataTableShell<TRow>(
       {
         ...windowedBody.value.desktop,
         summary: desktopSummary.value,
+        headerGroups: resolved.value.headerGroups,
+        columnGroupToggle: resolved.value.columnGroupToggle,
         attrs: mergeVueAttrs(
           windowedBody.value.desktop.attrs,
           gridFocus.value?.getGridProps() ?? {}

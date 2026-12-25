@@ -32,7 +32,7 @@ import { undoRedoButtons } from "../src/editing";
 import { editingModelKey } from "../src/editing/rowEditor";
 import { cards } from "../src/features/cards";
 import {
-  collapsibleColumnGroups,
+  createAdapterCollapsibleColumnGroupsFeature,
   selection,
 } from "../src/features/headlessFactories";
 import {
@@ -82,7 +82,16 @@ const native: TableChromeSlots<Row> = {
         h("button", { ...control.attrs, key: control.key }, control.label)
       )
     ),
-  ColumnGroupToggle: (props) =>
+  GroupRow: (props) =>
+    props.mobile
+      ? h("div", { "data-group": true }, props.slot.entry.label)
+      : h("tr", { "data-group": true }, [
+          h("td", { colspan: props.columnCount }, props.slot.entry.label),
+        ]),
+};
+/** Column groups with the fixture's own toggle. */
+const toggledColumnGroups = createAdapterCollapsibleColumnGroupsFeature(
+  (props) =>
     ColumnGroupToggleChrome({
       ...props,
       slots: {
@@ -98,14 +107,8 @@ const native: TableChromeSlots<Row> = {
             "toggle"
           ),
       },
-    }),
-  GroupRow: (props) =>
-    props.mobile
-      ? h("div", { "data-group": true }, props.slot.entry.label)
-      : h("tr", { "data-group": true }, [
-          h("td", { colspan: props.columnCount }, props.slot.entry.label),
-        ]),
-};
+    })
+);
 function fixture(
   options: () => UseDataTableShellOptions<Row>,
   slots: TableChromeSlots<Row> = native
@@ -349,7 +352,7 @@ it("renders projected groups, pads, extras and summary rows in desktop/mobile wi
 });
 it("uses required adapter group buttons and keeps custom headers out of nested sort buttons", async () => {
   const current = fixture(() => ({
-    features: [selection(), collapsibleColumnGroups()],
+    features: [selection(), toggledColumnGroups()],
     data,
     rowKey: (row) => row.id,
     urlSync: false,

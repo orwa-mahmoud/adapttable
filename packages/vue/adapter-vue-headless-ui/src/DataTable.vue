@@ -34,7 +34,6 @@ import { provideHeadlessDirection } from "./controls/direction";
 import { provideHeadlessPortalContainer } from "./controls/portal";
 import { headlessSurfaceControls } from "./surfaceControls";
 import {
-  headlessColumnGroupToggle,
   headlessHierarchyControls,
   headlessResizeHandle,
 } from "./tableControls";
@@ -82,7 +81,6 @@ function controls(): TableChromeSlots<TRow> {
       shell.table.isMobile.value
         ? touchTarget(headlessSelectionCheckbox(control))
         : headlessSelectionCheckbox(control),
-    ColumnGroupToggle: headlessColumnGroupToggle,
     ResizeHandle: headlessResizeHandle,
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(

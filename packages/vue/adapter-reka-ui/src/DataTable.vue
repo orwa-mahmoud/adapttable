@@ -35,11 +35,7 @@ import { rekaSelectionCheckbox } from "./controls/checkbox";
 import { provideRekaPortalContainer } from "./controls/portal";
 import { useRekaLibrary } from "./libraryEnvironment";
 import { rekaSurfaceControls } from "./surfaceControls";
-import {
-  rekaColumnGroupToggle,
-  rekaHierarchyControls,
-  rekaResizeHandle,
-} from "./tableControls";
+import { rekaHierarchyControls, rekaResizeHandle } from "./tableControls";
 
 // The binding owns the table state. This component only chooses Reka paint.
 defineOptions({ inheritAttrs: false });
@@ -89,7 +85,6 @@ function controls(): TableChromeSlots<TRow> {
       shell.table.isMobile.value
         ? touchTarget(rekaSelectionCheckbox(control))
         : rekaSelectionCheckbox(control),
-    ColumnGroupToggle: rekaColumnGroupToggle,
     ResizeHandle: rekaResizeHandle,
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(

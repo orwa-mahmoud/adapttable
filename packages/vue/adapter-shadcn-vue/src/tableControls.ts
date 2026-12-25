@@ -1,8 +1,5 @@
 import type { Attrs } from "@adapttable/vue";
-import {
-  ColumnGroupToggleChrome,
-  type TableChromeSlots,
-} from "@adapttable/vue/adapter";
+import { type TableChromeSlots } from "@adapttable/vue/adapter";
 import {
   ArrowDown,
   ArrowUp,
@@ -20,7 +17,6 @@ import {
   shadcnDangerClass,
   shadcnSelectionCheckbox,
 } from "./controls";
-import { withShadcnHint } from "./lib/hint";
 
 export function shadcnAction(attrs: Attrs, content: VNodeChild): VNodeChild {
   return h(
@@ -35,13 +31,15 @@ export function shadcnAction(attrs: Attrs, content: VNodeChild): VNodeChild {
   );
 }
 
+/** The sign of a control that opens and closes. */
+export const chevron = (expanded: boolean) =>
+  h(expanded ? ChevronDown : ChevronRight, {
+    class: expanded ? "size-4" : "size-4 rtl:rotate-180",
+    "aria-hidden": true,
+  });
+
 /** Binding-prepared actions are rendered without introducing table state. */
 export function shadcnTableControls<TRow>(): TableChromeSlots<TRow> {
-  const chevron = (expanded: boolean) =>
-    h(expanded ? ChevronDown : ChevronRight, {
-      class: expanded ? "size-4" : "size-4 rtl:rotate-180",
-      "aria-hidden": true,
-    });
   const sortIcon = (direction: "asc" | "desc" | undefined) => {
     const sorted = direction === "asc" ? ArrowUp : ArrowDown;
     return h(direction ? sorted : ArrowUpDown, {
@@ -61,28 +59,6 @@ export function shadcnTableControls<TRow>(): TableChromeSlots<TRow> {
         { variant: "ghost", ...attrs },
         h(GripVertical, { class: "size-3", "aria-hidden": true })
       ),
-    ColumnGroupToggle: (props) =>
-      ColumnGroupToggleChrome({
-        ...props,
-        slots: {
-          Button: ({ label, expanded, className, onClick }) =>
-            withShadcnHint({ text: label, name: label }, (hint) =>
-              shadcnAction(
-                {
-                  ...hint,
-                  variant: "ghost",
-                  size: "icon-sm",
-                  class: className,
-                  "data-adapttable-part": "column-group-toggle",
-                  "aria-label": label,
-                  "aria-expanded": expanded,
-                  onClick,
-                },
-                chevron(expanded)
-              )
-            ),
-        },
-      }),
     TreeToggle: ({ attrs, expanded, loading }) =>
       shadcnAction(
         { variant: "ghost", size: "icon-sm", ...attrs },

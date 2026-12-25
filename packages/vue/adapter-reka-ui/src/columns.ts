@@ -1,9 +1,9 @@
+export { collapsibleColumnGroups } from "./column-groups";
 export type {
   ColumnResizeHandleOptions,
   ColumnResizeHandleProps,
 } from "@adapttable/vue/adapter";
 export {
-  collapsibleColumnGroups,
   fitColumns,
   multiSort,
   resizableColumns,

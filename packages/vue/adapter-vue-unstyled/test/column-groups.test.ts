@@ -115,7 +115,7 @@ describe("native collapsible column groups", () => {
     ).toEqual([["Person"], undefined]);
   });
 
-  it("draws a toggle for the table's own option only where it can close a group", async () => {
+  it("draws a toggle only with the feature that closes a group", async () => {
     const view = mount({ features: [columnGroups()] });
     await nextTick();
     expect(view.root.querySelector('th[scope="colgroup"]')).not.toBeNull();
@@ -124,7 +124,7 @@ describe("native collapsible column groups", () => {
     ).toBeNull();
     view.props.value = {
       ...view.props.value,
-      features: [columnGroups(), columnLayout()],
+      features: [columnGroups(), collapsibleColumnGroups()],
     };
     await nextTick();
     button(view.root).click();
