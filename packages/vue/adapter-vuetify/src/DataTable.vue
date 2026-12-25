@@ -12,6 +12,7 @@ import {
   DataTableSurfaceChrome,
   type DataTableSurfaceSlots,
   defaultConfirm,
+  featureRowControls,
   FULLSCREEN_MODEL,
   keepTableControls,
   keptAttrs,
@@ -82,6 +83,7 @@ defineExpose<DataTableHandle<TRow>>(shell.handle);
 function controls(): TableChromeSlots<TRow> {
   return {
     ...vuetifyTableControls<TRow>(),
+    ...featureRowControls(shell),
     RowActions: ({ controls: actions }) =>
       renderRequiredSlot(
         rowActionsControlKey<TRow>(),

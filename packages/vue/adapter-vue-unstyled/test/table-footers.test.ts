@@ -285,7 +285,6 @@ describe("column and custom footers", () => {
     const { host } = mount({
       columns: grouped,
       summaryRow,
-      collapsibleColumnGroups: true,
       features: [search(), collapsibleColumnGroups()],
     });
     expect(values(summary(host))).toEqual(["", "", "60"]);

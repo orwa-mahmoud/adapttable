@@ -208,7 +208,7 @@ describe("resolveRowMove", () => {
   it("rejects a flat drop while a sort owns the order", () => {
     expect(
       resolveRowMove(
-        { ...flat, sortBy: "name" },
+        { ...flat, sortLevels: [{ key: "name", dir: "asc" }] },
         { row: A, target: B, position: "after" },
         undefined,
         labels
@@ -273,7 +273,7 @@ describe("resolveRowMove", () => {
   it("rejects a sorted same-group reorder", () => {
     expect(
       resolveRowMove(
-        { ...grouped, sortBy: "name" },
+        { ...grouped, sortLevels: [{ key: "name", dir: "asc" }] },
         { row: A, target: B, position: "after" },
         undefined,
         labels
@@ -362,7 +362,7 @@ describe("resolveRowMove", () => {
     ).toEqual({ kind: "reorder", from: 0, to: 1, row: B });
     expect(
       resolveRowMove(
-        { ...tree, sortBy: "name" },
+        { ...tree, sortLevels: [{ key: "name", dir: "asc" }] },
         { row: B, target: C, position: "after" },
         undefined,
         labels

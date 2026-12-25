@@ -21,7 +21,7 @@ export function deriveRuntimeOperations<TRow>(
 ): Readonly<Record<string, boolean>> {
   const query = view?.query;
   return {
-    setSort: Boolean(query?.setSort),
+    setSortLevels: Boolean(query?.setSortLevels),
     setSearch: Boolean(query?.setSearch),
     setPage: Boolean(query?.setPage),
     setLimit: Boolean(query?.setLimit),

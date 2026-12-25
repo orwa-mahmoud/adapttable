@@ -34,7 +34,7 @@ function view(): TableRuntimeView {
       setPage: vi.fn(),
       setLimit: vi.fn(),
       setSearch: vi.fn(),
-      setSort: vi.fn(),
+      setSortLevels: vi.fn(),
     },
     columnLayout: {
       keys: ["a", "b", "c"],

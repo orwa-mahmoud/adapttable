@@ -141,8 +141,7 @@ it("hydrates a restored server table and keeps its view when the layout changes"
     await waitFor(() => expect(queries).toHaveLength(1));
     expect(queries[0]).toMatchObject({
       page: 2,
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
     });
     expect(recoverable).not.toHaveBeenCalled();
 

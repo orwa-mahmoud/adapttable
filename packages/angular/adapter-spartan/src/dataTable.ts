@@ -7,7 +7,6 @@ import {
   AdaptAttrs,
   AdaptDataTableShell,
   AdaptGridFocusAnnouncer,
-  AdaptIcon,
   AdaptSlot,
   AdaptTableStatusAnnouncer,
   type KitEnvironment,
@@ -27,7 +26,7 @@ import { AdaptErrorState } from "./components/errorState";
 import { AdaptPaginationFooter } from "./components/paginationFooter";
 import { AdaptTableRegion } from "./components/tableRegion";
 import { AdaptTableSkeleton } from "./components/tableSkeleton";
-import { HlmBadge, HlmButton } from "./helm/controls";
+import { HlmButton } from "./helm/controls";
 
 export type {
   BodyCellView,
@@ -40,13 +39,11 @@ export type {
 @Component({
   selector: "adapt-data-table",
   imports: [
-    HlmBadge,
     HlmButton,
     NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,
     AdaptDesktopTable,
-    AdaptIcon,
     AdaptErrorState,
     AdaptGridFocusAnnouncer,
     AdaptPaginationFooter,

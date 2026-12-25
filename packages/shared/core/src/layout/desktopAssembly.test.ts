@@ -38,7 +38,6 @@ import {
   desktopRowWiringEqual,
   desktopStickyPlan,
   desktopTableStyle,
-  headerSortDir,
 } from "./desktopAssembly";
 
 interface Row {
@@ -1129,31 +1128,6 @@ describe("columnHeaderControllerFor", () => {
   });
 });
 
-describe("headerSortDir", () => {
-  it("reads the multi-sort chain first", () => {
-    expect(
-      headerSortDir(
-        {
-          sortBy: "name",
-          sortDir: "asc",
-          source: { sortLevels: [{ key: "team", dir: "desc" }] },
-        },
-        "team"
-      )
-    ).toBe("desc");
-  });
-
-  it("falls back to the single sort for the sorted column only", () => {
-    const table = {
-      sortBy: "name",
-      sortDir: "asc" as const,
-      source: { sortLevels: [] },
-    };
-    expect(headerSortDir(table, "name")).toBe("asc");
-    expect(headerSortDir(table, "team")).toBeUndefined();
-  });
-});
-
 interface LeafCol {
   key: string;
   header?: unknown;
@@ -1168,9 +1142,7 @@ function leafCtx(
   return {
     table: {
       columns: [{ key: "name" }, { key: "team" }],
-      sortBy: "name",
-      sortDir: "asc",
-      source: { sortLevels: [] },
+      source: { sortLevels: [{ key: "name", dir: "asc" }] },
       getHeaderCellProps: (column, extra) => ({
         "data-key": column.key,
         style: extra?.style as CssProperties | undefined,

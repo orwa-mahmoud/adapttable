@@ -125,7 +125,7 @@ describe("agent state publications inside Angular", () => {
           search: "",
           setPage: vi.fn(),
           setLimit: vi.fn(),
-          setSort: vi.fn(),
+          setSortLevels: vi.fn(),
           setSearch: vi.fn(),
         },
       },

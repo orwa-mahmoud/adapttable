@@ -74,14 +74,21 @@ function sortSubject(
   payload: Record<string, unknown>,
   columns: readonly AgentColumn[]
 ): AssistantReceiptSubject {
-  const sort = payload.sort;
-  if (!isRecord(sort) || typeof sort.key !== "string") {
-    return { kind: "sort", cleared: true };
-  }
+  const levels = Array.isArray(payload.sortLevels)
+    ? payload.sortLevels.filter(isRecord)
+    : [];
+  const keys = levels
+    .map(({ key }) => key)
+    .filter((key): key is string => typeof key === "string");
+  if (keys.length === 0) return { kind: "sort", cleared: true };
+  const dirs = new Set(levels.map(({ dir }) => dir));
   return {
     kind: "sort",
-    terms: [{ column: labelOf(columns, sort.key) }],
-    direction: sort.dir === "desc" ? "desc" : "asc",
+    terms: keys.map((key) => ({ column: labelOf(columns, key) })),
+    // Levels that go different ways have no one direction to name.
+    ...(dirs.size === 1
+      ? { direction: dirs.has("desc") ? ("desc" as const) : ("asc" as const) }
+      : {}),
   };
 }
 
@@ -192,7 +199,7 @@ function pinRowSubject(args: Record<string, unknown>): AssistantReceiptSubject {
 /** Every built-in key, as the kind a card is drawn from. */
 const KIND_FOR: Readonly<Record<string, string>> = {
   "view.setFilters": "filter",
-  "view.setSort": "sort",
+  "view.setSortLevels": "sort",
   "view.setSearch": "search",
   "view.setGroupBy": "group",
   "view.setPage": "page",
@@ -223,7 +230,7 @@ function kindOnly(key: string): AssistantReceiptSubject | undefined {
  * Describe one action for its receipt.
  *
  * An action that did not run is described by its kind alone. A refused
- * `view.setSort` returns no sort, and reading that absence as "the sort was
+ * `view.setSortLevels` returns no sort, and reading that absence as "the sort was
  * cleared" would tell the reader the table moved when it did not.
  *
  * @param key - The capability that ran.
@@ -248,7 +255,7 @@ export function subjectFor(
   switch (key) {
     case "view.setFilters":
       return filterSubject(payload, columns);
-    case "view.setSort":
+    case "view.setSortLevels":
       return sortSubject(payload, columns);
     case "view.setSearch":
       return searchSubject(payload);

@@ -420,20 +420,18 @@ describe("createAgentHttpClient", () => {
     revision = 4;
     readerView = {
       search: "nair",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       filters: { team: "Platform" },
     };
     await runAgentHttpTurn(live, "And now?", options);
 
     expect(seen[0]?.view).toMatchObject({ revision: 1, search: "" });
-    expect(seen[0]?.view?.sortBy).toBeUndefined();
+    expect(seen[0]?.view?.sortLevels).toBeUndefined();
     expect(seen[1]?.revision).toBe(4);
     expect(seen[1]?.view).toMatchObject({
       revision: 4,
       search: "nair",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
       filters: { team: "Platform" },
     });
   });
@@ -664,7 +662,7 @@ describe("createAgentHttpClient", () => {
             { name: "view.setPage", args: { page: 2 }, id: "a" },
             // A shape the schema refuses — the receipt still has to name it.
             {
-              name: "view.setSort",
+              name: "view.setSortLevels",
               args: { foo: "salary" },
               id: "b",
             },
@@ -672,7 +670,7 @@ describe("createAgentHttpClient", () => {
         }),
     });
 
-    expect(result.keys).toEqual(["view.setPage", "view.setSort"]);
+    expect(result.keys).toEqual(["view.setPage", "view.setSortLevels"]);
     expect(result.results).toHaveLength(2);
     expect(result.results[1]?.ok).toBe(false);
   });
@@ -912,12 +910,12 @@ describe("createAgentHttpClient", () => {
     const setFilters = vi.fn(() => {
       revision += 1;
     });
-    const setSort = vi.fn(() => {
+    const setSortLevels = vi.fn(() => {
       revision += 1;
     });
     const live = createAgentSession({
       observe: () => observation({ viewRevision: revision, approval: "never" }),
-      apply: { setFilters, setSort },
+      apply: { setFilters, setSortLevels },
     });
     const result = await runAgentHttpTurn(live, "Active, salary first", {
       endpoint: "https://agent.example/turn",
@@ -931,8 +929,8 @@ describe("createAgentHttpClient", () => {
               id: "filter-active",
             },
             {
-              name: "view.setSort",
-              args: { key: "name", dir: "desc" },
+              name: "view.setSortLevels",
+              args: { levels: [{ key: "name", dir: "desc" }] },
               id: "sort-name",
             },
           ],
@@ -940,7 +938,7 @@ describe("createAgentHttpClient", () => {
     });
     expect(result.results.map((entry) => entry.ok)).toEqual([true, true]);
     expect(setFilters).toHaveBeenCalledTimes(1);
-    expect(setSort).toHaveBeenCalledWith("name", "desc");
+    expect(setSortLevels).toHaveBeenCalledWith([{ key: "name", dir: "desc" }]);
   });
 
   it("skips remaining actions after cancel without undoing completed writes", async () => {
@@ -1304,10 +1302,10 @@ describe("createAgentHttpClient", () => {
     const setFilters = vi.fn(() => {
       revision += 1;
     });
-    const setSort = vi.fn();
+    const setSortLevels = vi.fn();
     const live = createAgentSession({
       observe: () => observation({ viewRevision: revision, approval: "never" }),
-      apply: { setFilters, setSort },
+      apply: { setFilters, setSortLevels },
     });
     const result = await runAgentHttpTurn(
       live,
@@ -1322,8 +1320,8 @@ describe("createAgentHttpClient", () => {
                   text: "Sorted.",
                   toolCalls: [
                     {
-                      name: "view.setSort",
-                      args: { key: "name", dir: "asc" },
+                      name: "view.setSortLevels",
+                      args: { levels: [{ key: "name", dir: "asc" }] },
                       id: "sort-name",
                     },
                   ],
@@ -1347,17 +1345,17 @@ describe("createAgentHttpClient", () => {
     // The filter moved the table, and the dependent sort is answered on where
     // the filter left it — not refused for a revision this turn produced.
     expect(setFilters).toHaveBeenCalledTimes(1);
-    expect(setSort).toHaveBeenCalledWith("name", "asc");
+    expect(setSortLevels).toHaveBeenCalledWith([{ key: "name", dir: "asc" }]);
     expect(result.results.every((entry) => entry.ok)).toBe(true);
   });
 
   it("refuses continuation work when the table was edited while it asked", async () => {
     let revision = 1;
     const setPage = vi.fn();
-    const setSort = vi.fn();
+    const setSortLevels = vi.fn();
     const live = createAgentSession({
       observe: () => observation({ viewRevision: revision, approval: "never" }),
-      apply: { setPage, setSort },
+      apply: { setPage, setSortLevels },
     });
     const result = await runAgentHttpTurn(
       live,
@@ -1386,8 +1384,8 @@ describe("createAgentHttpClient", () => {
             text: "Sorted.",
             toolCalls: [
               {
-                name: "view.setSort",
-                args: { key: "name", dir: "asc" },
+                name: "view.setSortLevels",
+                args: { levels: [{ key: "name", dir: "asc" }] },
                 id: "sort-stale",
               },
             ],
@@ -1399,7 +1397,7 @@ describe("createAgentHttpClient", () => {
     // The page change already happened and keeps its receipt; only the work
     // decided on the view that moved is refused.
     expect(setPage).toHaveBeenCalledWith(2);
-    expect(setSort).not.toHaveBeenCalled();
+    expect(setSortLevels).not.toHaveBeenCalled();
     expect(result.results[0]?.ok).toBe(true);
     expect(result.results[1]?.error?.code).toBe("revision-mismatch");
   });

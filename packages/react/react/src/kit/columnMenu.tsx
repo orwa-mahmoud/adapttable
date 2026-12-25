@@ -332,8 +332,7 @@ type RowItemProps<TRow> = Shared &
   Pick<
     ColumnMenuSlotProps<TRow>,
     | "layout"
-    | "sortBy"
-    | "sortDir"
+    | "sortLevels"
     | "onSortColumn"
     | "onAutoSizeColumn"
     | "onFilterColumn"
@@ -411,8 +410,7 @@ function RowItem<TRow>({
   total,
   layout,
   drag,
-  sortBy,
-  sortDir,
+  sortLevels,
   onSortColumn,
   onAutoSizeColumn,
   onFilterColumn,
@@ -435,8 +433,7 @@ function RowItem<TRow>({
     featureHost,
     labels,
     layout,
-    sortBy,
-    sortDir,
+    sortLevels,
     onSortColumn,
     onAutoSizeColumn,
     onFilterColumn,
@@ -572,8 +569,7 @@ export function createColumnMenu(
     onSortColumn,
     onFilterColumn,
     onRenameColumn,
-    sortBy,
-    sortDir,
+    sortLevels,
     groupingPanel,
     dir,
   }: Readonly<ColumnMenuSlotProps<TRow>>): ReactElement {
@@ -675,8 +671,7 @@ export function createColumnMenu(
               total={allRows.length}
               layout={layout}
               drag={drag}
-              sortBy={sortBy}
-              sortDir={sortDir}
+              sortLevels={sortLevels}
               onSortColumn={onSortColumn}
               onAutoSizeColumn={onAutoSizeColumn}
               onFilterColumn={onFilterColumn}

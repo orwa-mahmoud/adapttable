@@ -21,7 +21,6 @@
  * string included, so silence clears the region and a repeated message is
  * heard again.
  */
-import type { SortDirection } from "../contracts/columns";
 import type { SortLevel } from "../contracts/query";
 import { computePagination } from "../pagination/paginationMath";
 import type { TableLabels } from "../types";
@@ -46,13 +45,7 @@ export interface TableStatusAnnouncementOptions {
   limit: number;
   /** Whether the source pages at all — page position is noise if it does not. */
   paged: boolean;
-  /** Key of the sorted column, if any. */
-  sortBy?: string;
-  /** Direction of that sort. */
-  sortDir?: SortDirection;
-  /** Human name of the sorted column, for the sentence. */
-  sortColumnName?: string;
-  /** Every level of a sort by several columns; it wins over `sortBy`. */
+  /** The columns the rows are sorted by, first level first; empty when unsorted. */
   sortLevels?: readonly SortLevel[];
   /** Human name of a column, for the sentence of each level. */
   columnName?: (key: string) => string | undefined;
@@ -70,17 +63,6 @@ export interface TableStatusSignature {
   readonly result: string;
 }
 
-/** The sort in force, outermost level first; empty when there is none. */
-function sortInForce(
-  options: TableStatusAnnouncementOptions
-): readonly SortLevel[] {
-  const { sortBy, sortDir, sortLevels } = options;
-  if (sortLevels && sortLevels.length > 0) return sortLevels;
-  return sortBy === undefined || sortDir === undefined
-    ? []
-    : [{ key: sortBy, dir: sortDir }];
-}
-
 /**
  * Build the sentence for a sort that just changed: one phrase per level.
  *
@@ -88,16 +70,12 @@ function sortInForce(
  * @returns The phrase.
  */
 function sortSentence(options: TableStatusAnnouncementOptions): string {
-  const { labels, sortBy, sortColumnName, columnName } = options;
-  const levels = sortInForce(options);
+  const { labels, sortLevels: levels = [], columnName } = options;
   if (levels.length === 0) return labels.sortingCleared;
   return levels
     .map(({ key, dir }) =>
       labels.sortedBy({
-        column:
-          columnName?.(key) ??
-          (key === sortBy ? sortColumnName : undefined) ??
-          key,
+        column: columnName?.(key) ?? key,
         ascending: dir === "asc",
       })
     )
@@ -162,7 +140,7 @@ export function resolveTableStatus(
   });
   const signature: TableStatusSignature = {
     sort:
-      sortInForce(options)
+      (options.sortLevels ?? [])
         .map(({ key, dir }) => `${key}:${dir}`)
         .join(",") || ":",
     result:

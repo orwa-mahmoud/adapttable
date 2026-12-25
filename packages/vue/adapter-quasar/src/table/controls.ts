@@ -8,13 +8,11 @@ import { h } from "vue";
 
 import { quasarHint } from "../controls/hint";
 import QuasarButton from "../controls/QuasarButton.vue";
-import QuasarCheckbox from "../controls/QuasarCheckbox.vue";
 import { part } from "./parts";
 
 export function quasarTableControls<TRow>(): Pick<
   TableChromeSlots<TRow>,
   | "SortButton"
-  | "SelectionCheckbox"
   | "ColumnGroupToggle"
   | "TreeToggle"
   | "RowDetailToggle"
@@ -29,10 +27,6 @@ export function quasarTableControls<TRow>(): Pick<
         { attrs },
         { default: () => [content, sortGlyph(context.sortDir)] }
       ),
-    SelectionCheckbox: (control) =>
-      h(QuasarCheckbox, {
-        control: { ...control, onChange: control.onToggle },
-      }),
     ColumnGroupToggle: (props) =>
       ColumnGroupToggleChrome({
         ...props,

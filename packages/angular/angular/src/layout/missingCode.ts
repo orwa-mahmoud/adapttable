@@ -10,6 +10,7 @@ import {
 import {
   type AssemblyFns,
   devWarn,
+  FILTERS_CONTROL,
   missingFeature,
   STATUS_BAR,
 } from "@adapttable/core/binding";
@@ -78,14 +79,21 @@ export function warnMissingCode(
   for (const [code, model] of MODELS) {
     if (brought(code) && !brought(model)) warnFiledByHand(code);
   }
-  if (
+  const fills = (slot: { readonly id: string }): boolean =>
     features.some((feature) =>
-      feature.renders?.some((render) => render.slot.id === STATUS_BAR.id)
-    ) &&
-    !brought("statusStrip")
-  )
+      feature.renders?.some((render) => render.slot.id === slot.id)
+    );
+  if (fills(STATUS_BAR) && !brought("statusStrip"))
     devWarn(
       "a feature fills the status strip and brings no figures or notices to draw in it. Extend statusBar() or selectionStats() from the kit's `/status-bar` or `/selection-stats` entry."
+    );
+  if (options.filters && brought("filtersView") && !fills(FILTERS_CONTROL))
+    devWarn(() =>
+      missingFeature({
+        feature: "filters",
+        entry: "/filters",
+        uses: { filters: options.filters },
+      })
     );
   warnWithoutWiring(features);
 }

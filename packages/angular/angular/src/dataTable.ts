@@ -11,7 +11,7 @@ import {
   type PaginationInfo,
   type PaginationSlot,
   type SortByOption,
-  type SortDirection,
+  type SortLevel,
   type TableLabels,
   type TableSource,
   visibleColumns,
@@ -48,7 +48,7 @@ import {
   headerCellAttributes,
   headerRowAttributes,
   type HtmlGroupedHeaderCell,
-  nextSort,
+  nextSortLevels,
   type PaginationControl,
   paginationSlots,
   resolveAssembly,
@@ -238,10 +238,8 @@ export interface DataTable<TRow> {
   readonly dir: Signal<Direction>;
   /** Page count and the visible range. */
   readonly pagination: Signal<PaginationInfo>;
-  /** The active sort column. */
-  readonly sortBy: Signal<string | undefined>;
-  /** The active sort direction. */
-  readonly sortDir: Signal<SortDirection | undefined>;
+  /** The sort, first level first; empty while nothing is sorted. */
+  readonly sortLevels: Signal<readonly SortLevel[]>;
   /** Sort choices derived from the sortable columns, for a sort select. */
   readonly sortByOptions: Signal<SortByOption[]>;
   /** The committed search term. */
@@ -659,8 +657,7 @@ function dataTableWith<TRow>(
 
   const toggleSort = (key: string): void => {
     const current = source();
-    const next = nextSort({ key: current.sortBy, dir: current.sortDir }, key);
-    current.setSort(next.key, next.dir);
+    current.setSortLevels(nextSortLevels(current.sortLevels, key));
   };
 
   const cellAttrsOf = (column: ColumnDef<TRow>): Attrs => {
@@ -716,8 +713,7 @@ function dataTableWith<TRow>(
       const { page, limit, total, pageCount } = source();
       return computePagination({ page, limit, total, pageCount });
     }),
-    sortBy: computed(() => source().sortBy),
-    sortDir: computed(() => source().sortDir),
+    sortLevels: computed(() => source().sortLevels),
     sortByOptions: computed(() => deriveSortByOptions(columns())),
     search,
     searchValue: computed(() => searchField()?.value() ?? search()),
@@ -833,12 +829,8 @@ function dataTableWith<TRow>(
     }),
     headerRowAttrs: () => headerRowAttributes(),
     headerCellAttrs: (column) => {
-      const { sortBy, sortDir, sortLevels } = source();
-      const attributes = headerCellAttributes(
-        column,
-        { sortBy, sortDir, sortLevels },
-        sizing()
-      );
+      const { sortLevels } = source();
+      const attributes = headerCellAttributes(column, { sortLevels }, sizing());
       return {
         ...attributes,
         ...gridColumnHeaderAttributes(

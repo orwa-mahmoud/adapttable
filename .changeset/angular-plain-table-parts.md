@@ -36,6 +36,10 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   them from the kit, not from `@adapttable/angular/features`.
   `columnSelectionCheckbox()` and `selectionStats()` add no row checkboxes: add
   `selection()` where a table wants both.
+- A sort is a list of levels: `table.sortLevels()` and
+  `source().setSortLevels([{ key, dir }])` replace `sortBy`, `sortDir` and
+  `setSort(key, dir)`, and `defaults` takes `sortLevels`. Links and saved views
+  with the earlier parameters open sorted as they were saved.
 - Row action buttons and menus come with the kit's own `rowActions()` and
   `rowPinning()`, from `@adapttable/<kit>/row-actions` and
   `@adapttable/<kit>/row-pinning`. Import `rowPinning()` from the kit, not from
@@ -44,10 +48,14 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   spanning headers come with `columnLayout()`, `columnMenu()`,
   `resizableColumns()` and `columnGroups()`. A table that uses one already
   composes it. Add `columnLayout()` where a table is given a `columnLayout` or
-  `defaultColumnLayout` with column `names` and uses none of them. In a kit of
+  `defaultColumnLayout` and uses none of them. In a kit of
   your own, `AdaptDesktopSlots.headerRename` is gone: fill
   `COLUMN_HEADER_RENAME` from the kit's `columnMenu()`, and
   `AdaptColumnHeaderRename` takes one `props` input.
 - Grouped rows come with `grouping()` or `groupingPanel()`, and tree rows with
   `tree()`. A source whose `groupBy` asks for groups draws flat rows without
   them, and says so in development.
+- The Filters button and its popover come with the kit's `filters()`.
+  `headerFilters()` draws filters in the header alone. A kit of your own fills
+  the `FILTERS_CONTROL` slot from its filters feature with a component over
+  `AdaptFiltersControlHost`; `FiltersViewInput` has no `form` or `trigger`.

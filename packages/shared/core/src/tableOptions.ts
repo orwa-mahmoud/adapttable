@@ -138,7 +138,7 @@ export interface TableOptions<TRow, TNode = unknown> {
   mobileBreakpoint?: number;
   /**
    * Initial state applied while the URL is silent about a key — e.g.
-   * `defaults={{ limit: 10, sortBy: "name" }}`. The user's own changes
+   * `defaults={{ limit: 10, search: "ada" }}`. The user's own changes
    * (and explicit URL params) always win.
    */
   defaults?: Partial<TableQueryParams> & { extra?: ExtraFilters };

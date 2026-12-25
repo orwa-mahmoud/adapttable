@@ -16,6 +16,19 @@ export interface CardsUse<TRow> {
   readonly cardsView: boolean;
 }
 
+/** Name the column option only the filter features read. */
+export function warnMissingFilters<TRow>(
+  columns: readonly ColumnDef<TRow>[]
+): void {
+  devWarn(() =>
+    missingFeature({
+      feature: "filters",
+      entry: "/filters",
+      uses: { "column.filter": columns.some((column) => column.filter) },
+    })
+  );
+}
+
 /** Name the column option only the editing features read. */
 export function warnMissingEditing<TRow>(
   columns: readonly ColumnDef<TRow>[]

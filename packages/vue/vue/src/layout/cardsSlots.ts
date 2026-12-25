@@ -1,7 +1,7 @@
 /** The places `cards()` fills: the phone cards and the sort choice beside them. */
 import type {
   SortByOption,
-  SortDirection,
+  SortLevel,
   TableLabels,
   TableSource,
 } from "@adapttable/core";
@@ -49,12 +49,10 @@ export const CARDS_BODY = /* @__PURE__ */ rowSlotKey<CardsBodyDraw>(
 export interface SortChoiceProps {
   /** The columns to sort by. */
   readonly options: readonly SortByOption[];
-  /** The sorted column's key, while one is sorted. */
-  readonly sortBy: string | undefined;
-  /** Which way it is sorted. */
-  readonly sortDir: SortDirection | undefined;
-  /** Sort by a column, or stop sorting. */
-  readonly setSort: TableSource<unknown>["setSort"];
+  /** The table's sort. */
+  readonly sortLevels: readonly SortLevel[];
+  /** Sort by these columns, or stop sorting. */
+  readonly setSortLevels: TableSource<unknown>["setSortLevels"];
   /** The table's labels. */
   readonly labels: Required<TableLabels>;
   /** The kit's select and button. */

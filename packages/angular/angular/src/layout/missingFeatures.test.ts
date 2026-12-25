@@ -5,7 +5,9 @@ import { AdaptDataTable } from "@adapttable/angular-unstyled";
 import { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
 import { cards } from "@adapttable/angular-unstyled/cards";
 import { editing } from "@adapttable/angular-unstyled/editing";
+import { filters } from "@adapttable/angular-unstyled/filters";
 import { grouping } from "@adapttable/angular-unstyled/grouping";
+import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
 import { rowActions } from "@adapttable/angular-unstyled/row-actions";
 import { rowPinning } from "@adapttable/angular-unstyled/row-pinning";
 import { search } from "@adapttable/angular-unstyled/search";
@@ -293,5 +295,39 @@ describe("a table without grouping()", () => {
     await mount({});
     await mount({ defaults }, [grouping("name")]);
     expect(noticesFor("grouping")).toEqual([]);
+  });
+});
+
+describe("a table without filters()", () => {
+  const columns = [{ key: "name", filter: "text" }];
+
+  it("names the feature a column's filter needs", async () => {
+    await mount({ columns });
+    expect(noticesFor("filters")).toHaveLength(1);
+    expect(noticesFor("filters")[0]).toContain("`/filters`");
+  });
+
+  it("filters from the header alone, with no button", async () => {
+    const { parts } = await mount({ columns }, [headerFilters()]);
+    expect(noticesFor("filters")).toEqual([]);
+    expect(parts("filters-button")).toHaveLength(0);
+  });
+
+  it("draws the button once the feature arrives", async () => {
+    const { fixture, parts } = await mount({ columns });
+    expect(parts("filters-button")).toHaveLength(0);
+    fixture.componentRef.setInput("features", [filters()]);
+    await fixture.whenStable();
+    expect(parts("filters-button")).toHaveLength(1);
+  });
+
+  it("names the feature for definitions with nothing to draw the button", async () => {
+    await mount({}, [
+      headerFilters(),
+      feature("mine", { filters: [{ key: "name", type: "text" }] }),
+    ]);
+    expect(noticesFor("filters")[0]).toContain(
+      "without the `filters()` feature: `filters`"
+    );
   });
 });

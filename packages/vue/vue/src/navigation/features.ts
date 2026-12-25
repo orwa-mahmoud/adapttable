@@ -22,7 +22,6 @@ import { computed, toValue, watch } from "vue";
 
 import { toolbarEntry } from "../features/toolbarEntries";
 import { editHistoryModelKey, editingStateKey } from "../layout/modelChannels";
-import { selectingFeature } from "../selection/selectionFeature";
 import {
   type CellNavigationOptions,
   FILL_HANDLE_CONTROL,
@@ -34,6 +33,7 @@ import {
 } from "./contracts";
 import { GridFocusAnnouncer } from "./navigationChrome";
 import { FIND_MODEL, GRID_FOCUS_MODEL } from "./rowNavigation";
+import { STATUS_FIGURES_OPTION } from "./statusFigures";
 import { useFindInTable } from "./useFindInTable";
 import { useGridFocus } from "./useGridFocus";
 /**
@@ -133,7 +133,7 @@ export function cellNavigation<TRow = unknown>(
 }
 export function columnSelectionCheckbox(): StaticTableFeature {
   return {
-    ...selectingFeature(coreColumnSelectionCheckbox()),
+    ...coreColumnSelectionCheckbox(),
     requiredSlots: [COLUMN_SELECT],
   };
 }
@@ -193,15 +193,25 @@ function mountStats<TRow>(context: FeatureMountContext<TRow>): void {
     { immediate: true, flush: "sync" }
   );
 }
+/** A feature with a status strip: `base`, bringing what the strip prints. */
+function withStatusFigures(base: StaticTableFeature): StaticTableFeature {
+  return {
+    ...base,
+    apply: (input) => ({ ...base.apply?.(input), ...STATUS_FIGURES_OPTION }),
+  };
+}
 export function selectionStats(): StaticTableFeature {
   return {
-    ...selectingFeature(coreSelectionStats()),
+    ...withStatusFigures(coreSelectionStats()),
     mount: mountStats,
     requiredSlots: [STATUS_BAR],
   };
 }
 export function statusBar(): StaticTableFeature {
-  return { ...coreStatusBar(), requiredSlots: [STATUS_BAR] };
+  return {
+    ...withStatusFigures(coreStatusBar()),
+    requiredSlots: [STATUS_BAR],
+  };
 }
 export type { CellNavigationOptions };
 export type { CellRange } from "@adapttable/core";

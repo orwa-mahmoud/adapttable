@@ -358,15 +358,19 @@ describe("observationFromNeutral", () => {
       7,
       {},
       [],
-      { page: 3, limit: 25, search: "ada", sortBy: "name", sortDir: "desc" }
+      {
+        page: 3,
+        limit: 25,
+        search: "ada",
+        sortLevels: [{ key: "name", dir: "desc" }],
+      }
     );
     expect(observation).toMatchObject({
       viewRevision: 7,
       page: 3,
       limit: 25,
       search: "ada",
-      sortBy: "name",
-      sortDir: "desc",
+      sortLevels: [{ key: "name", dir: "desc" }],
     });
   });
 });

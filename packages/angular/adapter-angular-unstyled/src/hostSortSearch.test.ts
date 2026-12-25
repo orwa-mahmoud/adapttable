@@ -88,8 +88,9 @@ describe("host-drawn sort and search controls", () => {
     host.sort.set("date", "desc");
     await fixture.whenStable();
     expect(ids(root)).toEqual(["2", "3", "1"]);
-    expect(adapter.getSearch()).toContain("sortBy=date");
-    expect(adapter.getSearch()).toContain("sortDir=desc");
+    expect(new URLSearchParams(adapter.getSearch()).get("sort")).toBe(
+      "date:desc"
+    );
     expect(host.sort.value()).toBe("date");
     expect(host.sort.direction()).toBe("desc");
 
