@@ -4256,7 +4256,8 @@ library places on a press outside it. `AdaptUnderTrigger` keeps a native panel
 under its button, `AdaptNativeMoveMenu` makes a `<details>` a row's move menu, `injectHeaderFilterTrigger(props)` returns what a
 header filter funnel draws (`HeaderFilterTrigger`), and `AdaptNativeSheet` and
 `AdaptNativeExamples` make a native `<dialog>` and `<details>` the assistant's
-sheet and examples menu.
+sheet and examples menu. `AdaptAssistantBadge` and `AdaptAssistantPanel` are its
+connection badge and in-flow panel as plain elements.
 `rowActionItems(actions, row)` and `bulkActionItems(actions, ids)` list what a
 kit draws as `ActionItem`s — icon, danger colour, reason and whether it is
 disabled — and `AdaptActionIcon` draws the icon. `RowEditButtonSlotProps`

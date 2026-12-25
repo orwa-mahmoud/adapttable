@@ -102,6 +102,10 @@ export {
   AdaptNativeSheet,
 } from "./assistant/nativeAssistant";
 export {
+  AdaptAssistantBadge,
+  AdaptAssistantPanel,
+} from "./assistant/plainSurfaces";
+export {
   AdaptTableAssistantChrome,
   type TableAssistantChromeProps,
 } from "./assistant/tableAssistantChrome";
