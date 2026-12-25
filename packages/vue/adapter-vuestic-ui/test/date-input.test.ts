@@ -99,6 +99,32 @@ describe("Vuestic UI date input", () => {
     expect(change).toHaveBeenCalledExactlyOnceWith("2024-04-09");
   });
 
+  it("closes its calendar alone on Escape and gives the field the focus back", async () => {
+    const opened = vi.fn();
+    const outer = vi.fn();
+    const { root } = mount(() =>
+      h("div", { onKeydown: outer }, [
+        h(VuesticDateInput, { value: "2024-03-05", onOpenChange: opened }),
+      ])
+    );
+    await settle();
+    const escape = () =>
+      field(root).dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+      );
+    node<HTMLElement>(root, ".va-date-input .va-icon").click();
+    await settle();
+    expect(opened).toHaveBeenLastCalledWith(true);
+    escape();
+    await settle();
+    expect(opened).toHaveBeenLastCalledWith(false);
+    expect(outer).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(field(root));
+    // With the calendar closed, the panel around the field hears the key.
+    escape();
+    expect(outer).toHaveBeenCalledOnce();
+  });
+
   it("draws the date input for a calendar day and the input for every other value", async () => {
     const change = vi.fn();
     const { root } = mount(() => [
