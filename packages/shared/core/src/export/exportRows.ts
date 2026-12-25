@@ -93,7 +93,7 @@ export function resolveExportCsv<TRow = unknown>(
 ): ExportCsvOptions<TRow> | null {
   if (value === false) return null;
   const writers = host?.writers;
-  const writer = writers?.[writers.length - 1];
+  const writer = writers?.at(-1);
   if (value === undefined) return writer ? { writer } : null;
   if (value === true) return writer ? { writer } : {};
   if (value.writer || !writer) return value;
