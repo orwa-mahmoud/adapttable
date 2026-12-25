@@ -1,13 +1,7 @@
 import type { Attrs } from "@adapttable/vue";
-import { isDangerColor, useControlRoot } from "@adapttable/vue/adapter";
+import { createKitButton, isDangerColor } from "@adapttable/vue/adapter";
 import { BButton } from "bootstrap-vue-next";
-import {
-  defineComponent,
-  h,
-  mergeProps,
-  type VNode,
-  type VNodeChild,
-} from "vue";
+import { h } from "vue";
 
 /**
  * Bootstrap's button variant: `primary` for the tone, the outlined `danger`
@@ -24,63 +18,21 @@ function buttonVariant(
   return attrs.text === true ? "link" : "outline-secondary";
 }
 
-const BvnButton = defineComponent(
-  (
-    props: {
-      readonly attrs: Attrs;
-      readonly content: VNodeChild;
-    },
-    { attrs }
-  ) => {
-    const control = useControlRoot(
-      () => props.attrs,
-      (target) => target instanceof HTMLButtonElement
-    );
-    return () => {
-      const incoming = mergeProps(props.attrs, attrs);
-      const nativeAttrs = Object.fromEntries(
-        Object.entries(incoming).filter(
-          ([name]) =>
-            name !== "ref" &&
-            name !== "type" &&
-            name !== "text" &&
-            name !== "tone"
-        )
-      );
-      const type = incoming.type;
-      return h(
-        BButton,
-        {
-          ...nativeAttrs,
-          type: type === "submit" || type === "reset" ? type : "button",
-          variant: buttonVariant(incoming),
-          size: "sm",
-          ref: control,
-        },
-        { default: () => props.content }
-      );
-    };
-  },
-  {
-    name: "BvnButton",
-    props: ["attrs", "content"],
-    inheritAttrs: false,
-  }
-);
-
 /**
  * BootstrapVue Next draws a native button; one setup scope owns its DOM ref.
  */
-export function bvnButton(attrs: Attrs, content: VNodeChild): VNode {
-  const key = attrs.key;
-  return h(BvnButton, {
-    key:
-      typeof key === "string" ||
-      typeof key === "number" ||
-      typeof key === "symbol"
-        ? key
-        : undefined,
-    attrs,
-    content,
-  });
-}
+export const bvnButton = /* @__PURE__ */ createKitButton(
+  "BvnButton",
+  ({ attrs, nativeAttrs, type, control, content }) =>
+    h(
+      BButton,
+      {
+        ...nativeAttrs,
+        type,
+        variant: buttonVariant(attrs),
+        size: "sm",
+        ref: control,
+      },
+      { default: content }
+    )
+);

@@ -826,6 +826,8 @@ export type {
 export { useControlledCheckbox } from "./controls/controlledCheckbox";
 export { hintsIn } from "./controls/controlHint";
 export { useControlRoot } from "./controls/controlRoot";
+export type { KitButtonDraw } from "./controls/kitButton";
+export { attrsKey, createKitButton } from "./controls/kitButton";
 export type { KitInputProps } from "./controls/kitInput";
 export { focusWasTaken, returnMenuFocus } from "./controls/menuFocus";
 export {
