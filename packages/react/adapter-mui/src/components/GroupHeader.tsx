@@ -17,8 +17,9 @@ import {
   useTheme,
 } from "@mui/material";
 
-import { Cell, Checkbox, Row } from "./DesktopTable";
+import { Cell, Row } from "./DesktopTable";
 import { GroupMoreButton } from "./kitControls";
+import { Checkbox } from "./RowCheckbox";
 
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
   return (

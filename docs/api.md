@@ -3597,7 +3597,7 @@ detail row, the header leaves and groups, the virtual spacers and the column
 summary. A `KitDesktopTable` gives the kit's `Row` (`KitDesktopRowProps`),
 `Cell` (`KitDesktopCellProps`, by `KitDesktopCellKind`), `HeaderCell`
 (`KitDesktopHeaderCellProps`, by `KitDesktopHeaderCellKind`), summary `Foot`,
-selection `Checkbox`, `SortLabel` (`KitSortLabelProps`) and an
+`SortLabel` (`KitSortLabelProps`) and an
 optional `HeaderCaption` that draws an unsortable column's caption and tooltip
 with the kit's own tooltip, the
 rail `widths`, a `usePaint` hook returning `KitDesktopPaint` (from
@@ -3679,6 +3679,10 @@ selected, the count, the offer to extend a full page to every matching row
 the error after a failed run. A `KitBulkBar` gives `Frame`
 (`KitBulkBarFrameProps`), `Text` (`KitBulkTextProps`, `KitBulkTextKind`) and
 `Button` (`KitBulkButtonProps`, `KitBulkButtonKind`). `mergeRefs(...refs)` hands one element to several refs, for a kit control that takes a ref from its overlay and the binding's `elementRef`.
+`createAdapterSelectionFeature(Checkbox)` returns the kit's `selection()` and
+`createAdapterBulkActionsFeature` (`AdapterBulkActionsComponents` in) its
+`bulkActions()`. Both fill `ROW_CHECKBOX`, once for each row and the header, and
+take a `provider` for a library that draws the selection column itself.
 
 **Bulk actions.** `useBulkBarState` / `BulkBarState` /
 `BulkBarChromeProps` derive everything a bulk-action toolbar renders

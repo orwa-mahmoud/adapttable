@@ -28,7 +28,6 @@ import {
   fitColumns,
   pinnedSummaryRows,
   resizableColumns,
-  selection,
 } from "../features/factories";
 import { virtualize } from "../features/virtualize";
 import {
@@ -46,6 +45,7 @@ import {
   rowDetail,
   rowEditing,
   rowReorder,
+  selection,
   tree,
 } from "./nativeKit.test-utils";
 
