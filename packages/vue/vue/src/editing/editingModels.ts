@@ -54,6 +54,8 @@ import {
   type ComputedRef,
   type MaybeRefOrGetter,
   onScopeDispose,
+  type Ref,
+  type ShallowRef,
   shallowRef,
   toValue,
   watch,
@@ -214,24 +216,22 @@ function unitOptions<TOptions extends { readonly enabled?: boolean }>(
     enabled: options.enabled === true && (active || answered),
   };
 }
-export function useRowEditing<TRow>(
-  input: MaybeRefOrGetter<UseRowEditingOptions<TRow>>,
-  activity: ExternalStoreOptions = {}
-) {
-  requireScope("useRowEditing");
-  const localActive = useScopeActivity();
-  const active = computed(
-    () => localActive.value && (toValue(activity.active) ?? true)
-  );
-  const table = injectTableStore();
-  const create = () =>
-    createRowEditStore(unitOptions(toValue(input), active.value, undefined), {
-      store: table,
-    });
-  const store = shallowRef(create());
-  followRowRekeyMoves<TRow>(table, {
-    rekey: (moves) => store.value.rekey(moves),
-  });
+/** What a row's store and a batch's do alike. */
+interface UnitStore<TOptions> {
+  readonly dispose?: () => void;
+  readonly getSnapshot: () => { readonly commit?: EditCommitSnapshot };
+  readonly configure: (options: TOptions) => void;
+}
+/** Keeps a row or batch store on its options, and starts a new one once it is turned off. */
+function followUnitOptions<
+  TOptions extends { readonly enabled?: boolean },
+  TStore extends UnitStore<TOptions>,
+>(
+  store: ShallowRef<TStore>,
+  create: () => TStore,
+  input: MaybeRefOrGetter<TOptions>,
+  active: Readonly<Ref<boolean>>
+): void {
   watch(
     () => toValue(input).enabled === true,
     (enabled, previous) => {
@@ -252,6 +252,26 @@ export function useRowEditing<TRow>(
     (options) => store.value.configure(options),
     { flush: "sync" }
   );
+}
+export function useRowEditing<TRow>(
+  input: MaybeRefOrGetter<UseRowEditingOptions<TRow>>,
+  activity: ExternalStoreOptions = {}
+) {
+  requireScope("useRowEditing");
+  const localActive = useScopeActivity();
+  const active = computed(
+    () => localActive.value && (toValue(activity.active) ?? true)
+  );
+  const table = injectTableStore();
+  const create = () =>
+    createRowEditStore(unitOptions(toValue(input), active.value, undefined), {
+      store: table,
+    });
+  const store = shallowRef(create());
+  followRowRekeyMoves<TRow>(table, {
+    rekey: (moves) => store.value.rekey(moves),
+  });
+  followUnitOptions(store, create, input, active);
   // While away the store may still wait for its host; the reader's own actions
   // start nothing.
   const actions = computed<RowEditStore<TRow>>(() => {
@@ -297,26 +317,7 @@ export function useBatchEditing<TRow>(
   followRowRekeyMoves<TRow>(table, {
     rekey: (moves) => store.value.rekey(moves),
   });
-  watch(
-    () => toValue(input).enabled === true,
-    (enabled, previous) => {
-      if (previous && !enabled) {
-        store.value.dispose?.();
-        store.value = create();
-      }
-    },
-    { flush: "sync" }
-  );
-  watch(
-    () =>
-      unitOptions(
-        toValue(input),
-        active.value,
-        store.value.getSnapshot().commit
-      ),
-    (options) => store.value.configure(options),
-    { flush: "sync" }
-  );
+  followUnitOptions(store, create, input, active);
   // While away the store may still wait for its host; the reader's own actions
   // start nothing.
   const actions = computed<BatchEditStore<TRow>>(() => {
