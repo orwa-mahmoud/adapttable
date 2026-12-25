@@ -19,6 +19,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { selection } from "../src/selection";
 import { useChangedCellFlash } from "../src/stream";
 interface Row {
@@ -189,7 +190,7 @@ describe("native DataTable", () => {
   });
   it("renders mobile cards with native sort and selection, respecting RTL and card parts", async () => {
     const fixture = mount({
-      features: [selection()],
+      features: [cards(), selection()],
       forceMobile: true,
       dir: "rtl",
       classNames: {

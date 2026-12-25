@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { selection } from "../src/selection";
 
@@ -13,7 +14,7 @@ interface Row {
 function app(mobile: boolean) {
   const result = createSSRApp(() =>
     h(DataTable<Row>, {
-      features: [selection({ selectedIds: ["ada"] })],
+      features: [cards(), selection({ selectedIds: ["ada"] })],
       data: [{ id: "ada", name: "Ada" }],
       columns: [{ key: "name", header: "Name" }],
       rowKey: (row) => row.id,

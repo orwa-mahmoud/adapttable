@@ -2,6 +2,7 @@ import type { ColumnDef } from "@adapttable/vue";
 import { h, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { grouping } from "../src/grouping";
 import { selection } from "../src/selection";
 import { find, mount, part, tick } from "./filter-helpers";
@@ -26,7 +27,7 @@ it.each([false, true])(
         rowKey: (row) => row.id,
         forceMobile,
         urlSync: false,
-        features: [selection(), grouping("team")],
+        features: [cards(), selection(), grouping("team")],
       })
     );
     await tick();
@@ -59,6 +60,7 @@ it.each([false, true])(
         forceMobile,
         urlSync: false,
         features: [
+          cards(),
           selection({
             onSelectionChange: (ids) => {
               selected.value = ids;

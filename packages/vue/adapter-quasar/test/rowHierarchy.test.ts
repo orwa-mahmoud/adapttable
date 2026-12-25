@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, h, KeepAlive, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import { extraRows } from "../src/extra-rows";
@@ -62,7 +63,12 @@ it.each([false, true])(
     ];
     const wrapper = mount(DataTable<HierarchyRow>, {
       ...native,
-      props: { ...common, forceMobile: mobile, dir: "rtl", features },
+      props: {
+        ...common,
+        forceMobile: mobile,
+        dir: "rtl",
+        features: [cards(), features],
+      },
     });
     wrappers.push(wrapper);
     await settle();
@@ -203,7 +209,7 @@ it.each([false, true])(
             data: data.value,
             forceMobile: mobile,
             labels: { duplicateRow: "Duplicate", deleteRow: "Delete" },
-            features,
+            features: [cards(), features],
           })
       ),
       native
@@ -305,6 +311,7 @@ it.each([false, true])(
         ...common,
         forceMobile: mobile,
         features: [
+          cards(),
           selection(),
           pinnedSummaryRows<HierarchyRow>({
             top: [{ id: "total", name: "Total", score: 3 }],
@@ -535,6 +542,7 @@ it.each([false, true])(
           paginationMode: "infinite",
           defaults: { limit: 100 },
           features: [
+            cards(),
             virtualize({
               maxHeight: 300,
               estimateRowSize: 48,

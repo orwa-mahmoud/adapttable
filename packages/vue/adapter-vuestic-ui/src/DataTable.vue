@@ -26,7 +26,6 @@ import { provideClassNames } from "./classNamesContext";
 import { vuesticButton } from "./controls/button";
 import { vuesticSelectionCheckbox } from "./controls/checkbox";
 import { useVuesticUiLibrary } from "./libraryEnvironment";
-import { vuesticCard } from "./presentation/VuesticMobileCards";
 import { useVuesticConfirm } from "./vuesticConfirm";
 import {
   vuesticColumnGroupToggle,
@@ -85,7 +84,6 @@ function controls(): TableChromeSlots<TRow> {
       // One flat list: Vuestic's button cannot read an empty nested one.
       vuesticButton(attrs, [content, sortGlyph(context.sortDir)].flat()),
     SelectionCheckbox: vuesticSelectionCheckbox,
-    Card: vuesticCard,
     ColumnGroupToggle: vuesticColumnGroupToggle,
     ResizeHandle: ({ attrs }) => vuesticButton(attrs, null),
     RowActions: ({ controls: actions }) =>

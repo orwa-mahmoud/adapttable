@@ -16,6 +16,7 @@ import { renderToString } from "vue/server-renderer";
 
 import { SIDE_PANEL_CONTROL } from "../src/actions/contracts";
 import { SIDE_PANEL_MODEL } from "../src/actions/sidePanelChrome";
+import { cards, createAdapterCardsFeature } from "../src/features/cards";
 import { selection } from "../src/features/headlessFactories";
 import { extendFeature } from "../src/features/tableFeature";
 import {
@@ -24,13 +25,13 @@ import {
 } from "../src/layout/dataTableSurfaceChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import { sidePanel } from "../src/side-panel";
 import { useFrontendData } from "../src/source/useFrontendData";
 import type { DataTableProps } from "../src/tableAdapterContracts";
 import { useDataTableShell } from "../src/useDataTableShell";
+import { noControls } from "./fixtures/plainControls";
 
 interface Row {
   id: string;
@@ -56,7 +57,7 @@ function paint(): DataTableSurfaceSlots<Row> {
     Button: ({ attrs, content }) => h("kit-button", attrs, [content]),
     Loading: () => h("kit-loading"),
     Desktop: () => h("kit-desktop-body"),
-    Mobile: () => h("kit-mobile-body"),
+    controls: noControls(),
   };
 }
 
@@ -65,6 +66,7 @@ it.each([false, true])(
   async (forceMobile) => {
     const props = shallowRef<DataTableProps<Row>>({
       ...options,
+      features: [cards()],
       forceMobile,
       columns: [{ key: "name", sortable: true }],
     });
@@ -144,34 +146,30 @@ it.each([false, true])(
 );
 
 describe("required table surface paint", () => {
-  it.each([
-    "Search",
-    "Select",
-    "Button",
-    "Loading",
-    "Desktop",
-    "Mobile",
-  ] as const)("fails explicitly when %s is absent", (name) => {
-    const scope = effectScope();
-    cleanup.push(() => scope.stop());
-    const model = scope.run(() => useDataTableShell(options));
-    if (!model) throw new Error("Missing shell");
-    const slots = paint();
-    Reflect.deleteProperty(slots, name);
-    expect(() =>
-      DataTableSurfaceChrome(
-        {
-          model,
-          options: { searchable: false },
-          slots,
-          content: {},
-          rootRef: () => undefined,
-          scrollRef: () => undefined,
-        },
-        { attrs: {} }
-      )
-    ).toThrow(`DataTableSurfaceChrome requires the ${name} slot`);
-  });
+  it.each(["Search", "Select", "Button", "Loading", "Desktop"] as const)(
+    "fails explicitly when %s is absent",
+    (name) => {
+      const scope = effectScope();
+      cleanup.push(() => scope.stop());
+      const model = scope.run(() => useDataTableShell(options));
+      if (!model) throw new Error("Missing shell");
+      const slots = paint();
+      Reflect.deleteProperty(slots, name);
+      expect(() =>
+        DataTableSurfaceChrome(
+          {
+            model,
+            options: { searchable: false },
+            slots,
+            content: {},
+            rootRef: () => undefined,
+            scrollRef: () => undefined,
+          },
+          { attrs: {} }
+        )
+      ).toThrow(`DataTableSurfaceChrome requires the ${name} slot`);
+    }
+  );
 
   it("keeps real refs and stateful content alive across updates and uses only supplied paint", async () => {
     const props = shallowRef<DataTableProps<Row>>({
@@ -236,6 +234,10 @@ describe("required table surface paint", () => {
     const toolbar = root.querySelector("kit-toolbar");
     props.value = {
       ...props.value,
+      features: [
+        cards(),
+        createAdapterCardsFeature(() => h("kit-mobile-body"))(),
+      ],
       forceMobile: true,
       maxHeight: "60vh",
       classNames: { root: "kit-root" },
@@ -416,6 +418,7 @@ describe("paged footer", () => {
     const props: DataTableProps<Row> = {
       ...options,
       columns: [{ key: "name", header: "Name", sortable: true }],
+      features: [cards()],
       forceMobile: true,
     };
     const choose: ((value: string) => void)[] = [];
@@ -605,15 +608,14 @@ it.each([false, true])(
       ...paint(),
       Desktop: ({ model, classNames }) =>
         DesktopTableChrome({ model, slots: rows, classNames }),
-      Mobile: ({ model, classNames }) =>
-        MobileCardsChrome({ model, slots: rows, classNames }),
+      controls: rows,
     };
     let shell: ReturnType<typeof useDataTableShell<Row>> | undefined;
     // No class names: the surface still hands the rows the same object.
     const props: DataTableProps<Row> = {
       ...options,
       defaults: { limit: 10 },
-      features: [selection()],
+      features: [cards(), selection()],
       forceMobile,
     };
     const Table = defineComponent({

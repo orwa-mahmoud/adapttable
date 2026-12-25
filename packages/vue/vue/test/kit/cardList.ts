@@ -3,6 +3,7 @@ import {
   type ConformanceTest,
 } from "@adapttable/core/conformance";
 import type {
+  cards,
   grouping,
   rowDetail,
   rowEditing,
@@ -24,6 +25,8 @@ import {
 
 /** A Vue kit as the shared suite for the look of a phone's list drives it. */
 export interface VueCardListKit extends VueKitTable {
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's own stylesheet. */
   readonly css: string;
   readonly grouping: typeof grouping;
@@ -74,7 +77,10 @@ export function cardListTests(kit: VueCardListKit): readonly ConformanceTest[] {
       for (const stop of cleanup.splice(0)) stop();
     });
 
-    async function mount(props: Readonly<Record<string, unknown>>) {
+    async function mount({
+      features = [],
+      ...props
+    }: Readonly<Record<string, unknown>>) {
       const style = document.createElement("style");
       style.textContent = kit.css;
       document.head.append(style);
@@ -82,6 +88,7 @@ export function cardListTests(kit: VueCardListKit): readonly ConformanceTest[] {
       const { root, unmount } = await mountTable(kit, {
         data: ROWS,
         columns: COLUMNS,
+        features: [kit.cards(), features],
         forceMobile: true,
         ...props,
       });

@@ -5,7 +5,6 @@ import {
 } from "@adapttable/vue/adapter";
 import { h } from "vue";
 
-import { naiveCard } from "../renderers/mobile";
 import { naiveButton } from "./button";
 import { naiveCheckbox } from "./checkbox";
 import { naiveTooltip } from "./tooltip";
@@ -19,7 +18,6 @@ export function naiveTableControls<TRow>(): Pick<
   | "ResizeHandle"
   | "TreeToggle"
   | "RowDetailToggle"
-  | "Card"
 > {
   const icon = (expanded: boolean) =>
     h("span", { "aria-hidden": "true" }, expanded ? "−" : "+");
@@ -27,7 +25,6 @@ export function naiveTableControls<TRow>(): Pick<
     SortButton: ({ attrs, content, context }) =>
       naiveButton(attrs, [content, sortGlyph(context.sortDir)], { text: true }),
     SelectionCheckbox: naiveCheckbox,
-    Card: naiveCard<TRow>,
     ColumnGroupToggle: (props) =>
       ColumnGroupToggleChrome({
         ...props,

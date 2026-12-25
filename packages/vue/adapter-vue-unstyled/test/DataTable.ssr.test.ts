@@ -4,6 +4,7 @@ import { createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 describe("server rendering without browser globals", () => {
   it("has isolated request state and no browser requirements on import or render", async () => {
     expect(typeof window).toBe("undefined");
@@ -50,6 +51,7 @@ describe("server-rendered native states", () => {
             ],
             rowKey: (row) => row.id,
             urlSync: false,
+            features: [cards()],
             forceMobile: true,
             paginationMode: "infinite",
             defaults: { limit: 1, sortBy: "score", sortDir: "desc" },
@@ -75,6 +77,7 @@ describe("server-rendered native states", () => {
             ],
             rowKey: (row) => row.id,
             urlSync: false,
+            features: [cards()],
             forceMobile: true,
             paginationMode: "infinite",
             defaults: { limit: 1 },

@@ -2,7 +2,6 @@ import {
   createPaginationFooter,
   type DataTableSurfaceSlots,
   DesktopTableChrome,
-  MobileCardsChrome,
   type PaginationFooterControls,
   searchGlyph,
   skeletonLoading,
@@ -51,7 +50,7 @@ export function headlessSurfaceControls<TRow>(
         "at-headless-loading-line"
       ),
     Desktop: (props) => h(DesktopTableChrome<TRow>, { ...props, slots: table }),
-    Mobile: (props) => h(MobileCardsChrome<TRow>, { ...props, slots: table }),
+    controls: table,
   };
 }
 

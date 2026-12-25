@@ -14,6 +14,7 @@ import {
   latinTestFont,
 } from "../../../shared/core/src/export/testPdf";
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { commandPalette } from "../src/command-palette";
 import { exportCsv } from "../src/export";
@@ -98,7 +99,7 @@ describe("columns hidden for one layout", () => {
         rowKey: (row: Person) => row.id,
         urlSync: false,
         forceMobile,
-        features,
+        features: [cards(), features],
       })
     );
     await tick();

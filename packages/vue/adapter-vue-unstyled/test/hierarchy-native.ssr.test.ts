@@ -4,6 +4,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { grouping } from "../src/grouping";
 import { rowDetail } from "../src/row-detail";
 import { extraRows, pinnedSummaryRows, rowActions } from "../src/rows";
@@ -40,6 +41,7 @@ describe("native optional rendering without browser globals", () => {
                 urlSync: false,
                 forceMobile: mobile,
                 features: [
+                  cards(),
                   tree<Row>({
                     getParentId: (row) => row.parent,
                     defaultExpandedIds: ["a"],

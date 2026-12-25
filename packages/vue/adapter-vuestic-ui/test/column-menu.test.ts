@@ -3,6 +3,7 @@ import type { DataTableProps } from "@adapttable/vue/adapter";
 import { describe, expect, it, vi } from "vitest";
 import { h, KeepAlive, nextTick, ref, shallowRef } from "vue";
 
+import { cards } from "../src/cards";
 import { columnMenu } from "../src/column-menu";
 import DataTable from "../src/DataTable.vue";
 import { mount, node } from "./mount";
@@ -242,7 +243,7 @@ describe("Vuestic UI Columns and rename controls", () => {
                   urlSync: false,
                   searchable: false,
                   columnLayout: layout,
-                  features: [columnMenu()],
+                  features: [cards(), columnMenu()],
                   "onUpdate:columnLayout": changed,
                 })
               : h("span"),

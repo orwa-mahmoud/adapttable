@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { selection } from "../src/selection";
 
 interface Row {
@@ -218,7 +219,7 @@ describe("native canonical semantic parts", () => {
 
   it("keeps mobile selection and card parts on the semantic card elements", () => {
     const view = mount({
-      features: [selection()],
+      features: [cards(), selection()],
       forceMobile: true,
       classNames: {
         cards: "cards-class",

@@ -4,6 +4,7 @@ import { nextTick } from "vue";
 import { createVuetify } from "vuetify/framework";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { pinnedSummaryRows } from "../src/pinned-summary-rows";
 import { virtualize } from "../src/virtualize";
 interface HierarchyRow {
@@ -70,6 +71,7 @@ it.each([false, true])(
           paginationMode: "infinite",
           defaults: { limit: 100 },
           features: [
+            cards(),
             virtualize({
               maxHeight: 300,
               estimateRowSize: 48,

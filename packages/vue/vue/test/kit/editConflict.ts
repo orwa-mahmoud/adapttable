@@ -3,7 +3,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
-import type { editing, rowEditing } from "@adapttable/vue/features";
+import type { cards, editing, rowEditing } from "@adapttable/vue/features";
 import { expect, vi } from "vitest";
 
 import {
@@ -17,6 +17,8 @@ import {
 
 /** A Vue kit as the shared edit-conflict suite drives it. */
 export interface VueEditConflictKit extends VueKitTable {
+  /** The kit's `cards`. */
+  readonly cards: typeof cards;
   /** The kit's cell-editing factory. */
   readonly editing: typeof editing;
   /** The kit's row-editing factory. */
@@ -74,7 +76,7 @@ export function editConflictTests(
           data: SHIP,
           columns: COLUMNS,
           forceMobile: mobile,
-          features: [kit.editing<Task>(onCellEdit)],
+          features: [kit.cards(), kit.editing<Task>(onCellEdit)],
         });
         cleanup.push(table.unmount);
         find(table.root, part("edit-cell-activate")).dispatchEvent(
@@ -125,7 +127,7 @@ export function editConflictTests(
           data: SHIP,
           columns: COLUMNS,
           forceMobile: mobile,
-          features: [kit.rowEditing<Task>(onRowEdit)],
+          features: [kit.cards(), kit.rowEditing<Task>(onRowEdit)],
         });
         cleanup.push(table.unmount);
         const { root } = table;
