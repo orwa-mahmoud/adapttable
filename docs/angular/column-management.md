@@ -76,7 +76,7 @@ the old layout.
 A passed layout is applied by a layout feature: `columnLayout()` from
 `/column-layout`, or `columnMenu()`, `resizableColumns()`, `fitColumns()`,
 `collapsibleColumnGroups()`, `contextMenu()` or `savedViews()`. A table with
-none of them draws its declared columns under the layout's `names`, and says so
+none of them draws its columns as they are declared, and says so
 in development.
 
 ```ts
@@ -120,7 +120,7 @@ export class FixedLayoutTable {
 
 ## What each feature adds
 
-- `columnLayout()` applies the hidden columns, order, pins and widths of a
+- `columnLayout()` applies the hidden columns, order, pins, widths and names of a
   passed layout and draws no control
 - `columnMenu()` exposes visibility, ordering, pinning and auto-size controls
 - `resizableColumns()` adds pointer and keyboard resize handles

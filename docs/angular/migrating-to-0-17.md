@@ -99,12 +99,12 @@ A 0.16 link with `sortBy` and `sortDir` opens with its sort.
 
 ## Add the feature that applies a column layout
 
-A kit table applies the hidden columns, order, pins and widths of
+A kit table applies the hidden columns, order, pins, widths and names of
 `[columnLayout]` or `[defaultColumnLayout]` when one of these features is
 composed: `columnLayout()`, `columnMenu()`, `resizableColumns()`,
 `fitColumns()`, `collapsibleColumnGroups()`, `contextMenu()` or `savedViews()`.
-A table with none of them draws its declared columns under the layout's display
-names, and says so in development. `columnLayout()` draws no control, so a table
+A table with none of them draws its columns as they are declared, and says so in
+development. `columnLayout()` draws no control, so a table
 that gains it looks as it did. `injectDataTable` applies the layout it is given,
 with no feature.
 

@@ -117,7 +117,7 @@ saved view that holds one. An endpoint that reads the query string itself reads
 
 ## A passed column layout needs a layout feature
 
-The hidden columns, order, pins and widths of `columnLayout` or
+The hidden columns, order, pins, widths and names of `columnLayout` or
 `defaultColumnLayout` apply when the table composes `columnLayout()`,
 `columnMenu()`, `resizableColumns()`, `fitColumns()`,
 `collapsibleColumnGroups()`, `contextMenu()` or `savedViews()`. `columnLayout()`

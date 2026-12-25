@@ -11,7 +11,7 @@
 ---
 
 `columnLayout()` applies the layout a table is given: the hidden columns, order,
-pins and widths of `columnLayout` or `defaultColumnLayout`. It draws no control.
+pins, widths and names of `columnLayout` or `defaultColumnLayout`. It draws no control.
 Import it from `@adapttable/<kit>/column-layout`, or from
 `@adapttable/react/features`. A table that passes a layout with no layout
 feature says so in development.
