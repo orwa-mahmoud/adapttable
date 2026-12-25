@@ -82,11 +82,15 @@ edits, additions, deletes and reorders call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/ng-bootstrap/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: angular/ng-bootstrap columns filtering editing grouping pivot -->
+<!-- clips: angular/ng-bootstrap columns mobile-cards filtering editing grouping pivot -->
 
 **Columns**: hide a column, show it again, drag another one wider
 
 [![ng-bootstrap data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/angular/ng-bootstrap/columns-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/columns/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![ng-bootstrap data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/angular/ng-bootstrap/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-bootstrap/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 

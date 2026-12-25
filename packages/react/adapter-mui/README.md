@@ -70,11 +70,15 @@ Rows can also come [from a server](https://adapttable.orwamahmoud.com/data-tiers
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/mui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: react/mui pivot grouping filtering editing columns -->
+<!-- clips: react/mui pivot mobile-cards grouping filtering editing columns -->
 
 **Pivot**: add a field to the rows, fold a group, remove the field
 
 [![MUI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/react/mui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mui/pivot/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![MUI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/react/mui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/react/demo/mui/mobile-cards/)
 
 **Grouping**: fold the groups and change their order
 

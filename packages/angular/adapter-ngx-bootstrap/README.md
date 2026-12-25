@@ -81,11 +81,15 @@ edits, additions, deletes and reorders call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/ngx-bootstrap/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: angular/ngx-bootstrap filtering columns grouping editing pivot -->
+<!-- clips: angular/ngx-bootstrap filtering mobile-cards columns grouping editing pivot -->
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
 [![ngx-bootstrap data table: a filter narrows the rows to one person, and removing its chip brings them back](https://adapttable-media.orwamahmoud.com/angular/ngx-bootstrap/filtering-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ngx-bootstrap/filtering/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![ngx-bootstrap data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/angular/ngx-bootstrap/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/ngx-bootstrap/mobile-cards/)
 
 **Columns**: hide a column, show it again, drag another one wider
 

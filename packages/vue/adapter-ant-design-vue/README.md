@@ -70,11 +70,15 @@ stay yours: edits, reorders and row actions call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/ant-design-vue/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/ant-design-vue grouping filtering pivot editing columns -->
+<!-- clips: vue/ant-design-vue grouping mobile-cards filtering pivot editing columns -->
 
 **Grouping**: fold the groups and change their order
 
 [![Ant Design Vue data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/ant-design-vue/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/grouping/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Ant Design Vue data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/ant-design-vue/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/ant-design-vue/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 

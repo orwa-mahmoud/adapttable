@@ -90,11 +90,15 @@ Icons font. Load the font in the `<head>` of `index.html`:
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/vue/vuestic-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: vue/vuestic-ui grouping editing filtering columns pivot -->
+<!-- clips: vue/vuestic-ui grouping mobile-cards editing filtering columns pivot -->
 
 **Grouping**: fold the groups and change their order
 
 [![Vuestic UI data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/grouping-v1.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/grouping/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Vuestic UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/vue/vuestic-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/vue/demo/vuestic-ui/mobile-cards/)
 
 **Editing**: double-click a cell, change it, undo it
 

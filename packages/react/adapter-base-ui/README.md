@@ -69,11 +69,15 @@ Rows can also come [from a server](https://adapttable.orwamahmoud.com/data-tiers
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/base-ui/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: react/base-ui columns filtering editing grouping pivot -->
+<!-- clips: react/base-ui columns mobile-cards filtering editing grouping pivot accessibility -->
 
 **Columns**: hide a column, show it again, drag another one wider
 
 [![Base UI data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/react/base-ui/columns-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/base-ui/columns/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Base UI data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/react/base-ui/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/react/demo/base-ui/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 
@@ -90,6 +94,10 @@ Each clip is this kit's own table, recorded on its demo page. The [guide](https:
 **Pivot**: add a field to the rows, fold a group, remove the field
 
 [![Base UI data table: Role is added to the pivot's rows, one of its groups folds, and Role is removed](https://adapttable-media.orwamahmoud.com/react/base-ui/pivot-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/base-ui/pivot/)
+
+**Accessibility**: move through the cells with the arrow keys
+
+[![Base UI data table: the focus walks the cells while the page lists each screen reader announcement](https://adapttable-media.orwamahmoud.com/react/base-ui/accessibility-v2.gif)](https://adapttable.orwamahmoud.com/react/demo/base-ui/accessibility/)
 
 <!-- /clips -->
 

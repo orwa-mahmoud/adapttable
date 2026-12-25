@@ -77,11 +77,15 @@ edits, additions, deletes and reorders call your code.
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/angular/ng-zorro/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: angular/ng-zorro grouping filtering pivot editing columns -->
+<!-- clips: angular/ng-zorro grouping mobile-cards filtering pivot editing columns -->
 
 **Grouping**: fold the groups and change their order
 
 [![NG-ZORRO data table: a group of rows folds and opens, and the two grouped columns swap places](https://adapttable-media.orwamahmoud.com/angular/ng-zorro/grouping-v1.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/grouping/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![NG-ZORRO data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/angular/ng-zorro/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/angular/demo/ng-zorro/mobile-cards/)
 
 **Filtering**: filter the rows, then remove the filter by its chip
 

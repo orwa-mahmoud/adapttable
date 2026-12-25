@@ -71,11 +71,15 @@ Rows can also come [from a server](https://adapttable.orwamahmoud.com/data-tiers
 
 Each clip is this kit's own table, recorded on its demo page. The [guide](https://adapttable.orwamahmoud.com/react/mantine/#every-feature-recorded) plays a clip of every feature.
 
-<!-- clips: react/mantine columns grouping filtering editing pivot -->
+<!-- clips: react/mantine columns mobile-cards grouping filtering editing pivot -->
 
 **Columns**: hide a column, show it again, drag another one wider
 
 [![Mantine data table: the Email column is hidden and shown from the column menu, and the Person column is dragged wider](https://adapttable-media.orwamahmoud.com/react/mantine/columns-v1.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/columns/)
+
+**Mobile cards**: rows become cards on a phone
+
+[![Mantine data table: a card is selected, and a search narrows the cards to one person](https://adapttable-media.orwamahmoud.com/react/mantine/mobile-cards-v2.gif)](https://adapttable.orwamahmoud.com/react/demo/mantine/mobile-cards/)
 
 **Grouping**: fold the groups and change their order
 
