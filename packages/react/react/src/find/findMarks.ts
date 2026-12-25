@@ -11,6 +11,7 @@
 import { type GridCell, sameGridCell } from "@adapttable/core";
 import {
   createFindShortcutScope,
+  listenForFindShortcut,
   scrollCurrentMatchIntoView,
 } from "@adapttable/core/binding";
 import { createContext, type RefObject, useContext, useEffect } from "react";
@@ -89,23 +90,7 @@ export function useFindShortcut(
         target instanceof Node && root.current?.contains(target) === true,
       openBar,
     });
-    const onPointerDown = (event: Event) => {
-      scope.pointerDown(event.target);
-    };
-    const onFocusIn = (event: FocusEvent) => {
-      scope.focusIn(event.target);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      scope.keyDown(event);
-    };
-    document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("focusin", onFocusIn, true);
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("focusin", onFocusIn, true);
-      document.removeEventListener("keydown", onKeyDown, true);
-    };
+    return listenForFindShortcut(document, scope);
   }, [root, openBar]);
 }
 

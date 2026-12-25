@@ -107,12 +107,13 @@ describe("contextMenuItems", () => {
       onClick: vi.fn(),
       ...over,
     });
+    const COPY: Parameters<typeof contextMenuItems<Row>>[0]["actions"] = {
+      onCopy: vi.fn(),
+    };
     const itemsWith = (
       rowPins: readonly RowAction<Row>[],
       target: ContextMenuTarget<Row> = CELL,
-      actions: Parameters<typeof contextMenuItems<Row>>[0]["actions"] = {
-        onCopy: vi.fn(),
-      }
+      actions = COPY
     ) =>
       contextMenuItems<Row>({
         target,

@@ -79,7 +79,7 @@ function makeQuery(opts?: {
 }
 
 const last = <T,>(arr: T[]): T => {
-  const v = arr[arr.length - 1];
+  const v = arr.at(-1);
   if (v === undefined) throw new Error("empty");
   return v;
 };

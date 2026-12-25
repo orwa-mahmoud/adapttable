@@ -1808,6 +1808,7 @@ export {
   findMatchRow,
   handleFindBarKey,
   isFindShortcut,
+  listenForFindShortcut,
   scrollCurrentMatchIntoView,
 } from "./find/findBar";
 export type {
@@ -2012,6 +2013,7 @@ export {
   paginationItems,
 } from "./pagination/paginationMath";
 export { PIVOT_ZONES } from "./pivot/pivotConfigModel";
+export { followPivotField } from "./pivot/pivotFieldFocus";
 export { PIVOT_GRAND_TOTAL_KEY } from "./pivot/pivotKeys";
 export type { PivotZoneEntry, PivotZoneModel } from "./pivot/pivotPanelModel";
 export {
@@ -2281,7 +2283,10 @@ export { mergeProps } from "./utils/mergeProps";
 export { reportFailure } from "./utils/reportFailure";
 export { safeDecode } from "./utils/safeDecode";
 export {
+  type CoreCustomLayoutItemProps,
   type CoreCustomLayoutView,
+  type CoreCustomLayoutVirtual,
+  type CustomLayoutLine,
   measuredItemsPerLine,
   pageItemsOf,
   VIEW_ITEM_SELECTOR,

@@ -32,7 +32,7 @@ export function resolvePrintDirection(
  */
 function safeText(text: string): string {
   let clean = 0;
-  while (clean < text.length && text.charCodeAt(clean) >= 0x20) clean++;
+  while ((text.codePointAt(clean) ?? 0) >= 0x20) clean++;
   if (clean === text.length) return text;
   let out = "";
   for (const ch of text) {

@@ -342,9 +342,12 @@ function resolveEditorValue(
   host?: FeatureHostState
 ): CellEditor {
   let resolved: CellEditor;
-  if (typeof editor === "string" && BUILTIN_EDITORS.has(editor)) {
-    resolved = editor as CellEditor;
-  } else if (typeof editor !== "string") {
+  if (typeof editor === "string") {
+    const render = BUILTIN_EDITORS.has(editor)
+      ? undefined
+      : (host ?? currentFeatureHost())?.editors.get(editor);
+    resolved = render ? { type: "custom", render } : (editor as CellEditor);
+  } else {
     // Accept the object spelling of a built-in editor ({ type: "number" })
     // the way the bare string ("number") is accepted, so porting a column
     // between frameworks cannot silently degrade the editor to text.
@@ -363,9 +366,6 @@ function resolveEditorValue(
     } else {
       resolved = editor as CellEditor;
     }
-  } else {
-    const render = (host ?? currentFeatureHost())?.editors.get(editor);
-    resolved = render ? { type: "custom", render } : (editor as CellEditor);
   }
   return resolved;
 }

@@ -48,6 +48,56 @@ export interface CoreCustomLayoutView<TRow, TContainer, TItem> {
   readonly phone: boolean;
 }
 
+/**
+ * What one item of a custom layout carries in every framework. A binding adds
+ * its roving focus and its own event types.
+ *
+ * @public
+ */
+export interface CoreCustomLayoutItemProps {
+  readonly role: "listitem";
+  readonly "data-adapttable-part": "view-item";
+  readonly "data-adapttable-item-index": number;
+  /** `"true"` on the active row's item. */
+  readonly "aria-current": "true" | undefined;
+  /** Present on a selected row's item, when selection is composed. */
+  readonly "data-selected": "" | undefined;
+  readonly onFocus: () => void;
+}
+
+/**
+ * One line of a windowed custom layout.
+ *
+ * @public
+ */
+export interface CustomLayoutLine<TRow> {
+  /** Stable: the first row's id on the line. */
+  readonly key: string;
+  /** The line's index. */
+  readonly index: number;
+  /** The line's items with their absolute indexes; the last may be short. */
+  readonly items: readonly { readonly row: TRow; readonly index: number }[];
+}
+
+/**
+ * The window of a custom layout drawn line by line, whichever framework draws
+ * it. A binding adds what goes on a line's element.
+ *
+ * @public
+ */
+export interface CoreCustomLayoutVirtual<TRow> {
+  /** The lines in the window, overscan included, in order. */
+  readonly lines: readonly CustomLayoutLine<TRow>[];
+  /** Empty space to draw before the first line, in px. */
+  readonly before: number;
+  /** Empty space to draw after the last line, in px. */
+  readonly after: number;
+  /** Items on one line. */
+  readonly perLine: number;
+  /** Bring an item into the window. */
+  readonly scrollToIndex: (index: number) => void;
+}
+
 /** Finds the items of a custom layout. @public */
 export const VIEW_ITEM_SELECTOR = '[data-adapttable-part="view-item"]';
 const LINE = '[data-adapttable-part="view-line"]';

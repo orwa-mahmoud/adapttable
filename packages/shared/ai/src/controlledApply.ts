@@ -462,7 +462,8 @@ function beginCall(
           const delivery = inputs.settle(capture);
           const afterDelivery = (): void => {
             if (finished) return;
-            if (!captured)
+            if (captured) finish();
+            else
               finish(
                 new ControlledApplyError(
                   "apply-not-confirmed",
@@ -470,7 +471,6 @@ function beginCall(
                   lastRevision
                 )
               );
-            else finish();
           };
           if (delivery && typeof delivery.then === "function")
             void Promise.resolve(delivery).then(afterDelivery, (error) =>

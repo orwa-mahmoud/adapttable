@@ -48,9 +48,7 @@ export function OptionalSidePanel({
 }): ReactNode {
   const filled = useFeatureSlotFilled(SIDE_PANEL);
   const alongside = filled && (reserved || (panel != null && panel !== false));
-  return !alongside ? (
-    body
-  ) : (
+  return alongside ? (
     <div
       data-adapttable-part="table-region"
       style={{
@@ -68,5 +66,7 @@ export function OptionalSidePanel({
       </div>
       {panel}
     </div>
+  ) : (
+    body
   );
 }

@@ -71,7 +71,7 @@ export interface AssistantBindingOptions extends Omit<
 
 /** The option when it was given, else the table's own, else nothing. */
 function given<T>(own: T | null | undefined, table: T | null | undefined) {
-  return own !== undefined ? (own ?? null) : (table ?? null);
+  return own === undefined ? (table ?? null) : own;
 }
 
 /**

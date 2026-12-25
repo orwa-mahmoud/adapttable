@@ -309,7 +309,6 @@ export function createTableData<TRow>(): TableData<TRow> {
   const facetsOf = memoOne(
     (
       engine: FilterEngine | undefined,
-      answered: FacetMap | undefined,
       rows: readonly TRow[] | undefined,
       extra: ExtraFilters,
       tree: QueryFilterGroup | undefined,
@@ -317,8 +316,7 @@ export function createTableData<TRow>(): TableData<TRow> {
       filterFn: TableDataPlan<TRow>["filterFn"],
       filterTreeFn: TableDataPlan<TRow>["filterTreeFn"]
     ): FacetMap | undefined => {
-      if (!engine || answered) return answered;
-      if (!rows) return undefined;
+      if (!engine || !rows) return undefined;
       const keep = joinFilters<TRow, ExtraFilters>(() => [
         filterFn,
         boundFilter(filterTreeFn, tree),
@@ -365,16 +363,17 @@ export function createTableData<TRow>(): TableData<TRow> {
       if (!latest) return resolved;
       const { config, plan: planned } = latest;
       notifier.note(frontend);
-      const facets = facetsOf(
-        config.engine,
-        resolved.facets,
-        resolved.allSearchedRows,
-        resolved.extra,
-        resolved.filterTree,
-        planned.runtime,
-        planned.filterFn,
-        planned.filterTreeFn
-      );
+      const facets =
+        resolved.facets ??
+        facetsOf(
+          config.engine,
+          resolved.allSearchedRows,
+          resolved.extra,
+          resolved.filterTree,
+          planned.runtime,
+          planned.filterFn,
+          planned.filterTreeFn
+        );
       return withFacets(resolved, facets);
     },
     commit() {

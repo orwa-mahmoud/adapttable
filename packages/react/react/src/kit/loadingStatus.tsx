@@ -25,14 +25,13 @@ export function LoadingStatus({
   label,
 }: Readonly<{ label: string }>): ReactElement {
   return (
-    <span
-      role="status"
+    <output
       aria-busy="true"
       aria-live="polite"
       data-adapttable-part="loading"
       style={VISUALLY_HIDDEN}
     >
       {label}
-    </span>
+    </output>
   );
 }

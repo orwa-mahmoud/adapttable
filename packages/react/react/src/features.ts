@@ -131,7 +131,6 @@ export { views } from "./views/views";
 export type {
   CustomLayoutContainerProps,
   CustomLayoutItemProps,
-  CustomLayoutLine,
   CustomLayoutRender,
   CustomLayoutView,
   CustomLayoutVirtual,
@@ -189,7 +188,11 @@ export type {
 export type { RowHeight, RowStyle } from "@adapttable/core";
 export type { RowAction } from "@adapttable/core";
 export type { BulkAction } from "@adapttable/core";
-export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
+export type {
+  CustomLayoutLine,
+  ViewModeDef,
+  ViewsOptions,
+} from "@adapttable/core/binding";
 export type {
   ColumnMenuOptions,
   HeaderFilterOptions,

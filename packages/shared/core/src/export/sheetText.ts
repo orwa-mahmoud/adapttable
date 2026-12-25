@@ -33,7 +33,7 @@ export function columnLetter(index: number): string {
  */
 export function safeText(text: string): string {
   let clean = 0;
-  while (clean < text.length && isPlainUnit(text.charCodeAt(clean))) clean++;
+  while (isPlainUnit(text.codePointAt(clean) ?? 0)) clean++;
   if (clean === text.length) return text;
   let out = "";
   for (const ch of text) {
@@ -42,9 +42,9 @@ export function safeText(text: string): string {
   return out;
 }
 
-/** Whether one UTF-16 unit is a whole character XML 1.0 allows. */
-function isPlainUnit(unit: number): boolean {
-  return unit < 0xd800 && isXmlChar(unit);
+/** Whether a code point is one UTF-16 unit and a character XML 1.0 allows. */
+function isPlainUnit(point: number): boolean {
+  return point < 0xd800 && isXmlChar(point);
 }
 
 /**

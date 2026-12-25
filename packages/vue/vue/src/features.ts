@@ -89,14 +89,17 @@ export { virtualize } from "./specialized/virtualizeExport";
 export type {
   CustomLayoutContainerProps,
   CustomLayoutItemProps,
-  CustomLayoutLine,
   CustomLayoutRender,
   CustomLayoutView,
   CustomLayoutVirtual,
 } from "./views/contracts";
 export { views } from "./views/views";
 export type { ExportCsvOptions } from "@adapttable/core";
-export type { ViewModeDef, ViewsOptions } from "@adapttable/core/binding";
+export type {
+  CustomLayoutLine,
+  ViewModeDef,
+  ViewsOptions,
+} from "@adapttable/core/binding";
 export type { ColumnMenuOptions } from "@adapttable/core/binding";
 // Types this entry's own signatures hand back.
 export type { SummaryRowFn } from "./aggregate/aggregate";

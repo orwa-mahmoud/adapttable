@@ -229,7 +229,7 @@ export function chromeRenderModel<
     props.extraRows
   );
   const cellsByRow =
-    spannedCells !== bodyCells ? new Map(spannedCells) : bodyCells;
+    spannedCells === bodyCells ? bodyCells : new Map(spannedCells);
   const extraCoveredSlots = extraRowCoveredSlots(
     props.extraRows,
     (beforeRowId) =>

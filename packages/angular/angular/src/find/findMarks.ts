@@ -18,6 +18,7 @@ import {
   createFindShortcutScope,
   type FindInTableState,
   findMatchRow,
+  listenForFindShortcut,
   scrollCurrentMatchIntoView,
 } from "@adapttable/core/binding";
 import {
@@ -91,23 +92,7 @@ export function injectFindShortcut(options: {
           target instanceof Node && options.root()?.contains(target) === true,
         openBar,
       });
-      const onPointerDown = (event: Event) => {
-        scope.pointerDown(event.target);
-      };
-      const onFocusIn = (event: FocusEvent) => {
-        scope.focusIn(event.target);
-      };
-      const onKeyDown = (event: KeyboardEvent) => {
-        scope.keyDown(event);
-      };
-      document.addEventListener("pointerdown", onPointerDown, true);
-      document.addEventListener("focusin", onFocusIn, true);
-      document.addEventListener("keydown", onKeyDown, true);
-      onCleanup(() => {
-        document.removeEventListener("pointerdown", onPointerDown, true);
-        document.removeEventListener("focusin", onFocusIn, true);
-        document.removeEventListener("keydown", onKeyDown, true);
-      });
+      onCleanup(listenForFindShortcut(document, scope));
     },
     { injector }
   );

@@ -99,7 +99,7 @@ export function nestedGroupingTests(
         const headers = () =>
           [
             ...document.querySelectorAll('[data-adapttable-part="group-row"]'),
-          ].map((el) => el.textContent?.replace(/\s+/g, " ").trim() ?? "");
+          ].map((el) => el.textContent?.replaceAll(/\s+/g, " ").trim() ?? "");
         /** The element each kit puts the indent on. */
         const indents = () =>
           [

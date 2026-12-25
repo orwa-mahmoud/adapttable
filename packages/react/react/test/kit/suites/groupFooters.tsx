@@ -61,7 +61,7 @@ export function groupFootersTests(
           ...document.querySelectorAll(
             '[data-adapttable-part="group-footer-row"]'
           ),
-        ].map((el) => el.textContent?.replace(/\s+/g, " ").trim() ?? "");
+        ].map((el) => el.textContent?.replaceAll(/\s+/g, " ").trim() ?? "");
 
       it("renders nothing without the prop", () => {
         table();
