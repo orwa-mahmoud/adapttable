@@ -375,6 +375,7 @@ export {
   type SidePanelSlots,
   type SidePanelTabSlotProps,
 } from "./layout/sidePanelChrome";
+export { AdaptSortChoiceHost } from "./layout/sortChoice";
 export { AdaptTableRegion } from "./layout/tableRegion";
 export {
   type RuntimeGrouping,
@@ -730,6 +731,7 @@ export { resolveLabels } from "@adapttable/core/locale";
 // Types this entry's own signatures hand back, named from their owning entry.
 export type { FilterPanelOptions, HeaderFilterOptions } from "./kitFeatures";
 export {
+  cardsFeature,
   coreExportCsv,
   coreFilters,
   coreFiltersOn,

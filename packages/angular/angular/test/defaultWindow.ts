@@ -2,7 +2,10 @@
  * What the automatic row window's suites share: a host table, the row count
  * it windows from, and the readers of what it drew.
  */
-import { type AdaptTableFeature } from "@adapttable/angular";
+import {
+  ADAPTTABLE_FEATURES,
+  type AdaptTableFeature,
+} from "@adapttable/angular";
 import {
   DEFAULT_CARD_SIZE_PX,
   DEFAULT_ROW_SIZE_PX,
@@ -19,6 +22,7 @@ import {
 } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 
+import { cards } from "../../adapter-angular-unstyled/cards";
 import { AdaptDataTable } from "../../adapter-angular-unstyled/src/dataTable";
 
 /** One row of the host table. */
@@ -129,8 +133,12 @@ export function firstScreenful(
   };
 }
 
-/** A page holding one table over {@link LONG} rows, every one on one page. */
+/**
+ * A page holding one table over {@link LONG} rows, every one on one page, that
+ * draws cards on a phone.
+ */
 @Component({
+  providers: [{ provide: ADAPTTABLE_FEATURES, useFactory: cards, multi: true }],
   imports: [AdaptDataTable],
   template: `<adapt-data-table
     [data]="data()"
