@@ -18,5 +18,9 @@
 - Phone cards and the toolbar's sort choice come with `cards()`, from the kit's `/cards` entry. Add it to `features` to
   draw cards on a phone; without it the table scrolls sideways there. `standardFeatures()` includes it. A plain table
   loads about 1.4 to 2 KB less (gzip). `npx @adapttable/cli migrate-v6` adds it.
+- The search field comes with `search()`, from the kit's `/search` entry. Add it to `features` to draw the field; without
+  it the table can still be searched through its source. `standardFeatures()` includes it. A plain table loads about 0.4
+  to 0.9 KB less (gzip). `npx @adapttable/cli migrate-v6` adds it.
 - A kit of your own built on `@adapttable/vue/adapter` passes its row controls as `controls` in place of the `Mobile`
-  surface slot, and its card as the `card` prop of `MobileCardsChrome`, through `createAdapterCardsFeature()`.
+  surface slot, and its card as the `card` prop of `MobileCardsChrome`, through `createAdapterCardsFeature()`. Its search field moves from the `Search` surface slot
+  to `createAdapterSearchFeature()`.

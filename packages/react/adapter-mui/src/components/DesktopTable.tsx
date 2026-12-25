@@ -2,7 +2,6 @@
 import {
   createDesktopTable,
   groupedHeaderCellStyle,
-  type KitCheckboxProps,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -16,7 +15,6 @@ import {
 } from "@adapttable/react/adapter";
 import {
   Box,
-  Checkbox as MuiCheckbox,
   type SxProps,
   Table,
   TableBody,
@@ -221,30 +219,6 @@ function Foot(
   return <TableFooter {...props} />;
 }
 
-/** The selection checkbox at MUI's table size. */
-export function Checkbox({
-  checked,
-  onCheckedChange,
-  indeterminate,
-  "aria-label": label,
-  label: _label,
-  disabled,
-  className,
-  ...data
-}: Readonly<KitCheckboxProps>) {
-  return (
-    <MuiCheckbox
-      {...data}
-      className={className}
-      disabled={disabled}
-      slotProps={{ input: { "aria-label": label } }}
-      checked={checked}
-      indeterminate={indeterminate}
-      onChange={(_, next) => onCheckedChange(next)}
-    />
-  );
-}
-
 function SortLabel({
   active,
   dir,
@@ -298,7 +272,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
   usePaint,
   useChrome: ({ size }, { tableProps, gridProps, tableStyle }) => {

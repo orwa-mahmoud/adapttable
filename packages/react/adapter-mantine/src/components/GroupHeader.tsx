@@ -15,9 +15,10 @@ import {
   Text as MantineText,
 } from "@mantine/core";
 
-import { Cell, Checkbox, Row } from "./DesktopTable";
+import { Cell, Row } from "./DesktopTable";
 import { GroupMoreButton } from "./kitControls";
 import { unclipped } from "./primitives";
+import { Checkbox } from "./RowCheckbox";
 
 function Toggle({ expanded, label, onToggle }: Readonly<KitGroupToggleProps>) {
   return (

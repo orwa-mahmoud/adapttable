@@ -32,6 +32,7 @@ export default defineConfig({
     "src/column-groups.ts",
     "src/multi-sort.ts",
     "src/cards.ts",
+    "src/search.ts",
     "src/fit-columns.ts",
     "src/row-pinning.ts",
     "src/pinned-summary-rows.ts",

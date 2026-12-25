@@ -3,14 +3,12 @@ import {
   type DataTableSurfaceSlots,
   DesktopTableChrome,
   type PaginationFooterControls,
-  searchGlyph,
   skeletonLoading,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
-import { ark } from "@ark-ui/vue/factory";
 import { h } from "vue";
 
-import { arkButton, arkInput } from "./controls/basic";
+import { arkButton } from "./controls/basic";
 import { arkSelect } from "./controls/select";
 
 /** Ark UI has no table or card part: semantic Chrome renders both with the kit's controls. */
@@ -18,25 +16,6 @@ export function arkSurfaceControls<TRow>(
   table: TableChromeSlots<TRow>
 ): DataTableSurfaceSlots<TRow> {
   return {
-    Search: ({ attrs, label, value, onChange, classNames }) => {
-      // The model callback replaces the Chrome native input listener exactly once.
-      const inputAttrs = { ...attrs };
-      delete inputAttrs.onInput;
-      return h(
-        ark.label,
-        {
-          "data-adapttable-part": "search-field",
-          class: ["adapttable-ark-ui-search", classNames.searchWrapper],
-        },
-        {
-          default: () => [
-            h("span", { class: "adapttable-ark-ui-visually-hidden" }, label),
-            searchGlyph(classNames.searchIcon),
-            arkInput({ attrs: inputAttrs, type: "search", value, onChange }),
-          ],
-        }
-      );
-    },
     ...pagerControls,
     Loading: (props) =>
       skeletonLoading(

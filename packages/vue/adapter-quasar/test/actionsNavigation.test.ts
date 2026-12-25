@@ -13,6 +13,7 @@ import { bulkActions } from "../src/bulk-actions";
 import { findInTable } from "../src/find-in-table";
 import { QuasarStatusBar } from "../src/navigation/QuasarStatusBar";
 import { print } from "../src/print";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 import { selectionStats } from "../src/selection-stats";
 import { statusBar } from "../src/status-bar";
@@ -43,6 +44,7 @@ function fixture(options: () => Partial<DataTableProps<Row>>) {
       h(DataTable<Row>, {
         data: rows,
         columns: [{ key: "name" }, { key: "amount" }],
+        features: [search()],
         rowKey: (row) => row.id,
         forceMobile: false,
         urlSync: false,

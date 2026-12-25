@@ -9,6 +9,7 @@ import { createApp, h, nextTick, shallowRef } from "vue";
 import { DataTable } from "../src";
 import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 async function settle(): Promise<void> {
   await nextTick();
@@ -47,7 +48,7 @@ describe("Nuxt density presentation", () => {
             urlSync: false,
             forceMobile: mobile,
             density: density.value,
-            features: [cards(), selection(), densityChooser()],
+            features: [search(), cards(), selection(), densityChooser()],
           }),
       }).use(ui);
       try {

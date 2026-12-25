@@ -23,6 +23,7 @@ import type {
   selection,
   virtualize,
 } from "../src/features";
+import type { createAdapterSearchFeature } from "../src/features/search";
 import type { ColumnDef } from "../src/index";
 import { useServerData } from "../src/source/useServerData";
 
@@ -35,6 +36,7 @@ interface NativeKit {
   editing: typeof editing;
   grouping: typeof grouping;
   rowReorder: typeof rowReorder;
+  search: ReturnType<typeof createAdapterSearchFeature>;
   selection: typeof selection;
   virtualize: typeof virtualize;
 }
@@ -103,6 +105,7 @@ export function nativeConformanceDriver(kit: NativeKit): NativeDriver {
             : { limit: scenario.pageSize },
         features: [
           kit.cards(),
+          kit.search(),
           ...(scenario.selectable ? [kit.selection()] : []),
           ...(scenario.navigable
             ? [kit.cellNavigation({ onRangeChange: scenario.onRangeChange })]

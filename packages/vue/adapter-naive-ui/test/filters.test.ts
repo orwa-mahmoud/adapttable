@@ -11,6 +11,7 @@ import NaiveFilterField from "../src/filters/NaiveFilterField.vue";
 import { NaiveFilterSurface } from "../src/filters/NaiveFilterSurface";
 import NaiveFilterTree from "../src/filters/NaiveFilterTree.vue";
 import { headerFilters } from "../src/header-filters";
+import { search } from "../src/search";
 import {
   choose,
   escape,
@@ -217,7 +218,7 @@ describe("Naive filter contributions", () => {
           rowKey: (row: Row) => row.id,
           urlSync: false,
           dir: "rtl",
-          features,
+          features: [search(), features],
         })
       );
       const trigger = find(view.host, part("filters-button"));
