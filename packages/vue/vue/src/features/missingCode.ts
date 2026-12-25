@@ -1,4 +1,5 @@
 /** Table options that need code only a feature brings. */
+import { STATUS_BAR } from "@adapttable/core/binding";
 import { toValue } from "vue";
 
 /** The options that make rows selectable. */
@@ -24,6 +25,18 @@ export function missingCode(
   return option
     ? [
         `a feature sets "${option}" and brings no code to select rows with. Compose \`selection()\` from the kit, or set it with \`feature(id, { ${option} })\`.`,
+      ]
+    : [];
+}
+
+/** What to say of a status strip that comes without the figures it prints. */
+export function missingFigures(
+  options: Readonly<Record<string, unknown>>,
+  fills: ReadonlyMap<string, readonly unknown[]>
+): readonly string[] {
+  return fills.has(STATUS_BAR.id) && !options.statusFigures
+    ? [
+        "a feature fills the status strip and brings no figures to print. Extend `statusBar()` or `selectionStats()` with the fill.",
       ]
     : [];
 }

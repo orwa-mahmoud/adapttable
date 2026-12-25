@@ -53,7 +53,6 @@ import {
   toValue,
   type VNodeChild,
   watch,
-  watchEffect,
 } from "vue";
 
 import { mountForcedColorsStyles } from "./a11y/forcedColors";
@@ -70,10 +69,12 @@ import {
 } from "./actions/contracts";
 import { mergeVueAttrs, toVueAttrs } from "./attrs";
 import { COLUMN_HEADER_RENAME } from "./columns/columnMenuContracts";
+import { devEffect } from "./devEffect";
 import { componentDrawer } from "./drawNow";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
 import { missingCards } from "./features/missingCards";
-import { missingCode } from "./features/missingCode";
+import { missingCode, missingFigures } from "./features/missingCode";
+import { missingFilters } from "./features/missingFilters";
 import {
   assertRequiredSlots,
   featureOptionsOf,
@@ -92,6 +93,7 @@ import {
   treeModelKey,
 } from "./hierarchy/models";
 import { tableRowInventory } from "./hierarchy/rowInventory";
+import { partKeeper } from "./keptPart";
 import {
   batchEditBarSlotKey,
   COLUMN_RESIZE_MODEL,
@@ -123,7 +125,6 @@ import {
 } from "./layout/tableSummaryModel";
 import { useMountStagger } from "./motion/useMountStagger";
 import {
-  FEATURE_NOTICES,
   FILL_HANDLE_CONTROL,
   FIND_STATE,
   findNavigationKey,
@@ -250,6 +251,7 @@ export function useDataTableShell<TRow>(
   const registered = shallowRef<FeatureHostState<TRow>>(
     new LiveFeatureHost<TRow>()
   );
+  const keptPart = partKeeper();
   // One store per table: its view state, column layout, expansion and row
   // pinning are its slices. What this setup calls gets it passed; the
   // components inside the table inject it.
@@ -262,7 +264,8 @@ export function useDataTableShell<TRow>(
     supplied,
     urlAdapter,
     isMobile,
-    tableStore
+    tableStore,
+    keptPart
   );
   // Whichever source the table draws, its rekeyed rows move what the table
   // keeps by row id. It runs ahead of every reader of the rows.
@@ -337,26 +340,6 @@ export function useDataTableShell<TRow>(
       resolved.value.onSelectionChange !== undefined
   );
   const setupScope = getCurrentScope();
-  /**
-   * A part a feature brings: made in the table's own scope the first time one
-   * is composed, then kept, so a feature taken out and put back finds its
-   * part as it left it.
-   */
-  const keptPart = <TMake extends (...input: never[]) => unknown, TPart>(
-    brought: () => TMake | undefined,
-    make: (maker: TMake) => TPart
-  ): Readonly<ShallowRef<TPart | undefined>> => {
-    const part = shallowRef<TPart>();
-    watch(
-      brought,
-      (maker) => {
-        if (maker && part.value === undefined)
-          part.value = setupScope?.run(() => make(maker));
-      },
-      { immediate: true, flush: "sync" }
-    );
-    return part;
-  };
   const tableActive = shallowRef<Readonly<ShallowRef<boolean>>>();
   const selectionOptions = () => ({
     enabled: selectionEnabled,
@@ -445,7 +428,6 @@ export function useDataTableShell<TRow>(
   const gridFocus = state.get(GRID_FOCUS_STATE);
   const find = state.get(FIND_STATE);
   const selectionStats = state.get(SELECTION_STATS_MODEL);
-  const featureNotices = state.get(FEATURE_NOTICES);
   const ownDensity = shallowRef(resolved.value.defaultDensity ?? "comfortable");
   const featureDensity = state.get(DENSITY_STATE);
   const density = computed(
@@ -543,13 +525,12 @@ export function useDataTableShell<TRow>(
         })
       : [];
   const editing = state.get(editingStateKey<TRow>());
-  watch(
-    () => table.allColumns.value.some((column) => column.editable),
-    (editable) => {
-      warnEditableWithoutWriter(editable, resolved.value);
-    },
-    { immediate: true }
-  );
+  devEffect(() => {
+    warnEditableWithoutWriter(
+      table.allColumns.value.some((column) => column.editable),
+      resolved.value
+    );
+  });
   const editingChrome = state.get(editingChromeModelKey<TRow>());
   const approval = state.get(AGENT_APPROVAL_STATE);
   const renderAgentApproval = (
@@ -612,19 +593,18 @@ export function useDataTableShell<TRow>(
         })
       : [];
   // After the render, when every feature has published what it asks for.
-  watchEffect(
-    () => {
-      if (cardParts.value === undefined)
-        devWarn(() =>
-          missingCards(
-            resolved.value,
-            table.allColumns.value,
-            showsCards(views.value)
-          )
-        );
-    },
-    { flush: "post" }
-  );
+  devEffect(() => {
+    if (cardParts.value === undefined)
+      devWarn(() =>
+        missingCards(
+          resolved.value,
+          table.allColumns.value,
+          showsCards(views.value)
+        )
+      );
+    devWarn(() => missingFilters(resolved.value, table.allColumns.value));
+    devWarn(() => missingFigures(resolved.value, slotFills.value));
+  });
   const mergedActions = computed(() =>
     withRowPinActions({
       rowActions: rowActions.value?.rowActions,
@@ -759,21 +739,13 @@ export function useDataTableShell<TRow>(
   const renderNavigationAfter = (
     classNames?: Readonly<Record<string, string | undefined>>
   ) => [
-    ...renderFeatureSlot(STATUS_BAR, slotFills.value, {
-      enabled: resolved.value.statusBar === true,
-      shown: bodyRows.value.length,
-      page: source.value.page,
-      limit: source.value.limit,
-      total: source.value.total,
-      selected: selection.value?.allMatching.value
-        ? source.value.total
-        : (selection.value?.selectedIds.value.size ?? 0),
-      stats: selectionStats.value ?? null,
-      notices: featureNotices.value?.value,
-      labels: table.labels.value,
-      locale: toValue(resolved.value.locale),
-      className: classNames?.statusBar,
-    }),
+    ...(resolved.value.statusFigures
+      ? renderFeatureSlot(
+          STATUS_BAR,
+          slotFills.value,
+          resolved.value.statusFigures(lifecycleInput, classNames?.statusBar)
+        )
+      : []),
     ...(gridFocus.value
       ? renderFeatureSlot(GRID_ANNOUNCER, slotFills.value, {
           focus: gridFocus.value,
