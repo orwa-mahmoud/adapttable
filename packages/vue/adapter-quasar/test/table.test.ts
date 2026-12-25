@@ -895,7 +895,6 @@ describe("Quasar prepared table renderer", () => {
         rowKey: (row: Row) => row.id,
         urlSync: false,
         forceMobile: false,
-        collapsibleColumnGroups: true,
         features: [search(), collapsibleColumnGroups()],
       },
     });

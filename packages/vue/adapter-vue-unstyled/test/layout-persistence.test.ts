@@ -83,7 +83,6 @@ it("captures the host's pending layout with native Saved Views and keeps control
             urlAdapter: adapter,
             urlKey: "people",
             columnLayout: owned.layout.value,
-            collapsibleColumnGroups: true,
             features: [
               collapsibleColumnGroups(),
               savedViews({
