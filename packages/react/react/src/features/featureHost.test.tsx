@@ -34,7 +34,11 @@ import { useCommandPalette } from "../actions/useCommandPalette";
 import { useTableContextMenu } from "../actions/useTableContextMenu";
 import type { UseColumnLayoutResult } from "../columns/useColumnLayout";
 import { filterTypes } from "./factories";
-import { featureHostOf, useTableFeatures } from "./featureHost";
+import {
+  featureHostOf,
+  takeFeatureRegistrationFailure,
+  useTableFeatures,
+} from "./featureHost";
 import { FeatureHostProvider, useFeatureHost } from "./featureHostContext";
 import {
   applyTableFeatures,
@@ -864,6 +868,37 @@ describe("a table owns its feature host", () => {
     expect(writers()).toBe("a,c,b");
     rerender(<Inline ids={["b"]} />);
     expect(writers()).toBe("b");
+  });
+
+  it("keeps the working features when one added later fails to register", () => {
+    const broken: TableFeature = {
+      id: "broken",
+      setup() {
+        throw new Error("no such writer");
+      },
+    };
+    const first = [ownerPlugin("a")];
+    const { result, rerender } = renderHook(
+      ({ features }: { features: readonly TableFeature[] }) =>
+        featureHostOf(useTableFeatures({ features })),
+      { initialProps: { features: first } }
+    );
+    const host = result.current;
+    expect(host?.writers.map((writer) => writer.extension)).toEqual(["a"]);
+
+    rerender({ features: [...first, broken] });
+    expect(result.current).toBe(host);
+    expect(takeFeatureRegistrationFailure(host)).toEqual(
+      new Error("no such writer")
+    );
+    // It is read once.
+    expect(takeFeatureRegistrationFailure(host)).toBeUndefined();
+
+    rerender({ features: [...first, ownerPlugin("b")] });
+    expect(result.current?.writers.map((writer) => writer.extension)).toEqual([
+      "a",
+      "b",
+    ]);
   });
 
   it("keeps sibling and nested hosts under StrictMode", () => {

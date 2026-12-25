@@ -1,8 +1,11 @@
+import { filterEngineForWidgets } from "@adapttable/core/binding";
 import { render, screen } from "@testing-library/react";
 import { isValidElement, type ReactNode } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { bulkActions, savedViews } from "../features/factories";
+import { useFeatureState } from "../features/featureState";
+import { FILTER_ENGINE } from "../features/filterEngineKey";
 import { filters as coreFilters } from "../features/filters";
 import { grouping as coreGrouping } from "../features/grouping";
 import {
@@ -11,6 +14,7 @@ import {
   slotRender,
 } from "../features/providers";
 import {
+  ACTIVE_FILTER_CHIPS,
   COMMAND_PALETTE_LIVE,
   ROW_EDIT_ACTIONS,
   SIDE_PANEL,
@@ -24,7 +28,11 @@ import { createAdapterCommandPaletteFeature } from "./commandPalette";
 import { createAdapterContextMenuFeature } from "./contextMenu";
 import { createAdapterEditingFeatures } from "./editing";
 import { ContextMenuLiveGate, OptionalSidePanel } from "./featureRoot";
-import { createAdapterFiltersFeature } from "./filters";
+import { createAdapterExportCsvFeature } from "./exportCsv";
+import {
+  createAdapterFiltersFeature,
+  createAdapterFiltersFeatureOn,
+} from "./filters";
 import { createAdapterGroupingFeature } from "./grouping";
 import { createAdapterGroupingPanelFeature } from "./groupingPanel";
 import { createAdapterRowDetailFeatures } from "./rowDetail";
@@ -163,6 +171,43 @@ describe("adapter feature assembly", () => {
       "filter-popover",
     ]);
     expectTypeOf(feature).toEqualTypeOf<TableFeature<{ id: string }>>();
+  });
+
+  it("runs a kit's filters on the engine it is given", () => {
+    const engine = filterEngineForWidgets([]);
+    const filters = createAdapterFiltersFeatureOn(
+      {
+        FiltersForm: KitComponent,
+        ActiveFilterChips: () => <i>chips</i>,
+        FilterDrawer: KitComponent,
+        FilterPopover: KitComponent,
+      },
+      engine
+    );
+    function Engine() {
+      return useFeatureState(FILTER_ENGINE) === engine ? <b>own</b> : null;
+    }
+    render(
+      featureTree(
+        [filters<{ id: string }>([{ key: "id", type: "text", label: "Id" }])],
+        <>
+          <Engine />
+          <FeatureSlot slot={ACTIVE_FILTER_CHIPS} props={{} as never} />
+        </>
+      )
+    );
+    expect(screen.getByText("own")).toBeInTheDocument();
+    expect(screen.getByText("chips")).toBeInTheDocument();
+  });
+
+  it("turns the export on when it is composed without options", () => {
+    const exportCsv = createAdapterExportCsvFeature(KitComponent);
+    expect(applyTableFeatures({ features: [exportCsv()] })).toMatchObject({
+      exportCsv: true,
+    });
+    expect(applyTableFeatures({ features: [exportCsv(false)] })).toMatchObject({
+      exportCsv: false,
+    });
   });
 
   it("binds grouping, expansion and reorder without replacing core state", () => {
