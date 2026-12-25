@@ -4335,8 +4335,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `virtualize` (`VirtualizeImplementation`) and `cards` (`CardsImplementation`:
   the kit's card `list` and its toolbar `sortChoice`). Functions that run an
   implementation over the table travel under `groupingModel`,
-  `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`,
-  and what the table draws for filters under `filtersView`. The built-in
+  `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`.
+  The row selection travels under `selection` (`selectionModel`), and the kit's
+  checkbox for it under `selectionCheckbox`. What the table draws for filters
+  travels under `filtersView`. The built-in
   factories file these, and `withFeatureImplementation` adds the matching
   function to an implementation of your own, and what joins `findInTable` and
   `editHistory` to the table (`FindWiring` and `EditHistoryWiring`). What a
@@ -4347,7 +4349,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `reusesServerRender` says whether a component hydrates markup a server drew. `feature(id, patch)` files the
   code of the options its patch sets: the filters' view for `filters` and
   `headerFilters`, and the column layout for `resizableColumns`,
-  `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`.
+  `enableColumnMenu`, `fitColumns`, `collapsibleColumnGroups` and `savedViews`,
+  and the row selection for `selectable` and `bulkActions`.
   The filter engine travels under core's `FILTER_ENGINE` key. The adapter
   entry's `coreExportCsv`, `coreFilters`, `coreHeaderFilters` and
   `coreFindInTable` are the core factories with their implementations filed,
@@ -4355,10 +4358,14 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `cardsFeature({ list, sortChoice })` is what a kit's `cards()` returns. The
   list extends `AdaptMobileCardsHost`; the sort choice extends
   `AdaptSortChoiceHost`, which holds its options and what a choice does.
+- `withSelectionCheckbox(feature, checkbox)` is what a kit's `selection()` and
+  `bulkActions()` are built with: it files the row selection and the kit's
+  checkbox, which extends `AdaptSelectionCheckboxHost`.
 - Angular kits turn the keyboard grid on by composing `cellNavigation()`.
   Filter placement is a feature option: `filters(defs, { mode })` and
   `headerFilters({ closeOnSelect })`.
-  Row checkboxes come from `selection()`. Their controlled `density` input
+  Row checkboxes come from the kit's `selection()` and `bulkActions()`.
+  A kit's controlled `density` input
   overrides the chooser's state; `densityChange` reports requests and waits
   for the host to update the input. Omitting `density` keeps the chooser
   uncontrolled. Kits share core's `resolveDensity` and `requestDensityChange`,

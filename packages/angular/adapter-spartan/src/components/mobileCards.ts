@@ -9,7 +9,7 @@ import {
   ViewEncapsulation,
 } from "@angular/core";
 
-import { HLM_CARD, SpartanSelection } from "../helm/controls";
+import { HLM_CARD } from "../helm/controls";
 import { AdaptRowActions } from "./rowActionButtons";
 
 /**
@@ -20,13 +20,7 @@ import { AdaptRowActions } from "./rowActionButtons";
  */
 @Component({
   selector: "adapt-mobile-cards",
-  imports: [
-    AdaptMobileStructure,
-    AdaptRowActions,
-    HLM_CARD,
-    NgTemplateOutlet,
-    SpartanSelection,
-  ],
+  imports: [AdaptMobileStructure, AdaptRowActions, HLM_CARD, NgTemplateOutlet],
   templateUrl: "./mobileCards.html",
   styleUrl: "./mobileCards.css",
   encapsulation: ViewEncapsulation.None,
