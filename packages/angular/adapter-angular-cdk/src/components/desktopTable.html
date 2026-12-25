@@ -98,23 +98,6 @@
     <ng-container *ngTemplateOutlet="content" />
   </span>
 </ng-template>
-<ng-template
-  #headerRename
-  let-column="column"
-  let-name="name"
-  let-onRename="onRename"
-  let-labels="labels"
-  let-content="content"
->
-  <adapt-column-header-rename
-    [columnKey]="column.key"
-    [name]="name"
-    [onRename]="onRename"
-    [labels]="labels"
-  >
-    <ng-container *ngTemplateOutlet="content" />
-  </adapt-column-header-rename>
-</ng-template>
 <adapt-desktop-structure
   [view]="view()"
   [rowKey]="rowKey()"
@@ -131,6 +114,5 @@
     sortButton: sortButton,
     resizeHandle: resizeHandle,
     headerCaption: headerCaption,
-    headerRename: headerRename,
   }"
 />

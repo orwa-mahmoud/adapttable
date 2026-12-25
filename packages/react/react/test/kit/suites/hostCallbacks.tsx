@@ -89,7 +89,7 @@ export function hostCallbacksTests(
           data={ROWS}
           columns={COLS}
           rowKey={(r) => r.id}
-          urlSync={false}
+
           forceMobile={false}
           features={[
             editing<Row>(commit, {
@@ -190,7 +190,7 @@ export function hostCallbacksTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             forceMobile={false}
             features={[
               selection({ defaultSelectedIds: ["2"], onSelectionChange }),
@@ -213,7 +213,7 @@ export function hostCallbacksTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             forceMobile={false}
             features={[
               selection({ onSelectionChange }),
@@ -234,7 +234,7 @@ export function hostCallbacksTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             forceMobile={false}
             features={[grouping<Row>("name", { onCollapsedGroupIdsChange })]}
           />
@@ -259,7 +259,7 @@ export function hostCallbacksTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             forceMobile={false}
             features={[
               tree<Row>({

@@ -28,7 +28,7 @@ function mountHeader() {
         },
       ]}
       rowKey={(row) => row.id}
-      urlSync={false}
+
       forceMobile={false}
       features={[
         filters([{ key: "name", type: "text", label: "Name" }]),

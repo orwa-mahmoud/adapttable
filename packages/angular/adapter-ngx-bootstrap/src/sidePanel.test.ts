@@ -46,7 +46,6 @@ const tab = (label: string) =>
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features()"
     />

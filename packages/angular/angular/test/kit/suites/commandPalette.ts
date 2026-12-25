@@ -38,7 +38,6 @@ export function commandPaletteTests(
           [data]="rows"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="false"
           [features]="features"
           [dir]="dir()"

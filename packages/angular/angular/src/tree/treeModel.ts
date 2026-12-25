@@ -24,6 +24,7 @@ import type { DataTable } from "../dataTable";
 import { type AdaptTableFeature, featureImplementation } from "../featureHost";
 import { FEATURE_IMPLEMENTATIONS } from "../featureImplementations";
 import type { MaybeSignalOptional } from "../store";
+import { TREE_DRAWING, type TreeDrawing } from "./treeDrawing";
 
 type LiveTree<TRow> = ReturnType<
   NonNullable<ReturnType<typeof treeModel<TRow>>>
@@ -69,6 +70,7 @@ export function treeModel<TRow>(
           readonly loadingIds: ReadonlySet<string>;
           readonly failedIds: ReadonlySet<string>;
           readonly columnKey: string | undefined;
+          readonly drawing: TreeDrawing;
         }
       | undefined
     >
@@ -153,6 +155,7 @@ export function treeModel<TRow>(
       loadingIds,
       failedIds,
       columnKey: columnKey(),
+      drawing: TREE_DRAWING,
     };
   });
 }

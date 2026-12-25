@@ -45,6 +45,7 @@ import {
   useRowActionsWarning,
   useSearchWarning,
   useSelectionWarning,
+  useUrlStateWarning,
 } from "./missingFeatures";
 import { useGroupingWarning } from "./missingGrouping";
 import {
@@ -429,6 +430,7 @@ export function TableComposition<TRow>({
   const simpleFields = panelDrawsFields(props, useDrawsCards(props));
   useCardsWarning(props);
   useSearchWarning(props);
+  useUrlStateWarning(props);
   useRowActionsWarning(props);
   useSelectionWarning(props);
   const shell = useDataTableShell<TRow>(

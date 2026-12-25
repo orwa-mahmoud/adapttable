@@ -48,7 +48,6 @@ let mobile = false;
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile"
       [features]="features"
     />

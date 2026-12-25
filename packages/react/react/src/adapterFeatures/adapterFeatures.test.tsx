@@ -399,6 +399,7 @@ describe("adapter feature assembly", () => {
     const standardFeatures = createAdapterStandardFeatures({
       cards: () => ({ id: "cards" }),
       search: () => ({ id: "search" }),
+      urlState: () => ({ id: "url-state" }),
       columnMenu: () => ({ id: "column-menu" }),
       densityChooser: () => ({ id: "density" }),
       exportCsv: () => ({ id: "export-csv" }),
@@ -415,10 +416,11 @@ describe("adapter feature assembly", () => {
       savedViews,
     });
 
-    // The cards, the search field, the column-layout family, the other fixed members, then header filters.
+    // The cards, the search field, the address, the column-layout family, the other fixed members, then header filters.
     expect(standardFeatures().map((feature) => feature.id)).toEqual([
       "cards",
       "search",
+      "url-state",
       "column-menu",
       "resizable-columns",
       "fit-columns",
@@ -440,6 +442,7 @@ describe("adapter feature assembly", () => {
     ).toEqual([
       "cards",
       "search",
+      "url-state",
       "column-menu",
       "resizable-columns",
       "fit-columns",
@@ -455,5 +458,9 @@ describe("adapter feature assembly", () => {
       "header-filters",
       "saved-views",
     ]);
+    // A table that keeps its view in memory asks for no address.
+    expect(
+      standardFeatures({ urlState: false }).map((feature) => feature.id)
+    ).not.toContain("url-state");
   });
 });

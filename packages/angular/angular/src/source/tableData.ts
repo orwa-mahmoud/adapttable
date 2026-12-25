@@ -13,6 +13,7 @@ import {
   type FilterTypeSpec,
   type FrontendEngineFactory,
   type PaginationMode,
+  type ResolvedPaginationMode,
   type SortableValue,
   type TableSource,
 } from "@adapttable/core";
@@ -43,10 +44,15 @@ import {
   readMaybe,
 } from "../store";
 import { tableStoreOf } from "../tableStore";
-import type { TableUrlStateOptions } from "../url/tableUrlState";
-import { injectFrontendData } from "./frontendData";
+import {
+  injectTableUrlStateFor,
+  type TableUrlState,
+  type TableUrlStateOptions,
+} from "../url/tableUrlState";
+import { frontendDataWith } from "./frontendData";
 import { type TableQueryHandler } from "./serverData";
 import { dataOfSource } from "./sourceData";
+import { injectSourceMode } from "./sourceMode";
 
 /**
  * Options for {@link injectTableData}.
@@ -146,23 +152,51 @@ export function injectTableData<TRow>(
   return tableDataWith(
     options,
     () => options.engine ?? FILTER_ENGINE_IMPL,
+    ({ active, mode, ...view }) =>
+      injectTableUrlStateFor(
+        {
+          ...view,
+          urlAdapter: options.urlAdapter,
+          urlKey: options.urlKey,
+          urlSync: computed(() =>
+            active() ? readMaybe(options.urlSync) : false
+          ),
+        },
+        mode
+      ),
     options.injector ?? inject(Injector)
   );
 }
 
+/** What the frontend tier's view state is built from. */
+export interface TierViewInput extends Pick<
+  TableUrlStateOptions,
+  "defaults" | "numberExtraKeys" | "arrayExtraKeys"
+> {
+  /** Whether the frontend tier serves the table; another source keeps its own view. */
+  readonly active: Signal<boolean>;
+  /** How the tier loads rows. */
+  readonly mode: Signal<ResolvedPaginationMode>;
+  /** The injector the state runs in. */
+  readonly injector: Injector;
+}
+
 /**
- * The data tier and the filter runtime over a given filter engine, so a
- * table that composes no filters carries no engine.
+ * The data tier and the filter runtime over a given filter engine and view
+ * state, so a table that composes no filters carries no engine, and one that
+ * keeps its view in memory carries no URL code.
  *
  * @param options - See {@link TableDataOptions}.
  * @param engine - The engine in force, read with every plan; `undefined`
  *   builds no filter.
+ * @param viewState - Builds the view state the frontend tier reads and writes.
  * @param injector - The injector the controller runs in.
  * @returns The source and the filter runtime.
  */
 export function tableDataWith<TRow>(
-  options: TableDataOptions<TRow>,
+  options: Omit<TableDataOptions<TRow>, "urlAdapter" | "urlKey" | "urlSync">,
   engine: () => FilterEngine | undefined,
+  viewState: (input: TierViewInput) => TableUrlState,
   injector: Injector
 ): TableDataResult<TRow> {
   const controller = createTableData<TRow>();
@@ -196,15 +230,15 @@ export function tableDataWith<TRow>(
   // parsed as lists and numbers follow the runtime.
   const onFrontend = computed(() => tier() === "frontend");
   const mode = options.paginationMode;
-  const frontend = injectFrontendData<TRow>({
-    urlAdapter: options.urlAdapter,
-    urlKey: options.urlKey,
+  const view = viewState({
     defaults: options.defaults,
     arrayExtraKeys: computed(() => plan().runtime.arrayExtraKeys),
     numberExtraKeys: computed(() => plan().runtime.numberExtraKeys),
-    urlSync: computed(() =>
-      onFrontend() ? readMaybe(options.urlSync) : false
-    ),
+    active: onFrontend,
+    mode: injectSourceMode(options, { injector }),
+    injector,
+  });
+  const tierOptions: Parameters<typeof frontendDataWith<TRow>>[0] = {
     data: computed(() =>
       onFrontend() ? tierRows(true, data()) : INACTIVE_TIER_ROWS
     ),
@@ -230,8 +264,8 @@ export function tableDataWith<TRow>(
       onFrontend() ? readMaybe(options.loading) : undefined
     ),
     error: options.error,
-    injector,
-  });
+  };
+  const frontend = frontendDataWith(tierOptions, view, injector);
   const source = computed(() => {
     const resolved = readMaybe(options.source) ?? frontend();
     return controller.finish({ resolved, frontend: frontend() });

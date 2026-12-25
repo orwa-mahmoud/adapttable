@@ -75,7 +75,6 @@ function show(props: Partial<KitTableProps<Row>>): void {
         data: ROWS,
         columns: COLUMNS,
         rowKey: (row: Row) => row.id,
-        urlSync: false,
         forceMobile: false,
         paginationMode: "infinite",
         defaults: { limit: PAGE },

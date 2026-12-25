@@ -44,7 +44,6 @@ const COLUMNS: ColumnDef<City>[] = [
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [features]="features"
       [forceMobile]="false"
       (columnLayoutChange)="layouts.push($event)"
@@ -72,7 +71,6 @@ class Host {
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
     />
   `,
@@ -179,7 +177,6 @@ describe("a controlled column layout", () => {
         [data]="data"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [columnLayout]="layout()"
         [features]="features"

@@ -182,7 +182,6 @@ const EXPORT_COLUMNS: ColumnDef<ExportCity>[] = [
     [defaults]="{ limit: 2, page: page() }"
     [defaultColumnLayout]="{ hidden: hidden() }"
     [summaryRow]="summary()"
-    [urlSync]="false"
     [forceMobile]="false"
   />`,
 })

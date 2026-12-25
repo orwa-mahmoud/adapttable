@@ -22,7 +22,6 @@ import { AdaptDataTable } from "./dataTable";
     [data]="rows"
     [columns]="columns"
     [rowKey]="rowKey"
-    [urlSync]="false"
     [forceMobile]="mobile()"
     [labels]="labels()"
     [features]="features"

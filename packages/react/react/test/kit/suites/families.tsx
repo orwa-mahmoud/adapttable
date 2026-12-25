@@ -54,7 +54,7 @@ export function familiesTests(
           data={ROWS}
           columns={COLS}
           rowKey={(r) => r.id}
-          urlSync={false}
+
           features={features as never}
         />
       );
@@ -124,7 +124,7 @@ export function familiesTests(
             data={ROWS}
             columns={COLS}
             rowKey={(r) => r.id}
-            urlSync={false}
+
             labels={{ filters: "Filtres" }}
             features={teamFilter()}
           />

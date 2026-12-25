@@ -73,7 +73,6 @@ export function treeTests(
           [data]="rows()"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile"
           [dir]="direction()"
           [labels]="labels()"
@@ -410,7 +409,6 @@ export function treeTests(
         [data]="rows"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         [forceMobile]="false"
         [features]="features"
       />`,

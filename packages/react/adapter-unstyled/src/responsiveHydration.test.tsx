@@ -13,6 +13,7 @@ import { cards } from "./cards";
 import { DataTable } from "./DataTable";
 import { search } from "./search";
 import { selection } from "./selection";
+import { urlState } from "./url-state";
 
 interface Row {
   readonly id: string;
@@ -48,7 +49,6 @@ it.each([false, true])(
         rowKey={getRowId}
         forceMobile={mobile}
         features={[cards()]}
-        urlSync={false}
       />
     );
     const host = document.createElement("div");
@@ -116,11 +116,11 @@ it("hydrates a restored server table and keeps its view when the layout changes"
     return (
       <DataTable
         source={source}
-        urlAdapter={urlAdapter}
+
         columns={COLUMNS}
         rowKey={getRowId}
         mobileBreakpoint={breakpoint}
-        features={FEATURES}
+        features={[urlState({ adapter: urlAdapter }), ...FEATURES]}
       />
     );
   }
