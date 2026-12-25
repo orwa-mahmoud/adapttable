@@ -68,6 +68,7 @@
     "side-panel",
     "status-bar",
     "tree",
+    "url-state",
     "virtualize",
     "testing",
     "testUtils.ts",

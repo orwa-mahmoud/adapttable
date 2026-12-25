@@ -7,7 +7,9 @@ import {
   type CardsImplementation,
   FEATURE_IMPLEMENTATIONS,
   FIND_IN_TABLE_IMPLEMENTATION,
+  injectDensity,
   injectExportCsv,
+  injectFullscreen,
   rowActionsModel,
   type SearchImplementation,
   selectionModel,
@@ -21,10 +23,12 @@ import {
 } from "@adapttable/core";
 import {
   coreCards,
+  coreDensityChooser as neutralDensityChooser,
   coreExportCsv as neutralExportCsv,
   type CoreFeature,
   coreFilters as neutralFilters,
   coreFindInTable as neutralFindInTable,
+  coreFullscreen as neutralFullscreen,
   coreHeaderFilters as neutralHeaderFilters,
   coreRowActions,
   coreSearch,
@@ -181,6 +185,36 @@ export function withRowActionButtons(
     feature,
     FEATURE_IMPLEMENTATIONS.rowActionButtons,
     buttons
+  );
+}
+
+/**
+ * The density chooser, with the density it changes.
+ *
+ * @returns The feature.
+ *
+ * @public
+ */
+export function coreDensityChooser(): CoreFeature {
+  return withFeatureCode(
+    neutralDensityChooser(),
+    FEATURE_IMPLEMENTATIONS.density,
+    injectDensity
+  );
+}
+
+/**
+ * The fullscreen button, with what takes the table fullscreen.
+ *
+ * @returns The feature.
+ *
+ * @public
+ */
+export function coreFullscreen(): CoreFeature {
+  return withFeatureCode(
+    neutralFullscreen(),
+    FEATURE_IMPLEMENTATIONS.fullscreen,
+    injectFullscreen
   );
 }
 

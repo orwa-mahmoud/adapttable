@@ -19,6 +19,7 @@ import {
 import { type ReactNode, useCallback, useMemo } from "react";
 
 import type { ColumnDef } from "../columnDef";
+import { COLUMN_PINS } from "../columns/columnPins";
 import { flattenColumns } from "../columns/flattenColumnTree";
 import {
   applyReactColumnNames,
@@ -33,7 +34,11 @@ import {
   type ChromeExtraSlotProps,
   COLUMN_LAYOUT_LIVE,
 } from "./slotKeys";
-import { COLUMN_SIZING_STATE, type ColumnSizingState } from "./stateKeys";
+import {
+  COLUMN_PINS_STATE,
+  COLUMN_SIZING_STATE,
+  type ColumnSizingState,
+} from "./stateKeys";
 
 function LiveColumnLayout<TRow>({
   chrome,
@@ -133,15 +138,17 @@ function LiveColumnLayout<TRow>({
     [autoSizeColumns, autoSizeColumn]
   );
   return (
-    <FeatureStateScope stateKey={COLUMN_SIZING_STATE} value={sizing}>
-      {children({
-        ...chrome,
-        table: { ...chrome.table, ...cellSizing },
-        allColumns,
-        columns,
-        columnLayout: { ...columnLayout, pinOffset },
-        columnGroups: flattened.groups,
-      })}
+    <FeatureStateScope stateKey={COLUMN_PINS_STATE} value={COLUMN_PINS}>
+      <FeatureStateScope stateKey={COLUMN_SIZING_STATE} value={sizing}>
+        {children({
+          ...chrome,
+          table: { ...chrome.table, ...cellSizing },
+          allColumns,
+          columns,
+          columnLayout: { ...columnLayout, pinOffset },
+          columnGroups: flattened.groups,
+        })}
+      </FeatureStateScope>
     </FeatureStateScope>
   );
 }

@@ -25,7 +25,6 @@ const TASK: Task = { id: "1", title: "Ship", tags: ["new"] };
       [data]="data"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [features]="features"
     />

@@ -50,6 +50,7 @@ import type * as selectionStatsModule from "../../../adapter-angular-unstyled/se
 import type * as sidePanelModule from "../../../adapter-angular-unstyled/side-panel/index";
 import type * as statusBarModule from "../../../adapter-angular-unstyled/status-bar/index";
 import type * as treeModule from "../../../adapter-angular-unstyled/tree/index";
+import type * as urlStateModule from "../../../adapter-angular-unstyled/url-state/index";
 import type * as virtualize from "../../../adapter-angular-unstyled/virtualize/index";
 
 /** The feature factories every Angular kit exports, by their shipped names. */
@@ -108,6 +109,7 @@ export interface AngularKitFeatures {
   readonly rowEditing: typeof editing.rowEditing;
   readonly rowPinning: typeof rowPinning.rowPinning;
   readonly undoRedoButtons: typeof editing.undoRedoButtons;
+  readonly urlState: typeof urlStateModule.urlState;
   readonly virtualize: typeof virtualize.virtualize;
 }
 

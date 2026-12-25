@@ -49,7 +49,6 @@ export function emptyUnderHeaderTests(
           [loading]="loading()"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="cards()"
           [defaults]="defaults()"
           [summaryRow]="largest"

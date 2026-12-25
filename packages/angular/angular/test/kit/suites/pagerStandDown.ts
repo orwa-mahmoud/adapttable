@@ -4,6 +4,7 @@ import {
   createMemoryAdapter,
   injectServerData,
   type PaginationMode,
+  provideAdaptTableFeatures,
 } from "@adapttable/angular";
 import {
   injectPagination,
@@ -31,6 +32,7 @@ export function pagerStandDownTests(
   kit: AngularKitUnderTest
 ): readonly ConformanceTest[] {
   const { Table: AdaptDataTable } = kit;
+  const { urlState } = kit.features;
   const footer = kit.components?.AdaptPaginationFooter;
   return collectConformanceTests(({ describe, it }) => {
     interface Row {
@@ -64,7 +66,6 @@ export function pagerStandDownTests(
           paginationMode="paged"
           [pager]="pager()"
           [forceMobile]="false"
-          [urlSync]="false"
           [defaults]="{ page: 2, limit: 10 }"
         />
       `,
@@ -91,7 +92,6 @@ export function pagerStandDownTests(
           [rowKey]="rowKey"
           [paginationMode]="mode()"
           [forceMobile]="false"
-          [urlSync]="false"
         />
       `,
     })
@@ -128,6 +128,7 @@ export function pagerStandDownTests(
             provide: ADAPTTABLE_URL_ADAPTER,
             useValue: createMemoryAdapter(search),
           },
+          provideAdaptTableFeatures(urlState()),
         ],
       });
       const fixture = TestBed.createComponent(ServedHost);
@@ -233,7 +234,6 @@ export function pagerStandDownTests(
               paginationMode="paged"
               [pager]="false"
               [forceMobile]="false"
-              [urlSync]="false"
               [defaults]="{ limit: 10 }"
               [features]="features"
             />

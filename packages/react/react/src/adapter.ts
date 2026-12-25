@@ -656,6 +656,7 @@ export {
   createDesktopTable,
   type KitDesktopCellKind,
   type KitDesktopCellProps,
+  type KitDesktopGroupCell,
   type KitDesktopHeaderCellKind,
   type KitDesktopHeaderCellProps,
   type KitDesktopLeafState,
@@ -664,6 +665,7 @@ export {
   type KitDesktopRowState,
   type KitDesktopTable,
   type KitDesktopTableProps,
+  type KitGroupHeaderStyle,
   type KitSortLabelProps,
 } from "./kit/desktopTable";
 export { CellContent, cellDisplay } from "./kit/featureSlots";

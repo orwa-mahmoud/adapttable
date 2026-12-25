@@ -120,7 +120,6 @@ describe("every bundled locale through native Angular controls", () => {
           set("data", LOCALE_ROWS);
           set("columns", LOCALE_COLUMNS);
           set("rowKey", (row: LocaleRow) => row.id);
-          set("urlSync", false);
           set("forceMobile", mobile);
           // Auto uses infinite scrolling on mobile; exercise the real pager in both layouts.
           set("paginationMode", "paged");

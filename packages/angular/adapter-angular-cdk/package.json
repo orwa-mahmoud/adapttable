@@ -208,6 +208,10 @@
       "types": "./dist/types/adapttable-angular-cdk-tree.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-cdk-tree.mjs"
     },
+    "./url-state": {
+      "types": "./dist/types/adapttable-angular-cdk-url-state.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-cdk-url-state.mjs"
+    },
     "./virtualize": {
       "types": "./dist/types/adapttable-angular-cdk-virtualize.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-cdk-virtualize.mjs"

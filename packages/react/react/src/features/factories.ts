@@ -20,6 +20,7 @@ import {
 
 import type { CommandPaletteOptions } from "../actions/useCommandPalette";
 import type { ContextMenuOptions } from "../actions/useTableContextMenu";
+import { COLUMN_GROUP_HEADER_RENDER } from "../kit/columnGroupHeader";
 import type { SidePanelOptions } from "../props";
 import type { UseSavedViewsOptions } from "../url/useSavedViews";
 import { BULK_ACTIONS_BAR_RENDER } from "./barRegions";
@@ -253,7 +254,10 @@ export function resizableColumns(): StaticTableFeature {
  * @public
  */
 export function columnGroups(): StaticTableFeature {
-  return rowFree(coreColumnGroups());
+  return {
+    ...rowFree(coreColumnGroups()),
+    renders: [COLUMN_GROUP_HEADER_RENDER],
+  };
 }
 
 /**
@@ -265,7 +269,7 @@ export function columnGroups(): StaticTableFeature {
 export function collapsibleColumnGroups(): StaticTableFeature {
   return {
     ...rowFree(coreCollapsibleColumnGroups()),
-    renders: [COLUMN_LAYOUT_LIVE_RENDER],
+    renders: [COLUMN_LAYOUT_LIVE_RENDER, COLUMN_GROUP_HEADER_RENDER],
   };
 }
 

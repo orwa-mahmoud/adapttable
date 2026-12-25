@@ -2,6 +2,7 @@ import {
   type AdaptTableFeature,
   type DataTable,
   featureOptionsOf,
+  type TreeDrawing,
   treeModel,
 } from "@adapttable/angular";
 import type { TableSource, TreeEntry } from "@adapttable/core";
@@ -26,6 +27,8 @@ export interface TableTree<TRow> {
   readonly failedIds: ReadonlySet<string>;
   /** The column that carries the chevron. */
   readonly columnKey: string | undefined;
+  /** Draws the treegrid's semantics and the tree column's cell. */
+  readonly drawing: TreeDrawing;
 }
 
 /**

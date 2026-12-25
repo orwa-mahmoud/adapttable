@@ -20,8 +20,6 @@ import {
 import { NzButtonModule } from "ng-zorro-antd/button";
 import { NzTableModule } from "ng-zorro-antd/table";
 
-import { AdaptColumnHeaderRename } from "./columnHeaderRename";
-
 /** Tells the kit where NG-ZORRO mounted its table host. */
 @Directive({ selector: "nz-table[adaptZorroTable]" })
 class AdaptZorroTableHost {
@@ -42,7 +40,6 @@ class AdaptZorroTableHost {
   selector: "adapt-desktop-table",
   imports: [
     AdaptAttrs,
-    AdaptColumnHeaderRename,
     AdaptDesktopStructure,
     AdaptHeader,
     AdaptZorroTableHost,

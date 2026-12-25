@@ -60,6 +60,7 @@
     "side-panel",
     "status-bar",
     "tree",
+    "url-state",
     "virtualize",
     "testing",
     "vitest.config.ts",

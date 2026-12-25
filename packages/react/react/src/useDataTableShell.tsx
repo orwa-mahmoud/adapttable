@@ -31,6 +31,10 @@ import { useChromeScrollReset } from "./chrome/scrollReset";
 import { useFilterTriggerToggle } from "./chrome/toolbarChrome";
 import { flattenColumns } from "./columns/flattenColumnTree";
 import { applyReactColumnNames } from "./columns/reactColumns";
+import {
+  useLayoutNames,
+  useLayoutNamesWarning,
+} from "./columns/useLayoutNames";
 import { useResolvedDensity } from "./features/densityStateKey";
 import {
   featureHostOf,
@@ -132,10 +136,8 @@ export function useDataTableShell<TRow>(
   const [tableStore] = useState(createTableStore);
   const { density, onDensityChange: requestDensityChange } =
     useResolvedDensity(props);
-  const persistedColumnNames =
-    props.columnLayout === undefined
-      ? props.defaultColumnLayout?.names
-      : props.columnLayout.names;
+  const persistedColumnNames = useLayoutNames(props);
+  useLayoutNamesWarning(props);
   const dataColumns = useMemo(
     () =>
       applyReactColumnNames(

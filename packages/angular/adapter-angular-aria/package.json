@@ -209,6 +209,10 @@
       "types": "./dist/types/adapttable-angular-aria-tree.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-aria-tree.mjs"
     },
+    "./url-state": {
+      "types": "./dist/types/adapttable-angular-aria-url-state.d.ts",
+      "default": "./dist/fesm2022/adapttable-angular-aria-url-state.mjs"
+    },
     "./virtualize": {
       "types": "./dist/types/adapttable-angular-aria-virtualize.d.ts",
       "default": "./dist/fesm2022/adapttable-angular-aria-virtualize.mjs"

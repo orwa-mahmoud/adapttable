@@ -9,6 +9,9 @@ import {
   type AdaptTableFeature,
   columnLayoutFor,
   FEATURE_IMPLEMENTATIONS,
+  groupedHeader,
+  injectDensity,
+  injectFullscreen,
   type MaybeSignalOptional,
   rowActionsModel,
   selectionModel,
@@ -65,6 +68,7 @@ import { filtersViewFor } from "../filters/filtersModel";
 import { withFeatureNotices } from "./featureNotices";
 import { withRowDetailCode } from "./rowDetail";
 import { withStatusStrip } from "./statusStrip";
+import { withViewState } from "./urlState";
 
 /**
  * Options for `commandPalette`.
@@ -180,6 +184,25 @@ function selectionFeature(base: AdaptTableFeature): AdaptTableFeature {
   );
 }
 
+/** Saved views hold the layout too, and capture the view from a query string. */
+function savedViewsCode(base: AdaptTableFeature): AdaptTableFeature {
+  return withViewState(layoutFeature(base));
+}
+
+/** A feature that lets a reader change the density brings its state. */
+function densityFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(base, FEATURE_IMPLEMENTATIONS.density, injectDensity);
+}
+
+/** A feature that adds the fullscreen button brings what it runs. */
+function fullscreenFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.fullscreen,
+    injectFullscreen
+  );
+}
+
 /**
  * The code an option runs on, for a patch that sets the option without its
  * factory. A filter patch brings no engine: its filters run on the one a
@@ -194,7 +217,9 @@ const OPTION_CODE: Readonly<
   enableColumnMenu: layoutFeature,
   fitColumns: layoutFeature,
   collapsibleColumnGroups: layoutFeature,
-  savedViews: layoutFeature,
+  savedViews: savedViewsCode,
+  densityChooser: densityFeature,
+  fullscreen: fullscreenFeature,
   virtualize: withFeatureNotices,
   groupBy: withFeatureNotices,
   pinnedRowIds: withFeatureNotices,
@@ -303,6 +328,15 @@ function layoutFeature(base: AdaptTableFeature): AdaptTableFeature {
   );
 }
 
+/** A feature that draws the columns' groups brings their header rows. */
+function groupedFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(
+    base,
+    FEATURE_IMPLEMENTATIONS.groupedHeader,
+    groupedHeader
+  );
+}
+
 /**
  * The Columns menu: show, hide, reorder, pin, rename and auto-size columns.
  *
@@ -353,7 +387,7 @@ export function resizableColumns(): AdaptTableFeature {
  * @public
  */
 export function collapsibleColumnGroups(): AdaptTableFeature {
-  return layoutFeature(coreCollapsibleColumnGroups());
+  return groupedFeature(layoutFeature(coreCollapsibleColumnGroups()));
 }
 
 /**
@@ -366,7 +400,7 @@ export function collapsibleColumnGroups(): AdaptTableFeature {
  * @public
  */
 export function columnGroups(): AdaptTableFeature {
-  return coreColumnGroups();
+  return groupedFeature(coreColumnGroups());
 }
 
 /**
@@ -495,7 +529,7 @@ export function headerFilters(
 export function savedViews(
   options: SavedViewsControllerOptions
 ): AdaptTableFeature {
-  return layoutFeature(coreSavedViews(options));
+  return savedViewsCode(coreSavedViews(options));
 }
 
 /**
