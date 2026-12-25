@@ -27,6 +27,7 @@ import {
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { exportCsv } from "../src/export";
 import { filters } from "../src/filters";
 import { rowActions } from "../src/row-actions";
@@ -81,6 +82,7 @@ describe("native table surfaces", () => {
     async (forceMobile) => {
       const props = shallowRef<DataTableProps<Row>>({
         ...base,
+        features: [cards()],
         forceMobile,
         data: [],
         isLoading: true,
@@ -149,6 +151,7 @@ describe("native table surfaces", () => {
           rowActionsTrigger: "trigger",
         },
         features: [
+          cards(),
           rowActions<Row>([
             { key: "open", label: "Open", onClick: run },
             {

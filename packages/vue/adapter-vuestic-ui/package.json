@@ -332,6 +332,16 @@
         "default": "./dist/column-groups.cjs"
       }
     },
+    "./cards": {
+      "import": {
+        "types": "./dist/cards.d.ts",
+        "default": "./dist/cards.js"
+      },
+      "require": {
+        "types": "./dist/cards.d.cts",
+        "default": "./dist/cards.cjs"
+      }
+    },
     "./fit-columns": {
       "import": {
         "types": "./dist/fit-columns.d.ts",

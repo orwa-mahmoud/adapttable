@@ -13,4 +13,6 @@
 A plain table is smaller: these parts come with a feature, and `standardFeatures()` includes them. `npx @adapttable/cli migrate-v6` adds the features a table uses.
 
 - **Phone cards:** add `cards()` from `@adapttable/<kit>/cards`. It draws the rows as cards on a phone, with the sort choice beside them. Without it the table scrolls sideways there. `renderCard`, `mobileBreakpoint`, `forceMobile`, `sortByOptions` and the `cards` view need it.
-- **Kits of your own:** the card list and the sort choice move from `KitTable.body` and `createToolbar` to `createAdapterCardsFeature` and `createSortChoice`.
+- **Row actions:** import `rowActions` and `rowPinning` from the kit's `/row-actions` and `/row-pinning` entries. They bring the kit's buttons and menu; the ones on `@adapttable/react/features` draw none.
+- **Row checkboxes:** add `selection()` or `bulkActions()` for them. `columnSelectionCheckbox()` and `selectionStats()` work on the selected cells and add no row checkboxes.
+- **Kits of your own:** the card list and the sort choice move from `KitTable.body` and `createToolbar` to `createAdapterCardsFeature` and `createSortChoice`. A row's actions move from `RowActions` of `createDesktopTable` and `createMobileCards` to `createAdapterRowActionsFeature` and `createAdapterRowPinningFeature`, and `KitRowActionsProps` is `RowActionButtonsProps`.

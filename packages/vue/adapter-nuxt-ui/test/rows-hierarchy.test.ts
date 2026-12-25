@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import {
   collapsibleColumnGroups,
   fitColumns,
@@ -111,7 +112,11 @@ it("renders binding-calculated spans around extra rows and keeps complete mobile
     1
   );
   expect(node(host, part("full-width-row")).textContent).toContain("Team note");
-  props.value = { ...props.value, forceMobile: true };
+  props.value = {
+    ...props.value,
+    features: [cards(), ...(props.value.features ?? [])],
+    forceMobile: true,
+  };
   await settle();
   const card = node(host, 'article[data-row-id="bea"]');
   expect(card.querySelector('[data-slot="body"]')).not.toBeNull();
@@ -129,6 +134,7 @@ it.each([false, true])(
     const { host } = fixture({
       forceMobile: mobile,
       features: [
+        cards(),
         selection(),
         pinnedSummaryRows<Person>({
           top: [{ id: "total", name: "Total", team: "All", score: 60 }],
@@ -190,6 +196,7 @@ it.each([false, true])(
       {
         forceMobile: mobile,
         features: [
+          cards(),
           tree<Person>({ getParentId: (row) => row.parent }),
           rowDetail<Person>((row) => h("p", `Detail for ${row.name}`)),
         ],
@@ -486,6 +493,7 @@ it.each([false, true])(
     const { host, props } = fixture({
       forceMobile: mobile,
       features: [
+        cards(),
         selection({
           selectedIds,
           onSelectionChange: requested,
@@ -527,7 +535,10 @@ it.each([false, true])(
   async (mobile) => {
     const { host } = fixture({
       forceMobile: mobile,
-      features: [grouping("team", { groupRowPageSize: 1, groupFooters: true })],
+      features: [
+        cards(),
+        grouping("team", { groupRowPageSize: 1, groupFooters: true }),
+      ],
     });
     await settle();
     expect(host.textContent).toContain("Ada");

@@ -3,6 +3,7 @@ import { afterEach, expect, it } from "vitest";
 import { createApp, h, nextTick, shallowRef } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { cellNavigation } from "../src/cell-navigation";
 import { columnMenu } from "../src/column-menu";
 import { editing, rowEditing } from "../src/editing";
@@ -46,7 +47,7 @@ afterEach(() => {
 it.each(
   Object.keys(INLINE).flatMap((name) => [
     { name, forceMobile: false },
-    { name, forceMobile: true },
+    { name, features: [cards()], forceMobile: true },
   ])
 )(
   "redraws no row when the host renders $name again (cards: $forceMobile)",
@@ -62,7 +63,7 @@ it.each(
           columns,
           rowKey,
           forceMobile,
-          features: [INLINE[name]!()],
+          features: [cards(), INLINE[name]!()],
           tableLabel: label.value,
           searchable: false,
           urlSync: false,

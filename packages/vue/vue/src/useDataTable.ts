@@ -11,8 +11,6 @@ import {
   applyColumnNames,
   type AssemblyFns,
   bodyCanLoadMore,
-  cardPositionAttributes,
-  cardSetSize,
   cellAttributes,
   cellsDrawnOutside,
   chromeBodyRegion,
@@ -25,7 +23,6 @@ import {
   columnValue,
   computePagination,
   declaredColumnLayout,
-  deriveSortByOptions,
   devWarn,
   fetchNextBodyPage,
   gridContainerAttributes,
@@ -51,7 +48,6 @@ import {
   tableAttributes,
   tableErrorState,
   type TableStatusSignature,
-  toolbarSortOptions,
   warnDuplicateColumnKeys,
   warnUnappliedColumnLayout,
 } from "@adapttable/core/binding";
@@ -77,6 +73,7 @@ import {
 } from "./columnDef";
 import type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
 import { LAYOUT_MEASURES, type MeasuredLayout } from "./columns/layoutMeasures";
+import { CARD_PARTS, type CardParts } from "./features/cardParts";
 import { keptByRow } from "./rows/keptByRow";
 import { useSearchInput } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
@@ -161,6 +158,25 @@ export const COLLAPSIBLE_GROUPS_WITHOUT_FEATURE =
   "collapsibleColumnGroups is set but the collapsibleColumnGroups() feature is not composed, so the group headers draw no collapse toggle. Add collapsibleColumnGroups() to features.";
 export function useDataTable<TRow>(
   input: MaybeRefOrGetter<UseDataTableOptions<TRow>>
+): UseDataTableResult<TRow> {
+  return useTableModel(input, { cards: () => CARD_PARTS });
+}
+
+/** The code a table's features bring to it; the headless table has it all. */
+export interface TableModelParts {
+  /** What draws the rows as cards, when something does. */
+  readonly cards: () => CardParts | undefined;
+}
+
+/**
+ * The table's model over the parts it is given.
+ *
+ * @param input - See {@link UseDataTableOptions}.
+ * @param parts - The optional code, read when it is needed.
+ */
+export function useTableModel<TRow>(
+  input: MaybeRefOrGetter<UseDataTableOptions<TRow>>,
+  parts: TableModelParts
 ) {
   requireScope("useDataTable");
   // Read option by option: a change to one option reaches its readers only.
@@ -318,7 +334,9 @@ export function useDataTable<TRow>(
     },
     { immediate: true }
   );
-  const derivedSortOptions = computed(() => deriveSortByOptions(columns.value));
+  const derivedSortOptions = computed(
+    () => parts.cards()?.deriveSortOptions(columns.value) ?? []
+  );
   const search = computed(() => source.value.search);
   const searchInput = useSearchInput({
     committed: () => search.value,
@@ -578,12 +596,15 @@ export function useDataTable<TRow>(
     sortDir: computed(() => source.value.sortDir),
     sortByOptions: derivedSortOptions,
     /** What the toolbar's sort select offers; empty where it is not drawn. */
-    toolbarSortOptions: computed(() =>
-      toolbarSortOptions(
-        options.value.sortByOptions,
-        isMobile.value,
-        derivedSortOptions.value
-      )
+    toolbarSortOptions: computed(
+      () =>
+        parts
+          .cards()
+          ?.toolbarSortOptions(
+            options.value.sortByOptions,
+            isMobile.value,
+            derivedSortOptions.value
+          ) ?? []
     ),
     search,
     searchValue: readonlySearchValue,
@@ -750,22 +771,15 @@ export function useDataTable<TRow>(
       index: number,
       state?: { readonly selected?: boolean }
     ) => {
-      const size = cardSetSize(source.value, windowStart.value);
-      const click = clickProps(row, index);
-      return toVueAttrs({
-        ...click,
-        "data-clickable": click ? "" : undefined,
-        "data-adapttable-part": "card",
-        "data-row-id": rowKey(row),
-        "data-index": index,
-        "data-selected": rowSelected(row, state) ? "" : undefined,
-        "data-stagger": "",
-        ...cardPositionAttributes(
-          size,
-          windowStart.value + index,
-          size > rows.value.length
-        ),
+      const attributes = parts.cards()?.attributes({
+        id: rowKey(row),
+        index,
+        windowStart: windowStart.value,
+        source: source.value,
+        click: clickProps(row, index),
+        selected: rowSelected(row, state),
       });
+      return attributes ? toVueAttrs(attributes) : {};
     },
     searchInputAttrs: () =>
       toVueAttrs(
@@ -785,7 +799,7 @@ export function useDataTable<TRow>(
     );
   }
 }
-export type UseDataTableResult<TRow> = ReturnType<typeof useDataTable<TRow>>;
+export type UseDataTableResult<TRow> = ReturnType<typeof useTableModel<TRow>>;
 
 /**
  * A rail the table draws beside the data columns.

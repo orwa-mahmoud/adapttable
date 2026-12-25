@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { computed, h, nextTick, ref } from "vue";
 
 import { elementPaletteSlots } from "../src/actions/elementRemainingControls";
+import { cards } from "../src/cards";
 import { commandPalette } from "../src/command-palette";
 import { contextMenu } from "../src/context-menu";
 import DataTable from "../src/DataTable.vue";
@@ -82,6 +83,7 @@ describe("Element remaining feature controls", () => {
           ...base,
           forceMobile: mobile,
           features: [
+            cards(),
             exportCsv(),
             groupingPanel<Row>(["team"], {
               groupAggregates: aggregate<Row>({ amount: "sum" }),
@@ -347,7 +349,11 @@ describe("Element remaining feature controls", () => {
     const mobile = ref(false);
     const features = [rowReorder<Row>(changed)];
     const view = mount(() =>
-      h(DataTable<Row>, { ...base, forceMobile: mobile.value, features })
+      h(DataTable<Row>, {
+        ...base,
+        forceMobile: mobile.value,
+        features: [cards(), features],
+      })
     );
     await tick();
     const grip = node<HTMLButtonElement>(view.root, part("row-reorder-handle"));
@@ -381,7 +387,11 @@ describe("Element remaining feature controls", () => {
         }),
       ];
       const view = mount(() =>
-        h(DataTable<Row>, { ...base, forceMobile: mobile, features })
+        h(DataTable<Row>, {
+          ...base,
+          forceMobile: mobile,
+          features: [cards(), features],
+        })
       );
       await tick();
       const row = node<HTMLElement>(view.root, '[data-row-id="a"]');

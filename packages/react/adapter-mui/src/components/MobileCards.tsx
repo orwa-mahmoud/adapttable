@@ -21,8 +21,6 @@ import {
 } from "@mui/material";
 import type { CSSProperties, ReactNode } from "react";
 
-import { RowActionButtons } from "./RowActionButtons";
-
 const COMPACT_CONTENT = { p: 1.25, "&:last-child": { pb: 1.25 } } as const;
 
 /** Whether a region drew anything. */
@@ -219,7 +217,6 @@ export const MobileCards = /* @__PURE__ */ createMobileCards<{
   FieldLabel,
   FieldValue,
   Select,
-  RowActions: RowActionButtons,
   SummaryCard,
   summaryPlacement: "last-card",
   useLook,

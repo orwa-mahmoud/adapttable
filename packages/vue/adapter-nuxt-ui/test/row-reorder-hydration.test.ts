@@ -5,6 +5,7 @@ import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { NuxtRowMoveMenu } from "../src/reorder/NuxtRowMoveMenu";
 import { rowReorder } from "../src/row-reorder";
 
@@ -23,7 +24,7 @@ it.each([false, true])(
             rowKey: (row) => row.id,
             urlSync: false,
             forceMobile,
-            features,
+            features: [cards(), features],
           }),
       }).use(ui);
     const root = document.createElement("div");

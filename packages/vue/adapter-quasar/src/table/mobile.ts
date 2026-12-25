@@ -71,5 +71,6 @@ export function QuasarMobile<TRow>({
     },
     slots,
     classNames,
+    card: quasarCard,
   });
 }

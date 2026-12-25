@@ -6,6 +6,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { selection } from "../src/selection";
 
 interface Row {
@@ -22,7 +23,7 @@ describe("Naive DataTable Node SSR", () => {
       const app = createSSRApp({
         render: () =>
           h(DataTable<Row>, {
-            features: [selection()],
+            features: [cards(), selection()],
             data: [{ id: "ada", name: "Ada" }],
             columns,
             rowKey: (row) => row.id,

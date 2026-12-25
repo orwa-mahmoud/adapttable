@@ -13,21 +13,22 @@ import {
 } from "vue";
 
 import type { ColumnDef } from "../src/columnDef";
+import { cards } from "../src/features/cards";
 import { cellSpan, extraRows } from "../src/features/headlessFactories";
 import { rowPinning } from "../src/features/rowPinning";
+import type * as CardModels from "../src/layout/cardModels";
+import { MobileCardsChrome } from "../src/layout/cardsChrome";
 import {
   DesktopTableChrome,
-  MobileCardsChrome,
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
-import type * as TableModels from "../src/layout/tableModels";
 import { virtualize } from "../src/specialized/virtualize";
 import { useDataTableShell } from "../src/useDataTableShell";
 
 const counts = vi.hoisted(() => ({ cards: 0 }));
 
-vi.mock("../src/layout/tableModels", async (importOriginal) => {
-  const actual = await importOriginal<typeof TableModels>();
+vi.mock("../src/layout/cardModels", async (importOriginal) => {
+  const actual = await importOriginal<typeof CardModels>();
   return {
     ...actual,
     useMobileCardsModel: (
@@ -72,6 +73,7 @@ describe("the card projection", () => {
             columns,
             rowKey: (row) => row.id,
             urlSync: false,
+            features: [cards()],
             forceMobile: mobile,
             defaults: { limit: 50 },
           }));
@@ -128,7 +130,7 @@ describe("the card projection", () => {
               rowKey: (row) => row.id,
               urlSync: false,
               forceMobile: mobile,
-              features,
+              features: [cards(), features],
             }));
             return () =>
               shell.table.isMobile.value

@@ -34,6 +34,7 @@ import {
 } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import QuasarDateInput from "../src/controls/QuasarDateInput.vue";
 import {
   batchEditing,
@@ -146,7 +147,7 @@ function table(
       data: rows,
       columns,
       rowKey: (row) => row.id,
-      features,
+      features: [cards(), features],
       forceMobile: mobile,
       urlSync: false,
       searchable: false,

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, KeepAlive, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import { cellSpan } from "../src/cell-span";
 import { columnGroups } from "../src/column-groups";
 import { columnLayout } from "../src/column-layout";
@@ -112,7 +113,11 @@ describe("dedicated expansion column", () => {
         find<HTMLTableCellElement>(view.host, part("detail-cell")).colSpan
       ).toBe(6);
       expect(find(view.host, part("detail-cell")).textContent).toBe("Detail a");
-      props.value = { ...props.value, forceMobile: true };
+      props.value = {
+        ...props.value,
+        features: [cards(), ...(props.value.features ?? [])],
+        forceMobile: true,
+      };
       await tick();
       expect(view.host.querySelector(part("expand-cell"))).toBeNull();
       expect(view.host.querySelector(part("expand-header"))).toBeNull();

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { DataTable, type DataTableProps } from "../src";
+import { cards } from "../src/cards";
 import {
   cellNavigation,
   columnSelectionCheckbox,
@@ -177,7 +178,10 @@ describe("native grid controls", () => {
     expect(root.querySelector(part("status-bar"))).toBeNull();
   });
   it("scopes Ctrl+F independently of grid navigation and marks mobile cells", async () => {
-    const { root } = mount({ forceMobile: true, features: [findInTable()] });
+    const { root } = mount({
+      forceMobile: true,
+      features: [cards(), findInTable()],
+    });
     await nextTick();
     const cell = element(root, part("card-value"));
     cell.dispatchEvent(new Event("pointerdown", { bubbles: true }));

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { h, nextTick, ref } from "vue";
 
 import { AntdLoadingState } from "../src/AntdLoadingState";
+import { cards } from "../src/cards";
 import DataTable from "../src/DataTable.vue";
 import { mount, node } from "./mount";
 
@@ -59,9 +60,9 @@ describe("Element loading placeholders", () => {
     expect(
       node(root, part("loading-cards")).classList.contains("host-cards")
     ).toBe(true);
-    const cards = [...root.querySelectorAll(part("loading-card"))];
-    expect(cards).toHaveLength(2);
-    for (const card of cards) {
+    const drawn = [...root.querySelectorAll(part("loading-card"))];
+    expect(drawn).toHaveLength(2);
+    for (const card of drawn) {
       expect(card.classList.contains("ant-card")).toBe(true);
       expect(card.classList.contains("host-card")).toBe(true);
       expect(card.querySelectorAll(part("loading-line"))).toHaveLength(4);
@@ -97,6 +98,7 @@ describe("Element loading placeholders", () => {
           rowKey: (row) => row.id,
           urlSync: false,
           isLoading: loading.value,
+          features: [cards()],
           forceMobile: mobile,
         })
       );

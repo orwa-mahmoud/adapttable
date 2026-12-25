@@ -11,7 +11,6 @@ import NuxtButton from "./controls/NuxtButton.vue";
 import NuxtInput from "./controls/NuxtInput.vue";
 import NuxtSelect from "./controls/NuxtSelect.vue";
 import type { NuxtLeadingSlot } from "./controls/types";
-import { NuxtMobileCards } from "./table/cards";
 import { nuxtLoading } from "./table/loading";
 import { NuxtDesktopTable } from "./table/renderers";
 import { NuxtEmpty, NuxtError, NuxtRefreshing } from "./table/states";
@@ -72,7 +71,7 @@ export function nuxtSurface<TRow>(
     Error: NuxtError,
     Refreshing: NuxtRefreshing,
     Desktop: (props) => h(NuxtDesktopTable<TRow>, { ...props, slots: table }),
-    Mobile: (props) => h(NuxtMobileCards<TRow>, { ...props, slots: table }),
+    controls: table,
   };
 }
 

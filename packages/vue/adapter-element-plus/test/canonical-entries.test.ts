@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick, shallowRef } from "vue";
 
 import { DataTable, FilterHeaderControl, FilterHeaderRow } from "../src";
+import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import { fitColumns } from "../src/fit-columns";
 import {
@@ -99,7 +100,7 @@ describe("Element Plus canonical public entries", () => {
           searchable: false,
           defaults: { limit: 120 },
           paginationMode: "infinite",
-          features: active.value ? [feature] : [],
+          features: [cards(), active.value ? [feature] : []],
           classNames: { virtualSpacer: "host-spacer" },
         })
       );

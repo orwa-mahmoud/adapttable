@@ -9,7 +9,6 @@ import { h } from "vue";
 import { quasarHint } from "../controls/hint";
 import QuasarButton from "../controls/QuasarButton.vue";
 import QuasarCheckbox from "../controls/QuasarCheckbox.vue";
-import { quasarCard } from "./mobile";
 import { part } from "./parts";
 
 export function quasarTableControls<TRow>(): Pick<
@@ -20,12 +19,10 @@ export function quasarTableControls<TRow>(): Pick<
   | "TreeToggle"
   | "RowDetailToggle"
   | "ResizeHandle"
-  | "Card"
 > {
   const glyph = (expanded: boolean) =>
     h("span", { "aria-hidden": "true" }, expanded ? "−" : "+");
   return {
-    Card: quasarCard<TRow>,
     SortButton: ({ attrs, content, context }) =>
       h(
         QuasarButton,

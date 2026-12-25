@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 
 import { DataTable } from "../src";
+import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/column-groups";
 import { naiveTableControls } from "../src/controls/table";
 import { grouping } from "../src/grouping";
@@ -462,7 +463,7 @@ describe("Naive table surfaces over the real binding", () => {
           rowKey: (row: Person) => row.id,
           urlSync: false,
           forceMobile: mobile,
-          features: [grouping("score")],
+          features: [cards(), grouping("score")],
         })
       );
       await tick();
@@ -494,6 +495,7 @@ describe("Naive table surfaces over the real binding", () => {
               rowActionsTrigger: "custom-trigger",
             },
             features: [
+              cards(),
               rowActions<Person>([
                 { key: "open", label: "Open", onClick: open },
               ]),

@@ -17,7 +17,6 @@ import { Box, chakra, Table, Text } from "@chakra-ui/react";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 
 import { Checkbox } from "./kitPrimitives";
-import { RowActionButtons } from "./RowActionButtons";
 
 /**
  * Opaque background for sticky and pinned cells: Chakra's body background, so
@@ -231,7 +230,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Foot,
   Checkbox,
   SortLabel,
-  RowActions: RowActionButtons,
   usePaint,
   useChrome: (
     { size, className, maxHeight },

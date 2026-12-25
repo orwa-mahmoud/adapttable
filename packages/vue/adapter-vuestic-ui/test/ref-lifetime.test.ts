@@ -16,6 +16,7 @@ import {
 } from "vue";
 import { VaCard } from "vuestic-ui";
 
+import { cards } from "../src/cards";
 import { vuesticButton } from "../src/controls/button";
 import { vuesticSelectionCheckbox } from "../src/controls/checkbox";
 import VuesticCheckbox from "../src/controls/VuesticCheckbox.vue";
@@ -171,12 +172,14 @@ describe("Vuestic UI native target ref ownership", () => {
           data: [{ id: "a", name: "Ada" }],
           columns: [{ key: "name" }],
           rowKey: (row) => row.id,
+          features: [cards()],
           forceMobile: true,
           urlSync: false,
         }));
         return () =>
           h(MobileCardsChrome<Row>, {
-            slots: { ...controls, Card: vuesticCard },
+            slots: controls,
+            card: vuesticCard,
             model: {
               ...shell.mobile.value,
               rows: shell.mobile.value.rows.map((row) => ({
