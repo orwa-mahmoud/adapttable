@@ -507,6 +507,26 @@ export const strip = ${feature};
     expect(migrate(extended).issues).toEqual([]);
   });
 
+  it("takes the kit's row pins, and names actions written by hand", () => {
+    const { code, issues } =
+      migrate(`import { rowPinning } from "@adapttable/angular/features";
+import { AdaptDataTable } from "@adapttable/ng-zorro";
+const mine = { id: "mine", apply: () => ({ rowActions: ACTIONS }) };
+const plain = { id: "plain", apply: () => ({ density: "compact" }) };
+@Component({ template: \`<adapt-data-table [data]="rows" [features]="features" />\` })
+export class People {
+  readonly features = [rowPinning(), mine, plain];
+}
+`);
+    expect(code).toContain(
+      'import { rowPinning } from "@adapttable/ng-zorro/row-pinning";'
+    );
+    expect(issues.map(({ line }) => line)).toEqual([3]);
+    expect(issues[0]?.message).toContain(
+      "rowActions() from @adapttable/ng-zorro/row-actions"
+    );
+  });
+
   it("names a hand-made feature that selects rows", () => {
     const { issues } =
       migrate(`import { feature } from "@adapttable/angular/features";

@@ -4,8 +4,8 @@
  */
 import type { Framework } from "../detect";
 import { importEdits, type ImportMoves } from "../importMigration";
-import { afterBracket } from "../sourceText";
 import type { MigrationStep, OpenUsage, StepResult } from "../steps";
+import { memberEnd } from "../tableProps";
 import { type HostFile, type KitImport, kitsOf, SCOPE } from "../tables";
 
 /** The kit entry that serves each such feature, by framework. */
@@ -13,18 +13,50 @@ const KIT_FEATURES: Readonly<
   Record<Framework, Readonly<Record<string, string>>>
 > = {
   react: { rowActions: "row-actions", rowPinning: "row-pinning" },
-  angular: { bulkActions: "bulk-actions", selection: "selection" },
+  angular: {
+    bulkActions: "bulk-actions",
+    rowPinning: "row-pinning",
+    selection: "selection",
+  },
   vue: { bulkActions: "bulk-actions", selection: "selection" },
 };
 
-/** The options of a hand-made feature that stand for a kit's own. */
-const PATCHED: Readonly<Record<string, string>> = {
-  selectable: "selection",
-  selectedIds: "selection",
-  onSelectionChange: "selection",
-  bulkActions: "bulkActions",
+/** The kit's own feature an option of a hand-made one stands for. */
+interface KitOwned {
+  readonly feature: string;
+  readonly entry: string;
+  /** What is not drawn without it. */
+  readonly control: string;
+  /** The frameworks whose kits draw it from the feature. */
+  readonly frameworks: readonly Framework[];
+}
+
+const SELECTION: KitOwned = {
+  feature: "selection",
+  entry: "selection",
+  control: "row checkbox",
+  frameworks: ["angular", "vue"],
 };
-const HAND_MADE = /(?<![\w$.])feature\s*(?:<[^()]*>)?\(/g;
+
+const HAND_MADE_OPTIONS: Readonly<Record<string, KitOwned>> = {
+  selectable: SELECTION,
+  selectedIds: SELECTION,
+  onSelectionChange: SELECTION,
+  bulkActions: {
+    ...SELECTION,
+    feature: "bulkActions",
+    entry: "bulk-actions",
+  },
+  rowActions: {
+    feature: "rowActions",
+    entry: "row-actions",
+    control: "row button",
+    frameworks: ["react", "angular"],
+  },
+};
+
+/** A feature written by hand: `feature(id, …)`, or an object's `apply`. */
+const HAND_MADE = /(?<![\w$.])(?:feature\s*(?=[<(])|apply\s*[:(])/g;
 
 const FRAMEWORKS: readonly Framework[] = ["react", "angular", "vue"];
 
@@ -74,29 +106,29 @@ function unplacedImports(
 /** The hand-made features that stand for one the kit draws. */
 function handMade(
   { file: { code }, imports }: HostFile,
-  kit: KitImport,
-  entries: Entries
+  { adapter, framework }: KitImport
 ): OpenUsage[] {
   const takesFeature = imports.some(
     ({ from, names }) =>
       from.startsWith(SCOPE) &&
       names.some(({ imported }) => imported === "feature")
   );
-  if (!takesFeature) return [];
-  return [...code.matchAll(HAND_MADE)].flatMap(({ index, 0: call }) => {
-    const opens = index + call.length - 1;
-    const patch = code.slice(opens, afterBracket(code, opens));
-    return Object.entries(PATCHED).flatMap(([option, feature]) => {
-      const entry = entries[feature];
-      const isSet = new RegExp(String.raw`[{,]\s*${option}\b`).test(patch);
-      if (entry === undefined || !isSet) return [];
-      return [
-        {
-          at: index,
-          message: `A feature() that sets ${option} draws no checkbox. Compose ${feature}() from ${kit.adapter}/${entry} in its place.`,
-        },
-      ];
-    });
+  const options = Object.entries(HAND_MADE_OPTIONS).filter(
+    ([, { frameworks }]) => frameworks.includes(framework)
+  );
+  return [...code.matchAll(HAND_MADE)].flatMap(({ index, 0: opening }) => {
+    if (opening.startsWith("feature") && !takesFeature) return [];
+    const made = code.slice(index, memberEnd(code, index + opening.length - 1));
+    return options.flatMap(([option, { feature, entry, control }]) =>
+      new RegExp(String.raw`[{,]\s*${option}\s*[:,}]`).test(made)
+        ? [
+            {
+              at: index,
+              message: `A feature written by hand that sets ${option} draws no ${control}. Compose ${feature}() from ${adapter}/${entry} in its place.`,
+            },
+          ]
+        : []
+    );
   });
 }
 
@@ -114,7 +146,7 @@ export const kitFeatures: MigrationStep = (host) => {
     if (own && kit && others.length === 0) {
       for (const edit of kitImports(host.file.source, binding, kit, entries))
         edits.push({ markup: own, edit });
-      open.push(...handMade(host, kit, entries));
+      open.push(...handMade(host, kit));
     } else open.push(...unplacedImports(host, binding, entries));
   }
   return { edits, open };
