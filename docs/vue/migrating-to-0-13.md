@@ -176,6 +176,22 @@ them reads `data-active`:
   }
 ```
 
+## Compose `selection()` for row checkboxes
+
+`columnSelectionCheckbox()` and `selectionStats()` work on the selected cells and
+add no column of row checkboxes. A table that wants one composes `selection()` or
+`bulkActions()`:
+
+```diff
++ import { selection } from "@adapttable/vue-unstyled/selection";
+
+- const features = [columnSelectionCheckbox(), selectionStats()];
++ const features = [selection(), columnSelectionCheckbox(), selectionStats()];
+```
+
+The command adds `selection()`, so the table keeps its checkboxes. Take it out
+where they were not wanted.
+
 ## Name the assistant's sort by its new key
 
 The capability `"view.setSort"` is `"view.setSortLevels"`, and takes

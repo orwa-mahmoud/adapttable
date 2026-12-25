@@ -67,7 +67,7 @@ The query uses the existing `find` URL parameter and the table's `urlKey` namesp
 
 ## Status and adapter slots
 
-`statusBar()` shows the source's row range and selected-row count. `selectionStats()` formats count, sum, average, minimum and maximum for the selected cells. Composing both renders one strip. Number formatting uses `locale`; labels use the existing locale packs. Mobile cards keep find and row-status controls, while desktop keyboard-grid and column-checkbox affordances are absent.
+`statusBar()` shows the source's row range and selected-row count. `selectionStats()` formats count, sum, average, minimum and maximum for the selected cells. Composing both renders one strip. Neither `selectionStats()` nor `columnSelectionCheckbox()` adds row checkboxes; compose [`selection()`](./selection.md) for those. Number formatting uses `locale`; labels use the existing locale packs. Mobile cards keep find and row-status controls, while desktop keyboard-grid and column-checkbox affordances are absent.
 
 A feature that cannot run says so. `virtualize()` over a paged source, `rowPinning()` under grouped or tree rows, `grouping()` on a source that cannot group, and `exportCsv()` with `scope: "all"` and no full-export route each raise a `FeatureNotice`. Once the table is mounted its root lists the active kinds in `data-adapttable-notices`, and the strip prints each notice as a `status-item` when `statusBar()` or `selectionStats()` is composed.
 
