@@ -627,14 +627,11 @@ function featureDeltaFixtures() {
   const { pkg } = adapterOf(DELTA_KIT);
   return uniqueFeatureSubpaths().map((subpath) => {
     const marker = FEATURE_MARKERS[subpath];
-    const present = marker ? [marker] : [];
-    if (subpath === "editing") {
-      present.push(
-        "createCellEditSession",
-        "createEditValidationStore",
-        "createEditHistory"
-      );
-    }
+    // `editing()` alone brings no history: that comes with `editHistory()`.
+    const present =
+      subpath === "editing"
+        ? ["createCellEditSession", "createEditValidationStore"]
+        : [marker].filter(Boolean);
     if (subpath === "cell-navigation") {
       present.push(
         "extendCellRange",
@@ -655,7 +652,10 @@ function featureDeltaFixtures() {
         ? `export { DataTable } from "PKG";\nexport { editing } from "ALSO";`
         : `export { DataTable } from "PKG";\nexport * from "ALSO";`,
       present,
-      absent: absentExcept(present),
+      absent: [
+        ...absentExcept(present),
+        ...(subpath === "editing" ? ["createEditHistory"] : []),
+      ],
     };
   });
 }
