@@ -5,7 +5,6 @@ import {
   columnGroupHeaderCaption,
   type ColumnGroupToggleProps,
   EXTRA_ROW_PARTS,
-  extraUncoveredColSpans,
   FULL_LINE_STYLE,
   groupedHeaderAlign,
   type HeaderGroupCell,
@@ -40,6 +39,7 @@ import {
 } from "../selection/checkboxControl";
 import type { DataTableSlots } from "../tableAdapterContracts";
 import type { TableRail } from "../useDataTable";
+import { extraRow, virtualSpacerRow } from "./bodySlotRows";
 import type { ColumnMenuClassNames } from "./columnMenuClassNames";
 import type { RowActionControl } from "./modelChannels";
 import { desktopRowContext, tableRowView } from "./rowView";
@@ -750,47 +750,8 @@ export const DesktopTableChrome = /* @__PURE__ */ withProps(
             "GroupRow"
           ),
         ]);
-      if (slot.kind === "virtualPad")
-        return h(
-          "tr",
-          {
-            key: slot.key,
-            "aria-hidden": "true",
-            class: classNames.virtualSpacer,
-            "data-adapttable-part": "virtual-spacer",
-          },
-          [
-            h("td", {
-              colspan: slot.colSpan,
-              style: {
-                height: `${String(slot.height)}px`,
-                padding: 0,
-                border: 0,
-              },
-            }),
-          ]
-        );
-      const parts = EXTRA_ROW_PARTS[slot.extraKind];
-      const spans = extraUncoveredColSpans(slot.colSpan, slot.coveredSlots);
-      return h(
-        "tr",
-        { ...slot.attrs, key: slot.key, "data-adapttable-part": parts.row },
-        spans.map((span, index) =>
-          h(
-            "td",
-            mergeVueAttrs(
-              {
-                key: index,
-                colspan: span,
-                style: slot.fillStyle,
-                "data-adapttable-part": parts.cell,
-              },
-              {}
-            ),
-            index === 0 ? [slot.render?.()] : []
-          )
-        )
-      );
+      if (slot.kind === "virtualPad") return virtualSpacerRow(slot, classNames);
+      return extraRow(slot);
     };
     return h(
       "table",

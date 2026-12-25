@@ -949,6 +949,7 @@ export type {
   TableBodyProjector,
 } from "./layout/modelChannels";
 export { type AnchorRoom, placeBesideAnchor } from "./layout/besideAnchor";
+export { extraRow, virtualSpacerRow } from "./layout/bodySlotRows";
 export { anchoredPanelStyle } from "./layout/overlayFocus";
 export { createPaginationFooter } from "./layout/paginationFooter";
 export {
