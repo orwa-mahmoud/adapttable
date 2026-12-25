@@ -51,7 +51,6 @@ let features: AdaptTableFeature[] = [];
       [data]="rows"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [dir]="direction()"
       [features]="features"

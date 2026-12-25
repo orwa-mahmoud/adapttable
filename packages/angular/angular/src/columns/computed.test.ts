@@ -27,7 +27,6 @@ const LINES: Line[] = [
       [data]="lines"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="false"
       [defaults]="{ sortLevels: [{ key: 'total', dir: 'asc' }] }"
     />

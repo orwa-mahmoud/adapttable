@@ -59,6 +59,7 @@ import type { groupingModel } from "./grouping/groupingModel";
 import type { groupingPanelModel } from "./grouping/groupingPanelModel";
 import type { injectGroupPaging } from "./grouping/groupPaging";
 import type { FeatureNoticesImplementation } from "./layout/featureNotices";
+import type { injectDensity } from "./layout/toolbar";
 import type { rowActionsModel } from "./rows/rowActionsModel";
 import type { injectRowPinning } from "./rows/rowPinning";
 import type { rowPinningModel } from "./rows/rowPinningModel";
@@ -69,6 +70,10 @@ import type { injectLazyChildren } from "./tree/lazyChildren";
 import type { injectTreeExpansion } from "./tree/treeExpansion";
 import type { treeModel } from "./tree/treeModel";
 import type { injectRowPinningUrlState } from "./url/rowPinningUrlState";
+import type {
+  injectTableUrlStateFor,
+  urlAdapterFor,
+} from "./url/tableUrlState";
 import type { ViewsImplementation } from "./views/contracts";
 import type {
   KeyedVirtualizationOptions,
@@ -275,6 +280,12 @@ export interface SearchImplementation {
  * @public
  */
 export const FEATURE_IMPLEMENTATIONS = {
+  /** Keeps the view in a query string, from `urlState()` and `savedViews()`. */
+  viewState: featureStateKey<typeof injectTableUrlStateFor>("view-state"),
+  /** The address the table's state is kept in, from `urlState()`. */
+  urlAdapter: featureStateKey<typeof urlAdapterFor>("url-adapter"),
+  /** The density the chooser changes, from `densityChooser()`. */
+  density: featureStateKey<typeof injectDensity>("density"),
   /** The phone cards, from a kit's `cards()`. */
   cards: featureStateKey<CardsImplementation>("cards"),
   /** The toolbar's search box, from a kit's `search()`. */

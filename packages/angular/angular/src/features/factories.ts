@@ -9,6 +9,7 @@ import {
   type AdaptTableFeature,
   columnLayoutFor,
   FEATURE_IMPLEMENTATIONS,
+  injectDensity,
   type MaybeSignalOptional,
   rowActionsModel,
   selectionModel,
@@ -65,6 +66,7 @@ import { filtersViewFor } from "../filters/filtersModel";
 import { withFeatureNotices } from "./featureNotices";
 import { withRowDetailCode } from "./rowDetail";
 import { withStatusStrip } from "./statusStrip";
+import { withViewState } from "./urlState";
 
 /**
  * Options for `commandPalette`.
@@ -180,6 +182,16 @@ function selectionFeature(base: AdaptTableFeature): AdaptTableFeature {
   );
 }
 
+/** Saved views hold the layout too, and capture the view from a query string. */
+function savedViewsCode(base: AdaptTableFeature): AdaptTableFeature {
+  return withViewState(layoutFeature(base));
+}
+
+/** A feature that lets a reader change the density brings its state. */
+function densityFeature(base: AdaptTableFeature): AdaptTableFeature {
+  return withFeatureCode(base, FEATURE_IMPLEMENTATIONS.density, injectDensity);
+}
+
 /**
  * The code an option runs on, for a patch that sets the option without its
  * factory. A filter patch brings no engine: its filters run on the one a
@@ -194,7 +206,8 @@ const OPTION_CODE: Readonly<
   enableColumnMenu: layoutFeature,
   fitColumns: layoutFeature,
   collapsibleColumnGroups: layoutFeature,
-  savedViews: layoutFeature,
+  savedViews: savedViewsCode,
+  densityChooser: densityFeature,
   virtualize: withFeatureNotices,
   groupBy: withFeatureNotices,
   pinnedRowIds: withFeatureNotices,
@@ -495,7 +508,7 @@ export function headerFilters(
 export function savedViews(
   options: SavedViewsControllerOptions
 ): AdaptTableFeature {
-  return layoutFeature(coreSavedViews(options));
+  return savedViewsCode(coreSavedViews(options));
 }
 
 /**

@@ -58,7 +58,6 @@ export function toolbarTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile()"
           [features]="features()"
           [sortByOptions]="sortByOptions()"
@@ -93,7 +92,6 @@ export function toolbarTests(
           [data]="data"
           [columns]="columns"
           [rowKey]="rowKey"
-          [urlSync]="false"
           [forceMobile]="mobile()"
           [features]="features()"
         >

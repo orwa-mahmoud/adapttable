@@ -21,12 +21,7 @@ const COLUMNS: ColumnDef<City>[] = [
   imports: [AdaptDataTable, Dir],
   template: `
     <div dir="rtl">
-      <adapt-data-table
-        [data]="cities"
-        [columns]="columns"
-        [rowKey]="rowKey"
-        [urlSync]="false"
-      />
+      <adapt-data-table [data]="cities" [columns]="columns" [rowKey]="rowKey" />
     </div>
   `,
 })
@@ -39,12 +34,7 @@ class ParentDirection {
 @Component({
   imports: [AdaptDataTable],
   template: `
-    <adapt-data-table
-      [data]="cities"
-      [columns]="columns"
-      [rowKey]="rowKey"
-      [urlSync]="false"
-    />
+    <adapt-data-table [data]="cities" [columns]="columns" [rowKey]="rowKey" />
   `,
 })
 class TableHost {
@@ -61,7 +51,6 @@ class TableHost {
         [data]="cities"
         [columns]="columns"
         [rowKey]="rowKey"
-        [urlSync]="false"
         dir="ltr"
         [labels]="labels"
       />
@@ -82,7 +71,6 @@ class ExplicitLabels {
       [data]="cities"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       density="comfortable"
     />
   `,

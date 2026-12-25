@@ -1,5 +1,9 @@
 /** What a table says, and draws, without a feature it was given options for. */
-import { type AdaptTableFeature, extendFeature } from "@adapttable/angular";
+import {
+  ADAPTTABLE_URL_ADAPTER,
+  type AdaptTableFeature,
+  extendFeature,
+} from "@adapttable/angular";
 import { slotRender, STATUS_BAR } from "@adapttable/angular/adapter";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
 import { bulkActions } from "@adapttable/angular-unstyled/bulk-actions";
@@ -14,6 +18,8 @@ import {
   AdaptStatusBarLive,
   statusBar,
 } from "@adapttable/angular-unstyled/status-bar";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
+import { createMemoryAdapter } from "@adapttable/core";
 import { resetDevWarnings } from "@adapttable/core/binding";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -51,7 +57,6 @@ async function mount(
     ],
     columns: [{ key: "name", sortable: true }],
     rowKey: (row: Person) => row.id,
-    urlSync: false,
     features,
     ...inputs,
   };
@@ -272,5 +277,50 @@ describe("a table without the kit's rowActions()", () => {
     expect(noticesFor("rowActions")).toEqual([]);
     await mount({}, [unboundPinning()]);
     expect(noticesFor("rowPinning")[0]).toContain("`/row-pinning`");
+  });
+});
+
+describe("a table without urlState()", () => {
+  const provide = (search: string) => {
+    const adapter = createMemoryAdapter(search);
+    TestBed.configureTestingModule({
+      providers: [{ provide: ADAPTTABLE_URL_ADAPTER, useValue: adapter }],
+    });
+    return adapter;
+  };
+  const names = (rows: readonly Element[]) =>
+    rows.map((row) => row.textContent?.trim());
+
+  it("keeps its view in memory, and names the feature for a provided adapter", async () => {
+    const adapter = provide("q=Grace");
+    const { fixture, parts } = await mount({});
+    expect(names(parts("row"))).toEqual(["Ada", "Grace"]);
+    (parts("sort-button")[0] as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(parts("header-cell")[0]?.getAttribute("aria-sort")).toBe(
+      "ascending"
+    );
+    expect(adapter.getSearch()).toBe("q=Grace");
+    const [notice, ...others] = noticesFor("urlState");
+    expect(others).toEqual([]);
+    expect(notice).toContain("`ADAPTTABLE_URL_ADAPTER`");
+    expect(notice).toContain("`/url-state`");
+  });
+
+  it("reads and writes the address once the feature arrives, and leaves it with the feature", async () => {
+    const adapter = provide("left.q=Grace");
+    const { fixture, parts } = await mount({}, [urlState({ key: "left" })]);
+    expect(noticesFor("urlState")).toEqual([]);
+    expect(names(parts("row"))).toEqual(["Grace"]);
+    (parts("sort-button")[0] as HTMLButtonElement).click();
+    await fixture.whenStable();
+    const written = new URLSearchParams(adapter.getSearch());
+    expect(written.get("left.sort")).toBe("name:asc");
+    fixture.componentRef.setInput("features", []);
+    await fixture.whenStable();
+    expect(names(parts("row"))).toEqual(["Ada", "Grace"]);
+    expect(new URLSearchParams(adapter.getSearch()).get("left.q")).toBe(
+      "Grace"
+    );
   });
 });

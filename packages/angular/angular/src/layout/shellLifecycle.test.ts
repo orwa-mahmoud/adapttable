@@ -68,7 +68,6 @@ async function mount(features?: readonly AdaptTableFeature[]) {
   fixture.componentRef.setInput("source", signal<TableSource<Row>>(base()));
   fixture.componentRef.setInput("columns", [{ key: "name" }]);
   fixture.componentRef.setInput("rowKey", (row: Row) => row.id);
-  fixture.componentRef.setInput("urlSync", false);
   if (features) fixture.componentRef.setInput("features", features);
   fixture.autoDetectChanges();
   await fixture.whenStable();
@@ -151,7 +150,6 @@ describe("entrance motion", () => {
     fixture.componentRef.setInput("source", signal<TableSource<Row>>(base()));
     fixture.componentRef.setInput("columns", [{ key: "name" }]);
     fixture.componentRef.setInput("rowKey", (row: Row) => row.id);
-    fixture.componentRef.setInput("urlSync", false);
     fixture.componentRef.setInput("animate", animate);
     fixture.autoDetectChanges();
     await fixture.whenStable();

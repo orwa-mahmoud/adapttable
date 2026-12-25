@@ -84,7 +84,6 @@ const COLUMNS: ColumnDef<Shift>[] = [
       [columns]="columns"
       [rowKey]="rowKey"
       [features]="features()"
-      [urlSync]="false"
     />
   `,
 })

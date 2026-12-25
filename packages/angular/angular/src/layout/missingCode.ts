@@ -19,6 +19,7 @@ const OPTIONS: readonly (readonly [
 ])[] = [
   ["filters", "filtersView"],
   ["headerFilters", "filtersView"],
+  ["densityChooser", "density"],
   ["renderRowDetail", "rowDetailModel", "rowDetail"],
   ["nestedTable", "rowDetailModel"],
 ];

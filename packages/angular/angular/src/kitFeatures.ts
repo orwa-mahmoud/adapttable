@@ -7,6 +7,7 @@ import {
   type CardsImplementation,
   FEATURE_IMPLEMENTATIONS,
   FIND_IN_TABLE_IMPLEMENTATION,
+  injectDensity,
   injectExportCsv,
   rowActionsModel,
   type SearchImplementation,
@@ -21,6 +22,7 @@ import {
 } from "@adapttable/core";
 import {
   coreCards,
+  coreDensityChooser as neutralDensityChooser,
   coreExportCsv as neutralExportCsv,
   type CoreFeature,
   coreFilters as neutralFilters,
@@ -181,6 +183,21 @@ export function withRowActionButtons(
     feature,
     FEATURE_IMPLEMENTATIONS.rowActionButtons,
     buttons
+  );
+}
+
+/**
+ * The density chooser, with the density it changes.
+ *
+ * @returns The feature.
+ *
+ * @public
+ */
+export function coreDensityChooser(): CoreFeature {
+  return withFeatureCode(
+    neutralDensityChooser(),
+    FEATURE_IMPLEMENTATIONS.density,
+    injectDensity
   );
 }
 

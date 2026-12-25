@@ -44,3 +44,11 @@ comes with a feature from its own entry. `standardFeatures()` includes them, and
   `rowPinning()`, from `@adapttable/<kit>/row-actions` and
   `@adapttable/<kit>/row-pinning`. Import `rowPinning()` from the kit, not from
   `@adapttable/angular/features`. `renderRowActions` needs one of the two.
+- A table's address comes with `urlState()` from `@adapttable/<kit>/url-state`.
+  `urlState({ key, adapter })` replaces the inputs `[urlKey]` and `[urlSync]`;
+  a table without it keeps its view in memory, as `[urlSync]="false"` did. Add
+  it to every table whose search, sort, filters or page a link should hold. An
+  adapter provided with `ADAPTTABLE_URL_ADAPTER` is read only by a table that
+  has it. `standardFeatures({ urlState: false })` leaves it out.
+- A feature written by hand that sets `densityChooser: true` brings the code for
+  it with `feature(id, { densityChooser: true })`.

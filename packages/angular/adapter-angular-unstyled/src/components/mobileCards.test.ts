@@ -152,7 +152,6 @@ class Detail {
       [tableLabel]="tableLabel()"
       [labels]="labels()"
       [dir]="dir()"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [maxHeight]="maxHeight()"
       [features]="shownFeatures()"

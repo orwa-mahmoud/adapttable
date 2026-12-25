@@ -71,7 +71,6 @@ export function editConflictTests(
           [rowKey]="rowKey"
           [features]="tableFeatures()"
           [forceMobile]="mobile()"
-          [urlSync]="false"
         />
       `,
     })

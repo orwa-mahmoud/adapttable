@@ -45,7 +45,6 @@ async function mount(
   fixture.componentRef.setInput("source", signal<TableSource<Row>>(base()));
   fixture.componentRef.setInput("columns", columns);
   fixture.componentRef.setInput("rowKey", (row: Row) => row.id);
-  fixture.componentRef.setInput("urlSync", false);
   fixture.componentRef.setInput("features", features);
   if (isCellFlashing) {
     fixture.componentRef.setInput("isCellFlashing", isCellFlashing);

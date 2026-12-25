@@ -47,7 +47,6 @@ const all = (name: string) => [
       [source]="source"
       [columns]="columns"
       [rowKey]="rowKey"
-      [urlSync]="false"
       [forceMobile]="mobile()"
       [defaults]="{ limit: 2 }"
       [skeletonRows]="skeletonRows()"

@@ -15,6 +15,7 @@ import {
   FIND_IN_TABLE_IMPLEMENTATION,
   injectLazyChildren,
   injectTreeExpansion,
+  provideAdaptTableFeatures,
   type TreeImplementation,
   withFeatureImplementation,
 } from "@adapttable/angular";
@@ -29,6 +30,7 @@ import { columnMenu } from "@adapttable/angular-unstyled/column-menu";
 import { editing } from "@adapttable/angular-unstyled/editing";
 import { filters } from "@adapttable/angular-unstyled/filters";
 import { headerFilters } from "@adapttable/angular-unstyled/header-filters";
+import { urlState } from "@adapttable/angular-unstyled/url-state";
 import { Component, input } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -97,6 +99,7 @@ async function mount(
         provide: ADAPTTABLE_URL_ADAPTER,
         useValue: createMemoryAdapter(search),
       },
+      provideAdaptTableFeatures(urlState()),
     ],
   });
   const fixture = TestBed.createComponent(Host);
@@ -142,14 +145,6 @@ describe.each(WAYS)("table options set with %s", (_name, set) => {
     expect(host.layouts.at(-1)?.widths.name).toBeGreaterThan(0);
   });
 
-  it("reads the density from the address", async () => {
-    const { part } = await mount(
-      [set({ densityChooser: true })],
-      "density=compact"
-    );
-    expect(part("root")?.dataset.density).toBe("compact");
-  });
-
   it("gives a host's button the fullscreen toggle", async () => {
     Object.defineProperty(document, "fullscreenEnabled", {
       configurable: true,
@@ -185,6 +180,14 @@ describe.each(WAYS)("table options set with %s", (_name, set) => {
 });
 
 describe("options that need code only feature() brings", () => {
+  it("reads the density from the address", async () => {
+    const { part } = await mount(
+      [feature("mine", { densityChooser: true })],
+      "density=compact"
+    );
+    expect(part("root")?.dataset.density).toBe("compact");
+  });
+
   it("opens a row's detail", async () => {
     const { element } = await mount([
       feature("row-detail", {
@@ -235,7 +238,10 @@ describe("options that need code only feature() brings", () => {
   it("names the feature to compose when an object leaves the code out", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     await mount([
-      { id: "mine", apply: () => ({ filters: DEFS }) },
+      {
+        id: "mine",
+        apply: () => ({ filters: DEFS, densityChooser: true }),
+      },
       {
         id: "tree",
         implementations: { [FEATURE_IMPLEMENTATIONS.tree.id]: {} },
@@ -258,7 +264,8 @@ describe("options that need code only feature() brings", () => {
       },
     ]);
     const said = warn.mock.calls.map((call) => String(call[0]));
-    expect(said.some((text) => text.includes("filters()"))).toBe(true);
+    for (const factory of ["filters()", "densityChooser()"])
+      expect(said.some((text) => text.includes(factory))).toBe(true);
     for (const code of ["tree", "findInTable", "editing", "exportCsv"]) {
       expect(
         said.some(

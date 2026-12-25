@@ -206,6 +206,10 @@
       "types": "./dist/types/adapttable-ng-zorro-tree.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-zorro-tree.mjs"
     },
+    "./url-state": {
+      "types": "./dist/types/adapttable-ng-zorro-url-state.d.ts",
+      "default": "./dist/fesm2022/adapttable-ng-zorro-url-state.mjs"
+    },
     "./virtualize": {
       "types": "./dist/types/adapttable-ng-zorro-virtualize.d.ts",
       "default": "./dist/fesm2022/adapttable-ng-zorro-virtualize.mjs"

@@ -1,6 +1,7 @@
 /** Shared Angular signals and lifecycle above injectDataTable; kits own all rendered controls. */
 import {
   AdaptCellTemplate,
+  ADAPTTABLE_URL_ADAPTER,
   ADAPTTABLE_VIEW_BODY,
   type AdaptTableFeature,
   type Attrs,
@@ -26,7 +27,6 @@ import {
   FULLSCREEN_TOOLBAR_STATE,
   type FullscreenToolbar,
   injectDataTableLean,
-  injectDensity,
   injectFullscreen,
   injectIsMobile,
   injectPrefersReducedMotion,
@@ -52,7 +52,6 @@ import {
   tableFeaturesOf,
   type TableQueryHandler,
   UNDO_REDO_TOOLBAR_STATE,
-  urlAdapterFor,
   type UrlStateAdapter,
   type ViewsAttachInput,
   type ViewsRuntime,
@@ -68,6 +67,7 @@ import {
   type ChipLabelResolver,
   type ColumnLayoutState,
   type ConfirmHandler,
+  createMemoryAdapter,
   type Direction,
   type ExtraFilters,
   type ExtraRow,
@@ -211,6 +211,7 @@ import {
   warnMissingEditing,
   warnMissingRowActions,
   warnMissingSearch,
+  warnMissingUrlState,
 } from "./missingFeatures";
 import { wireScrollReset } from "./scrollReset";
 import {
@@ -492,10 +493,6 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
    * summary row is drawn.
    */
   readonly summaryRow = input<SummaryRowFn<TRow>>();
-  /** Choose URL state or this table's retained private state. */
-  readonly urlSync = input(true);
-  /** Namespace for this table's URL params. */
-  readonly urlKey = input<string>();
   /** View-state defaults while the selected backend is silent. */
   readonly defaults = input<
     Partial<TableQueryParams> & { extra?: ExtraFilters }
@@ -800,6 +797,38 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
   private readonly composedOptions = computed(() =>
     featureOptionsOf(this.composedFeatures())
   );
+  /** What `urlState()` was given, while it is composed. */
+  private readonly urlOptions = computed(
+    () =>
+      (this.composedOptions().urlState ?? {}) as {
+        readonly key?: MaybeSignalOptional<string>;
+        readonly adapter?: MaybeSignalOptional<UrlStateAdapter>;
+      }
+  );
+  /** Namespace for this table's URL params. */
+  private readonly urlKey = computed(() => readMaybe(this.urlOptions().key));
+  /** Finds the address, while `urlState()` is composed. */
+  private readonly urlAdapterCode = computed(() =>
+    featureImplementation(
+      this.composedFeatures(),
+      FEATURE_IMPLEMENTATIONS.urlAdapter
+    )
+  );
+  private readonly providedUrl = computed(() =>
+    this.urlAdapterCode()?.({}, this.injector)
+  );
+  private readonly ownMemory = createMemoryAdapter();
+  /**
+   * The one adapter of the table, its density, find, views, row pins and saved
+   * views: the address while `urlState()` is composed, else memory.
+   */
+  private readonly urlAdapter = computed((): UrlStateAdapter =>
+    this.urlAdapterCode() === undefined
+      ? this.ownMemory
+      : (readMaybe(this.urlOptions().adapter) ??
+        this.providedUrl() ??
+        this.ownMemory)
+  );
   /**
    * What the body draws until the automatic window has a slice: the first
    * screenful for a table mounted in the browser, every row for the server
@@ -1081,7 +1110,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const configuration = computed(() => ({
       features: features(),
       inScrollBox: inScrollBox(),
-      urlSync: this.urlSync(),
+      urlAdapter: this.urlAdapter(),
       urlKey: this.urlKey(),
     }));
     let previous = configuration();
@@ -1183,6 +1212,17 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     return code && selection;
   }
 
+  /** Say in development that the application's adapter is not read. */
+  private noticeUnreadAddress(resources: FeatureResources): void {
+    if (!ngDevMode) return;
+    resources.use("unread-address-notice", [], (injector) => {
+      warnMissingUrlState(
+        this.urlAdapterCode() === undefined &&
+          injector.get(ADAPTTABLE_URL_ADAPTER, null) !== null
+      );
+    });
+  }
+
   /** Say in development that a column layout was passed and nothing applies it. */
   private noticeUnappliedLayout(
     resources: FeatureResources,
@@ -1279,18 +1319,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const filtersRef = resources.use("filters-ref", [], () =>
       signal<FiltersView | undefined>(undefined)
     );
-    // One URL backend for the table, its density and its saved views — a
-    // private memory store when the table does not sync with the URL.
-    const urlBackends = resources.use("url-backends", [], (injector) => ({
-      shared: urlAdapterFor({ urlSync: true }, injector),
-      private: urlAdapterFor({ urlSync: false }, injector),
-    }));
-    const activeUrlAdapter = resources.use("url", [], () =>
-      computed(() =>
-        this.urlSync() ? urlBackends.shared : urlBackends.private
-      )
-    );
-    const urlAdapter = activeUrlAdapter();
+    const urlAdapter = this.urlAdapter();
     // A table Angular hydrates starts from the server's answer, a desktop:
     // the reduced-motion query asked for while the table was constructed
     // noted its element for this one.
@@ -1373,8 +1402,14 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
         featureHost: computed(() => this.view()?.table.featureHost),
         getRowId: (row) => this.rowKey()(row),
         forceMobile: isMobile,
-        urlAdapter: activeUrlAdapter,
+        urlAdapter: this.urlAdapter,
         urlKey: this.urlKey,
+        viewState: computed(() =>
+          featureImplementation(
+            liveFeatures(),
+            FEATURE_IMPLEMENTATIONS.viewState
+          )
+        ),
         defaults: this.defaults,
         paginationMode: this.paginationMode,
         locale: this.locale,
@@ -1418,6 +1453,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const layoutRef = resources.use("layout-ref", [], () =>
       signal<Signal<ColumnLayout<TRow>> | undefined>(undefined)
     );
+    this.noticeUnreadAddress(resources);
     this.noticeUnappliedLayout(resources, () => layoutRef() !== undefined);
     // The tree is made over the table, so the table reads it through a signal.
     const treeRef = resources.use("tree-ref", [], () =>
@@ -1761,12 +1797,16 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     const defaultDensity = resources.use("default-density", [], () =>
       this.defaultDensity()
     );
+    const createDensity = featureImplementation(
+      features,
+      FEATURE_IMPLEMENTATIONS.density
+    );
     const densityState = resources.use(
       "density",
-      [featureOptions.densityChooser, urlAdapter, this.urlKey()],
+      [featureOptions.densityChooser, createDensity, urlAdapter, this.urlKey()],
       (injector) =>
         featureOptions.densityChooser === true
-          ? injectDensity({
+          ? createDensity?.({
               urlAdapter,
               urlKey: this.urlKey(),
               defaultDensity,
