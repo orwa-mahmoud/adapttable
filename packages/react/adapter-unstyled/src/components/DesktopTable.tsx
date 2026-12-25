@@ -6,7 +6,6 @@ import {
   isCurrentMatchCell,
   isMatchedCell,
   isSelectedCell,
-  type KitCheckboxProps,
   type KitDesktopCellProps,
   type KitDesktopHeaderCellProps,
   type KitDesktopPaint,
@@ -24,7 +23,6 @@ import {
   useClassOfPart,
   usePartClass,
 } from "./classNamesContext";
-import { Checkbox as NativeCheckbox } from "./kitPrimitives";
 
 export interface SharedProps<TRow> extends SharedTableRenderProps<TRow> {
   classNames: DataTableClassNames;
@@ -149,17 +147,6 @@ function Foot(
   return <tfoot className={useClassNames().summary} {...props} />;
 }
 
-/** The selection checkboxes, each named `checkbox` for the host's styles. */
-function Checkbox(props: Readonly<KitCheckboxProps>) {
-  return (
-    <NativeCheckbox
-      data-adapttable-part="checkbox"
-      className={useClassNames().checkbox}
-      {...props}
-    />
-  );
-}
-
 /** The arrow a sortable column shows: both ways until it is sorted. */
 function sortGlyph(active: boolean, dir: "asc" | "desc" | undefined): string {
   if (!active) return "↕";
@@ -206,7 +193,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
   usePaint,
   usePartClass,

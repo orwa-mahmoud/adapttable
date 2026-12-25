@@ -42,8 +42,6 @@ export function surfaceTable<TRow>(read: () => DataTableProps<TRow>) {
       });
       onBeforeUnmount(() => shell.setSurface(null));
       const slots: DataTableSurfaceSlots<TRow> = {
-        Search: ({ attrs, label }) =>
-          h("input", { ...attrs, "aria-label": label }),
         Select: ({ attrs, value }) => h("kit-select", attrs, value),
         Button: ({ attrs, content }): VNodeChild =>
           h("button", attrs, [content]),

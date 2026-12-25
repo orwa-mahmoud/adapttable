@@ -2,6 +2,7 @@ import {
   collectConformanceTests,
   type ConformanceTest,
 } from "@adapttable/core/conformance";
+import type { createAdapterSearchFeature } from "@adapttable/vue/adapter";
 import {
   type cards,
   type CustomLayoutView,
@@ -12,6 +13,8 @@ import { type App, type Component, createApp, h, nextTick } from "vue";
 
 /** A Vue kit as the shared views suite drives it. */
 export interface VueViewsKit {
+  /** The kit's `search`. */
+  readonly search: ReturnType<typeof createAdapterSearchFeature>;
   /** The kit's `cards`. */
   readonly cards: typeof cards;
   /** The kit's name, as test titles show it. */
@@ -92,6 +95,7 @@ export function viewsTests(kit: VueViewsKit): readonly ConformanceTest[] {
             forceMobile: false,
             features: [
               kit.cards(),
+              kit.search(),
               views<Row>({
                 modes: [{ key: "list", label: "List", render: list }],
               }),

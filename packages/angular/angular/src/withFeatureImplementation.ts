@@ -10,9 +10,16 @@ import { GROUPED_LAYOUT } from "./grouping/groupedLayout";
 import { groupHeaders } from "./grouping/groupHeaders";
 import { groupingModel } from "./grouping/groupingModel";
 import { groupingPanelModel } from "./grouping/groupingPanelModel";
+import { FEATURE_NOTICES } from "./layout/featureNotices";
 import { rowPinningModel } from "./rows/rowPinningModel";
 import { rowReorderModel } from "./rows/rowReorderModel";
 import { treeModel } from "./tree/treeModel";
+
+/** What says that a feature cannot run on the table it is composed on. */
+const NOTICES = [
+  FEATURE_IMPLEMENTATIONS.featureNotices,
+  FEATURE_NOTICES,
+] as const;
 
 /**
  * What runs an implementation over the table and draws it, by the
@@ -25,22 +32,25 @@ function modelsFor(
   switch (id) {
     case keys.tree.id:
       return [[keys.treeModel, treeModel]];
+    case keys.virtualize.id:
+      return [NOTICES];
     case keys.grouping.id:
       return [
         [keys.groupingModel, groupingModel],
         [keys.groupedLayout, GROUPED_LAYOUT],
         [keys.groupHeaders, groupHeaders],
+        NOTICES,
       ];
     case keys.groupingPanel.id:
       return [[keys.groupingPanelModel, groupingPanelModel]];
     case keys.rowReorder.id:
       return [[keys.rowReorderModel, rowReorderModel]];
     case keys.rowPinning.id:
-      return [[keys.rowPinningModel, rowPinningModel]];
+      return [[keys.rowPinningModel, rowPinningModel], NOTICES];
     case keys.editing.id:
-      return [[keys.editingView, EDITING_VIEW_CODE]];
+      return [[keys.editingView, EDITING_VIEW_CODE], NOTICES];
     case keys.exportCsv.id:
-      return [[keys.tableExport, tableExport]];
+      return [[keys.tableExport, tableExport], NOTICES];
     default:
       return [];
   }

@@ -3,6 +3,9 @@ import "@angular/compiler";
 
 import { AdaptFilterHeaderRow } from "@adapttable/angular-aria/header-filters";
 import { standardFeatures } from "@adapttable/angular-aria/preset";
+import { rowActions } from "@adapttable/angular-aria/row-actions";
+import { rowPinning } from "@adapttable/angular-aria/row-pinning";
+import { selection } from "@adapttable/angular-aria/selection";
 import {
   provideServerRendering,
   renderApplication,
@@ -17,6 +20,7 @@ for (const test of serverSourceHydrationTests({
   Table: AdaptDataTable,
   FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
+  rowControls: { rowActions, rowPinning, selection },
   server: { renderApplication, provideServerRendering },
 }))
   it(test.name, test.run);

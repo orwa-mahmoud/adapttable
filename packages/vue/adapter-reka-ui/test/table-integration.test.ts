@@ -16,6 +16,7 @@ import { DataTable, type DataTableProps } from "../src";
 import { cards } from "../src/cards";
 import { rekaButton } from "../src/controls/basic";
 import { densityChooser } from "../src/density";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 
 interface Person {
@@ -35,6 +36,7 @@ const columns: readonly ColumnInput<Person>[] = [
 const defaults: DataTableProps<Person> = {
   data: people,
   columns,
+  features: [search()],
   rowKey: (row) => row.id,
   urlSync: false,
   forceMobile: false,
@@ -102,6 +104,7 @@ describe("Reka table over the packed binding", () => {
     const selectedIds = shallowRef<readonly string[]>([]);
     const { host } = fixture({
       features: [
+        search(),
         selection({
           selectedIds,
           onSelectionChange: changed,
@@ -124,7 +127,7 @@ describe("Reka table over the packed binding", () => {
   it("uses real Reka combobox targets on mobile and never wraps their portal roots in labels", async () => {
     const { host } = fixture({
       forceMobile: true,
-      features: [cards(), densityChooser()],
+      features: [search(), cards(), densityChooser()],
       dir: "rtl",
       classNames: { sortSelect: "custom-sort", rowsPerPage: "custom-limit" },
     });
@@ -160,7 +163,10 @@ describe("Reka table over the packed binding", () => {
   it("hydrates the complete table without mismatch warnings", async () => {
     const render = defineComponent({
       setup: () => () =>
-        h(DataTable<Person>, { ...defaults, features: [selection()] }),
+        h(DataTable<Person>, {
+          ...defaults,
+          features: [search(), selection()],
+        }),
     });
     const host = document.createElement("div");
     host.innerHTML = await renderToString(createSSRApp(render));

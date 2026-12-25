@@ -6,14 +6,12 @@ import {
   statesOnDemand,
   type TableChromeSlots,
 } from "@adapttable/vue/adapter";
-import { BInputGroup, BInputGroupText, BSpinner } from "bootstrap-vue-next";
+import { BSpinner } from "bootstrap-vue-next";
 import { h } from "vue";
 
 import { BvnLoadingState } from "./BvnLoadingState";
 import { bvnButton } from "./controls/button";
-import BvnInput from "./controls/BvnInput.vue";
 import BvnSelect from "./controls/BvnSelect.vue";
-import { bvnIcon } from "./controls/icon";
 import { BvnDesktopTable } from "./presentation/BvnDesktopTable";
 
 /** BootstrapVue Next's alert, loaded with the first failed load. */
@@ -27,64 +25,6 @@ export function bvnSurfaceControls<TRow>(
   controls: TableChromeSlots<TRow>
 ): DataTableSurfaceSlots<TRow> {
   return {
-    Search: ({ attrs, label, value, onChange, classNames }) => {
-      const inputAttrs = Object.fromEntries(
-        Object.entries(attrs).filter(
-          ([key]) => !["value", "type", "onInput"].includes(key)
-        )
-      );
-      return h(
-        "div",
-        {
-          "data-adapttable-part": "search-field",
-          class: classNames.searchWrapper,
-        },
-        h(
-          BInputGroup,
-          { size: "sm" },
-          {
-            // BootstrapVue Next's own input group holds the icon before the field.
-            prepend: () =>
-              h(
-                BInputGroupText,
-                { tag: "span" },
-                {
-                  default: () =>
-                    bvnIcon(
-                      {
-                        "aria-hidden": "true",
-                        "data-adapttable-part": "search-icon",
-                        class: classNames.searchIcon,
-                      },
-                      h(
-                        "svg",
-                        {
-                          viewBox: "0 0 24 24",
-                          width: "1em",
-                          height: "1em",
-                          fill: "none",
-                          stroke: "currentColor",
-                        },
-                        [
-                          h("circle", { cx: 10, cy: 10, r: 6 }),
-                          h("path", { d: "m15 15 5 5" }),
-                        ]
-                      )
-                    ),
-                }
-              ),
-            default: () =>
-              h(BvnInput, {
-                ...inputAttrs,
-                type: "search",
-                value,
-                "aria-label": label,
-                onChange,
-              }),
-          }
-        )
-      );
-    },
     ...pagerControls,
     Loading: (props) => h(BvnLoadingState, props),
     Desktop: (props) => h(BvnDesktopTable<TRow>, { ...props, controls }),

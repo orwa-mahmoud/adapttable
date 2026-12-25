@@ -110,6 +110,40 @@ it("drops the calls of a function that only warns, and the function with them", 
   assert.match(code, /size \* 2/);
 });
 
+it("drops a watcher made for a warning whole, with the warning inside it", async () => {
+  const sources = {
+    "/virtual/entry.ts": `
+      import { devWarn } from "./warn";
+      declare function devEffect(run: () => void): void;
+      export function setup(size: () => number): number {
+        devEffect(() => {
+          if (size() > 9) devWarn("too large");
+        });
+        return size() * 2;
+      }
+    `,
+    "/virtual/warn.ts": WARN,
+  };
+  const build = await Rolldown.rolldown({
+    input: "/virtual/entry.ts",
+    plugins: [
+      {
+        name: "sources",
+        resolveId: (id) => sourceId(id, sources),
+        load: (id) => sources[id] ?? null,
+      },
+      stripDevWarnings({
+        callee: isDevelopmentOnly,
+        include: (id) => id === "/virtual/entry.ts",
+      }),
+    ],
+  });
+  const { output } = await build.generate({ format: "esm" });
+  const { code } = output[0];
+  assert.doesNotMatch(code, /too large|devEffect/);
+  assert.match(code, /size\(\) \* 2/);
+});
+
 it("names the functions that only warn", () => {
   for (const name of ["devWarn", "devEffect", "useCardsWarning"])
     assert.equal(isDevelopmentOnly(name), true, name);

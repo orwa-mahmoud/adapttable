@@ -16,8 +16,6 @@ import {
 import { Box, chakra, Table, Text } from "@chakra-ui/react";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 
-import { Checkbox } from "./kitPrimitives";
-
 /**
  * Opaque background for sticky and pinned cells: Chakra's body background, so
  * scrolled columns never show through the pinned ones.
@@ -228,7 +226,6 @@ export const DesktopTable = /* @__PURE__ */ createDesktopTable<{
   Cell,
   HeaderCell,
   Foot,
-  Checkbox,
   SortLabel,
   usePaint,
   useChrome: (

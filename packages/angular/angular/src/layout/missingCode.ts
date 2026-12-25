@@ -11,15 +11,22 @@ import {
   type AssemblyFns,
   devWarn,
   missingFeature,
+  STATUS_BAR,
 } from "@adapttable/core/binding";
 
 type CodeName = keyof typeof FEATURE_IMPLEMENTATIONS;
 
 /** An option, and the code the table draws it with. */
-const OPTIONS: readonly (readonly [option: string, code: CodeName])[] = [
+const OPTIONS: readonly (readonly [
+  option: string,
+  code: CodeName,
+  factory?: string,
+])[] = [
   ["filters", "filtersView"],
   ["headerFilters", "filtersView"],
   ["resizableColumns", "columnLayout"],
+  ["renderRowDetail", "rowDetailModel", "rowDetail"],
+  ["nestedTable", "rowDetailModel"],
 ];
 
 /**
@@ -59,10 +66,10 @@ export function warnMissingCode(
         feature.implementations?.[FEATURE_IMPLEMENTATIONS[name].id] !==
         undefined
     );
-  for (const [option, code] of OPTIONS) {
+  for (const [option, code, factory = option] of OPTIONS) {
     if (options[option] && !brought(code)) {
       devWarn(
-        `a feature sets "${option}" and brings no code to draw it. Compose ${option}() from the kit, or set it with feature(id, { ${option} }).`
+        `a feature sets "${option}" and brings no code to draw it. Compose ${factory}() from the kit, or set it with feature(id, { ${option} }).`
       );
     }
   }
@@ -71,6 +78,15 @@ export function warnMissingCode(
   for (const [code, model] of MODELS) {
     if (brought(code) && !brought(model)) warnFiledByHand(code);
   }
+  if (
+    features.some((feature) =>
+      feature.renders?.some((render) => render.slot.id === STATUS_BAR.id)
+    ) &&
+    !brought("statusStrip")
+  )
+    devWarn(
+      "a feature fills the status strip and brings no figures or notices to draw in it. Extend statusBar() or selectionStats() from the kit's `/status-bar` or `/selection-stats` entry."
+    );
   warnWithoutWiring(features);
 }
 

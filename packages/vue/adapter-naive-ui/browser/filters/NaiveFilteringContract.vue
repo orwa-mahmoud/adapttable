@@ -18,6 +18,7 @@ import { cards } from "../../src/cards";
 import { densityChooser } from "../../src/density";
 import { filters } from "../../src/filters";
 import { headerFilters } from "../../src/header-filters";
+import { search } from "../../src/search";
 import { selection } from "../../src/selection";
 
 const query = new URLSearchParams(window.location.search);
@@ -52,6 +53,7 @@ const columns: readonly ColumnDef<Order>[] = [
   },
 ];
 const features = [
+  search(),
   cards(),
   filters<Order>(
     [

@@ -9,7 +9,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createAdapterCardsFeature } from "../adapterFeatures/cards";
 import { createAdapterSearchFeature } from "../adapterFeatures/search";
 import type { ColumnDef } from "../columnDef";
-import { selection } from "../features/factories";
 import { useTableFeatures } from "../features/featureHost";
 import { FeatureProviders, FeatureSlot } from "../features/providers";
 import { useFrontendData } from "../source/useFrontendData";
@@ -19,6 +18,7 @@ import {
   type KitCardsLook,
   type KitMobileCards,
 } from "./mobileCards";
+import { selection } from "./nativeKit.test-utils";
 import { SEARCH_FIELD } from "./searchRegion";
 import {
   type KitTable,

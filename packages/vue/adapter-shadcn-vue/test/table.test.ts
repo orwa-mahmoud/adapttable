@@ -18,6 +18,7 @@ import { renderToString } from "vue/server-renderer";
 import { DataTable, type DataTableProps } from "../src";
 import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 interface Row {
   id: string;
@@ -36,6 +37,7 @@ const columns: readonly ColumnDef<Row>[] = [
 const base: DataTableProps<Row> = {
   data,
   columns,
+  features: [search()],
   rowKey: (row) => row.id,
   urlSync: false,
   forceMobile: false,
@@ -69,8 +71,9 @@ describe("shadcn-vue table surface", () => {
       h(
         DataTable<Row>,
         {
-          features: [selection()],
           ...base,
+          features: [search(), selection()],
+
           id: "people",
           classNames: {
             root: "host-root",
@@ -146,6 +149,7 @@ describe("shadcn-vue table surface", () => {
       h(DataTable<Row>, {
         ...base,
         features: [
+          search(),
           selection({
             selectedIds: selected,
             onSelectionChange: update,
@@ -216,8 +220,9 @@ describe("shadcn-vue table surface", () => {
   it("renders real RTL cards, semantic field pairs, selections and sort control", async () => {
     const root = mount(() =>
       h(DataTable<Row>, {
-        features: [cards(), selection()],
         ...base,
+        features: [search(), cards(), selection()],
+
         forceMobile: true,
         dir: "rtl",
       })
@@ -248,7 +253,7 @@ describe("shadcn-vue table surface", () => {
       h(DataTable<Row>, {
         ...base,
         density: density.value,
-        features: [densityChooser()],
+        features: [search(), densityChooser()],
         "onUpdate:density": update,
       })
     );
@@ -275,7 +280,7 @@ describe("shadcn-vue table surface", () => {
       const props = shallowRef<DataTableProps<Row>>({
         ...base,
         data: [],
-        features: [cards()],
+        features: [search(), cards()],
         forceMobile,
         isLoading: true,
         skeletonRows: 2,
@@ -291,7 +296,7 @@ describe("shadcn-vue table surface", () => {
       ).toHaveLength(2);
       props.value = {
         ...base,
-        features: [cards()],
+        features: [search(), cards()],
         forceMobile,
         isFetching: true,
       };

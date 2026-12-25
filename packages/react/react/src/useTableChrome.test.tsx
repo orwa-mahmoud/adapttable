@@ -648,22 +648,24 @@ describe("useTableChrome", () => {
   it("controlled selection: change requests go to the handler, state stays put", () => {
     const onSelectionChange = vi.fn();
     const adapter = createMemoryAdapter("");
-    const { result } = renderHook(() => {
-      const source = useFrontendData<Row>({
-        data: ROWS,
-        urlAdapter: adapter,
-        columns,
-        paginationMode: "paged",
-      });
-      return useTableChrome<Row>({
-        source,
-        columns,
-        rowKey: (r) => r.id,
-        bulkActions: [{ key: "del", label: "Delete", onClick: vi.fn() }],
-        selectedIds: ["a"],
-        onSelectionChange,
-      });
-    });
+    const { result } = renderLiveChrome<Row>(
+      [bulkActions([{ key: "del", label: "Delete", onClick: vi.fn() }])],
+      () => {
+        const source = useFrontendData<Row>({
+          data: ROWS,
+          urlAdapter: adapter,
+          columns,
+          paginationMode: "paged",
+        });
+        return {
+          source,
+          columns,
+          rowKey: (r) => r.id,
+          selectedIds: ["a"],
+          onSelectionChange,
+        };
+      }
+    );
     // The controlled value is authoritative — and there is NO observer
     // mount fire in controlled mode (the parent already owns the state).
     expect(result.current.table.selection?.isSelected("a")).toBe(true);
@@ -679,22 +681,24 @@ describe("useTableChrome", () => {
   it("starts from defaultSelectedIds beside bulk actions and reports those rows", () => {
     const onSelectionChange = vi.fn<(ids: string[]) => void>();
     const adapter = createMemoryAdapter("");
-    const { result } = renderHook(() => {
-      const source = useFrontendData<Row>({
-        data: ROWS,
-        urlAdapter: adapter,
-        columns,
-        paginationMode: "paged",
-      });
-      return useTableChrome<Row>({
-        source,
-        columns,
-        rowKey: (r) => r.id,
-        bulkActions: [{ key: "del", label: "Delete", onClick: vi.fn() }],
-        defaultSelectedIds: ["a"],
-        onSelectionChange,
-      });
-    });
+    const { result } = renderLiveChrome<Row>(
+      [bulkActions([{ key: "del", label: "Delete", onClick: vi.fn() }])],
+      () => {
+        const source = useFrontendData<Row>({
+          data: ROWS,
+          urlAdapter: adapter,
+          columns,
+          paginationMode: "paged",
+        });
+        return {
+          source,
+          columns,
+          rowKey: (r) => r.id,
+          defaultSelectedIds: ["a"],
+          onSelectionChange,
+        };
+      }
+    );
     expect(result.current.table.selection?.isSelected("a")).toBe(true);
     expect(result.current.table.selection?.selectedCount).toBe(1);
     // One report on mount, and it names the row that starts selected.
@@ -723,8 +727,7 @@ describe("useTableChrome", () => {
     expect(result.current.table.selection?.isSelected("a")).toBe(true);
     expect(onSelectionChange).not.toHaveBeenCalled();
 
-    // The base chrome and the composed selection both watch the result set;
-    // the host hears one request between them.
+    // One request, however many features select rows.
     act(() => result.current.table.source.setSearch("zzz"));
     expect(onSelectionChange.mock.calls).toEqual([[[]]]);
   });
@@ -732,21 +735,23 @@ describe("useTableChrome", () => {
   it("uncontrolled selection: the automatic reset notifies the observer", () => {
     const received: string[][] = [];
     const adapter = createMemoryAdapter("");
-    const { result } = renderHook(() => {
-      const source = useFrontendData<Row>({
-        data: ROWS,
-        urlAdapter: adapter,
-        columns,
-        paginationMode: "paged",
-      });
-      return useTableChrome<Row>({
-        source,
-        columns,
-        rowKey: (r) => r.id,
-        bulkActions: [{ key: "del", label: "Delete", onClick: vi.fn() }],
-        onSelectionChange: (ids) => received.push(ids),
-      });
-    });
+    const { result } = renderLiveChrome<Row>(
+      [bulkActions([{ key: "del", label: "Delete", onClick: vi.fn() }])],
+      () => {
+        const source = useFrontendData<Row>({
+          data: ROWS,
+          urlAdapter: adapter,
+          columns,
+          paginationMode: "paged",
+        });
+        return {
+          source,
+          columns,
+          rowKey: (r) => r.id,
+          onSelectionChange: (ids) => received.push(ids),
+        };
+      }
+    );
     act(() => result.current.table.selection?.toggle("a"));
     expect(received.at(-1)).toEqual(["a"]);
     // The designed resetKey behavior: a search change empties the
@@ -762,31 +767,34 @@ describe("useTableChrome", () => {
     const adapter = createMemoryAdapter("");
     const renders = { count: 0 };
     const received: string[][] = [];
-    const { result } = renderHook(() => {
-      renders.count += 1;
-      // Fail fast (instead of starving the runner) if the loop returns.
-      if (renders.count > 50) {
-        throw new Error("selection observer feedback loop");
+    let stored: readonly string[] = [];
+    const { result } = renderLiveChrome<Row>(
+      [bulkActions([{ key: "del", label: "Delete", onClick: vi.fn() }])],
+      () => {
+        renders.count += 1;
+        // Fail fast (instead of starving the runner) if the loop returns.
+        if (renders.count > 50) {
+          throw new Error("selection observer feedback loop");
+        }
+        const [ids, setIds] = useState<readonly string[]>([]);
+        const source = useFrontendData<Row>({
+          data: ROWS,
+          urlAdapter: adapter,
+          columns,
+          paginationMode: "paged",
+        });
+        stored = ids;
+        return {
+          source,
+          columns,
+          rowKey: (r) => r.id,
+          onSelectionChange: (next) => {
+            received.push(next);
+            setIds(next);
+          },
+        };
       }
-      const [ids, setIds] = useState<readonly string[]>([]);
-      const source = useFrontendData<Row>({
-        data: ROWS,
-        urlAdapter: adapter,
-        columns,
-        paginationMode: "paged",
-      });
-      const chrome = useTableChrome<Row>({
-        source,
-        columns,
-        rowKey: (r) => r.id,
-        bulkActions: [{ key: "del", label: "Delete", onClick: vi.fn() }],
-        onSelectionChange: (next) => {
-          received.push(next);
-          setIds(next);
-        },
-      });
-      return { chrome, ids };
-    });
+    );
 
     // Mount: the documented single fire with the empty selection, and no
     // feedback loop (initial render + the setIds([]) commit).
@@ -795,9 +803,9 @@ describe("useTableChrome", () => {
 
     // One real selection change notifies exactly once more.
     const mounted = renders.count;
-    act(() => result.current.chrome.table.selection?.toggle("a"));
+    act(() => result.current.table.selection?.toggle("a"));
     expect(received).toEqual([[], ["a"]]);
-    expect(result.current.ids).toEqual(["a"]);
+    expect(stored).toEqual(["a"]);
     // toggle commit + setIds re-render — never an unbounded cascade.
     expect(renders.count - mounted).toBeLessThanOrEqual(2);
   });

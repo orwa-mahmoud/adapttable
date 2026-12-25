@@ -25,6 +25,7 @@ import { createTableEngine } from "@adapttable/core/engine";
 
 import { withFeatureCode } from "../featureCode";
 import { withFrontendRowModel } from "../source/rowModel";
+import { withFeatureNotices } from "./featureNotices";
 import { type GroupingExtras } from "./groupingExtras";
 
 export type { GroupingExtras } from "./groupingExtras";
@@ -52,7 +53,7 @@ export function withGrouping<
     withFeatureCode(
       withFeatureCode(
         withFeatureCode(
-          withFrontendRowModel(feature, createTableEngine),
+          withFrontendRowModel(withFeatureNotices(feature), createTableEngine),
           FEATURE_IMPLEMENTATIONS.grouping,
           GROUPING_IMPLEMENTATION
         ),

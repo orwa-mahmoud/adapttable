@@ -3,6 +3,9 @@ import "@angular/compiler";
 
 import { AdaptFilterHeaderRow } from "@adapttable/ng-zorro/header-filters";
 import { standardFeatures } from "@adapttable/ng-zorro/preset";
+import { rowActions } from "@adapttable/ng-zorro/row-actions";
+import { rowPinning } from "@adapttable/ng-zorro/row-pinning";
+import { selection } from "@adapttable/ng-zorro/selection";
 import {
   provideServerRendering,
   renderApplication,
@@ -17,6 +20,7 @@ for (const test of serverSourceHydrationTests({
   Table: AdaptDataTable,
   FilterRow: AdaptFilterHeaderRow,
   features: () => standardFeatures({ filters: [] }),
+  rowControls: { rowActions, rowPinning, selection },
   server: { renderApplication, provideServerRendering },
 }))
   it(test.name, test.run);

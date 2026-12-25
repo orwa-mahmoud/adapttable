@@ -7,6 +7,7 @@ import { createApp, h, nextTick, shallowRef, type VNodeChild } from "vue";
 import { DataTable, type DataTableProps } from "../src";
 import { cards } from "../src/cards";
 import { densityChooser } from "../src/density";
+import { search } from "../src/search";
 import { selection } from "../src/selection";
 interface Row {
   id: string;
@@ -38,6 +39,7 @@ async function fixture(
   const props = shallowRef<DataTableProps<Row>>({
     data: rows,
     columns,
+    features: [search()],
     rowKey: (row) => row.id,
     urlSync: false,
     forceMobile: false,
@@ -69,7 +71,7 @@ describe("Nuxt UI table surface prototype", () => {
   it("renders one scroll owner and real Nuxt controls over the shared model", async () => {
     const view = await fixture({
       tableLabel: "People",
-      features: [selection(), densityChooser()],
+      features: [search(), selection(), densityChooser()],
       classNames: {
         table: "table-paint",
         th: "header-paint",
@@ -122,6 +124,7 @@ describe("Nuxt UI table surface prototype", () => {
     const selectedIds = shallowRef<readonly string[]>([]);
     const view = await fixture({
       features: [
+        search(),
         selection({
           selectedIds,
           onSelectionChange: select,
@@ -146,6 +149,7 @@ describe("Nuxt UI table surface prototype", () => {
     const view = await fixture({
       dir: "rtl",
       features: [
+        search(),
         densityChooser(),
         cellSpan<Row>(({ row, column }) =>
           row.id === "a" && column.key === "team" ? { rowSpan: 2 } : undefined
@@ -190,7 +194,7 @@ describe("Nuxt UI table surface prototype", () => {
         data: [],
         isLoading: true,
         skeletonRows: 3,
-        features: [cards()],
+        features: [search(), cards()],
         forceMobile,
         classNames: { loadingLine: "loading-paint" },
       });
@@ -208,7 +212,12 @@ describe("Nuxt UI table surface prototype", () => {
         "status"
       );
       const replacement = await fixture(
-        { data: [], isLoading: true, features: [cards()], forceMobile },
+        {
+          data: [],
+          isLoading: true,
+          features: [search(), cards()],
+          forceMobile,
+        },
         {},
         { loading: () => h("p", "Custom loading") }
       );

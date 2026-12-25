@@ -11,6 +11,7 @@ import { naiveSelect } from "../src/controls/select";
 import { filters } from "../src/filters";
 import { NaiveFilterSurface } from "../src/filters/NaiveFilterSurface";
 import { headerFilters } from "../src/header-filters";
+import { search } from "../src/search";
 
 interface Row {
   id: string;
@@ -26,6 +27,7 @@ export function filterHydrationTable(
   mobile: boolean
 ) {
   const features = [
+    search(),
     filters<Row>(
       [
         {

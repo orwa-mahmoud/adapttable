@@ -19,7 +19,6 @@ import { AdaptAttrs } from "../attrs";
 import { AdaptCell } from "../cell";
 import { AdaptExtraRowContent } from "../rows/extraRowContent";
 import { AdaptSlot } from "../slots";
-import { AdaptRowDetail } from "../tree/nestedTable";
 import { AdaptMobileCardsModel } from "./mobileCardsModel";
 
 /**
@@ -55,7 +54,6 @@ export interface AdaptMobileSlots {
     AdaptAttrs,
     AdaptCell,
     AdaptExtraRowContent,
-    AdaptRowDetail,
     AdaptSlot,
     NgComponentOutlet,
     NgTemplateOutlet,
