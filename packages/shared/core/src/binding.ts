@@ -921,6 +921,7 @@ export {
   type DesktopBodySlotsInput,
   desktopEdgeBodyStyle,
   desktopEdgeHeadStyle,
+  desktopFlatBodySlots,
   desktopHeadCellStyle,
   desktopHeaderLeaf,
   type DesktopHeaderLeafContext,
