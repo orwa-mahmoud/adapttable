@@ -548,6 +548,71 @@ describe("Naive table surfaces over the real binding", () => {
     }
   );
 
+  it("leaves the row menu on Tab past either end, back to its button", async () => {
+    const { host } = mount(() =>
+      h(DataTable<Person>, {
+        data: people,
+        columns,
+        rowKey: (row: Person) => row.id,
+        urlSync: false,
+        forceMobile: false,
+        rowActionsLayout: "menu",
+        features: [
+          rowActions<Person>([
+            { key: "open", label: "Open", onClick: vi.fn() },
+            { key: "share", label: "Share", onClick: vi.fn() },
+            {
+              key: "archive",
+              label: "Archive",
+              onClick: vi.fn(),
+              isDisabled: () => true,
+            },
+          ]),
+        ],
+      })
+    );
+    await tick();
+    const trigger = find<HTMLButtonElement>(host, part("row-actions-trigger"));
+    const openMenu = async () => {
+      trigger.click();
+      await tick();
+      return vi.waitFor(() => {
+        const items = [
+          ...find(
+            document.body,
+            part("row-actions-menu")
+          ).querySelectorAll<HTMLButtonElement>(part("action-button")),
+        ];
+        expect(items).toHaveLength(3);
+        return items;
+      });
+    };
+    const tab = async (from: Element | undefined, shiftKey: boolean) => {
+      const event = new KeyboardEvent("keydown", {
+        key: "Tab",
+        shiftKey,
+        bubbles: true,
+        cancelable: true,
+      });
+      from?.dispatchEvent(event);
+      await tick();
+      return event.defaultPrevented;
+    };
+    const expanded = () => trigger.getAttribute("aria-expanded");
+    let [first, last] = await openMenu();
+    // From one action to the next, Tab is the browser's.
+    expect(await tab(first, false)).toBe(false);
+    expect(expanded()).toBe("true");
+    // The action after it is disabled, so this one is the last to reach.
+    expect(await tab(last, false)).toBe(true);
+    expect(expanded()).toBe("false");
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+    [first, last] = await openMenu();
+    expect(await tab(last, true)).toBe(false);
+    expect(await tab(first, true)).toBe(true);
+    expect(expanded()).toBe("false");
+  });
+
   it.each([false, true])(
     "paints decorative skeletons in the kit's table and cards, mobile=%s",
     async (mobile) => {

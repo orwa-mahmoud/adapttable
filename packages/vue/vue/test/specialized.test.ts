@@ -1,4 +1,4 @@
-import { createMemoryAdapter } from "@adapttable/core";
+import { createMemoryAdapter, REORDER_COLUMN_KEY } from "@adapttable/core";
 import { slotRender } from "@adapttable/core/binding";
 import { resolveLabels } from "@adapttable/core/locale";
 import { describe, expect, it, vi } from "vitest";
@@ -14,6 +14,7 @@ import {
 } from "vue";
 
 import { PivotPanelChrome, type PivotPanelSlots } from "../src/adapter";
+import { columnLayout } from "../src/features/headlessFactories";
 import { extendFeature } from "../src/features/tableFeature";
 import {
   buildFormulaColumns,
@@ -583,6 +584,45 @@ describe("reorder and final body windows", () => {
     expect(
       railCellAttrs(shell.desktop.value, "selection", true, {})
     ).not.toHaveProperty("aria-label");
+    scope.stop();
+  });
+  it("draws no reorder column once the reader has hidden it", () => {
+    const hidden = shallowRef<string[]>([]);
+    const scope = effectScope();
+    const shell = required(
+      scope.run(() =>
+        useDataTableShell(() => ({
+          data: rows,
+          rowKey: (row: (typeof rows)[number]) => row.id,
+          columns: [{ key: "score" }],
+          columnLayout: {
+            hidden: hidden.value,
+            pinned: {},
+            order: [],
+            widths: {},
+          },
+          features: [
+            columnLayout(),
+            extendFeature(
+              rowReorder<(typeof rows)[number]>(() => undefined),
+              [
+                slotRender(
+                  rowReorderControlKey<(typeof rows)[number]>(),
+                  () => "grip"
+                ),
+              ]
+            ),
+          ],
+          urlSync: false,
+        }))
+      )
+    );
+    const model = () => shell.desktop.value;
+    expect(model().reorderLabel).toBeTruthy();
+    expect(model().rows[0]?.reorder?.(false)).toBe("grip");
+    hidden.value = [REORDER_COLUMN_KEY];
+    expect(model().reorderLabel).toBeUndefined();
+    expect(model().rows[0]?.reorder).toBeUndefined();
     scope.stop();
   });
   it("preserves structural boundaries and pinned rows around the window", () => {

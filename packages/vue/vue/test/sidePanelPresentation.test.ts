@@ -5,6 +5,7 @@ import { createApp, h, nextTick, shallowRef } from "vue";
 import type { SidePanelControlModel } from "../src/actions/contracts";
 import {
   SidePanelChrome,
+  SidePanelLayoutChrome,
   type SidePanelPresentation,
   type SidePanelPresentationProps,
   type SidePanelSlots,
@@ -185,4 +186,97 @@ it("keeps the existing required generic controls when no presentation is supplie
     })
   );
   expect(change).toHaveBeenCalledExactlyOnceWith("b");
+});
+
+it("closes on Escape from a tab without telling what is around the panel", async () => {
+  const change = vi.fn();
+  const outside = vi.fn();
+  document.body.addEventListener("keydown", outside);
+  stops.push(() => document.body.removeEventListener("keydown", outside));
+  const { host } = mount(() =>
+    h(SidePanelChrome, {
+      model: { panels, open: "a", onOpenChange: change },
+      slots,
+      labels: currentLabels,
+      dir: "ltr",
+    })
+  );
+  await nextTick();
+  const tab = host.querySelector<HTMLElement>('[role="tab"]')!;
+  tab.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+  );
+  expect(change).toHaveBeenCalledExactlyOnceWith(null);
+  expect(outside).not.toHaveBeenCalled();
+});
+it("leaves a key that a host's tab has used alone", async () => {
+  const change = vi.fn();
+  const { host } = mount(() =>
+    h(SidePanelChrome, {
+      model: { panels, open: "a", onOpenChange: change },
+      slots,
+      labels: currentLabels,
+      dir: "ltr",
+    })
+  );
+  await nextTick();
+  for (const target of ['[role="tab"]', '[role="tabpanel"]']) {
+    const event = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    event.preventDefault();
+    host.querySelector(target)?.dispatchEvent(event);
+  }
+  expect(change).not.toHaveBeenCalled();
+});
+it("names the control a kit's side panel is missing", async () => {
+  const failed = vi.fn();
+  const host = document.createElement("div");
+  const incomplete = { ...slots };
+  Reflect.deleteProperty(incomplete, "Close");
+  const app = createApp({
+    render: () =>
+      h(SidePanelChrome, {
+        model: { panels, open: "a", onOpenChange: vi.fn() },
+        slots: incomplete,
+        labels: currentLabels,
+        dir: "ltr",
+      }),
+  });
+  app.config.errorHandler = failed;
+  app.mount(host);
+  stops.push(() => app.unmount());
+  await nextTick();
+  expect(String(failed.mock.calls[0]?.[0])).toContain(
+    "requires the Close control slot"
+  );
+});
+it("stands on the side it is given, under the table on a phone, and leaves no box when closed", async () => {
+  const layout = shallowRef<{
+    open: boolean;
+    side?: "start" | "end";
+    mobile?: boolean;
+  }>({ open: true, side: "end" });
+  const { host } = mount(() =>
+    h(
+      SidePanelLayoutChrome,
+      { ...layout.value, panel: () => h("aside", "Panel") },
+      { default: () => h("main", "Table") }
+    )
+  );
+  const region = () =>
+    host.querySelector<HTMLElement>('[data-adapttable-part="table-region"]');
+  expect(region()?.style.flexDirection).toBe("row");
+  layout.value = { open: true, side: "start" };
+  await nextTick();
+  expect(region()?.style.flexDirection).toBe("row-reverse");
+  layout.value = { open: true, side: "start", mobile: true };
+  await nextTick();
+  expect(region()?.style.flexDirection).toBe("column");
+  layout.value = { open: false };
+  await nextTick();
+  expect(region()).toBeNull();
+  expect(host.textContent).toBe("Table");
 });

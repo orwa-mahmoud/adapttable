@@ -90,6 +90,40 @@ describe("Vuestic UI menu keyboard", () => {
     expect(second).not.toHaveBeenCalled();
   });
 
+  it("closes the row menu on Escape at its button and on a press elsewhere", async () => {
+    const { root } = mount(() =>
+      h(DataTable<Row>, {
+        ...base,
+        rowActionsLayout: "menu",
+        features: [
+          rowActions<Row>([{ key: "one", label: "First", onClick: vi.fn() }]),
+        ],
+      })
+    );
+    await tick();
+    const outer = vi.fn();
+    root.addEventListener("keydown", outer);
+    const trigger = node<HTMLButtonElement>(root, part("row-actions-trigger"));
+    const expanded = () => trigger.getAttribute("aria-expanded");
+    trigger.click();
+    await tick();
+    expect(expanded()).toBe("true");
+    trigger.focus();
+    expect(key(trigger, "Escape").defaultPrevented).toBe(true);
+    await tick();
+    expect(expanded()).toBe("false");
+    // A panel around the table keeps its own Escape for the next one.
+    expect(outer).not.toHaveBeenCalled();
+    key(trigger, "Escape");
+    expect(outer).toHaveBeenCalledOnce();
+    trigger.click();
+    await tick();
+    expect(expanded()).toBe("true");
+    document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    await tick();
+    expect(expanded()).toBe("false");
+  });
+
   it("holds Tab inside a modal filter drawer", async () => {
     const { root } = mount(() =>
       h(DataTable<Row>, {

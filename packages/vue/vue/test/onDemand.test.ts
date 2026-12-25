@@ -156,6 +156,28 @@ describe("a field on demand", () => {
     expect(mount(field).querySelector(".picker")).not.toBeNull();
   });
 
+  it("tells an editor around it of no blur when the browser reports the swap as one", async () => {
+    const { part, blurred, field } = fixture();
+    const root = mount(field);
+    const native = get<HTMLInputElement>(root, "input");
+    native.focus();
+    // Chrome blurs a focused field as it is taken off the page.
+    const parent = native.parentElement!;
+    const remove = parent.removeChild.bind(parent);
+    parent.removeChild = <T extends Node>(child: T): T => {
+      native.dispatchEvent(new FocusEvent("blur"));
+      native.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+      return remove(child);
+    };
+    await part.arrive(picker);
+    const drawn = get<HTMLInputElement>(root, ".picker input");
+    expect(document.activeElement).toBe(drawn);
+    expect(blurred).not.toHaveBeenCalled();
+    // The picker's own blur is told again.
+    drawn.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    expect(blurred).toHaveBeenCalled();
+  });
+
   it("waits for the reader who is typing in it", async () => {
     const { part, field } = fixture();
     const root = mount(field);
@@ -287,6 +309,7 @@ describe("a hint on demand", () => {
     ]) {
       button.dispatchEvent(new MouseEvent("pointerenter"));
       await turn();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" }));
       expect(root.querySelector('[role="tooltip"]')).not.toBeNull();
       close();
       await turn();
@@ -306,6 +329,65 @@ describe("a hint on demand", () => {
     await lost.fail();
     await turn();
     expect(other.title).toBe("Save");
+  });
+});
+
+describe("who a hint opens for", () => {
+  const tip = defineComponent({
+    props: ["text", "anchor", "open", "onClose"],
+    setup: (props: ControlHintTipProps) => () =>
+      props.open ? h("span", { role: "tooltip" }, props.text) : null,
+  });
+  const turn = () => new Promise((resolve) => setTimeout(resolve, 5));
+  async function hinted() {
+    const part = module<Component>();
+    const withHint = hintsOnDemand(part.load);
+    const root = mount(() =>
+      withHint({ text: "Save", name: "Save" }, (attrs) => h("button", attrs))
+    );
+    const button = get<HTMLButtonElement>(root, "button");
+    /** Focuses the button by the keyboard, or by a press. */
+    const focusBy = (keyboard: boolean) => {
+      vi.spyOn(button, "matches").mockReturnValue(keyboard);
+      button.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    };
+    return { part, root, button, focusBy };
+  }
+
+  it("the keyboard's focus, and not the focus a press leaves", async () => {
+    const { part, root, focusBy } = await hinted();
+    focusBy(false);
+    expect(part.load).toHaveBeenCalledOnce();
+    await part.arrive(tip);
+    await turn();
+    expect(root.querySelector('[role="tooltip"]')).toBeNull();
+    focusBy(true);
+    await turn();
+    expect(get(root, '[role="tooltip"]').textContent).toBe("Save");
+  });
+
+  it("a pointer that hovers, and not a finger", async () => {
+    const { part, root, button } = await hinted();
+    const touch = new MouseEvent("pointerenter");
+    Object.defineProperty(touch, "pointerType", { value: "touch" });
+    button.dispatchEvent(touch);
+    await turn();
+    expect(part.load).not.toHaveBeenCalled();
+    expect(root.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  it("nothing on a control without a hint", () => {
+    const part = module<Component>();
+    const withHint = hintsOnDemand(part.load);
+    const root = mount(() =>
+      withHint({ text: undefined, name: "Save" }, (attrs) =>
+        h("button", attrs, "Save")
+      )
+    );
+    const button = get<HTMLButtonElement>(root, "button");
+    button.dispatchEvent(new MouseEvent("pointerenter"));
+    expect(button.hasAttribute("title")).toBe(false);
+    expect(part.load).not.toHaveBeenCalled();
   });
 });
 
@@ -354,6 +436,55 @@ describe("a surface state on demand", () => {
     const next = mount(() => states.Error(failure(retry)));
     expect(next.querySelector(".kit-alert")).not.toBeNull();
     expect(get(next, '[role="alert"]').hasAttribute("aria-live")).toBe(false);
+  });
+
+  it("keeps the plain button under a reader who has reached it", async () => {
+    const part = module<KitSurfaceStates>();
+    const states = statesOnDemand(part.load, button);
+    const root = mount(() => states.Error(failure(vi.fn())));
+    const retry = get(root, ".retry");
+    retry.focus();
+    await part.arrive(kit);
+    expect(document.activeElement).toBe(retry);
+    expect(root.querySelector(".kit-alert")).toBeNull();
+  });
+
+  it("draws an empty table and a refresh plain, then as the kit does", async () => {
+    const part = module<KitSurfaceStates>();
+    const states = statesOnDemand(part.load, button);
+    const clear = vi.fn();
+    const root = mount(() => [
+      states.Empty({
+        attrs: { role: "status", class: "empty" },
+        message: "No match",
+        clear: { attrs: { class: "clear", onClick: clear }, label: "Clear" },
+      }),
+      states.Refreshing({
+        attrs: { role: "status", class: "refresh" },
+        label: "Loading",
+      }),
+    ]);
+    expect(get(root, ".empty").textContent).toBe("No matchClear");
+    get(root, ".clear").click();
+    expect(clear).toHaveBeenCalledOnce();
+    expect(get(root, ".refresh").textContent).toBe("Loading");
+    // A kit without a refresh line of its own keeps the plain one.
+    await part.arrive({
+      Empty: ({ message }) => h("em", message),
+    });
+    expect(get(root, ".empty em").textContent).toBe("No match");
+    expect(get(root, ".refresh").textContent).toBe("Loading");
+    expect(part.load).toHaveBeenCalledOnce();
+  });
+
+  it("draws a refresh with the kit's own line", async () => {
+    const part = module<KitSurfaceStates>();
+    const states = statesOnDemand(part.load, button);
+    const root = mount(() =>
+      states.Refreshing({ attrs: { class: "refresh" }, label: "Loading" })
+    );
+    await part.arrive({ Refreshing: ({ label }) => h("progress", label) });
+    expect(get(root, ".refresh progress").textContent).toBe("Loading");
   });
 
   it("stays plain when the kit's control does not load", async () => {

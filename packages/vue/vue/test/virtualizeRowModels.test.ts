@@ -4,13 +4,16 @@
  * inventory), but row attributes, styles and cells are built per drawn row,
  * and only for the surface the reader is on.
  */
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
+
 import { afterEach, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 
 import { rowAppearance } from "../src/features/headlessFactories";
 import { tree } from "../src/features/tree";
 import type { TableBodySlot, TableRowModel } from "../src/layout/tableModels";
-import { virtualize } from "../src/specialized/virtualize";
+import { virtualize, windowBodySlots } from "../src/specialized/virtualize";
 import { useDataTableShell } from "../src/useDataTableShell";
 
 interface Row {
@@ -284,4 +287,113 @@ it("numbers a windowed tree's rows in the order they are drawn", async () => {
   } finally {
     scope.stop();
   }
+});
+
+it("loads the next page once the last loaded row is drawn", async () => {
+  const { root, box } = scrollBox();
+  const scope = effectScope();
+  try {
+    const shell = scope.run(() =>
+      useDataTableShell({
+        data: Array.from({ length: 100 }, (_, index) => ({
+          id: String(index),
+        })),
+        columns: [{ key: "id" }],
+        rowKey: (row: Row) => row.id,
+        urlSync: false,
+        defaults: { limit: 30 },
+        paginationMode: "infinite",
+        features: [virtualize({ maxHeight: 400, estimateRowSize: 40 })],
+      })
+    )!;
+    shell.setSurface({ rootElement: () => root, scrollElement: () => box });
+    await settle();
+    expect(shell.bodyWindow.value?.logicalRows).toHaveLength(30);
+
+    box.scrollTop = 800;
+    box.dispatchEvent(new Event("scroll"));
+    await settle();
+    expect(shell.bodyWindow.value?.logicalRows).toHaveLength(60);
+    // The new rows wait below: one end asks for one page.
+    await settle();
+    expect(shell.bodyWindow.value?.logicalRows).toHaveLength(60);
+  } finally {
+    scope.stop();
+  }
+});
+
+it("scrolls a phone's list to a card that is not drawn yet", async () => {
+  const { root, box } = scrollBox();
+  Object.defineProperties(box, {
+    clientHeight: { value: 400 },
+    scrollHeight: { value: 20_000 },
+  });
+  box.scrollTo = (options?: ScrollToOptions | number) => {
+    if (typeof options !== "object") return;
+    box.scrollTop = options.top ?? 0;
+    box.dispatchEvent(new Event("scroll"));
+  };
+  const scope = effectScope();
+  try {
+    const shell = scope.run(() =>
+      useDataTableShell({
+        data: Array.from({ length: 200 }, (_, index) => ({
+          id: String(index),
+        })),
+        columns: [{ key: "id" }],
+        rowKey: (row: Row) => row.id,
+        urlSync: false,
+        forceMobile: true,
+        defaults: { limit: 200 },
+        paginationMode: "infinite",
+        features: [virtualize({ maxHeight: 400, estimateCardSize: 100 })],
+      })
+    )!;
+    shell.setSurface({ rootElement: () => root, scrollElement: () => box });
+    await settle();
+    const drawn = () =>
+      drawnRows(shell.mobile.value.bodySlots).map((row) => row.key);
+    expect(drawn()).toContain("0");
+    expect(drawn()).not.toContain("150");
+    shell.bodyWindow.value?.scrollToRow("150");
+    await vi.waitFor(() => expect(drawn()).toContain("150"));
+    expect(drawn()).not.toContain("0");
+  } finally {
+    scope.stop();
+  }
+});
+
+it("lets go of the rows that are not drawn", async () => {
+  setFlagsFromString("--expose_gc");
+  const collect = runInNewContext("gc") as () => void;
+  /** Draws two rows of a long list, and forgets the list. */
+  function drawTwo() {
+    const slots = Array.from({ length: 500 }, (_, index) => {
+      const key = String(index);
+      return {
+        kind: "row",
+        key,
+        wiring: { key, row: { id: key }, index, attrs: {}, cells: [] },
+      } satisfies TableBodySlot<Row>;
+    });
+    const drawn = drawnRows(
+      windowBodySlots<Row>(
+        slots,
+        { enabled: true, indices: [0, 1], paddingTop: 0, paddingBottom: 9960 },
+        1,
+        () => undefined,
+        undefined,
+        (row, place) => ({ "aria-rowindex": place ?? row.index })
+      )
+    );
+    return { drawn, last: new WeakRef(slots[499]!.wiring) };
+  }
+  const { drawn, last } = drawTwo();
+  // The list goes once nothing on the page holds it, so a sort or a new page
+  // does not leave the rows it replaced behind.
+  await vi.waitFor(() => {
+    collect();
+    expect(last.deref()).toBeUndefined();
+  });
+  expect(drawn.map((row) => row.attrs["aria-rowindex"])).toEqual([0, 1]);
 });

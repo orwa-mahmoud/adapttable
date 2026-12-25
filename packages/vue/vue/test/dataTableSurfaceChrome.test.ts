@@ -411,6 +411,93 @@ it.each([
 );
 
 describe("paged footer", () => {
+  it("sorts a phone's cards by the column chosen, either way, and by none again", async () => {
+    let model: ReturnType<typeof useDataTableShell<Row>> | undefined;
+    const props: DataTableProps<Row> = {
+      ...options,
+      columns: [{ key: "name", header: "Name", sortable: true }],
+      forceMobile: true,
+    };
+    const choose: ((value: string) => void)[] = [];
+    const root = document.createElement("div");
+    const app = createApp({
+      setup() {
+        model = useDataTableShell(() => props);
+        const shell = model;
+        return () =>
+          h(DataTableSurfaceChrome<Row>, {
+            model: shell,
+            options: props,
+            slots: {
+              ...paint(),
+              Button: ({ attrs, content }) => h("button", attrs, [content]),
+              Select: ({ attrs, onChange }) => {
+                if (attrs["data-adapttable-part"] === "sort-select")
+                  choose.push(onChange);
+                return h("kit-select", attrs);
+              },
+            },
+            content: {},
+            rootRef: () => undefined,
+            scrollRef: () => undefined,
+          });
+      },
+    });
+    app.mount(root);
+    cleanup.push(() => app.unmount());
+    const sorted = () => ({
+      by: model?.source.value.sortBy,
+      dir: model?.source.value.sortDir,
+    });
+    const turn = () =>
+      root.querySelector<HTMLButtonElement>(
+        '[data-adapttable-part="sort-direction"]'
+      );
+    // Nothing is sorted, so there is no direction to turn around.
+    expect(turn()?.disabled).toBe(true);
+    choose.at(-1)?.("name");
+    await nextTick();
+    expect(sorted()).toEqual({ by: "name", dir: "asc" });
+    turn()?.click();
+    await nextTick();
+    expect(sorted()).toEqual({ by: "name", dir: "desc" });
+    turn()?.click();
+    await nextTick();
+    expect(sorted()).toEqual({ by: "name", dir: "asc" });
+    choose.at(-1)?.("");
+    await nextTick();
+    expect(sorted().by).toBeUndefined();
+  });
+  it("draws what a host's toolbar slot returns: text, a list or nothing", async () => {
+    const shown = shallowRef(false);
+    const root = document.createElement("div");
+    const app = createApp({
+      setup() {
+        const model = useDataTableShell(() => options);
+        return () =>
+          h(DataTableSurfaceChrome<Row>, {
+            model,
+            options,
+            slots: paint(),
+            content: {
+              toolbarStart: () => ["Start ", h("b", "bold"), 7],
+              toolbar: () => (shown.value ? "Shown" : null),
+              toolbarEnd: () => shown.value && "End",
+            },
+            rootRef: () => undefined,
+            scrollRef: () => undefined,
+          });
+      },
+    });
+    app.mount(root);
+    cleanup.push(() => app.unmount());
+    const toolbar = root.querySelector('[data-adapttable-part="toolbar"]');
+    expect(toolbar?.textContent).toContain("Start bold7");
+    expect(toolbar?.textContent).not.toMatch(/Shown|End|null|false/);
+    shown.value = true;
+    await nextTick();
+    expect(toolbar?.textContent).toMatch(/Shown.*End/);
+  });
   it("moves between pages and page sizes through the kit's buttons and select", async () => {
     const data = Array.from({ length: 12 }, (_, index) => ({
       id: String(index),

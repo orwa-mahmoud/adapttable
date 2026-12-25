@@ -155,6 +155,20 @@ describe("Nuxt UI row actions", () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
+  it("leaves the menu on Tab without running an action", async () => {
+    const view = vi.fn();
+    const { host } = table({ layout: "menu", view });
+    await tick();
+    const trigger = find<HTMLButtonElement>(host, part("row-actions-trigger"));
+    trigger.focus();
+    trigger.click();
+    await vi.waitFor(() => expect(document.activeElement).toBe(menuItems()[0]));
+    await key(document.activeElement!, "Tab");
+    await vi.waitFor(() => expect(menuItems()).toHaveLength(0));
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(view).not.toHaveBeenCalled();
+  });
+
   it("puts pin controls in the same menu", async () => {
     const { host } = mountNuxt(() =>
       h(DataTable<Row>, {

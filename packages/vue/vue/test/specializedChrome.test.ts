@@ -13,10 +13,15 @@ import {
 } from "vue";
 
 import { toVueAttrs } from "../src/attrs";
+import { grouping } from "../src/features/grouping";
 import {
   cellSpan,
+  collapsibleColumnGroups,
+  columnGroups,
+  extraRows,
   pinnedSummaryRows,
   rowAppearance,
+  selection,
 } from "../src/features/headlessFactories";
 import { rowDetail } from "../src/features/rowDetail";
 import { extendFeature } from "../src/features/tableFeature";
@@ -27,6 +32,7 @@ import {
   type TableChromeSlots,
 } from "../src/layout/tableChrome";
 import type { TableBodySlot } from "../src/layout/tableModels";
+import type { UseDataTableShellOptions } from "../src/shell/shellContract";
 import {
   groupingPanel,
   GroupingPanelChrome,
@@ -512,6 +518,107 @@ describe("shared virtualized structure", () => {
         slots: tableControls,
       })
     );
+  });
+  /** A table of 30 columns in a box that shows a few of them. */
+  async function columnWindow(options: Partial<UseDataTableShellOptions<Row>>) {
+    const root = document.createElement("div");
+    const box = document.createElement("div");
+    box.dataset.adapttablePart = "scroll-box";
+    root.append(box);
+    document.body.append(root);
+    Object.defineProperties(box, {
+      clientWidth: { value: 400 },
+      offsetWidth: { value: 400 },
+      offsetHeight: { value: 400 },
+    });
+    const scope = effectScope();
+    cleanups.push(() => {
+      scope.stop();
+      root.remove();
+    });
+    const shell = required(
+      scope.run(() =>
+        useDataTableShell<Row>({
+          data: rows,
+          rowKey: (row) => row.id,
+          columns: [
+            { key: "team", header: "Team", width: 120 },
+            ...Array.from({ length: 30 }, (_, index) => ({
+              key: `c${index}`,
+              header: `Column ${index}`,
+              width: 120,
+              group: [index < 15 ? "First" : "Last"],
+            })),
+          ],
+          urlSync: false,
+          ...options,
+        })
+      )
+    );
+    shell.setSurface({ rootElement: () => root, scrollElement: () => box });
+    await settle();
+    return render(() =>
+      DesktopTableChrome({ model: shell.desktop.value, slots: tableControls })
+    );
+  }
+  it("fills every row of a table with windowed columns: groups, notes and totals too", async () => {
+    const windowed = virtualize({ maxHeight: 400, virtualizeColumns: true });
+    const summaryRow = () => ({ c0: 14 });
+    for (const [part, features] of [
+      [
+        "group-row",
+        [
+          selection(),
+          grouping<Row>("team", { groupAggregates: () => ({ c1: 7 }) }),
+          windowed,
+        ],
+      ],
+      [
+        "full-width-row",
+        [
+          selection(),
+          extraRows([
+            { key: "note", kind: "fullWidth", render: () => "A note" },
+          ]),
+          windowed,
+        ],
+      ],
+    ] as const) {
+      const root = await columnWindow({ features, summaryRow });
+      const lines = [...root.querySelectorAll("tr")];
+      const width = (row: HTMLTableRowElement) =>
+        [...row.cells].reduce((total, cell) => total + cell.colSpan, 0);
+      const [header] = lines.map(width);
+      // The box shows a few columns, the select column and two spacers.
+      expect(header).toBeLessThan(20);
+      expect(lines.length).toBeGreaterThan(4);
+      expect(lines.map(width)).toEqual(lines.map(() => header));
+      expect(
+        root.querySelector(`[data-adapttable-part="${part}"]`),
+        part
+      ).not.toBeNull();
+      expect(
+        root.querySelector('[data-adapttable-part="summary-row"]')
+      ).not.toBeNull();
+    }
+  });
+  it("still folds a column group while the columns are windowed", async () => {
+    const root = await columnWindow({
+      features: [
+        columnGroups(),
+        collapsibleColumnGroups(),
+        virtualize({ maxHeight: 400, virtualizeColumns: true }),
+      ],
+    });
+    expect(root.querySelectorAll("tbody tr")[0]?.children.length).toBeLessThan(
+      20
+    );
+    const group = required(
+      root.querySelector('[data-adapttable-part="header-group-cell"]') ??
+        undefined
+    );
+    expect(group.textContent).toContain("First");
+    expect(group.querySelector("button")?.textContent).toBe("Toggle");
   });
   it("mounts real row windows, switches mobile geometry and disposes listeners", async () => {
     class Observer {

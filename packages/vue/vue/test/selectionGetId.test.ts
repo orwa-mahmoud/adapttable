@@ -94,6 +94,30 @@ describe("rows selected by an id of their own", () => {
     expect([...(group().selection?.selectedIds ?? [])]).toEqual(["a", "c"]);
   });
 
+  it("a selection asked for by row key tells the host its ids", () => {
+    const { shell, changed, marks } = table();
+    const selected = () => shell.selection.value!;
+
+    selected().replace(["a", "c"]);
+    expect(changed).toHaveBeenLastCalledWith(["sku-1", "sku-3"]);
+    expect(marks()).toEqual([true, false, true]);
+    selected().toggle("a");
+    expect(changed).toHaveBeenLastCalledWith(["sku-3"]);
+    selected().toggleGroupLeaves(["a", "b"]);
+    expect(changed).toHaveBeenLastCalledWith(["sku-3", "sku-1", "sku-2"]);
+
+    // What the table's own controls and a host's slot are handed.
+    const state = () => selected().state.value;
+    state().replace(["b"]);
+    expect(changed).toHaveBeenLastCalledWith(["sku-2"]);
+    expect(state().isSelected("b")).toBe(true);
+    state().toggle("b");
+    expect(changed).toHaveBeenLastCalledWith([]);
+    state().replace(["b"]);
+    state().replace(undefined);
+    expect(marks()).toEqual([false, false, false]);
+  });
+
   it("an export of the selected rows writes those rows", () => {
     const request = vi.fn();
     const { shell } = table([
