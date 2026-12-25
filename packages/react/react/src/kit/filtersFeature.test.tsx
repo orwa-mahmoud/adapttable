@@ -54,8 +54,20 @@ describe("a table without filters()", () => {
     expect(warn.mock.calls[0]?.[0]).toContain("column.filter");
   });
 
-  it("says nothing when it was given no filters", () => {
-    render(table());
+  it("says nothing when it was given no filters, or a filter type that names a column's totals", () => {
+    render(
+      table({
+        columns: [
+          { key: "name", header: "Name" },
+          {
+            key: "age",
+            header: "Age",
+            filter: "numberRange",
+            aggregatable: true,
+          },
+        ],
+      })
+    );
     expect(warn).not.toHaveBeenCalled();
   });
 });

@@ -92,8 +92,9 @@ export function useFiltersWarning<TRow>(props: KitTableProps<TRow>): void {
         entry: "/filters",
         uses: {
           filters: props.filters,
+          // An aggregatable column's filter also names the totals it offers.
           "column.filter": flattenColumns(props.columns).leaves.some(
-            (leaf) => leaf.filter
+            (leaf) => leaf.filter && !leaf.aggregatable
           ),
         },
       })
