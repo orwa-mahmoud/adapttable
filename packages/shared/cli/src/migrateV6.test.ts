@@ -23,9 +23,9 @@ export function People() {
 }
 `)
     ).toBe(`import { DataTable, type ColumnDef } from "@adapttable/mantine";
-import { urlState } from "@adapttable/mantine/url-state";
-import { search } from "@adapttable/mantine/search";
 import { cards } from "@adapttable/mantine/cards";
+import { search } from "@adapttable/mantine/search";
+import { urlState } from "@adapttable/mantine/url-state";
 
 export function People() {
   return <DataTable data={PEOPLE} columns={columns} rowKey={(r) => r.id} features={[urlState(), search(), cards()]} />;
@@ -80,8 +80,8 @@ export const People = () => (
 );
 `)
     ).toBe(`import { DataTable } from "@adapttable/mui"; // or antd
-import { urlState } from "@adapttable/mui/url-state";
 import { cards } from "@adapttable/mui/cards";
+import { urlState } from "@adapttable/mui/url-state";
 export const People = () => (
   <DataTable
     data={PEOPLE}
@@ -231,10 +231,10 @@ const rows = [];
 `)
     ).toBe(`<script setup lang="ts">
 import { DataTable } from "@adapttable/quasar";
-import { urlState } from "@adapttable/quasar/url-state";
-import { search } from "@adapttable/quasar/search";
 import { cards } from "@adapttable/quasar/cards";
 import { multiSort } from "@adapttable/quasar/multi-sort";
+import { search } from "@adapttable/quasar/search";
+import { urlState } from "@adapttable/quasar/url-state";
 const rows = [];
 const features = [urlState({ key: "left" }), search(), cards(), multiSort()];
 </script>
@@ -454,6 +454,11 @@ const key = table.sortBy.value ?? source.value.sortBy;
 webMcpTools(session, { exposedTo: ["view.setSort", "rows.read"] });
 `).code
     ).toContain('["view.setSortLevels", "rows.read"]');
+    expect(
+      migrate(`import { toMcpTools } from "@adapttable/ai/mcp";
+const sort = tools.find(({ name }) => name === "orders__view_setSort");
+`).code
+    ).toContain('"orders__view_setSortLevels"');
   });
 
   it("leaves the captions and the host's own state alone", () => {

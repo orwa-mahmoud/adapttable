@@ -2,6 +2,8 @@ import type { Kit, KitInfo } from "../detect";
 import {
   columnRows,
   DOCS_ORIGIN,
+  featureCalls,
+  featureImports,
   type FrameworkTemplate,
   peopleRows,
   personInterface,
@@ -31,7 +33,7 @@ function component(info: KitInfo): string {
   const root = ROOTS[info.kit];
   return `<script setup lang="ts">
 import { DataTable } from "${info.adapter}";
-import { filters } from "${info.adapter}/filters";
+${featureImports(info)}import { filters } from "${info.adapter}/filters";
 import type { ColumnDef } from "@adapttable/vue";
 ${root?.import ?? ""}
 ${personInterface()}
@@ -40,7 +42,10 @@ ${peopleRows("  ")}];
 const columns: ColumnDef<Person>[] = [
 ${columnRows("  ")}];
 const rowKey = (row: Person) => row.id;
-const features = [filters<Person>([{ key: "name", type: "text", label: "Name" }])];
+const features = [
+  ${featureCalls()},
+  filters<Person>([{ key: "name", type: "text", label: "Name" }]),
+];
 </script>
 
 <template>

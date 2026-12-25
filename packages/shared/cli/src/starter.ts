@@ -79,6 +79,32 @@ const COLUMNS: readonly StarterColumn[] = [
 
 const FIELDS: readonly (keyof Person)[] = ["id", "name", "email", "role"];
 
+/** One feature of the starter table: its factory and the kit entry it is on. */
+interface StarterFeature {
+  readonly factory: string;
+  readonly entry: string;
+}
+
+/** What every starter table composes, in the order its imports are sorted. */
+const FEATURES: readonly StarterFeature[] = [
+  { factory: "cards", entry: "cards" },
+  { factory: "search", entry: "search" },
+  { factory: "urlState", entry: "url-state" },
+];
+
+/** The import lines of the starter's features, from the kit's own entries. */
+export function featureImports({ adapter }: KitInfo): string {
+  return FEATURES.map(
+    ({ factory, entry }) =>
+      `import { ${factory} } from "${adapter}/${entry}";\n`
+  ).join("");
+}
+
+/** The starter's features as calls: `cards(), search(), urlState()`. */
+export function featureCalls(): string {
+  return FEATURES.map(({ factory }) => `${factory}()`).join(", ");
+}
+
 /** The `Person` interface every starter declares. */
 export function personInterface(): string {
   const fields = FIELDS.map((field) => `  ${field}: string;\n`).join("");

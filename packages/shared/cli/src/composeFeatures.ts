@@ -161,6 +161,11 @@ function calledAs(
   return { name, line: `import { ${binding} } from ${from}${end}` };
 }
 
+/** The module an import line reads, which its place in the list follows. */
+function entryOf(line: string): string {
+  return line.slice(line.indexOf(" from "));
+}
+
 /** The calls of the features a table gains, or `undefined`. */
 function callsOf(
   host: TableFile,
@@ -255,7 +260,10 @@ class Composer {
     if (unseen && !this.upgraded) this.nameUnseen(unseen);
     for (const [{ statement }, lines] of this.lines) {
       const newline = this.own.source.includes("\r\n") ? "\r\n" : "\n";
-      const text = [...lines].map((line) => newline + line).join("");
+      const text = [...lines]
+        .sort((left, right) => entryOf(left).localeCompare(entryOf(right)))
+        .map((line) => newline + line)
+        .join("");
       const at = afterLineComment(this.own.source, statement.end);
       this.edit({ start: at, end: at, text });
     }
