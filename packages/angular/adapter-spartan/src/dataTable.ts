@@ -27,7 +27,7 @@ import { AdaptErrorState } from "./components/errorState";
 import { AdaptPaginationFooter } from "./components/paginationFooter";
 import { AdaptTableRegion } from "./components/tableRegion";
 import { AdaptTableSkeleton } from "./components/tableSkeleton";
-import { HlmBadge, HlmButton, HlmInput } from "./helm/controls";
+import { HlmBadge, HlmButton } from "./helm/controls";
 
 export type {
   BodyCellView,
@@ -42,7 +42,6 @@ export type {
   imports: [
     HlmBadge,
     HlmButton,
-    HlmInput,
     NgComponentOutlet,
     NgTemplateOutlet,
     AdaptAttrs,

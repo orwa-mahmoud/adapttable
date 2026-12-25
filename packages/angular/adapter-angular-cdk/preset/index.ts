@@ -32,6 +32,7 @@ import { headerFilters } from "@adapttable/angular-cdk/header-filters";
 import { multiSort } from "@adapttable/angular-cdk/multi-sort";
 import { resizableColumns } from "@adapttable/angular-cdk/resizable-columns";
 import { savedViews } from "@adapttable/angular-cdk/saved-views";
+import { search } from "@adapttable/angular-cdk/search";
 import { statusBar } from "@adapttable/angular-cdk/status-bar";
 
 /**
@@ -71,6 +72,7 @@ export function standardFeatures<TRow>(
   >(
     {
       cards,
+      search,
       columnMenu,
       densityChooser,
       exportCsv: () => exportCsv(),

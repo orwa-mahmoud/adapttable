@@ -60,6 +60,7 @@ import type { injectGroupPaging } from "./grouping/groupPaging";
 import type { injectRowPinning } from "./rows/rowPinning";
 import type { rowPinningModel } from "./rows/rowPinningModel";
 import type { rowReorderModel } from "./rows/rowReorderModel";
+import type { createSearchField } from "./searchInput";
 import type { selectionModel } from "./selection/selectionModel";
 import type { injectLazyChildren } from "./tree/lazyChildren";
 import type { injectTreeExpansion } from "./tree/treeExpansion";
@@ -254,6 +255,18 @@ export interface CardsImplementation {
 }
 
 /**
+ * What a kit draws its search box with, and what runs the box.
+ *
+ * @public
+ */
+export interface SearchImplementation {
+  /** The box over the table's committed term. */
+  readonly field: typeof createSearchField;
+  /** What draws it. Its input is `view`. */
+  readonly control: Type<unknown>;
+}
+
+/**
  * The keys a feature files its code under, and the table reads it from.
  *
  * @public
@@ -261,6 +274,8 @@ export interface CardsImplementation {
 export const FEATURE_IMPLEMENTATIONS = {
   /** The phone cards, from a kit's `cards()`. */
   cards: featureStateKey<CardsImplementation>("cards"),
+  /** The toolbar's search box, from a kit's `search()`. */
+  search: featureStateKey<SearchImplementation>("search"),
   /** The live column layout, from every feature that reads or changes it. */
   columnLayout: featureStateKey<typeof columnLayoutFor>("column-layout"),
   /** The editing controllers, from the editing features. */

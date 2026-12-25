@@ -1,5 +1,4 @@
 import {
-  AdaptAttrs,
   AdaptMobileCardsHost,
   AdaptMobileStructure,
 } from "@adapttable/angular/adapter";
@@ -23,7 +22,6 @@ import { AdaptRowActions } from "./rowActionButtons";
   selector: "adapt-mobile-cards",
   imports: [
     A11yModule,
-    AdaptAttrs,
     AdaptMobileStructure,
     AdaptRowActions,
     NgTemplateOutlet,

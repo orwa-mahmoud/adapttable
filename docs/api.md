@@ -368,7 +368,7 @@ its strip state as `GROUPING_PANEL_VIEW_STATE`, and the tree its
 hierarchy as `TREE_STATE` (`TreeState`), and the live column layout its
 sizing actions as `COLUMN_SIZING_STATE` (`ColumnSizingState`); `SAVED_VIEWS` (`SavedViewsSlotProps`),
 `GRID_FOCUS_ANNOUNCER`, the filter surfaces `FILTER_POPOVER` / `FILTER_DRAWER`
-(`FilterOverlaySlotProps`) with `FiltersFormSlotProps` and
+(`FilterOverlaySlotProps`) with `FiltersFormSlotProps`, `FILTERS_CONTROL` (the toolbar's Filters button) and
 `ActiveFilterChipsSlotProps`, and `CHROME_BODY` (`ChromeBodySlotProps`), which
 `virtualize` fills with the windowed body a plain table never downloads —
 `ChromeBodyGate` is what asks for it, falling back to the plain body. A kit
@@ -1093,6 +1093,10 @@ remember)` reads a group's rows once and again only when they or a value the
   and generated callbacks. A custom `FilterEngine` may omit it; to refresh
   predicate meaning within the same engine, it supplies a new key. The data
   controller also tracks engine replacement and host-predicate presence.
+  A `FilterEngine` brings the filter half of the controller with it, as
+  `createTableFilters` (`TableFilters`), so a table without filters loads none
+  of it. An engine written by hand sets the member to `createTableFilters` from
+  `@adapttable/core/binding`.
 - `ResponseAggregateOps` / `ResponseAggregateOpsInput` /
   `createResponseAggregateOps` — which aggregate
   operations the rows on screen were computed with: `remember` each request's
@@ -4344,8 +4348,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   `rowReorder` (`RowReorderImplementation`), `grouping`
   (`GroupingImplementation`), `groupingPanel` (`GroupingPanelImplementation`),
   `rowPinning` (`RowPinningImplementation`), `tree` (`TreeImplementation`),
-  `virtualize` (`VirtualizeImplementation`) and `cards` (`CardsImplementation`:
-  the kit's card `list` and its toolbar `sortChoice`). Functions that run an
+  `virtualize` (`VirtualizeImplementation`), `cards` (`CardsImplementation`:
+  the kit's card `list` and its toolbar `sortChoice`) and `search`
+  (`SearchImplementation`: the box's `field`, a `SearchField`, and the kit's
+  `control`). Functions that run an
   implementation over the table travel under `groupingModel`,
   `groupingPanelModel`, `rowPinningModel`, `rowReorderModel` and `treeModel`.
   The row selection travels under `selection` (`selectionModel`), and the kit's
@@ -4370,6 +4376,8 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
 - `cardsFeature({ list, sortChoice })` is what a kit's `cards()` returns. The
   list extends `AdaptMobileCardsHost`; the sort choice extends
   `AdaptSortChoiceHost`, which holds its options and what a choice does.
+- `searchFeature(control)` is what a kit's `search()` returns. The control
+  extends `AdaptSearchHost` and binds `view().table.searchInputAttrs()`.
 - `withSelectionCheckbox(feature, checkbox)` is what a kit's `selection()` and
   `bulkActions()` are built with: it files the row selection and the kit's
   checkbox, which extends `AdaptSelectionCheckboxHost`.
@@ -5344,6 +5352,10 @@ covered by the [Vue assistant guide](./vue/assistant.md).
 (`defaultExpandedRowIds`), or `expandedRowIds` with `onExpandedRowIdsChange` to
 control expansion.
 
+`cards()`, on `@adapttable/vue/features` and each kit's `/cards` entry, draws the
+rows as cards on a phone, with the sort choice in the toolbar. Without it the
+table scrolls sideways there.
+
 ### Vue UI kits
 
 Each kit renders the same Vue `DataTable` props, public parts and feature-factory
@@ -5390,7 +5402,8 @@ These runtime helpers come from `@adapttable/vue/adapter`.
 | Export                                                                                                                                                  | Role                                                                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `renderPaginationFooter`, `PaginationFooterControls`, `createPaginationFooter`                                                                          | The footer pager drawn from the kit's select and button (`PaginationFooterControls`), and the `PaginationFooter` component an app places itself, fed by `usePagination(link)` from `@adapttable/vue/features`.                                                                    |
-| `DesktopTableChrome`, `MobileCardsChrome`                                                                                                               | Structural Vue renderers taking a model, required control slots and optional class names.                                                                                                                                                                                         |
+| `DesktopTableChrome`, `MobileCardsChrome`                                                                                                               | Structural Vue renderers taking a model, required control slots and optional class names. The card list also takes `card`, the kit's own card around the row's regions.                                                                                                           |
+| `createAdapterCardsFeature`, `CARDS_BODY`, `CardsBodyProps`, `CardsBodyDraw`                                                                            | Turns a kit's card list into its `cards()`: the function given draws the list from its model, the table's controls and the class names, most simply `MobileCardsChrome` with the kit's `card`. Without a function each row is a plain `article`.                                  |
 | `tableRowView`, `TableRowViewContext`, `desktopRowContext`                                                                                              | Draws one body row or card in a component of its own, so it redraws for its own changes: a new row model, table model, controls or class names, or state it read. `desktopRowContext(controls, model)` is the table model as a desktop row reads it, kept while those values are. |
 | `tableCellProps`                                                                                                                                        | A body cell's props: its attributes under the kit's class, its part and its key. The cells of a column share one props object; never write to it.                                                                                                                                 |
 | `funnelGlyph`, `pinGlyph`, `FUNNEL_PATH`, `PIN_PATH`                                                                                                    | The filter funnel and the pin every Vue kit draws: the `svg` for a kit that draws it itself, the path for a kit icon that takes one.                                                                                                                                              |

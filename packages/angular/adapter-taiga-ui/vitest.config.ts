@@ -100,6 +100,7 @@ export default defineConfig({
         "row-pinning/**/*.ts",
         "row-reorder/**/*.ts",
         "saved-views/**/*.ts",
+        "search/**/*.ts",
         "selection-stats/**/*.ts",
         "side-panel/**/*.ts",
         "status-bar/**/*.ts",
