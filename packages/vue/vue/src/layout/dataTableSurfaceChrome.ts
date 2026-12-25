@@ -324,7 +324,7 @@ function toolbarContent<TRow>(
     slots.Button({ attrs, content: child });
   const entries = shell.renderToolbarExtras({ ...names });
   const sortOptions = table.toolbarSortOptions.value;
-  const sortChoice =
+  const [sortChoice] =
     sortOptions.length > 0
       ? renderFeatureSlot(SORT_CHOICE, shell.slotFills.value, {
           options: sortOptions,
@@ -338,7 +338,7 @@ function toolbarContent<TRow>(
       : [];
   return options.searchable !== false ||
     table.isMobile.value ||
-    sortChoice.length > 0 ||
+    sortChoice !== undefined ||
     content.toolbar ||
     content.toolbarStart ||
     content.toolbarEnd ||
@@ -360,7 +360,7 @@ function toolbarContent<TRow>(
             })
           : null,
         // One place, filled or not, so what follows it keeps its own.
-        sortChoice.length > 0 ? sortChoice : null,
+        sortChoice ?? null,
         contentSlot(content.toolbar, {}),
         entries,
         shell.rowActions.value?.canAdd

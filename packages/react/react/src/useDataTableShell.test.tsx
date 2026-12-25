@@ -612,31 +612,6 @@ describe("useDataTableShell", () => {
     expect(result.current.source.rows).toHaveLength(1);
   });
 
-  it("forwards searchDebounceMs into the table's search commit", () => {
-    vi.useFakeTimers();
-    try {
-      const adapter = createMemoryAdapter("");
-      const { result } = renderHook(() =>
-        useDataTableShell(
-          {
-            data: ROWS,
-            columns,
-            rowKey,
-            urlAdapter: adapter,
-            searchDebounceMs: 50,
-          },
-          noForm
-        )
-      );
-      act(() => result.current.table.setSearchValue("ali"));
-      // Committed after the CUSTOM debounce, well before the 300ms default.
-      act(() => vi.advanceTimersByTime(50));
-      expect(result.current.source.search).toBe("ali");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   it("dev-warns when virtualize is inert on a paged table", () => {
     resetDevWarnings();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);

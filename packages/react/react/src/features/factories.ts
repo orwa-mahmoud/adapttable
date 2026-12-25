@@ -312,8 +312,7 @@ export function sidePanel(options: SidePanelOptions): StaticTableFeature {
 
 /**
  * Let rows be selected, with the selection the host holds or the table's
- * own. Bulk actions, column selection and selection stats each select rows
- * too; this carries the selection's options to all of them.
+ * own. Bulk actions select rows too, and read the options given here.
  *
  * ```tsx
  * import { selection } from "@adapttable/mantine/selection";
@@ -458,13 +457,11 @@ export function fitColumns(): StaticTableFeature {
 }
 
 /**
- * Add a checkbox per column header for column selection.
+ * Add a checkbox to each column header that selects the column's cells. It
+ * selects no rows: `selection()` and `bulkActions()` do.
  *
  * @public
  */
 export function columnSelectionCheckbox(): StaticTableFeature {
-  return {
-    ...rowFree(coreColumnSelectionCheckbox()),
-    renders: [SELECTION_LIVE_RENDER],
-  };
+  return rowFree(coreColumnSelectionCheckbox());
 }

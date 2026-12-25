@@ -31,6 +31,7 @@ import {
 } from "./filterRegistry";
 import { evaluateFilterTree, prepareFilterTree } from "./filterTree";
 import { filterTreeKey } from "./filterTreeKey";
+import { createTableFilters, type TableFilters } from "./tableFilters";
 
 /**
  * Functions the lean data hook calls only when filters are composed.
@@ -38,6 +39,8 @@ import { filterTreeKey } from "./filterTreeKey";
  * @public
  */
 export interface FilterEngine {
+  /** The filter half of one table's data controller. */
+  createTableFilters<TRow>(notify: () => void): TableFilters<TRow>;
   buildRuntime<TRow>(input: {
     columns: readonly ColumnMetadata<TRow>[];
     declaredFilters: readonly FilterDef<TRow>[] | undefined;
@@ -152,6 +155,7 @@ const TREE_RULE = /* @__PURE__ */ Object.assign(
 /* @__NO_SIDE_EFFECTS__ */
 export function createFilterEngine(builtIns: FilterTypeRegistry): FilterEngine {
   return {
+    createTableFilters,
     buildRuntime: (input) => buildRuntimeOn(builtIns, input),
     evaluateTree: TREE_RULE,
     computeFacets: computeFilterFacets,

@@ -88,7 +88,10 @@ export function savedViewsMenuTests(
           rowKey={(row) => row.id}
           urlAdapter={urlAdapter}
           forceMobile={false}
-          features={[savedViews({ storageKey: KEY, ...kept })]}
+          features={[
+            kit.features.search(),
+            savedViews({ storageKey: KEY, ...kept }),
+          ]}
         />
       );
     }

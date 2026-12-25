@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import type { QueryFilterGroup } from "../contracts/query";
 import { rowTest } from "../rows/rowTest";
-import { treeFilter } from "../source/tableData";
 import { defaultFilterRegistry } from "./filterBuiltins";
 import type { FilterDef } from "./filterDefs";
 import { FILTER_ENGINE_IMPL } from "./filterEngine";
 import { evaluateFilterTree } from "./filterTree";
+import { treeFilter } from "./tableFilters";
 
 interface Row {
   id: string;
