@@ -178,22 +178,6 @@ export const CommandPaletteChrome = /*#__PURE__*/ defineComponent(
           element.focus();
       });
     };
-    watch(active, (live) => {
-      if (live && props.open && input.value && !managed.value)
-        focusInputAfterMount();
-    });
-    function focusInputAfterMount() {
-      const element = input.value;
-      if (!element) return;
-      const current = element.ownerDocument.activeElement;
-      if (
-        opener === null &&
-        current instanceof HTMLElement &&
-        current !== element
-      )
-        opener = current;
-      element.focus();
-    }
     const run = (
       command: ReturnType<typeof commandListView>["matches"][number] | undefined
     ) => {
