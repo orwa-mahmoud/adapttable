@@ -6,6 +6,13 @@ one list of levels everywhere. Kits have version numbers of their own; the
 release that depends on the 0.17 binding has every change on this page. Links
 and saved views written by 0.16 open the same view.
 
+## Keep the address: compose `urlState()`
+
+A table without `urlState()` keeps its page, sort, search and filters in memory.
+It no longer writes them to the address bar, so a reload or a shared link opens the
+default view, and nothing in the code points to it. Every table whose view belongs in
+the address composes `urlState()`; the command below adds it.
+
 ## Run the command
 
 ```bash
@@ -282,6 +289,10 @@ Its filters feature fills `FILTERS_CONTROL` with a component that extends
 `FiltersViewInput` takes no `form` or `trigger`.
 
 `TableRowDetail` has a `panel`, the component that draws one open row.
+
+A view built over `injectDataTable` and drawn with `AdaptDesktopStructure` takes its
+resize handles, and the shift of pinned columns past the rails, from
+`injectDataTableLean` and the layout features.
 
 A `FilterEngine` written by hand also provides `createTableFilters`, from
 `@adapttable/core/binding`.

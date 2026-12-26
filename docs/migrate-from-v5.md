@@ -3,7 +3,15 @@
 In v6 a plain table is smaller, because three more parts are features: the
 table state in the address bar, the search box and the phone cards. A table
 composes the ones it uses. A sort is one list of levels everywhere. This guide
-covers `@adapttable/core` 6, `@adapttable/react` 4 and the eight React kits at 6. Links and saved views written by v5 open the same view in v6.
+covers `@adapttable/core` 6, `@adapttable/react` 4 and the eight React kits at 6.
+Links and saved views written by v5 open the same view in v6.
+
+## Keep the address: compose `urlState()`
+
+A table without `urlState()` keeps its page, sort, search and filters in memory.
+It no longer writes them to the address bar, so a reload or a shared link opens the
+default view, and nothing in the code points to it. Every table whose view belongs in
+the address composes `urlState()`; the command below adds it.
 
 ## Run the codemod
 
@@ -187,6 +195,22 @@ editing feature is named in the development console instead.
 The codemod renames the capability key wherever a file names it as a string. A
 model that still sends `{ key, dir }` is understood. The compiler names a
 `pinnedRows` of another shape.
+
+## A feature that reads the table's runtime
+
+A feature of your own whose provider calls `useTableRuntime()` adds
+`TABLE_RUNTIME_RENDER` to its `renders`, both from `@adapttable/react/adapter`:
+
+```diff
+  const rowCounter = {
+    id: "row-counter",
+    provider: RowCounter,
++   renders: [TABLE_RUNTIME_RENDER],
+  };
+```
+
+Without it the hook reads an empty table: no rows, no labels and no view. The codemod
+names each call in a file that does not use `TABLE_RUNTIME_RENDER`.
 
 ## A kit of your own
 

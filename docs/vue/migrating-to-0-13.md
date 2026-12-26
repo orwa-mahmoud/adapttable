@@ -6,6 +6,13 @@ one list of levels everywhere. Kits have version numbers of their own; the
 release that depends on the 0.13 binding has every change on this page. Links
 and saved views written by 0.12 open the same view.
 
+## Keep the address: compose `urlState()`
+
+A table without `urlState()` keeps its page, sort, search and filters in memory.
+It no longer writes them to the address bar, so a reload or a shared link opens the
+default view, and nothing in the code points to it. Every table whose view belongs in
+the address composes `urlState()`; the command below adds it.
+
 ## Run the command
 
 ```bash
