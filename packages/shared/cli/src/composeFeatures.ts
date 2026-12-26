@@ -281,7 +281,11 @@ class Composer {
         .map((line) => newline + line)
         .join("");
       const at = afterLineComment(this.own.source, statement.end);
-      this.edit({ start: at, end: at, text });
+      // Before a list declared at the same place, under the last import.
+      this.edits.unshift({
+        markup: this.own,
+        edit: { start: at, end: at, text },
+      });
     }
     return { edits: this.edits, open: this.open };
   }

@@ -4,7 +4,7 @@
  * query, and names each use whose meaning the text does not settle.
  */
 import { applyEdits, type TextEdit } from "../edits";
-import { afterBracket, literally } from "../sourceText";
+import { afterBracket, expressionEnd, literally } from "../sourceText";
 import type { MigrationStep, OpenUsage, StepResult } from "../steps";
 import {
   afterSpace,
@@ -85,6 +85,25 @@ function blockEnd(code: string, at: number): number {
   return opener < 0 ? code.length : afterBracket(code, opener);
 }
 
+/** A line that goes on with the expression above it, or leaves it open. */
+const GOES_ON = /^[.?:&|+*/%<>=-]/;
+const LEFT_OPEN = /(?:[?:&|+*/%<=-]|=>)$/;
+
+/** The end of an arrow function's body that starts at `start`. */
+function bodyEnd(code: string, start: number): number {
+  if (code.charAt(start) === "{") return afterBracket(code, start);
+  let end = expressionEnd(code, start);
+  while (/[\r\n]/.test(code.charAt(end))) {
+    const next = afterSpace(code, end);
+    const isWhole =
+      !GOES_ON.test(code.charAt(next)) &&
+      !LEFT_OPEN.test(code.slice(start, end).trimEnd());
+    if (isWhole) return end;
+    end = expressionEnd(code, next);
+  }
+  return end;
+}
+
 /** The body of the function whose first parameter ends at `at`. */
 function callbackBody(code: string, at: number): Range {
   const parameters = blockEnd(code, at);
@@ -93,7 +112,29 @@ function callbackBody(code: string, at: number): Range {
   if (brace >= 0 && (arrow < 0 || brace < arrow))
     return { start: brace, end: afterBracket(code, brace) };
   const start = afterSpace(code, arrow + 2);
-  return { start, end: memberEnd(code, start) };
+  return { start, end: bodyEnd(code, start) };
+}
+
+/** What stands before a brace in JSX: an attribute, or text after a tag. */
+const ATTRIBUTE_VALUE = /[\w-]=$/;
+const TEXT_AFTER = /([>}])[^<>{}()[\];=]*$/;
+
+/** Whether the `>` that ends `text` closes a tag, as no comparison is written. */
+function closesTag(text: string): boolean {
+  const before = text.slice(0, -1);
+  const space = before.slice(before.trimEnd().length);
+  return /[\w"'`}/<]$/.test(before) || /[\r\n]/.test(space);
+}
+
+/** Whether the brace at `at` holds an expression: in JSX, or `${…}`. */
+function holdsExpression(code: string, at: number): boolean {
+  if (code.charAt(at - 1) === "$") return true;
+  const before = code.slice(0, at);
+  if (ATTRIBUTE_VALUE.test(before)) return true;
+  const text = TEXT_AFTER.exec(before);
+  if (!text) return false;
+  if (text[1] === ">") return closesTag(before.slice(0, text.index + 1));
+  return holdsExpression(code, openerOf(code, text.index));
 }
 
 /** The text around a place without its spaces, for a pattern to read. */
@@ -122,8 +163,8 @@ function memberRange({ named, at, value }: Prop): Range {
 class SortStep {
   private readonly edits: { markup: Markup; edit: TextEdit }[] = [];
   private readonly open: OpenUsage[] = [];
-  /** Whether bare `setSort(…)` calls set a table's sort. */
-  private takesSetter = false;
+  /** The names the file takes a source's setter under, and where each reads. */
+  private readonly setters = new Map<string, Range>();
   /** The objects whose pair is rewritten, by their place. */
   private readonly paired = new Set<string>();
   /** Whether the file is an Angular one, whose state is read by a call. */
@@ -141,7 +182,7 @@ class SortStep {
     const [own] = this.host.markups;
     if (own) {
       this.patterns(own);
-      if (this.takesSetter) this.bareCalls(own);
+      this.bareCalls(own);
       this.operations(own);
       this.agent(own);
       this.implementations(own);
@@ -274,12 +315,13 @@ class SortStep {
     return applyEdits(markup.source.slice(start, end), inside).code;
   }
 
-  /** `setSort(key, dir)`, its name in `named`. */
+  /** `setSort(key, dir)`, its name in `named`; the host's own name stays. */
   private setter(markup: Markup, named: Range): void {
     const { text } = markup;
     const { start, end } = named;
+    const name = text.slice(start, end);
     if (text.charAt(end) !== "(") {
-      this.name(markup, start, `setSort is handed on here. ${HOW_TO_SET}.`);
+      this.name(markup, start, `${name} is handed on here. ${HOW_TO_SET}.`);
       return;
     }
     const until = afterBracket(text, end) - 1;
@@ -294,11 +336,11 @@ class SortStep {
       this.name(
         markup,
         start,
-        `The key of this setSort call may be empty in a way the command cannot read. ${HOW_TO_SET}.`
+        `The key of this ${name} call may be empty in a way the command cannot read. ${HOW_TO_SET}.`
       );
       return;
     }
-    this.replace(markup, named, "setSortLevels");
+    if (name === "setSort") this.replace(markup, named, "setSortLevels");
     this.replace(markup, { start: end + 1, end: until }, list);
   }
 
@@ -426,7 +468,8 @@ class SortStep {
         ? "setSortLevels"
         : `setSortLevels: ${setter.value}`;
       this.replace(markup, memberRange(setter), renamed);
-      this.takesSetter ||= isOwn;
+      const everywhere = { start: 0, end: this.host.file.code.length };
+      this.setters.set(setter.value.trim(), isOwn ? everywhere : scope);
     }
     const by = propOf(props, "sortBy");
     const dir = propOf(props, "sortDir");
@@ -454,7 +497,9 @@ class SortStep {
     for (const { index } of code.slice(scope.start, scope.end).matchAll(name)) {
       const start = scope.start + index;
       const range = { start, end: start + local.length };
-      const isMember = code.charAt(openerOf(code, start)) === "{";
+      const opens = openerOf(code, start);
+      const isMember =
+        code.charAt(opens) === "{" && !holdsExpression(code, opens);
       const next = code.charAt(afterSpace(code, range.end));
       const starts = /[{,]$/.test(code.slice(0, start).trimEnd());
       // `{ sortBy: … }` names a member; `{ sortBy }` reads the value too.
@@ -473,12 +518,29 @@ class SortStep {
     );
   }
 
-  /** `setSort(…)` where the file took it out of a source. */
+  /** `setSort(…)` where the file took it out of a source, by its own name. */
   private bareCalls(markup: Markup): void {
-    for (const { index, 0: found } of markup.text.matchAll(
-      /(?<![\w$.])setSort\b(?!\s*[:,}])/g
-    ))
-      this.setter(markup, { start: index, end: index + found.length });
+    const { text } = markup;
+    for (const [local, { start: from, end: until }] of this.setters) {
+      const name = new RegExp(
+        String.raw`(?<![\w$.])${literally(local)}(?![\w$])(?!\s*:)`,
+        "g"
+      );
+      for (const { index } of text.matchAll(name)) {
+        const isRead = index >= from && index < until;
+        if (isRead && !this.isPattern(text, index))
+          this.setter(markup, { start: index, end: index + local.length });
+      }
+    }
+  }
+
+  /** Whether the name at `at` is taken out of an object there. */
+  private isPattern(code: string, at: number): boolean {
+    const opens = openerOf(code, at);
+    if (code.charAt(opens) !== "{" || holdsExpression(code, opens))
+      return false;
+    const after = closed(code.slice(afterBracket(code, opens)));
+    return /^(?::[\w$.<>|]+)?=(?![=>])/.test(after) || QUERY_TYPE.test(after);
   }
 
   /** `{ type: "setSort", key, dir }`, an engine's operation. */

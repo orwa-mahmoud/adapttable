@@ -41,6 +41,7 @@ export interface Prop {
 }
 
 const MEMBER_NAME = /^[A-Za-z_$][\w$]*/;
+const QUOTED_NAME = /^(["'])([A-Za-z_$][\w$]*)\1/;
 const SPREAD = "...";
 
 /** An attribute's name, up to its value. */
@@ -104,14 +105,26 @@ export interface Written {
   readonly spreads: readonly Spread[];
 }
 
-/** Where the member at or after `at` starts, past comments and quoted keys. */
+/** Where the member at or after `at` starts, past comments. */
 function nextMember({ text, source }: Markup, at: number): number {
   const index = afterSpace(source, at);
-  if (text.charAt(index) !== " ") return index;
-  const quote = source.charAt(index);
-  return `"'`.includes(quote)
-    ? afterNext(source, quote, index + 1)
+  const isCode = text.charAt(index) !== " ";
+  return isCode || `"'`.includes(source.charAt(index))
+    ? index
     : afterSpace(text, index);
+}
+
+/** A member's key, plain or in quotes: its name, and the length it takes. */
+function keyAt(
+  { text, source }: Markup,
+  { start, end }: Range
+): { readonly name: string; readonly length: number } | undefined {
+  const [plain] = MEMBER_NAME.exec(text.slice(start, end)) ?? [];
+  if (plain !== undefined) return { name: plain, length: plain.length };
+  const [quoted, , name] = QUOTED_NAME.exec(source.slice(start, end)) ?? [];
+  return quoted !== undefined && name !== undefined
+    ? { name, length: quoted.length }
+    : undefined;
 }
 
 /** The member from `start` to `end`, the one before it ending at `before`. */
@@ -122,9 +135,10 @@ function memberAt(
   writtenIn: Language
 ): Prop | undefined {
   const { text, source } = markup;
-  const [name] = MEMBER_NAME.exec(text.slice(start, end)) ?? [];
-  if (name === undefined) return undefined;
-  const colon = afterSpace(text, start + name.length);
+  const key = keyAt(markup, { start, end });
+  if (key === undefined) return undefined;
+  const { name } = key;
+  const colon = afterSpace(text, start + key.length);
   const isNamed = text.charAt(colon) === ":";
   const at = isNamed ? afterSpace(source, colon + 1) : start;
   const written = start + source.slice(start, end).trimEnd().length;
