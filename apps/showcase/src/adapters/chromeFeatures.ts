@@ -16,7 +16,7 @@ import type {
   TableFeature,
 } from "@adapttable/react/features";
 
-import { demoSavedViews, type Person } from "../data";
+import { demoSavedViews, demoUrlSync, type Person } from "../data";
 import type { KitFeatureRequests } from "../Demo";
 import { pageChrome } from "../shared/pageChrome";
 
@@ -31,7 +31,7 @@ import { pageChrome } from "../shared/pageChrome";
 export interface KitChromeFactories {
   cards: () => StaticTableFeature;
   search: () => StaticTableFeature;
-  urlState: () => StaticTableFeature;
+  urlState: (options?: { readonly key?: string }) => StaticTableFeature;
   cellNavigation: () => StaticTableFeature;
   columnSelectionCheckbox: () => StaticTableFeature;
   densityChooser: () => StaticTableFeature;
@@ -181,8 +181,8 @@ export function kitChromeFeatures(
     kit.search(),
     kit.cards(),
     // The source holds the page and its filters; density, find and views are
-    // the table's own.
-    kit.urlState(),
+    // the table's own, under the same key.
+    ...(demoUrlSync(flags.urlKey) ? [kit.urlState({ key: flags.urlKey })] : []),
     ...(flags.cellNavigation || flags.editing || flags.urlKey === "live"
       ? [kit.cellNavigation()]
       : []),
