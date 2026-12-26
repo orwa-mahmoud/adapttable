@@ -112,11 +112,13 @@ it("selects current suggestions and rejects a retired menu item after suggestion
   old.click();
   await flush();
   expect(selected).toHaveBeenCalledExactlyOnceWith("one");
-  // BootstrapVue Next's dropdown leaves through its own transition before it unmounts.
+  // BootstrapVue Next's dropdown leaves through its own transition, and may
+  // keep its hidden element in the page: gone is what a reader no longer sees.
   const menuGone = () =>
-    vi.waitFor(() =>
-      expect(document.querySelector('[role="menu"]')).toBeNull()
-    );
+    vi.waitFor(() => {
+      const menu = document.querySelector<HTMLElement>('[role="menu"]');
+      expect(menu?.style.display ?? "none").toBe("none");
+    });
   await menuGone();
   trigger.click();
   await flush();
