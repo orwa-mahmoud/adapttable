@@ -1732,6 +1732,7 @@ export {
   FILTER_RULES,
   filterEngineForDeclared,
   filterEngineForWidgets,
+  filterRulesForDeclared,
 } from "./filters/filterEngine";
 export type { RelativeTokenEditor } from "./filters/filterFieldChoices";
 export {
