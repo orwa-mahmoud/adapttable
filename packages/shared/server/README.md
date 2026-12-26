@@ -56,7 +56,7 @@ stops being state and becomes **user input**: `limit=999999`,
   what you do with it is yours.
 - **No React** — the codecs come from `@adapttable/core/query`, the entry with
   no hooks and no client boundary, so an Express or Fastify service installs a
-  4.6 KiB parser and not a UI library.
+  4.7 KiB parser and not a UI library.
 
 ## Documentation
 

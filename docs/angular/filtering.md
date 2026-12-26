@@ -147,8 +147,8 @@ and the six widgets: `textFilterWidget`, `booleanFilterWidget`,
 `selectFilterWidget`, `multiSelectFilterWidget`, `checklistFilterWidget` and
 `rangeFilterWidget`. A filter whose widget was not composed throws when its
 field draws, naming the filter and the widget to add. A type registered with
-its own `render` draws that, whatever was composed. Measured 2026-12-24 on the
-native kit, a table with text filters only is 5.1 KiB (min+gzip) lighter than
+its own `render` draws that, whatever was composed. Measured 2026-12-26 on the
+native kit, a table with text filters only is 4.8 KiB (min+gzip) lighter than
 one with every widget.
 
 A widget is a `FilterWidget`: the `kinds` it draws and a component with

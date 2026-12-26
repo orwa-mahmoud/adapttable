@@ -175,13 +175,13 @@ Every package declares its side effects — none, or only its stylesheet in
 zero UI-kit dependencies.
 
 The packed fixtures in `pnpm budget` measured these Rolldown min+gzip sizes
-on 2026-12-24 with React and the UI kit external.
+on 2026-12-26 with React and the UI kit external.
 
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
-| `useFrontendData` + `useDataTable` (react) | 19.3 KiB   |
+| `useFrontendData` + `useDataTable` (react) | 19.1 KiB   |
 | every core export                          | 23.6 KiB   |
-| `DataTable` from an adapter                | ~63–68 KiB |
+| `DataTable` from an adapter                | ~44–50 KiB |
 
 The first row is the one to read: a working headless table with the React
 binding costs less than everything core's main entry exports, because the parts
@@ -193,7 +193,7 @@ models. Binding and kit machinery lives on `@adapttable/core/binding`, CSV and
 the export writers on `@adapttable/core/export`, label resolution on
 `@adapttable/core/locale`, aggregation on `@adapttable/core/grouping`, the grouping engines on `@adapttable/core/engine`, and each specialty engine (pivot, formula,
 grouping, editing) on its own entry. It is not the download of a table. All eight React adapters
-land within ~5 KiB of each other, so switching kits does not change what you
+land within ~6 KiB of each other, so switching kits does not change what you
 pay. Tree-shaking drops unused exports from an application bundle. Installing
 a package still installs that package.
 

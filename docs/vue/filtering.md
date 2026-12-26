@@ -131,8 +131,8 @@ taking the same definitions and options as `filters`) and the six widgets:
 `textFilterWidget`, `booleanFilterWidget`, `selectFilterWidget`,
 `multiSelectFilterWidget`, `checklistFilterWidget` and `rangeFilterWidget`.
 A filter whose widget was not composed throws when its field draws, naming
-the filter and the widget to add. Measured 2026-12-24, a table with text
-filters only is 1.5–3.3 KiB (min+gzip) lighter than one with every widget.
+the filter and the widget to add. Measured 2026-12-26, a table with text
+filters only is 1.6–3.4 KiB (min+gzip) lighter than one with every widget.
 
 A widget is a `FilterWidget`: the `kinds` it draws and the component that
 draws them with `FilterFieldOptions` props. Adapter authors find a field's
