@@ -228,7 +228,7 @@ export type {
 } from "./tableSurfaceHost";
 import type { TableGrouping } from "../grouping/tableGrouping";
 import { frontendRowModelOf } from "../source/rowModel";
-import type { rowDetailOver } from "../tree/tableRowDetail";
+import type { rowDetailOver } from "../tree/rowDetailModel";
 import type { TableTree } from "../tree/tableTree";
 import { injectMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
 import { tableRuntimeFor } from "./tableRuntime";

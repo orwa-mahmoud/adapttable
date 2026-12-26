@@ -2,14 +2,17 @@
  * What the status strip shows for a table. `statusBar()` and
  * `selectionStats()` bring it, so a table without a strip never loads it.
  */
-import type { SelectionStats, TableLabels } from "@adapttable/core";
+import {
+  type SelectionStats,
+  selectionStats,
+  type TableLabels,
+} from "@adapttable/core";
 import type { FeatureNotice } from "@adapttable/core/binding";
 import type { Signal } from "@angular/core";
 
 import type { DataTable } from "../dataTable";
 import type { RowSelection } from "../selection/selection";
 import type { GridFocus } from "./gridFocus";
-import { selectionStatsOf } from "./selectionStats";
 
 /**
  * What a table hands its status strip.
@@ -74,7 +77,7 @@ export function statusStrip<TRow>(
       : (selection?.selectedCount() ?? 0),
     stats:
       options.selectionStats === true
-        ? selectionStatsOf({
+        ? selectionStats({
             enabled: true,
             range: grid?.range() ?? null,
             rows: input.drawnRows(),

@@ -10,7 +10,7 @@ import type { RowDetailOptions } from "@adapttable/core";
 import { coreNestedTable, coreRowDetail } from "@adapttable/core/binding";
 
 import { withFeatureCode } from "../featureCode";
-import { rowDetailOver } from "../tree/tableRowDetail";
+import { rowDetailOver } from "../tree/rowDetailModel";
 
 /**
  * What `rowDetail` and `nestedTable` take: the rows that start open, or the

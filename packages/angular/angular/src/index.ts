@@ -57,6 +57,8 @@ export {
   type DataTableOptions,
   injectDataTable,
   injectDataTableLean,
+  type SearchField,
+  type SearchInput,
 } from "./dataTable";
 export {
   type DirtyCellsInjectOptions,
@@ -294,7 +296,6 @@ export {
 } from "./rows/rowPinning";
 export { rowPinningModel } from "./rows/rowPinningModel";
 export { rowReorderModel } from "./rows/rowReorderModel";
-export { type SearchField, type SearchInput } from "./searchInput";
 export {
   injectSelection,
   type RowSelection,

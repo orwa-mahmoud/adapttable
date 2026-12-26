@@ -99,10 +99,13 @@ import {
 } from "./featureHost";
 import { createFeatureState, type FeatureState } from "./featureState";
 import { withRailRoom } from "./layout/railRoom";
-import { createSearchField, type SearchField } from "./searchInput";
+import type { SearchField } from "./searchContracts";
+import { createSearchField } from "./searchInput";
 import type { RowSelection } from "./selection/selection";
 import type { SlotFills } from "./slotContracts";
 import { type MaybeSignal, type MaybeSignalOptional, readMaybe } from "./store";
+
+export type { SearchField, SearchInput } from "./searchContracts";
 
 /**
  * Options for {@link injectDataTable}.

@@ -17,21 +17,7 @@ import {
   untracked,
 } from "@angular/core";
 
-import type { Attrs } from "./attrContracts";
-
-/**
- * The live text of a debounced search box, and its setter.
- *
- * @public
- */
-export interface SearchInput {
-  /** What the box shows, committed or not. */
-  readonly value: Signal<string>;
-  /** Type into the box; the trimmed term commits after the delay or on blur. */
-  readonly setValue: (next: string) => void;
-  /** Commit a term now, skipping the delay. */
-  readonly commit: (term: string) => void;
-}
+import type { SearchField, SearchInput } from "./searchContracts";
 
 /**
  * Bridge the box to the committed search. An outside change to the committed
@@ -96,17 +82,6 @@ export function createSearchInput(
     },
     commit,
   };
-}
-
-/**
- * A search box over a table's committed term: its text, its delay and what its
- * element carries.
- *
- * @public
- */
-export interface SearchField extends SearchInput {
-  /** The input's attributes: its text, its name and its handler. */
-  readonly attrs: () => Attrs;
 }
 
 /** The search box `search()` brings, over a table's committed term. */

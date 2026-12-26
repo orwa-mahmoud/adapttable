@@ -67,7 +67,7 @@ import type { rowActionsModel } from "./rows/rowActionsModel";
 import type { injectRowPinning } from "./rows/rowPinning";
 import type { rowPinningModel } from "./rows/rowPinningModel";
 import type { rowReorderModel } from "./rows/rowReorderModel";
-import type { SearchField } from "./searchInput";
+import type { SearchField } from "./searchContracts";
 import type { selectionModel } from "./selection/selectionModel";
 import type { injectLazyChildren } from "./tree/lazyChildren";
 import type { injectTreeExpansion } from "./tree/treeExpansion";

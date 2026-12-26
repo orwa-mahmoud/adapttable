@@ -1,4 +1,4 @@
-import { type Attrs } from "@adapttable/angular";
+import { type Attrs, type HeaderEntry } from "@adapttable/angular";
 import {
   COLUMN_GROUP_TOGGLE,
   COLUMN_HEADER_RENAME,
@@ -32,7 +32,6 @@ import {
   type TemplateRef,
 } from "@angular/core";
 
-import type { HeaderEntry } from "../columns/groupedHeader";
 import { columnSelectLabel } from "../focus/columnSelectCheckbox";
 import { type RowReorderState } from "../rows/rowReorder";
 import { type RowReorderHandleProps } from "../rows/rowReorderHandle";

@@ -104,7 +104,6 @@ export type {
 } from "@adapttable/core/binding";
 
 // Types this entry's own signatures hand back, named from their owning entry.
-export type { MaybeSignalOptional } from "./store";
 export type {
   AdaptTableFeature,
   BatchEditHandler,
@@ -119,6 +118,7 @@ export type {
   FooterContext,
   HeaderContext,
   MaybeSignal,
+  MaybeSignalOptional,
   NestedTable,
   NestedTableContext,
   NestedTableFor,

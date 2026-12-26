@@ -428,8 +428,8 @@ export {
 } from "./rows/tableRowPinning";
 export { AdaptSelectionCheckboxHost } from "./selection/selectionCheckbox";
 export { AdaptSlot } from "./slots";
-export { AdaptRowDetail } from "./tree/nestedTable";
 export {
+  AdaptRowDetail,
   injectRowDetail,
   type RowDetailInjectOptions,
   type TableRowDetail,
@@ -759,13 +759,16 @@ export type {
   AgentProgress,
   Attrs,
   BulkActionRunnerState,
+  CardsImplementation,
   CellConflictAsk,
   CellContext,
   ColumnDef,
   ColumnDrag,
   ColumnGroup,
+  ColumnHeaderEntry,
   ColumnInput,
   ColumnLayout,
+  ColumnLayoutDrawing,
   DataTable,
   DataTableClassNames,
   editableCellController,
@@ -778,7 +781,10 @@ export type {
   FilterOptionsState,
   FooterContext,
   GridFocus,
+  groupedHeader,
+  GroupHeaderEntry,
   HeaderContext,
+  HeaderEntry,
   InjectorOptions,
   MaybeSignal,
   MaybeSignalOptional,
@@ -794,14 +800,20 @@ export type {
   RowDetailContext,
   RowReorderLabels,
   RowSelection,
+  SearchField,
+  SearchImplementation,
+  SearchInput,
   SlotComponent,
   SlotFills,
   SlotTable,
+  StatusStripProps,
   TableAssistantAvatars,
   TableAssistantNode,
   TableAssistantProps,
   TableLabels,
   TableQueryHandler,
+  TreeCellRequest,
+  TreeDrawing,
   ViewBodyOutlet,
 } from "@adapttable/angular";
 export type {
@@ -819,18 +831,4 @@ export {
 export { featureStateKey, slotRender } from "@adapttable/core/binding";
 
 /* ── The pager kits draw, fed by the table or by injectPagination ── */
-export type { ColumnLayoutDrawing } from "./columns/columnLayoutDrawing";
-export {
-  type ColumnHeaderEntry,
-  groupedHeader,
-  type GroupHeaderEntry,
-  type HeaderEntry,
-} from "./columns/groupedHeader";
-export type {
-  CardsImplementation,
-  SearchImplementation,
-} from "./featureImplementations";
-export type { StatusStripProps } from "./focus/statusStrip";
-export type { SearchField, SearchInput } from "./searchInput";
-export type { TreeCellRequest, TreeDrawing } from "./tree/treeDrawing";
 export { paginationSlots, resolveTableLabels } from "@adapttable/core/binding";
