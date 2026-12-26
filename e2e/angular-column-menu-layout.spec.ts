@@ -147,16 +147,19 @@ for (const kit of builtAdapters("angular")) {
         { capture: true }
       );
     });
-    // A kit may slide its menu into place; aim where the grip settles.
-    let box = await grips.nth(1).boundingBox();
-    await expect
-      .poll(async () => {
-        const next = await grips.nth(1).boundingBox();
-        const settled = JSON.stringify(next) === JSON.stringify(box);
-        box = next;
-        return settled;
-      })
-      .toBe(true);
+    // A kit may slide its menu into place: aim once the grip has stood still
+    // for longer than the pause before a slide begins.
+    await grips.nth(1).evaluate(async (grip) => {
+      const STILL_FRAMES = 12;
+      let top = Number.NaN;
+      for (let still = 0; still < STILL_FRAMES;) {
+        await new Promise(requestAnimationFrame);
+        const next = grip.getBoundingClientRect().top;
+        still = next === top ? still + 1 : 0;
+        top = next;
+      }
+    });
+    const box = await grips.nth(1).boundingBox();
     expect(box).not.toBeNull();
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
     await page.mouse.down();
