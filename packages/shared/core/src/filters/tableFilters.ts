@@ -89,7 +89,7 @@ type TreeRule = FilterEngine["evaluateTree"] & {
  * once for a pass over the rows.
  */
 export function treeFilter<TRow>(
-  engine: FilterEngine,
+  engine: Pick<FilterEngine, "evaluateTree">,
   { defs, registry }: Pick<FilterRuntime<TRow>, "defs" | "registry">
 ): RowFilter<TRow, QueryFilterGroup> {
   const filter: RowFilter<TRow, QueryFilterGroup> = (row, tree) =>

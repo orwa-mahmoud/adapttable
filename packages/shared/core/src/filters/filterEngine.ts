@@ -202,7 +202,8 @@ export function filterEngineForWidgets(
 }
 
 /**
- * The engine for the filter types a table declares. Widget `specs` are
+ * The engine's rules for the filter types a table declares, for a binding that
+ * runs the filters itself. Widget `specs` are
  * ignored: the registry is `specs` alone. A spec with no `render` whose
  * widget kind none of `widgets` draw throws, naming the type. A type that
  * is not in `specs` stays out of the engine; a filter of that type warns,
@@ -211,15 +212,15 @@ export function filterEngineForWidgets(
  *
  * @param widgets - The widgets the filters form draws with.
  * @param specs - The types the table declares, such as `textFilterSpecs()`.
- * @returns The engine.
+ * @returns The rules.
  *
  * @public
  */
 /* @__NO_SIDE_EFFECTS__ */
-export function filterEngineForDeclared(
+export function filterRulesForDeclared(
   widgets: readonly { readonly kinds: readonly FilterWidgetKind[] }[],
   specs: readonly FilterTypeSpec[]
-): FilterEngine {
+): FilterRules {
   const drawn = new Set<FilterWidgetKind>(
     widgets.flatMap((widget) => widget.kinds)
   );
@@ -235,7 +236,26 @@ export function filterEngineForDeclared(
       `AdaptTable: filtersDeclared was given ${listed}, and none of the composed widgets draw ${kinds}. Pass the widget for each declared type, or give the spec its own render.`
     );
   }
-  return createFilterEngine(createFilterRegistry(specs));
+  return createFilterRules(createFilterRegistry(specs));
+}
+
+/**
+ * The engine for the filter types a table declares: the rules of
+ * {@link filterRulesForDeclared}, which checks and holds the same types, with
+ * the filter half of the table's data controller.
+ *
+ * @param widgets - The widgets the filters form draws with.
+ * @param specs - The types the table declares, such as `textFilterSpecs()`.
+ * @returns The engine.
+ *
+ * @public
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function filterEngineForDeclared(
+  widgets: readonly { readonly kinds: readonly FilterWidgetKind[] }[],
+  specs: readonly FilterTypeSpec[]
+): FilterEngine {
+  return { ...filterRulesForDeclared(widgets, specs), createTableFilters };
 }
 
 function buildRuntimeOn<TRow>(

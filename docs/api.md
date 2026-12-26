@@ -651,7 +651,9 @@ registry, and the other React kits' `filtersWith` calls
 
 `filtersDeclared(widgets, specs)` is the opt-in beside `filtersWith`.
 `filterEngineForDeclared(widgets, specs)` builds the engine from `specs`
-alone; specs carried on a widget are not added. Vue's `filtersOn(engine)`
+alone; specs carried on a widget are not added, and
+`filterRulesForDeclared(widgets, specs)` is that engine without
+`createTableFilters`. Vue's `filtersOn(engine)`
 and Angular's `coreFiltersOn(engine)` attach that engine.
 `textFilterSpecs()` and `rangeFilterSpecs()` are the spec lists, exported
 from `@adapttable/react/adapter`, `@adapttable/vue/adapter` and
