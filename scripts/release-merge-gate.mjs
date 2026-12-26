@@ -98,9 +98,9 @@ function isVersionBranch(pull) {
 
 /** The rank a pull request needs, from its metadata and blobs, outside its execution. */
 export async function requiredRank(pull, files, readManifest) {
-  if (files.length !== pull.changed_files) {
-    throw new Error("Incomplete changed-file metadata for PR #" + pull.number);
-  }
+  // GitHub lists at most 3,000 files. A change that cannot be read in full may
+  // hold anything, so it needs the highest role.
+  if (files.length !== pull.changed_files) return RANK.owner;
   if (
     files.some((file) => paths(file).some((path) => ACCESS_PATH.test(path)))
   ) {
