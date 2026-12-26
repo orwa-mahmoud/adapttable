@@ -19,6 +19,7 @@ import {
 } from "./providers";
 import { ROW_REORDER } from "./rowReorderKey";
 import type { NoCall, RowTypedFeature, TableFeature } from "./tableFeature";
+import { TABLE_RUNTIME_RENDER } from "./tableRuntime";
 
 /** The composed feature, carrying the host's handler for its provider to read. */
 interface RowReorderFeature<TRow> extends TableFeature<TRow> {
@@ -76,7 +77,7 @@ export function rowReorder<TRow>(
     onRowReorder,
     options,
     provider: { Provider: RowReorderProvider },
-    renders: [ROW_REORDER_ANNOUNCER_RENDER],
+    renders: [ROW_REORDER_ANNOUNCER_RENDER, TABLE_RUNTIME_RENDER],
   } as RowReorderFeature<TRow>;
 }
 

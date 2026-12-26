@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
+import { readsRuntime } from "../internal/testRuntime";
 import { useFrontendData } from "../source/useFrontendData";
 import { createMemoryAdapter } from "../url/adapter";
 import { useTableChrome } from "../useTableChrome";
@@ -44,7 +45,10 @@ function Probe({
   };
   onView: (view: TableRuntimeView<Row> | undefined) => void;
 }) {
-  const applied = applyTableFeatures({ features, columns });
+  const applied = applyTableFeatures({
+    features: [readsRuntime, ...features],
+    columns,
+  });
   function Table() {
     const source = useFrontendData<Row>({
       data: ROWS,

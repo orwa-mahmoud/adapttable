@@ -30,10 +30,16 @@ export interface ColumnLayoutDrawing {
     pinned: Readonly<Record<string, unknown>>,
     header: boolean
   ) => PinnedCellStyle | typeof SCROLLED_CELL_STYLE | undefined;
-  /** A pinned cell's attributes, shifted past the leading rails. */
-  readonly pastRails: (attrs: Attrs) => Attrs;
-  /** The props of the handle that resizes a column. */
-  readonly resizeHandle: typeof columnResizeHandleProps;
+  /**
+   * A pinned cell's attributes, shifted past the leading rails. Absent on a
+   * table that draws its own markup.
+   */
+  readonly pastRails?: (attrs: Attrs) => Attrs;
+  /**
+   * The props of the handle that resizes a column. Absent on a table that
+   * draws its own markup.
+   */
+  readonly resizeHandle?: typeof columnResizeHandleProps;
   /** Sizes columns to their rendered content. */
   readonly autoSize: typeof autoSizeColumns;
 }
@@ -65,13 +71,25 @@ function pastRails(attrs: Attrs): Attrs {
   return shifted;
 }
 
-/** The one drawing every live layout carries. */
+const pinStyle: ColumnLayoutDrawing["pinStyle"] = (offset, pinned, header) =>
+  pinnedCellStyle(offset, header ? PIN_Z.headerPinned : PIN_Z.body) ??
+  (Object.keys(pinned).length > 0 ? SCROLLED_CELL_STYLE : undefined);
+
+/** What `injectDataTable` draws a layout with, for markup of the host's own. */
+export const HEADLESS_LAYOUT_DRAWING: ColumnLayoutDrawing = {
+  fittedPins: fittedPinOffset,
+  pinStyle,
+  autoSize: autoSizeColumns,
+};
+
+/**
+ * What `AdaptDesktopStructure` draws a layout with. The layout features bring
+ * it.
+ */
 export const COLUMN_LAYOUT_DRAWING: ColumnLayoutDrawing = {
   fittedPins: fittedPinOffset,
-  pinStyle: (offset, pinned, header) =>
-    pinnedCellStyle(offset, header ? PIN_Z.headerPinned : PIN_Z.body) ??
-    (Object.keys(pinned).length > 0 ? SCROLLED_CELL_STYLE : undefined),
+  pinStyle,
+  autoSize: autoSizeColumns,
   pastRails,
   resizeHandle: columnResizeHandleProps,
-  autoSize: autoSizeColumns,
 };

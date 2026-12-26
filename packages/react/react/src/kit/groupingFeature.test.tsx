@@ -3,8 +3,10 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
-import { grouping } from "../features/grouping";
+import { grouping as headlessGrouping } from "../features/grouping";
+import { groupingPanel as headlessGroupingPanel } from "../features/grouping-panel";
 import {
+  grouping,
   NativeTable,
   type NativeTableProps,
   type Person,
@@ -53,6 +55,18 @@ describe("a table without grouping()", () => {
   it("says nothing when the source asks for no groups", () => {
     render(table());
     expect(said()).not.toContain("grouping()");
+  });
+
+  it("names the kit's entry when the headless feature draws no headers", () => {
+    render(table({ composes: [headlessGrouping("team")] }));
+    expect(said()).toContain("group headers");
+    expect(said()).toContain("/grouping");
+  });
+
+  it("names the panel's entry for the headless panel", () => {
+    render(table({ composes: [headlessGroupingPanel(["team"])] }));
+    expect(said()).toContain("groupingPanel()");
+    expect(said()).toContain("/grouping-panel");
   });
 
   it("says nothing once the feature is composed", () => {

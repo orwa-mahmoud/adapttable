@@ -270,7 +270,7 @@ feature-id order. It publishes through `FeatureStateScope` under a
 `useFeatureState`. A provider sits above the chrome, so it reads the live rows
 and labels through `useTableRuntime` (`TableRuntime`, `TableRuntimeView`) rather than being handed
 them (`featureIds()`, optional `query` for page/search/sort, and `subscribe(listener)`, which
-reports each commit of the table to a feature that is not drawn with it); chrome offers them with `usePublishTableRuntime(reader)` (`TableRuntimeReader`: `rows()`, `labels()` and `view()`, called from handlers, so the view is built only when read). A feature also fills
+reports each commit of the table to a feature that is not drawn with it); chrome offers them with `usePublishTableRuntime(reader)` (`TableRuntimeReader`: `rows()`, `labels()` and `view()`, called from handlers, so the view is built only when read). The feature that brings the provider brings the runtime as well: `TABLE_RUNTIME_RENDER` in its `renders`. `groupingPanel()`, `rowReorder()`, `useTableLink()` and `tableAgent()` do; a table whose features read none builds none, and `useTableRuntime` says so in development. A feature also fills
 named positions: `renders` is a list of `FeatureRender` entries, each pairing a
 `FeatureSlotKey` from `featureSlotKey` with what to draw — built with
 `slotRender`, which keeps the props typed — chrome asks through `FeatureSlot`.
@@ -302,6 +302,14 @@ and the optional `COLUMN_HEADER_RENAME` render slot
 focus restoration and the commit announcement without drawing an input in core.
 `SharedTableRenderProps.onRenameColumn` carries the same commit channel to
 semantic-table header controls; Ant Design intentionally uses the menu path.
+
+A kit whose own table places pinned columns (Ant Design's fixed columns) builds
+its layout features over `NATIVE_PINS_LAYOUT_RENDER`, a `ColumnLayoutRender`
+that loads no pin geometry: `columnLayoutOver`, `columnMenuOver`,
+`resizableColumnsOver`, `fitColumnsOver`, `collapsibleColumnGroupsOver`,
+`contextMenuOver` and `savedViewsOver` take it first, then the feature's own
+options, and `createAdapterContextMenuOver(layout, ContextMenu)` binds a kit's
+menu the same way.
 
 Adapter authors bind those slots without copying feature lifecycle through
 `createAdapterEditingFeatures`, `createAdapterFiltersFeature`,
@@ -652,7 +660,9 @@ registry, and the other React kits' `filtersWith` calls
 
 `filtersDeclared(widgets, specs)` is the opt-in beside `filtersWith`.
 `filterEngineForDeclared(widgets, specs)` builds the engine from `specs`
-alone; specs carried on a widget are not added. Vue's `filtersOn(engine)`
+alone; specs carried on a widget are not added, and
+`filterRulesForDeclared(widgets, specs)` is that engine without
+`createTableFilters`. Vue's `filtersOn(engine)`
 and Angular's `coreFiltersOn(engine)` attach that engine.
 `textFilterSpecs()` and `rangeFilterSpecs()` are the spec lists, exported
 from `@adapttable/react/adapter`, `@adapttable/vue/adapter` and
@@ -1096,7 +1106,9 @@ remember)` reads a group's rows once and again only when they or a value the
   controller also tracks engine replacement and host-predicate presence.
   A `FilterEngine` brings the filter half of the controller with it, as
   `createTableFilters` (`TableFilters`), so a table without filters loads none
-  of it. An engine written by hand sets the member to `createTableFilters` from
+  of it. `createFilterRules(registry)` and `FILTER_RULES` (`FilterRules`) are an
+  engine without that member, for a binding that runs the filters itself. An
+  engine written by hand sets the member to `createTableFilters` from
   `@adapttable/core/binding`.
 - `ResponseAggregateOps` / `ResponseAggregateOpsInput` /
   `createResponseAggregateOps` — which aggregate
@@ -2535,7 +2547,7 @@ bundle carries `loadingIds` / `failedIds`. A server-side tree is
 
 **A real table under a row.** `nestedTable` takes a `NestedTableFor<TRow>` and
 returns a `NestedTable` — a `label` and a `table(defaults)` that mounts the kit's
-own component. `NestedTableDefaults` is what it receives: `urlSync: false`,
+own component. `NestedTableDefaults` is what it receives:
 `searchable: false`, the parent's `density`, `labels` and the `tableLabel`.
 `nestedTableDefaults(label, parent)` builds them and `nestedTableDetail(options)`
 turns the declaration into the `renderRowDetail` the table places under a row
@@ -4502,7 +4514,10 @@ See [building an Angular adapter](./angular/building-an-adapter.md).
   carries no layout controller. `columnLayoutFor(columns, options, injector,
 groups)` builds that layout; the layout features file it under
   `FEATURE_IMPLEMENTATIONS.columnLayout`. The layout's `drawing`
-  (`ColumnLayoutDrawing`) paints its pins and resize handles and sizes a column to its content.
+  (`ColumnLayoutDrawing`) paints its pins and sizes a column to its content;
+  the one a layout feature brings also draws the resize handles of
+  `AdaptDesktopStructure`, and `injectDataTable`, for markup of your own, leaves
+  them out.
   `groupedHeader(plan, columns, table)` turns a grouped header plan into rows
   of `HeaderEntry` cells (`ColumnHeaderEntry` or `GroupHeaderEntry`); the column-group features file it under
   `FEATURE_IMPLEMENTATIONS.groupedHeader`.
@@ -4927,7 +4942,7 @@ groups)` builds that layout; the layout features file it under
   `ng-template` or component handed a `RowDetailContext`; `nestedTable`
   renders a `NestedTable` per row (`NestedTableFor`) — the kit's own table,
   mounted from a template handed a `NestedTableContext` of core's
-  `NestedTableDefaults` (no URL writes, no search box, the parent's density
+  `NestedTableDefaults` (no search box, the parent's density
   and labels, an accessible name). Both take core's `RowDetailOptions` (`defaultExpandedRowIds`). `injectRowDetail` (`RowDetailInjectOptions`) is
   their live model, a `TableRowDetail`, and `injectRowExpansion`
   (`RowExpansionOptions`) the open rows, several at once, keyed by id.

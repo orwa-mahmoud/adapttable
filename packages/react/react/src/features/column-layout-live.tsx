@@ -19,7 +19,7 @@ import {
 import { type ReactNode, useCallback, useMemo } from "react";
 
 import type { ColumnDef } from "../columnDef";
-import { COLUMN_PINS } from "../columns/columnPins";
+import { COLUMN_PINS, type ColumnPins } from "../columns/columnPins";
 import { flattenColumns } from "../columns/flattenColumnTree";
 import {
   applyReactColumnNames,
@@ -28,7 +28,7 @@ import {
 import { resolveColumns } from "../columns/resolveColumns";
 import { useColumnLayout } from "../columns/useColumnLayout";
 import { FeatureStateScope } from "./featureState";
-import { slotRender } from "./providers";
+import { type FeatureRender, slotRender } from "./providers";
 import {
   type ChromeExtraDraw,
   type ChromeExtraSlotProps,
@@ -44,7 +44,13 @@ function LiveColumnLayout<TRow>({
   chrome,
   props,
   children,
-}: Readonly<ChromeExtraSlotProps<TRow>>): ReactNode {
+  pins,
+}: Readonly<
+  ChromeExtraSlotProps<TRow> & {
+    /** Places pinned columns, for a kit whose own table does not. */
+    pins?: ColumnPins;
+  }
+>): ReactNode {
   // Kept across renders: a render that changes no column hands every row the
   // columns it had.
   const flattened = useMemo(
@@ -138,7 +144,7 @@ function LiveColumnLayout<TRow>({
     [autoSizeColumns, autoSizeColumn]
   );
   return (
-    <FeatureStateScope stateKey={COLUMN_PINS_STATE} value={COLUMN_PINS}>
+    <FeatureStateScope stateKey={COLUMN_PINS_STATE} value={pins}>
       <FeatureStateScope stateKey={COLUMN_SIZING_STATE} value={sizing}>
         {children({
           ...chrome,
@@ -153,8 +159,27 @@ function LiveColumnLayout<TRow>({
   );
 }
 
-/** Shared live render for every feature that owns user column layout. */
-export const COLUMN_LAYOUT_LIVE_RENDER = slotRender<ChromeExtraDraw>(
-  COLUMN_LAYOUT_LIVE,
-  (props) => <LiveColumnLayout {...props} />
-);
+/**
+ * How a layout feature applies the column layout: with the binding's own pin
+ * geometry, or without it.
+ *
+ * @public
+ */
+export type ColumnLayoutRender = FeatureRender<never>;
+
+/** The column layout, its pinned columns placed by the binding. */
+export const COLUMN_LAYOUT_LIVE_RENDER: ColumnLayoutRender =
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(COLUMN_LAYOUT_LIVE, (props) => (
+    <LiveColumnLayout {...props} pins={COLUMN_PINS} />
+  ));
+
+/**
+ * The column layout for a kit whose own table places pinned columns. It loads
+ * no pin geometry.
+ *
+ * @public
+ */
+export const NATIVE_PINS_LAYOUT_RENDER: ColumnLayoutRender =
+  /* @__PURE__ */ slotRender<ChromeExtraDraw>(COLUMN_LAYOUT_LIVE, (props) => (
+    <LiveColumnLayout {...props} />
+  ));

@@ -48,6 +48,7 @@ export function remainingControlsFixture(mobile: boolean) {
       features: [
         cards(),
         cellNavigation(),
+        selection(),
         columnSelectionCheckbox(),
         commandPalette({ button: true }),
         contextMenu<Row>(),

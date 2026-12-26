@@ -260,6 +260,7 @@ describe("adapter feature assembly", () => {
     expect(reorderFeature.provider).toBeDefined();
     expect(renderSlots(reorderFeature)).toEqual([
       "table-announcers",
+      "table-runtime",
       "row-reorder-handle",
       "row-reorder-buttons",
       "row-reorder-announcer",
@@ -282,6 +283,7 @@ describe("adapter feature assembly", () => {
     expect(renderSlots(feature)).toEqual([
       "grouping-live",
       "table-main",
+      "table-runtime",
       "group-header-row",
       "group-header-card",
       "grouping-panel",

@@ -4,11 +4,7 @@ import {
   type LiveStage,
   type LiveStageDependencies,
   orderLiveStages,
-  publishShellOverlay,
-  type ShellOperationInput,
   sourceWindowStart,
-  type TableRuntimeView,
-  withShellOperations,
 } from "@adapttable/core/binding";
 /**
  * Mount shell interaction hooks in-tree: the live stages the composed
@@ -25,12 +21,7 @@ import { drawnColumns } from "../chrome/drawnColumns";
 import type { DataTableShellResult } from "../useDataTableShell";
 import { useDrawnSource } from "./drawnRows";
 import type { LiveStageProps, ShellLive } from "./liveStage";
-import {
-  type TableRuntimeReader,
-  useCurrentTableRuntimeReader,
-  useLiveStages,
-  usePublishTableRuntime,
-} from "./providers";
+import { useFeatureState, useLiveStages } from "./providers";
 import {
   DISABLED_EXPORT,
   DISABLED_FIND,
@@ -38,6 +29,7 @@ import {
   disabledGridFocus,
   windowedTableAria,
 } from "./shellLiveStubs";
+import { LIVE_RUNTIME_STATE } from "./tableRuntimeSlot";
 
 type StageProps<TRow> = LiveStageProps<TRow>;
 
@@ -159,6 +151,7 @@ export function ShellLiveGate<TRow>({
   readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
 }): ReactNode {
   const composed = useLiveStages();
+  const PublishLive = useFeatureState(LIVE_RUNTIME_STATE);
   const stages = useMemo(() => liveStageWalk(composed), [composed]);
   const idle: ShellLive<TRow> = {
     find: DISABLED_FIND,
@@ -169,80 +162,16 @@ export function ShellLiveGate<TRow>({
   };
   return (
     <LiveChain stages={stages} index={0} shell={shell} live={idle}>
-      {(live) => (
-        <PublishLiveOperations shell={shell} live={live}>
-          {children}
-        </PublishLiveOperations>
-      )}
+      {(live) => {
+        const table = children(finishShellLive(shell, live));
+        return PublishLive ? (
+          <PublishLive shell={shell} live={live}>
+            {table}
+          </PublishLive>
+        ) : (
+          table
+        );
+      }}
     </LiveChain>
   );
-}
-
-/**
- * Project the live controllers onto the runtime after the stages that own
- * them have run. The chrome publisher has already built the view.
- */
-function PublishLiveOperations<TRow>({
-  shell,
-  live,
-  children,
-}: {
-  readonly shell: DataTableShellResult<TRow>;
-  readonly live: ShellLive<TRow>;
-  readonly children: (view: DataTableShellResult<TRow>) => ReactNode;
-}): ReactNode {
-  const input = liveShellOperations(shell, live);
-  publishShellOverlay(shell.chrome, input);
-  const prior = useCurrentTableRuntimeReader<TRow>();
-  usePublishTableRuntime(withLiveOperations(prior, input));
-  return children(finishShellLive(shell, live));
-}
-
-/**
- * The chrome's reader with the live operations over its view. The view is
- * layered on its first read, never during render.
- */
-function withLiveOperations<TRow>(
-  prior: TableRuntimeReader<TRow>,
-  input: ShellOperationInput<TRow>
-): TableRuntimeReader<TRow> {
-  let projected: TableRuntimeView<TRow> | undefined | null = null;
-  return {
-    rows: () => prior.rows(),
-    labels: () => prior.labels(),
-    view: () => {
-      if (projected === null) {
-        const current = prior.view?.();
-        projected = current ? withShellOperations(current, input) : undefined;
-      }
-      return projected;
-    },
-  };
-}
-
-/** Armed shell operations from the controllers this gate just ran. */
-function liveShellOperations<TRow>(
-  shell: DataTableShellResult<TRow>,
-  live: ShellLive<TRow>
-): ShellOperationInput<TRow> {
-  const props = shell.chromeProps;
-  const host = shell.featureHost;
-  const commands = host?.commands ?? [];
-  const palette = props.commandPalette;
-  const paletteArmed =
-    palette !== false && (palette !== undefined || commands.length > 0);
-  const onPrint = props.onPrint;
-  return {
-    find: live.find,
-    fullscreen: live.fullscreen,
-    density:
-      props.densityChooser === true
-        ? { density: props.density, onDensityChange: props.onDensityChange }
-        : undefined,
-    contextMenu: props.contextMenu
-      ? { items: host?.contextMenuItems ?? [] }
-      : undefined,
-    commandPalette: paletteArmed ? { commands } : undefined,
-    print: props.printButton === true && onPrint ? { onPrint } : undefined,
-  };
 }

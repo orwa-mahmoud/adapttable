@@ -2,8 +2,9 @@
  * The defaults a table nested under a row must be mounted with.
  *
  * A binding mounts the kit's own table inside the row; what that table must
- * be told — never write the URL, no second search box, the parent's density
- * and labels, and an accessible name — is decided here once.
+ * be told — no second search box, the parent's density and labels, and an
+ * accessible name — is decided here once. Its view stays in memory: a table
+ * keeps one in the address only with `urlState()`.
  */
 import type { TableLabels } from "../types";
 import type { TableDensity } from "../url/viewStateSlices";
@@ -15,11 +16,6 @@ import type { TableDensity } from "../url/viewStateSlices";
  * @public
  */
 export interface NestedTableDefaults {
-  /**
-   * Never true. Two tables writing `?page=` fight over one URL, and the loser
-   * silently resets while the reader is using it.
-   */
-  urlSync: false;
   /**
    * Off by default: a second search box inside a row reads as chrome rather
    * than as a feature. Spread these first and pass `searchable` after to keep
@@ -79,7 +75,6 @@ export function nestedTableDefaults(
   parent: NestedTableParent = {}
 ): NestedTableDefaults {
   return {
-    urlSync: false,
     searchable: false,
     density: parent.density,
     labels: parent.labels,

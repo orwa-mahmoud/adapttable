@@ -86,9 +86,10 @@ import {
 } from "./columnDef";
 import {
   type ColumnLayout,
-  columnLayoutFor,
   type ColumnLayoutOptions,
+  drawnColumnLayout,
 } from "./columns/columnLayout";
+import { HEADLESS_LAYOUT_DRAWING } from "./columns/columnLayoutDrawing";
 import {
   type AdaptTableFeature,
   featureHostFor,
@@ -391,7 +392,13 @@ export function injectDataTable<TRow>(
   const injector = options.injector ?? inject(Injector);
   return dataTableWith(options, injector, {
     layoutOver: (parts) =>
-      columnLayoutFor(parts.allColumns, options, injector, parts),
+      drawnColumnLayout(
+        HEADLESS_LAYOUT_DRAWING,
+        parts.allColumns,
+        options,
+        injector,
+        parts
+      ),
     searchOver: (search, setSearch, labels) => {
       const field = createSearchField(
         search,

@@ -1,15 +1,14 @@
 import {
   COLUMN_HEADER_RENAME,
   COLUMN_MENU,
+  columnMenuOver,
   type ColumnMenuSlotProps,
   extendFeature,
+  NATIVE_PINS_LAYOUT_RENDER,
   slotRender,
   type StaticTableFeature,
 } from "@adapttable/react/adapter";
-import {
-  columnMenu as core,
-  type ColumnMenuOptions,
-} from "@adapttable/react/features";
+import type { ColumnMenuOptions } from "@adapttable/react/features";
 
 import { ColumnHeaderRename } from "./components/ColumnHeaderRename";
 import { ColumnMenu } from "./components/ColumnMenu";
@@ -36,5 +35,8 @@ const DRAWS = [
  * @public
  */
 export function columnMenu(options?: ColumnMenuOptions): StaticTableFeature {
-  return extendFeature(core(options), DRAWS);
+  return extendFeature(
+    columnMenuOver(NATIVE_PINS_LAYOUT_RENDER, options),
+    DRAWS
+  );
 }
