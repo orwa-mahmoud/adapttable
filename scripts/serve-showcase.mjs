@@ -27,9 +27,10 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -38,12 +39,14 @@ import {
   VUE_BROWSER_ROUTE,
 } from "./build-vue-browser-consumer.mjs";
 import {
+  CONTENT_TYPES,
   fileWithin,
   isClientAbort,
   requestPath,
   sendFile,
   sendNotFound,
 } from "./static-files.mjs";
+import { createWebFonts, FONTS_PATH } from "./web-fonts.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = process.argv.includes("--docs");
@@ -169,6 +172,36 @@ process.on("uncaughtException", (err) => {
   process.exit(1);
 });
 
+const webFonts = createWebFonts();
+
+/** Answer with text or bytes held in memory, never cached. */
+function sendBody(res, type, body) {
+  res.on("error", (err) => {
+    if (!isClientAbort(err)) throw err;
+  });
+  res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" });
+  res.end(body);
+}
+
+/** Answer with a page or stylesheet whose fonts come from this server. */
+async function sendWithFonts(res, file, type) {
+  sendBody(res, type, await webFonts.localize(await readFile(file, "utf8")));
+}
+
+async function sendFont(res, path) {
+  const font = await webFonts.read(path);
+  if (font) sendBody(res, font.type, font.body);
+  else sendNotFound(res);
+}
+
+/** A request that failed ends its own response and reports the error. */
+function reportFailure(req, res) {
+  return (error) => {
+    console.error(`${req.url} failed`, error);
+    res.destroy();
+  };
+}
+
 const server = createServer((req, res) => {
   const url = req.url ?? "/";
   if (!DOCS && url.split("?")[0] === PATCH_STREAM_PATH) {
@@ -176,9 +209,22 @@ const server = createServer((req, res) => {
     return;
   }
 
+  const path = requestPath(url);
+  if (path?.startsWith(FONTS_PATH)) {
+    sendFont(res, path).catch(reportFailure(req, res));
+    return;
+  }
+
   const file = fileFor(url);
   if (!file) {
     sendNotFound(res);
+    return;
+  }
+  const extension = extname(file);
+  if (extension === ".html" || extension === ".css") {
+    sendWithFonts(res, file, CONTENT_TYPES.get(extension)).catch(
+      reportFailure(req, res)
+    );
     return;
   }
   // The suite must see the build it just made, never a cached earlier one,
