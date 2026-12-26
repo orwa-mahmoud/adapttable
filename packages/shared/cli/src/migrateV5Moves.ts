@@ -58,8 +58,6 @@ const CORE_V5_GROUPS = {
     PARAM_PAGE: true,
     PARAM_PIVOT: true,
     PARAM_SEARCH: true,
-    PARAM_SORT_BY: true,
-    PARAM_SORT_DIR: true,
     parseBooleanChoice: true,
     parseTableUrlState: true,
     partitionPinnedRows: true,
@@ -103,6 +101,10 @@ const CORE_V5_GROUPS = {
   },
   "@adapttable/core/engine": {
     createTableEngine: true,
+  },
+  "@adapttable/core/query": {
+    PARAM_SORT_BY: true,
+    PARAM_SORT_DIR: true,
   },
   "@adapttable/core/export": {
     buildExportTable: true,

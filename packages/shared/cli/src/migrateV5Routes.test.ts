@@ -1,6 +1,6 @@
 /**
  * Every name the v5 codemod routes resolves after the rewrite: a file that
- * imports the v4 name, migrated, type-checks against the built v5 packages
+ * imports the v4 name, migrated, type-checks against the built packages
  * from inside the package a consumer would import it in.
  */
 import { join } from "node:path";
@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import { migrateV5Source } from "./migrateV5";
 import { CORE_V5_MOVES, V5_RENAMES } from "./migrateV5Moves";
+import { REMOVED_IN_V6 } from "./removedInV6.test-utils";
 import { diagnose, workspaceFolders } from "./typeCheckInPackage";
 
 /** `@adapttable/vue/features` as its package, `@adapttable/vue`. */
@@ -26,7 +27,11 @@ function routedNames(): Map<string, string[]> {
   );
   const core = names.get("@adapttable/core") ?? [];
   names.set("@adapttable/core", [
-    ...new Set([...core, ...Object.values(CORE_V5_MOVES).flat()]),
+    ...new Set(
+      [...core, ...Object.values(CORE_V5_MOVES).flat()].filter(
+        (name) => !REMOVED_IN_V6.has(name)
+      )
+    ),
   ]);
   return names;
 }
@@ -37,7 +42,7 @@ function v4Source(entry: string, names: readonly string[]): string {
 }
 
 describe("the v5 routes", () => {
-  it("leave every routed import resolving in the built v5 packages", () => {
+  it("leave every routed import resolving in the built packages", () => {
     const folders = workspaceFolders();
     const files = new Map<string, string>();
     const issues: string[] = [];
