@@ -194,10 +194,12 @@ for (const locale of ["en", "ar"]) {
     expect(bounds).not.toBeNull();
     expect(bounds!.width).toBeGreaterThan(400);
     // The drawer rests against the end edge: right in English, left in Arabic.
+    // A page scrollbar that takes room of its own stands outside it.
+    const pageWidth = await page.evaluate(
+      () => document.documentElement.clientWidth
+    );
     const gap =
-      locale === "ar"
-        ? bounds!.x
-        : page.viewportSize()!.width - bounds!.x - bounds!.width;
+      locale === "ar" ? bounds!.x : pageWidth - bounds!.x - bounds!.width;
     expect(Math.abs(gap)).toBeLessThanOrEqual(1);
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();

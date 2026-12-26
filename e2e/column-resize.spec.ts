@@ -24,12 +24,6 @@ const DRAG = 80;
 /** What a table's layout may round away, in pixels. */
 const ROUNDING = 4;
 
-/**
- * The least of the drag a column must keep. A column whose text needs more
- * than its declared width takes the difference from the others.
- */
-const KEPT = DRAG * 0.8;
-
 const heading = (page: Page, name: string): Locator =>
   page
     .locator(".mx-demo thead th")
@@ -83,7 +77,7 @@ for (const { name, path } of KITS) {
 
     await expect
       .poll(async () => (await widthOf(person)) - before)
-      .toBeGreaterThanOrEqual(KEPT);
+      .toBeGreaterThanOrEqual(DRAG - ROUNDING);
     expect((await widthOf(person)) - before).toBeLessThanOrEqual(
       DRAG + ROUNDING
     );
