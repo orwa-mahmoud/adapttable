@@ -8,64 +8,68 @@
         {
           "fragments": [
             {
-              "at": 1685,
-              "text": "{"
+              "at": 2611,
+              "text": "{\"text\": \"The table"
             },
             {
-              "at": 1951,
-              "text": "\"text\": \""
+              "at": 2657,
+              "text": " now shows only the Platform"
             },
             {
-              "at": 1951,
-              "text": "Filtered to the Platform"
+              "at": 2707,
+              "text": " team, sorted by salary"
             },
             {
-              "at": 1951,
-              "text": " team and sorted by"
+              "at": 2754,
+              "text": " from"
             },
             {
-              "at": 1951,
-              "text": " Salary, highest first.\","
+              "at": 2805,
+              "text": " highest to lowest.\","
             },
             {
-              "at": 1974,
+              "at": 2858,
               "text": " \"toolCalls\": ["
             },
             {
-              "at": 2031,
+              "at": 2909,
               "text": "{\"name\": \"view.set"
             },
             {
-              "at": 2083,
+              "at": 2959,
               "text": "Filters\", \"args\": {"
             },
             {
-              "at": 2132,
+              "at": 3009,
               "text": "\"filters\": {\"team\":"
             },
             {
-              "at": 2178,
-              "text": " \"Platform\"}}}"
+              "at": 3059,
+              "text": " [\"Platform\"]}"
             },
             {
-              "at": 2233,
-              "text": ", {\"name\": \"view."
+              "at": 3112,
+              "text": "}}, {\"name\": \""
             },
             {
-              "at": 2274,
-              "text": "setSort\", \"args\": {"
+              "at": 3160,
+              "text": "view.setSortLevels"
             },
             {
-              "at": 2326,
-              "text": "\"key\": \"salary\", \""
+              "at": 3212,
+              "text": "\", \"args\": {\"levels"
             },
             {
-              "at": 2376,
-              "text": "dir\": \"desc\"}"
+              "at": 3260,
+              "text": "\": [{\"key\": \"sal"
             },
             {
-              "at": 2426,
-              "text": "}]}"
+              "at": 3317,
+              "text": "ary\", \"dir\": \"des"
+            },
+            {
+              "at": 3362,
+              "text": "c\"}]}}]}"
             }
           ]
         }
@@ -77,124 +81,124 @@
         {
           "fragments": [
             {
-              "at": 2256,
+              "at": 2745,
               "text": "{"
             },
             {
-              "at": 2304,
-              "text": "\"text\": \""
+              "at": 2792,
+              "text": "\"text\": \"Loo"
             },
             {
-              "at": 2358,
-              "text": "Looking up Priya N"
+              "at": 2843,
+              "text": "king up Priya Nair"
             },
             {
-              "at": 2408,
-              "text": "air's row so"
+              "at": 2894,
+              "text": "'s row so"
             },
             {
-              "at": 2458,
-              "text": " I can set her salary.\","
+              "at": 2943,
+              "text": " I can set her salary to"
             },
             {
-              "at": 2511,
-              "text": " \"toolCalls\": ["
+              "at": 2994,
+              "text": " 185.\", \"toolC"
             },
             {
-              "at": 2563,
-              "text": "{\"name\": \"rows."
+              "at": 3047,
+              "text": "alls\": [{\"name\":"
             },
             {
-              "at": 2616,
-              "text": "read\", \"args\": {\"off"
+              "at": 3097,
+              "text": " \"rows.read\", \"args"
             },
             {
-              "at": 2669,
-              "text": "set\": 0, \"limit"
+              "at": 3147,
+              "text": "\": {\"offset\": 0"
             },
             {
-              "at": 2719,
-              "text": "\": 100"
+              "at": 3199,
+              "text": ", \"limit\": 100,"
             },
             {
-              "at": 2766,
-              "text": ", \"columns\": [\"person"
+              "at": 3248,
+              "text": " \"columns\": [\"person\","
             },
             {
-              "at": 2822,
-              "text": "\", \"team\", \"salary\""
+              "at": 3297,
+              "text": " \"team\", \"salary\"],"
             },
             {
-              "at": 2873,
-              "text": "], \"scope\": \"full\""
+              "at": 3350,
+              "text": " \"scope\": \"full\"}"
             },
             {
-              "at": 2929,
-              "text": "}}]}"
+              "at": 3399,
+              "text": "}]}"
             }
           ]
         },
         {
           "fragments": [
             {
-              "at": 1580,
+              "at": 1007,
               "text": "{"
             },
             {
-              "at": 1858,
+              "at": 1204,
               "text": "\"text\":"
             },
             {
-              "at": 1859,
-              "text": " \"Ra"
+              "at": 1204,
+              "text": " \"Pri"
             },
             {
-              "at": 1859,
-              "text": "ised Priya Nair's"
+              "at": 1204,
+              "text": "ya Nair's salary is"
             },
             {
-              "at": 1859,
-              "text": " salary to 185 "
+              "at": 1204,
+              "text": " now 185 "
             },
             {
-              "at": 1863,
+              "at": 1248,
               "text": "($185k"
             },
             {
-              "at": 1956,
-              "text": ").\", \"toolCalls"
+              "at": 1298,
+              "text": "), up from $170k.\","
             },
             {
-              "at": 1968,
-              "text": "\": [{\"name\": \"ed"
+              "at": 1351,
+              "text": " \"toolCalls\": ["
             },
             {
-              "at": 2019,
-              "text": "it.cells\", \"args\":"
+              "at": 1400,
+              "text": "{\"name\": \"edit."
             },
             {
-              "at": 2066,
-              "text": " {\"edits\": [{\""
+              "at": 1453,
+              "text": "cells\", \"args\": {\""
             },
             {
-              "at": 2116,
-              "text": "column"
+              "at": 1502,
+              "text": "edits\": [{\"r"
             },
             {
-              "at": 2173,
-              "text": "\": \"salary\", \"value\":"
+              "at": 1553,
+              "text": "owKey\": \"p1\","
             },
             {
-              "at": 2218,
-              "text": " 185, \"rowKey"
+              "at": 1601,
+              "text": " \"column\": \"salary\", \""
             },
             {
-              "at": 2271,
-              "text": "\": \"p1\"}]}"
+              "at": 1652,
+              "text": "value\": 185}]}}"
             },
             {
-              "at": 2326,
-              "text": "}]}"
+              "at": 1701,
+              "text": "]}"
             }
           ]
         }
