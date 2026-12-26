@@ -1,4 +1,3 @@
-import type { HeaderDrawing } from "../../vue/src/layout/headerRows";
 import type {
   ColumnDef,
   DesktopTableModel,
@@ -24,6 +23,7 @@ import {
   Text,
 } from "vue";
 
+import type { HeaderDrawing } from "../../vue/src/layout/headerRows";
 import { DataTable } from "../src";
 import { cards } from "../src/cards";
 import { collapsibleColumnGroups } from "../src/column-groups";
