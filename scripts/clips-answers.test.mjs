@@ -29,7 +29,7 @@ const SYSTEM = [
   "",
   "Capabilities:",
   '- view.setFilters: Replace the filters\n  arguments: {"type":"object"}',
-  "- view.setSort: Sort by one column (arguments not included — call describe for them)",
+  "- view.setSortLevels: Sort by one or more columns (arguments not included — call describe for them)",
   "Guides not included here: rows.update, rows.resolve. Ask for one with the describe tool before using it.",
   "Filters:",
   "- team (set) operators: in; default in",
@@ -42,7 +42,10 @@ const viewAnswer = JSON.stringify({
   text: "Showing the Platform team, highest salary first.",
   toolCalls: [
     { name: "view.setFilters", args: { filters: { team: ["Core"] } } },
-    { name: "view.setSort", args: { key: "salary", dir: "desc" } },
+    {
+      name: "view.setSortLevels",
+      args: { levels: [{ key: "salary", dir: "desc" }] },
+    },
   ],
 });
 const lookUp = JSON.stringify({
@@ -233,7 +236,7 @@ describe("checking an answer before it is saved", () => {
       "rows.resolve",
       "rows.update",
       "view.setFilters",
-      "view.setSort",
+      "view.setSortLevels",
     ]);
   });
 

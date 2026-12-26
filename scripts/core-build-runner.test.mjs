@@ -143,6 +143,7 @@ function fixture() {
   const tempParent = join(root, "scratch");
   mkdirSync(packageDir);
   mkdirSync(join(packageDir, "src"));
+  writeFileSync(join(packageDir, "package.json"), '{ "name": "built" }');
   writeFileSync(
     join(packageDir, "src/model.ts"),
     "// Original implementation\nexport const spare = 0;\n\nexport interface Model { value: string }\n"
