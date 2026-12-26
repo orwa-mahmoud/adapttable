@@ -10,8 +10,9 @@ Start with your framework's getting-started and the shared concepts for package 
 # Get started with AdaptTable — React table for your UI kit
 
 AdaptTable is a headless, UI-agnostic React data table. Pick the adapter for
-your design system and you get a styled, sortable, searchable, paginated
-table with URL-synced state, RTL, and dark mode.
+your design system and you get a styled, sortable, paginated table with RTL
+and dark mode. Search, phone cards, URL-synced state and the rest are features
+you add with one import each.
 
 ## Install
 
@@ -27,8 +28,8 @@ and use it, or open a live starter in
 [StackBlitz (Mantine)](https://stackblitz.com/github/orwa-mahmoud/adapttable/tree/main/starters/mantine)
 — or [any other kit](#try-it-in-stackblitz).
 
-A plain adapter `DataTable` is 63–68 KiB min+gzip (packed fixtures measured
-2026-12-24 with React and the kit external). See the method and the rest of
+A plain adapter `DataTable` is 44–50 KiB min+gzip (packed fixtures measured
+2026-12-26 with React and the kit external). See the method and the rest of
 the grid in the [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
 Or install manually: `@adapttable/core`, the adapter for your kit, and the
@@ -271,6 +272,7 @@ has a longer stylesheet:
 }
 
 [data-adapttable-part="header-cell"],
+[data-adapttable-part="selection-cell"],
 [data-adapttable-part="cell"] {
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid #e5e7eb;
@@ -1372,7 +1374,7 @@ nothing to window.
 
 ## Responsive cards
 
-Adapters automatically switch from table rows to mobile cards at
+With [`cards()`](./mobile.md), a table turns its rows into cards below
 `mobileBreakpoint` (default 768px); `forceMobile` pins the card layout.
 A card shows every column without `hideOnMobile`, so `hideOnMobile` on the
 low-value columns is what shapes it; `hideOnDesktop` adds a field to cards
@@ -1450,8 +1452,8 @@ offered a capability the table can no longer perform.
 
 ## Features are imports
 
-A `<DataTable>` with `columns`, `rowKey` and a data tier searches, sorts and
-pages. Everything else — filters, grouping, editing, virtualization, bulk
+A `<DataTable>` with `columns`, `rowKey` and a data tier sorts and pages.
+Everything else — search, phone cards, state in the URL, filters, grouping, editing, virtualization, bulk
 actions, the column menu — is a factory imported from a kit subpath and
 passed in `features`:
 
@@ -1675,8 +1677,8 @@ it, and a duplicate id warns in development.
 bundle contains the configurable members whether or not you pass their options.
 That is the trade: one import instead of ten.
 
-Measured on MUI, the table alone is 63 KiB gzipped and the same table with
-`standardFeatures()` composed is 120 KiB.
+Measured on MUI, the table alone is 46 KiB gzipped and the same table with
+`standardFeatures()` composed is 117 KiB.
 A table counting every byte imports the individual features it uses instead,
 and pays for those alone — `pnpm budget` measures both paths on every run.
 
@@ -5521,7 +5523,7 @@ Every kit's filters entry exports `filtersWith` and the six widgets:
 (both `dateRange` and `numberRange`). A filter whose widget was not composed
 throws when its field draws, naming the filter and the widget to add. A type
 registered with its own `render` draws that, whatever was composed. Measured
-2026-12-24 on Unstyled, a table with text filters only is 5.1 KiB (min+gzip)
+2026-12-26 on Unstyled, a table with text filters only is 5.2 KiB (min+gzip)
 lighter than one with every widget.
 
 `filtersDeclared(widgets, specs)` builds the engine from the specs you pass
@@ -11522,7 +11524,7 @@ A column whose value is `=[Unit Price] * Quantity`, typed by the user rather
 than written by you.
 
 `@adapttable/core/formula` is a separate entry, so a table with no computed
-columns never downloads a parser. It costs 3.0 KiB gzipped to the tables that
+columns never downloads a parser. It costs 2.9 KiB gzipped to the tables that
 import it and nothing to the rest, which the bundle budget checks on every
 build.
 
@@ -19822,7 +19824,7 @@ column's accepted display name.
 | Prop                | Type         | Default | Description                                                                                       |
 | ------------------- | ------------ | ------- | ------------------------------------------------------------------------------------------------- |
 | `onClearFilters`    | `() => void` | —       | Clear-filters handler used by the panel + chip strip (built-in `clearExtras` fallback otherwise). |
-| `searchable`        | `boolean`    | `true`  | Render the built-in search box; pass `false` to hide it.                                          |
+| `searchable`        | `boolean`    | `true`  | Whether `search()` draws its box; `false` hides it.                                               |
 | `pager`             | `boolean`    | `true`  | Render the built-in pager; `false` leaves it out while the table keeps paging.                    |
 | `searchPlaceholder` | `string`     | —       | Placeholder for the search input.                                                                 |
 | `searchDebounceMs`  | `number`     | `300`   | Debounce in ms for committing the search input to the source.                                     |
@@ -25761,8 +25763,8 @@ open-core AG Grid Enterprise or MUI X DataGrid Pro / Premium).
 
 ## How does it handle responsive tables on mobile?
 
-It does not try to squeeze desktop columns into a tiny viewport. The adapters
-automatically switch to mobile cards, with labels per value; `hideOnMobile`
+It does not try to squeeze desktop columns into a tiny viewport. With `cards()`,
+rows turn into cards on a phone, with labels per value; `hideOnMobile`
 drops the low-value columns so the ones that matter lead each card.
 This avoids the horizontal-scroll table pattern that breaks many responsive
 apps.
@@ -25863,13 +25865,13 @@ Every package declares its side effects — none, or only its stylesheet in
 zero UI-kit dependencies.
 
 The packed fixtures in `pnpm budget` measured these Rolldown min+gzip sizes
-on 2026-12-24 with React and the UI kit external.
+on 2026-12-26 with React and the UI kit external.
 
 | What you import                            | min+gzip   |
 | ------------------------------------------ | ---------- |
-| `useFrontendData` + `useDataTable` (react) | 19.3 KiB   |
+| `useFrontendData` + `useDataTable` (react) | 19.1 KiB   |
 | every core export                          | 23.6 KiB   |
-| `DataTable` from an adapter                | ~63–68 KiB |
+| `DataTable` from an adapter                | ~44–50 KiB |
 
 The first row is the one to read: a working headless table with the React
 binding costs less than everything core's main entry exports, because the parts
@@ -25881,7 +25883,7 @@ models. Binding and kit machinery lives on `@adapttable/core/binding`, CSV and
 the export writers on `@adapttable/core/export`, label resolution on
 `@adapttable/core/locale`, aggregation on `@adapttable/core/grouping`, the grouping engines on `@adapttable/core/engine`, and each specialty engine (pivot, formula,
 grouping, editing) on its own entry. It is not the download of a table. All eight React adapters
-land within ~5 KiB of each other, so switching kits does not change what you
+land within ~6 KiB of each other, so switching kits does not change what you
 pay. Tree-shaking drops unused exports from an application bundle. Installing
 a package still installs that package.
 
@@ -26040,7 +26042,7 @@ consumer fixtures in `scripts/bundle-budget.mjs`.
 - `@adapttable/ai` is a separate package. Eleven base graphs contain none
   of `createAgentSession`, `tableAgent`, `adapttable.agent.v1` or
   `@adapttable/ai` (`scripts/ai-isolation.mjs`).
-- Importing every core export measured 23.6 KiB gzip on 2026-12-24, and
+- Importing every core export measured 23.6 KiB gzip on 2026-12-26, and
   `scripts/bundle-ceilings.json` holds it there. The figure is the whole public surface, not a
   table's download. [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
 
@@ -26169,8 +26171,8 @@ libraries.
 
 <sub>Comparison as of August 2026, based on each project's public documentation; capabilities evolve, so verify against the latest docs. "Open-core" means a free, MIT/community edition plus paid Enterprise/Pro tiers (AG Grid Enterprise; MUI X DataGrid Pro/Premium); the advanced server-side data and infinite-loading features sit in those paid tiers. Verified against their own docs in August 2026: AG Grid puts pivoting, cell-range selection, the fill handle, tree data, clipboard operations and Excel export in Enterprise; MUI X puts pivoting, cell selection, the fill handle, clipboard paste and Excel export in Premium. AdaptTable ships all of them under MIT, with the prerequisites stated: cell-range selection, the fill handle and range copy all need `cellNavigation()`, and paste and fill write through editable columns and the composed `editing()` handler — the channel inline editing uses — unless `cellNavigation({ onPaste, onFill })` take the batch whole; cut reports its range to `onCut`. Pivoting is a separate engine plus its own panel rather than a one-line toggle. AG Grid and MUI X remain the more integrated spreadsheet-style products. Spotted something outdated or wrong? Please open an issue — we will correct it promptly.</sub>
 
-A plain AdaptTable adapter `DataTable` is 63–68 KiB min+gzip (packed fixtures
-measured 2026-12-24 with React and the kit external). Competitor
+A plain AdaptTable adapter `DataTable` is 44–50 KiB min+gzip (packed fixtures
+measured 2026-12-26 with React and the kit external). Competitor
 bundle sizes are not listed here — they depend on which paid modules you
 licence and are not produced by this repo's fixtures. Method and the rest of
 the grid: [FAQ](./faq.md#how-big-is-it--is-it-tree-shakeable).
@@ -29137,6 +29139,7 @@ give the table its lines and spacing:
 }
 
 [data-adapttable-part="header-cell"],
+[data-adapttable-part="selection-cell"],
 [data-adapttable-part="cell"] {
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid #e5e7eb;
@@ -29197,23 +29200,24 @@ the median first usable rows from 6.94 to 6.44 s on desktop and 7.04 to
 `ng new` gives the production build a budget for the initial bundle: a warning
 at 500 kB and an error at 1 MB, counted before compression. A new application
 that holds only the first table of each kit's guide builds to these sizes
-(Angular 22.3.4, measured 2026-12-24):
+(Angular 22.3.4, measured 2026-12-26):
 
 | Kit              | Initial bundle |
 | ---------------- | -------------- |
-| Native           | 524 kB         |
-| Angular CDK      | 725 kB         |
-| Angular Aria     | 741 kB         |
-| ng-bootstrap     | 838 kB         |
-| ngx-bootstrap    | 875 kB         |
-| Spartan          | 875 kB         |
-| Taiga UI         | 996 kB         |
-| Angular Material | 1.08 MB        |
-| NG-ZORRO         | 1.67 MB        |
+| Native           | 448 kB         |
+| Angular CDK      | 630 kB         |
+| Angular Aria     | 655 kB         |
+| ng-bootstrap     | 757 kB         |
+| ngx-bootstrap    | 791 kB         |
+| Spartan          | 806 kB         |
+| Taiga UI         | 922 kB         |
+| Angular Material | 998 kB         |
+| NG-ZORRO         | 1.57 MB        |
 
-Every kit is over the warning, and Taiga UI just under the error. Angular
-Material and NG-ZORRO are over the error, which stops the build until the budget is raised. NG-ZORRO's stylesheet
-alone is 574 kB of its size.
+Every kit but the native one is over the warning. Angular Material is just
+under the error, so its next feature passes it. NG-ZORRO is over the error,
+which stops the build until the budget is raised; its stylesheet alone is
+557 kB of its size.
 
 Set the budget to your application's own size in `angular.json`, under
 `projects.<name>.architect.build.configurations.production`:
@@ -29857,8 +29861,9 @@ With pnpm, write `pnpm add` in place of `npm install`. The kit also uses
 does not install a second Angular runtime or import another adapter. No
 adapter-specific application provider is required.
 
-A table with Material is larger than the 1 MB that `ng new` allows a production
-build; set the [bundle budget](./getting-started.md#bundle-budgets) with it.
+A Material table with a few features passes the 1 MB that `ng new` allows a
+production build; set the [bundle budget](./getting-started.md#bundle-budgets)
+with it.
 
 ## Styling
 
@@ -32697,8 +32702,8 @@ and the six widgets: `textFilterWidget`, `booleanFilterWidget`,
 `selectFilterWidget`, `multiSelectFilterWidget`, `checklistFilterWidget` and
 `rangeFilterWidget`. A filter whose widget was not composed throws when its
 field draws, naming the filter and the widget to add. A type registered with
-its own `render` draws that, whatever was composed. Measured 2026-12-24 on the
-native kit, a table with text filters only is 5.1 KiB (min+gzip) lighter than
+its own `render` draws that, whatever was composed. Measured 2026-12-26 on the
+native kit, a table with text filters only is 4.8 KiB (min+gzip) lighter than
 one with every widget.
 
 A widget is a `FilterWidget`: the `kinds` it draws and a component with
@@ -39023,10 +39028,10 @@ Use Node.js `>=22.12.0`. The binding requires Vue `^3.5.0`; adapters can require
 a newer Vue patch through their UI-kit peers. Choose a styled kit below for its
 installation command, required styles and application providers.
 
-The native table includes search, sorting, paged or infinite loading,
-responsive mobile cards, controlled column layout and loading/error states.
-Optional native features add row selection, multi-sort, grouped column headings,
-filters and header filters, cell/row/batch editing, grouping, tree data, row
+The native table includes sorting, paged or infinite loading and
+loading/error states. Optional native features add the search field, phone
+cards, the view in the address, a column layout, row selection, multi-sort,
+grouped column headings, filters and header filters, cell/row/batch editing, grouping, tree data, row
 details and nested tables, resizing, row presentation and actions, density,
 fullscreen and Saved Views. The [Vue feature guide](./features.md) lists their
 imports, signatures and composition boundaries.
@@ -39285,6 +39290,7 @@ names, in the application's stylesheet, give the table its lines and spacing:
 }
 
 [data-adapttable-part="header-cell"],
+[data-adapttable-part="selection-cell"],
 [data-adapttable-part="cell"] {
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid #e5e7eb;
@@ -42451,8 +42457,8 @@ taking the same definitions and options as `filters`) and the six widgets:
 `textFilterWidget`, `booleanFilterWidget`, `selectFilterWidget`,
 `multiSelectFilterWidget`, `checklistFilterWidget` and `rangeFilterWidget`.
 A filter whose widget was not composed throws when its field draws, naming
-the filter and the widget to add. Measured 2026-12-24, a table with text
-filters only is 1.5–3.3 KiB (min+gzip) lighter than one with every widget.
+the filter and the widget to add. Measured 2026-12-26, a table with text
+filters only is 1.6–3.4 KiB (min+gzip) lighter than one with every widget.
 
 A widget is a `FilterWidget`: the `kinds` it draws and the component that
 draws them with `FilterFieldOptions` props. Adapter authors find a field's
