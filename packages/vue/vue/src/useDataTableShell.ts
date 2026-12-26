@@ -73,7 +73,9 @@ import { componentDrawer } from "./drawNow";
 import { type FeatureLifecycle, useFeatureLifecycle } from "./featureLifecycle";
 import { missingCards } from "./features/missingCards";
 import { missingCode, missingFigures } from "./features/missingCode";
+import { missingColumnLayout } from "./features/missingColumnLayout";
 import { missingFilters } from "./features/missingFilters";
+import { missingGrouping } from "./features/missingGrouping";
 import { missingSearch } from "./features/missingSearch";
 import {
   assertRequiredSlots,
@@ -566,6 +568,10 @@ export function useDataTableShell<TRow>(
           showsCards(views.value)
         )
       );
+    if (layoutModel.value === undefined)
+      devWarn(() => missingColumnLayout(resolved.value));
+    if (!composes("grouping", "grouping-panel"))
+      devWarn(() => missingGrouping(source.value));
     devWarn(() => missingFilters(resolved.value, table.allColumns.value));
     devWarn(() => missingFigures(resolved.value, slotFills.value));
   });
@@ -1009,6 +1015,8 @@ export function useDataTableShell<TRow>(
       {
         ...windowedBody.value.desktop,
         summary: desktopSummary.value,
+        headerGroups: resolved.value.headerGroups,
+        columnGroupToggle: resolved.value.columnGroupToggle,
         attrs: mergeVueAttrs(
           windowedBody.value.desktop.attrs,
           gridFocus.value?.getGridProps() ?? {}

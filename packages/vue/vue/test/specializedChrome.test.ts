@@ -13,12 +13,13 @@ import {
 } from "vue";
 
 import { toVueAttrs } from "../src/attrs";
+import { columnGroupHeaders } from "../src/columns/columnGroupHeaders";
 import { cards } from "../src/features/cards";
 import { grouping } from "../src/features/grouping";
 import {
   cellSpan,
-  collapsibleColumnGroups,
   columnGroups,
+  createAdapterCollapsibleColumnGroupsFeature,
   extraRows,
   pinnedSummaryRows,
   rowAppearance,
@@ -479,8 +480,9 @@ describe("shared grouping Chrome controls", () => {
     ).toBe(shell.table.labels.value.groupingDropColumns);
   });
 });
-const tableControls: TableChromeSlots<Row> = {
-  ColumnGroupToggle: ({ onToggle, cell }) =>
+/** Column groups with the fixture's own toggle. */
+const toggledColumnGroups = createAdapterCollapsibleColumnGroupsFeature(
+  ({ onToggle, cell }) =>
     h(
       "button",
       {
@@ -489,7 +491,9 @@ const tableControls: TableChromeSlots<Row> = {
         },
       },
       "Toggle"
-    ),
+    )
+);
+const tableControls: TableChromeSlots<Row> = {
   SortButton: ({ attrs, content }) => h("button", attrs, [content]),
   SelectionCheckbox: ({ attrs }) => h("input", { ...attrs, type: "checkbox" }),
   RowDetailToggle: ({ attrs }) => h("button", attrs, "Details"),
@@ -536,7 +540,10 @@ describe("shared virtualized structure", () => {
     expect(window.columnSpacers?.start).toBeGreaterThan(0);
     expect(window.headerPlan?.length).toBeGreaterThan(1);
     const root = render(() =>
-      DesktopTableChrome({ model: window, slots: tableControls })
+      DesktopTableChrome({
+        model: { ...window, headerGroups: columnGroupHeaders },
+        slots: tableControls,
+      })
     );
     expect(
       root.querySelectorAll('[data-adapttable-part="column-spacer-start"]')
@@ -689,7 +696,7 @@ describe("shared virtualized structure", () => {
     const root = await columnWindow({
       features: [
         columnGroups(),
-        collapsibleColumnGroups(),
+        toggledColumnGroups(),
         virtualize({ maxHeight: 400, virtualizeColumns: true }),
       ],
     });

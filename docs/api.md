@@ -381,7 +381,10 @@ view. `KEYED_WINDOW_RENDER` is that window as a ready fill, for a kit whose own
 pages from its native virtual table). `@adapttable/react/adapter` and
 `@adapttable/react/window` export `KEYED_WINDOW_RENDER` and
 `useKeyedVirtualization` as the same values. A plain table that does not
-import them does not download the window. Find reaches a match outside the window through `RowScrollContext`: the
+import them does not download the window. `FEATURE_NOTICES_RENDER`, from
+`@adapttable/react/adapter`, raises the notices of features that cannot run; a
+kit whose own `virtualize`, `rowPinning`, `grouping`, `exportCsv` or editing
+feature starts from core's factory adds it to that feature's `renders`. Find reaches a match outside the window through `RowScrollContext`: the
 `virtualize` body provides it, and a kit that renders its own body provides it
 above its find stage with a scroll for its own window.
 A kit dresses a core feature with its own parts through `extendFeature`.
@@ -648,7 +651,9 @@ registry, and the other React kits' `filtersWith` calls
 
 `filtersDeclared(widgets, specs)` is the opt-in beside `filtersWith`.
 `filterEngineForDeclared(widgets, specs)` builds the engine from `specs`
-alone; specs carried on a widget are not added. Vue's `filtersOn(engine)`
+alone; specs carried on a widget are not added, and
+`filterRulesForDeclared(widgets, specs)` is that engine without
+`createTableFilters`. Vue's `filtersOn(engine)`
 and Angular's `coreFiltersOn(engine)` attach that engine.
 `textFilterSpecs()` and `rangeFilterSpecs()` are the spec lists, exported
 from `@adapttable/react/adapter`, `@adapttable/vue/adapter` and
@@ -1095,7 +1100,9 @@ remember)` reads a group's rows once and again only when they or a value the
   controller also tracks engine replacement and host-predicate presence.
   A `FilterEngine` brings the filter half of the controller with it, as
   `createTableFilters` (`TableFilters`), so a table without filters loads none
-  of it. An engine written by hand sets the member to `createTableFilters` from
+  of it. `createFilterRules(registry)` and `FILTER_RULES` (`FilterRules`) are an
+  engine without that member, for a binding that runs the filters itself. An
+  engine written by hand sets the member to `createTableFilters` from
   `@adapttable/core/binding`.
 - `ResponseAggregateOps` / `ResponseAggregateOpsInput` /
   `createResponseAggregateOps` — which aggregate
@@ -2534,7 +2541,7 @@ bundle carries `loadingIds` / `failedIds`. A server-side tree is
 
 **A real table under a row.** `nestedTable` takes a `NestedTableFor<TRow>` and
 returns a `NestedTable` — a `label` and a `table(defaults)` that mounts the kit's
-own component. `NestedTableDefaults` is what it receives: `urlSync: false`,
+own component. `NestedTableDefaults` is what it receives:
 `searchable: false`, the parent's `density`, `labels` and the `tableLabel`.
 `nestedTableDefaults(label, parent)` builds them and `nestedTableDetail(options)`
 turns the declaration into the `renderRowDetail` the table places under a row
@@ -3617,12 +3624,17 @@ hook returning `KitCardsLook`, the card element's props and the list
 elements; the component takes `KitMobileCardsProps`.
 
 `createToolbar(kit)` builds the toolbar in its fixed order: the host's start
-slot, the field `search()` fills, the sort choice `cards()` fills, the host's toolbar content, the
-filters button and its popover, the saved-views and columns menus, the
-features' extras, add-row, the host's end slot and rows-per-page. A
-`KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`), `Button`, `FiltersButton` (`KitFiltersButtonProps`), `RowsPerPage`
-(`KitRowsPerPageProps`), and whether its filters popover anchors to the
-button or wraps it.
+slot, the field `search()` fills, the sort choice `cards()` fills, the host's
+toolbar content, the button and popover `filters()` fills, the saved-views and
+columns menus, the features' extras, add-row, the host's end slot and
+rows-per-page. A `KitToolbar` gives the kit's `Frame` (`KitToolbarFrameProps`),
+`Button` and `RowsPerPage` (`KitRowsPerPageProps`).
+
+`createFiltersControl(kit)` builds the toolbar's filters button and the wiring
+of its popover. A `KitFiltersControl` gives the kit's `FiltersButton`
+(`KitFiltersButtonProps`) and whether its popover anchors to the button or wraps
+it. Pass the result to `createAdapterFiltersFeature` as `FiltersControl`; it
+fills `FILTERS_CONTROL` (`FiltersControlProps`).
 
 `createAdapterSearchFeature(SearchField)` turns the kit's search field
 (`KitToolbarSearchProps`) into `search()`, which fills `SEARCH_FIELD`
@@ -4921,7 +4933,7 @@ groups)` builds that layout; the layout features file it under
   `ng-template` or component handed a `RowDetailContext`; `nestedTable`
   renders a `NestedTable` per row (`NestedTableFor`) — the kit's own table,
   mounted from a template handed a `NestedTableContext` of core's
-  `NestedTableDefaults` (no URL writes, no search box, the parent's density
+  `NestedTableDefaults` (no search box, the parent's density
   and labels, an accessible name). Both take core's `RowDetailOptions` (`defaultExpandedRowIds`). `injectRowDetail` (`RowDetailInjectOptions`) is
   their live model, a `TableRowDetail`, and `injectRowExpansion`
   (`RowExpansionOptions`) the open rows, several at once, keyed by id.

@@ -7,12 +7,9 @@ import type {
   TableRowModel,
 } from "@adapttable/vue";
 import {
-  columnGroupCaption,
-  columnGroupHeaderCaption,
   desktopRowContext,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
-  groupedHeaderAlign,
   mergeVueAttrs,
   NO_CLASS_NAMES,
   railCellAttrs,
@@ -22,6 +19,7 @@ import {
   selectionCheckboxControl,
   tableCellProps,
   type TableChromeSlots,
+  tableHeaderRows,
   tableRowView,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -239,68 +237,15 @@ export const NaiveDesktopTable = /* @__PURE__ */ withProps(
         ]
       );
     };
-    const groupHeader = (
-      item: NonNullable<DesktopTableModel<TRow>["headerPlan"]>[number][number]
-    ) => {
-      if (item.kind === "leaf")
-        return header(item.key, { rowspan: item.rowSpan });
-      const toggle = model.groupToggleProps(item.cell);
-      return head(
-        {
-          key: item.key,
-          scope: "colgroup",
-          role: "columnheader",
-          colspan: item.colSpan,
-          rowspan: item.rowSpan,
-          class: names.columnGroup,
-          "data-adapttable-part": "header-group-cell",
-          style: { textAlign: groupedHeaderAlign(item.cell.align) },
-        },
-        () => [
-          columnGroupCaption(
-            columnGroupHeaderCaption(item.cell),
-            toggle
-              ? requireControl(
-                  controls.ColumnGroupToggle,
-                  "ColumnGroupToggle"
-                )({ ...toggle, className: names.columnGroupToggle })
-              : null
-          ),
-        ]
-      );
-    };
-    const plan = model.headerPlan;
-    const headerRows = plan?.length
-      ? plan.map((items, index) =>
-          naiveElement(
-            NTr,
-            mergeVueAttrs(model.headerRowAttrs, {
-              key: index,
-              class: names.tr,
-              "data-adapttable-part":
-                index === plan.length - 1 ? "header-row" : "header-group-row",
-            }),
-            () => [
-              ...(index === 0 ? leading(plan.length) : []),
-              ...items.map(groupHeader),
-              ...(index === 0 ? trailing(plan.length) : []),
-            ]
-          )
-        )
-      : [
-          naiveElement(
-            NTr,
-            mergeVueAttrs(model.headerRowAttrs, {
-              class: names.tr,
-              "data-adapttable-part": "header-row",
-            }),
-            () => [
-              ...leading(),
-              ...model.headers.map((item) => header(item.key)),
-              ...trailing(),
-            ]
-          ),
-        ];
+    const headerRows = tableHeaderRows({
+      model,
+      classNames: names,
+      leading,
+      trailing,
+      column: header,
+      draw: (tag, attrs, content) =>
+        tag === "tr" ? naiveElement(NTr, attrs, content) : head(attrs, content),
+    });
     const row = (item: TableRowModel<TRow>): VNode => {
       const rowCells = item.cells.map((entry) =>
         cell(

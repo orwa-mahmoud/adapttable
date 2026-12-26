@@ -16,6 +16,7 @@ import { FILTER_WIDGETS, FilterFields } from "./components/AutoFilterForm";
 import { useClassNames } from "./components/classNamesContext";
 import { FilterPanel } from "./components/FilterPanel";
 import { FilterPopover } from "./components/FilterPopover";
+import { FiltersControl } from "./components/FiltersControl";
 import { FilterTreeBuilder } from "./components/FilterTreeBuilder";
 
 /** The filters panel body, drawing its simple fields with `widgets`. */
@@ -90,6 +91,7 @@ export function filtersWith(
   return createAdapterFiltersFeatureOn(
     {
       FiltersForm: filtersFormWith(widgets),
+      FiltersControl,
       ActiveFilterChips: ChipsSlot,
       FilterDrawer: DrawerSlot,
       FilterPopover: PopoverSlot,
@@ -118,6 +120,7 @@ export function filtersDeclared(
   return createAdapterFiltersFeatureOn(
     {
       FiltersForm: filtersFormWith(widgets),
+      FiltersControl,
       ActiveFilterChips: ChipsSlot,
       FilterDrawer: DrawerSlot,
       FilterPopover: PopoverSlot,

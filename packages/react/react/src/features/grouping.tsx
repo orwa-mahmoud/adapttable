@@ -36,6 +36,7 @@ import {
 import type { TableChrome } from "../chrome/tableChromeContract";
 import { useGroupCollapse } from "../grouping/useGroupCollapse";
 import { useGroupPaging } from "../grouping/useGroupPaging";
+import { FEATURE_NOTICES_RENDER } from "./featureNotices";
 import { GROUPING_PANEL_STATE } from "./groupingPanelKey";
 import {
   type FeatureProviderProps,
@@ -338,6 +339,7 @@ const DRAWS = [
   /* @__PURE__ */ slotRender<ChromeExtraDraw>(GROUPING_LIVE, (props) => (
     <LiveGrouping {...props} />
   )),
+  FEATURE_NOTICES_RENDER,
 ];
 
 /**

@@ -4,16 +4,14 @@ import type {
   TableHeaderModel,
 } from "@adapttable/vue";
 import {
-  columnGroupCaption,
-  columnGroupHeaderCaption,
   type DataTableClassNames,
-  groupedHeaderAlign,
   mergeVueAttrs,
   railCellAttrs,
   renderContent,
   renderHeader,
   selectionCheckboxControl,
   type TableChromeSlots,
+  tableHeaderRows,
 } from "@adapttable/vue/adapter";
 import {
   Comment,
@@ -192,67 +190,16 @@ export function vuetifyHeaderRows<TRow>(
         : null,
     ];
   }
-  const plan = model.headerPlan;
-  if (!plan?.length)
-    return [
-      h(
-        "tr",
-        mergeVueAttrs(model.headerRowAttrs, {
-          "data-adapttable-part": "header-row",
-          class: names.tr,
-        }),
-        [
-          ...leading(1),
-          ...model.headers.map((header) => leafHeader(header)),
-          ...trailing(1),
-        ]
-      ),
-    ];
   const leaves = new Map(model.headers.map((header) => [header.key, header]));
-  return plan.map((row, index) =>
-    h(
-      "tr",
-      {
-        ...mergeVueAttrs(model.headerRowAttrs, { class: names.tr }),
-        key: index,
-        "data-adapttable-part":
-          index === plan.length - 1 ? "header-row" : "header-group-row",
-      },
-      [
-        ...(index === 0 ? leading(plan.length) : []),
-        ...row.map((cell) => {
-          if (cell.kind === "leaf") {
-            const leaf = leaves.get(cell.key);
-            return leaf ? leafHeader(leaf, { rowspan: cell.rowSpan }) : null;
-          }
-          const toggle = model.groupToggleProps(cell.cell);
-          return h(
-            "th",
-            {
-              key: cell.key,
-              scope: "colgroup",
-              role: "columnheader",
-              colspan: cell.colSpan,
-              rowspan: cell.rowSpan,
-              "data-adapttable-part": "header-group-cell",
-              style: { textAlign: groupedHeaderAlign(cell.cell.align) },
-              class: names.columnGroup,
-            },
-            [
-              columnGroupCaption(
-                columnGroupHeaderCaption(cell.cell),
-                toggle
-                  ? requiredControl(
-                      controls.ColumnGroupToggle,
-                      "ColumnGroupToggle"
-                    )({ ...toggle, className: names.columnGroupToggle })
-                  : null
-              ),
-            ]
-          );
-        }),
-        ...(index === 0 ? trailing(plan.length) : []),
-      ]
-    )
-  );
+  return tableHeaderRows({
+    model,
+    classNames: names,
+    leading,
+    trailing,
+    column: (key, extra) => {
+      const leaf = leaves.get(key);
+      return leaf ? leafHeader(leaf, extra) : null;
+    },
+    draw: (tag, attrs, content) => h(tag, attrs, content()),
+  });
 }

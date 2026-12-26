@@ -45,7 +45,7 @@ class DetailCard {
     >
     <ng-template #orders let-d let-row="row"
       ><p class="nested">
-        {{ d.tableLabel }}|{{ d.urlSync }}|{{ d.searchable }}|{{ d.density }}|{{
+        {{ d.tableLabel }}|{{ d.searchable }}|{{ d.density }}|{{
           d.labels?.search
         }}|{{ row.orders.length }}
       </p></ng-template
@@ -117,9 +117,7 @@ describe("AdaptRowDetail", () => {
     )!;
     expect(region.tagName).toBe("SECTION");
     expect(region.getAttribute("aria-label")).toBe("Orders for Ada");
-    expect(text(".nested")).toBe(
-      "Orders for Ada|false|false|compact|Chercher|1"
-    );
+    expect(text(".nested")).toBe("Orders for Ada|false|compact|Chercher|1");
   });
 
   it("names an unnamed nested table, and falls back to the host's panel for a row without one", async () => {

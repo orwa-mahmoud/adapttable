@@ -4,7 +4,7 @@ import type { QueryFilterGroup } from "../contracts/query";
 import { rowTest } from "../rows/rowTest";
 import { defaultFilterRegistry } from "./filterBuiltins";
 import type { FilterDef } from "./filterDefs";
-import { FILTER_ENGINE_IMPL } from "./filterEngine";
+import { FILTER_ENGINE_IMPL, FILTER_RULES } from "./filterEngine";
 import { evaluateFilterTree } from "./filterTree";
 import { treeFilter } from "./tableFilters";
 
@@ -92,7 +92,7 @@ describe("prepared filter trees", () => {
     };
     const keep = (defs: readonly FilterDef<Row>[]) =>
       ROWS.filter((row) =>
-        treeFilter(FILTER_ENGINE_IMPL, {
+        treeFilter(FILTER_RULES, {
           defs,
           registry: defaultFilterRegistry,
         })(row, tree)

@@ -832,7 +832,7 @@ export {
   type FilterOptionsSource,
   type FilterType,
 } from "./filters/filterDefs";
-export type { FilterEngine } from "./filters/filterEngine";
+export type { FilterEngine, FilterRules } from "./filters/filterEngine";
 export type {
   FilterFormSource,
   FilteringContribution,
@@ -1727,9 +1727,12 @@ export {
 } from "./filters/filterDefs";
 export {
   createFilterEngine,
+  createFilterRules,
   FILTER_ENGINE_IMPL,
+  FILTER_RULES,
   filterEngineForDeclared,
   filterEngineForWidgets,
+  filterRulesForDeclared,
 } from "./filters/filterEngine";
 export type { RelativeTokenEditor } from "./filters/filterFieldChoices";
 export {

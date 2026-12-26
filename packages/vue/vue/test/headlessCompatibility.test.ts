@@ -148,9 +148,9 @@ describe("optional headless factories", () => {
     expect(table!.table.layout.value.state.collapsedGroups).toContain("group");
     scope.stop();
   });
-  it("warns when collapsibleColumnGroups is set without the feature", () => {
+  it("warns when collapsibleColumnGroups is set without the feature", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const mount = (features: readonly TableFeature<Row>[]) => {
+    const mount = async (features: readonly TableFeature<Row>[]) => {
       resetDevWarnings();
       warn.mockClear();
       const scope = effectScope();
@@ -163,13 +163,14 @@ describe("optional headless factories", () => {
           collapsibleColumnGroups: true,
         })
       );
+      await nextTick();
       scope.stop();
       return warn.mock.calls.map(([message]) => String(message));
     };
-    expect(mount([])).toContain(
+    expect(await mount([])).toContain(
       `[adapttable] ${COLLAPSIBLE_GROUPS_WITHOUT_FEATURE}`
     );
-    expect(mount([collapsibleColumnGroups()])).not.toContain(
+    expect(await mount([collapsibleColumnGroups()])).not.toContain(
       `[adapttable] ${COLLAPSIBLE_GROUPS_WITHOUT_FEATURE}`
     );
     warn.mockRestore();

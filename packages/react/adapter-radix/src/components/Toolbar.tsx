@@ -2,15 +2,13 @@
 import {
   createToolbar,
   type KitButtonProps,
-  type KitFiltersButtonProps,
   type KitRowsPerPageProps,
   type KitToolbarFrameProps,
   mergeRefs,
 } from "@adapttable/react/adapter";
-import { Badge, Button as UiButton, Flex } from "@radix-ui/themes";
+import { Button as UiButton, Flex } from "@radix-ui/themes";
 import { createContext, forwardRef, useContext } from "react";
 
-import { FiltersIcon } from "../icons";
 import { useAccentColor } from "./accent";
 import { NativeSelect } from "./primitives";
 
@@ -69,55 +67,6 @@ export const Button = /* @__PURE__ */ forwardRef<
   );
 });
 
-const INLINE_FLEX = { display: "inline-flex" } as const;
-
-const FiltersButton = /* @__PURE__ */ forwardRef<
-  HTMLButtonElement,
-  KitFiltersButtonProps
->(function FiltersButton(
-  {
-    elementRef,
-    label,
-    count,
-    expanded,
-    open,
-    onPointerDown,
-    onClick,
-    ...target
-  },
-  ref
-) {
-  const accent = useAccentColor();
-  return (
-    <UiButton
-      ref={mergeRefs(ref, elementRef)}
-      size="2"
-      variant="outline"
-      color={accent}
-      aria-expanded={expanded}
-      data-adapttable-part="filters-button"
-      data-active={open || undefined}
-      onPointerDown={onPointerDown}
-      onClick={onClick}
-      {...target}
-    >
-      <span data-adapttable-part="filters-icon" style={INLINE_FLEX}>
-        <FiltersIcon />
-      </span>
-      {label}
-      {count > 0 && (
-        <Badge
-          color={accent}
-          radius="full"
-          data-adapttable-part="filters-count"
-        >
-          {count}
-        </Badge>
-      )}
-    </UiButton>
-  );
-});
-
 function RowsPerPage({
   label,
   value,
@@ -144,7 +93,5 @@ function RowsPerPage({
 export const Toolbar = /* @__PURE__ */ createToolbar({
   Frame,
   Button,
-  FiltersButton,
-  filtersPopover: "wrap",
   RowsPerPage,
 });
