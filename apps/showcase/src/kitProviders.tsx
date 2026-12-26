@@ -180,7 +180,7 @@ function kitTableOf({
   function KitTable<TRow>({
     features = NO_FEATURES,
     ...props
-  }: DataTableProps<TRow>) {
+  }: Readonly<DataTableProps<TRow>>) {
     const composed = useMemo(() => [...own, ...features], [features]);
     return <Table<TRow> {...props} features={composed} />;
   }
