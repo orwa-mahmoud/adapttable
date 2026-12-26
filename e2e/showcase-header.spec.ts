@@ -272,7 +272,8 @@ for (const kit of ["material", "angular-cdk"]) {
       };
     });
     expect(fit.padding).toBeLessThanOrEqual(10);
-    expect(fit.slack).toBeLessThanOrEqual(1);
+    // To the hundredth: a subtraction of layout sizes carries float noise.
+    expect(Number(fit.slack.toFixed(2))).toBeLessThanOrEqual(1);
     const compact = page.getByRole("radio", { name: "Compact", exact: true });
     await compact.focus();
     await expect(compact).toBeFocused();

@@ -113,11 +113,12 @@ async function expectEnterEditsTheRowInSight(page: Page): Promise<void> {
   );
   expect(id).toBeTruthy();
   const row = table(page).locator(`[data-row-id="${id!}"]`);
+  // Focused, not clicked: some demos open the editor on one click, and Enter
+  // would then save it.
   await row
     .locator('[data-adapttable-part="edit-cell-activate"]')
     .first()
-    .click();
-  await page.keyboard.press("Enter");
+    .press("Enter");
   const editor = page.locator('[data-adapttable-part="edit-cell-editor"]');
   await expect(editor.first()).toBeVisible();
   expect(
