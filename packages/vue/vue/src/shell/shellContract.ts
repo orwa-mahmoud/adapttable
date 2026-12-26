@@ -43,7 +43,7 @@ import type { RowSelection } from "../selection/selection";
 import type { SelectionParts } from "../selection/tableSelection";
 import { type UseFrontendDataOptions } from "../source/useFrontendData";
 import { type MaybeRefOrGetterOptional } from "../store";
-import type { createUrlViewStores } from "../url/urlViewStores";
+import type { createUrlViewStores } from "../url/movableViewStores";
 import { type UseDataTableOptions } from "../useDataTable";
 
 export interface DataTableSurface {

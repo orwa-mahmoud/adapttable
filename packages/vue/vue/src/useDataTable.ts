@@ -71,7 +71,7 @@ import {
 } from "./columnDef";
 import type { ColumnLayout, ColumnLayoutOptions } from "./columns/columnLayout";
 import { LAYOUT_MEASURES, type MeasuredLayout } from "./columns/layoutMeasures";
-import { CARD_PARTS, type CardParts } from "./features/cardParts";
+import { CARD_FACTS, type CardFacts } from "./features/cardFacts";
 import {
   type SearchField,
   type SearchFieldOptions,
@@ -162,15 +162,15 @@ export function useDataTable<TRow>(
   input: MaybeRefOrGetter<UseDataTableOptions<TRow>>
 ): UseDataTableResult<TRow> {
   return useTableModel(input, {
-    cards: () => CARD_PARTS,
+    cards: () => CARD_FACTS,
     search: (make) => shallowRef(make(useSearchField)),
   });
 }
 
 /** The code a table's features bring to it; the headless table has it all. */
 export interface TableModelParts {
-  /** What draws the rows as cards, when something does. */
-  readonly cards: () => CardParts | undefined;
+  /** What the model says of the cards, when something draws them. */
+  readonly cards: () => CardFacts | undefined;
   /** Makes the search field's text once something brings the code for it. */
   readonly search: (
     make: (use: (options: SearchFieldOptions) => SearchField) => SearchField

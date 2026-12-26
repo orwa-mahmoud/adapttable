@@ -3,7 +3,7 @@ import type { UrlStateAdapter } from "@adapttable/core";
 import { coreFeature, resolveUrlAdapter } from "@adapttable/core/binding";
 
 import type { MaybeRefOrGetterOptional } from "../store";
-import { createUrlViewStores } from "../url/urlViewStores";
+import { createUrlViewStores } from "../url/movableViewStores";
 import type { StaticTableFeature } from "./tableFeature";
 
 /**
