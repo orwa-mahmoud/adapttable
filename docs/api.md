@@ -5479,6 +5479,7 @@ and the header filter on `/header-filters`. Follow each guide's peers, styles an
 | `columnPathText(value)`                                                       | Primitive/path-value text fallback, returning a string or null for unsupported structured values.                                                            |
 | `useSelection(options)`                                                       | Controlled or local selected IDs, header state, all-matching scope, selection actions and native-control attribute records.                                  |
 | `DataTableHandle<TRow>`                                                       | `runtime`, `getView()` and `focus()`; the native kit exposes this through its component ref.                                                                 |
+| `useDataTableBase`                                                            | The table `useDataTable` and a kit's table build on, exported as a type alone: `UseDataTableResult` is its return type.                                      |
 | `UseDataTableShellOptions`, `ResolvedTableOptions`, `UseDataTableShellResult` | Shell input, merged feature/explicit options and composed source/table/model/runtime result types. Runtime `useDataTableShell` comes from the adapter entry. |
 
 ### Vue adapter structure and lifecycle
