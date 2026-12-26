@@ -105,24 +105,28 @@ it("selects current suggestions and rejects a retired menu item after suggestion
   );
   await flush();
   const trigger = element<HTMLButtonElement>(part("assistant-examples-menu"));
-  trigger.click();
-  await flush();
-  const old = element<HTMLElement>('[role="menuitem"]');
+  // BootstrapVue Next's dropdown leaves through its own transition, and may
+  // keep its hidden element in the page: gone is what a reader no longer sees.
+  const isShown = () => {
+    const menu = document.querySelector<HTMLElement>('[role="menu"]');
+    return menu !== null && menu.style.display !== "none";
+  };
+  const menuGone = () => vi.waitFor(() => expect(isShown()).toBe(false));
+  // A press while the menu still leaves opens it once it has left.
+  const openedItem = async () => {
+    trigger.click();
+    return vi.waitFor(() => {
+      expect(isShown()).toBe(true);
+      return element<HTMLElement>('[role="menuitem"]');
+    });
+  };
+  const old = await openedItem();
   expect(old.textContent).toContain("Locate a matching row");
   old.click();
   await flush();
   expect(selected).toHaveBeenCalledExactlyOnceWith("one");
-  // BootstrapVue Next's dropdown leaves through its own transition, and may
-  // keep its hidden element in the page: gone is what a reader no longer sees.
-  const menuGone = () =>
-    vi.waitFor(() => {
-      const menu = document.querySelector<HTMLElement>('[role="menu"]');
-      expect(menu?.style.display ?? "none").toBe("none");
-    });
   await menuGone();
-  trigger.click();
-  await flush();
-  const retired = element<HTMLElement>('[role="menuitem"]');
+  const retired = await openedItem();
   assistant.value = {
     ...assistant.value,
     suggestions: [{ id: "two", title: "Current shortcut" }],
@@ -131,9 +135,7 @@ it("selects current suggestions and rejects a retired menu item after suggestion
   retired.click();
   await flush();
   expect(selected).toHaveBeenCalledTimes(1);
-  trigger.click();
-  await flush();
-  const current = element<HTMLElement>('[role="menuitem"]');
+  const current = await openedItem();
   expect(current.textContent?.trim()).toBe("Current shortcut");
   current.click();
   await flush();
