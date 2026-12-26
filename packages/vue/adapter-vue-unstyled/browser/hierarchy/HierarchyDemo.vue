@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { grouping } from "@adapttable/vue-unstyled/grouping";
 import { rowDetail } from "@adapttable/vue-unstyled/row-detail";
 import { search } from "@adapttable/vue-unstyled/search";
@@ -53,7 +54,7 @@ const rowKey = (row: Person) => row.id;
         :data="rows"
         :columns="columns"
         :row-key="rowKey"
-        :features="[search(), ...grouped]"
+        :features="[cards(), search(), ...grouped]"
         :dir="rtl ? 'rtl' : 'ltr'"
         table-label="Grouped people"
       />
@@ -63,7 +64,7 @@ const rowKey = (row: Person) => row.id;
         :data="rows"
         :columns="columns"
         :row-key="rowKey"
-        :features="[search(), ...hierarchy]"
+        :features="[cards(), search(), ...hierarchy]"
         :dir="rtl ? 'rtl' : 'ltr'"
         table-label="People hierarchy"
       />

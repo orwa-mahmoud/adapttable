@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { type ColumnDef, DataTable } from "@adapttable/vue-unstyled";
+import { cards } from "@adapttable/vue-unstyled/cards";
 import { extraRows } from "@adapttable/vue-unstyled/extra-rows";
 import { pinnedSummaryRows } from "@adapttable/vue-unstyled/pinned-summary-rows";
 import { resizableColumns } from "@adapttable/vue-unstyled/resizable-columns";
@@ -27,6 +28,7 @@ const columns: readonly ColumnDef<Person>[] = [
   { key: "score", header: "Score", sortable: true },
 ];
 const features = [
+  cards(),
   search(),
   selection(),
   resizableColumns(),
