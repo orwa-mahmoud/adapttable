@@ -4,8 +4,8 @@
     "total": 10.9
   },
   "react-local-table": {
-    "initial": 17.1,
-    "total": 17.1
+    "initial": 16.9,
+    "total": 16.9
   },
   "core-basic-table": {
     "initial": 6.6,
@@ -17,7 +17,7 @@
   },
   "core-engine-plus-lazy-pdf": {
     "initial": 11.1,
-    "total": 23.2
+    "total": 23.1
   },
   "core-engine-plus-lazy-xlsx": {
     "initial": 11.1,
@@ -36,16 +36,16 @@
     "total": 0.4
   },
   "core-every-export": {
-    "initial": 24.3,
-    "total": 24.3
+    "initial": 24.4,
+    "total": 24.4
   },
   "core-pivot": {
     "initial": 1.7,
     "total": 1.7
   },
   "core-formula": {
-    "initial": 3.1,
-    "total": 3.1
+    "initial": 3,
+    "total": 3
   },
   "core-stream": {
     "initial": 1.2,
@@ -76,20 +76,20 @@
     "total": 4.8
   },
   "react-simple-table": {
-    "initial": 20,
-    "total": 20
+    "initial": 19.7,
+    "total": 19.7
   },
   "react-rendered-table": {
-    "initial": 20.2,
-    "total": 20.2
+    "initial": 19.9,
+    "total": 19.9
   },
   "react-rendered-local-table": {
-    "initial": 17.3,
-    "total": 17.3
+    "initial": 17.1,
+    "total": 17.1
   },
   "react-grouping-panel": {
-    "initial": 21,
-    "total": 21
+    "initial": 25.5,
+    "total": 25.5
   },
   "react-pivot-rendered": {
     "initial": 2.5,
@@ -100,356 +100,368 @@
     "total": 3.3
   },
   "ai-react-table-agent": {
-    "initial": 36.6,
-    "total": 37.8
+    "initial": 39.6,
+    "total": 40.8
   },
   "unstyled-plus-assistant": {
-    "initial": 80.8,
-    "total": 95.2
+    "initial": 62.8,
+    "total": 77.2
   },
   "chakra-plus-assistant": {
-    "initial": 82.8,
-    "total": 104.4
+    "initial": 65.3,
+    "total": 86.9
   },
   "mantine-table": {
-    "initial": 64.8,
-    "total": 79.2,
-    "app": 135.7
+    "initial": 47.8,
+    "total": 62.2,
+    "app": 101.7
   },
   "mui-table": {
-    "initial": 64.8,
-    "total": 79.2,
-    "app": 161
+    "initial": 47.4,
+    "total": 61.8,
+    "app": 127.6
   },
   "chakra-table": {
-    "initial": 66.9,
-    "total": 85.7,
-    "app": 128.3
+    "initial": 49.1,
+    "total": 68,
+    "app": 75.9
   },
   "antd-table": {
-    "initial": 65.7,
-    "total": 84.5,
-    "app": 349.6
+    "initial": 45.8,
+    "total": 64.6,
+    "app": 320.3
   },
   "radix-table": {
-    "initial": 66.1,
-    "total": 80.5,
-    "app": 117
+    "initial": 48.5,
+    "total": 62.9,
+    "app": 91
   },
   "base-ui-table": {
-    "initial": 69.5,
-    "total": 83.9,
-    "app": 130.6
+    "initial": 51.9,
+    "total": 66.3,
+    "app": 94.8
   },
   "unstyled-table": {
-    "initial": 65.3,
-    "total": 79.7,
-    "app": 69.5,
+    "initial": 47.3,
+    "total": 61.7,
+    "app": 51.4,
     "esbuild": {
-      "initial": 70.8,
-      "total": 242.8
+      "initial": 51.8,
+      "total": 223.8
     }
   },
   "shadcn-table": {
-    "initial": 69.7,
-    "total": 84.1,
-    "app": 73.9
+    "initial": 51.8,
+    "total": 66.2,
+    "app": 55.8
   },
   "unstyled-server-table": {
-    "initial": 67.4,
-    "total": 86.5
+    "initial": 52.5,
+    "total": 71.6
   },
   "mantine-preset": {
-    "initial": 75.2,
-    "total": 75.2
+    "initial": 88.7,
+    "total": 88.7
   },
   "mantine-table-plus-preset": {
-    "initial": 123.9,
-    "total": 138.3
+    "initial": 120.5,
+    "total": 134.8
   },
   "mui-preset": {
-    "initial": 75.8,
-    "total": 75.8
+    "initial": 89.2,
+    "total": 89.2
   },
   "mui-table-plus-preset": {
-    "initial": 123.8,
-    "total": 138.2
+    "initial": 120.4,
+    "total": 134.8
   },
   "chakra-preset": {
-    "initial": 75.8,
-    "total": 75.8
+    "initial": 89.2,
+    "total": 89.2
   },
   "chakra-table-plus-preset": {
-    "initial": 125.2,
-    "total": 144
+    "initial": 121.8,
+    "total": 140.7
   },
   "antd-preset": {
-    "initial": 76.4,
-    "total": 76.4
+    "initial": 90.5,
+    "total": 90.5
   },
   "antd-table-plus-preset": {
-    "initial": 124.8,
-    "total": 143.6
+    "initial": 121.7,
+    "total": 140.5
   },
   "radix-preset": {
-    "initial": 75.9,
-    "total": 75.9
+    "initial": 89.3,
+    "total": 89.3
   },
   "radix-table-plus-preset": {
-    "initial": 124.7,
-    "total": 139.1
+    "initial": 121.3,
+    "total": 135.7
   },
   "base-ui-preset": {
-    "initial": 77.4,
-    "total": 77.4
+    "initial": 90.7,
+    "total": 90.7
   },
   "base-ui-table-plus-preset": {
-    "initial": 128.2,
-    "total": 142.6
+    "initial": 124.8,
+    "total": 139.2
   },
   "unstyled-preset": {
-    "initial": 77.4,
-    "total": 77.4
+    "initial": 90.8,
+    "total": 90.8
   },
   "unstyled-table-plus-preset": {
-    "initial": 125.1,
-    "total": 139.5,
+    "initial": 121.7,
+    "total": 136.1,
     "esbuild": {
-      "initial": 134.1,
-      "total": 306.1
+      "initial": 130.6,
+      "total": 302.6
     }
   },
   "shadcn-preset": {
-    "initial": 77.4,
-    "total": 77.4
+    "initial": 90.8,
+    "total": 90.8
   },
   "shadcn-table-plus-preset": {
-    "initial": 130,
-    "total": 144.4
+    "initial": 126.7,
+    "total": 141.1
   },
   "mui-plus-row-reorder": {
-    "initial": 72.6,
-    "total": 87
+    "initial": 57.6,
+    "total": 72
   },
   "mui-plus-row-pinning": {
-    "initial": 67.4,
-    "total": 81.8
+    "initial": 54.1,
+    "total": 68.5
   },
   "mui-plus-pinned-summary-rows": {
-    "initial": 64.9,
-    "total": 79.3
+    "initial": 47.5,
+    "total": 61.9
   },
   "mui-plus-cell-span": {
-    "initial": 65.7,
-    "total": 80.1
+    "initial": 48.2,
+    "total": 62.6
   },
   "mui-plus-extra-rows": {
-    "initial": 65.8,
-    "total": 80.2
+    "initial": 48.3,
+    "total": 62.7
   },
   "mui-plus-row-appearance": {
-    "initial": 64.9,
-    "total": 79.3
+    "initial": 47.5,
+    "total": 61.9
   },
   "mui-plus-row-detail": {
-    "initial": 66.2,
-    "total": 80.6
+    "initial": 49.5,
+    "total": 63.9
   },
   "mui-plus-nested-table": {
-    "initial": 66.2,
-    "total": 80.6
+    "initial": 49.5,
+    "total": 63.9
   },
   "mui-plus-editing": {
-    "initial": 84.3,
-    "total": 100.3
+    "initial": 61,
+    "total": 77.1
   },
   "mui-plus-grouping": {
-    "initial": 76,
-    "total": 90.4
+    "initial": 60.4,
+    "total": 74.8
   },
   "mui-plus-grouping-panel": {
-    "initial": 82.9,
-    "total": 97.3
+    "initial": 70.1,
+    "total": 84.5
   },
   "mui-plus-tree": {
-    "initial": 67.9,
-    "total": 82.3
+    "initial": 51.1,
+    "total": 65.5
   },
   "mui-plus-virtualize": {
-    "initial": 78.1,
-    "total": 85.9
+    "initial": 61.7,
+    "total": 69.5
   },
   "mui-plus-column-menu": {
-    "initial": 76.1,
-    "total": 90.5
+    "initial": 60.3,
+    "total": 74.7
   },
   "mui-plus-resizable-columns": {
-    "initial": 68.5,
-    "total": 82.9
+    "initial": 52.6,
+    "total": 67
+  },
+  "mui-plus-cards": {
+    "initial": 52.2,
+    "total": 66.6
+  },
+  "mui-plus-search": {
+    "initial": 48.2,
+    "total": 62.6
+  },
+  "mui-plus-url-state": {
+    "initial": 50.6,
+    "total": 65
   },
   "mui-plus-column-layout": {
-    "initial": 76.7,
-    "total": 91.1
+    "initial": 61,
+    "total": 75.4
   },
   "mui-plus-column-groups": {
-    "initial": 69.5,
-    "total": 83.9
+    "initial": 54,
+    "total": 68.4
   },
   "mui-plus-export": {
-    "initial": 72,
-    "total": 86.4
+    "initial": 55.5,
+    "total": 69.9
   },
   "mui-plus-cell-navigation": {
-    "initial": 76.9,
-    "total": 91.3
+    "initial": 59.2,
+    "total": 73.6
   },
   "mui-plus-find-in-table": {
-    "initial": 69.3,
-    "total": 83.7
+    "initial": 52.8,
+    "total": 67.2
   },
   "mui-plus-fullscreen": {
-    "initial": 65.5,
-    "total": 79.9
+    "initial": 48.1,
+    "total": 62.5
   },
   "mui-plus-command-palette": {
-    "initial": 68.3,
-    "total": 82.7
+    "initial": 51,
+    "total": 65.4
   },
   "mui-plus-context-menu": {
-    "initial": 71.6,
-    "total": 86
+    "initial": 55.7,
+    "total": 70.1
   },
   "mui-plus-side-panel": {
-    "initial": 66.4,
-    "total": 80.8
+    "initial": 49,
+    "total": 63.3
   },
   "mui-plus-bulk-actions": {
-    "initial": 66.8,
-    "total": 81.2
+    "initial": 51.1,
+    "total": 65.5
   },
   "mui-plus-filters": {
-    "initial": 82,
-    "total": 96.3
-  },
-  "mui-plus-header-filters": {
-    "initial": 76.8,
-    "total": 91.2
-  },
-  "mui-plus-saved-views": {
-    "initial": 72.7,
-    "total": 87.1
-  },
-  "mui-plus-selection-stats": {
-    "initial": 67.1,
-    "total": 81.5
-  },
-  "mui-plus-density": {
     "initial": 66,
     "total": 80.4
   },
+  "mui-plus-header-filters": {
+    "initial": 59.4,
+    "total": 73.8
+  },
+  "mui-plus-saved-views": {
+    "initial": 60,
+    "total": 74.4
+  },
+  "mui-plus-selection-stats": {
+    "initial": 50.5,
+    "total": 64.9
+  },
+  "mui-plus-density": {
+    "initial": 49.6,
+    "total": 64
+  },
   "mui-plus-print": {
-    "initial": 65.1,
-    "total": 79.5
+    "initial": 47.7,
+    "total": 62.1
   },
   "mui-plus-status-bar": {
-    "initial": 67.1,
-    "total": 81.5
+    "initial": 50.6,
+    "total": 65
   },
   "mui-plus-multi-sort": {
-    "initial": 64.9,
-    "total": 79.3
+    "initial": 47.5,
+    "total": 61.9
   },
   "mui-plus-fit-columns": {
-    "initial": 67.7,
-    "total": 82.1
+    "initial": 51.8,
+    "total": 66.2
   },
   "mui-plus-row-actions": {
-    "initial": 65.9,
-    "total": 80.3
+    "initial": 50,
+    "total": 64.4
   },
   "mui-plus-column-selection": {
-    "initial": 65.4,
-    "total": 79.8
+    "initial": 47.8,
+    "total": 62.2
   },
   "mui-plus-selection": {
-    "initial": 65.2,
-    "total": 79.5
+    "initial": 49.4,
+    "total": 63.8
   },
   "mantine-plus-text-filters": {
-    "initial": 77.9,
-    "total": 92.3,
-    "app": 156.2
+    "initial": 62.1,
+    "total": 76.5,
+    "app": 123.8
   },
   "mui-plus-text-filters": {
-    "initial": 78.1,
-    "total": 92.5,
-    "app": 180.7
+    "initial": 62,
+    "total": 76.4,
+    "app": 158.2
   },
   "chakra-plus-text-filters": {
-    "initial": 79.3,
-    "total": 98.1,
-    "app": 150.6
+    "initial": 63.2,
+    "total": 82.1,
+    "app": 117.4
   },
   "antd-plus-text-filters": {
-    "initial": 78.9,
-    "total": 97.7,
-    "app": 382.2
+    "initial": 60.6,
+    "total": 79.5,
+    "app": 361.4
   },
   "radix-plus-text-filters": {
-    "initial": 78.6,
-    "total": 93,
-    "app": 132.1
+    "initial": 62.4,
+    "total": 76.7,
+    "app": 107.6
   },
   "base-ui-plus-text-filters": {
-    "initial": 82.1,
-    "total": 96.5,
-    "app": 156.7
+    "initial": 65.8,
+    "total": 80.2,
+    "app": 128.8
   },
   "unstyled-plus-text-filters": {
-    "initial": 76.5,
-    "total": 90.9,
-    "app": 80.9
+    "initial": 60.5,
+    "total": 74.9,
+    "app": 64.7
   },
   "shadcn-plus-text-filters": {
-    "initial": 81,
-    "total": 95.4,
-    "app": 85.3
+    "initial": 65,
+    "total": 79.3,
+    "app": 69.2
   },
   "unstyled-plus-filters": {
-    "initial": 81.8,
-    "total": 96.2
+    "initial": 65.8,
+    "total": 80.2
   },
   "unstyled-plus-declared-text-filters": {
-    "initial": 76.7,
-    "total": 91.1
+    "initial": 60.7,
+    "total": 75
   },
   "mui-live-cluster": {
-    "initial": 98.6,
-    "total": 114.7
+    "initial": 83.4,
+    "total": 99.4
   },
   "mui-filter-plus-group-plus-menu": {
-    "initial": 103,
-    "total": 117.4
+    "initial": 90.3,
+    "total": 104.7
   },
   "mui-export-plus-print": {
-    "initial": 72.2,
-    "total": 86.6
+    "initial": 55.7,
+    "total": 70.1
   },
   "mui-grouping-plus-aggregation": {
-    "initial": 76,
-    "total": 90.4
+    "initial": 60.4,
+    "total": 74.8
   },
   "mui-features-barrel": {
-    "initial": 153.1,
-    "total": 162.6
+    "initial": 146.8,
+    "total": 156.2
   },
   "mui-native-feature-entries": {
-    "initial": 192.7,
-    "total": 202.1
+    "initial": 193.4,
+    "total": 202.8
   },
   "vue-simple-table": {
-    "initial": 28.1,
-    "total": 28.1
+    "initial": 28,
+    "total": 28
   },
   "vue-local-table": {
     "initial": 25.3,
@@ -464,513 +476,513 @@
     "total": 25.6
   },
   "vue-unstyled-table": {
-    "initial": 54.8,
-    "total": 71.9,
-    "app": 64.8,
+    "initial": 47,
+    "total": 64.1,
+    "app": 57.1,
     "esbuild": {
-      "initial": 62.6,
-      "total": 233.8
+      "initial": 54.7,
+      "total": 225.8
     }
   },
   "vue-unstyled-plus-density": {
-    "initial": 56.4,
-    "total": 73.5
+    "initial": 49.5,
+    "total": 66.6
   },
   "vue-unstyled-plus-fullscreen": {
-    "initial": 55.6,
-    "total": 72.7
+    "initial": 47.9,
+    "total": 65
   },
   "vue-unstyled-preset": {
-    "initial": 89.4,
-    "total": 89.4
+    "initial": 96.2,
+    "total": 96.2
   },
   "vue-unstyled-table-plus-preset": {
-    "initial": 130.2,
-    "total": 143.6,
+    "initial": 128.5,
+    "total": 141.9,
     "esbuild": {
-      "initial": 138.8,
-      "total": 310
+      "initial": 137.1,
+      "total": 308.2
     }
   },
   "vue-unstyled-plus-export": {
-    "initial": 64.6,
-    "total": 81.5
+    "initial": 57.2,
+    "total": 74.1
   },
   "vue-unstyled-plus-export-pdf": {
-    "initial": 65,
-    "total": 90.9
+    "initial": 57.5,
+    "total": 83.5
   },
   "vue-unstyled-plus-export-xlsx": {
-    "initial": 65,
-    "total": 84.8
+    "initial": 57.6,
+    "total": 77.4
   },
   "vue-unstyled-grouping-plus-aggregation": {
-    "initial": 69.3,
-    "total": 82.7
+    "initial": 61.9,
+    "total": 75.3
   },
   "vue-unstyled-features-barrel": {
-    "initial": 159.2,
-    "total": 160.9
+    "initial": 158.7,
+    "total": 160.3
   },
   "ant-design-vue-table": {
-    "initial": 63.3,
-    "total": 80.6,
-    "app": 235.1
+    "initial": 55,
+    "total": 72.4,
+    "app": 213.1
   },
   "element-plus-table": {
-    "initial": 61,
-    "total": 82.4,
-    "app": 153.4
+    "initial": 53.2,
+    "total": 74.7,
+    "app": 141
   },
   "naive-ui-table": {
-    "initial": 60.2,
-    "total": 81.8,
-    "app": 164.1
+    "initial": 52.4,
+    "total": 74,
+    "app": 144.7
   },
   "nuxt-ui-table": {
-    "initial": 69,
-    "total": 93.7,
-    "app": 186.7
+    "initial": 60.1,
+    "total": 84.9,
+    "app": 167.1
   },
   "shadcn-vue-table": {
-    "initial": 79.6,
-    "total": 102.4,
-    "app": 123.7
+    "initial": 69.9,
+    "total": 91.4,
+    "app": 75.3
   },
   "quasar-table": {
-    "initial": 68.4,
-    "total": 93.1,
-    "app": 145.8
+    "initial": 59.8,
+    "total": 84.5,
+    "app": 128.2
   },
   "reka-ui-table": {
-    "initial": 60.6,
-    "total": 82.2,
-    "app": 128.1
+    "initial": 53.9,
+    "total": 75.4,
+    "app": 119.1
   },
   "vue-headless-ui-table": {
-    "initial": 60.6,
-    "total": 77.6,
-    "app": 74.7
+    "initial": 53.7,
+    "total": 70.8,
+    "app": 67.9
   },
   "vuetify-table": {
-    "initial": 61.2,
-    "total": 82.7,
-    "app": 175.8
+    "initial": 52.9,
+    "total": 74.4,
+    "app": 166.4
   },
   "vue-ark-ui-table": {
-    "initial": 62.2,
-    "total": 83.7,
-    "app": 127.2
+    "initial": 55.2,
+    "total": 76.8,
+    "app": 117.7
   },
   "bootstrap-vue-next-table": {
-    "initial": 61.8,
-    "total": 79.4,
-    "app": 118.3
+    "initial": 53.1,
+    "total": 70.4,
+    "app": 104
   },
   "vuestic-ui-table": {
-    "initial": 63.2,
-    "total": 80.3,
-    "app": 138
+    "initial": 54.4,
+    "total": 71.5,
+    "app": 124.7
   },
   "ant-design-vue-table-plus-preset": {
-    "initial": 139.2,
-    "total": 153.8
+    "initial": 137.8,
+    "total": 152.4
   },
   "element-plus-table-plus-preset": {
-    "initial": 136.9,
-    "total": 155.6
+    "initial": 135.5,
+    "total": 154.2
   },
   "naive-ui-table-plus-preset": {
-    "initial": 130.6,
-    "total": 148.4
+    "initial": 131.4,
+    "total": 149.1
   },
   "nuxt-ui-table-plus-preset": {
-    "initial": 147.8,
-    "total": 168.2
+    "initial": 149.1,
+    "total": 169.4
   },
   "shadcn-vue-table-plus-preset": {
-    "initial": 158.1,
-    "total": 177.3
+    "initial": 153.1,
+    "total": 170.8
   },
   "quasar-table-plus-preset": {
-    "initial": 154.7,
-    "total": 176.5
+    "initial": 153.5,
+    "total": 175.3
   },
   "reka-ui-table-plus-preset": {
-    "initial": 131.1,
-    "total": 149
+    "initial": 130.2,
+    "total": 147.9
   },
   "vue-headless-ui-table-plus-preset": {
-    "initial": 131.5,
-    "total": 144.9
+    "initial": 130.5,
+    "total": 143.8
   },
   "vuetify-table-plus-preset": {
-    "initial": 136.5,
-    "total": 155.5
+    "initial": 135.2,
+    "total": 154.1
   },
   "vue-ark-ui-table-plus-preset": {
-    "initial": 133.4,
-    "total": 151.3
+    "initial": 132.3,
+    "total": 150.1
   },
   "bootstrap-vue-next-table-plus-preset": {
-    "initial": 136.8,
-    "total": 150.7
+    "initial": 134.7,
+    "total": 148.3
   },
   "vuestic-ui-table-plus-preset": {
-    "initial": 139.5,
-    "total": 154
+    "initial": 138.1,
+    "total": 152.5
   },
   "ant-design-vue-plus-filters": {
-    "initial": 80.4,
-    "total": 98.7
+    "initial": 74,
+    "total": 92.3
   },
   "ant-design-vue-plus-text-filters": {
-    "initial": 78.7,
-    "total": 96.9,
-    "app": 287.6
+    "initial": 72.4,
+    "total": 90.6,
+    "app": 281.2
   },
   "element-plus-plus-filters": {
-    "initial": 78.5,
-    "total": 100.8
+    "initial": 72.2,
+    "total": 94.5
   },
   "element-plus-plus-text-filters": {
-    "initial": 76.7,
-    "total": 99,
-    "app": 191
+    "initial": 70.4,
+    "total": 92.8,
+    "app": 184.6
   },
   "naive-ui-plus-filters": {
-    "initial": 77,
-    "total": 98.5
+    "initial": 70.3,
+    "total": 91.8
   },
   "naive-ui-plus-text-filters": {
-    "initial": 74.1,
-    "total": 95.6,
-    "app": 196.6
+    "initial": 67.4,
+    "total": 88.9,
+    "app": 189.8
   },
   "nuxt-ui-plus-filters": {
-    "initial": 86.5,
-    "total": 111.2
+    "initial": 78.8,
+    "total": 103.5
   },
   "nuxt-ui-plus-text-filters": {
-    "initial": 83.2,
-    "total": 107.9,
-    "app": 211.6
+    "initial": 75.4,
+    "total": 100.1,
+    "app": 200.7
   },
   "quasar-plus-filters": {
-    "initial": 88.9,
-    "total": 114.9
+    "initial": 81.5,
+    "total": 107.5
   },
   "quasar-plus-text-filters": {
-    "initial": 85.4,
-    "total": 111.4,
-    "app": 167.2
+    "initial": 78,
+    "total": 104,
+    "app": 157.8
   },
   "reka-ui-plus-filters": {
-    "initial": 74.4,
-    "total": 95.9
+    "initial": 68.6,
+    "total": 90.1
   },
   "reka-ui-plus-text-filters": {
-    "initial": 71.7,
-    "total": 93.2,
-    "app": 146.8
+    "initial": 65.8,
+    "total": 87.3,
+    "app": 140.9
   },
   "shadcn-vue-plus-filters": {
-    "initial": 92.9,
-    "total": 115.7
+    "initial": 84.5,
+    "total": 106
   },
   "shadcn-vue-plus-text-filters": {
-    "initial": 91.3,
-    "total": 114.1,
-    "app": 159.7
+    "initial": 82.8,
+    "total": 104.3,
+    "app": 150.6
   },
   "vue-headless-ui-plus-filters": {
-    "initial": 74.7,
-    "total": 91.7
+    "initial": 68.8,
+    "total": 85.8
   },
   "vue-headless-ui-plus-text-filters": {
-    "initial": 71.9,
-    "total": 88.9,
-    "app": 98.5
+    "initial": 66,
+    "total": 83.1,
+    "app": 92.6
   },
   "vue-unstyled-plus-filters": {
-    "initial": 74.6,
-    "total": 91.6
+    "initial": 67.9,
+    "total": 85
   },
   "vue-unstyled-plus-text-filters": {
-    "initial": 71.8,
-    "total": 88.8,
-    "app": 83.2
+    "initial": 65.1,
+    "total": 82.2,
+    "app": 76.6
   },
   "vue-unstyled-plus-declared-text-filters": {
-    "initial": 71.9,
-    "total": 88.9
+    "initial": 65.3,
+    "total": 82.4
   },
   "vuetify-plus-filters": {
-    "initial": 78.4,
-    "total": 101
+    "initial": 71.9,
+    "total": 94.6
   },
   "vuetify-plus-text-filters": {
-    "initial": 76.6,
-    "total": 99.2,
-    "app": 199.6
+    "initial": 70.1,
+    "total": 92.8,
+    "app": 192.4
   },
   "vue-ark-ui-plus-filters": {
-    "initial": 75.8,
-    "total": 97.3
+    "initial": 70,
+    "total": 91.4
   },
   "vue-ark-ui-plus-text-filters": {
-    "initial": 73,
-    "total": 94.5,
-    "app": 146.6
+    "initial": 67.2,
+    "total": 88.7,
+    "app": 140.6
   },
   "bootstrap-vue-next-plus-filters": {
-    "initial": 78.6,
-    "total": 96.1
+    "initial": 71.5,
+    "total": 88.8
   },
   "bootstrap-vue-next-plus-text-filters": {
-    "initial": 76.9,
-    "total": 94.4,
-    "app": 154.5
+    "initial": 69.8,
+    "total": 87.1,
+    "app": 145.5
   },
   "vuestic-ui-plus-filters": {
-    "initial": 80.8,
-    "total": 98.9
+    "initial": 74.4,
+    "total": 92.5
   },
   "vuestic-ui-plus-text-filters": {
-    "initial": 79,
-    "total": 97.1,
-    "app": 160.7
+    "initial": 72.7,
+    "total": 90.8,
+    "app": 153.7
   },
   "ai-vue-table-agent": {
-    "initial": 36.5,
-    "total": 37.7
+    "initial": 36.9,
+    "total": 38
   },
   "angular-headless-table": {
-    "initial": 29.7,
-    "total": 29.7,
-    "app": 68.3
+    "initial": 29.5,
+    "total": 29.5,
+    "app": 68.1
   },
   "angular-local-headless-table": {
-    "initial": 26.8,
-    "total": 26.8,
-    "app": 65.1
+    "initial": 26.6,
+    "total": 26.6,
+    "app": 64.9
   },
   "angular-lean-table": {
-    "initial": 39.5,
-    "total": 39.5,
-    "app": 74
+    "initial": 36,
+    "total": 36,
+    "app": 70.1
   },
   "angular-lean-grouping-navigation-editing": {
-    "initial": 71.3,
-    "total": 72.9,
-    "app": 105.9
+    "initial": 68.7,
+    "total": 70.3,
+    "app": 103
   },
   "angular-angular-unstyled-table": {
-    "initial": 83.6,
-    "total": 101.7,
-    "app": 129.9,
+    "initial": 62.2,
+    "total": 80.4,
+    "app": 108.9,
     "esbuild": {
-      "initial": 92.5,
-      "total": 259
+      "initial": 69.8,
+      "total": 236.3
     }
   },
   "angular-angular-material-table": {
-    "initial": 84.9,
-    "total": 103.5,
-    "app": 197
+    "initial": 63.1,
+    "total": 81.7,
+    "app": 148.9
   },
   "angular-ng-bootstrap-table": {
-    "initial": 84.1,
-    "total": 102.3,
-    "app": 153.4
+    "initial": 62.9,
+    "total": 81,
+    "app": 118.8
   },
   "angular-spartan-table": {
-    "initial": 85.1,
-    "total": 103.8,
-    "app": 168.6
+    "initial": 63.2,
+    "total": 81.8,
+    "app": 124.3
   },
   "angular-taiga-ui-table": {
-    "initial": 94.6,
-    "total": 113.2,
-    "app": 202.2
+    "initial": 72.5,
+    "total": 91,
+    "app": 180.2
   },
   "angular-angular-aria-table": {
-    "initial": 83.8,
-    "total": 101.9,
-    "app": 138.7
+    "initial": 62.5,
+    "total": 80.6,
+    "app": 112.6
   },
   "angular-ngx-bootstrap-table": {
-    "initial": 85.9,
-    "total": 104,
-    "app": 157.6
+    "initial": 63.4,
+    "total": 81.5,
+    "app": 124
   },
   "angular-angular-cdk-table": {
-    "initial": 83.2,
-    "total": 101.3,
-    "app": 156.2
+    "initial": 62.4,
+    "total": 80.6,
+    "app": 116.4
   },
   "angular-ng-zorro-table": {
-    "initial": 89.1,
-    "total": 107.2,
-    "app": 301.8
+    "initial": 66.3,
+    "total": 84.4,
+    "app": 276.7
   },
   "angular-unstyled-plus-grouping": {
-    "initial": 95.3,
-    "total": 113.4,
-    "app": 141.6
+    "initial": 75.8,
+    "total": 93.9,
+    "app": 122.2
   },
   "angular-unstyled-grouping-plus-aggregation": {
-    "initial": 95.3,
-    "total": 113.5,
-    "app": 141.6
+    "initial": 75.8,
+    "total": 93.9,
+    "app": 122.2
   },
   "angular-unstyled-plus-editing": {
-    "initial": 103.7,
-    "total": 123.5,
-    "app": 149.7
+    "initial": 84,
+    "total": 103.8,
+    "app": 130.4
   },
   "angular-unstyled-plus-filters": {
-    "initial": 105,
-    "total": 123.2,
-    "app": 150.8
+    "initial": 85.5,
+    "total": 103.7,
+    "app": 131.7
   },
   "angular-unstyled-plus-text-filters": {
-    "initial": 99.8,
-    "total": 117.9,
-    "app": 146
+    "initial": 80.5,
+    "total": 98.7,
+    "app": 126.9
   },
   "angular-unstyled-plus-declared-text-filters": {
-    "initial": 100,
-    "total": 118.1,
-    "app": 146.2
+    "initial": 80.7,
+    "total": 98.9,
+    "app": 127.1
   },
   "angular-angular-material-plus-text-filters": {
-    "initial": 103.6,
-    "total": 122.2,
-    "app": 235.9
+    "initial": 83.5,
+    "total": 102.1,
+    "app": 205
   },
   "angular-ng-bootstrap-plus-text-filters": {
-    "initial": 101.2,
-    "total": 119.3,
-    "app": 176.1
+    "initial": 81.7,
+    "total": 99.8,
+    "app": 154.8
   },
   "angular-spartan-plus-text-filters": {
-    "initial": 101.9,
-    "total": 120.5,
-    "app": 192.1
+    "initial": 82.3,
+    "total": 100.9,
+    "app": 170.6
   },
   "angular-taiga-ui-plus-text-filters": {
-    "initial": 111.6,
-    "total": 130.2,
-    "app": 219.9
+    "initial": 91.6,
+    "total": 110.2,
+    "app": 199.9
   },
   "angular-angular-aria-plus-text-filters": {
-    "initial": 101.4,
-    "total": 119.5,
-    "app": 178.4
+    "initial": 81.8,
+    "total": 99.9,
+    "app": 156.5
   },
   "angular-ngx-bootstrap-plus-text-filters": {
-    "initial": 103.5,
-    "total": 121.7,
-    "app": 179.6
+    "initial": 83.7,
+    "total": 101.9,
+    "app": 157.5
   },
   "angular-angular-cdk-plus-text-filters": {
-    "initial": 100.2,
-    "total": 118.3,
-    "app": 176.9
+    "initial": 81.1,
+    "total": 99.3,
+    "app": 152
   },
   "angular-ng-zorro-plus-text-filters": {
-    "initial": 107.8,
-    "total": 125.9,
-    "app": 330.4
+    "initial": 86.5,
+    "total": 104.6,
+    "app": 308.3
   },
   "angular-unstyled-plus-virtualize": {
-    "initial": 96.3,
-    "total": 104.5,
-    "app": 142.7
+    "initial": 76.3,
+    "total": 84.4,
+    "app": 122.9
   },
   "angular-unstyled-plus-exportcsv": {
-    "initial": 91.2,
-    "total": 109.3,
-    "app": 137.9
+    "initial": 71.1,
+    "total": 89.3,
+    "app": 118
   },
   "angular-unstyled-plus-palette": {
-    "initial": 88.4,
-    "total": 106.5,
-    "app": 134.6
+    "initial": 67.2,
+    "total": 85.4,
+    "app": 113.6
   },
   "angular-unstyled-plus-cellnavigation": {
-    "initial": 94.3,
-    "total": 112.4,
-    "app": 140.8
+    "initial": 73.4,
+    "total": 91.6,
+    "app": 120.1
   },
   "angular-unstyled-plus-agent": {
-    "initial": 119.2,
-    "total": 138.5,
-    "app": 165.7
+    "initial": 98.4,
+    "total": 117.7,
+    "app": 145
   },
   "angular-unstyled-pivot": {
-    "initial": 89.4,
-    "total": 107.5,
-    "app": 135.5
+    "initial": 69.5,
+    "total": 87.6,
+    "app": 116.3
   },
   "angular-angular-material-plus-cell-navigation": {
-    "initial": 95.7,
-    "total": 114.3,
-    "app": 207.9
+    "initial": 74.3,
+    "total": 92.9,
+    "app": 159.9
   },
   "angular-unstyled-combination": {
-    "initial": 125.1,
-    "total": 133.2,
-    "app": 171.4
+    "initial": 106.9,
+    "total": 115,
+    "app": 153.3
   },
   "angular-unstyled-plus-preset": {
-    "initial": 145.7,
-    "total": 163.9,
-    "app": 191.3,
+    "initial": 144,
+    "total": 162.2,
+    "app": 189.6,
     "esbuild": {
-      "initial": 160.4,
-      "total": 326.9
+      "initial": 158.8,
+      "total": 325.3
     }
   },
   "angular-angular-material-plus-preset": {
-    "initial": 149.9,
-    "total": 168.5,
-    "app": 289.8
+    "initial": 148.2,
+    "total": 166.8,
+    "app": 282.4
   },
   "angular-ng-bootstrap-plus-preset": {
-    "initial": 147.5,
-    "total": 165.6,
-    "app": 221.7
+    "initial": 145.7,
+    "total": 163.8,
+    "app": 220.1
   },
   "angular-spartan-plus-preset": {
-    "initial": 148.3,
-    "total": 166.9,
-    "app": 240.7
+    "initial": 146.7,
+    "total": 165.3,
+    "app": 239.3
   },
   "angular-taiga-ui-plus-preset": {
-    "initial": 159.4,
-    "total": 178,
-    "app": 272.3
+    "initial": 157.1,
+    "total": 175.7,
+    "app": 270.4
   },
   "angular-angular-aria-plus-preset": {
-    "initial": 147.2,
-    "total": 165.3,
-    "app": 223.3
+    "initial": 145.5,
+    "total": 163.6,
+    "app": 219
   },
   "angular-ngx-bootstrap-plus-preset": {
-    "initial": 151,
-    "total": 169.1,
-    "app": 227
+    "initial": 148.8,
+    "total": 167,
+    "app": 225.2
   },
   "angular-angular-cdk-plus-preset": {
-    "initial": 147.1,
-    "total": 165.2,
-    "app": 222.8
+    "initial": 145.4,
+    "total": 163.6,
+    "app": 215.2
   },
   "angular-ng-zorro-plus-preset": {
-    "initial": 156.7,
-    "total": 174.8,
-    "app": 380.9
+    "initial": 154.2,
+    "total": 172.3,
+    "app": 378.6
   }
 }
