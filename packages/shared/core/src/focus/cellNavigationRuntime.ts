@@ -11,8 +11,10 @@
 
 import type { PinOffset } from "../columns/columnLayoutModel";
 import type { ColumnMetadata } from "../contracts/columns";
+import type { EditingOptions } from "../editing/editContracts";
 import { asGesture } from "../editing/editHistory";
 import { coveredAddressSet, type GetCellSpan } from "../rows/cellSpan";
+import { admitCellEdits } from "./admitCellEdits";
 import type { CellEdit } from "./cellEdits";
 import { type CellRange, isSingleCell } from "./cellRange";
 import type { GridCell } from "./gridFocus";
@@ -38,9 +40,15 @@ export interface CellNavigationChannelsOptions<TRow> {
   readonly firstRowIndex?: number;
   /** Pin boundary a span may not cross. */
   readonly pinOffset?: (key: string) => PinOffset | undefined;
-  /** The host's span callback and edit channels. */
+  /** Row identity, for the validation events a refused cell raises. */
+  readonly getRowId?: (row: TRow) => string;
+  /** The host's span callback, edit channels and edit rules. */
   readonly host: CellPasteHandlerOptions<TRow> &
-    CellFillHandlerOptions<TRow> & { readonly getCellSpan?: GetCellSpan<TRow> };
+    CellFillHandlerOptions<TRow> &
+    Pick<
+      EditingOptions<TRow>,
+      "validateRow" | "applyEdit" | "onValidationFail"
+    > & { readonly getCellSpan?: GetCellSpan<TRow> };
   /** Record a paste or fill as one undo gesture. */
   readonly record: (edits: readonly CellEdit<TRow>[]) => void;
   /** Undo the last gesture; returns how many cells came back. */
@@ -63,7 +71,7 @@ export function cellNavigationChannels<TRow>(
   options: CellNavigationChannelsOptions<TRow>
 ): Pick<
   GridFocusControllerOptions<TRow>,
-  "isCoveredCell" | "onPaste" | "onFill" | "onUndo" | "onRedo"
+  "isCoveredCell" | "admitEdits" | "onPaste" | "onFill" | "onUndo" | "onRedo"
 > {
   const covered = coveredAddressSet({
     rows: options.rows,
@@ -74,6 +82,12 @@ export function cellNavigationChannels<TRow>(
   });
   return {
     isCoveredCell: (cell: GridCell) => covered.has(`${cell.row}:${cell.col}`),
+    admitEdits: (edits) =>
+      admitCellEdits(edits, {
+        columns: options.columns,
+        rules: options.host,
+        getRowId: options.getRowId,
+      }),
     onPaste: asGesture(cellPasteHandler(options.host), options.record),
     onFill: asGesture(cellFillHandler(options.host), options.record),
     onUndo: options.undo,

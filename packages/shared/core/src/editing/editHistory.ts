@@ -16,6 +16,7 @@
 import type { CellEdit } from "../focus/cellEdits";
 import type { TableStore } from "../state/tableStore";
 import { getPath } from "../utils/path";
+import { type EditableColumnLike, parseColumnDraft } from "./cellEditing";
 import type { BatchRowEdit } from "./editContracts";
 import { PREPARE_RECORDING, recordedGesture } from "./recordedGesture";
 import { stateCell } from "./storePlumbing";
@@ -51,11 +52,13 @@ export interface EditHistoryControllerOptions<TRow> {
   /** How many gestures to remember. Defaults to 50. */
   readonly depth?: number;
   /** The columns, for reading a cell's value before it changes. */
-  readonly columns: readonly {
-    readonly key: string;
+  readonly columns: readonly (Pick<
+    EditableColumnLike<TRow>,
+    "key" | "editable" | "editor" | "parseValue"
+  > & {
     readonly editValue?: (row: TRow) => unknown;
     readonly sortValue?: (row: TRow) => unknown;
-  }[];
+  })[];
   /** The host's commit channel — every replay goes back out through it. */
   readonly onCellEdit?: CellEditHandler<TRow>;
 }
@@ -367,22 +370,65 @@ export function createEditHistoryStack<TRow>(
 }
 
 /**
- * A cell's current value as an undo would restore it: the column's
- * `editValue`, else its `sortValue`, else the field at its key.
+ * Whether the draft shows the column's own field in the form an edit commits:
+ * the committed value put there gives the same draft, and nothing there does
+ * not. Then the field is the exact previous value, which the draft may round.
+ * Otherwise — cents stored and whole units edited, a draft read from another
+ * field, a dotted key — only the committed value is one the host's edit
+ * handler is known to take.
+ */
+function draftShowsField<TRow>(
+  row: TRow,
+  key: string,
+  editValue: (row: TRow) => unknown,
+  draft: string,
+  committed: unknown
+): boolean {
+  const draftWith = (value: unknown): unknown => {
+    try {
+      return editValue({ ...row, [key]: value });
+    } catch {
+      return undefined;
+    }
+  };
+  return draftWith(committed) === draft && draftWith(undefined) !== draft;
+}
+
+/**
+ * A cell's current value as an undo would restore it, in the form an edit
+ * commits: the field at the column's key, else — for a column with no such
+ * field — its `editValue` or `sortValue`. A column whose `editValue` shows the
+ * field in another form gives that draft, read back through its `parseValue` or
+ * its editor. An empty (`null`) field stays empty.
  *
  * @public
  */
 export function readCellValue<TRow>(
   row: TRow,
-  column: {
-    readonly key: string;
-    readonly editValue?: (row: TRow) => unknown;
-    readonly sortValue?: (row: TRow) => unknown;
-  }
+  column: EditHistoryControllerOptions<TRow>["columns"][number]
 ): unknown {
-  if (column.editValue) return column.editValue(row);
-  if (column.sortValue) return column.sortValue(row);
-  return getPath(row, column.key);
+  const { key, editable, editor, editValue, parseValue, sortValue } = column;
+  const stored = getPath(row, key);
+  if (!editValue || stored === null) {
+    return stored === undefined && sortValue ? sortValue(row) : stored;
+  }
+  const draft = editValue(row);
+  if (typeof draft !== "string") return draft;
+  let committed: unknown;
+  try {
+    committed = parseColumnDraft(
+      { key, editable, editor, parseValue },
+      draft,
+      row
+    );
+  } catch {
+    // A parser that refuses the old draft must not refuse the new edit.
+    return stored;
+  }
+  return typeof stored === typeof committed &&
+    draftShowsField(row, key, editValue, draft, committed)
+    ? stored
+    : committed;
 }
 
 /**

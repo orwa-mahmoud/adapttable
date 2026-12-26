@@ -8,7 +8,7 @@ import { GRID_LABELS } from "../labelGroups/gridLabels";
 import { type CellRange, cellRangeBounds } from "./cellRange";
 import { fillRangeEdits, fillTargetRange } from "./fillRange";
 import type { GridCell } from "./gridFocus";
-import type { GridNavSession } from "./gridNavigation";
+import { type GridNavSession, writeAdmittedEdits } from "./gridNavigation";
 
 /** Whether a rectangle is one row tall — there is nothing to fill down into. */
 function isSingleRowRange(range: CellRange): boolean {
@@ -73,8 +73,11 @@ export function commitGridFill<TRow>(
         columns: session.options.columns,
         firstRowIndex: session.firstRow(),
       });
-      count = edits.length;
-      return count > 0 ? onFill(edits) : undefined;
+      if (edits.length === 0) return undefined;
+      return writeAdmittedEdits(session, edits, (admitted) => {
+        count = admitted.length;
+        return onFill(admitted);
+      });
     },
     () =>
       session.batch(() => {
@@ -112,8 +115,10 @@ export function fillGridDown<TRow>(
         columns: session.options.columns,
         firstRowIndex: session.firstRow(),
       });
-      count = edits.length;
-      return session.options.onFill?.(edits);
+      return writeAdmittedEdits(session, edits, (admitted) => {
+        count = admitted.length;
+        return session.options.onFill?.(admitted);
+      });
     },
     () =>
       session.say(

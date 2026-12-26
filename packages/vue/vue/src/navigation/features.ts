@@ -61,6 +61,7 @@ function useNavigationMount<TRow>(context: FeatureMountContext<TRow>): void {
           rows: rows.value,
           columns: table.columns.value,
           firstRowIndex: table.windowStart.value,
+          getRowId: table.rowKey,
           pinOffset: table.layout.value.pinOffset,
           host,
           record: history.value?.record ?? (() => undefined),

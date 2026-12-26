@@ -1020,11 +1020,10 @@ export interface EditHistoryController<TRow> {
 
 // @public
 export interface EditHistoryControllerOptions<TRow> {
-    readonly columns: readonly {
-        readonly key: string;
+    readonly columns: readonly (Pick<EditableColumnLike<TRow>, "key" | "editable" | "editor" | "parseValue"> & {
         readonly editValue?: (row: TRow) => unknown;
         readonly sortValue?: (row: TRow) => unknown;
-    }[];
+    })[];
     readonly depth?: number;
     readonly enabled: boolean;
     readonly onCellEdit?: CellEditHandler<TRow>;
@@ -1688,11 +1687,7 @@ export interface QueryGroupRow<TRow = unknown> {
 }
 
 // @public
-export function readCellValue<TRow>(row: TRow, column: {
-    readonly key: string;
-    readonly editValue?: (row: TRow) => unknown;
-    readonly sortValue?: (row: TRow) => unknown;
-}): unknown;
+export function readCellValue<TRow>(row: TRow, column: EditHistoryControllerOptions<TRow>["columns"][number]): unknown;
 
 // @public
 export function readMultiDraft(draft: string): string[];

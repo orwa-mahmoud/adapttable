@@ -31,8 +31,11 @@ import type { EditHistoryOptions } from "../props";
 import { TableStoreContext } from "../state/tableStoreContext";
 
 /**
- * A cell's current value as an undo would restore it: the column's
- * `editValue`, else its `sortValue`, else the field at its key.
+ * A cell's current value as an undo would restore it, in the form an edit
+ * commits: the field at the column's key, else — for a column with no such
+ * field — its `editValue` or `sortValue`. A column whose `editValue` shows the
+ * field in another form gives that draft, read back through its `parseValue` or
+ * its editor. An empty (`null`) field stays empty.
  *
  * @public
  */

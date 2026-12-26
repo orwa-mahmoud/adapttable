@@ -6,6 +6,7 @@
  */
 import { columnText } from "../columns/columnText";
 import type { ColumnMetadata } from "../contracts/columns";
+import { cellIdentity } from "../editing/cellIdentity";
 import { isThenable, stateCell } from "../editing/storePlumbing";
 import { GRID_LABELS } from "../labelGroups/gridLabels";
 import type { TableStore } from "../state/tableStore";
@@ -140,6 +141,14 @@ export interface GridFocusControllerOptions<TRow> {
    * writes to data it does not own.
    */
   onPaste?: (edits: CellEdit<TRow>[]) => unknown;
+  /**
+   * Judge a paste or a fill before the host receives it: the edits that may go
+   * on, or a promise of them. What it leaves out is neither written nor
+   * counted in the announcement. Without it every edit goes on.
+   */
+  admitEdits?: (
+    edits: readonly CellEdit<TRow>[]
+  ) => readonly CellEdit<TRow>[] | PromiseLike<readonly CellEdit<TRow>[]>;
   /**
    * A fill — the handle dragged from the selection's corner, or Ctrl/Cmd+D —
    * already turned into ordinary cell edits. Same shape and same contract as
@@ -312,6 +321,12 @@ interface ClipboardColumn<TRow> {
   editable: ColumnMetadata<TRow>["editable"];
 }
 
+/** A gesture still being judged, and the cells a newer one has written since. */
+interface AwaitingGesture {
+  readonly version: number;
+  readonly overtaken: Set<string>;
+}
+
 /**
  * The mutable navigation session optional handlers close over.
  *
@@ -329,6 +344,8 @@ export interface GridNavSession<TRow> {
   pointerPreviewCancelled: boolean;
   clipboardVersion: number;
   gestureVersion: number;
+  /** Gestures whose validators still run. */
+  readonly awaiting: Set<AwaitingGesture>;
   clipboardRows: readonly TRow[];
   clipboardRowIds: readonly (string | undefined)[];
   clipboardColumns: readonly ClipboardColumn<TRow>[];
@@ -348,6 +365,52 @@ export interface GridNavSession<TRow> {
     failed: string
   ) => void;
   columnIdentity: (column: ColumnMetadata<TRow>) => ClipboardColumn<TRow>;
+}
+
+/**
+ * Write a gesture's edits, once whatever judges them has: the host receives
+ * the admitted ones. A cell a newer gesture wrote meanwhile keeps the newer
+ * value. A gesture whose every cell was refused fails, so the reader hears that
+ * nothing was written.
+ */
+export function writeAdmittedEdits<TRow>(
+  session: GridNavSession<TRow>,
+  edits: CellEdit<TRow>[],
+  write: (edits: CellEdit<TRow>[]) => unknown
+): unknown {
+  const { admitEdits, getRowId, rows } = session.options;
+  const version = session.gestureVersion;
+  const cellOf = ({ row, columnKey }: CellEdit<TRow>): string =>
+    cellIdentity(getRowId?.(row) ?? String(rows.indexOf(row)), columnKey);
+  const send = (current: CellEdit<TRow>[]): unknown => {
+    for (const gesture of session.awaiting) {
+      if (gesture.version > version) continue;
+      for (const edit of current) gesture.overtaken.add(cellOf(edit));
+    }
+    return write(current);
+  };
+  if (!admitEdits || edits.length === 0) return send(edits);
+  const admitted = admitEdits(edits);
+  if (!isThenable(admitted)) return send(someAdmitted(admitted));
+  const gesture: AwaitingGesture = { version, overtaken: new Set() };
+  session.awaiting.add(gesture);
+  return Promise.resolve(admitted)
+    .finally(() => session.awaiting.delete(gesture))
+    .then((judged) => {
+      const current = someAdmitted(judged).filter(
+        (edit) => !gesture.overtaken.has(cellOf(edit))
+      );
+      // The table may have gone, or stopped being a grid, while a check ran.
+      if (current.length === 0 || !session.options.enabled) return undefined;
+      return send(current);
+    });
+}
+
+function someAdmitted<TRow>(
+  admitted: readonly CellEdit<TRow>[]
+): CellEdit<TRow>[] {
+  if (admitted.length === 0) throw new Error("Every cell was refused");
+  return [...admitted];
 }
 
 /**
@@ -466,6 +529,7 @@ export function composeGridNavigation<TRow>(
     pointerPreviewCancelled: false,
     clipboardVersion: 0,
     gestureVersion: 0,
+    awaiting: new Set(),
     clipboardRows: [...initial.rows],
     clipboardRowIds: initial.rows.map((row) => initial.getRowId?.(row)),
     clipboardColumns: initial.columns.map(columnIdentity),

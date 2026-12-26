@@ -67,9 +67,18 @@ import { editing } from "@adapttable/mantine/editing";
 ```
 
 That is the whole wiring: a table that can be edited can be pasted into. Each
-edit is the same thing an inline commit produces — same `parseValue`, same
-shape, same handler — so paste is not a second editing route, and whatever you
-wrap around a single-cell commit already covers a paste of two hundred.
+edit is the same thing an inline commit produces — same `parseValue` or editor
+parse, same shape, same handler — so paste is not a second editing route, and
+whatever you wrap around a single-cell commit already covers a paste of two
+hundred. A `number` column receives numbers and a `boolean` column `true` or
+`false`; text such a column cannot hold (`n/a`, `1,200`) leaves the cell as it
+was. Give the column a `parseValue` to read formats like those.
+
+**Validators run first.** A cell its column's `validate` refuses is left out and
+the rest are written. `validateRow` judges each row with all of its pasted cells
+applied, and a refused row loses all of them. Each refusal reaches
+`onValidationFail`, and the announcement counts only the cells that were
+written. A fill follows the same rules.
 
 To take the batch whole instead — one server round trip, one undo entry — set
 `cellNavigation({ onPaste })`, which takes precedence:
@@ -98,7 +107,7 @@ is announced through `labels.gridRangePasted`, or `labels.gridRangePasteFailed`
 when the browser will not hand over the clipboard.
 
 Headless: `readClipboardText` reads it, `parseClipboardTable` parses it, and
-`pasteRangeEdits` maps it onto a range.
+`pasteRangeEdits` maps it onto a range without running validators.
 
 ## The fill handle
 

@@ -1507,6 +1507,7 @@ export {
   isMultiSelectEditor,
   isSelectEditor,
   MULTI_SEPARATOR,
+  parseColumnDraft,
   readEditableCellValue,
   readMultiDraft,
   stepEditableCell,
@@ -1599,11 +1600,7 @@ export {
   validationKey,
   validationSignature,
 } from "./editing/editValidation";
-export {
-  parseColumnDraft,
-  rowEditingView,
-  rowEditSignature,
-} from "./editing/rowEditing";
+export { rowEditingView, rowEditSignature } from "./editing/rowEditing";
 export { cellSortValue, resolveColumnPath } from "./engine/cellValue";
 export { engineSearchText } from "./engine/searchText";
 export type {

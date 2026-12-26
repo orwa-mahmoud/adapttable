@@ -11,7 +11,7 @@ import {
   readClipboardText,
   writeClipboardText,
 } from "./clipboardRange";
-import type { GridNavSession } from "./gridNavigation";
+import { type GridNavSession, writeAdmittedEdits } from "./gridNavigation";
 import { pasteRangeEdits } from "./pasteRange";
 
 /** Ctrl/Cmd+C and Ctrl/Cmd+X — the rectangle, as a spreadsheet reads it. */
@@ -89,8 +89,10 @@ export function pasteGridSelection<TRow>(
           columns: session.options.columns,
           firstRowIndex: session.firstRow(),
         });
-        count = edits.length;
-        return session.options.onPaste?.(edits);
+        return writeAdmittedEdits(session, edits, (admitted) => {
+          count = admitted.length;
+          return session.options.onPaste?.(admitted);
+        });
       },
       () =>
         session.say(

@@ -14,7 +14,7 @@
 
 import type { ColumnMetadata } from "../contracts/columns";
 import { isCellEditable, readEditableCellValue } from "../editing/cellEditing";
-import type { CellEdit } from "./cellEdits";
+import { type CellEdit, cellEditFromText } from "./cellEdits";
 import { type CellRange, cellRangeBounds } from "./cellRange";
 import type { GridCell } from "./gridFocus";
 
@@ -220,7 +220,8 @@ function fillAxis(
  * Only cells OUTSIDE the selection are written: the source is what is being
  * carried, not something to overwrite with itself. Cells beyond the loaded rows
  * or the rendered columns are dropped rather than invented, and a column that
- * is not editable is skipped.
+ * is not editable is skipped, as is a cell whose number or boolean editor
+ * cannot hold the value.
  *
  * @typeParam TRow - The row type.
  * @param options - See {@link FillRangeOptions}.
@@ -251,13 +252,7 @@ export function fillRangeEdits<TRow>(
       if (row === undefined || !column || !isCellEditable(column, row)) {
         continue;
       }
-      const raw = valueAt(n);
-      edits.push({
-        row,
-        columnKey: column.key,
-        // The column's own parser, so a fill commits what retyping would.
-        value: column.parseValue ? column.parseValue(raw, row) : raw,
-      });
+      edits.push(...cellEditFromText(column, row, valueAt(n)));
     }
   }
   return edits;

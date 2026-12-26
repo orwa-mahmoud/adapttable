@@ -263,3 +263,30 @@ describe("fillRangeEdits", () => {
     expect(edits).toEqual([{ row: ROWS[1], columnKey: "name", value: "Ada" }]);
   });
 });
+
+describe("filled values and the column's editor", () => {
+  const columns: ColumnModel<Row>[] = [
+    { key: "name", editable: true },
+    { key: "score", editable: true, editor: "number" },
+  ];
+
+  it("continues a number column in numbers", () => {
+    const edits = fillRangeEdits({
+      source: rect(0, 1, 1, 1),
+      to: { row: 3, col: 1 },
+      rows: ROWS,
+      columns,
+    });
+    expect(edits.map((edit) => edit.value)).toEqual([3, 4]);
+  });
+
+  it("does not erase a number with text filled across", () => {
+    const edits = fillRangeEdits({
+      source: rect(0, 0, 0, 0),
+      to: { row: 0, col: 1 },
+      rows: ROWS,
+      columns,
+    });
+    expect(edits).toEqual([]);
+  });
+});
