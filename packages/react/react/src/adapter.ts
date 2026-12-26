@@ -329,6 +329,7 @@ export {
   FeatureHostProvider,
   useFeatureHost,
 } from "./features/featureHostContext";
+export { FEATURE_NOTICES_RENDER } from "./features/featureNotices";
 export type { GroupingExtras, StaticGroupingExtras } from "./features/grouping";
 export type {
   FeatureProviderContribution,
@@ -670,6 +671,12 @@ export {
 } from "./kit/desktopTable";
 export { CellContent, cellDisplay } from "./kit/featureSlots";
 export {
+  createFiltersControl,
+  type KitFiltersButtonProps,
+  type KitFiltersControl,
+} from "./kit/filtersControl";
+export { FILTERS_CONTROL, type FiltersControlProps } from "./kit/filtersRegion";
+export {
   createGroupHeader,
   type KitGroupCardProps,
   type KitGroupHeader,
@@ -779,7 +786,6 @@ export {
 } from "./kit/tableComposition";
 export {
   createToolbar,
-  type KitFiltersButtonProps,
   type KitRowsPerPageProps,
   type KitToolbar,
   type KitToolbarFrameProps,

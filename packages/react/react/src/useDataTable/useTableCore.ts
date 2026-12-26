@@ -34,16 +34,9 @@ import {
 import type { ColumnDef } from "../columnDef";
 import { visibleReactColumns } from "../columns/reactColumns";
 import { resolveColumns } from "../columns/resolveColumns";
-import {
-  type ActiveFilterChip,
-  type ChipLabelResolver,
-} from "../filters/useActiveFilterChips";
-import { useExtraChips } from "../filters/useExtraChips";
 import { useKept } from "../hooks/useKept";
 import { paintColumn } from "../paintText";
 import type { SelectionState } from "../selection/useSelection";
-
-const EMPTY_LABELS: Readonly<Record<string, ChipLabelResolver>> = {};
 
 /**
  * Options for {@link useTableCore}.
@@ -84,15 +77,14 @@ export interface TableCoreOptions<TRow> {
   locale?: string;
   /** The id a row is selected by; defaults to `rowKey`. */
   selectionGetId?: (row: TRow) => string;
-  /** Per-filter-key chip label resolvers (drives the chip strip). */
-  filterLabels?: Readonly<Record<string, ChipLabelResolver>>;
   /** Enable shift-click multi-column sorting (see BaseDataTableProps). */
   multiSort?: boolean;
 }
 
 /**
  * What every table is drawn from: its rows and columns, sort, pages, selection
- * and prop-getters. A feature adds the rest, such as the search field.
+ * and prop-getters. A feature adds the rest, such as the search field
+ * and the filter chips.
  *
  * @public
  */
@@ -123,10 +115,6 @@ export interface TableCore<TRow> {
   toggleSort: (key: string) => void;
   /** Selection state, or `null` while rows cannot be selected. */
   selection: SelectionState | null;
-  /** Removable filter chips derived from `filterLabels` + the source. */
-  filterChips: ActiveFilterChip[];
-  /** Number of active filter chips (drives the Filters badge). */
-  activeFilterCount: number;
   /** The underlying source (for pagination setters, fetchNextPage, etc.). */
   source: TableSource<TRow>;
 
@@ -259,7 +247,6 @@ export function useTableCore<TRow>(
     dir = "ltr",
     forceMobile: isMobile = false,
     selectionGetId,
-    filterLabels = EMPTY_LABELS,
     multiSort = false,
     locale,
     fitColumns = false,
@@ -296,13 +283,6 @@ export function useTableCore<TRow>(
   );
 
   const sortByOptions = useMemo(() => deriveSortByOptions(columns), [columns]);
-
-  const filterChips = useExtraChips({
-    extra: source.extra,
-    setExtra: source.setExtra,
-    labels: filterLabels,
-  });
-  const activeFilterCount = filterChips.length;
 
   const pagination = useMemo(
     () =>
@@ -404,8 +384,6 @@ export function useTableCore<TRow>(
     sortLevels: source.sortLevels,
     toggleSort,
     selection: null,
-    filterChips,
-    activeFilterCount,
     source,
     getTableProps,
     getHeaderRowProps,

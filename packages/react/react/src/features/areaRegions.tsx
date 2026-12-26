@@ -15,6 +15,7 @@ import {
   SIDE_PANEL_REGION,
   STATUS_BAR_REGION,
 } from "../kit/rootRegion";
+import { useFeatureNotices } from "./featureNotices";
 import { useFeatureState } from "./featureState";
 import { FeatureSlot, slotRender } from "./providers";
 import {
@@ -146,12 +147,13 @@ function FilterDrawer<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
 function StatusBar<TRow>({ view, props }: KitRegionProps<TRow>): ReactNode {
   const { chrome, source, table } = view;
   const { selection } = table;
+  const notices = useFeatureNotices(chrome, view.chromeProps);
   return (
     <FeatureSlot
       slot={STATUS_BAR}
       props={{
         enabled: props.statusBar === true,
-        notices: chrome.featureNotices,
+        notices,
         shown: source.rows.length,
         page: source.page,
         limit: source.limit,

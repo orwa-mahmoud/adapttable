@@ -32,7 +32,6 @@ import { provideHeadlessDirection } from "./controls/direction";
 import { provideHeadlessPortalContainer } from "./controls/portal";
 import { headlessSurfaceControls } from "./surfaceControls";
 import {
-  headlessColumnGroupToggle,
   headlessHierarchyControls,
   headlessResizeHandle,
 } from "./tableControls";
@@ -80,7 +79,6 @@ function controls(): TableChromeSlots<TRow> {
       layout: props.rowActionsLayout,
       classNames: names.value,
     })),
-    ColumnGroupToggle: headlessColumnGroupToggle,
     ResizeHandle: headlessResizeHandle,
     ...headlessHierarchyControls<TRow>(),
     GroupRow: (control) =>

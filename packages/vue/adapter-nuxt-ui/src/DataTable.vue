@@ -5,7 +5,6 @@ import type {
   TableDensity,
 } from "@adapttable/vue";
 import {
-  ColumnGroupToggleChrome,
   type DataTableProps,
   type DataTableSlots,
   DataTableSurfaceChrome,
@@ -29,37 +28,12 @@ import {
 import UApp from "@nuxt/ui/components/App.vue";
 import { h } from "vue";
 
-import { withNuxtHint } from "./controls/hint";
+import { disclosureButton, glyphButton } from "./controls/disclosure";
 import NuxtButton from "./controls/NuxtButton.vue";
 import { provideNuxtPortalContainer } from "./controls/portalContext";
 import { provideNuxtDensity } from "./densityContext";
 import { useNuxtLibrary } from "./libraryEnvironment";
 import { nuxtSurface } from "./surface";
-
-/** A button that shows one sign; its name comes with its attributes. */
-function glyphButton(attrs: Record<string, unknown>, glyph: string) {
-  return h(NuxtButton, { attrs }, () =>
-    h("span", { "aria-hidden": "true" }, glyph)
-  );
-}
-const disclosureButton = (attrs: Record<string, unknown>, expanded: boolean) =>
-  glyphButton(attrs, expanded ? "−" : "+");
-
-/** The button that opens and closes a column group, with its hint. */
-const groupToggle: Parameters<
-  typeof ColumnGroupToggleChrome
->[0]["slots"]["Button"] = ({ label, expanded, className, onClick }) => {
-  const own = {
-    "data-adapttable-part": "column-group-toggle",
-    "aria-expanded": expanded,
-    "aria-label": label,
-    class: className,
-    onClick,
-  };
-  return withNuxtHint({ text: label, name: label }, (hint) =>
-    disclosureButton({ ...hint, ...own }, expanded)
-  );
-};
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(
@@ -108,13 +82,6 @@ function controls(): TableChromeSlots<TRow> {
       layout: props.rowActionsLayout,
       classNames: names.value,
     })),
-    ColumnGroupToggle: (control) =>
-      ColumnGroupToggleChrome({
-        ...control,
-        slots: {
-          Button: groupToggle,
-        },
-      }),
     ResizeHandle: ({ attrs }) =>
       h(NuxtButton, { attrs: mergeVueAttrs({ variant: "ghost" }, attrs) }),
     TreeToggle: ({ attrs, expanded, loading }) =>

@@ -6,12 +6,9 @@ import type {
   TableRowModel,
 } from "@adapttable/vue";
 import {
-  columnGroupCaption,
-  columnGroupHeaderCaption,
   desktopRowContext,
   EXTRA_ROW_PARTS,
   extraUncoveredColSpans,
-  groupedHeaderAlign,
   mergeVueAttrs,
   NO_CLASS_NAMES,
   railCellAttrs,
@@ -23,6 +20,7 @@ import {
   tableCellProps,
   type TableChromeClassNames,
   type TableChromeSlots,
+  tableHeaderRows,
   tableRowView,
   withProps,
 } from "@adapttable/vue/adapter";
@@ -279,69 +277,14 @@ export const NuxtDesktopTable = /* @__PURE__ */ withProps(
         ]
       );
     };
-    const plan = model.headerPlan;
-    const headerRows = plan?.length
-      ? plan.map((row, rowIndex) =>
-          tablePart(
-            "tr",
-            {
-              ...mergeVueAttrs(model.headerRowAttrs, { class: names.tr }),
-              key: rowIndex,
-              "data-adapttable-part":
-                rowIndex === plan.length - 1
-                  ? "header-row"
-                  : "header-group-row",
-            },
-            [
-              ...(rowIndex === 0 ? utilityHeaders(plan.length) : []),
-              ...row.map((cell) => {
-                if (cell.kind === "leaf")
-                  return header(cell.key, { rowspan: cell.rowSpan });
-                const toggle = model.groupToggleProps(cell.cell);
-                return tablePart(
-                  "th",
-                  {
-                    key: cell.key,
-                    scope: "colgroup",
-                    role: "columnheader",
-                    colspan: cell.colSpan,
-                    rowspan: cell.rowSpan,
-                    class: names.columnGroup,
-                    "data-adapttable-part": "header-group-cell",
-                    style: { textAlign: groupedHeaderAlign(cell.cell.align) },
-                  },
-                  [
-                    columnGroupCaption(
-                      columnGroupHeaderCaption(cell.cell),
-                      toggle
-                        ? required(
-                            slots.ColumnGroupToggle,
-                            { ...toggle, className: names.columnGroupToggle },
-                            "ColumnGroupToggle"
-                          )
-                        : null
-                    ),
-                  ]
-                );
-              }),
-              ...(rowIndex === 0 ? trailingHeaders(plan.length) : []),
-            ]
-          )
-        )
-      : [
-          tablePart(
-            "tr",
-            mergeVueAttrs(model.headerRowAttrs, {
-              class: names.tr,
-              "data-adapttable-part": "header-row",
-            }),
-            [
-              ...utilityHeaders(1),
-              ...model.headers.map((leaf) => header(leaf.key)),
-              ...trailingHeaders(1),
-            ]
-          ),
-        ];
+    const headerRows = tableHeaderRows({
+      model,
+      classNames: names,
+      leading: utilityHeaders,
+      trailing: trailingHeaders,
+      column: header,
+      draw: (tag, attrs, content) => tablePart(tag, attrs, content()),
+    });
     const row = (item: TableRowModel<TRow>): VNode => {
       const detailToggle = item.detail
         ? required(

@@ -27,6 +27,7 @@ import { useCardGrid } from "../virtual/useCardGrid";
 import { useKeyedVirtualizer } from "../virtual/useTableVirtualization";
 import { useVirtualChromeBody } from "../virtual/useVirtualChromeBodyData";
 import { useMeasuredWindowScrollMargin } from "../virtual/windowScrollMargin";
+import { FEATURE_NOTICES_RENDER } from "./featureNotices";
 import { slotRender } from "./providers";
 import {
   CHROME_BODY,
@@ -159,6 +160,7 @@ const DRAWS = [
     <VirtualChromeBody {...slotProps} />
   )),
   KEYED_WINDOW_RENDER,
+  FEATURE_NOTICES_RENDER,
 ];
 
 /**

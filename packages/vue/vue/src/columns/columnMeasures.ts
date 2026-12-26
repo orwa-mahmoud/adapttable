@@ -6,19 +6,13 @@
  * feature pins and resizes nothing, and never loads it.
  */
 import { autoSizeColumns } from "@adapttable/core";
-import {
-  columnPinInsets,
-  desktopChromeMetrics,
-  observeRailWidths,
-  pinnedCellStyle,
-} from "@adapttable/core/binding";
+import { columnPinInsets } from "@adapttable/core/binding";
 
+import { useColumnPins } from "./columnPins";
 import type { ColumnMeasures } from "./layoutMeasures";
 
 export const COLUMN_MEASURES: ColumnMeasures = {
   pinInsets: columnPinInsets,
-  pinnedStyle: pinnedCellStyle,
-  observeRails: observeRailWidths,
-  railMetrics: desktopChromeMetrics,
+  usePins: useColumnPins,
   autoSize: autoSizeColumns,
 };
