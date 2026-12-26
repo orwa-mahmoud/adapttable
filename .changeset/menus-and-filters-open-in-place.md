@@ -40,6 +40,7 @@ Menus and filter panels open in place and read clearly.
 - **Taiga UI and ngx-bootstrap**: menus open while the table is fullscreen.
 - The filter drawer's title and buttons sit on one line in Element Plus, NG-ZORRO, Taiga UI and ngx-bootstrap.
 - A filter with nothing chosen says so in MUI, Mantine and Ant Design.
+- The Columns menu shows a dash for a column with no total yet, so its first operation can be chosen.
 - A saved view's name starts at the row's edge and keeps its line on a narrow panel, with the delete buttons in one column.
 - Base UI's command palette opens in the kit's own dialog above its backdrop, lists one command to a line, and closes on a press outside.
 - A blocked row action or menu entry does not run when it is clicked in Chakra.

@@ -443,15 +443,16 @@ function appendGroupingPanelActions<TRow>(
     value: operation.id,
     label: aggregationName(operation, ctx.labels),
   }));
-  if (active && active.operationId === undefined) {
+  if (!active) {
+    // Nothing is chosen yet: without a line for that, a native select shows
+    // the first operation as if it were on, and choosing it changes nothing.
+    options.unshift({ value: "", label: "—" });
+  } else if (active.operationId === undefined) {
     options.unshift({
       value: "",
       label: ctx.labels.groupingAggregationCustom,
     });
-  } else if (
-    active?.operationId &&
-    !options.some((option) => option.value === active.operationId)
-  ) {
+  } else if (!options.some((option) => option.value === active.operationId)) {
     options.unshift({
       value: active.operationId,
       label: aggregationName(

@@ -65,6 +65,36 @@ export function pivotTests(
         fixture.destroy();
       });
 
+      it("opens with the aggregation a measure already has", async () => {
+        const fixture = TestBed.createComponent(AdaptPivotPanel);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        fixture.componentRef.setInput("fields", FIELDS);
+        fixture.componentRef.setInput("config", {
+          rows: ["region"],
+          columns: [],
+          measures: [{ key: "amount", agg: "avg" }],
+        });
+        fixture.componentRef.setInput("onChange", () => undefined);
+        fixture.autoDetectChanges();
+        await fixture.whenStable();
+        await fixture.whenStable();
+        const panel = part("pivot-panel")!;
+        const chosen = [...panel.querySelectorAll("select")]
+          .filter((select) => select.options[0]?.value !== "")
+          .map((select) => select.value);
+        // A native select, or the text a kit's own widget shows.
+        if (chosen.length > 0) expect(chosen).toEqual(["avg"]);
+        else {
+          const shown = [
+            panel.textContent,
+            ...[...panel.querySelectorAll("input")].map((input) => input.value),
+          ].join(" ");
+          expect(shown).toMatch(/Average/);
+          expect(shown).not.toMatch(/Sum/);
+        }
+        fixture.destroy();
+      });
+
       it("keeps the focus on a field that moves, and in its zone when one goes", async () => {
         const fixture = TestBed.createComponent(AdaptPivotPanel);
         document.body.append(fixture.nativeElement as HTMLElement);

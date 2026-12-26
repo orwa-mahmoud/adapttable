@@ -124,7 +124,12 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                   (change)="choice.onChange($any($event.target).value)"
                 >
                   @for (option of choice.options; track option.value) {
-                    <option [value]="option.value">{{ option.label }}</option>
+                    <option
+                      [value]="option.value"
+                      [selected]="option.value === choice.value"
+                    >
+                      {{ option.label }}
+                    </option>
                   }
                 </select>
               </label>

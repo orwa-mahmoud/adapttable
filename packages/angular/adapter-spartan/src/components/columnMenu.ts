@@ -156,7 +156,11 @@ import { MENU_PANEL_STYLE, menuPopover } from "./menuPopover";
                   (change)="choice.onChange($any($event.target).value)"
                 >
                   @for (option of choice.options; track option.value) {
-                    <option adaptHlmNativeOption [value]="option.value">
+                    <option
+                      adaptHlmNativeOption
+                      [value]="option.value"
+                      [selected]="option.value === choice.value"
+                    >
                       {{ option.label }}
                     </option>
                   }

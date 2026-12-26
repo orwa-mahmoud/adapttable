@@ -225,7 +225,11 @@ class AdaptPivotAdd {
     (change)="change($event)"
   >
     @for (option of props().options; track option) {
-      <option adaptHlmNativeOption [value]="option">
+      <option
+        adaptHlmNativeOption
+        [value]="option"
+        [selected]="option === props().value"
+      >
         {{ props().optionLabels[option] ?? option }}
       </option>
     }

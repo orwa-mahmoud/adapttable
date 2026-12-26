@@ -124,11 +124,13 @@ describe("groupingPanel feature", () => {
     expect(state.add).toHaveBeenCalledWith("budget");
 
     // The menu reads the same list the panel does: this column's own
-    // operations, no "Default", and removal as the way to take it away.
+    // operations, after the empty line of a column that has no total yet.
     const choice = result.current.find(
       (item): item is ColumnMenuChoice => item.id === "group-aggregation"
     );
+    expect(choice?.value).toBe("");
     expect(choice?.options.map((option) => option.value)).toEqual([
+      "",
       "sum",
       "avg",
     ]);

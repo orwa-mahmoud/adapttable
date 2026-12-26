@@ -12,7 +12,11 @@
     >
       <option adaptHlmNativeOption value="">—</option>
       @for (option of options(); track option.value) {
-        <option adaptHlmNativeOption [value]="option.value">
+        <option
+          adaptHlmNativeOption
+          [value]="option.value"
+          [selected]="option.value === sorted()?.key"
+        >
           {{ option.label }}
         </option>
       }

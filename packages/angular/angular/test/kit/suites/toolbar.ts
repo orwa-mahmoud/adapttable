@@ -5,6 +5,7 @@ import {
   type TableDensity,
 } from "@adapttable/angular";
 import { defaultLabels } from "@adapttable/angular/adapter";
+import { createMemoryAdapter } from "@adapttable/core";
 import {
   collectConformanceTests,
   type ConformanceTest,
@@ -34,6 +35,7 @@ export function toolbarTests(
     print,
     rowActions,
     savedViews,
+    urlState,
   } = kit.features;
   return collectConformanceTests(({ describe, it, afterEach }) => {
     interface City {
@@ -654,6 +656,17 @@ export function toolbarTests(
           expect(part("sort-direction", element) !== null).toBe(mobile);
         }
       );
+
+      it("shows the sort a table of cards opens with", async () => {
+        const { element } = await mount(
+          [urlState({ adapter: createMemoryAdapter("sort=name:desc") })],
+          { mobile: true }
+        );
+        const control = element.querySelector(
+          `${kitSelector("toolbar")} [aria-label="Sort by"]`
+        )!;
+        expect(shownChoice(control)).toContain("Name");
+      });
 
       it("keeps the column sort select to the card layout", async () => {
         const desktop = await mount([]);

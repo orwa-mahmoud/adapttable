@@ -14,6 +14,7 @@
 The controls of an Angular table say more to a screen reader. A group's toggle and its checkbox name their group ("Collapse group: Asia", "Select all: Asia"), the density button says the density in use ("Density: Compact"), and the eye and pin of the Columns menu state each column once.
 
 - Each field of a row form names its column ("Edit cell: Price"), and the phone's sort direction button shows the words it is named by.
+- A native select opens on the value in use: the phone's sort choice of a table that starts sorted, a pivot measure's aggregation and the Columns menu's total.
 - The keyboard stays in the table when the control it pressed is gone: a removed filter or grouping chip, a deleted or renamed view, the selection bar's Clear all, a column action, a row action and the find bar's close.
 - A sort by several columns is announced with every column, and so is a column moved or resized with the keys.
 - The command palette keeps the highlighted command in view as the arrow keys move, and says when nothing matches.

@@ -363,6 +363,14 @@ describe("columnMenuActions", () => {
     runOf(grouped.find((a) => a.id === "ungroup-column"))?.();
     expect(panel.remove).toHaveBeenCalledWith("team");
 
+    // No total yet: the choice opens on an empty line, so the first operation
+    // can be chosen and does not read as already on.
+    const none = grouped.find(
+      (a): a is ColumnMenuChoice => a.id === "group-aggregation"
+    );
+    expect(none?.value).toBe("");
+    expect(none?.options.map((option) => option.value)).toEqual(["", "count"]);
+
     const ungrouped = actionsFor("salary", { groupingPanel: panel }).actions;
     expect(ungrouped.map((a) => a.id)).toContain("group-by-column");
     const choice = ungrouped.find(
