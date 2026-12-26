@@ -5,11 +5,11 @@ import type { ColumnDef } from "@adapttable/react";
 import { textFilterSpecs } from "@adapttable/react/adapter";
 import { DataTable } from "@adapttable/unstyled";
 import { cards } from "@adapttable/unstyled/cards";
-import { search } from "@adapttable/unstyled/search";
 import {
   filtersDeclared,
   textFilterWidget,
 } from "@adapttable/unstyled/filters";
+import { search } from "@adapttable/unstyled/search";
 
 interface Person {
   id: string;

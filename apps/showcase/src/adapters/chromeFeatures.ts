@@ -241,7 +241,7 @@ function alwaysOn(
 function selectsRows(flags: KitChromeFlags): boolean {
   return Boolean(
     flags.rowSelection ??
-    (flags.columnSelectionCheckbox || pageChrome(flags).selectionStats)
+    (flags.columnSelectionCheckbox === true || pageChrome(flags).selectionStats)
   );
 }
 

@@ -44,7 +44,7 @@ const pageFeatures = [
   kit.columnMenu({ onRename: renameColumn }),
   kit.densityChooser(),
   kit.cellNavigation(),
-  kit.exportCsv({
+  kit.exportCsv<Person>({
     scope: "range",
     writer: xlsxWriter({ sheetName: "People" }),
     filename: "people.xlsx",

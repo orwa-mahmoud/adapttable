@@ -15,6 +15,7 @@ import { KitTable } from "../KitTable";
 import {
   PEOPLE_GROUPING,
   peopleColumns,
+  type Person,
   rowKey,
   TABLE_PRESENTATION,
 } from "../data";
@@ -32,7 +33,7 @@ const mobile = shallowRef(false);
 const pageFeatures = [
   kit.groupingPanel([...PEOPLE_GROUP_BY], PEOPLE_GROUPING),
   kit.columnMenu(),
-  kit.exportCsv(GROUPED_XLSX_EXPORT),
+  kit.exportCsv<Person>(GROUPED_XLSX_EXPORT),
 ];
 const chrome = pageChromeFeatures(kit, { urlKey: "grp" });
 const features = [...pageFeatures, ...chrome];

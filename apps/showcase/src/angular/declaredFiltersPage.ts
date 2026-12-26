@@ -5,11 +5,11 @@ import type { ColumnDef } from "@adapttable/angular";
 import { textFilterSpecs } from "@adapttable/angular/adapter";
 import { AdaptDataTable } from "@adapttable/angular-unstyled";
 import { cards } from "@adapttable/angular-unstyled/cards";
-import { search } from "@adapttable/angular-unstyled/search";
 import {
   filtersDeclared,
   textFilterWidget,
 } from "@adapttable/angular-unstyled/filters";
+import { search } from "@adapttable/angular-unstyled/search";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 
 interface Person {
