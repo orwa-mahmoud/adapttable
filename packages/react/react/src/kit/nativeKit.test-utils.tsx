@@ -481,9 +481,10 @@ const FILTERS_CONTROLS = {
 /** A hand-built filter form, opened from the toolbar in a native dialog. */
 export const filters = (
   form: ReactNode,
-  popover: "anchor" | "wrap" = "anchor"
+  popover: "anchor" | "wrap" = "anchor",
+  mode?: "popover" | "drawer"
 ): StaticTableFeature =>
-  extendFeature(coreFilters(form), [
+  extendFeature(coreFilters(form, { mode }), [
     FILTERS_CONTROLS[popover],
     slotRender(FILTER_POPOVER, (props) => (
       <>

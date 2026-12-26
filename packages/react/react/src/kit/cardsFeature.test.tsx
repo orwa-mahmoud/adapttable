@@ -1,11 +1,12 @@
 import { resetDevWarnings } from "@adapttable/core/binding";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import type { TableFeature } from "../features/tableFeature";
 import { views } from "../views/views";
 import {
+  cards,
   NativeTable,
   type NativeTableProps,
   type Person,
@@ -68,5 +69,32 @@ describe("a table without cards()", () => {
   it("says nothing when it was given nothing for cards", () => {
     render(table({ forceMobile: false }));
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe("the sort choice of cards()", () => {
+  const names = () =>
+    screen.getAllByText(/^(Ada|Bob)$/).map((name) => name.textContent);
+  const choose = (value: string) => {
+    fireEvent.change(screen.getByLabelText("Sort by"), { target: { value } });
+  };
+  const direction = () =>
+    document.querySelector<HTMLButtonElement>(
+      '[data-adapttable-part="sort-direction"]'
+    )!;
+
+  it("sorts, turns the sort round and takes it off", () => {
+    render(table({ forceMobile: true, rows: [ROWS[1]!, ROWS[0]!] }, [cards()]));
+    expect(names()).toEqual(["Bob", "Ada"]);
+    expect(direction()).toBeDisabled();
+    choose("name");
+    expect(names()).toEqual(["Ada", "Bob"]);
+    fireEvent.click(direction());
+    expect(names()).toEqual(["Bob", "Ada"]);
+    fireEvent.click(direction());
+    expect(names()).toEqual(["Ada", "Bob"]);
+    choose("");
+    expect(names()).toEqual(["Bob", "Ada"]);
+    expect(direction()).toBeDisabled();
   });
 });

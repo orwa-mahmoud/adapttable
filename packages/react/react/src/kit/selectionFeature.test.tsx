@@ -48,6 +48,17 @@ describe("a table's selection", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it("selects a row by the id getId gives it", () => {
+    const changed = vi.fn<(ids: readonly string[]) => void>();
+    render(
+      table({ onSelectionChange: changed }, [
+        selection({ getId: (row: Person) => `person-${row.name}` }),
+      ])
+    );
+    fireEvent.click(screen.getAllByRole("checkbox")[1]!);
+    expect(changed).toHaveBeenCalledWith(["person-Ada"]);
+  });
+
   it("is drawn once with bulkActions() beside it", () => {
     render(table({}, [bulkActions([ARCHIVE]), selection()]));
     expect(screen.getAllByRole("checkbox")).toHaveLength(ROWS.length + 1);

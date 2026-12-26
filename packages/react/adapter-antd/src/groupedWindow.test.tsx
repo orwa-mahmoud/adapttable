@@ -9,10 +9,11 @@ import {
   type TableFeature,
 } from "@adapttable/react/adapter";
 import { virtualize as headlessVirtualize } from "@adapttable/react/features";
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "./data-table.test-utils";
+import { findInTable } from "./find-in-table";
 import type { ColumnDef } from "./index";
 import { pinnedSummaryRows } from "./pinned-summary-rows";
 import { virtualize } from "./virtualize";
@@ -238,6 +239,28 @@ describe("the last group of a windowed table (antd)", () => {
     });
     expect(texts()).toContain(LAST_NAME);
     expect(parts("row").some((row) => row.dataset.rowId === "0")).toBe(false);
+  });
+
+  it("is reached by find in a flat table antd windows itself", async () => {
+    mount({
+      forceMobile: false,
+      maxHeight: BOX_HEIGHT,
+      features: [
+        virtualize({ estimateRowSize: ROW_HEIGHT }),
+        findInTable({ button: true }),
+      ],
+    });
+    expect(texts()).toContain("Name 0");
+    expect(texts()).not.toContain(LAST_NAME);
+    fireEvent.click(parts("find-button")[0]!);
+    fireEvent.change(parts("find-bar")[0]!.querySelector("input")!, {
+      target: { value: LAST_NAME },
+    });
+    await waitFor(() => {
+      expect(parts("row").map((row) => row.dataset.rowId)).toContain(
+        String(ROWS.length - 1)
+      );
+    });
   });
 });
 

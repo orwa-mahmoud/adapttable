@@ -81,4 +81,26 @@ describe("filters()", () => {
     expect(screen.getByText("My own fields")).toBeInTheDocument();
     expect(warn).not.toHaveBeenCalled();
   });
+
+  it.each(["anchor", "wrap"] as const)(
+    "opens and closes from one button in a popover it must %s",
+    (popover) => {
+      render(table({}, [filters(<p>My own fields</p>, popover)]));
+      const button = screen.getByRole("button", { name: "Filters" });
+      expect(button).toHaveAttribute("aria-expanded", "false");
+      fireEvent.click(button);
+      expect(button).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("dialog", { name: "Filters" })).toBeVisible();
+      fireEvent.click(button);
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    }
+  );
+
+  it("opens a drawer from a button that says nothing of a popover", () => {
+    render(table({}, [filters(<p>My own fields</p>, "anchor", "drawer")]));
+    const button = screen.getByRole("button", { name: "Filters" });
+    expect(button).not.toHaveAttribute("aria-expanded");
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("data-open", "true");
+  });
 });

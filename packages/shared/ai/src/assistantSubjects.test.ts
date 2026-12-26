@@ -112,6 +112,20 @@ describe("what a view change says it did", () => {
     expect(sorted("asc")).toEqual({ kind: "sort", terms });
   });
 
+  it.each([
+    ["view.pinColumn", "pin"],
+    ["view.hideColumn", "hide"],
+    ["view.setColumnOrder", "order"],
+  ])("names no column for %s when the call named none", (key, kind) => {
+    expect(subjectFor(key, {}, ran({ ok: true }), COLUMNS)).toEqual({ kind });
+  });
+
+  it("calls a receipt that carries no groups cleared", () => {
+    expect(
+      subjectFor("view.setGroupBy", {}, ran({ ok: true }), COLUMNS)
+    ).toEqual({ kind: "group", cleared: true });
+  });
+
   it("calls a receipt that carries no levels cleared", () => {
     expect(
       subjectFor("view.setSortLevels", {}, ran({ ok: true }), COLUMNS)
