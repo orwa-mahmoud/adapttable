@@ -126,7 +126,7 @@ it.each<Direction>(["ltr", "rtl"])(
     expect(table.headerCellAttrs(table.columns.value[0]!)).toMatchObject({
       style: {
         width: "250px",
-        minWidth: "80px",
+        minWidth: "250px",
         maxWidth: "400px",
         insetInlineStart: 0,
       },

@@ -739,7 +739,7 @@ describe("prop getters", () => {
       style: {
         textAlign: "end",
         width: 80,
-        minWidth: undefined,
+        minWidth: 80,
         maxWidth: undefined,
       },
     });

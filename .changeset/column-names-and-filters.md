@@ -20,6 +20,7 @@
 - With `routerUrlAdapter`, a change that leaves the URL as it is, such as loading more of an infinite list, starts no navigation.
 - A table beside a router leaves the router's own data in the history entry, which Vue Router, React Router and Next.js read on Back and Forward.
 - A column width dragged just before leaving a page is not written onto the next page's address.
+- A column takes the whole width it is resized to when the text of another column needs more room than that column has.
 - A page of a server table asked for just before leaving a screen is not written onto the next page's address.
 - Two browser tabs, or a table's menu and your own `useSavedViews`, keep each other's saved views: a change is made to the stored list as it is now.
 - The saved-views controller names a change the store or the browser's storage refused, and a list that did not load, in the `error` of its snapshot.
