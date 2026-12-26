@@ -774,7 +774,10 @@ An undo does not rewrite your data, because the table never owned it. It
 **commits the previous value back through your `editing()` handler**, the same
 call the original edit made — so validation, a mutation, an optimistic update, a
 toast, whatever you wrapped around editing, all run on the way back exactly as
-they ran on the way out.
+they ran on the way out. The value that comes back is the row's
+stored field. A column whose `editValue` shows that field in another form —
+stored in cents, edited in euros — gets its previous draft read back through
+`parseValue`, so your handler always receives what an edit would send.
 
 **One gesture is one entry.** A paste of two hundred cells undoes in a single
 press, as does a fill; an inline edit is a gesture of one. Fifty gestures are

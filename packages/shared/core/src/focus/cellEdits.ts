@@ -8,6 +8,8 @@
  * batch knowing it exists, and there is never a second half-maintained
  * editing route to keep in step.
  */
+import type { ColumnMetadata } from "../contracts/columns";
+import { parseColumnDraft, resolveCellEditor } from "../editing/cellEditing";
 import { isThenable } from "../editing/storePlumbing";
 
 /**
@@ -20,8 +22,53 @@ export interface CellEdit<TRow> {
   row: TRow;
   /** Which column, by key. */
   columnKey: string;
-  /** The value to commit, already through the column's `parseValue`. */
+  /**
+   * The value to commit, read the way an inline commit reads a draft: through
+   * the column's `parseValue`, else its editor's own parse.
+   */
   value: unknown;
+}
+
+/**
+ * The text a column's editor could hold for pasted or filled text, or
+ * `undefined` when it could hold none.
+ *
+ * A number or a checkbox cannot be typed wrong, so its parse reads anything
+ * unknown as empty or off. Text from a clipboard can be anything: read that
+ * way, `n/a` would erase the number under it. A spreadsheet also writes its
+ * booleans in capitals.
+ */
+function draftFromText<TRow>(
+  column: ColumnMetadata<TRow>,
+  text: string
+): string | undefined {
+  if (column.parseValue) return text;
+  const editor = resolveCellEditor(column);
+  if (editor === "number") {
+    return Number.isFinite(Number(text)) ? text : undefined;
+  }
+  if (editor === "boolean") {
+    const flag = text.trim().toLowerCase();
+    return ["true", "false", ""].includes(flag) ? flag : undefined;
+  }
+  return text;
+}
+
+/**
+ * The edit that text makes of a cell — what typing it would commit — as a list
+ * so a caller can flatten it: empty when the column's editor cannot hold the
+ * text, which leaves the cell as it was.
+ */
+export function cellEditFromText<TRow>(
+  column: ColumnMetadata<TRow>,
+  row: TRow,
+  text: string
+): CellEdit<TRow>[] {
+  const draft = draftFromText(column, text);
+  if (draft === undefined) return [];
+  return [
+    { row, columnKey: column.key, value: parseColumnDraft(column, draft, row) },
+  ];
 }
 
 /**

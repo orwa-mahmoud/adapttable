@@ -473,6 +473,26 @@ export function parseCellEditValue(editor: CellEditor, draft: string): unknown {
   return draft;
 }
 
+/**
+ * A draft parsed back into the stored value's type: the column's own
+ * `parseValue`, else its editor's parse.
+ *
+ * @public
+ */
+export function parseColumnDraft<TRow>(
+  column: EditableColumnLike<TRow>,
+  draft: string,
+  row: TRow,
+  featureHost?: FeatureHostState
+): unknown {
+  return column.parseValue
+    ? column.parseValue(draft, row)
+    : parseCellEditValue(
+        resolveCellEditor(column, featureHost) ?? "text",
+        draft
+      );
+}
+
 /** An empty number field is nothing, not zero. */
 function parseNumberDraft(draft: string): number | null {
   const trimmed = draft.trim();
@@ -597,12 +617,12 @@ export function resolveCommitValue<TRow>(options: {
     (c) => c.key === options.commit.columnKey
   );
   if (!row || !column) return null;
-  const editor = resolveCellEditor(column, options.featureHost) ?? "text";
-  // A column that states how to read its own drafts owns the conversion; the
-  // editor's built-in parsing is the fallback, not an extra step on top.
-  const value = column.parseValue
-    ? column.parseValue(options.commit.draft, row)
-    : parseCellEditValue(editor, options.commit.draft);
+  const value = parseColumnDraft(
+    column,
+    options.commit.draft,
+    row,
+    options.featureHost
+  );
   return { row, column, value };
 }
 

@@ -15,7 +15,7 @@
 
 import type { ColumnMetadata } from "../contracts/columns";
 import { isCellEditable } from "../editing/cellEditing";
-import { batchEditHandler, type CellEdit } from "./cellEdits";
+import { batchEditHandler, type CellEdit, cellEditFromText } from "./cellEdits";
 import { type CellRange, cellRangeBounds } from "./cellRange";
 
 /**
@@ -121,7 +121,8 @@ export interface PasteRangeOptions<TRow> {
  * than invented — a paste must never write into a row the browser has not got.
  *
  * A column that is not editable is skipped: paste is an edit, and an edit into a
- * read-only column is not one.
+ * read-only column is not one. So is a cell whose number or boolean editor
+ * cannot hold the text, rather than being emptied by it.
  *
  * @typeParam TRow - The row type.
  * @param options - See {@link PasteRangeOptions}.
@@ -145,12 +146,7 @@ export function pasteRangeEdits<TRow>(
     line.forEach((raw, c) => {
       const column = columns[start.fromCol + c];
       if (!column || !isCellEditable(column, row)) return;
-      edits.push({
-        row,
-        columnKey: column.key,
-        // The column's own parser, so a paste commits what typing would.
-        value: column.parseValue ? column.parseValue(raw, row) : raw,
-      });
+      edits.push(...cellEditFromText(column, row, raw));
     });
   });
   return edits;

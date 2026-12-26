@@ -161,6 +161,7 @@ export function injectGridFocus<TRow>(
       rows: table.rows(),
       columns: table.columns(),
       firstRowIndex: table.windowStart(),
+      getRowId: table.rowKey,
       pinOffset: table.layout().pinOffset,
       host: options.host
         ? readMaybe(options.host)

@@ -232,3 +232,39 @@ describe("cellPasteHandler", () => {
     expect(cellPasteHandler<Row>({})).toBeUndefined();
   });
 });
+
+describe("pasted text and the column's editor", () => {
+  const paste = (editor: ColumnModel<Row>["editor"], text: string) =>
+    pasteRangeEdits({
+      text,
+      range: at(0, 0),
+      rows: ROWS,
+      columns: [{ key: "budget", editable: true, editor }],
+    }).map((edit) => edit.value);
+
+  it("commits the type the editor would", () => {
+    expect(paste("number", "42")).toEqual([42]);
+    expect(paste("boolean", "false")).toEqual([false]);
+    expect(paste("text", "42")).toEqual(["42"]);
+    expect(paste("date", "2026-01-05")).toEqual(["2026-01-05"]);
+    expect(paste({ type: "multi-select", options: ["a"] }, "a")).toEqual([
+      ["a"],
+    ]);
+  });
+
+  it("reads a spreadsheet's capital booleans", () => {
+    expect(paste("boolean", "TRUE\nFALSE")).toEqual([true, false]);
+  });
+
+  it("clears a cell with blank text", () => {
+    expect(paste("number", "\n")).toEqual([null]);
+    expect(paste("boolean", "\n")).toEqual([false]);
+  });
+
+  it("leaves a cell alone when its editor cannot hold the text", () => {
+    // Read as a draft, each of these would erase the number or untick the box.
+    expect(paste("number", "n/a")).toEqual([]);
+    expect(paste("number", "1,200")).toEqual([]);
+    expect(paste("boolean", "maybe")).toEqual([]);
+  });
+});

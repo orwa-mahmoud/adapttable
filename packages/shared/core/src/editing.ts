@@ -40,6 +40,7 @@ export {
   MULTI_SEPARATOR,
   normalizeEditorOptions,
   parseCellEditValue,
+  parseColumnDraft,
   readMultiDraft,
   resolveCellEditor,
 } from "./editing/cellEditing";
@@ -206,7 +207,6 @@ export {
 export type { RowEditIcons } from "./editing/rowEditContract";
 export {
   createRowEditStore,
-  parseColumnDraft,
   type RowEditDrafts,
   type RowEditHandler,
   type RowEditingState,

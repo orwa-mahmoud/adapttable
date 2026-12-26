@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createEditHistory,
   editHistoryView,
+  readCellValue,
   recordingCellEdit,
   resolveEditHistory,
 } from "./editHistory";
@@ -228,5 +229,108 @@ describe("recordingCellEdit", () => {
     expect(record).toHaveBeenCalledWith([
       { row: ADA, columnKey: "name", value: "B" },
     ]);
+  });
+});
+
+describe("readCellValue", () => {
+  const row = { id: "1", budget: 1200, due: new Date(2026, 0, 5), note: null };
+
+  it("reads an edit seed back into the type an edit commits", () => {
+    const editValue = () => "1200";
+    expect(
+      readCellValue(row, { key: "budget", editValue, parseValue: Number })
+    ).toBe(1200);
+    expect(
+      readCellValue(row, {
+        key: "budget",
+        editable: true,
+        editor: "number",
+        editValue,
+      })
+    ).toBe(1200);
+    expect(readCellValue(row, { key: "budget", editValue })).toBe("1200");
+  });
+
+  it("keeps the precision an edit seed rounds away", () => {
+    const price = { price: 1.234 };
+    const onCellEdit = vi.fn();
+    const history = createEditHistory<typeof price>({
+      enabled: true,
+      columns: [
+        {
+          key: "price",
+          editValue: (r) => r.price.toFixed(2),
+          parseValue: Number,
+        },
+      ],
+      onCellEdit,
+    });
+    history.record([{ row: price, columnKey: "price", value: 5 }]);
+    history.undo();
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(price, "price", 1.234);
+  });
+
+  it("gives the draft when it reads another field", () => {
+    const person = { name: "Ada Lovelace", nick: "Ada" };
+    expect(
+      readCellValue(person, { key: "name", editValue: (r) => r.nick })
+    ).toBe("Ada");
+  });
+
+  it("gives the edited unit when the field stores another", () => {
+    // Stored in cents, edited in euros: 1200 back would be saved as 120000.
+    expect(
+      readCellValue(row, {
+        key: "budget",
+        editValue: (r) => (r.budget / 100).toFixed(2),
+        parseValue: Number,
+      })
+    ).toBe(12);
+  });
+
+  it("gives the draft when the field cannot hold a committed value", () => {
+    expect(
+      readCellValue(row, {
+        key: "due",
+        editValue: (r) => String(r.due.getFullYear()),
+        parseValue: (draft) => ({ year: draft }),
+      })
+    ).toEqual({ year: "2026" });
+  });
+
+  it("puts back the stored field, not the value the column sorts by", () => {
+    expect(
+      readCellValue(row, { key: "due", sortValue: (r) => r.due.getTime() })
+    ).toBe(row.due);
+  });
+
+  it("falls back to sortValue for a column with no field", () => {
+    expect(readCellValue(row, { key: "computed", sortValue: () => 7 })).toBe(7);
+  });
+
+  it("keeps an empty field empty", () => {
+    expect(
+      readCellValue(row, {
+        key: "note",
+        editValue: () => "",
+        parseValue: Number,
+      })
+    ).toBeNull();
+  });
+
+  it("keeps a seed that is not text", () => {
+    expect(readCellValue(row, { key: "budget", editValue: () => 5 })).toBe(5);
+  });
+
+  it("does not let a parser that refuses the old value stop the edit", () => {
+    expect(
+      readCellValue(row, {
+        key: "budget",
+        editValue: () => "old",
+        parseValue: () => {
+          throw new Error("Unreadable");
+        },
+      })
+    ).toBe(1200);
   });
 });

@@ -17,9 +17,8 @@ import type { RowRekeyMoves } from "../state/rowRekeys";
 import type { TableStore } from "../state/tableStore";
 import {
   type EditableColumnLike,
-  parseCellEditValue,
+  parseColumnDraft,
   readEditableCellValue,
-  resolveCellEditor,
 } from "./cellEditing";
 import {
   createEditCommitLifecycle,
@@ -218,26 +217,6 @@ function editableColumns<TRow>(
     if (editable === undefined || editable === false) return false;
     return editable === true || editable(row);
   });
-}
-
-/**
- * A draft parsed back into the stored value's type: the column's own
- * `parseValue`, else its editor's parse.
- *
- * @public
- */
-export function parseColumnDraft<TRow>(
-  column: EditableColumnLike<TRow>,
-  draft: string,
-  row: TRow,
-  featureHost?: FeatureHostState
-): unknown {
-  return column.parseValue
-    ? column.parseValue(draft, row)
-    : parseCellEditValue(
-        resolveCellEditor(column, featureHost) ?? "text",
-        draft
-      );
 }
 
 /**

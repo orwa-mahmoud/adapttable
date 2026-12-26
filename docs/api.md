@@ -1380,7 +1380,9 @@ LazyChildrenController` — a tree's children loaded on expand, with the node
   row reorder.
 - `cellNavigationChannels(options: CellNavigationChannelsOptions)` — cell
   navigation's covered cells, and paste and fill recorded as one undo
-  gesture. `reportedCellRange` and `cellRangeKey` report the selected range.
+  gesture. `reportedCellRange` and `cellRangeKey` report the selected range. The host's
+  `validateRow`, `applyEdit` and `onValidationFail`, and each
+  column's `validate` judge a paste or fill before it is written.
 - `copyContextMenuSelection`, `copyContextMenuTargetCell` and
   `withContextMenuCellCopy` — the context menu's copy rules, with and
   without cell navigation (`ContextMenuCopyFocus`).
@@ -2184,7 +2186,7 @@ clipboard's text or `null` when the browser refuses it, `parseClipboardTable`
 parses tab-separated text into a grid of raw strings (quoted tabs and newlines
 intact), and `pasteRangeEdits(options)` maps that grid onto a range
 (`PasteRangeOptions` in) as `CellEdit` values — one per cell, already through
-the column's `parseValue`, ready for the same handler an inline edit uses. `cellPasteHandler(options)`
+the column's `parseValue` or its editor's own parse, ready for the same handler an inline edit uses. `cellPasteHandler(options)`
 resolves who receives them — `onCellPaste` when given, otherwise `onCellEdit`
 one cell at a time, `undefined` when the table takes no edits at all
 (`CellPasteHandlerOptions` in). On `<DataTable>` they are `cellNavigation({ onPaste, onCut })`. See [cell navigation](./cell-navigation.md).
@@ -2211,7 +2213,7 @@ table-level wiring — it takes the `editHistory` prop
 records each inline edit as a one-cell gesture. `asGesture(apply, record)` wraps
 a cell-edit handler as one undo entry. `asBatchGesture(apply, record)` does the
 same for `onBatchEdit`, so one save is one undo. `readCellValue(row, column)` reads a
-cell's current value unstringified — what an undo puts back. Compose `editHistory()` to
+cell's current value in the type an edit commits — what an undo puts back. Compose `editHistory()` to
 arm it; `editHistory({ depth, onChange })` (`EditHistoryOptions`) hands a host
 an `EditHistoryHandle` — `undo`, `redo`, `canUndo`, `canRedo`, `clear`.
 `editing(commit, { onDirtyChange })` reports `DirtyEdits` (`count`, `confirm`,

@@ -660,7 +660,7 @@ describe("undo and redo", () => {
     });
   });
 
-  it("reads a cell's value from editValue, sortValue or its key", () => {
+  it("reads a cell's value from editValue, its key or sortValue", () => {
     expect(
       readCellValue(ada, {
         key: "name",
@@ -669,6 +669,9 @@ describe("undo and redo", () => {
       })
     ).toBe("edit");
     expect(readCellValue(ada, { key: "name", sortValue: () => "sort" })).toBe(
+      "Ada"
+    );
+    expect(readCellValue(ada, { key: "rank", sortValue: () => "sort" })).toBe(
       "sort"
     );
     expect(readCellValue(ada, { key: "name" })).toBe("Ada");
