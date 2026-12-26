@@ -13,7 +13,7 @@ import {
   type TableFeature,
 } from "../features/tableFeature";
 import { virtualize } from "../features/virtualize";
-import { testCards } from "../internal/testCards";
+import { testCards } from "../internal/testCards.test-utils";
 import { useFrontendData } from "../source/useFrontendData";
 import { createMemoryAdapter } from "../url/adapter";
 import { useTableChrome } from "../useTableChrome";

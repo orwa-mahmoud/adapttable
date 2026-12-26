@@ -112,6 +112,12 @@ describe("what a view change says it did", () => {
     expect(sorted("asc")).toEqual({ kind: "sort", terms });
   });
 
+  it("calls a receipt that carries no levels cleared", () => {
+    expect(
+      subjectFor("view.setSortLevels", {}, ran({ ok: true }), COLUMNS)
+    ).toEqual({ kind: "sort", cleared: true });
+  });
+
   it("calls an empty sort cleared", () => {
     expect(
       subjectFor(

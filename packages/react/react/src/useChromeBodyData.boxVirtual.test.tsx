@@ -27,7 +27,7 @@ import {
 } from "./features/stateKeys";
 import { applyTableFeatures, type TableFeature } from "./features/tableFeature";
 import { tree } from "./features/tree";
-import { testCards, WithCards } from "./internal/testCards";
+import { testCards, WithCards } from "./internal/testCards.test-utils";
 import type { RowPinningState } from "./rows/rowPinning";
 import { useFrontendData } from "./source/useFrontendData";
 import { createMemoryAdapter } from "./url/adapter";

@@ -65,6 +65,23 @@ describe("normalizeCapabilityArgs", () => {
     });
   });
 
+  it.each([
+    { key: null },
+    { key: "" },
+    { sort: { column: null } },
+    { levels: null },
+  ])("reads %j as no sort", (args) => {
+    expect(normalizeCapabilityArgs("view.setSortLevels", args)).toEqual({
+      levels: [],
+    });
+  });
+
+  it("leaves a level it cannot read for the schema to refuse", () => {
+    expect(
+      normalizeCapabilityArgs("view.setSortLevels", { levels: [7] })
+    ).toEqual({ levels: [7] });
+  });
+
   it("reads bare column names as levels with no direction of their own", () => {
     for (const args of [
       { levels: ["team", "salary"] },

@@ -31,7 +31,7 @@ import {
 } from "./features/stateKeys";
 import { applyTableFeatures } from "./features/tableFeature";
 import { tree } from "./features/tree";
-import { WithCards } from "./internal/testCards";
+import { WithCards } from "./internal/testCards.test-utils";
 import {
   type LiveChromeResult,
   renderLiveChrome,

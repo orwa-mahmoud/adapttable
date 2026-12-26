@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ColumnDef } from "../columnDef";
 import { NativeTable, type Person } from "../kit/nativeKit.test-utils";
+import { densityChooser } from "./density";
+import { commandPalette, contextMenu, print } from "./factories";
 import { type FeatureProviderProps, useTableRuntime } from "./providers";
 import type { StaticTableFeature } from "./tableFeature";
 import { TABLE_RUNTIME_RENDER } from "./tableRuntime";
@@ -67,5 +69,48 @@ describe("a host provider that reads the table", () => {
     const said = press(reader);
     expect(said).toContain("useTableRuntime()");
     expect(said).toContain("TABLE_RUNTIME_RENDER");
+  });
+
+  it("reads the controls the table's features brought", () => {
+    let view: ReturnType<ReturnType<typeof useTableRuntime>["view"]>;
+    function ReadProvider({
+      children,
+    }: Readonly<FeatureProviderProps>): ReactNode {
+      const runtime = useTableRuntime();
+      return (
+        <>
+          <button type="button" onClick={() => (view = runtime.view())}>
+            Read
+          </button>
+          {children}
+        </>
+      );
+    }
+    render(
+      <NativeTable
+        rows={ROWS}
+        columns={COLUMNS}
+        composes={[
+          densityChooser(),
+          commandPalette(),
+          contextMenu(),
+          print(() => undefined, { button: true }),
+          {
+            id: "read",
+            provider: { Provider: ReadProvider },
+            renders: [TABLE_RUNTIME_RENDER],
+          },
+        ]}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Read" }));
+    expect(view?.rows).toHaveLength(2);
+    expect(view).toMatchObject({
+      density: expect.anything(),
+      commandPalette: expect.anything(),
+      contextMenu: expect.anything(),
+      print: expect.anything(),
+    });
+    expect(view?.find).toBeUndefined();
   });
 });
