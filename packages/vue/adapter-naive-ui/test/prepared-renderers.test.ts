@@ -1,3 +1,4 @@
+import type { HeaderDrawing } from "../../vue/src/layout/headerRows";
 import type {
   ColumnDef,
   DesktopTableModel,
@@ -120,7 +121,7 @@ describe("Naive prepared desktop renderer", () => {
       ...model,
       columnCount: 4,
       columnSpacers: { start: 25, end: 40 },
-      headerGroups: columnGroupHeaders,
+      ...({ headerGroups: columnGroupHeaders } satisfies HeaderDrawing),
       headerPlan: [
         [
           { kind: "leaf", key: "name", columnIndex: 0, rowSpan: 1 },
