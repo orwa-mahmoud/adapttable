@@ -138,7 +138,7 @@ export abstract class AdaptDesktopTableModel<
     const { drawing, setWidth } = table.layout();
     const labels = table.labels();
     const name = this.columnName(column);
-    const handle = drawing?.resizeHandle(
+    const handle = drawing?.resizeHandle?.(
       column.key,
       setWidth,
       `${labels.resizeColumn}: ${name}`,

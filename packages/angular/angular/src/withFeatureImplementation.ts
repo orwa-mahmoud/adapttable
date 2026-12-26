@@ -16,10 +16,9 @@ import { rowReorderModel } from "./rows/rowReorderModel";
 import { treeModel } from "./tree/treeModel";
 
 /** What says that a feature cannot run on the table it is composed on. */
-const NOTICES = [
-  FEATURE_IMPLEMENTATIONS.featureNotices,
-  FEATURE_NOTICES,
-] as const;
+function notices() {
+  return [FEATURE_IMPLEMENTATIONS.featureNotices, FEATURE_NOTICES] as const;
+}
 
 /**
  * What runs an implementation over the table and draws it, by the
@@ -33,24 +32,24 @@ function modelsFor(
     case keys.tree.id:
       return [[keys.treeModel, treeModel]];
     case keys.virtualize.id:
-      return [NOTICES];
+      return [notices()];
     case keys.grouping.id:
       return [
         [keys.groupingModel, groupingModel],
         [keys.groupedLayout, GROUPED_LAYOUT],
         [keys.groupHeaders, groupHeaders],
-        NOTICES,
+        notices(),
       ];
     case keys.groupingPanel.id:
       return [[keys.groupingPanelModel, groupingPanelModel]];
     case keys.rowReorder.id:
       return [[keys.rowReorderModel, rowReorderModel]];
     case keys.rowPinning.id:
-      return [[keys.rowPinningModel, rowPinningModel], NOTICES];
+      return [[keys.rowPinningModel, rowPinningModel], notices()];
     case keys.editing.id:
-      return [[keys.editingView, EDITING_VIEW_CODE], NOTICES];
+      return [[keys.editingView, EDITING_VIEW_CODE], notices()];
     case keys.exportCsv.id:
-      return [[keys.tableExport, tableExport], NOTICES];
+      return [[keys.tableExport, tableExport], notices()];
     default:
       return [];
   }
