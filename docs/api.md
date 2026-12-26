@@ -1098,7 +1098,9 @@ remember)` reads a group's rows once and again only when they or a value the
   controller also tracks engine replacement and host-predicate presence.
   A `FilterEngine` brings the filter half of the controller with it, as
   `createTableFilters` (`TableFilters`), so a table without filters loads none
-  of it. An engine written by hand sets the member to `createTableFilters` from
+  of it. `createFilterRules(registry)` and `FILTER_RULES` (`FilterRules`) are an
+  engine without that member, for a binding that runs the filters itself. An
+  engine written by hand sets the member to `createTableFilters` from
   `@adapttable/core/binding`.
 - `ResponseAggregateOps` / `ResponseAggregateOpsInput` /
   `createResponseAggregateOps` — which aggregate
