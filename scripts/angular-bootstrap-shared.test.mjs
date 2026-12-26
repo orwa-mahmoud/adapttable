@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import {
+  BUILD_OUTPUTS,
   COPY_KIT,
   copyOf,
   EDITS,
@@ -41,6 +42,7 @@ describe("the files both Angular Bootstrap kits share", () => {
 
   it("list only files that exist, and edits only of shared ones", () => {
     for (const file of OWN_FILES) {
+      if (BUILD_OUTPUTS.includes(file)) continue;
       assert.ok(existsSync(path.join(SOURCE_KIT, file)), file);
     }
     const shared = new Set(sharedFiles());

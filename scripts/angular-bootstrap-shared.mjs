@@ -39,9 +39,12 @@ const SKIPPED = new Set([
   "node_modules",
 ]);
 
+/** Files a build writes into a kit's folder: absent before the first one. */
+export const BUILD_OUTPUTS = ["styles.css"];
+
 /**
  * Files each kit writes for itself: its overlays, its library's controls and
- * setup, and the tests of both. `styles.css` at the root is a build output.
+ * setup, the tests of both, and what its build writes.
  *
  * @type {ReadonlySet<string>}
  */
@@ -84,7 +87,7 @@ export const OWN_FILES = new Set([
   "src/library-environment.test.ts",
   "src/libraryEnvironment.ts",
   "src/toolbar.test.ts",
-  "styles.css",
+  ...BUILD_OUTPUTS,
   "testUtils.ts",
   "vitest.setup.ts",
 ]);
