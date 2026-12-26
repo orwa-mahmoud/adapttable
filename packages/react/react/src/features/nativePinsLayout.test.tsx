@@ -25,7 +25,11 @@ function mount(layout: ColumnLayoutRender) {
     <NativeTable
       rows={ROWS}
       columns={COLUMNS}
-      defaultColumnLayout={{ hidden: ["age"], pinned: { team: "start" } }}
+      defaultColumnLayout={{
+        hidden: ["age"],
+        order: ["team", "name", "age"],
+        pinned: { team: "start" },
+      }}
       composes={[columnLayoutOver(layout)]}
     />
   );
