@@ -1,7 +1,7 @@
 import {
   coreHeaderFilters,
-  FILTER_ENGINE_IMPL,
   FILTER_HEADER,
+  FILTER_RULES,
   filterDefForColumn,
 } from "@adapttable/core/binding";
 import type { FeatureMountContext, StaticTableFeature } from "@adapttable/vue";
@@ -76,7 +76,7 @@ export function headerFilters(
     ...core,
     apply: (input) => ({
       ...core.apply?.(input),
-      filterEngine: FILTER_ENGINE_IMPL,
+      filterEngine: FILTER_RULES,
       filterTier: useFilterTier,
     }),
     mount: mountHeaderFilters,

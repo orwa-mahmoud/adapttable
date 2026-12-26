@@ -405,6 +405,7 @@ export type {
   FeatureSlotKey,
   FeatureStateKey,
   FilterEngine,
+  FilterRules,
   HeaderGroupCell,
   HeaderSelectionState,
   HtmlGroupedHeaderCell,

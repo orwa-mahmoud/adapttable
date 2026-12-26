@@ -15,7 +15,7 @@ import {
   type ActiveFilterChip,
   type ChipLabelResolver,
   type FeatureListEntry,
-  type FilterEngine,
+  type FilterRules,
   type RuntimeChromeInput,
   type TableAssistantProps,
   type TableRuntime,
@@ -171,7 +171,7 @@ export interface ResolvedTableOptions<TRow>
       readonly getId: (row: TRow) => string;
     }
   ) => RowSelection;
-  readonly filterEngine?: FilterEngine;
+  readonly filterEngine?: FilterRules;
   /** Set by a feature with a filter engine: the filter half of the data. */
   readonly filterTier?: typeof useFilterTier;
   readonly filters?: readonly FilterDef<TRow>[];
