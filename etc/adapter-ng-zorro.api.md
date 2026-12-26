@@ -1077,6 +1077,7 @@ export interface MenuPopover {
     readonly open: Signal<boolean>;
     // (undocumented)
     readonly toggle: () => void;
+    readonly visibleChange: (visible: boolean) => void;
 }
 
 // @public
