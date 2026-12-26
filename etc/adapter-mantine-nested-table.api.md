@@ -5,7 +5,7 @@
 ```ts
 
 import { NestedTableFor } from '@adapttable/react';
-import { RowDetailOptions } from '@adapttable/core';
+import { RowDetailOptions } from '@adapttable/react';
 import { RowTypedFactory } from '@adapttable/react';
 import { TableFeature } from '@adapttable/react';
 

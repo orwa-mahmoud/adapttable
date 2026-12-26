@@ -494,9 +494,6 @@ export type MaybeSignal<T> = T | Signal<T>;
 export type MaybeSignalOptional<T> = T | Signal<T | undefined>;
 
 // @public
-type MaybeSignalOptional_2<T> = T | Signal<T | undefined>;
-
-// @public
 export function multiSort(): AdaptTableFeature;
 
 // @public
@@ -644,8 +641,8 @@ export function urlState(options?: UrlStateFeatureOptions): AdaptTableFeature;
 
 // @public
 export interface UrlStateFeatureOptions {
-    readonly adapter?: MaybeSignalOptional_2<UrlStateAdapter>;
-    readonly key?: MaybeSignalOptional_2<string>;
+    readonly adapter?: MaybeSignalOptional<UrlStateAdapter>;
+    readonly key?: MaybeSignalOptional<string>;
 }
 
 export { ViewModeDef }

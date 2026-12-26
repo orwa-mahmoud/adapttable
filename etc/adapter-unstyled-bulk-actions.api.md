@@ -4,7 +4,7 @@
 
 ```ts
 
-import { BulkAction } from '@adapttable/core';
+import { BulkAction } from '@adapttable/react';
 import { StaticTableFeature } from '@adapttable/react';
 
 // @public

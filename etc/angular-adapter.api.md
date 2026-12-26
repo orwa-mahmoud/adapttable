@@ -2423,7 +2423,7 @@ export abstract class AdaptDataTableShell<TRow> implements OnInit {
     readonly skeletonRows: InputSignal<number | undefined>;
     readonly sortByOptions: InputSignal<readonly SortByOption[] | undefined>;
     readonly source: InputSignal<TableSource<TRow> | Signal<TableSource<TRow>> | undefined>;
-    protected readonly statusBarProps: Signal<StatusStripProps_2 | undefined>;
+    protected readonly statusBarProps: Signal<StatusStripProps | undefined>;
     // @internal
     protected readonly statusBarSlot: FeatureSlotKey<Omit<StatusBarChromeProps<unknown>, "slots">>;
     readonly stickyHeader: InputSignal<boolean>;
@@ -5840,9 +5840,6 @@ export function assistantSelectValue(event: Event): string;
 export function assistantTextareaValue(event: Event): string;
 
 // @public
-type Attrs$2 = Readonly<Record<string, unknown>>;
-
-// @public
 export type Attrs = Readonly<Record<string, unknown>>;
 
 export { BATCH_EDIT_BAR }
@@ -5914,18 +5911,10 @@ export { CARD_MIN_WIDTH_REM }
 export { cardListStyle }
 
 // @public
-export function cardsFeature(drawn: CardsImplementation_2): AdaptTableFeature;
+export function cardsFeature(drawn: CardsImplementation): AdaptTableFeature;
 
 // @public
 export interface CardsImplementation {
-    readonly list: Type<{
-        readonly scrollElement: () => HTMLElement | null | undefined;
-    }>;
-    readonly sortChoice: Type<unknown>;
-}
-
-// @public
-interface CardsImplementation_2 {
     readonly list: Type<{
         readonly scrollElement: () => HTMLElement | null | undefined;
     }>;
@@ -5943,15 +5932,6 @@ export interface CellConflictNoticeProps {
     readonly errorId: string;
     readonly labels?: NonNullable<EditableCellEditing<never>["conflictLabels"]>;
     readonly slots: EditableCellSlots;
-}
-
-// @public
-interface CellContext$2<TRow> {
-    readonly $implicit: TRow;
-    readonly column: ColumnDef$2<TRow>;
-    readonly row: TRow;
-    readonly rowIndex: number;
-    readonly value: unknown;
 }
 
 // @public
@@ -6007,16 +5987,6 @@ export { COLUMN_MENU }
 export { COLUMN_SELECT }
 
 // @public
-interface ColumnDef$2<TRow> extends Omit<ColumnMetadata<TRow>, "header" | "filter"> {
-    cell?: Renderer$2<CellContext$2<TRow>>;
-    filter?: ColumnModelFilter;
-    footer?: Renderer$2<FooterContext$2<TRow>>;
-    header?: string;
-    headerActions?: string | Renderer$2<HeaderContext$2<TRow>>;
-    headerCell?: Renderer$2<HeaderContext$2<TRow>>;
-}
-
-// @public
 export interface ColumnDef<TRow> extends Omit<ColumnMetadata<TRow>, "header" | "filter"> {
     cell?: Renderer<CellContext<TRow>>;
     filter?: ColumnModelFilter;
@@ -6050,15 +6020,6 @@ export interface ColumnGroupToggleSlots {
 
 // @public
 export interface ColumnHeaderEntry<TRow> {
-    readonly column: ColumnDef$2<TRow>;
-    // (undocumented)
-    readonly key: string;
-    // (undocumented)
-    readonly rowSpan: number;
-}
-
-// @public
-interface ColumnHeaderEntry_2<TRow> {
     readonly column: ColumnDef<TRow>;
     // (undocumented)
     readonly key: string;
@@ -6072,26 +6033,12 @@ export { ColumnHeaderRenameSlotProps }
 export type ColumnInput<TRow> = ColumnDef<TRow> | ColumnGroup<TRow>;
 
 // @public
-interface ColumnLayout$2<TRow> extends UseColumnLayoutResult<TRow> {
+export interface ColumnLayout<TRow> extends UseColumnLayoutResult<TRow> {
     readonly drawing?: ColumnLayoutDrawing;
 }
 
 // @public
-export interface ColumnLayout<TRow> extends UseColumnLayoutResult<TRow> {
-    readonly drawing?: ColumnLayoutDrawing_2;
-}
-
-// @public
 export interface ColumnLayoutDrawing {
-    readonly autoSize: typeof autoSizeColumns;
-    readonly fittedPins: typeof fittedPinOffset;
-    readonly pastRails?: (attrs: Attrs$2) => Attrs$2;
-    readonly pinStyle: (offset: PinOffset | undefined, pinned: Readonly<Record<string, unknown>>, header: boolean) => PinnedCellStyle | typeof SCROLLED_CELL_STYLE | undefined;
-    readonly resizeHandle?: typeof columnResizeHandleProps;
-}
-
-// @public
-interface ColumnLayoutDrawing_2 {
     readonly autoSize: typeof autoSizeColumns;
     readonly fittedPins: typeof fittedPinOffset;
     readonly pastRails?: (attrs: Attrs) => Attrs;
@@ -6349,74 +6296,6 @@ export function createAdapterTableAssistantFeature(component: Type<unknown>): Ad
 export function createFilterFieldId(): string;
 
 // @public
-interface DataTable$2<TRow> {
-    readonly allColumns: Signal<readonly ColumnDef$2<TRow>[]>;
-    readonly announce: (message: string) => void;
-    readonly autoSizeColumn: (root: Element | null, key: string) => void;
-    readonly autoSizeColumns: (root: Element | null) => void;
-    readonly bodyRegion: Signal<ChromeBodyRegion>;
-    readonly canLoadMore: Signal<boolean>;
-    readonly canRenameColumns: boolean;
-    readonly cardAttrs: (row: TRow, index: number) => Attrs$2;
-    readonly cellAttrs: (column: ColumnDef$2<TRow>) => Attrs$2;
-    readonly cellValue: (column: ColumnDef$2<TRow>, row: TRow) => unknown;
-    readonly clearFilters: () => void;
-    readonly clearSearchAndFilters: () => void;
-    readonly columnGroups: Signal<ReadonlyMap<string, ColumnGroupRecord<TRow>>>;
-    readonly columns: Signal<readonly ColumnDef$2<TRow>[]>;
-    readonly dir: Signal<Direction>;
-    readonly emptyVariant: Signal<"noData" | "noResults">;
-    readonly errorState: Signal<{
-        readonly error: Error;
-        readonly retry?: () => void;
-        readonly retrying: boolean;
-    } | undefined>;
-    readonly featureHost: FeatureHostState_2;
-    readonly featureOptions: Readonly<Record<string, unknown>>;
-    readonly featureState: FeatureState$1;
-    readonly groupedHeaderPlan: Signal<AssemblyFns<TRow>["groupedHeaderPlan"]>;
-    readonly hasSlot: (slot: {
-        readonly id: string;
-    }) => boolean;
-    readonly headerCellAttrs: (column: ColumnDef$2<TRow>) => Attrs$2;
-    readonly headerPlan: Signal<HtmlGroupedHeaderCell[][] | null>;
-    readonly headerRowAttrs: () => Attrs$2;
-    readonly isEmpty: Signal<boolean>;
-    readonly isMobile: Signal<boolean>;
-    readonly isRefreshing: Signal<boolean>;
-    readonly labels: Signal<Required<TableLabels>>;
-    readonly layout: Signal<ColumnLayout$2<TRow>>;
-    readonly loadMore: () => void;
-    readonly loadMoreAttrs: () => Attrs$2;
-    readonly loadMoreButtonAttrs: () => Attrs$2;
-    readonly pagerSlots: Signal<PaginationSlot[]>;
-    readonly pageSizeOptions: Signal<readonly number[]>;
-    readonly pagination: Signal<PaginationInfo>;
-    readonly paging: Signal<PaginationControl>;
-    readonly reportPinBoxWidth: (px: number) => void;
-    readonly rowAttrs: (row: TRow, index: number) => Attrs$2;
-    readonly rowKey: (row: TRow) => string;
-    readonly rows: Signal<readonly TRow[]>;
-    readonly search: Signal<string>;
-    readonly searchInputAttrs: () => Attrs$2;
-    readonly searchValue: Signal<string>;
-    readonly setLimit: (limit: number) => void;
-    readonly setPage: (page: number) => void;
-    readonly setSearch: (term: string) => void;
-    readonly setSearchValue: (text: string) => void;
-    readonly showFooter: Signal<boolean>;
-    readonly slotFills: SlotFills$1;
-    readonly sortButtonAttrs: (column: ColumnDef$2<TRow>) => Attrs$2;
-    readonly sortByOptions: Signal<SortByOption[]>;
-    readonly sortLevels: Signal<readonly SortLevel[]>;
-    readonly source: Signal<TableSource<TRow>>;
-    readonly statusAnnouncement: Signal<string>;
-    readonly tableAttrs: () => Attrs$2;
-    readonly toggleSort: (key: string) => void;
-    readonly windowStart: Signal<number>;
-}
-
-// @public
 export interface DataTable<TRow> {
     readonly allColumns: Signal<readonly ColumnDef<TRow>[]>;
     readonly announce: (message: string) => void;
@@ -6620,12 +6499,6 @@ export interface FeatureMountContext {
 }
 
 export { FeatureNotice }
-
-// @public
-interface FeatureState$1 {
-    get<T>(key: FeatureStateKey<T>): Signal<T | undefined>;
-    set<T>(key: FeatureStateKey<T>, value: T | undefined): void;
-}
 
 // @public
 export interface FeatureState {
@@ -6833,11 +6706,6 @@ export { floatMenu }
 export { focusEditorOnMount }
 
 // @public
-interface FooterContext$2<TRow> extends HeaderContext$2<TRow> {
-    readonly value: unknown;
-}
-
-// @public
 export interface FooterContext<TRow> extends HeaderContext<TRow> {
     readonly value: unknown;
 }
@@ -6886,10 +6754,7 @@ export { groupAggregateEntries }
 export { GroupedFlatEntry }
 
 // @public
-export function groupedHeader<TRow>(plan: readonly (readonly HtmlGroupedHeaderCell[])[], columns: readonly ColumnDef$2<TRow>[], table: Pick<DataTable$2<TRow>, "hasSlot" | "labels" | "layout">): readonly (readonly HeaderEntry<TRow>[])[];
-
-// @public
-function groupedHeader_2<TRow>(plan: readonly (readonly HtmlGroupedHeaderCell[])[], columns: readonly ColumnDef<TRow>[], table: Pick<DataTable<TRow>, "hasSlot" | "labels" | "layout">): readonly (readonly HeaderEntry_2<TRow>[])[];
+export function groupedHeader<TRow>(plan: readonly (readonly HtmlGroupedHeaderCell[])[], columns: readonly ColumnDef<TRow>[], table: Pick<DataTable<TRow>, "hasSlot" | "labels" | "layout">): readonly (readonly HeaderEntry<TRow>[])[];
 
 export { groupedHeaderCellStyle }
 
@@ -6901,24 +6766,6 @@ export { GroupHeaderCardSlotProps }
 
 // @public
 export interface GroupHeaderEntry {
-    // (undocumented)
-    readonly attrs: Attrs$2;
-    // (undocumented)
-    readonly caption: string | null;
-    // (undocumented)
-    readonly colSpan: number;
-    // (undocumented)
-    readonly column?: undefined;
-    // (undocumented)
-    readonly key: string;
-    readonly labelAttrs: Attrs$2;
-    // (undocumented)
-    readonly rowSpan: number;
-    readonly toggle: ColumnGroupToggleProps | undefined;
-}
-
-// @public
-interface GroupHeaderEntry_2 {
     // (undocumented)
     readonly attrs: Attrs;
     // (undocumented)
@@ -7010,12 +6857,6 @@ export { groupSelectionState }
 export { hasActiveHeaderFilter }
 
 // @public
-interface HeaderContext$2<TRow> {
-    readonly $implicit: ColumnDef$2<TRow>;
-    readonly column: ColumnDef$2<TRow>;
-}
-
-// @public
 export interface HeaderContext<TRow> {
     readonly $implicit: ColumnDef<TRow>;
     readonly column: ColumnDef<TRow>;
@@ -7023,9 +6864,6 @@ export interface HeaderContext<TRow> {
 
 // @public
 export type HeaderEntry<TRow> = ColumnHeaderEntry<TRow> | GroupHeaderEntry;
-
-// @public
-type HeaderEntry_2<TRow> = ColumnHeaderEntry_2<TRow> | GroupHeaderEntry_2;
 
 export { headerFilterInsideSelector }
 
@@ -7300,9 +7138,6 @@ export { RELATIVE_PRESET_LABEL_KEYS }
 export { RELATIVE_PRESETS }
 
 export { renderedRowsOf }
-
-// @public
-type Renderer$2<TContext> = TemplateRef<TContext> | Type<unknown>;
 
 // @public
 export type Renderer<TContext> = TemplateRef<TContext> | Type<unknown>;
@@ -7587,16 +7422,11 @@ export function scrollBoxStyle(maxHeight: number | string | undefined, tableStyl
 export { SEARCH_ICON }
 
 // @public
-export function searchFeature(control: SearchImplementation_2["control"]): AdaptTableFeature;
+export function searchFeature(control: SearchImplementation["control"]): AdaptTableFeature;
 
 // @public
 export interface SearchField extends SearchInput {
-    readonly attrs: () => Attrs$2;
-}
-
-// @public
-interface SearchField_2 extends SearchInput_2 {
-    readonly attrs: () => Attrs;
+    readonly attrs: () => Readonly<Record<string, unknown>>;
 }
 
 // @public
@@ -7606,20 +7436,7 @@ export interface SearchImplementation {
 }
 
 // @public
-interface SearchImplementation_2 {
-    readonly control: Type<unknown>;
-    readonly field: (committed: Signal<string>, setSearch: (term: string) => void, delayMs: number, labels: Signal<Required<TableLabels>>, injector: Injector) => SearchField_2;
-}
-
-// @public
 export interface SearchInput {
-    readonly commit: (term: string) => void;
-    readonly setValue: (next: string) => void;
-    readonly value: Signal<string>;
-}
-
-// @public
-interface SearchInput_2 {
     readonly commit: (term: string) => void;
     readonly setValue: (next: string) => void;
     readonly value: Signal<string>;
@@ -7684,13 +7501,7 @@ export interface SidePanelTabSlotProps {
 }
 
 // @public
-type SlotComponent$2 = Type<unknown>;
-
-// @public
 export type SlotComponent = Type<unknown>;
-
-// @public
-type SlotFills$1 = ReadonlyMap<string, readonly SlotFill<SlotComponent$2>[]>;
 
 // @public
 export type SlotFills = ReadonlyMap<string, readonly SlotFill<SlotComponent>[]>;
@@ -7727,26 +7538,6 @@ export interface StatusBarSlots {
 
 // @public
 export interface StatusStripProps {
-    readonly enabled: boolean;
-    // (undocumented)
-    readonly labels: Required<TableLabels>;
-    // (undocumented)
-    readonly limit: number;
-    // (undocumented)
-    readonly notices: readonly FeatureNotice_2[];
-    // (undocumented)
-    readonly page: number;
-    // (undocumented)
-    readonly selected: number;
-    // (undocumented)
-    readonly shown: number;
-    readonly stats: SelectionStats | null;
-    // (undocumented)
-    readonly total: number;
-}
-
-// @public
-interface StatusStripProps_2 {
     readonly enabled: boolean;
     // (undocumented)
     readonly labels: Required<TableLabels>;
@@ -7970,7 +7761,7 @@ export interface TableSurfaceView<TRow> {
     readonly editing: Signal<EditableCellEditing<TRow>> | undefined;
     readonly expandToggles: Signal<ReadonlyMap<string, ExpandToggleSlotProps>>;
     readonly grid: GridFocus<TRow> | undefined;
-    readonly groupedHeader?: typeof groupedHeader_2;
+    readonly groupedHeader?: typeof groupedHeader;
     readonly groupHeaders: Signal<{
         readonly rows: ReadonlyMap<string, GroupHeaderRowSlotProps<unknown>>;
         readonly cards: ReadonlyMap<string, GroupHeaderCardSlotProps<unknown>>;
@@ -7999,7 +7790,7 @@ export interface TableSurfaceView<TRow> {
 export interface TableTree<TRow> {
     readonly allEntries: readonly TreeEntry<TRow>[];
     readonly columnKey: string | undefined;
-    readonly drawing: TreeDrawing_2;
+    readonly drawing: TreeDrawing;
     readonly entries: readonly TreeEntry<TRow>[];
     readonly expansion: TreeExpansionState;
     readonly failedIds: ReadonlySet<string>;
@@ -8010,7 +7801,7 @@ export interface TableTree<TRow> {
 export interface TableView<TRow> extends TableSurfaceView<TRow> {
     readonly batchBar: Signal<BatchEditBarProps<TRow> | undefined> | undefined;
     readonly bulkBar: Signal<BulkBarSlotProps<SelectionState>> | undefined;
-    readonly cards: CardsImplementation_2 | undefined;
+    readonly cards: CardsImplementation | undefined;
     readonly commandPalette: Signal<CommandPaletteInjectOptions> | undefined;
     readonly confirm: ConfirmHandler;
     readonly contextMenu: Signal<TableContextMenuOptions<TRow> & {
@@ -8027,7 +7818,7 @@ export interface TableView<TRow> extends TableSurfaceView<TRow> {
     readonly rowActions: Signal<RowAction<TRow>[] | undefined>;
     readonly rowActionsLayout: RowActionsLayout | undefined;
     readonly rowMutations: Signal<RowMutationsState<TRow>> | undefined;
-    readonly search: SearchImplementation_2 | undefined;
+    readonly search: SearchImplementation | undefined;
     readonly selectionRowId: (row: TRow) => string;
     readonly sortByOptions: Signal<readonly SortByOption[] | undefined>;
     readonly toolbarAttrs: Signal<Attrs>;
@@ -8066,32 +7857,8 @@ export interface TreeCellRequest<TRow> {
 }
 
 // @public
-interface TreeCellRequest_2<TRow> {
-    readonly children: unknown;
-    // (undocumented)
-    readonly columnKey: string;
-    // (undocumented)
-    readonly entry: TreeEntry<TRow> | undefined;
-    // (undocumented)
-    readonly labels: TableLabels;
-    readonly tree: {
-        readonly columnKey: string | undefined;
-        readonly expansion: {
-            readonly toggle: (id: string) => void;
-        };
-    };
-}
-
-// @public
 export interface TreeDrawing {
     readonly cellProps: <TRow>(request: TreeCellRequest<TRow>) => TreeCellProps<unknown> | undefined;
-    readonly rowAria: typeof treeRowAria;
-    readonly tableAria: typeof treeTableAria;
-}
-
-// @public
-interface TreeDrawing_2 {
-    readonly cellProps: <TRow>(request: TreeCellRequest_2<TRow>) => TreeCellProps<unknown> | undefined;
     readonly rowAria: typeof treeRowAria;
     readonly tableAria: typeof treeTableAria;
 }

@@ -2357,7 +2357,7 @@ export { SavedViewVisibility }
 
 // @public
 export interface SearchField extends SearchInput {
-    readonly attrs: () => Attrs;
+    readonly attrs: () => Readonly<Record<string, unknown>>;
 }
 
 // @public

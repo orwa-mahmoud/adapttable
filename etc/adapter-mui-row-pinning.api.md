@@ -4,7 +4,7 @@
 
 ```ts
 
-import { RowPinState } from '@adapttable/core';
+import { RowPinState } from '@adapttable/react';
 import { StaticTableFeature } from '@adapttable/react';
 
 // @public
